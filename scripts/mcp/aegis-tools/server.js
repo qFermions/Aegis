@@ -124,6 +124,7 @@ function createServer(deps = {}) {
     allowlist: new Set(deps.allowlist || loadAllowlist()),
     probe: new Set(deps.probeAllowlist || loadAllowlist(PROBE_FILE)),
     cache: new Map(),
+    typedUsed: new Set(), // the distinct typed hosts this process has let through (tools.js, TYPED_HOST_CAP)
   };
   const readTyped = deps.readTyped || (() => readTypedFile(deps.typedFile || null, log));
   const callMs = deps.callTimeoutMs || CALL_MS;

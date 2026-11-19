@@ -73,6 +73,10 @@ suffix:
   its location, as before; nothing is sent to it and its host is never resolved.
 - The model's own arguments, anything a tool returns (a fetched page) and the repository's files never add to the
   typed set.
+- At most 5 distinct typed hosts are let through per session (batch 13), counted over the three tools together; a
+  sixth is `refused_typed_host_cap` before any query. Pasted evidence is typed text too, so a block of many names
+  would otherwise let a session choose among them. Hosts on the two lists never count. The count is kept by the
+  server process: a turn that resumes a session starts a new process and a new count, as the call cap does.
 
 A miss is `refused_out_of_scope`, refused before any DNS query or connection, with a reason that names the three rules
 it missed and echoes at most 300 characters of the input. The check runs after the argument checks (scheme, port, user
@@ -195,6 +199,7 @@ Every refusal or failure is a tool error whose text is `{ "ok": false, "state": 
 | `refused_userinfo` | the URL holds `user:pass@` or `user@` |
 | `refused_not_allowlisted` | the `docs_fetch` host is not on the allowlist |
 | `refused_out_of_scope` | a `net_dns`, `net_http` or `net_tls` target on neither list and not typed exactly (batch 12d) |
+| `refused_typed_host_cap` | a sixth distinct typed host in one session: a server process lets through at most 5 hosts under the typed rule, counted over `net_dns`, `net_http` and `net_tls` together; listed hosts never count (batch 13) |
 | `refused_name` | a single-label, IP-looking or internal-suffix name |
 | `refused_private_address` | a literal or resolved address in private space |
 | `refused_redirect` | a redirect hop failed a check, or more than 5 redirects |

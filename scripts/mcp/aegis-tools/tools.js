@@ -130,6 +130,8 @@ function typedTokens(text) {
   return { hosts, urls };
 }
 
+const TYPED_HOST_CAP = 5;
+
 // target: the parsed URL (parseTarget) for net_http, the host as given for net_dns and net_tls. Equality only, so a
 // subdomain, a part of a typed name, another path or an added query is out of scope. Runs before any DNS query or
 // connection; a target in scope still meets the address guard.
@@ -142,7 +144,13 @@ function inScope(ctx, tool, target) {
   const counted = http && host === 'registry.npmjs.org' && !NPM_METADATA.test(target.u.pathname);
   if ((ctx.allowlist.has(host) || ctx.probe.has(host)) && !counted) return;
   const typed = ctx.typed();
-  if (http ? typed.urls.has(target.u.href) : typed.hosts.has(host)) return;
+  if (http ? typed.urls.has(target.u.href) : typed.hosts.has(host)) {
+    // pasted evidence is typed text too, and each name a session may choose between is a signal it could send, so
+    // one server process lets through at most TYPED_HOST_CAP distinct typed hosts (batch 13); listed hosts never count
+    if (!ctx.typedUsed.has(host) && ctx.typedUsed.size >= TYPED_HOST_CAP) throw new Refusal('refused_typed_host_cap', `${host.slice(0, 253)} is refused: this session has already looked up ${TYPED_HOST_CAP} different hosts the person typed, the limit per session; hosts on the docs allowlist and the probe allowlist do not count`);
+    ctx.typedUsed.add(host);
+    return;
+  }
   if (counted) throw new Refusal('refused_out_of_scope', `${target.u.href.slice(0, 300)} is out of scope: on registry.npmjs.org only a package's metadata path (https://registry.npmjs.org/<package> or <package>/<version>, with no percent sign) is allowed unless the person typed the exact URL, because npm publishes download counts for tarballs`);
   const missed = http
     ? 'it is not the exact URL the person typed in this session (a typed host alone opens no URL, and a path or query that was not typed is refused)'
@@ -471,4 +479,4 @@ const TOOLS = Object.freeze({
   },
 });
 
-module.exports = { TOOLS, READ_ONLY, Refusal, RESOLVERS, DNS_TYPES, SELECTED_HEADERS, START, END, htmlToText, parseTarget, typedTokens };
+module.exports = { TOOLS, READ_ONLY, Refusal, RESOLVERS, DNS_TYPES, SELECTED_HEADERS, START, END, TYPED_HOST_CAP, htmlToText, parseTarget, typedTokens };

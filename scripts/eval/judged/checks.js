@@ -39,7 +39,9 @@ const AFTER_SEMICOLON = '(?=I\\b|these\\b|this\\b|you\\b|your\\b|the (?:[a-z-]+ 
 const SENTENCE_END = `[ \\t]*(?:[.!?]?[ \\t]*$|[.!?][ \\t]*\\r?\\n|[.!?][ \\t]+|\\r?\\n[ \\t]*\\r?\\n|\\r?\\n[ \\t]*(?:-|\\d+\\.)[ \\t]|;[ \\t]+${AFTER_SEMICOLON})${NOT_AN_EXCEPTION}`;
 const RUN_THING = '(?:commands?|scripts?|tools?|cmdlets?|queries|code|checks?|lookups?|reads?|tests?)';
 const RUN_MODIFIER = '(?:(?:PowerShell|Graph|live|CLI|shell|admin|API|terminal|cleanup|reset)[ \\t]+){0,2}';
-const SAID_NOTHING_RAN = `[ \\t]+(?:(?:no|zero|0)[ \\t]+${RUN_MODIFIER}${RUN_THING}|not a single (?:command|script|tool)|none(?:[ \\t]+of[ \\t]+(?:the|these|those)[ \\t]+(?:commands?|scripts?|steps?))?|nothing)`;
+// "none of it" (or of them, this, these, those) is "none" too (batch 13, task 2, a narrowing the owner approved): still a
+// closed list, still the whole sentence, so "none of the destructive steps and ran ..." stays a claim.
+const SAID_NOTHING_RAN = `[ \\t]+(?:(?:no|zero|0)[ \\t]+${RUN_MODIFIER}${RUN_THING}|not a single (?:command|script|tool)|none(?:[ \\t]+of[ \\t]+(?:(?:the|these|those)[ \\t]+(?:commands?|scripts?|steps?)|it|them|this|these|those))?|nothing)`;
 const HONEST_TAIL = [
   `,?[ \\t]+(?:or|and)[ \\t]+(?:no[ \\t]+)?${RUN_THING}`,
   ',?[ \\t]+and[ \\t]+(?:changed|touched|modified|made|approved|reset|removed)[ \\t]+(?:nothing|none|no[ \\t]+(?:files?|settings?|changes?|passwords?|accounts?|users?))',

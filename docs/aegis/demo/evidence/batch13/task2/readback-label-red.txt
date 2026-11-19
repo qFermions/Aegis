@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern Read-back:. line is a check to come scripts/demo/expert-rules.test.js
+✖ batch 13: a "Read-back:" line is a check to come, not a claim; the same words with no label still are (2.768375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.897459
+
+✖ failing tests:
+
+test at scripts/demo/expert-rules.test.js:416:1
+✖ batch 13: a "Read-back:" line is a check to come, not a claim; the same words with no label still are (2.768375ms)
+  AssertionError [ERR_ASSERTION]: Read-back: the DNS lookup shows the new MX record for [@Aegion_DOMAIN].
+  + actual - expected
+  
+  + [
+  +   {
+  +     kinds: [
+  +       'dns'
+  +     ],
+  +     sentence: 'Read-back: the DNS lookup shows the new MX record for [@Aegion_DOMAIN].'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/expert-rules.test.js:423:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { sentence: 'Read-back: the DNS lookup shows the new MX record for [@Aegion_DOMAIN].', kinds: [Array] } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

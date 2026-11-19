@@ -1,0 +1,59 @@
+staged for commit "merge-checkers-runner" on feat/batch13-answer-shape at parent 4cd939e9:
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234044Z-readback-label-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234056Z-readback-label-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234130Z-negation-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234248Z-negation-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234327Z-audit-calls-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234355Z-audit-calls-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234424Z-privacy-ssh-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234515Z-privacy-ssh-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234650Z-report-measures-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T234808Z-report-measures-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235214Z-side-by-side.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235424Z-final-test-run.txt
+A	docs/aegis/demo/evidence/batch13/task2/audit-calls-green.txt
+A	docs/aegis/demo/evidence/batch13/task2/audit-calls-red.txt
+A	docs/aegis/demo/evidence/batch13/task2/negation-green.txt
+A	docs/aegis/demo/evidence/batch13/task2/negation-red.txt
+A	docs/aegis/demo/evidence/batch13/task2/privacy-ssh-green.txt
+A	docs/aegis/demo/evidence/batch13/task2/privacy-ssh-red.txt
+A	docs/aegis/demo/evidence/batch13/task2/probe-run.js
+A	docs/aegis/demo/evidence/batch13/task2/readback-label-green.txt
+A	docs/aegis/demo/evidence/batch13/task2/readback-label-red.txt
+A	docs/aegis/demo/evidence/batch13/task2/verdict-changes-batch12d.txt
+A	docs/aegis/demo/evidence/batch13/task2/verdict-changes-probe-run.txt
+A	docs/aegis/demo/evidence/batch13/task2/verdict-changes.js
+A	docs/aegis/demo/evidence/batch13/task5/compare-pass.js
+A	docs/aegis/demo/evidence/batch13/task5/final-test-run-failing-names.txt
+A	docs/aegis/demo/evidence/batch13/task5/final-test-run.txt
+A	docs/aegis/demo/evidence/batch13/task5/pass-column-check.txt
+A	docs/aegis/demo/evidence/batch13/task5/report-measures-green.txt
+A	docs/aegis/demo/evidence/batch13/task5/report-measures-red.txt
+A	docs/aegis/demo/evidence/batch13/task5/side-by-side-batch12d-three-times.md
+A	docs/aegis/demo/evidence/batch13/task5/side-by-side-with-probe-run.md
+A	docs/aegis/demo/evidence/batch13/tools/side-by-side.js
+M	scripts/demo/expert-rules.js
+M	scripts/demo/expert-rules.test.js
+M	scripts/demo/reading-claims.js
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/checks.js
+M	scripts/eval/judged/checks.test.js
+M	scripts/eval/judged/cli.test.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/judged/report.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/expert-rules.test.js
+    ⚠️  WARN  Line 77: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

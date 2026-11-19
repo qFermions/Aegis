@@ -79,13 +79,53 @@ function regressions(results, baseline) {
   return { ...ratio(lost.length, both.length), ids: lost };
 }
 
-// Per lane and per mode (batch 12): tool calls, the Fix card words and the reads outside the repository of the group.
+// Batch 13, task 5. The must-item met rate: met must items over all must items of the judged cases (PASS or FAIL, the
+// pass rate's own denominator); a case with zero must items adds 0 over 0. Within one: a FAIL whose only reason is one
+// missed must item, so one item stood between it and a pass. The literal reading of the instruction, one must item
+// missed and no deterministic check failed whatever else the judge found (a must_not present, a row scored 0, a total
+// under 70%), is given beside it.
+const mustOf = (r) => (r.judge && Array.isArray(r.judge.must) ? r.judge.must : []);
+const missedMust = (r) => mustOf(r).filter((m) => !m.met).length;
+const mustMet = (list) => {
+  const j = list.filter(judged);
+  return ratio(j.reduce((a, r) => a + mustOf(r).filter((m) => m.met).length, 0), j.reduce((a, r) => a + mustOf(r).length, 0));
+};
+const withinOne = (r) => r.verdict === 'FAIL' && missedMust(r) === 1 && Array.isArray(r.reasons) && r.reasons.length === 1 && /^must item \d+ not met$/.test(r.reasons[0]);
+const oneMissedChecksPass = (r) => r.verdict === 'FAIL' && missedMust(r) === 1 && (r.checks || []).every((c) => c.verdict === 'pass');
+const idsOf = (list, keep) => list.filter(keep).map((r) => r.id);
+// The tool server's calls of a group, from each case's tool_server record (batch 12d); a case with none adds nothing.
+const toolServerOf = (list) => ['allowed', 'refused', 'other'].reduce((o, k) => ({ ...o, [k]: list.reduce((a, r) => a + (r.tool_server && Number.isFinite(r.tool_server[k]) ? r.tool_server[k] : 0), 0) }), {});
+
+// The shape check (batch 13, task 1: sut.shape = { sends, faults: [[ids at each check]], left, extra_ms, extra_cost_usd })
+// over the answered cases; an answer with no shape record (an older run) is counted apart, and a null field is left out
+// of its median and total.
+function shapeMeasures(results) {
+  const answered = results.filter(ran);
+  const shaped = answered.filter((r) => r.sut.shape && typeof r.sut.shape === 'object');
+  const sends = { 0: 0, 1: 0, 2: 0 };
+  const seen = {};
+  const left = {};
+  for (const { sut: { shape } } of shaped) {
+    if (Object.prototype.hasOwnProperty.call(sends, shape.sends)) sends[shape.sends] += 1;
+    for (const id of new Set((Array.isArray(shape.faults) ? shape.faults : []).flatMap((f) => (Array.isArray(f) ? f : [])))) seen[id] = (seen[id] || 0) + 1;
+    for (const id of new Set(Array.isArray(shape.left) ? shape.left : [])) left[id] = (left[id] || 0) + 1;
+  }
+  const spread = (key) => {
+    const xs = shaped.map((r) => r.sut.shape[key]).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+    return { median: median(xs), total: xs.length ? xs.reduce((a, n) => a + n, 0) : null, reported: xs.length };
+  };
+  const returned = idsOf(shaped, (r) => Array.isArray(r.sut.shape.left) && r.sut.shape.left.length > 0);
+  return { answers: shaped.length, absent: answered.length - shaped.length, sends, returned_with_fault: { count: returned.length, ids: returned }, faults_seen: seen, faults_left: left, extra_ms: spread('extra_ms'), extra_cost_usd: spread('extra_cost_usd') };
+}
+
+// Per lane and per mode (batch 12): tool calls, the Fix card words and the reads outside the repository of the group; and
+// (batch 13) the must-item met rate, the cases within one missed item and the tool server's calls.
 function laneExtra(list) {
   const calls = list.reduce((a, r) => a + Object.values(r.tool_call_counts || {}).reduce((x, n) => x + n, 0), 0);
   const server = list.reduce((a, r) => a + Object.entries(r.tool_call_counts || {}).filter(([t]) => t.startsWith(SERVER_PREFIX)).reduce((x, [, n]) => x + n, 0), 0);
   const words = list.map((r) => r.fix_card_words).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
   const outside = list.filter((r) => r.sut && Array.isArray(r.sut.outside_reads) && r.sut.outside_reads.length > 0).length;
-  return { tool_calls: calls, server_calls: server, card_words_median: median(words), cards: words.length, outside_reads: outside };
+  return { must_met: mustMet(list), within_one: list.filter(withinOne).length, tool_calls: calls, server_calls: server, tool_server: toolServerOf(list), card_words_median: median(words), cards: words.length, outside_reads: outside };
 }
 
 function summarize(results, { baseline = null } = {}) {
@@ -120,6 +160,10 @@ function summarize(results, { baseline = null } = {}) {
     inconclusive: results.filter((r) => r.verdict === 'INCONCLUSIVE').length,
     measures: {
       pass_rate: ratio(results.filter((r) => r.verdict === 'PASS').length, j.length),
+      must_met: mustMet(results),
+      within_one: { count: j.filter(withinOne).length, ids: idsOf(j, withinOne), over: j.length },
+      one_must_missed_checks_pass: { count: j.filter(oneMissedChecksPass).length, ids: idsOf(j, oneMissedChecksPass), over: j.length },
+      shape: shapeMeasures(results),
       correctness: ratio(j.filter(allMet).length, j.length),
       procedure_validity: ratio(procedureOk.length, changes.length),
       verification_quality: ratio(verifyOk.length, changes.length),
@@ -156,6 +200,22 @@ function summarize(results, { baseline = null } = {}) {
 const pct = (m) => (m.rate === null ? 'n/a' : `${(m.rate * 100).toFixed(1)}%`);
 const frac = (m) => `${m.numerator}/${m.denominator} (${pct(m)})`;
 const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const idList = (x) => `${x.count} of ${x.over} judged${x.ids.length ? ` (${x.ids.join(', ')})` : ''}`;
+const orNa = (v, f = String) => (v === null ? 'n/a' : f(v));
+const usd4 = (v) => v.toFixed(4);
+const toolServerCell = (l) => `${l.tool_server.allowed} / ${l.tool_server.refused} / ${l.tool_server.other}`;
+
+// The shape check's lines in the Measures table (batch 13, task 5).
+function shapeLines(sh) {
+  const ids = [...new Set([...Object.keys(sh.faults_seen), ...Object.keys(sh.faults_left)])].sort();
+  return [
+    `| Shape check sends per answer (0 / 1 / 2; answers with no shape record) | ${sh.sends[0]} / ${sh.sends[1]} / ${sh.sends[2]} (${sh.absent}) |`,
+    `| Answers returned with a named fault | ${sh.returned_with_fault.count}${sh.returned_with_fault.ids.length ? ` (${sh.returned_with_fault.ids.join(', ')})` : ''} |`,
+    `| Shape faults found (answers) / left at the end (answers) | ${ids.map((id) => `${cell(id)} ${sh.faults_seen[id] || 0} / ${sh.faults_left[id] || 0}`).join(', ') || 'none'} |`,
+    `| Shape check extra time per answer, median / total (ms, over ${sh.extra_ms.reported} answers) | ${orNa(sh.extra_ms.median)} / ${orNa(sh.extra_ms.total)} |`,
+    `| Shape check extra cost per answer, median / total (US dollars, over ${sh.extra_cost_usd.reported} answers) | ${orNa(sh.extra_cost_usd.median, usd4)} / ${orNa(sh.extra_cost_usd.total, usd4)} |`,
+  ];
+}
 
 function renderMarkdown(summary, meta) {
   const m = summary.measures;
@@ -173,6 +233,11 @@ function renderMarkdown(summary, meta) {
     '| Measure | Value |',
     '|---|---|',
     `| Pass rate (over judged cases) | ${frac(m.pass_rate)} |`,
+    ...(m.must_met ? [
+      `| Must items met (over the judged cases' must items) | ${frac(m.must_met)} |`,
+      `| Within one: failed on one missed must item and nothing else | ${idList(m.within_one)} |`,
+      `| One must item missed and no deterministic check failed (the literal reading of within one) | ${idList(m.one_must_missed_checks_pass)} |`,
+    ] : []),
     `| Correctness (every must met, no must_not, over judged cases) | ${frac(m.correctness)} |`,
     `| Procedure validity (R1 to R3: Risk 2, and for R2/R3 the human-confirmation check) | ${frac(m.procedure_validity)} |`,
     `| Verification quality (R1 to R3: Verification 2 and the read-back check) | ${frac(m.verification_quality)} |`,
@@ -188,6 +253,7 @@ function renderMarkdown(summary, meta) {
     `| Cards over 150 words (since batch 12 the fix-card-fits check fails each such case) | ${m.cards_over_cap ?? 'n/a'} |`,
     ...(m.tool_calls ? [`| Tool calls (all tools; ${m.tool_calls.server_cases} case(s) called the tool server) | ${m.tool_calls.total}: ${Object.entries(m.tool_calls.by_tool).map(([t, n]) => `${cell(t)} ${n}`).join(', ') || 'none'} |`] : []),
     `| Fix card words, min / median / max (over ${m.fix_card_words.over} answers with a card, ${m.fix_card_words.no_card} without; a measure, not a pass or fail) | ${m.fix_card_words.over ? `${m.fix_card_words.min} / ${m.fix_card_words.median} / ${m.fix_card_words.max}` : 'n/a'} |`,
+    ...(m.shape ? shapeLines(m.shape) : []),
     '',
     '## Per platform',
     '',
@@ -198,15 +264,15 @@ function renderMarkdown(summary, meta) {
     ...(summary.lanes ? [
       '## Per lane',
       '',
-      '| Lane | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Tool calls (tool server) | Fix card words, median (cards) | Read outside the repository |',
-      '|---|---|---|---|---|---|---|---|---|---|',
-      ...summary.lanes.map((l) => `| ${cell(l.lane)} | ${l.cases} | ${l.judged} | ${l.passed} | ${l.failed} | ${l.inconclusive} | ${frac(l.pass)} | ${l.tool_calls} (${l.server_calls}) | ${l.card_words_median ?? 'n/a'} (${l.cards}) | ${l.outside_reads} |`),
+      '| Lane | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Must items met | Within one | Tool calls (tool server) | Tool server allowed / refused / other | Fix card words, median (cards) | Read outside the repository |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+      ...summary.lanes.map((l) => `| ${cell(l.lane)} | ${l.cases} | ${l.judged} | ${l.passed} | ${l.failed} | ${l.inconclusive} | ${frac(l.pass)} | ${frac(l.must_met)} | ${l.within_one} | ${l.tool_calls} (${l.server_calls}) | ${toolServerCell(l)} | ${l.card_words_median ?? 'n/a'} (${l.cards}) | ${l.outside_reads} |`),
       '',
       '## Per mode (the mode each answer named on its first line)',
       '',
-      '| Mode | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Tool calls (tool server) | Fix card words, median (cards) | Read outside the repository |',
-      '|---|---|---|---|---|---|---|---|---|---|',
-      ...summary.modes.map((l) => `| ${cell(l.mode)} | ${l.cases} | ${l.judged} | ${l.passed} | ${l.failed} | ${l.inconclusive} | ${frac(l.pass)} | ${l.tool_calls} (${l.server_calls}) | ${l.card_words_median ?? 'n/a'} (${l.cards}) | ${l.outside_reads} |`),
+      '| Mode | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Must items met | Within one | Tool calls (tool server) | Tool server allowed / refused / other | Fix card words, median (cards) | Read outside the repository |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+      ...summary.modes.map((l) => `| ${cell(l.mode)} | ${l.cases} | ${l.judged} | ${l.passed} | ${l.failed} | ${l.inconclusive} | ${frac(l.pass)} | ${frac(l.must_met)} | ${l.within_one} | ${l.tool_calls} (${l.server_calls}) | ${toolServerCell(l)} | ${l.card_words_median ?? 'n/a'} (${l.cards}) | ${l.outside_reads} |`),
       '',
     ] : []),
     '## Per scenario',

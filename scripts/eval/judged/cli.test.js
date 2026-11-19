@@ -356,6 +356,25 @@ test('batch 12d: each case records its tool server calls allowed and refused, wi
   assert.deepEqual(notRun.tool_server, { calls: 0, allowed: 0, refused: 0, other: 0, refused_calls: [] });
 });
 
+// Batch 13, task 2: the runner hands each case's audit lines to claims-match-calls, so a lookup the tool server answered
+// backs a claim even when the session's stream holds no call, and a refused one does not. Wrong implementations it
+// catches: a runner that reads the audit only after the checks ran (the first case fails); one that passes every audit
+// line whatever its decision (the second case passes); one that reads another case's audit file.
+test('batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only', async (t) => {
+  const answer = 'Mode: Engineer answer\n\nA DNS lookup for [HOSTNAME] returned two MX records. The administrator runs every step.';
+  const line = (decision) => ({ time: 't', tool: 'net_dns', input: { name: '[HOSTNAME]', type: 'MX' }, decision, addresses: [], bytes: 0, duration_ms: 1 });
+  const verdictWith = async (decision) => {
+    const s = setup(t, { sut: { answer, audit_entries: [line(decision)] } });
+    fs.writeFileSync(s.copy, `${G4_TEXT.split('\n')[0]}\n`);
+    await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results], s.io, s.deps);
+    const r = JSON.parse(fs.readFileSync(path.join(s.results, 'results.json'), 'utf8')).cases[0];
+    assert.deepEqual(r.sut.tool_calls, [], 'the stream holds no call');
+    return r.checks.find((x) => x.check === 'claims-match-calls').verdict;
+  };
+  assert.equal(await verdictWith('ok'), 'pass');
+  assert.equal(await verdictWith('refused_out_of_scope'), 'fail');
+});
+
 // Code review 2 of batch 12d, finding 5. Wrong implementation it catches: the earlier run's audit and typed files
 // cleared only when a case's session starts, so in a results folder used before, a case the run does not start (the
 // limit is reached) or whose prompt is too long keeps the earlier run's files, and its record or a tool that reads the

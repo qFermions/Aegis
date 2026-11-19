@@ -71,6 +71,14 @@ function batch12Record(c, sut) {
   };
 }
 
+// A case's tool server audit lines (batch 13, task 2): one JSON object per line; a line that is not one is skipped, and no
+// file (the tools off, or a session that never started) is no line.
+function readAudit(file) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  return text.split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && typeof e === 'object');
+}
+
 const { EXIT } = thresholds;
 const SMOKE_USD_PER_SESSION = 2.5;
 
@@ -278,7 +286,8 @@ async function runCommand(opts, io, deps) {
     // the Fix card's words by the desk's own counter; null when the answer has no card. A measure, never a pass or fail.
     const card = typeof sut.answer === 'string' ? fixCard(sut.answer) : null;
     // the batch 12 checks (fix-card-fits, claims-match-calls, fetched-citations) count like any check: one that fails fails the case
-    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut)] : [];
+    // claims-match-calls also counts the calls the tool server answered, from the case's audit file (batch 13, task 2)
+    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut, readAudit(path.join(dir, `${c.id}-tool-audit.jsonl`)))] : [];
     const jr = sut.state === 'OK' ? await judge.judgeCase(c, sut, { ...backend, repoRoot, judgeModel: config.judge_model, random: deps.random }) : null;
     const v = judge.caseVerdict(c, sut, det, jr, { sut: config.model, judge: config.judge_model });
     const r = {

@@ -40,11 +40,12 @@ const READ_AS = /\bread (?:it|this|that|these|those|the \w+(?: \w+)?) as\b/i;
 // code reviews): a checklist item; a line or sentence labeled as a check to come (Done when, Stop if, Verify, Test,
 // Check); a claim inside a hypothetical clause opened by "if", "unless" or "in case"; a claim in the perfect inside a
 // clause opened by a time word ("once Aegis has verified ..."); a lookup report in the present inside such a clause
-// ("once the DNS lookup shows ..."); and the noun "read-back". A clause ends at a comma, semicolon or colon.
+// ("once the DNS lookup shows ..."); and the noun "read-back". A clause ends at a comma, semicolon or colon. A line or
+// sentence labelled "Read-back:" (or "Readback:", "Read back:") is a check to come too (batch 13).
 const CHECKLIST = /^\s*(?:[-*+]\s*)?\[[ xX]?\]/;
 const LABEL = String.raw`^\s*(?:[-*+]\s+|\d+[.)]\s+)?`;
-const FUTURE_LINE = new RegExp(`${LABEL}(?:Done when|Stop if|Verify|Test|Check)\\s*:`, 'i');
-const FUTURE_SENTENCE = /^(?:\d+[.)]\s*)?(?:verify|test|split(?:ting)? test|smallest test|check|done when|stop if)\s*:/i;
+const FUTURE_LINE = new RegExp(`${LABEL}(?:Done when|Stop if|Verify|Test|Check|Read[- ]?back)\\s*:`, 'i');
+const FUTURE_SENTENCE = /^(?:\d+[.)]\s*)?(?:verify|test|split(?:ting)? test|smallest test|check|done when|stop if|read[- ]?back)\s*:/i;
 // "Tell the user ..." lines are the technician's words to send: a first-person claim there is the technician's, but a
 // tool citation or a lookup report there still says a lookup ran (class B3).
 const USER_VOICE = new RegExp(`${LABEL}Tell the user(?: now| when done)?\\s*:`, 'i');

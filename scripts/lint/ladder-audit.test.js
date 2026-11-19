@@ -163,3 +163,15 @@ test('the 18 vendor-neutral lane runbooks of batch 12 are General, and each is a
   // a runbook with no prefix that is not on the list is still a Microsoft one
   assert.equal(ladder.vendorOf('password-reset'), 'Microsoft');
 });
+
+// Batch 13, task 6. Wrong implementation this catches: the security lane's own runbooks left under Microsoft because
+// they carry no vendor prefix, though each routes to whichever platform the ticket names (Entra, Okta, Google, cloud).
+test('the seven security lane runbooks of batch 12 are General, and each is a real runbook', () => {
+  const names = ['incident-triage', 'identity-compromise', 'leaked-key', 'phishing-bec', 'ransomware-first-hour', 'oauth-app-review', 'vuln-triage'];
+  for (const name of names) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', '..', '.claude', 'commands', `${name}.md`)), `${name} is a runbook`);
+    assert.equal(ladder.vendorOf(name), 'General', name);
+  }
+  // a Microsoft security runbook with no prefix stays a Microsoft one
+  assert.equal(ladder.vendorOf('security-alert-triage'), 'Microsoft');
+});

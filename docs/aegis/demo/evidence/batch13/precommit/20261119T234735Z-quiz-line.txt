@@ -1,0 +1,6 @@
+staged for commit "quiz-line" on feat/batch13-answer-shape at parent e897aea8:
+M	docs/explainers/batch12-expert-lanes-quiz.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

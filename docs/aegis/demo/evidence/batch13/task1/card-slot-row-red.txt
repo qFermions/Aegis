@@ -1,0 +1,75 @@
+$ node --test scripts/demo/card-slot-row.test.js
+✖ the slot row fails a card within 150 words that has one part over its slot, and names that part (8.017333ms)
+✖ the slot row names every part over its slot, and passes a card that keeps them all (1.094959ms)
+✖ the slot row sits after fix-card-words and follows the card rows: left off with no card in another mode (0.557417ms)
+✖ the shape check names the slots in the row's own words (0.444709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.942667
+
+✖ failing tests:
+
+test at scripts/demo/card-slot-row.test.js:23:1
+✖ the slot row fails a card within 150 words that has one part over its slot, and names that part (8.017333ms)
+  AssertionError [ERR_ASSERTION]: the row is shown
+      at TestContext.<anonymous> (<repo>/scripts/demo/card-slot-row.test.js:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/card-slot-row.test.js:32:1
+✖ the slot row names every part over its slot, and passes a card that keeps them all (1.094959ms)
+  TypeError: Cannot read properties of undefined (reading 'verdict')
+      at TestContext.<anonymous> (<repo>/scripts/demo/card-slot-row.test.js:34:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts/demo/card-slot-row.test.js:42:1
+✖ the slot row sits after fix-card-words and follows the card rows: left off with no card in another mode (0.557417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  -1 !== 3
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/card-slot-row.test.js:44:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: -1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/card-slot-row.test.js:52:1
+✖ the shape check names the slots in the row's own words (0.444709ms)
+  TypeError: Cannot read properties of undefined (reading 'detail')
+      at TestContext.<anonymous> (<repo>/scripts/demo/card-slot-row.test.js:54:99)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+exit 1

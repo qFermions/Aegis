@@ -1,0 +1,7 @@
+staged for commit "chat-notice" on feat/batch13-answer-shape at parent b671bf1b:
+A	docs/aegis/demo/evidence/batch13/task6/chat-notice-green.txt
+M	scripts/aegis-chat.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -29,8 +29,9 @@ const paths = require('./eval/judged/paths.js');
 const { writeTyped } = require('./mcp/aegis-tools/session.js');
 
 const NOTICE = 'This Aegis chat reads only: Aegis can read its runbooks and answer your questions, and it cannot run commands, change files or change anything in your systems; a person does every change.';
-// With the read-only tool server on (batch 12, task 5), the chat can also make public lookups; the notice says so.
-const NOTICE_TOOLS = 'This Aegis chat reads only: Aegis can read its runbooks and make public lookups (vendor documentation on a fixed list, and public DNS, web and certificate records), and it cannot run commands, change files or change anything in your systems; a person does every change.';
+// With the read-only tool server on (batch 12, task 5), the chat can also make public lookups; the notice says so,
+// and since batch 13 it says which hosts they reach (the scope rule of batch 12d).
+const NOTICE_TOOLS = 'This Aegis chat reads only: Aegis can read its runbooks and make public lookups (vendor documentation on a fixed list, and DNS, web and certificate records only for hosts on a fixed list or ones you name in this chat), and it cannot run commands, change files or change anything in your systems; a person does every change.';
 const USAGE = 'Usage: node scripts/aegis-chat.js [--setup "what the company runs"] [--reply-to asker] [--model <model>] [--no-tools]\nType your questions inside the chat.\n';
 // The asker's voice for a whole chat: this command's own instruction, in the appended system prompt.
 const ASKER_VOICE = [

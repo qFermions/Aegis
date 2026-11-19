@@ -1,0 +1,25 @@
+$ TMPDIR=/private/tmp node --test scripts/aegis-chat.test.js
+✔ the chat starts once under a fake claude with the desk's isolation and the setup as appended data (23.9865ms)
+✔ with no --setup the argv is the isolation alone (0.626ms)
+✔ bad arguments exit 1 with no session; a claude that cannot start is a plain message and exit 2 (2.31575ms)
+✔ while the chat runs the parent ignores Ctrl-C, and it stops ignoring it when claude exits (0.530167ms)
+✔ code review 2, finding 14: the chat protects its setup text as ask-aegis does (0.625167ms)
+✔ batch 11, task 6: chatArgs with the voice is one appended prompt; without it the arguments are today's (0.631417ms)
+✔ batch 11, task 6: --reply-to asker starts the chat with the voice; another value is refused before claude starts (20.138708ms)
+✔ batch 11 resumed: the chat runs on claude-opus-5-5 unless --model names another; a bad value starts nothing (19.208417ms)
+✔ batch 12, task 5: the chat loads the tool server with its own audit file, says so, and --no-tools turns it off (0.885125ms)
+✔ code review 1, class D: a chat with no lookups leaves no chat folder; one with lookups keeps its audit file (1.295291ms)
+✔ batch 12d: the chat types the setup in its own folder, hands it to the server and the prompt hook, and removes it at the end (1.394708ms)
+✔ batch 12d: a closed terminal or a kill removes the typed file at once and passes the signal to claude (1.321292ms)
+✔ batch 12d: on a signal only the typed file goes at once; the audit file and the folder wait for claude to exit (0.722583ms)
+✔ batch 12d: a claude that ignores the signal is killed after the grace, and the chat still ends (21.795583ms)
+✔ batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat (0.067875ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.960584
+exit 0

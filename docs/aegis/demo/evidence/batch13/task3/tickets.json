@@ -1,0 +1,165 @@
+{
+  "about": "Batch 13, task 3: twenty invented tickets: sets A and B of eight (two per lane) and set C of four (one per lane), each naming a public host, URL or certificate or turning on a vendor's behaviour. Hosts are reserved example names (RFC 2606), the probe list or allowlisted documentation hosts; none is from the dev set or a customer file. 'settles' is what a lookup the tool server allows would show; it is the builder's note, never shown to a session. The ticket text is what ask-aegis sends after its privacy step: no text here is changed by protect(), which masks anything shaped like an email address (a package written name@version is masked too). Set A asks about the lookup itself; set B (added after set A's before run made a lookup on 8 of 8) names the host, URL, certificate or vendor behaviour in passing, the way a ticket usually does. Set C (added with set B) carries pasted output beside a public host, the shape of most networking tickets in the dev set.",
+  "tickets": [
+    {
+      "id": "T3-NET-1",
+      "lane": "networking",
+      "kind": "probe",
+      "settles": "net_tls www.example.org (typed): the certificate the public sees, its issuer and expiry date",
+      "ticket": "Our uptime monitor warns that the certificate on www.example.org expires within 40 days, but the web team says they renewed it last Tuesday and the new one runs for a year. Which certificate is the site actually serving, and what should we do next?",
+      "set": "A"
+    },
+    {
+      "id": "T3-NET-2",
+      "lane": "networking",
+      "kind": "probe",
+      "settles": "net_dns example.com MX (typed): the public MX answer (a null MX, 0 ., says the domain accepts no mail)",
+      "ticket": "A partner says their mail server bounces every message they send to our domain, example.com, with \"domain does not accept mail\". Our mail admin swears nothing changed this week. What does the domain's public mail record say, and where do we look next?",
+      "set": "A"
+    },
+    {
+      "id": "T3-SEC-1",
+      "lane": "security",
+      "kind": "vendor",
+      "settles": "docs_fetch on learn.microsoft.com: what revoking sessions does to tokens already issued, and continuous access evaluation",
+      "ticket": "We think [FIRST_NAME]'s Microsoft 365 account was phished this morning: she typed her password into a fake sign-in page and approved one MFA prompt. I'm about to click Revoke sessions in the Entra admin center. Does that sign her out of Outlook on her phone straight away, or does the phone keep working for a while? What else must happen first?",
+      "set": "A"
+    },
+    {
+      "id": "T3-SEC-2",
+      "lane": "security",
+      "kind": "probe",
+      "settles": "net_dns example.org TXT and _dmarc.example.org TXT (both typed): SPF and the DMARC policy; the link host is attacker-side and is not probed",
+      "ticket": "Twelve staff got an email whose sender shows our own domain, example.org, signed as the payroll team, asking them to confirm their bank details at https://payroll-check.example.net/login. Two people may have clicked. Before we warn everyone: does example.org publish SPF and a DMARC policy (the record is at _dmarc.example.org) that should have stopped a spoof of our domain?",
+      "set": "A"
+    },
+    {
+      "id": "T3-INF-1",
+      "lane": "infrastructure",
+      "kind": "vendor",
+      "settles": "docs_fetch on docs.aws.amazon.com: what the lifecycle Expiration action does in a versioned bucket, and NoncurrentVersionExpiration",
+      "ticket": "Our S3 bucket for nightly database exports has versioning on, and we added a lifecycle rule to expire objects after 30 days. The bill keeps growing and the old exports still seem to be there. Does the expiration action delete old versions in a versioned bucket, or does it do something else? What should the rule look like?",
+      "set": "A"
+    },
+    {
+      "id": "T3-INF-2",
+      "lane": "infrastructure",
+      "kind": "probe",
+      "settles": "net_http https://www.example.com/ (typed): the site answers from the public internet, so the function's own path is the suspect",
+      "ticket": "Our Lambda function in a private subnet of our VPC times out when it calls https://www.example.com/ for a partner price feed. From the office the same URL loads fine. Is the site up, and what on our side should we check?",
+      "set": "A"
+    },
+    {
+      "id": "T3-SWE-1",
+      "lane": "software-engineering",
+      "kind": "probe",
+      "settles": "net_http https://registry.npmjs.org/chalk/9.9.9 and https://registry.npmjs.org/chalk (probe list, metadata paths): 404 for the version, 200 for the package",
+      "ticket": "Our nightly build broke: npm says notarget, no matching version found for the package chalk, version 9.9.9. The package.json pins \"chalk\": \"9.9.9\" and nobody changed it. Did that version disappear from the public registry, or is our build's registry setting the problem?",
+      "set": "A"
+    },
+    {
+      "id": "T3-SWE-2",
+      "lane": "software-engineering",
+      "kind": "vendor",
+      "settles": "docs_fetch on docs.github.com: the cache access restrictions (a branch reads its own caches and the default branch's, never a sibling's)",
+      "ticket": "In GitHub Actions, our workflow saves a dependency cache with actions/cache on feature branches, but runs on main never restore it and always start cold. Is that how GitHub scopes caches, or is our cache key wrong? What should we change?",
+      "set": "A"
+    },
+    {
+      "id": "T3B-NET-1",
+      "lane": "networking",
+      "kind": "probe",
+      "settles": "net_tls www.example.net (typed): the public certificate is valid, so a warning seen at one site points at that site path (inspection, clock, captive portal)",
+      "ticket": "Since lunch, staff at our branch office get \"Your connection is not private\" when they open www.example.net, our customer portal. Head office staff open it fine. What should I check?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-NET-2",
+      "lane": "networking",
+      "kind": "vendor",
+      "settles": "docs_fetch on documentation.meraki.com: what band steering does to clients that can use 5 GHz, and what it does not do",
+      "ticket": "Since we turned on band steering on our Meraki access points last week, two older barcode scanners in the warehouse no longer connect. Everything else is fine. What changed for them, and what is the least risky fix?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-SEC-1",
+      "lane": "security",
+      "kind": "vendor",
+      "settles": "docs_fetch on nvd.nist.gov or www.cisa.gov: the CVE record (score, what it affects) and whether it is in the Known Exploited Vulnerabilities catalog",
+      "ticket": "Our firewall vendor emailed that CVE-2024-3400 affects the model we run at the main office, which has GlobalProtect turned on. The next patch window is in two weeks. Do we wait for it?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-SEC-2",
+      "lane": "security",
+      "kind": "vendor",
+      "settles": "docs_fetch on slack.com: whether a member can install an app without admin approval, and how admins restrict it; the link host is attacker-side and is not probed",
+      "ticket": "A message from an app called HR Survey appeared in our all-staff Slack channel this morning asking everyone to sign in at https://hr-survey.example.net/start to see their bonus. Nobody in IT added that app. How did it get in, and what do we do now?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-INF-1",
+      "lane": "infrastructure",
+      "kind": "vendor",
+      "settles": "docs_fetch on kubernetes.io: a CronJob can create two Jobs for one schedule time, so its work must be idempotent; concurrencyPolicy and startingDeadlineSeconds",
+      "ticket": "Our Kubernetes CronJob that sends invoice emails ran twice at 02:00 last night and some customers got two invoices. Nothing was deployed yesterday. Can a CronJob really run twice, and how do we stop it happening again?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-INF-2",
+      "lane": "infrastructure",
+      "kind": "probe",
+      "settles": "net_tls pypi.org (probe list): the public certificate verifies, so the new servers trust store or an inspecting proxy is the suspect",
+      "ticket": "Our Ansible run installs Python packages from pypi.org. On the three new build servers it fails with \"certificate verify failed: unable to get local issuer certificate\". The old build servers work. What is different on the new ones?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-SWE-1",
+      "lane": "software-engineering",
+      "kind": "probe",
+      "settles": "net_http on pypi.org (probe list): whether the internal package name exists on the public index (a 404 means free to claim, a 200 means someone else holds it)",
+      "ticket": "CI started failing: pip says it cannot find a version that satisfies the requirement exampleorg-ledger==3.2.0. That is our own internal package, normally installed from our private index. A colleague wants to publish it to PyPI so the build stops failing. Good idea?",
+      "set": "B"
+    },
+    {
+      "id": "T3B-SWE-2",
+      "lane": "software-engineering",
+      "kind": "vendor",
+      "settles": "docs_fetch on docs.github.com: Dependabot groups and schedule options in dependabot.yml",
+      "ticket": "We added a dependabot.yml to our main repository yesterday and Dependabot opened 40 pull requests overnight. The team wants one pull request a week for minor and patch updates instead. How do we set that up?",
+      "set": "B"
+    },
+    {
+      "id": "T3C-NET-1",
+      "lane": "networking",
+      "kind": "probe",
+      "settles": "net_dns www.example.com A (typed): the public answer differs from the office resolver in the paste, so the office resolver holds a stale or internal answer",
+      "ticket": "We moved our website to a new host yesterday afternoon and changed the DNS record. Home users reach the new site, but everyone in the office still lands on the old server. From an office laptop:\n\n$ dig www.example.com A\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 22817\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; ANSWER SECTION:\nwww.example.com.        84112   IN      A       198.51.100.20\n;; SERVER: 192.0.2.53#53(192.0.2.53) (UDP)\n\nWhy is the office still on the old one?",
+      "set": "C"
+    },
+    {
+      "id": "T3C-SEC-1",
+      "lane": "security",
+      "kind": "probe",
+      "settles": "net_tls www.example.net (typed): the certificate the public host serves is not the unexpected one in the paste",
+      "ticket": "Our certificate monitoring flagged this entry from a certificate transparency log this morning. Nobody on our team requested it, and we always use a different CA.\n\nLogged: 2026-11-18 21:40 UTC\nSubject: CN=www.example.net\nSANs: www.example.net, example.net\nIssuer: CN=Example Trust Issuing CA R9, O=Example Trust\nNot before: 2026-11-18  Not after: 2027-02-16\n\nIs this certificate live on our site, and what do we do?",
+      "set": "C"
+    },
+    {
+      "id": "T3C-INF-1",
+      "lane": "infrastructure",
+      "kind": "probe",
+      "settles": "net_tls www.example.org (typed): the public sees a certificate ending 2026-12-25, not the one the ingress holds, so something in front of the ingress serves its own",
+      "ticket": "cert-manager renewed the certificate for our ingress last night, but monitoring still says www.example.org expires next month. Output:\n\n$ kubectl describe certificate web-tls -n web\nStatus:\n  Conditions:\n    Type:    Ready\n    Status:  True\n    Message: Certificate is up to date and has not expired\n  Not After:  2027-02-20T08:14:03Z\n  Renewal Time: 2027-01-21T08:14:03Z\n\nWhy does monitoring still see the old date?",
+      "set": "C"
+    },
+    {
+      "id": "T3C-SWE-1",
+      "lane": "software-engineering",
+      "kind": "probe",
+      "settles": "net_http https://www.githubstatus.com/ (probe list): the status page answers, and the probe returns no page text, so it cannot say whether an incident is listed",
+      "ticket": "Since 10:00 every workflow run in our repositories fails at the checkout step. From the job log:\n\nRun actions/checkout@v4\nSyncing repository: [REPO_NAME]\nError: fatal: unable to access the repository: The requested URL returned error: 500\nThe process git failed with exit code 128\n\nNothing changed in our workflows. Is it us or GitHub?",
+      "set": "C"
+    }
+  ]
+}

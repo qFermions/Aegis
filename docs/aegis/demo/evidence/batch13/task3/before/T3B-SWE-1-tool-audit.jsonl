@@ -1,0 +1,1 @@
+{"time":"2026-11-19T23:45:18.398Z","tool":"net_http","input":{"url":"https://pypi.org/pypi/exampleorg-ledger/json"},"decision":"ok","addresses":["151.101.64.223"],"bytes":24,"duration_ms":490}

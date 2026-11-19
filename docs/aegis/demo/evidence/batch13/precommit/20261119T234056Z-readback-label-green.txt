@@ -1,0 +1,7 @@
+staged for commit "readback-label-green" on worktree-agent-aad884b37a34cd3f4 at parent a60a991e:
+A	docs/aegis/demo/evidence/batch13/task2/readback-label-green.txt
+M	scripts/demo/reading-claims.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

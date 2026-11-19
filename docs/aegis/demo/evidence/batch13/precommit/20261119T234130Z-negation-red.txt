@@ -1,0 +1,7 @@
+staged for commit "negation-red" on worktree-agent-aad884b37a34cd3f4 at parent 7c73d237:
+A	docs/aegis/demo/evidence/batch13/task2/negation-red.txt
+M	scripts/eval/judged/checks.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

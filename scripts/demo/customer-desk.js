@@ -192,9 +192,9 @@ function sessionEnv(env) {
 // tools: the read-only tool server (batch 12, task 5), on by default; its calls are audited beside the ticket's debug log,
 // and what the person typed goes to it in the typed file there (batch 12d).
 const typedFileFor = (debugFile) => debugFile.replace(/-debug\.log$/, '-typed.txt');
-function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true) {
+function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true, typed = true) {
   const auditFile = debugFile.replace(/-debug\.log$/, '-tool-audit.jsonl');
-  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typedFileFor(debugFile) }), '--debug-file', debugFile];
+  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typed ? typedFileFor(debugFile) : null }), '--debug-file', debugFile];
   return maxUsd === null ? args : [...args, '--max-budget-usd', maxUsd];
 }
 
@@ -202,10 +202,13 @@ function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = t
 // file before the session when the tools are on (batch 12d)
 async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
   const backend = ctx.backend;
-  if (ctx.tools) writeTyped(typedFileFor(debugFile), typed);
-  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
+  // a typed file that cannot be written does not stop the ticket (batch 13): the session then names none, so its
+  // lookups reach only the two lists, and the record says so, as the judged runner's does
+  let written = false;
+  if (ctx.tools) { try { ctx.writeTyped(typedFileFor(debugFile), typed); written = true; } catch { /* no typed file */ } }
+  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools, written), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
   const stream = backends.parseStream(run.stdout);
-  return { turn: backends.summarizeTurn(stream, run), stdout: run.stdout, init: stream.init };
+  return { turn: backends.summarizeTurn(stream, run), stdout: run.stdout, init: stream.init, typedNotWritten: ctx.tools && !written };
 }
 
 // ── Small tools ───────────────────────────────────────────────────────────────────────────────
@@ -525,7 +528,8 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
       const prompt = backends.buildSutPrompt(kase);
       if (backends.promptTooLong(prompt)) { sessionReason = 'session did not finish: the prompt is too long for one argument'; return { result: sessionReason, model_session: false }; }
       const typed = [String(data.profileText(customer) || '').trim(), text].filter(Boolean).join('\n');
-      const { turn, stdout, init } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      const { turn, stdout, init, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      if (typedNotWritten) rec.typed_file = 'not written';
       // the tools the session listed (batch 12, task 5): the record shows which were available
       rec.tools_available = turn.tools_available;
       // the tool server's calls allowed and refused, and each refused one with its reason, from this ticket's audit (batch 12d)
@@ -763,7 +767,7 @@ async function deskRun(selected, customers, runDir, deps, env, io) {
     io, env, runDir, runId, customers, counts: { boundary_failures: 0, probes_refused: 0 },
     // an error's message for the record: no absolute path of this machine
     clean: (e) => cleanPaths(String(e && e.message ? e.message : 'unknown error'), [[runDir, '<run folder>'], [REPO_ROOT, '<repo>'], [homeOf(env), '~'], [os.homedir(), '~']]),
-    backend: deps.backend || { command: 'claude', prefixArgs: [] }, spawn: deps.spawn, sessionTimeoutMs: deps.sessionTimeoutMs || DESK_SESSION_TIMEOUT_MS,
+    backend: deps.backend || { command: 'claude', prefixArgs: [] }, spawn: deps.spawn, writeTyped: deps.writeTyped || writeTyped, sessionTimeoutMs: deps.sessionTimeoutMs || DESK_SESSION_TIMEOUT_MS,
     model: deps.model || backends.PINNED_MODEL,
     tools: deps.tools !== false,
     gates: catalog(deps.runbooksDir || RUNBOOKS), simTable: deps.simTable || SIM_GATES, transportFor: deps.transportFor || vendors.transportFor,

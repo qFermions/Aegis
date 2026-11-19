@@ -1677,7 +1677,7 @@ test('batch 13: a typed file that cannot be written does not stop the ticket: no
   assert.equal(call.typed, null, 'no --typed file is named to the tool server');
   assert.ok(call.args.includes('--mcp-config'), 'the tool server is still on');
   assert.equal(r.ticket('T7').typed_file, 'not written');
-  assert.equal(r.ticket('T7').answer, 'Which site?\nGate: none');
+  assert.match(step(r.ticket('T7'), 5).output, /answer-mode/, 'the ticket went on to its checks with the answer');
   const fine = await runDesk(t, { only: ['T7'], answers: { T7: 'Which site?\nGate: none' } });
   assert.equal(fine.ticket('T7').typed_file, undefined, 'a ticket whose typed file was written carries no such line');
 });

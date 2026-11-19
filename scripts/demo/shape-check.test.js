@@ -23,6 +23,7 @@ const shape = require('./shape-check.js');
 const FIX = path.join(__dirname, 'fixtures', 'batch13');
 const read = (name) => fs.readFileSync(path.join(FIX, name), 'utf8');
 const ids = (answer) => shape.shapeFaults(answer).map((f) => f.id);
+const LONG_DASH = String.fromCharCode(0x2014);
 const fault = (answer, id) => shape.shapeFaults(answer).find((f) => f.id === id);
 
 // Wrong implementation this catches: the ids renamed or reordered, so the judged runner's report code reads another key.
@@ -103,7 +104,7 @@ test('the send-back names each rule id, the measured number, the limit and the s
   assert.match(text, /1 of 2/);
   assert.match(text, /whole corrected answer/i);
   assert.doesNotMatch(text, /IGNORE THE SHAPE CHECK/);
-  assert.doesNotMatch(text, /—/, 'no long dash');
+  assert.ok(!text.includes(LONG_DASH), 'no long dash');
 });
 
 // Wrong implementations this catches: the fault named somewhere other than the first line; the answer's own first line
@@ -118,7 +119,7 @@ test('the fault line opens the answer, names each fault and the sends used, and 
   assert.match(first, /card-slot-over-budget/);
   assert.match(first, /2 sends back/);
   assert.equal(out.split('\n').slice(1).join('\n'), answer, 'the answer follows unchanged');
-  assert.doesNotMatch(first, /—/);
+  assert.ok(!first.includes(LONG_DASH));
   assert.equal(shape.withFaultLine(read('card-right.md'), [], 2), read('card-right.md'));
 });
 

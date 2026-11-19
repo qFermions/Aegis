@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { fixCard, cardSlots, PARTS, STEP_BUDGET } = require('./answer.js');
+const { fixCard, slotsOver, PARTS, STEP_BUDGET } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
 const closing = require('../eval/judged/checks.js');
@@ -48,8 +48,8 @@ function shapeFaults(answer) {
   if (card.present) {
     const limit = BUDGETS['fix-card'];
     if (card.words > limit) out.push({ id: 'card-over-150', detail: `the Fix card has ${card.words} words; the limit is ${limit}` });
-    const over = cardSlots(card).filter((s) => s.words > s.budget);
-    if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`).join('; ') });
+    const over = slotsOver(card);
+    if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.join('; ') });
   }
   const mode = answerMode(answer);
   const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident');

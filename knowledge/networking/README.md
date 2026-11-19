@@ -47,7 +47,7 @@ Their reach is fixed (batch 12d): a host on the documentation list (`config/docs
 
 When they help:
 
-- **What the world sees.** `net_dns` reads the public answer for a name (A, AAAA, CNAME, MX, NS, TXT, CAA, SOA). Compare it with what the ticket's inside resolver returns: a difference is split horizon, a stale cache, or a change still inside its TTL.
+- **What the world sees.** `net_dns` reads the public answer for a name (A, AAAA, CNAME, MX, NS, TXT, CAA; no SOA, PTR, DS or DNSKEY). Compare it with what the ticket's inside resolver returns: a difference is split horizon, a stale cache, or a change still inside its TTL.
 - **Who served the page.** `net_http` returns the status and headers from the public internet: a `server` header, a `cf-ray` header, a `location` redirect, a block page's own markers. It tells an origin error from an edge or proxy error when the user's path and the public path are the same.
 - **What certificate the public sees.** `net_tls` returns the certificate a host serves: subject and names, issuer, validity dates, chain. It settles "expired", "wrong name" and "missing intermediate" for a public host without the user pasting anything.
 

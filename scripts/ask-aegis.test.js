@@ -694,3 +694,21 @@ test('code review 1, class H: the mode line is never printed as part of the answ
   await ask.main(['dig says NXDOMAIN for our new subdomain'], loose.env, loose.deps);
   assert.doesNotMatch(loose.stdout(), /Aegis answered as an Engineer answer/);
 });
+
+// Batch 13, task 6. Since batch 12d a results folder holds the typed file and the tool server's audit file while the
+// session runs, so "empty when the session starts" no longer holds for a --results-dir outside ~/aegis-asks: no rule
+// denied it. EXPECTED DECISION (written before the code): the session's deny rules name the results folder itself,
+// as given and as resolved, wherever it is. Wrong implementations it catches: only ~/aegis-asks denied (a folder named
+// elsewhere stays readable); the rule added for the default folder only; the folder's own rule without its contents.
+test('batch 13: a results folder named with --results-dir is denied to the session, wherever it is', async (t) => {
+  const s = setup(t, { answer: NEW_ANSWER });
+  const chosen = path.join(s.dir, 'elsewhere', 'one');
+  assert.equal(await ask.main(['The printer will not print', '--results-dir', chosen], s.env, s.deps), 0, s.stderr());
+  const args = s.calls()[0].args;
+  const deny = JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny;
+  const base = backends.readDenyRules();
+  const own = backends.readDenyRules(null, [chosen]).filter((r) => !base.includes(r));
+  assert.ok(own.length >= 1 && own.every((r) => r.endsWith('/**)')), 'the folder has rules of its own, over its contents');
+  for (const rule of own) assert.ok(deny.includes(rule), `the session is denied ${rule}`);
+  assert.ok(deny.some((r) => r.endsWith('/elsewhere/one/**)')), 'a rule names the chosen folder');
+});

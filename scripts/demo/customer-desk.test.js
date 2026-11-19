@@ -1662,3 +1662,22 @@ test('batch 12, task 13: with 3.11 spent under a 5.00 limit, the next ticket run
   assert.deepEqual(r.run.tickets.map((k) => k.id), ['T8']);
   assert.deepEqual(r.run.not_run || [], [], 'nothing stopped by the guard');
 });
+
+// Batch 13, task 6. EXPECTED DECISION (written before the code): a typed file that cannot be written does not stop the
+// ticket. The session starts with the tool server on and no --typed file, so its lookups reach only the two lists (the
+// server's own fail-closed rule), and the ticket's record says typed_file: "not written", as the judged runner's does.
+// Wrong implementations it catches: the write error thrown out of the ticket (the desk used to stop there); a session
+// started with --typed naming a file that was never written (a stale file of that name would then count as typed); a
+// fallback that says nothing in the record.
+test('batch 13: a typed file that cannot be written does not stop the ticket: no --typed is named and the record says so', async (t) => {
+  const failing = () => { throw Object.assign(new Error('cannot write'), { code: 'EACCES' }); };
+  const r = await runDesk(t, { only: ['T7'], answers: { T7: 'Which site?\nGate: none' }, deps: { writeTyped: failing } });
+  const [call] = r.calls();
+  assert.ok(call, 'the session still started');
+  assert.equal(call.typed, null, 'no --typed file is named to the tool server');
+  assert.ok(call.args.includes('--mcp-config'), 'the tool server is still on');
+  assert.equal(r.ticket('T7').typed_file, 'not written');
+  assert.equal(r.ticket('T7').answer, 'Which site?\nGate: none');
+  const fine = await runDesk(t, { only: ['T7'], answers: { T7: 'Which site?\nGate: none' } });
+  assert.equal(fine.ticket('T7').typed_file, undefined, 'a ticket whose typed file was written carries no such line');
+});

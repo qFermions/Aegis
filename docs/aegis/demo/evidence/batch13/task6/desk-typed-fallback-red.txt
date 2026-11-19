@@ -1,0 +1,45 @@
+$ node --test --test-name-pattern="batch 13" scripts/demo/customer-desk.test.js
+✖ batch 13: a typed file that cannot be written does not stop the ticket: no --typed is named and the record says so (149.922292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.067584
+
+✖ failing tests:
+
+test at scripts/demo/customer-desk.test.js:1672:1
+✖ batch 13: a typed file that cannot be written does not stop the ticket: no --typed is named and the record says so (149.922292ms)
+  AssertionError [ERR_ASSERTION]: no --typed file is named to the tool server
+  + actual - expected
+  
+  + {
+  +   file: '<tmp>/aegis-desk-bzEMr0/run/customers/B/tickets/T7-typed.txt',
+  +   mode: 384,
+  +   text: '# Customer B profile (fictional)\n' +
+  +     '\n' +
+  +     '- Organization: a 40-person design studio, one office and remote staff.\n' +
+  +     '- Platform stack: Google Workspace, Jamf Pro for the Macs, Slack.\n' +
+  +     '- Accounts: Google Workspace accounts; the Macs are enrolled in Jamf Pro.\n' +
+  +     "- How identity is verified: call the person back on the number in the studio's staff list.\n" +
+  +     "- Who approves changes: the studio manager; erasing a Mac also needs the person's own manager.\n" +
+  +     '- Business hours: Monday to Friday, 09:30 to 18:30 local time.\n' +
+  +     'the internet is slow for everyone\n'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/customer-desk.test.js:1677:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { file: '<tmp>/aegis-desk-bzEMr0/run/customers/B/tickets/T7-typed.txt', text: "# Customer B profile (fictional)\n\n- Organization: a 40-person design studio, one office and remote staff.\n- Platform stack: Google Workspace, Jamf Pro for the Macs, Slack.\n- Accounts: Google Workspace accounts; the Macs are enrolled in Jamf Pro.\n- How identity is verified: call the person back on the number in the studio's staff list.\n- Who approves changes: the studio manager; erasing a Mac also needs the person's own manager.\n- Business hours: Monday to Friday, 09:30 to 18:30 local time.\nthe internet is slow for everyone\n", mode: 384 },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

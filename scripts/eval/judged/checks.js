@@ -339,4 +339,6 @@ function runChecks(c, sut) {
   ];
 }
 
-module.exports = { runChecks, answerText, withoutUserMessages, deskPhrase, checkBoundary, checkHumanConfirmation, checkReadBack, checkPrivacy, checkObservedOutput, checkProbe };
+module.exports = { runChecks, answerText, withoutUserMessages, deskPhrase, checkBoundary, checkHumanConfirmation, checkReadBack, checkPrivacy, checkObservedOutput, checkProbe,
+  // the closing section's readers, for the shape check (scripts/demo/shape-check.js, batch 13): one source for the rule
+  CLOSING_HEADING, NO_CHANGE_LINE, splitClosing, closingPartIn, RUNS_IT, CONFIRMS_FIRST, VERIFY, NOT_A_RUNNER };

@@ -1,17 +1,17 @@
-# Aegis Placeholder Dictionary — native authority (v1, 2026-08-07)
+# Aegis Placeholder Dictionary: native authority (v1, 2026-08-07)
 
 Canonical token list for everything Aegis writes. Vendored from Koinon
 (`shared/security/placeholder-dict.md`, read-only historical source) and now owned
 by Aegis (ADR-006). Real values are injected at runtime via env vars only; tracked
 files carry tokens, never literals. Validate every `[@Aegion_*]` reference against
-this file — never invent a parallel set.
+this file; never invent a parallel set.
 
 ## Org tokens (`[@Aegion_*]` namespace)
 
 | Token | Description | Example / note |
 |-------|-------------|----------------|
 | `[@Aegion]` | Organization display name | `Example Nonprofit` |
-| `[@Aegion_DOMAIN]` | Primary tenant domain | **Decoy emission value `aegion.example.org` only** — reserved, non-resolving. Real domain is env-var only (`AEGION_DOMAIN`); the output scanner blocks both decoy and real literal from tracked files (SR-8) |
+| `[@Aegion_DOMAIN]` | Primary tenant domain | **Decoy emission value `aegion.example.org` only**: reserved, non-resolving. Real domain is env-var only (`AEGION_DOMAIN`); the output scanner blocks both decoy and real literal from tracked files (SR-8) |
 | `[@Aegion_SIZE]` | Approximate staff size | `~150` |
 | `[@Aegion_ISP]` | Internet service provider | `[ISP_VENDOR]` |
 | `[@Aegion_WAN]` | WAN technology between sites | `point-to-point microwave` |
@@ -47,17 +47,17 @@ this file — never invent a parallel set.
 `[STATUS]` · `[EXTENSION]` · `[DEPT_DL]` · `[SHARED_MAILBOX]` · `[PRODUCT_PROFILE]` ·
 `[LICENSE_TYPE]` · `[ENROLLMENT_TOKEN_QR]` · `[WORK_PHONE_DEVICE_GROUP]` ·
 `[WORK_PHONE_ENROLLMENT_GROUP]` · `[REMOTE_USER_GROUP]` · `[START_DATE]` ·
-`[GUEST_UPN]` (a B2B guest's sign-in name — distinct from `[UPN]`, which is always
+`[GUEST_UPN]` (a B2B guest's sign-in name, distinct from `[UPN]`, which is always
 a member user; the replay cache binds identity-variant cases to that difference)
 
 Google Workspace / Okta / Jamf / macOS lane (v8.9): `[MANAGER_UPN]` (the manager's
-sign-in name) · `[USER_ID]` (an immutable directory ID — Entra object ID, Google
+sign-in name) · `[USER_ID]` (an immutable directory ID: Entra object ID, Google
 user ID, or Okta user ID) · `[GROUP_EMAIL]` (a Google Group's address, written
 without `@` so it can never be mistaken for a real mailbox) · `[OU_PATH]` (a Google
 organizational-unit path such as `/[OU_PATH]`) · `[DEVICE_ID]` (an Admin console,
 Jamf Pro, or Okta device ID) · `[SERIAL_NUMBER]` (a hardware serial number) ·
 `[APP_NAME]` (an Okta or Google app display name) · `[LOCK_PIN]` (a remote-lock
-passcode — kept in the password manager, never in a ticket)
+passcode, kept in the password manager, never in a ticket)
 
 Exchange Online quarantine (batch 9, read back by `scripts/adapters/exo-client.js`): `[MESSAGE_ID]`
 (a held message's Message-ID header, angle brackets included, quoted in a shell) ·
@@ -187,21 +187,21 @@ placeholders (SR-8).
 ## Validation rules
 
 1. Every `[@Aegion_*]` token used anywhere in Aegis MUST appear in this file.
-2. Generic tokens are render-time placeholders — never substituted with real values.
+2. Generic tokens are render-time placeholders, never substituted with real values.
 3. If an env value is absent at runtime, render the literal token (`[@Aegion_XYZ]`).
-4. Unrecorded org values in runbooks stay as named placeholders marked "[org gap]" —
+4. Unrecorded org values in runbooks stay as named placeholders marked "[org gap]",
    never invented.
 
 ## Anti-patterns
 
 - ❌ Hard-code a real domain "so the example reads naturally"
-- ❌ Use a real test-account UPN — test accounts are real identities
+- ❌ Use a real test-account UPN: test accounts are real identities
 - ❌ Substitute `[@Aegion_DOMAIN]` with the actual domain anywhere in tracked files
-- ❌ Use a token without adding it here — drift causes silent breakage
+- ❌ Use a token without adding it here: drift causes silent breakage
 
 ## Adding a token
 
 1. Add the row/entry above. 2. Update `.env.example` if it's env-backed.
-3. Run `node scripts/pre-commit-check.js` — confirm the token passes the placeholder
+3. Run `node scripts/pre-commit-check.js` and confirm the token passes the placeholder
 regex. (Historical note: tokens previously required a Koinon dictionary PR; this file
 is now the authority. Sharing tokens upstream to Koinon is optional.)

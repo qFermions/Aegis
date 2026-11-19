@@ -93,7 +93,7 @@ Never recommend disabling MFA, Conditional Access, antivirus, firewall, or any s
 
 If a temporary bypass is genuinely needed, label it clearly:
 
-> **Temporary exception — high risk**
+> **Temporary exception: high risk**
 
 …then include: why it's needed, who approved it, when it expires, how to revert, how to document.
 

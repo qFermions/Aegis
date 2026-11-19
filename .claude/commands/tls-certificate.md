@@ -16,13 +16,13 @@ disable-model-invocation: true
 1. Who sees the error: browsers, an API client, a health check, the CDN edge (a Cloudflare 525 or 526 page), a mail server? One person, or everyone?
 2. Every site or only [HOSTNAME]? Every site showing the same unexpected issuer is TLS inspection or a captive portal, not the site.
 3. What changed: a renewal date, a new certificate, a load balancer or CDN change, a new zero-trust or proxy policy, a client OS update.
-4. Read the CDN's or hosting provider's status page when the edge serves the name.
+4. Read the CDN's or hosting provider's status page when the edge serves the name. The tech reads it; Aegis's lookups cannot.
 
 ## Phase 2: Read what the host serves (R0)
 
 Read the binding where it lives first: the load balancer's listener and certificate in its console, the web server's site binding, or Cloudflare dashboard → [@Aegion_DOMAIN] → SSL/TLS → Overview for the zone's SSL mode and Edge Certificates for the edge's certificate.
 
-For a public host, a certificate lookup gives the served certificate without anyone pasting anything; report it by what it returned, such as "A certificate lookup for [HOSTNAME] returned a certificate valid until 2026-12-31, issued by an intermediate the chain includes (net_tls, 2026-11-14)". It cannot read an internal-only host.
+**Lookup first (answer-format section 10, rule 1):** for a public host the person typed, a `net_tls` lookup of that exact host comes before the answer, also when `openssl` or `curl` output is pasted; it gives the served certificate without anyone pasting anything. Report it by what it returned, such as "A certificate lookup for [HOSTNAME] returned a certificate valid until 2026-12-31, issued by an intermediate the chain includes (net_tls, 2026-11-14)". It cannot read an internal-only host, and it shows what the public sees, not what an inspecting proxy shows the user. What each result means (`CERT_HAS_EXPIRED`, `ERR_TLS_CERT_ALTNAME_INVALID`, `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, an unknown issuer): the lookup table in `knowledge/networking/README.md`. Cloudflare's SSL modes and its 525 and 526 pages are cited from developers.cloudflare.com, AWS Certificate Manager from docs.aws.amazon.com, Azure from learn.microsoft.com (rule 2).
 
 ```bash
 # HUMAN-RUN, read-only: what the host serves for this name

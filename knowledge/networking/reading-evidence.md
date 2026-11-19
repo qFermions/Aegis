@@ -109,10 +109,10 @@ www.example.com.        300     IN      A       203.0.113.10
 
 ```text
 inside  (SERVER 192.0.2.53):  app.example.com.  300  IN  A  192.0.2.80
-outside (net_dns):            app.example.com.  300  IN  A  203.0.113.80
+outside (net_dns):            app.example.com.             A  203.0.113.80
 ```
 
-- Two answers for one name from two views. Expected when the company runs an internal view on purpose. A problem when a user is outside but still asks the inside resolver (or the reverse), or when a record was added to one view only.
+- Two answers for one name from two views. The outside line has no TTL: `net_dns` returns the answers only (and a real lookup refuses an answer in a documentation range like this one; the shape is what matters here). Expected when the company runs an internal view on purpose. A problem when a user is outside but still asks the inside resolver (or the reverse), or when a record was added to one view only.
 
 ## 2. `curl -v`: the handshake, the status, and who served it
 

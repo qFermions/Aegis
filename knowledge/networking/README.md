@@ -41,17 +41,32 @@ A smell of compromise inside a helpdesk ticket keeps its Fix card and adds the e
 
 ## Aegis's own public lookups
 
-Aegis's sealed sessions may hold three read-only lookups beside the documentation fetch: `net_dns(name, type)`, `net_http(url)` and `net_tls(host)`. They refuse private address space and see only the public internet.
+Aegis's sealed sessions may hold three read-only lookups beside the documentation fetch: `net_dns(name, type)`, `net_http(url)` and `net_tls(host)`. They refuse private address space and see only the public internet. The two lookup rules of answer-format section 10 hold on every networking ticket: a public name, URL or certificate in the ticket gets its lookup before the answer (step 1 of `method.md`, also when output was pasted), and a vendor's behaviour gets its page.
 
 Their reach is fixed (batch 12d): a host on the documentation list (`config/docs-allowlist.json`), a host on the probe list (`config/probe-allowlist.json`: pypi.org, registry.npmjs.org, slack-status.com, www.githubstatus.com), or, for `net_dns` and `net_tls`, the exact host name the person typed, and for `net_http`, the exact URL the person typed. Anything else is refused (`refused_out_of_scope`): a subdomain, another path or query, a host that only a fetched page or a runbook mentions. A typed host name alone opens no URL. After a refusal, do not guess another name: say which exact host or URL you would need the person to give, and what the lookup would show.
 
-When they help:
+What each one returns, and what it does not:
 
-- **What the world sees.** `net_dns` reads the public answer for a name (A, AAAA, CNAME, MX, NS, TXT, CAA; no SOA, PTR, DS or DNSKEY). Compare it with what the ticket's inside resolver returns: a difference is split horizon, a stale cache, or a change still inside its TTL.
-- **Who served the page.** `net_http` returns the status and headers from the public internet: a `server` header, a `cf-ray` header, a `location` redirect, a block page's own markers. It tells an origin error from an edge or proxy error when the user's path and the public path are the same.
-- **What certificate the public sees.** `net_tls` returns the certificate a host serves: subject and names, issuer, validity dates, chain. It settles "expired", "wrong name" and "missing intermediate" for a public host without the user pasting anything.
+- **`net_dns`** gives the answers for one name and one type (A, AAAA, CNAME, MX, NS, TXT, CAA; no SOA, PTR, DS or DNSKEY) from 1.1.1.1 and 8.8.8.8. No TTL, no flags, no authority section; it cannot ask a chosen server and has no `+cd` or `+norecurse`, so the resolver-against-authoritative and DNSSEC splits come from the asker's `dig`.
+- **`net_http`** gives the status, a few response headers (`server`, `location`, `cf-ray`, `via`, `x-cache` and some more), the redirect chain and timings. No page text: it cannot read a block page, an error page's words or a status page's incidents.
+- **`net_tls`** gives the chain (subject, issuer, names, dates, fingerprints), protocol, cipher, whether it verifies with Node's reason when not (`CERT_HAS_EXPIRED`, `ERR_TLS_CERT_ALTNAME_INVALID`, `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, `DEPTH_ZERO_SELF_SIGNED_CERT`) and the days left, on port 443 or 8443.
 
-How to report one (answer-format section 10): by what it returned, with the tool and the date, on the same line. `A DNS lookup for www.example.com returned one A record, 203.0.113.10, TTL 300 (net_dns, 2026-11-14).` Never "I ran" or "I tested": Aegis read a public record and changed nothing.
+Which lookup or page settles which ticket, and what each result means:
+
+| Ticket class | Lookup or page, before answering | What each result means |
+|---|---|---|
+| A public name does not resolve, resolves to the wrong place, or a changed record is not seen | `net_dns` on the typed name, A (and AAAA or CNAME) | The expected answer: the public side is right; the asker's resolver, cache, hosts file or split view is next. Another answer than their paste: their resolver holds an old or an internal answer. `dns_failed` with NXDOMAIN: the public zone lacks the name. `dns_failed` with SERVFAIL: both public validating resolvers fail it, DNSSEC or the delegation; the asker's `dig +cd` tells which. |
+| Mail to a domain bounces, or a sender's checks fail | `net_dns` on the typed domain, MX, and TXT for SPF | MX hosts listed: the domain takes mail there. Priority 0 with no host (a null MX): the domain takes no mail, on purpose. No MX: senders fall back to its A record. DMARC (`_dmarc.<domain>`) and DKIM (`<selector>._domainkey.<domain>`) only when the person typed that full name; otherwise ask for it. |
+| A certificate warning, expiry, wrong name or broken chain on a public host | `net_tls` on the typed host | Verifies, in date, names cover the host: the public certificate is fine, so the asker's path (an inspecting proxy, a clock, an old client) is next. `CERT_HAS_EXPIRED` or few days left: the renewal or its binding (`/tls-certificate`). `ERR_TLS_CERT_ALTNAME_INVALID`: the wrong certificate for that name. `UNABLE_TO_VERIFY_LEAF_SIGNATURE`: the server sends no intermediate. An issuer nobody here uses: an incident (`escalation.md`). |
+| "Is the site down or is it us", an error page, a redirect loop | `net_http` on the exact URL typed | 200 from the expected `server`: the public path works, so the asker's path (policy layer, proxy, DNS view) is next. A 52x with `server: cloudflare` and a `cf-ray`: the edge cannot get a good answer from the origin, the site owner's to fix. A 3xx chain: where it sends people. `timeout` or `http_error`: the public cannot reach it either. Only a host typed: ask for the URL. |
+| A page "blocked" behind the zero-trust client | `net_http` on the exact URL typed, then the vendor's activity log | The lookup never passes the company's policy: a public 200 while the user is blocked puts the cause in the policy layer (decision tree D); the log names the rule. |
+| A vendor service down (Meraki, Cloudflare, Zscaler, the ISP, a cloud) | none can read it | The status pages are on neither list, and `net_http` returns no page text even on the two listed ones: the tech reads the status page, and the answer says Aegis could not. |
+| The company's own name answers from an unknown place, or its name servers changed | `net_dns` on the typed domain, NS and A | The public set now, dated, is evidence for the security on-call; whether the parent and the zone agree needs the asker's `dig NS` at the parent's server. |
+| How Meraki, Cloudflare, AWS or Azure networking behaves | `docs_fetch` on documentation.meraki.com, developers.cloudflare.com, docs.aws.amazon.com or learn.microsoft.com | Cite the page by its address and date. Zscaler (help.zscaler.com) and WireGuard are not on the list: the fact is marked unconfirmed. |
+| How DNS, TLS, IPsec or path MTU work by the standard | `docs_fetch` on www.rfc-editor.org or datatracker.ietf.org | Cite the RFC by its address. |
+| An internal name, a private address, a tunnel, Wi-Fi, DHCP, MTU on a private path, a firewall rule, a route or BGP | none | No lookup reaches it: the evidence is the asker's paste or the read the runbook names. |
+
+How to report one (answer-format section 10): by what it returned, with the tool and the date, on the same line. `A DNS lookup for example.com returned one MX record, priority 0 with no host: a null MX, so the domain takes no mail (net_dns, 2026-11-14).` Never "I ran" or "I tested": Aegis read a public record and changed nothing. Never a field the tool did not return, such as a TTL from `net_dns`; and an A answer in private or documentation space is refused (`refused_private_address`), not returned.
 
 Their limits, said in the answer when they matter:
 

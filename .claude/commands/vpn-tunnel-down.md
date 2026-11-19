@@ -15,7 +15,9 @@ disable-model-invocation: true
 
 1. Which tunnel: Meraki Auto VPN between MX appliances, an MX to a non-Meraki peer, a cloud VPN gateway (AWS, Azure), WireGuard, or a client VPN?
 2. One tunnel or every tunnel at a site? One site or all? Down, or up with no traffic, or dropping after idle time?
-3. Vendor status: https://status.meraki.net for Meraki, the cloud provider's health page, and `[@Aegion_ISP]`'s outage line for each end.
+3. Vendor status: https://status.meraki.net for Meraki, the cloud provider's health page, and `[@Aegion_ISP]`'s outage line for each end. The tech reads them; Aegis's lookups cannot.
+
+**Lookup first (answer-format section 10):** a tunnel is private, so no lookup reads it; a peer's public name that the person typed gets a `net_dns` lookup before the answer (does it still point at the address the other end expects). A vendor's behaviour is cited from its page (rule 2): Meraki Auto VPN and non-Meraki peers on documentation.meraki.com, an AWS or Azure VPN gateway on docs.aws.amazon.com or learn.microsoft.com, IKEv2 by the standard on www.rfc-editor.org (RFC 7296). WireGuard's site is not on the docs list: a WireGuard fact stays unconfirmed.
 4. What changed: a new public address at either end (a new ISP circuit, a failover to the second uplink), a firmware upgrade, a proposal or key change, a certificate expiry, a firewall change upstream.
 
 ## Phase 2: Tunnel down (R0 reads)

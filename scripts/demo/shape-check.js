@@ -11,6 +11,10 @@
 // that is allowed and the fault shown to the person. A launcher that owns the output names any fault still there in the
 // answer's first line (withFaultLine), whatever the hook did.
 
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
 const { fixCard, cardSlots, PARTS, STEP_BUDGET } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
@@ -97,4 +101,102 @@ function stopDecision(input, prev, now = Date.now()) {
   return { state, output: { systemMessage: faultLine(faults, base.sends) } };
 }
 
-module.exports = { FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision };
+// ── The session's side: the hook in the inline settings, its state file, the record of one answer ─────────────────────
+const HOOK_PATH = path.join(__dirname, 'shape-hook.js');
+// The CLI cancels a hook at its time limit and lets the stop go ahead (its default for a command hook is 600 seconds).
+const HOOK_TIMEOUT_S = 30;
+// The hook reads at most this much of its stdin; more is a non-blocking error (the launcher still names any fault).
+const MAX_INPUT_BYTES = 4 * 1024 * 1024;
+
+// The "hooks" value of a sealed session's inline --settings: one Stop hook in exec form (command plus args, no shell).
+function shapeHooks(stateFile) {
+  return { Stop: [{ hooks: [{ type: 'command', command: process.execPath, args: [HOOK_PATH, path.resolve(stateFile)], timeout: HOOK_TIMEOUT_S }] }] };
+}
+
+// A state file for one session: in a new 0700 folder under the system temporary folder, outside the repository; the
+// launcher denies the folder to the session's reads (backends.sutArgs). The hook creates the file at the first stop.
+const SHAPE_DIR_PREFIX = 'aegis-shape-';
+const newShapeFile = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), SHAPE_DIR_PREFIX)), 'state.json');
+// Removes the folder newShapeFile made, and only such a folder.
+function dropShapeFile(file) {
+  if (typeof file !== 'string' || path.basename(file) !== 'state.json' || !path.basename(path.dirname(file)).startsWith(SHAPE_DIR_PREFIX)) return;
+  try { fs.rmSync(path.dirname(file), { recursive: true, force: true }); } catch { /* gone already, or left for the system to clear */ }
+}
+// The hook's saved state, or null when there is none or it is not one the hook wrote.
+function readShapeState(file) {
+  try {
+    const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at);
+    return ok ? s : null;
+  } catch { return null; }
+}
+// Written whole or not at all: a new 0600 file, then a rename over the old one. Throws on failure.
+function writeShapeState(file, state) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(state), { mode: 0o600, flag: 'wx' });
+  fs.renameSync(tmp, file);
+}
+
+// The cost after the first send, from the stream the CLI prints with --include-partial-messages: each API call's final
+// usage is on its message_delta event, and the CLI marks a send with a "Stop hook feedback" user event. Priced at the list
+// prices below (US dollars per million tokens), checked against the CLI's own total_cost_usd: a split that does not add up
+// (another model, a web search, a call with no usage) gives null. shortcut: the pinned model's prices only; a session on
+// another model gives null until its prices are added.
+const PRICES = Object.freeze({ 'claude-opus-5-5': Object.freeze({ input: 4, output: 20, read: 0.2, write5m: 5, write1h: 8 }) });
+const num = (x) => (Number.isFinite(x) ? x : 0);
+function callCost(usage, model) {
+  const p = PRICES[model];
+  if (!p || !usage || typeof usage !== 'object') return null;
+  if (usage.server_tool_use && (num(usage.server_tool_use.web_search_requests) || num(usage.server_tool_use.web_fetch_requests))) return null;
+  const its = Array.isArray(usage.iterations) ? usage.iterations : null;
+  if (!its && num(usage.cache_creation_input_tokens) > 0) return null;
+  const write = (key) => (its ? its.reduce((a, it) => a + num(it && it.cache_creation && it.cache_creation[key]), 0) : 0);
+  return (num(usage.input_tokens) * p.input + num(usage.output_tokens) * p.output + num(usage.cache_read_input_tokens) * p.read
+    + write('ephemeral_5m_input_tokens') * p.write5m + write('ephemeral_1h_input_tokens') * p.write1h) / 1e6;
+}
+const SEND_MARK = /^Stop hook feedback:[\s\S]*Aegis shape check, send \d/;
+function sendMarked(ev) {
+  const c = ev.message && ev.message.content;
+  const texts = typeof c === 'string' ? [c] : (Array.isArray(c) ? c.filter((p) => p && p.type === 'text').map((p) => String(p.text)) : []);
+  return texts.some((t) => SEND_MARK.test(t));
+}
+function splitCost(stdout, total) {
+  let sent = false;
+  let priced = true;
+  let sum = 0;
+  let after = 0;
+  const models = {};
+  for (const line of String(stdout).split('\n')) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || typeof e !== 'object') continue;
+    if (e.type === 'user' && !sent && sendMarked(e)) sent = true;
+    if (e.type !== 'stream_event' || !e.event) continue;
+    // a subagent's calls stream beside the session's own, so each stream keeps the model its message_start named
+    const who = e.parent_tool_use_id || '';
+    if (e.event.type === 'message_start') models[who] = e.event.message && e.event.message.model;
+    else if (e.event.type === 'message_delta') {
+      const c = callCost(e.event.usage, models[who]);
+      if (c === null) priced = false;
+      else { sum += c; if (sent) after += c; }
+    }
+  }
+  return { sent, cost: priced && typeof total === 'number' && Math.abs(sum - total) < 1e-6 ? after : null };
+}
+const costAfterFirstSend = (stdout, total) => { const s = splitCost(stdout, total); return s.sent ? s.cost : 0; };
+
+// One answer's record (the judged runner's sut.shape): sends and the faults of each check from the hook's state; left,
+// the faults of the answer the launcher returns, by its own check; extra_ms, wall time from the first stop to the end of
+// the session; extra_cost_usd, the cost after the first send (0 with no send, null when it cannot be split). No state
+// means the hook saved no count, so it sent nothing.
+function shapeRecord({ state, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
+  const left = shapeFaults(answer).map((f) => f.id);
+  if (!state) return { sends: 0, faults: [left], left, extra_ms: null, extra_cost_usd: 0 };
+  const split = splitCost(stdout, totalCost);
+  return { sends: state.sends, faults: state.faults, left, extra_ms: Math.max(0, endedAt - state.first_stop_at), extra_cost_usd: state.sends === 0 ? 0 : (split.sent ? split.cost : null) };
+}
+
+module.exports = {
+  FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
+  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord,
+};

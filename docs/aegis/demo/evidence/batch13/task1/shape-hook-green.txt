@@ -1,0 +1,21 @@
+$ node --test scripts/demo/shape-hook.test.js
+✔ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (31.729583ms)
+✔ the real hook stops sending after two: the third stop of a prompt only shows the fault (84.9635ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (28.248667ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (138.494333ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (57.213542ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (47.8385ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.223959ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.11825ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.391041ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (1.454584ms)
+✔ costAfterFirstSend: the calls after the first send-back, priced and checked against the CLI's own total (0.268333ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 427.462834
+exit 0

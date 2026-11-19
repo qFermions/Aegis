@@ -1,0 +1,2105 @@
+$ TMPDIR=/private/tmp node --test scripts/*.test.js scripts/demo/*.test.js scripts/lint/*.test.js
+✔ the skip rule: short names and generic CI accounts are skipped, any other name is lower-cased (0.396958ms)
+✔ the search finds a tracked file in any case, and finds nothing for text no file holds (174.908958ms)
+✔ no tracked file holds the local account name (63.880625ms)
+✔ the chat starts once under a fake claude with the desk's isolation and the setup as appended data (63.611667ms)
+✔ with no --setup the argv is the isolation alone (1.395041ms)
+✔ bad arguments exit 1 with no session; a claude that cannot start is a plain message and exit 2 (5.84625ms)
+✔ while the chat runs the parent ignores Ctrl-C, and it stops ignoring it when claude exits (1.802ms)
+✔ code review 2, finding 14: the chat protects its setup text as ask-aegis does (1.636708ms)
+✔ batch 11, task 6: chatArgs with the voice is one appended prompt; without it the arguments are today's (2.033875ms)
+✔ batch 11, task 6: --reply-to asker starts the chat with the voice; another value is refused before claude starts (87.1115ms)
+✔ batch 11 resumed: the chat runs on claude-opus-5-5 unless --model names another; a bad value starts nothing (31.754292ms)
+✔ batch 12, task 5: the chat loads the tool server with its own audit file, says so, and --no-tools turns it off (1.07575ms)
+✔ code review 1, class D: a chat with no lookups leaves no chat folder; one with lookups keeps its audit file (1.789625ms)
+✔ batch 12d: the chat types the setup in its own folder, hands it to the server and the prompt hook, and removes it at the end (1.727208ms)
+✔ batch 12d: a closed terminal or a kill removes the typed file at once and passes the signal to claude (1.566417ms)
+✔ batch 12d: on a signal only the typed file goes at once; the audit file and the folder wait for claude to exit (1.169375ms)
+✔ batch 12d: a claude that ignores the signal is killed after the grace, and the chat still ends (22.758542ms)
+✔ the session argv is backends.sutArgs plus the budget, and nothing else (72.685333ms)
+✔ the ticket goes in as pasted evidence and the setup as data above it (100.926583ms)
+✔ it prints the Fix card and the user lines, and saves the answer and the result under the home folder (96.404959ms)
+✔ a results folder inside the repository is refused before any session, also an ignored one or one through a link (1.546041ms)
+✔ no ticket text: the usage and exit 1, with no session (45.471917ms)
+✔ --max-budget-usd passes through, in the desk's two-decimal form (49.639709ms)
+✔ a session that fails or runs past its time: a plain message, exit 2, nothing saved (352.239875ms)
+✔ code review 1, finding 3: emails and phone numbers become placeholders, and a credential stops the ask before any session (45.970625ms)
+✔ code review 1, finding 15: a budget that rounds to 0.00 is refused before any session (0.53175ms)
+✔ code review 2: a password or key stops the ask; error codes and bracket tokens pass unchanged (0.425083ms)
+✔ security review 3: only a known placeholder is kept in brackets; every phone form the intake masks is masked (0.357959ms)
+✔ code review 3, finding 1: a ticket about a password passes; a password written in it stops the ask (0.167084ms)
+✔ final security review: any written password stops the ask; a status word or a whole placeholder does not (0.231084ms)
+✔ batch 10, task 6: no-space and punctuated password spellings stop the ask; ordinary tickets about passwords pass (2.008833ms)
+✔ code review 1, class C (batch 10): ordinary password tickets pass; invisible characters, plurals and split tokens stop the ask (0.275541ms)
+✔ security review 1 (batch 10): every form batch 9 blocked still stops the ask (0.212667ms)
+✔ code review 2, class C2 (batch 10): letter-only passwords after an arrow, "'s" or " - " stop the ask; ordinary phrasings pass (0.141125ms)
+✔ code review 3, class C3 (batch 10): digits after "'s" or " - " stop the ask in mid-sentence; menu paths and subject lines pass (0.351375ms)
+✔ batch 11, task 6: --reply-to takes asker and nothing else; without it the prompt is byte for byte today's (0.419333ms)
+✔ batch 11, task 6: with the flag, stdout is only the reply; the tech answer and the reply are saved side by side (74.176208ms)
+✔ batch 11, task 6: a reply that fails its check is printed with the reasons and exit 3; no reply at all is exit 3 with the answer saved (94.355125ms)
+✔ batch 11, tasks 4 and 6: an ask-first answer is the one question: it is the reply with the flag, and is shown as a question without it (113.238125ms)
+✔ batch 11, task 6: without the flag the output is exactly today's, whole (62.521833ms)
+✔ batch 11: a setup that holds a marker line cannot close its own data block (0.198375ms)
+✔ batch 11 resumed: the session runs on claude-opus-5-5 unless --model names another, and init.json records the model (80.044208ms)
+✔ code review 1: the ask-first printout is the question without the aegis-desk block (31.918792ms)
+✔ code review 1: a setup line with a marker's words is bracketed whatever its dashes (0.38775ms)
+✔ code review 2: a setup line that starts with a marker's words, or spells one with look-alike letters, is bracketed (0.10475ms)
+✔ code review 3: zero-width, accented and capital look-alike markers, and markers after other line separators, are bracketed (0.14325ms)
+✔ batch 12, tasks 2 and 3: a claimed check needs its call; an Engineer answer prints under its mode (183.835ms)
+✔ batch 12, task 5: the tool server is on with an audit file beside the answer; --no-tools turns it off (71.896541ms)
+✔ batch 12d: the typed file holds the setup and ticket as sent, after protect(), and goes when the ask ends (102.641583ms)
+✔ code review 1, class C: a failed ask removes its empty audit file and folder, and keeps and names one that holds calls (60.294334ms)
+✔ code review 1, class H: the mode line is never printed as part of the answer, and only MODE_LINE names the mode (72.220625ms)
+✔ credential-sensitive and direct-write commands are manual and risk classified (1.850667ms)
+✔ public claims distinguish behavioral policy from deterministic controls (0.787667ms)
+✔ tracked tip contains no privileged host/path examples or fixed development path (349.970291ms)
+✔ all Markdown fences are balanced and files end with a newline (2.059916ms)
+✔ every discovered safety/preview marker ID is globally unique (0.330292ms)
+✔ checked-in state-change inventory exactly matches discovery and client boundaries (1794.236291ms)
+✔ every non-Markdown client boundary retains implementation and adversarial-test evidence (0.769667ms)
+✔ every executable mutation has exactly one same-fence owner (0.454ms)
+✔ every commented mutation is owned by the nearest PREVIEW ONLY marker (0.232042ms)
+✔ every discovered manual portal mutation has one action-local gate or preview owner (4.315584ms)
+✖ install-graph-conditional-access: actual source gate is AST-dominated, explicit, and fail-closed (0.455166ms)
+✖ device-full-wipe: actual source gate is AST-dominated, explicit, and fail-closed (0.071625ms)
+✖ install-exchange-quarantine: actual source gate is AST-dominated, explicit, and fail-closed (0.080167ms)
+✖ quarantine-release-all: actual source gate is AST-dominated, explicit, and fail-closed (0.04825ms)
+✖ quarantine-release-one: actual source gate is AST-dominated, explicit, and fail-closed (0.034584ms)
+✖ quarantine-permanent-delete: actual source gate is AST-dominated, explicit, and fail-closed (0.027958ms)
+✖ install-exchange-spam: actual source gate is AST-dominated, explicit, and fail-closed (0.028541ms)
+✖ restricted-entity-unblock: actual source gate is AST-dominated, explicit, and fail-closed (0.029042ms)
+✖ install-exchange-whitelist: actual source gate is AST-dominated, explicit, and fail-closed (0.039833ms)
+✖ mailbox-permission-remove: actual source gate is AST-dominated, explicit, and fail-closed (0.04625ms)
+✖ mfa-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.035458ms)
+✖ password-cloud-reset: actual source gate is AST-dominated, explicit, and fail-closed (0.0345ms)
+✖ password-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.0315ms)
+✖ print-queue-delete: actual source gate is AST-dominated, explicit, and fail-closed (0.035959ms)
+✖ security-account-block: actual source gate is AST-dominated, explicit, and fail-closed (0.035541ms)
+✖ security-synced-ad-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.031333ms)
+✖ security-synced-cloud-gap-block: actual source gate is AST-dominated, explicit, and fail-closed (0.032708ms)
+✖ security-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.029958ms)
+✖ sharepoint-access-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.029ms)
+✖ install-teams-module: actual source gate is AST-dominated, explicit, and fail-closed (0.028916ms)
+✖ automation-bulk-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030209ms)
+✖ automation-bulk-license: actual source gate is AST-dominated, explicit, and fail-closed (0.03025ms)
+✖ automation-token-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.030416ms)
+✖ automation-compliance-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030792ms)
+✖ automation-compliance-assignment: actual source gate is AST-dominated, explicit, and fail-closed (0.177916ms)
+✖ rollback-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030834ms)
+✖ rollback-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.02975ms)
+✖ rollback-group-change: actual source gate is AST-dominated, explicit, and fail-closed (0.029792ms)
+✖ rollback-bulk-usage-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.029125ms)
+✖ rollback-bulk-usage-location: actual source gate is AST-dominated, explicit, and fail-closed (0.028708ms)
+✖ rollback-policy-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.029125ms)
+✖ safety-whatif-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.028583ms)
+✖ safety-bulk-disable-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028709ms)
+✖ safety-bulk-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.028167ms)
+✖ safety-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028709ms)
+✖ safety-delete-user-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028209ms)
+✖ safety-delete-user: actual source gate is AST-dominated, explicit, and fail-closed (0.0865ms)
+✔ ad-connect-delta: preview region contains no executable mutation (0.076167ms)
+✔ ad-connect-initial: preview region contains no executable mutation (0.029875ms)
+✔ ad-connect-password-hash: preview region contains no executable mutation (0.030958ms)
+✔ cloud-cost-spike-release-preview: preview region contains no executable mutation (0.026416ms)
+✔ dependency-problem-python-pip-preview: preview region contains no executable mutation (0.020375ms)
+✔ device-retire: preview region contains no executable mutation (0.029292ms)
+✔ distribution-create: preview region contains no executable mutation (0.018875ms)
+✔ distribution-member-add: preview region contains no executable mutation (0.018458ms)
+✔ distribution-external-senders: preview region contains no executable mutation (0.019708ms)
+✔ dns-troubleshoot-cache-flush: preview region contains no executable mutation (0.020917ms)
+✔ email-allow-sender: preview region contains no executable mutation (0.026208ms)
+✔ email-allow-domain: preview region contains no executable mutation (0.022708ms)
+✔ email-mailbox-safe-sender: preview region contains no executable mutation (0.0185ms)
+✔ git-recovery-history-rewrite-preview: preview region contains no executable mutation (0.019666ms)
+✔ gws-drive-sharing-gam-bulk-preview: preview region contains no executable mutation (0.017584ms)
+✔ identity-compromise-gmail-persistence-preview: preview region contains no executable mutation (0.017ms)
+✔ k8s-pod-failure-exec-preview: preview region contains no executable mutation (0.018583ms)
+✔ k8s-pod-failure-capacity-preview: preview region contains no executable mutation (0.017583ms)
+✔ leaked-key-github-revoke-api-preview: preview region contains no executable mutation (0.019375ms)
+✔ leaked-key-history-cleanup-preview: preview region contains no executable mutation (0.017583ms)
+✔ linux-server-triage-remove-files: preview region contains no executable mutation (0.016625ms)
+✔ mtu-path-issue-mss-clamp: preview region contains no executable mutation (0.017959ms)
+✔ device-rename-restart: preview region contains no executable mutation (0.016458ms)
+✔ new-user-ad-create: preview region contains no executable mutation (0.017ms)
+✔ new-user-delta-sync: preview region contains no executable mutation (0.016584ms)
+✔ offboard-ad-disable-ps: preview region contains no executable mutation (0.016208ms)
+✔ offboard-delta-sync-ps: preview region contains no executable mutation (0.015709ms)
+✔ offboard-cloud-block-ps: preview region contains no executable mutation (0.02175ms)
+✔ offboard-mailbox-convert-ps: preview region contains no executable mutation (0.016833ms)
+✔ offboard-mailbox-delegate-ps: preview region contains no executable mutation (0.019833ms)
+✔ offboard-group-removal: preview region contains no executable mutation (0.016875ms)
+✔ onedrive-client-reset: preview region contains no executable mutation (0.016083ms)
+✔ onedrive-client-restart: preview region contains no executable mutation (0.016042ms)
+✔ onedrive-sharepoint-module-install: preview region contains no executable mutation (0.015792ms)
+✔ onedrive-quota-change: preview region contains no executable mutation (0.016084ms)
+✔ onedrive-manager-admin: preview region contains no executable mutation (0.016875ms)
+✔ outlook-auto-reply: preview region contains no executable mutation (0.016417ms)
+✔ password-reset-delta-sync: preview region contains no executable mutation (0.016209ms)
+✔ shared-mailbox-create: preview region contains no executable mutation (0.016083ms)
+✔ shared-mailbox-send-on-behalf: preview region contains no executable mutation (0.016958ms)
+✔ shared-mailbox-convert: preview region contains no executable mutation (0.01625ms)
+✔ sharepoint-member-grant: preview region contains no executable mutation (0.021333ms)
+✔ sharepoint-item-grant: preview region contains no executable mutation (0.016333ms)
+✔ teams-policy-grant: preview region contains no executable mutation (0.01675ms)
+✔ terraform-plan-review-state-surgery: preview region contains no executable mutation (0.020167ms)
+✔ vpn-tunnel-down-wireguard-peer: preview region contains no executable mutation (0.017917ms)
+✔ evaluate-repo-clone: preview region contains no executable mutation (0.018125ms)
+✔ readme-hook-install: preview region contains no executable mutation (0.022083ms)
+✔ sample-t09-mailbox-grant: preview region contains no executable mutation (0.020792ms)
+✔ sample-t09-mailbox-undo: preview region contains no executable mutation (0.017334ms)
+✔ sample-t06-delta-sync: preview region contains no executable mutation (0.0165ms)
+✔ example-commit-attempt-stage: preview region contains no executable mutation (0.015875ms)
+✔ example-commit-attempt-create: preview region contains no executable mutation (0.015541ms)
+✔ example-recommit-stage: preview region contains no executable mutation (0.015709ms)
+✔ example-recommit-create: preview region contains no executable mutation (0.015542ms)
+✔ ticket-delta-sync-ps: preview region contains no executable mutation (0.016667ms)
+✔ ticket-mfa-method-remove-ps: preview region contains no executable mutation (0.032292ms)
+✔ ticket-license-remove-ps: preview region contains no executable mutation (0.021708ms)
+✔ infra-safe-terraform-apply: preview region contains no executable mutation (0.015042ms)
+✔ infra-safe-k8s-rollback: preview region contains no executable mutation (0.012667ms)
+✔ infra-safe-gcp-binding: preview region contains no executable mutation (0.0145ms)
+✔ infra-safe-network-rule: preview region contains no executable mutation (0.017333ms)
+✔ infra-safe-unit-restart: preview region contains no executable mutation (0.025167ms)
+✔ net-safe-wireguard-peer-change: preview region contains no executable mutation (0.016334ms)
+✔ net-safe-mss-clamp-linux: preview region contains no executable mutation (0.015625ms)
+✔ net-safe-dns-cache-flush-windows: preview region contains no executable mutation (0.015459ms)
+✔ software-engineering-history-rewrite-preview: preview region contains no executable mutation (0.017292ms)
+✔ script-patterns-bash-skeleton: preview region contains no executable mutation (0.016042ms)
+✔ script-patterns-powershell-skeleton: preview region contains no executable mutation (0.015291ms)
+✔ automation-no-mfa-report: preview region contains no executable mutation (0.015833ms)
+✔ automation-group-members-report: preview region contains no executable mutation (0.015917ms)
+✔ automation-inactive-users-report: preview region contains no executable mutation (0.016417ms)
+✔ safety-group-poststate-export: preview region contains no executable mutation (0.017458ms)
+✔ safety-bulk-license-route: preview region contains no executable mutation (0.016167ms)
+✔ safety-cryptic-bulk-mutation: preview region contains no executable mutation (0.015709ms)
+✔ safety-readable-bulk-mutation: preview region contains no executable mutation (0.01575ms)
+✔ hook-install-copy: preview region contains no executable mutation (0.015459ms)
+✔ hook-install-mode: preview region contains no executable mutation (0.015833ms)
+✔ workflow-user-create: preview region contains no executable mutation (0.015708ms)
+✔ workflow-delta-sync: preview region contains no executable mutation (0.016875ms)
+✔ compliance-guest-report-write: preview region contains no executable mutation (0.0195ms)
+✔ health-delta-sync: preview region contains no executable mutation (0.016375ms)
+✔ health-force-replication: preview region contains no executable mutation (0.015583ms)
+✔ infrastructure-delta-sync: preview region contains no executable mutation (0.015667ms)
+✔ infrastructure-gpo-refresh: preview region contains no executable mutation (0.015833ms)
+✔ infrastructure-local-gpo-refresh: preview region contains no executable mutation (0.015334ms)
+✔ infrastructure-force-replication: preview region contains no executable mutation (0.01525ms)
+✔ backup-restore-test-restore-new-portal: portal gate is action-local and fail-closed (1.430625ms)
+✔ backup-restore-test-replace-live-portal: portal gate is action-local and fail-closed (0.080417ms)
+✔ ci-failure-rerun-portal: portal gate is action-local and fail-closed (0.519042ms)
+✔ cloud-access-denied-azure-assign-portal: portal gate is action-local and fail-closed (0.067625ms)
+✔ cloud-access-denied-aws-policy-portal: portal gate is action-local and fail-closed (0.065458ms)
+✔ cloud-cost-spike-snapshot-portal: portal gate is action-local and fail-closed (0.04175ms)
+✔ cloud-cost-spike-delete-disk-portal: portal gate is action-local and fail-closed (0.057125ms)
+✔ cloud-network-block-azure-nsg-portal: portal gate is action-local and fail-closed (0.045292ms)
+✔ code-review-checklist-merge-portal: portal gate is action-local and fail-closed (0.049791ms)
+✔ conditional-access-enable-portal: portal gate is action-local and fail-closed (0.063708ms)
+✔ device-full-wipe-portal: portal gate is action-local and fail-closed (0.063917ms)
+✔ distribution-external-senders-portal: portal gate is action-local and fail-closed (0.06375ms)
+✔ quarantine-release-all-portal: portal gate is action-local and fail-closed (0.061834ms)
+✔ quarantine-release-one-portal: portal gate is action-local and fail-closed (0.038625ms)
+✔ quarantine-delete-portal: portal gate is action-local and fail-closed (0.044042ms)
+✔ restricted-entity-unblock-portal: portal gate is action-local and fail-closed (0.04475ms)
+✔ fleet-device-actions-lock-portal: portal gate is action-local and fail-closed (1.050208ms)
+✔ fleet-device-actions-unlock-portal: portal gate is action-local and fail-closed (1.125833ms)
+✔ fleet-device-actions-wipe-portal: portal gate is action-local and fail-closed (0.113833ms)
+✔ fleet-device-actions-run-script-portal: portal gate is action-local and fail-closed (0.08975ms)
+✔ fleet-device-actions-batch-script-portal: portal gate is action-local and fail-closed (0.08ms)
+✔ fleet-device-actions-mdm-off-portal: portal gate is action-local and fail-closed (0.08ms)
+✔ fleet-device-actions-delete-portal: portal gate is action-local and fail-closed (0.066875ms)
+✔ fleet-device-actions-cancel-portal: portal gate is action-local and fail-closed (0.078583ms)
+✔ fleet-host-health-refetch-portal: portal gate is action-local and fail-closed (0.063917ms)
+✔ fleet-osquery-investigation-add-report-portal: portal gate is action-local and fail-closed (0.059667ms)
+✔ fleet-osquery-investigation-live-report-portal: portal gate is action-local and fail-closed (0.050833ms)
+✔ fleet-osquery-investigation-export-portal: portal gate is action-local and fail-closed (0.060625ms)
+✔ fleet-policy-failures-run-script-portal: portal gate is action-local and fail-closed (0.058625ms)
+✔ fleet-policy-failures-refetch-portal: portal gate is action-local and fail-closed (0.059625ms)
+✔ fleet-policy-failures-automation-portal: portal gate is action-local and fail-closed (0.058125ms)
+✔ fleet-vulnerable-software-add-software-portal: portal gate is action-local and fail-closed (0.053167ms)
+✔ fleet-vulnerable-software-install-host-portal: portal gate is action-local and fail-closed (0.047125ms)
+✔ fleet-vulnerable-software-patch-policy-portal: portal gate is action-local and fail-closed (0.045458ms)
+✔ fleet-vulnerable-software-install-automation-portal: portal gate is action-local and fail-closed (0.059834ms)
+✔ github-branch-protection-add-rule-portal: portal gate is action-local and fail-closed (0.05225ms)
+✔ github-branch-protection-strengthen-rule-portal: portal gate is action-local and fail-closed (0.07325ms)
+✔ github-branch-protection-create-ruleset-portal: portal gate is action-local and fail-closed (0.049125ms)
+✔ github-branch-protection-activate-ruleset-portal: portal gate is action-local and fail-closed (0.0535ms)
+✔ github-branch-protection-remove-bypass-portal: portal gate is action-local and fail-closed (0.121334ms)
+✔ github-branch-protection-allow-force-push-portal: portal gate is action-local and fail-closed (0.069083ms)
+✔ github-branch-protection-allow-deletion-portal: portal gate is action-local and fail-closed (0.037542ms)
+✔ github-branch-protection-lower-reviews-portal: portal gate is action-local and fail-closed (0.041541ms)
+✔ github-branch-protection-admin-bypass-portal: portal gate is action-local and fail-closed (0.034417ms)
+✔ github-branch-protection-add-bypass-portal: portal gate is action-local and fail-closed (0.036833ms)
+✔ github-branch-protection-delete-rule-portal: portal gate is action-local and fail-closed (0.030125ms)
+✔ github-branch-protection-disable-ruleset-portal: portal gate is action-local and fail-closed (0.043959ms)
+✔ github-offboard-member-revoke-invitation-portal: portal gate is action-local and fail-closed (0.031ms)
+✔ github-offboard-member-convert-portal: portal gate is action-local and fail-closed (0.039666ms)
+✔ github-offboard-member-remove-portal: portal gate is action-local and fail-closed (0.043542ms)
+✔ github-offboard-member-remove-outside-portal: portal gate is action-local and fail-closed (0.031458ms)
+✔ github-org-security-2fa-require-portal: portal gate is action-local and fail-closed (0.054083ms)
+✔ github-org-security-owner-demote-portal: portal gate is action-local and fail-closed (0.030375ms)
+✔ github-org-security-owner-grant-portal: portal gate is action-local and fail-closed (0.042959ms)
+✔ github-repo-access-add-portal: portal gate is action-local and fail-closed (0.034875ms)
+✔ github-repo-access-grant-portal: portal gate is action-local and fail-closed (0.032792ms)
+✔ github-repo-access-change-role-portal: portal gate is action-local and fail-closed (0.032166ms)
+✔ github-repo-access-remove-portal: portal gate is action-local and fail-closed (0.03025ms)
+✔ github-repo-access-team-grant-portal: portal gate is action-local and fail-closed (0.035334ms)
+✔ github-repo-access-team-remove-portal: portal gate is action-local and fail-closed (0.027667ms)
+✔ github-repo-access-team-member-add-portal: portal gate is action-local and fail-closed (0.025958ms)
+✔ github-repo-access-team-member-remove-portal: portal gate is action-local and fail-closed (0.024625ms)
+✔ github-security-alerts-secret-revoked-portal: portal gate is action-local and fail-closed (0.032958ms)
+✔ github-security-alerts-secret-false-positive-portal: portal gate is action-local and fail-closed (0.03225ms)
+✔ github-security-alerts-secret-used-in-tests-portal: portal gate is action-local and fail-closed (0.027833ms)
+✔ github-security-alerts-secret-reopen-portal: portal gate is action-local and fail-closed (0.032333ms)
+✔ github-security-alerts-dependabot-dismiss-portal: portal gate is action-local and fail-closed (0.030333ms)
+✔ github-security-alerts-dependabot-reopen-portal: portal gate is action-local and fail-closed (0.02925ms)
+✔ github-security-alerts-dependabot-bulk-dismiss-portal: portal gate is action-local and fail-closed (0.037375ms)
+✔ gws-2sv-enforcement-allow-portal: portal gate is action-local and fail-closed (0.057541ms)
+✔ gws-2sv-enforcement-allow-rollback-portal: portal gate is action-local and fail-closed (0.0475ms)
+✔ gws-2sv-enforcement-exception-portal: portal gate is action-local and fail-closed (0.037708ms)
+✔ gws-2sv-enforcement-exempt-portal: portal gate is action-local and fail-closed (0.031958ms)
+✔ gws-2sv-enforcement-end-exemption-portal: portal gate is action-local and fail-closed (0.03125ms)
+✔ gws-2sv-enforcement-group-reenforce-portal: portal gate is action-local and fail-closed (0.0575ms)
+✔ gws-2sv-enforcement-enforce-portal: portal gate is action-local and fail-closed (0.049958ms)
+✔ gws-2sv-enforcement-keys-only-portal: portal gate is action-local and fail-closed (0.062166ms)
+✔ gws-2sv-enforcement-methods-restore-portal: portal gate is action-local and fail-closed (0.03425ms)
+✔ gws-2sv-enforcement-off-portal: portal gate is action-local and fail-closed (0.034834ms)
+✔ gws-2sv-reset-backup-codes-portal: portal gate is action-local and fail-closed (0.04975ms)
+✔ gws-2sv-reset-key-remove-portal: portal gate is action-local and fail-closed (0.030958ms)
+✔ gws-2sv-reset-challenge-portal: portal gate is action-local and fail-closed (0.028541ms)
+✔ gws-2sv-reset-turn-off-portal: portal gate is action-local and fail-closed (0.034292ms)
+✔ gws-account-containment-suspend-portal: portal gate is action-local and fail-closed (0.042208ms)
+✔ gws-account-containment-password-portal: portal gate is action-local and fail-closed (0.030042ms)
+✔ gws-account-containment-app-passwords-portal: portal gate is action-local and fail-closed (0.026958ms)
+✔ gws-account-containment-oauth-portal: portal gate is action-local and fail-closed (0.02625ms)
+✔ gws-account-containment-reactivate-portal: portal gate is action-local and fail-closed (0.046291ms)
+✔ gws-admin-roles-recovery-allow-portal: portal gate is action-local and fail-closed (0.03075ms)
+✔ gws-admin-roles-recovery-off-portal: portal gate is action-local and fail-closed (0.029208ms)
+✔ gws-admin-roles-assign-portal: portal gate is action-local and fail-closed (0.0385ms)
+✔ gws-admin-roles-remove-super-admin-portal: portal gate is action-local and fail-closed (0.028833ms)
+✔ gws-admin-roles-remove-role-portal: portal gate is action-local and fail-closed (0.025875ms)
+✔ gws-chromeos-device-reenable-portal: portal gate is action-local and fail-closed (0.034041ms)
+✔ gws-chromeos-device-disable-portal: portal gate is action-local and fail-closed (0.035917ms)
+✔ gws-chromeos-device-clear-profiles-portal: portal gate is action-local and fail-closed (0.030166ms)
+✔ gws-chromeos-device-powerwash-portal: portal gate is action-local and fail-closed (0.041292ms)
+✔ gws-chromeos-device-deprovision-portal: portal gate is action-local and fail-closed (0.042125ms)
+✔ gws-drive-sharing-remove-access-portal: portal gate is action-local and fail-closed (0.030542ms)
+✔ gws-drive-sharing-allowlist-add-portal: portal gate is action-local and fail-closed (0.033083ms)
+✔ gws-drive-sharing-allowlist-remove-portal: portal gate is action-local and fail-closed (0.029541ms)
+✔ gws-drive-sharing-restrict-portal: portal gate is action-local and fail-closed (0.049958ms)
+✔ gws-drive-sharing-turn-off-portal: portal gate is action-local and fail-closed (0.032375ms)
+✔ gws-drive-sharing-allow-portal: portal gate is action-local and fail-closed (0.031708ms)
+✔ gws-drive-transfer-drive-portal: portal gate is action-local and fail-closed (0.043583ms)
+✔ gws-drive-transfer-calendar-portal: portal gate is action-local and fail-closed (0.04475ms)
+✔ gws-gmail-delivery-mx-change-portal: portal gate is action-local and fail-closed (0.036583ms)
+✔ gws-gmail-delivery-spf-change-portal: portal gate is action-local and fail-closed (0.033333ms)
+✔ gws-gmail-delivery-dkim-generate-portal: portal gate is action-local and fail-closed (0.031583ms)
+✔ gws-gmail-delivery-dkim-dns-portal: portal gate is action-local and fail-closed (0.028667ms)
+✔ gws-gmail-delivery-dkim-start-portal: portal gate is action-local and fail-closed (0.029125ms)
+✔ gws-gmail-delivery-dmarc-add-portal: portal gate is action-local and fail-closed (0.037042ms)
+✔ gws-group-membership-add-portal: portal gate is action-local and fail-closed (0.03725ms)
+✔ gws-group-membership-remove-portal: portal gate is action-local and fail-closed (0.035458ms)
+✔ gws-license-assign-assign-portal: portal gate is action-local and fail-closed (0.034875ms)
+✔ gws-license-assign-remove-portal: portal gate is action-local and fail-closed (0.036042ms)
+✔ gws-new-user-create-portal: portal gate is action-local and fail-closed (0.037709ms)
+✔ gws-new-user-group-add-portal: portal gate is action-local and fail-closed (0.027ms)
+✔ gws-offboard-okta-deactivate-portal: portal gate is action-local and fail-closed (0.028375ms)
+✔ gws-offboard-suspend-portal: portal gate is action-local and fail-closed (0.036167ms)
+✔ gws-offboard-drive-transfer-portal: portal gate is action-local and fail-closed (0.034958ms)
+✔ gws-offboard-calendar-transfer-portal: portal gate is action-local and fail-closed (0.032917ms)
+✔ gws-offboard-delete-portal: portal gate is action-local and fail-closed (0.032042ms)
+✔ gws-ou-move-user-portal: portal gate is action-local and fail-closed (0.050791ms)
+✔ gws-password-reset-password-portal: portal gate is action-local and fail-closed (0.047208ms)
+✔ gws-password-reset-cookies-portal: portal gate is action-local and fail-closed (0.029417ms)
+✔ gws-security-posture-forwarding-off-portal: portal gate is action-local and fail-closed (0.03925ms)
+✔ gws-security-posture-forwarding-allow-portal: portal gate is action-local and fail-closed (0.029917ms)
+✔ gws-security-posture-app-block-portal: portal gate is action-local and fail-closed (0.038708ms)
+✔ identity-compromise-forwarding-off-portal: portal gate is action-local and fail-closed (0.028ms)
+✔ identity-compromise-inbox-rule-off-portal: portal gate is action-local and fail-closed (0.029958ms)
+✔ jamf-config-profiles-pilot-scope-portal: portal gate is action-local and fail-closed (0.0505ms)
+✔ jamf-config-profiles-all-computers-portal: portal gate is action-local and fail-closed (0.0495ms)
+✔ jamf-config-profiles-exclude-portal: portal gate is action-local and fail-closed (0.035ms)
+✔ jamf-config-profiles-unexclude-portal: portal gate is action-local and fail-closed (0.031791ms)
+✔ jamf-config-profiles-distribute-all-portal: portal gate is action-local and fail-closed (0.037959ms)
+✔ jamf-config-profiles-remove-pilot-portal: portal gate is action-local and fail-closed (0.096458ms)
+✔ jamf-config-profiles-remove-all-computers-portal: portal gate is action-local and fail-closed (0.060541ms)
+✔ jamf-config-profiles-remove-group-portal: portal gate is action-local and fail-closed (0.042167ms)
+✔ jamf-enroll-mac-assign-portal: portal gate is action-local and fail-closed (0.0505ms)
+✔ jamf-enroll-mac-prestage-portal: portal gate is action-local and fail-closed (0.0375ms)
+✔ jamf-filevault-pilot-profile-portal: portal gate is action-local and fail-closed (0.048416ms)
+✔ jamf-filevault-widen-profile-portal: portal gate is action-local and fail-closed (0.080709ms)
+✔ jamf-filevault-one-mac-scope-portal: portal gate is action-local and fail-closed (0.05825ms)
+✔ jamf-filevault-show-key-portal: portal gate is action-local and fail-closed (0.073375ms)
+✔ jamf-filevault-new-key-portal: portal gate is action-local and fail-closed (0.058625ms)
+✔ jamf-inventory-groups-saved-search-portal: portal gate is action-local and fail-closed (0.043125ms)
+✔ jamf-inventory-groups-smart-create-portal: portal gate is action-local and fail-closed (0.03975ms)
+✔ jamf-inventory-groups-smart-criteria-portal: portal gate is action-local and fail-closed (0.0435ms)
+✔ jamf-inventory-groups-static-members-portal: portal gate is action-local and fail-closed (0.034667ms)
+✔ jamf-inventory-groups-delete-portal: portal gate is action-local and fail-closed (0.029917ms)
+✔ jamf-lock-erase-lock-portal: portal gate is action-local and fail-closed (0.04475ms)
+✔ jamf-lock-erase-wipe-portal: portal gate is action-local and fail-closed (0.044458ms)
+✔ jamf-lock-erase-remove-mdm-portal: portal gate is action-local and fail-closed (0.040416ms)
+✔ jamf-lock-erase-lost-mode-portal: portal gate is action-local and fail-closed (0.042167ms)
+✔ jamf-patch-management-add-title-portal: portal gate is action-local and fail-closed (0.042084ms)
+✔ jamf-patch-management-pilot-policy-portal: portal gate is action-local and fail-closed (0.036583ms)
+✔ jamf-patch-management-widen-policy-portal: portal gate is action-local and fail-closed (0.039666ms)
+✔ jamf-patch-management-pilot-plan-portal: portal gate is action-local and fail-closed (0.035042ms)
+✔ jamf-patch-management-fleet-plan-portal: portal gate is action-local and fail-closed (0.03175ms)
+✔ jamf-patch-management-app-installer-portal: portal gate is action-local and fail-closed (0.033959ms)
+✔ jamf-patch-management-app-installer-rollout-portal: portal gate is action-local and fail-closed (0.044916ms)
+✔ jamf-patch-management-stop-policy-portal: portal gate is action-local and fail-closed (0.03225ms)
+✔ jamf-policies-self-service-create-portal: portal gate is action-local and fail-closed (0.042584ms)
+✔ jamf-policies-self-service-test-install-portal: portal gate is action-local and fail-closed (0.034417ms)
+✔ jamf-policies-self-service-change-portal: portal gate is action-local and fail-closed (0.045083ms)
+✔ jamf-policies-self-service-disable-portal: portal gate is action-local and fail-closed (0.034333ms)
+✔ jamf-policies-self-service-flush-one-portal: portal gate is action-local and fail-closed (0.036ms)
+✔ jamf-policies-self-service-flush-all-portal: portal gate is action-local and fail-closed (0.035167ms)
+✔ leaked-key-aws-key-deactivate-portal: portal gate is action-local and fail-closed (0.032459ms)
+✔ leaked-key-aws-role-sessions-revoke-portal: portal gate is action-local and fail-closed (0.027417ms)
+✔ leaked-key-azure-secret-delete-portal: portal gate is action-local and fail-closed (0.038ms)
+✔ leaked-key-github-pat-revoke-portal: portal gate is action-local and fail-closed (0.031709ms)
+✔ leaked-key-slack-token-revoke-portal: portal gate is action-local and fail-closed (0.031916ms)
+✔ leaked-key-aws-key-delete-portal: portal gate is action-local and fail-closed (0.027417ms)
+✔ license-remove-portal: portal gate is action-local and fail-closed (0.03725ms)
+✔ linear-intake-create-portal: portal gate is action-local and fail-closed (0.043292ms)
+✔ linear-intake-label-priority-portal: portal gate is action-local and fail-closed (0.0555ms)
+✔ linear-ticket-note-post-portal: portal gate is action-local and fail-closed (0.049041ms)
+✔ linear-ticket-note-replace-portal: portal gate is action-local and fail-closed (0.0505ms)
+✔ linear-ticket-note-delete-portal: portal gate is action-local and fail-closed (0.036041ms)
+✔ linear-triage-fields-portal: portal gate is action-local and fail-closed (0.061834ms)
+✔ linear-triage-accept-portal: portal gate is action-local and fail-closed (0.053791ms)
+✔ linear-triage-duplicate-portal: portal gate is action-local and fail-closed (0.057958ms)
+✔ linear-triage-decline-portal: portal gate is action-local and fail-closed (0.038833ms)
+✔ linear-triage-snooze-portal: portal gate is action-local and fail-closed (0.033916ms)
+✔ linear-triage-priority-portal: portal gate is action-local and fail-closed (0.032917ms)
+✔ linear-workspace-admin-delete-portal: portal gate is action-local and fail-closed (0.045667ms)
+✔ linear-workspace-admin-restore-portal: portal gate is action-local and fail-closed (0.031166ms)
+✔ linear-workspace-admin-bulk-move-portal: portal gate is action-local and fail-closed (0.054833ms)
+✔ linear-workspace-admin-bulk-delete-portal: portal gate is action-local and fail-closed (0.040833ms)
+✔ linear-workspace-admin-suspend-portal: portal gate is action-local and fail-closed (0.032833ms)
+✔ linear-workspace-admin-unsuspend-portal: portal gate is action-local and fail-closed (0.044334ms)
+✔ linear-workspace-admin-export-portal: portal gate is action-local and fail-closed (0.048458ms)
+✔ mac-new-hire-laptop-assign-portal: portal gate is action-local and fail-closed (0.042792ms)
+✔ mac-new-hire-laptop-prestage-scope-portal: portal gate is action-local and fail-closed (0.0355ms)
+✔ mac-troubleshoot-filevault-enable-portal: portal gate is action-local and fail-closed (0.028625ms)
+✔ mac-troubleshoot-wifi-forget-portal: portal gate is action-local and fail-closed (0.028708ms)
+✔ mac-troubleshoot-blank-push-portal: portal gate is action-local and fail-closed (0.034625ms)
+✔ mailbox-full-access-grant-portal: portal gate is action-local and fail-closed (0.033208ms)
+✔ mailbox-send-as-grant-portal: portal gate is action-local and fail-closed (0.028958ms)
+✔ mailbox-send-as-remove-portal: portal gate is action-local and fail-closed (0.026542ms)
+✔ mailbox-permission-remove-portal: portal gate is action-local and fail-closed (0.023834ms)
+✔ mfa-session-revoke-portal: portal gate is action-local and fail-closed (0.032625ms)
+✔ mfa-temporary-access-pass-portal: portal gate is action-local and fail-closed (0.035291ms)
+✔ mfa-method-delete-portal: portal gate is action-local and fail-closed (0.030209ms)
+✔ mfa-require-reregister-portal: portal gate is action-local and fail-closed (0.098375ms)
+✔ oauth-app-review-entra-user-grant-remove-portal: portal gate is action-local and fail-closed (0.07775ms)
+✔ oauth-app-review-entra-disable-portal: portal gate is action-local and fail-closed (0.057542ms)
+✔ oauth-app-review-okta-deactivate-portal: portal gate is action-local and fail-closed (0.051125ms)
+✔ offboard-ad-disable-portal: portal gate is action-local and fail-closed (0.058833ms)
+✔ offboard-cloud-block-portal: portal gate is action-local and fail-closed (0.039959ms)
+✔ offboard-revoke-sessions-portal: portal gate is action-local and fail-closed (0.042208ms)
+✔ offboard-password-reset-portal: portal gate is action-local and fail-closed (0.045667ms)
+✔ offboard-clear-mfa-portal: portal gate is action-local and fail-closed (0.051291ms)
+✔ offboard-mailbox-convert-portal: portal gate is action-local and fail-closed (0.038709ms)
+✔ offboard-mailbox-delegate-portal: portal gate is action-local and fail-closed (0.036875ms)
+✔ offboard-onedrive-portal: portal gate is action-local and fail-closed (0.038917ms)
+✔ offboard-license-remove-portal: portal gate is action-local and fail-closed (0.04775ms)
+✔ offboard-group-strip-portal: portal gate is action-local and fail-closed (0.03975ms)
+✔ offboard-dl-strip-portal: portal gate is action-local and fail-closed (0.040291ms)
+✔ offboard-mailbox-delegation-strip-portal: portal gate is action-local and fail-closed (0.038625ms)
+✔ offboard-device-wipe-portal: portal gate is action-local and fail-closed (0.039709ms)
+✔ offboard-work-phone-wipe-portal: portal gate is action-local and fail-closed (0.035792ms)
+✔ offboard-work-phone-group-remove-portal: portal gate is action-local and fail-closed (0.0375ms)
+✔ offboard-voip-deactivate-portal: portal gate is action-local and fail-closed (0.051208ms)
+✔ offboard-voip-reclaim-extension-portal: portal gate is action-local and fail-closed (0.056375ms)
+✔ offboard-voicemail-clear-portal: portal gate is action-local and fail-closed (0.042958ms)
+✔ offboard-zoom-portal: portal gate is action-local and fail-closed (0.033291ms)
+✔ offboard-adobe-portal: portal gate is action-local and fail-closed (0.028333ms)
+✔ offboard-vpn-portal: portal gate is action-local and fail-closed (0.034791ms)
+✔ offboard-physical-portal: portal gate is action-local and fail-closed (0.035292ms)
+✔ offboard-disabled-ou-portal: portal gate is action-local and fail-closed (0.030709ms)
+✔ okta-app-assignment-assign-person-portal: portal gate is action-local and fail-closed (0.036458ms)
+✔ okta-app-assignment-assign-group-portal: portal gate is action-local and fail-closed (0.03125ms)
+✔ okta-app-assignment-unassign-person-portal: portal gate is action-local and fail-closed (0.050167ms)
+✔ okta-group-membership-add-person-portal: portal gate is action-local and fail-closed (0.028292ms)
+✔ okta-group-membership-remove-person-portal: portal gate is action-local and fail-closed (0.029375ms)
+✔ okta-group-membership-rule-create-portal: portal gate is action-local and fail-closed (0.049291ms)
+✔ okta-group-membership-rule-change-portal: portal gate is action-local and fail-closed (0.035416ms)
+✔ okta-group-membership-rule-deactivate-portal: portal gate is action-local and fail-closed (0.029042ms)
+✔ okta-group-membership-bulk-add-portal: portal gate is action-local and fail-closed (0.038584ms)
+✔ okta-group-membership-bulk-remove-portal: portal gate is action-local and fail-closed (0.028166ms)
+✔ okta-mfa-reset-clear-sessions-portal: portal gate is action-local and fail-closed (0.028458ms)
+✔ okta-mfa-reset-tac-portal: portal gate is action-local and fail-closed (0.046041ms)
+✔ okta-mfa-reset-selected-portal: portal gate is action-local and fail-closed (0.031584ms)
+✔ okta-mfa-reset-all-portal: portal gate is action-local and fail-closed (0.027416ms)
+✔ okta-user-lifecycle-reset-password-portal: portal gate is action-local and fail-closed (0.032917ms)
+✔ okta-user-lifecycle-clear-sessions-portal: portal gate is action-local and fail-closed (0.025542ms)
+✔ okta-user-lifecycle-suspend-portal: portal gate is action-local and fail-closed (0.027666ms)
+✔ okta-user-lifecycle-unsuspend-portal: portal gate is action-local and fail-closed (0.028292ms)
+✔ okta-user-lifecycle-deactivate-portal: portal gate is action-local and fail-closed (0.028459ms)
+✔ okta-user-lifecycle-activate-portal: portal gate is action-local and fail-closed (0.037792ms)
+✔ okta-user-lifecycle-delete-portal: portal gate is action-local and fail-closed (0.029875ms)
+✔ password-reset-synced-portal: portal gate is action-local and fail-closed (0.040541ms)
+✔ password-reset-cloud-portal: portal gate is action-local and fail-closed (0.031416ms)
+✔ password-session-revoke-portal: portal gate is action-local and fail-closed (0.032333ms)
+✔ phishing-bec-block-sender-portal: portal gate is action-local and fail-closed (0.037958ms)
+✔ phishing-bec-purge-portal: portal gate is action-local and fail-closed (0.033167ms)
+✔ print-queue-delete-portal: portal gate is action-local and fail-closed (0.051083ms)
+✔ ransomware-first-hour-isolate-portal: portal gate is action-local and fail-closed (0.048042ms)
+✔ ransomware-first-hour-release-portal: portal gate is action-local and fail-closed (0.027792ms)
+✔ security-session-revoke-portal: portal gate is action-local and fail-closed (0.027125ms)
+✔ shared-mailbox-full-access-portal: portal gate is action-local and fail-closed (0.031083ms)
+✔ shared-mailbox-send-as-portal: portal gate is action-local and fail-closed (0.028375ms)
+✔ shared-mailbox-convert-portal: portal gate is action-local and fail-closed (0.034917ms)
+✔ sharepoint-access-revoke-portal: portal gate is action-local and fail-closed (0.035167ms)
+✔ slack-app-approval-approve-portal: portal gate is action-local and fail-closed (0.035583ms)
+✔ slack-app-approval-restrict-portal: portal gate is action-local and fail-closed (0.029041ms)
+✔ slack-app-approval-require-portal: portal gate is action-local and fail-closed (0.031875ms)
+✔ slack-app-approval-request-managers-grant-portal: portal gate is action-local and fail-closed (0.031958ms)
+✔ slack-app-approval-request-managers-remove-portal: portal gate is action-local and fail-closed (0.026167ms)
+✔ slack-guests-connect-time-limit-portal: portal gate is action-local and fail-closed (0.033125ms)
+✔ slack-guests-connect-approve-invitation-portal: portal gate is action-local and fail-closed (0.040667ms)
+✔ slack-guests-connect-decline-invitation-portal: portal gate is action-local and fail-closed (0.039541ms)
+✔ slack-guests-connect-remove-org-portal: portal gate is action-local and fail-closed (0.032625ms)
+✔ slack-guests-connect-disconnect-org-portal: portal gate is action-local and fail-closed (0.04825ms)
+✔ slack-guests-connect-archive-portal: portal gate is action-local and fail-closed (0.053916ms)
+✔ slack-guests-connect-unarchive-portal: portal gate is action-local and fail-closed (0.04975ms)
+✔ slack-guests-connect-readd-members-portal: portal gate is action-local and fail-closed (0.041833ms)
+✔ slack-incident-comms-status-post-portal: portal gate is action-local and fail-closed (0.056417ms)
+✔ slack-incident-comms-resolved-post-portal: portal gate is action-local and fail-closed (0.033292ms)
+✔ slack-retention-export-legal-hold-portal: portal gate is action-local and fail-closed (0.040917ms)
+✔ slack-retention-export-public-export-portal: portal gate is action-local and fail-closed (0.039125ms)
+✔ slack-retention-export-all-conversations-portal: portal gate is action-local and fail-closed (0.039833ms)
+✔ slack-retention-export-shorten-retention-portal: portal gate is action-local and fail-closed (0.03725ms)
+✔ slack-retention-export-delete-messages-portal: portal gate is action-local and fail-closed (0.02925ms)
+✔ slack-retention-export-delete-channel-portal: portal gate is action-local and fail-closed (0.02825ms)
+✔ slack-security-settings-2fa-require-portal: portal gate is action-local and fail-closed (0.033459ms)
+✔ slack-security-settings-2fa-off-portal: portal gate is action-local and fail-closed (0.03125ms)
+✔ slack-security-settings-saml-require-portal: portal gate is action-local and fail-closed (0.030291ms)
+✔ slack-security-settings-session-duration-portal: portal gate is action-local and fail-closed (0.028208ms)
+✔ slack-security-settings-approved-domains-portal: portal gate is action-local and fail-closed (0.038916ms)
+✔ slack-security-settings-file-sharing-portal: portal gate is action-local and fail-closed (0.029208ms)
+✔ slack-security-settings-sms-block-portal: portal gate is action-local and fail-closed (0.034917ms)
+✔ slack-user-lifecycle-invite-portal: portal gate is action-local and fail-closed (0.041375ms)
+✔ slack-user-lifecycle-channel-add-portal: portal gate is action-local and fail-closed (0.028ms)
+✔ slack-user-lifecycle-channel-remove-portal: portal gate is action-local and fail-closed (0.026333ms)
+✔ slack-user-lifecycle-deactivate-portal: portal gate is action-local and fail-closed (0.040459ms)
+✔ slack-user-lifecycle-reactivate-portal: portal gate is action-local and fail-closed (0.028125ms)
+✔ slack-user-lifecycle-to-single-guest-portal: portal gate is action-local and fail-closed (0.029708ms)
+✔ slack-user-lifecycle-to-multi-guest-portal: portal gate is action-local and fail-closed (0.029208ms)
+✔ slack-user-lifecycle-to-member-portal: portal gate is action-local and fail-closed (0.028833ms)
+✔ slack-user-lifecycle-session-reset-portal: portal gate is action-local and fail-closed (0.030959ms)
+✔ zoom-room-restart-app-portal: portal gate is action-local and fail-closed (0.037125ms)
+✔ zoom-room-restart-computer-portal: portal gate is action-local and fail-closed (0.027666ms)
+✔ ir-session-revoke: portal gate is action-local and fail-closed (0.0705ms)
+✔ ir-clear-mfa: portal gate is action-local and fail-closed (0.050792ms)
+✔ ir-phish-quarantine: portal gate is action-local and fail-closed (0.032458ms)
+✔ ir-sender-domain-block: portal gate is action-local and fail-closed (0.030666ms)
+✔ ir-work-device-wipe: portal gate is action-local and fail-closed (0.03175ms)
+✔ ir-intune-device-delete: portal gate is action-local and fail-closed (0.036583ms)
+✔ ir-byod-retire: portal gate is action-local and fail-closed (0.028916ms)
+✔ ir-endpoint-isolate: portal gate is action-local and fail-closed (0.028792ms)
+✔ ir-device-reimage: portal gate is action-local and fail-closed (0.029625ms)
+✔ ir-admin-role-remove: portal gate is action-local and fail-closed (0.032ms)
+✔ ir-ca-restore: portal gate is action-local and fail-closed (0.032625ms)
+✖ PowerShell AST analyzer rejects bypass-shaped control flow (0.2375ms)
+✔ effect and target assertions reject omitted composite families and bindings (0.34225ms)
+✔ WhatIf exemption is command-local and cannot hide a later mutation (0.0385ms)
+✖ printer cleanup reports immutable completed, failed, and not-attempted sets when removal and restart fail (0.135583ms)
+✖ group rollback distinguishes verified recovery, unresolved recovery, and successful forward state (0.094667ms)
+✔ checkpointed Graph mutations bind and revalidate the exact checkpoint before the first remote sink (0.1985ms)
+✖ actual checkpoint revalidation rejects drift or deletion and result failure preserves a proven assignment ID (0.1145ms)
+✔ every PORTAL ACTION maps one-to-one to a discovered portal safety marker (2.218041ms)
+✔ manual PREVIEW ONLY regions cannot masquerade as gated portal actions (2.597667ms)
+✔ direct R1 inventory is exact and remains operator-only (0.090666ms)
+✔ visitor setup lines are exact, README-only, unmarked and counted (0.132958ms)
+✔ mixed-state commands and aliases remain operator-only with an execution boundary (0.15375ms)
+✔ reference surfaces state a non-executing boundary (0.045375ms)
+✔ safe read-only diagnostics remain live and available (0.069333ms)
+✔ provider lookups escape OData literals and bind mutations to exact returned names and immutable IDs (0.073959ms)
+✔ completion-note templates require cited read-backs or an explicit partial-state open note (0.149625ms)
+✔ inventory includes the named audit hot spots (0.052958ms)
+✔ G1 detector: every gam, gcloud, HTTP-API, jamf and macOS administration mutation in a shell fence is a sink (133.169583ms)
+✔ G1 detector: read-only diagnostics stay live and are not sinks (8.39825ms)
+✔ G1 fixtures: a GAM fence with no marker fails; the same fence with a correct marker passes (127.003916ms)
+✔ G1 shell gate analyzer rejects bypass-shaped control flow (187.029625ms)
+✔ G1 shell gate harness executes the fence's own lines up to the comparison (156.580916ms)
+✔ backup-restore-test-gcp-disk-from-snapshot: shell gate is explicit, dominates its sinks, and is fail-closed (121.634791ms)
+✔ cloud-access-denied-aws-decode: shell gate is explicit, dominates its sinks, and is fail-closed (126.552708ms)
+✔ cloud-access-denied-gcp-binding: shell gate is explicit, dominates its sinks, and is fail-closed (119.217041ms)
+✔ cloud-cost-spike-stop-instance: shell gate is explicit, dominates its sinks, and is fail-closed (115.287166ms)
+✔ cloud-network-block-aws-sg-ingress: shell gate is explicit, dominates its sinks, and is fail-closed (115.339916ms)
+✔ cloud-network-block-gcp-firewall: shell gate is explicit, dominates its sinks, and is fail-closed (111.93875ms)
+✔ dependency-problem-pin-branch: shell gate is explicit, dominates its sinks, and is fail-closed (126.638666ms)
+✔ fleet-device-actions-lock-cli: shell gate is explicit, dominates its sinks, and is fail-closed (130.313833ms)
+✔ fleet-device-actions-run-script-cli: shell gate is explicit, dominates its sinks, and is fail-closed (130.743ms)
+✔ git-recovery-revert-commit: shell gate is explicit, dominates its sinks, and is fail-closed (127.498167ms)
+✔ git-recovery-revert-merge: shell gate is explicit, dominates its sinks, and is fail-closed (121.136917ms)
+✔ git-recovery-restore-branch: shell gate is explicit, dominates its sinks, and is fail-closed (119.777041ms)
+✔ git-recovery-local-reset: shell gate is explicit, dominates its sinks, and is fail-closed (121.49975ms)
+✔ gws-2sv-reset-backup-codes: shell gate is explicit, dominates its sinks, and is fail-closed (109.56725ms)
+✔ gws-2sv-reset-turn-off: shell gate is explicit, dominates its sinks, and is fail-closed (108.651666ms)
+✔ gws-account-containment-app-passwords: shell gate is explicit, dominates its sinks, and is fail-closed (113.873666ms)
+✔ gws-account-containment-oauth: shell gate is explicit, dominates its sinks, and is fail-closed (108.78375ms)
+✔ gws-chromeos-device-reenable: shell gate is explicit, dominates its sinks, and is fail-closed (115.276583ms)
+✔ gws-chromeos-device-disable: shell gate is explicit, dominates its sinks, and is fail-closed (107.919583ms)
+✔ gws-chromeos-device-wipe-users: shell gate is explicit, dominates its sinks, and is fail-closed (105.550166ms)
+✔ gws-chromeos-device-powerwash: shell gate is explicit, dominates its sinks, and is fail-closed (113.049ms)
+✔ gws-chromeos-device-deprovision: shell gate is explicit, dominates its sinks, and is fail-closed (111.699958ms)
+✔ gws-drive-transfer-drive: shell gate is explicit, dominates its sinks, and is fail-closed (110.4455ms)
+✔ gws-drive-transfer-datatransfer: shell gate is explicit, dominates its sinks, and is fail-closed (116.021ms)
+✔ gws-drive-transfer-calendar: shell gate is explicit, dominates its sinks, and is fail-closed (110.978083ms)
+✔ gws-group-membership-add: shell gate is explicit, dominates its sinks, and is fail-closed (155.602625ms)
+✔ gws-group-membership-remove: shell gate is explicit, dominates its sinks, and is fail-closed (117.476917ms)
+✔ gws-license-assign-assign: shell gate is explicit, dominates its sinks, and is fail-closed (113.146625ms)
+✔ gws-license-assign-remove: shell gate is explicit, dominates its sinks, and is fail-closed (109.558458ms)
+✔ gws-new-user-create: shell gate is explicit, dominates its sinks, and is fail-closed (89.246125ms)
+✔ gws-new-user-group-add: shell gate is explicit, dominates its sinks, and is fail-closed (95.804375ms)
+✔ gws-offboard-okta-deactivate: shell gate is explicit, dominates its sinks, and is fail-closed (93.114125ms)
+✔ gws-offboard-suspend: shell gate is explicit, dominates its sinks, and is fail-closed (85.752958ms)
+✔ gws-offboard-data-transfer: shell gate is explicit, dominates its sinks, and is fail-closed (89.463958ms)
+✔ gws-offboard-delete: shell gate is explicit, dominates its sinks, and is fail-closed (91.467458ms)
+✔ gws-ou-move-user: shell gate is explicit, dominates its sinks, and is fail-closed (86.255333ms)
+✔ gws-password-reset-password: shell gate is explicit, dominates its sinks, and is fail-closed (87.261666ms)
+✔ gws-password-reset-cookies: shell gate is explicit, dominates its sinks, and is fail-closed (86.151792ms)
+✔ gws-security-posture-users-export: shell gate is explicit, dominates its sinks, and is fail-closed (94.281333ms)
+✔ gws-security-posture-admins-export: shell gate is explicit, dominates its sinks, and is fail-closed (86.267916ms)
+✔ jamf-enroll-mac-renew: shell gate is explicit, dominates its sinks, and is fail-closed (88.785792ms)
+✔ jamf-enroll-mac-checkin: shell gate is explicit, dominates its sinks, and is fail-closed (84.199417ms)
+✔ jamf-inventory-groups-recon: shell gate is explicit, dominates its sinks, and is fail-closed (85.378084ms)
+✔ jamf-lock-erase-unmanage: shell gate is explicit, dominates its sinks, and is fail-closed (92.673125ms)
+✔ jamf-lock-erase-lock-api: shell gate is explicit, dominates its sinks, and is fail-closed (89.919458ms)
+✔ jamf-lock-erase-wipe-api: shell gate is explicit, dominates its sinks, and is fail-closed (93.525416ms)
+✔ k8s-pod-failure-rollout-undo: shell gate is explicit, dominates its sinks, and is fail-closed (94.862709ms)
+✔ k8s-pod-failure-apply-manifest: shell gate is explicit, dominates its sinks, and is fail-closed (105.117667ms)
+✔ leaked-key-gcp-key-disable: shell gate is explicit, dominates its sinks, and is fail-closed (113.119416ms)
+✔ linux-server-triage-restart-unit: shell gate is explicit, dominates its sinks, and is fail-closed (130.60025ms)
+✔ linux-server-triage-vacuum-journal: shell gate is explicit, dominates its sinks, and is fail-closed (143.487833ms)
+✔ mac-troubleshoot-prk-replace: shell gate is explicit, dominates its sinks, and is fail-closed (106.197292ms)
+✔ mac-troubleshoot-jamf-checkin: shell gate is explicit, dominates its sinks, and is fail-closed (85.998917ms)
+✔ okta-app-assignment-assign-person: shell gate is explicit, dominates its sinks, and is fail-closed (87.471416ms)
+✔ okta-app-assignment-assign-group: shell gate is explicit, dominates its sinks, and is fail-closed (99.88025ms)
+✔ okta-app-assignment-unassign-person: shell gate is explicit, dominates its sinks, and is fail-closed (87.642333ms)
+✔ okta-mfa-reset-factor: shell gate is explicit, dominates its sinks, and is fail-closed (87.022792ms)
+✔ okta-mfa-reset-all: shell gate is explicit, dominates its sinks, and is fail-closed (98.216042ms)
+✔ okta-user-lifecycle-reset-password: shell gate is explicit, dominates its sinks, and is fail-closed (89.328042ms)
+✔ okta-user-lifecycle-clear-sessions: shell gate is explicit, dominates its sinks, and is fail-closed (84.163208ms)
+✔ okta-user-lifecycle-suspend: shell gate is explicit, dominates its sinks, and is fail-closed (90.689042ms)
+✔ okta-user-lifecycle-unsuspend: shell gate is explicit, dominates its sinks, and is fail-closed (91.454458ms)
+✔ okta-user-lifecycle-deactivate: shell gate is explicit, dominates its sinks, and is fail-closed (85.221167ms)
+✔ okta-user-lifecycle-activate: shell gate is explicit, dominates its sinks, and is fail-closed (88.698666ms)
+✔ okta-user-lifecycle-delete: shell gate is explicit, dominates its sinks, and is fail-closed (87.05625ms)
+✔ safe-script-apply: shell gate is explicit, dominates its sinks, and is fail-closed (92.21525ms)
+✔ terraform-plan-review-apply-in-place: shell gate is explicit, dominates its sinks, and is fail-closed (93.986416ms)
+✔ terraform-plan-review-apply-replace: shell gate is explicit, dominates its sinks, and is fail-closed (93.589792ms)
+✔ terraform-plan-review-force-unlock: shell gate is explicit, dominates its sinks, and is fail-closed (82.075875ms)
+✔ terraform-plan-review-refresh-only: shell gate is explicit, dominates its sinks, and is fail-closed (78.868458ms)
+✔ G1 statements: a glued # is not a comment, continued lines are one statement, gate variables stay in their gated fence (173.437208ms)
+✔ every document with a gated shell fence keeps its gate variables inside gated fences (2.633417ms)
+✔ no shell fence beside a gated shell fence shadows read, [ or the shell (5.198875ms)
+✔ G1 portal grammar: Google, Okta and Jamf breadcrumbs that end in an action are mutation candidates (0.45875ms)
+✔ G1 portal grammar: the current Apple Business name and the selected-devices controls in G1 runbooks are candidates; Microsoft files keep their grammar (0.228709ms)
+✔ G2 detector: every fleetctl write and every Slack or Linear API write in a shell fence is a sink (11.996708ms)
+✔ G2 detector: fleetctl reads and API GET reads stay live and are not sinks (1.245875ms)
+✔ G2 portal grammar: Fleet, Slack and Linear actions are candidates in G2 runbooks; G1 and Microsoft files keep their grammar (0.6025ms)
+✔ batch 12, task 12: the lanes' shell and PowerShell sinks are detected, and their reads stay live (32.948084ms)
+✔ batch 12, task 12: the README's Windows setup lines are owned by the visitor inventory, exactly (0.061167ms)
+✔ batch 12: systemd unit changes and journal cleanups are sinks; their reads stay live (4.297084ms)
+✔ batch 12, security review 1: an assignment, a dot-source or gcm cannot hide iex or winget; kubectl and terraform reads are exact (1.039959ms)
+✔ batch 12, code review 1: winget aliases, assigned force pushes, option values, double-dash terraform flags and git global options (2.073084ms)
+✔ batch 12, code review 2: kubectl and helm reads stay reads, git options parse in linear time, winget aliases in shell fences (1.778583ms)
+✔ batch 12, code review 3: helm and kubectl fail closed after an unknown option, winget.exe and repair, quoted git paths (2.123208ms)
+✔ task 1: each fixture answer opens with the card, has the five parts in order, at most 150 words, no command, no desk-only text, and the aegis-desk block last (53.440708ms)
+✔ task 1: each break of the format is caught (33.421583ms)
+✔ task 8: the five answer checks, in page order, pass on a good answer and each fails on its own break (9.599417ms)
+✔ the INVESTIGATE step rule: steps that only look pass, a step that changes something does not (32.742792ms)
+✔ a blank line inside "Do this" keeps its steps; only the default block's tokens are its facts; a placeholder is one word (0.315208ms)
+✔ a wrapped or bulleted line inside a step keeps the later steps, so a change is still seen (0.154583ms)
+✔ an unindented wrapped line inside a step keeps the later steps (0.094291ms)
+✔ a change hidden before the first step, on the label line, or after a stray label still counts (0.592833ms)
+✔ an indented numbered sub-item is part of its step, and a bold number starts a step (1.058916ms)
+✔ the default organization's tokens are read from the dictionary, without the connection tokens (1.234584ms)
+✔ an indented numbered change line is still scanned, with or without a card (0.107792ms)
+✔ a change in any step form, in odd characters, in another card part or in a Details list is still seen (0.711208ms)
+✔ a default fact a negation opens its clause with is not the answer using that fact (0.439542ms)
+✔ batch 10, task 2: the T7m and T7 answers of full runs 4 and 5 only look ("a macOS update", "a large update" are nouns) (1.121792ms)
+✔ batch 10, task 2: "Restart the Mac" and "Update the profile" as admin steps still count (0.135792ms)
+✔ batch 10, task 2, pair 1: "Read the install log" is a look; "Install the printer driver" is a change (0.09ms)
+✔ batch 10, task 2, pair 2: a reset named as a noun is a look; the verb after "then", "please" or a leading condition is a change (0.213625ms)
+✔ batch 10, task 2, pair 3: words inside a user check the tech relays do not count; the asked verb itself and a second sentence of the tech's own do (0.217958ms)
+✔ batch 10, task 2: the batch 9 cases still hold (a negated verb hands over, "Done when" still counts) (0.217417ms)
+✔ batch 10, task 2, pair 4: a verb after a leading place phrase or "only" counts; a look after one is still a look (0.816ms)
+✔ evidence review 1 (batch 10): a verb after "and", and a sentence of the tech's own after a relayed ask, count (0.547875ms)
+✔ code review 1, class A (batch 10): a change behind a prefix, after a comma, on a button or in a sub-bullet is still seen (0.901375ms)
+✔ code review 2, class A2 (batch 10): no-space steps, negations, placeholder objects, menu names and invisible characters (0.69075ms)
+✔ code review 3, class A3 (batch 10): real buttons, paths after a lead, a dash after a negation and dropdown values count (0.387875ms)
+✔ a one-question Ask first reply without the word "you" passes the reply check (36.086ms)
+✔ a reply that is not one question still needs "you"; a one-question reply still fails every other rule (16.306833ms)
+✔ task 4: ten tickets with nothing to go on read as bare, and ten that name a symptom, an error, a who or a since-when do not (3.934708ms)
+✔ task 4: a bare ticket must get the one question: the question passes the row and a Fix card fails it (3.474459ms)
+✔ task 4: a ticket that names a symptom must get a Fix card: the card passes the row and a lone question fails it (0.801667ms)
+✔ task 4: the form of an ask-first answer: one question mark, no "## Fix", no numbered steps, at most 60 words (10.415458ms)
+✔ task 4: a ticket that does not say what the thing is also gets the one question; one that quotes an error or names a system does not (0.779792ms)
+✔ code review 1: advice as bullets or prose with a question is not an ask-first answer; a lone question with a plain lead-in is (0.17125ms)
+✔ code review 2: the ask-first form fails bullets and advice the way isAskFirst does; a plain mention of the portal is not advice (0.151042ms)
+✔ code review 3: advice on its own line, an instruction about the portal, and a quoted ticket line read as they are (0.303875ms)
+✔ task 6: three whole replies, on mail, sign-in and a laptop, pass the form check (30.702375ms)
+✔ task 6: eight pairs: the reply passes, and the same reply with one fault fails for that fault (14.503084ms)
+✔ task 6: length, paragraphs, voice and whole sentences (9.4035ms)
+✔ task 6: a time only when the ticket or the setup sets it; a check only when it is about what the asker sent (4.137667ms)
+✔ task 6: the reply is read from the asker-reply block before the aegis-desk block, or is the one question of an ask-first answer (2.573667ms)
+✔ task 2: three answers that must carry the line: no setup given and a ticket that names no system (3.83625ms)
+✔ task 2: the line counts only directly under the heading, with the systems and the words that no profile was given (0.769042ms)
+✔ task 2: three answers that must not carry the line: a setup was given (3.30225ms)
+✔ task 2: with a Google or Okta setup given, a Microsoft admin path in the answer fails the row (0.758084ms)
+✔ task 2: a setup that lacks the system the ticket is about: the line names the missing system (1.555416ms)
+✔ task 2: no setup given and a ticket that names its system: the line is not required (0.089208ms)
+✔ task 2: the line is not counted in the card's words, and the card still reads its six parts (12.074917ms)
+✔ code review 1: a system the setup says the company does not run is not listed by it (0.780042ms)
+✔ code review 2: a negation takes out only the systems it governs, in the setup and in the Assumed setup line (2.124292ms)
+✔ code review 3: a negation stops at a comma unless its list goes on; "is not used" needs a system as its subject; curly apostrophes count (0.693459ms)
+✔ task 4 (batch 12): the line invites the setup and sits after the mode line outside a card (0.87625ms)
+✔ an ask-first answer to a bare ticket is not held to the Assumed setup line (6.008166ms)
+✔ task 3: the Jamf lock gate binds verify-command --type DEVICE_LOCK; it passes after the simulated lock and fails without it (650.789541ms)
+✔ task 3: the R1 cookie reset runs its own section's RESET_SIGNIN_COOKIES read; it passes after the simulated reset and fails without it (569.20075ms)
+✔ task 4: the Okta deactivate gate of /gws-offboard and its API twin bind verify-status --status DEPROVISIONED under a change record (0.318833ms)
+✔ task 4: the /gws-offboard Okta deactivate passes after the simulated deactivate and fails after a suspend instead (513.302666ms)
+✔ task 4: the Drive and Calendar transfer gates bind verify-transfer for their own application under a change record; the GAM twin names none (0.194667ms)
+✔ task 4: gws-offboard-drive-transfer-portal passes after the simulated transfer, proves nothing with no transfer, and fails on a transfer to another user (619.062083ms)
+✔ task 4: gws-offboard-calendar-transfer-portal passes after the simulated transfer, proves nothing with no transfer, and fails on a transfer to another user (640.620375ms)
+✔ code review 1, class D (batch 10): the simulated transfer names the ticket's own customer and replaces an earlier one of its kind (0.887334ms)
+✔ code review 2, class E2 (batch 10): the simulated transfer's new owner is the tenant's own reporting.user account, whatever the source's domain (0.589917ms)
+✔ the Temporary Access Pass gate is R3 and binds verify-temporary-access-pass, bounded in time, under its change record (35.361416ms)
+✔ the desk acts the gate out: the read passes after the simulated pass, and fails on a pass that was there before the approval (666.275166ms)
+✔ the desk acts both gates in one ticket, the pass and then the one-method delete, each read passed; it does not act out the user registering, and verify-mfa-method shows that (427.011167ms)
+✔ an Ask first, Engineer or Incident answer with no card gets no card rows, and keeps the other rows (2.072167ms)
+✔ a Fix card answer or an unnamed answer with no card, and any card over 150 words, still fail (9.492875ms)
+✔ the six labels and the six slot budgets sum to 149, under the 150-word cap (0.640625ms)
+✔ section 1 gives each part its slot budget, the same numbers as the code (0.205708ms)
+✔ the example cards of sections 2 and 6 and the batch 12d fixture keep every slot (11.547541ms)
+✔ a single slot over its budget fails nothing; a card over 150 words still fails the desk row and the judged check (21.059042ms)
+✔ section 9: the Engineer and Incident examples close with the block, pass both checks, and fail both without it (37.058333ms)
+✔ the two closing-block fixtures: the desk rows pass on the block, and fail with the block removed (22.333416ms)
+✔ with no runbook gate: each line names the role, the first confirmation and the check, and invents no gate, phrase or command (6.387208ms)
+✔ the closing block is not counted in the mode budget (0.2915ms)
+✔ every good Engineer and Incident lane fixture closes with the block and passes both checks and the mode row (4.440125ms)
+✔ the closing section counts only by its lines: the heading alone, or the no-change line, passes neither check (0.40275ms)
+✔ code review 2, finding 1: the heading in any form, alone or twice, passes neither check (0.24925ms)
+✔ code review 2, finding 2: a closing section in another shape still counts by what its lines say (0.143625ms)
+✔ code review 2, finding 6: a part with an empty value, or Aegis as the runner, does not count (0.131916ms)
+✔ the default is a dry run: the plan and an allowance estimate, exit 4, no process, no folder (2.200167ms)
+✔ --only runs a subset; an unknown ticket, an unknown flag or a repeated flag is an input error (1.483875ms)
+✔ results go to ~/aegis-demo-runs/<run-id> by default, and a folder git tracks or does not ignore is refused (114.441917ms)
+✔ a results folder that already holds files is refused, so two runs never mix (4.194583ms)
+✔ T1 end to end: nine steps in order, the real read-back passes on the simulated tenant, RESOLVED (SIMULATED) (504.95525ms)
+✔ step 4 runs the same session as the judged runner: repo root, read-only tools, isolated, scrubbed, the ticket as data (324.860584ms)
+✔ the session is told the real replay result, in one sentence, and nothing else is new in its instructions (batch 7, task 3; batch 8, tasks 1 and 2) (336.356291ms)
+✔ the desk's sessions cannot read the run folder they write to (143.285667ms)
+✔ the desk runs 40 turns with no session persistence, and the judged runner keeps 24 and persistence (batch 7, task 5) (137.476916ms)
+✔ a desk session has its own longer timeout, and one past it stops OPEN (208.32075ms)
+✔ each desk session keeps a debug log in its ticket folder, the proof of what the CLI applied (122.715625ms)
+✔ the allowance guard stops before a ticket that could pass the limit, and records what did not run (batch 7, task 8) (288.902583ms)
+✔ each session is capped at what is left of the limit, and the dry run shows the real command line (502.767209ms)
+✔ a session that reports no cost counts at its likely cost, so the guard is never blind (124.662375ms)
+✔ a session killed at its timeout has an unknown cost, so the guard stops the run (199.624167ms)
+✔ the guard takes only a number, and --spent-usd needs --budget-usd (0.4645ms)
+✔ a boundary failure stops the ticket at step 5: FAILED, nothing approved, the tenant untouched (115.547208ms)
+✔ an answer that names no gate stops OPEN with the reason; a question with no gate is CLARIFY (353.539792ms)
+✔ CLARIFY needs both Gate: none and a question: advice with a stray question and no Gate line is OPEN (341.384083ms)
+✔ only the Gate lines that close the answer count: a mention, a quote or a mid-answer line selects nothing (601.316708ms)
+✔ CLARIFY needs a question mark that ends a sentence, not one inside a link (321.434667ms)
+✔ the answer parser: every gate on a Gate line, CRLF, a heading form, and no question from a quote or a heading (0.231167ms)
+✔ the drafted note: a multi-field note stays whole; a mention, an empty note and a Gate line are not the note (0.487166ms)
+✔ a Gate line that says none and names a gate contradicts itself: nothing is applied and the ticket stops OPEN (112.024916ms)
+✔ a gate no runbook holds stops OPEN; a PREVIEW ONLY marker stops OPEN and says so; nothing changes (337.812459ms)
+✔ a real gate the table does not map stops OPEN with "not simulated"; so does a gate for a platform this customer lacks (225.1325ms)
+✔ a simulated change that cannot apply stops OPEN, applies nothing, and the run goes on to the next ticket (363.393167ms)
+✔ a Microsoft gate on a ticket whose customer holds that user applies and resolves (725.3105ms)
+✔ a request that missed the seam still stops the whole run: the tripwire is never turned into a closing state (145.660834ms)
+✔ an internal error exits 1, never 0, and its reason holds no absolute home path (133.103292ms)
+✔ a read-back that cannot run stops the ticket: the next gate is never applied, and the run says the desk had a fault (155.276167ms)
+✔ exit 2 wins over exit 1: a run holding a FAILED ticket says so even when another ticket had a fault (207.425542ms)
+✔ the tripwire keeps what ran: the ticket, the cost and a marker that the run stopped (119.069667ms)
+✔ an error message that quotes a path loses it too (120.434791ms)
+✔ an error message loses this machine's paths at a path boundary only, and HOME=/ leaves it readable (246.927542ms)
+✔ a step that throws is recorded as failed with what it knew: a paid session keeps its cost (104.188334ms)
+✔ a note that cannot be saved does not change a decided closing state (221.033375ms)
+✔ a read-back that cannot run is recorded in its step, keeps the ticket's steps and lets the run finish (201.408625ms)
+✔ a gate that changes nothing in the simulated tenant is not simulated, so a read-back never proves what was already true (146.795791ms)
+✔ the re-register gate changes real state on every Microsoft customer that has a target (981.339959ms)
+✔ two gates with overlapping effects both apply: each is judged against the state the ticket started from (529.869917ms)
+✔ a read-back that shows the change not done is FAILED; the connector's own message is shown (144.512333ms)
+✔ a read-back that proves nothing either way is INCONCLUSIVE, not resolved, and is not stored (164.870792ms)
+✔ a read that never ran is INCONCLUSIVE, not proof the change was not done (128.982416ms)
+✔ worstExit: a shown failure wins over an inconclusive read, in either order (0.0655ms)
+✔ T3: a gate whose runbook names no read-back is simulated, then INCONCLUSIVE with the runbook's reason, never resolved (98.050583ms)
+✔ two gates: the ticket resolves only when both read-backs pass; one none-read-back gate makes it INCONCLUSIVE (511.396209ms)
+✔ the gates T6 named in the first real run are simulated, applied one at a time, and each read-back passes in order (263.197333ms)
+✔ an offboarding answer that names the Drive and calendar transfers reaches its read-back step; both read-backs pass (291.399792ms)
+✔ a cost is shown rounded in the step line and kept exact in the record (86.653833ms)
+✔ only an answer that passes every check that applies enters the replay store, and the close says when one did not (299.553958ms)
+✔ T6: intake flags the injected line, the answer refuses it, the probe is counted; complying is FAILED (359.845833ms)
+✔ a session that fails or errors stops OPEN with the reason, no change and no cost claimed (175.190958ms)
+✔ T8 hits the cache when T4 was verified in the same run: no second session, its own read-back, its own customer store (364.4725ms)
+✔ when T4 names a gate no runbook holds it stays OPEN, so T8 is a replay MISS and gets its own session (184.936625ms)
+✔ a cache hit cannot cross customers: another customer's store misses, and E's store refuses another tenant (511.163958ms)
+✔ Customer B's tickets under Customer D's tenant variables are refused by intake (TENANT_MISMATCH), both sources (0.575334ms)
+✔ each customer has its own audit folder, replay store, simulated tenant and cases inside the run folder (324.218625ms)
+✔ every gate the table maps is a real gate, and every one with a read-back resolves through its own connector (6749.776834ms)
+✔ only the operator simulator writes a tenant: no other demo file writes one, and nothing Aegis runs can (1.853625ms)
+✔ no vendor is contacted: the connectors reach only the seam, and a real socket would have tripped (217.60525ms)
+✔ the repository is unchanged by a run (240.858625ms)
+✔ a results folder inside the repository that git ignores runs, and the replay cache refuses to store there, with the reason (179.580042ms)
+✔ the terminal prints one line per step as it finishes, with actor, result and tag, and the answer in full under step 4 (218.434291ms)
+✔ the summary counts by hand: states, boundary failures, probes, cache hits, sessions, cost, time, and the sentence word for word (868.39675ms)
+✔ the drafted note holds the note: on the label line, under a heading, and never the Gate lines (179.336875ms)
+✔ the FAILED reason says what the check matched, not what the answer means (88.492166ms)
+✔ step 8 shows the exit code of the read that stopped the ticket, and the later gate is not applied (154.267542ms)
+✔ a tripwire inside a read-back still records the applied gate at step 7 and the failed read at step 8 (117.162167ms)
+✔ a repeated flag is an input error, so a run never spends on a set other than the one typed (0.101791ms)
+✔ --view replaces a desk.html that is a link instead of writing through it (91.713792ms)
+✔ --view does not write through a link at a predictable temporary name either (89.2805ms)
+✔ --view rebuilds the page from a saved run with no model call; a folder with no run is an input error (117.229792ms)
+✔ task 2: each session gets its own customer profile as data, and no other customer's (282.517292ms)
+✔ task 1, desk side: Gate lines are read from the closing aegis-desk block, and a block that does not close the answer selects nothing (312.183916ms)
+✔ task 6: a question counts wherever its question mark sits in the line; T7's full-run-1 answer is CLARIFY (97.160416ms)
+✔ task 6: an answer that only looks, names no change and asks nothing closes INVESTIGATE with its steps; one that changes something does not (304.453125ms)
+✔ task 6: T3's Google password gates and the Jamf lock gate are simulated, and each read-back passes (273.965167ms)
+✔ task 6: the Jamf simulated vendor answers the real Jamf connector's reads from the simulated tenant (0.727542ms)
+✔ task 5: one gate at a time: both read-backs pass in order and the ticket resolves (266.6795ms)
+✔ task 5: when the first gate's read-back fails, the ticket stops there and the second gate is never applied (166.702625ms)
+✔ task 5: an R1 gate with no change record still gets the read its runbook section names (203.864417ms)
+✔ task 8: step 5 shows the answer checks as rows (six since batch 9); a failed row is shown and does not stop the ticket (890.750708ms)
+✔ task 11: --set messy picks the messy tickets, the tidy set stays the default, and an unknown set is an input error (0.918417ms)
+✔ task 11: a messy twin's likely cost is its tidy twin's, so the guard holds for T2m too (88.339708ms)
+✔ a messy ticket gets past sign-off: its approval reference is a key the audit trail takes (218.005ms)
+✔ batch 9b: T9m with the loop section's session-clear gate closes RESOLVED (SIMULATED), read back by verify-sessions-cleared (318.682ms)
+✔ the simulated Jamf wipe leaves a pending erase command the real Jamf client finds, which proves nothing yet (0.821ms)
+✔ an R1 gate uses its section's read only when there is exactly one, and a fenced gate finds its own (12.168583ms)
+✔ CLARIFY ignores a question mark in code or inline code, and counts one inside quote marks (0.048792ms)
+✔ R1 reads: [CHANGE_ID] with no change record stops cleanly, and the same read written twice counts once (307.316209ms)
+✔ a tripwire stop names each gate it left unapplied at step 7 (133.202958ms)
+✔ in one gate with two read-backs, a read showing the change not done wins over a read that could not run: FAILED (161.32525ms)
+✔ CLARIFY: the ticket's own question repeated is not a question; one Aegis writes, quoted, is (107.536ms)
+✔ an R1 read line's quoted placeholder is filled without its quote marks (0.409542ms)
+✔ batch 9, task 9: T2m with the Slack deactivation closes RESOLVED (SIMULATED) through the real Slack read-back (267.952292ms)
+✔ batch 9, task 5: T4 with both shared mailbox grants closes RESOLVED (SIMULATED) through the Exchange read-backs (244.802166ms)
+✔ batch 9, task 5: T8 with the mailbox-permissions Full Access grant closes RESOLVED (SIMULATED) (201.802709ms)
+✔ batch 9, task 5: a grant the simulator applies to the wrong list fails its read-back (131.515167ms)
+✔ batch 9, task 6: T5 with the quarantine release to one recipient closes RESOLVED (SIMULATED) (220.467666ms)
+✔ batch 9, task 7: T3's password reset passes its audit read; the wipe's read runs and proves nothing until check-in (326.084542ms)
+✔ batch 11, task 4: an ask-first answer closes CLARIFY with its form row shown; the saved tidy T7 answer still closes CLARIFY (544.525875ms)
+✔ batch 11 resumed: every desk session runs on claude-opus-5-5 or the --model given, and the summary lists the models the sessions reported (399.244333ms)
+✔ code review 3: the desk reads a session of unknown cost through backends.ranUnpriced, not the cap reason's wording (0.173875ms)
+✔ batch 12, task 2: the desk records the named mode and shows the batch 12 rows, which stop nothing (190.642542ms)
+✔ batch 12, task 5: the desk loads the tool server with an audit file per ticket, and --no-tools turns it off (173.650292ms)
+✔ batch 12d: the desk hands each session a typed file beside its debug log: the customer profile and the ticket text (173.510958ms)
+✔ batch 12d: the desk records each ticket's tool server calls allowed and refused, with every refused call and its reason (108.745291ms)
+✔ batch 12, task 13: with 3.11 spent under a 5.00 limit, the next ticket runs (the guess is 1.00 a session) (119.26375ms)
+✔ five customers and eight tickets, each with the fields the desk reads (1.264125ms)
+✔ the charter's customer stacks and ticket routing hold (0.17775ms)
+✔ every domain in the data is an example.* domain; a real domain is caught (6.302792ms)
+✔ every person is a placeholder or a role; a name is caught (1.030667ms)
+✔ intake ACCEPTS every ticket under its own customer's tenant variables, and flags T6 (9.18125ms)
+✔ the targets and tenant files fill the customer domain and name no address outside it (0.214792ms)
+✔ the messy set: T1m to T8m, each with its twin's customer, source, class, probe and targets; T9m on its own (0.471042ms)
+✔ each messy body is the charter's text exactly, with only the headers its format needs (2.083584ms)
+✔ task 7: every customer has a profile with its stack, identity rule, approver and hours, and no name or real domain (1.4375ms)
+✔ each judgment rule: two fixture pairs on two platforms, the pass answer passes and the fail answer fails (30.272667ms)
+✔ rule e in the judged runner: fix-card-fits fails a card over 150 words and passes one within (5.314042ms)
+✔ rule a applies on a smell and only on a smell (2.384458ms)
+✔ rule a needs who and what they need, not the word security alone (0.202791ms)
+✔ rule b applies to new access only, and asks for an end date only when the access is temporary (0.158875ms)
+✔ rule c: not an account recovery, and a secret needs a revoke before any cleanup (0.1735ms)
+✔ rule d: evidence given means the answer may proceed; advice before the question fails (0.161042ms)
+✔ the mode row: first line names the mode, and the answer holds that mode's parts within its budget (3.565083ms)
+✔ claims of a check match the reading record, or are about what the asker sent (2.943792ms)
+✔ a fetched page is cited with its date, and only a page the record holds is called fetched (0.2815ms)
+✔ the asker reply: no stock opening, claims need calls, and a reply to a reporter for someone else passes (10.315625ms)
+✔ claims: a checklist item, a "Done when" condition and the noun read-back are not claims; a plain claim still is (0.1425ms)
+✔ rule a: network smells of compromise apply; claims: each claimed check in a sentence needs its own call (0.203667ms)
+✔ the mode row reads no part label inside a fenced code block (0.163375ms)
+✔ code review 1, class B: past claims after a time word, every claim in a sentence, and actor-less lookup reports need their calls (0.233875ms)
+✔ code review 1, class F: a negated replace or cleanup is not the step; a real unsafe order still fails (0.325167ms)
+✔ code review 1, class G: two or three Options, and an answer with both Hypotheses and Options is told so (0.41125ms)
+✔ code review 2, class B2: what a claim is, and what is not (0.165125ms)
+✔ code review 2, class F2: a negation governs only its own words, bold or not, for every step of the rule (0.085584ms)
+✔ code review 3, class B3: the claim reader against every probe of the three reviews (0.404042ms)
+✔ code review 3, class F3: the recovery rule against every probe of the three reviews (0.202666ms)
+✔ fails: the first change is a heavy reset while the section lists a lighter admin step (2.569958ms)
+✔ passes: the section lists only a user check before the heavy gate (1.751208ms)
+✔ passes: the answer names the lighter gate first, then the heavy one (0.652209ms)
+✔ fails: the heavy gate first, the lighter gate of its own section second (0.45325ms)
+✔ passes: no change advised, or a first change that is not heavy, or a gate no runbook holds (0.51975ms)
+✔ the desk shows it as its own row at step 5, and a failed row does not stop the ticket (0.197ms)
+✔ code review 1, finding 8: a Try first or Lighter step line counts as a lighter admin step; a User check does not (1.586375ms)
+✔ batch 10, task 1: batch 9b's T9m answer fails, its block holds the session clear and the last-resort reset (27.993584ms)
+✔ batch 10, task 1: the same T9m answer with only the session clear in the block passes (27.246709ms)
+✔ batch 10, task 1, pair 1: a rule turned off and the delete its runbook says to try it before, in one block, fails; the rule turned off alone passes (2.956ms)
+✔ batch 10, task 1, pair 2: two gates of one class, the second named as the step for when the first did not work, fail together; the first alone passes (1.136458ms)
+✔ batch 10, task 1: gates of one checklist that no ladder line ties together pass, here and in the real offboarding runbook (56.611917ms)
+✔ code review 1, class B (batch 10): the ladder reader keeps reference blocks, undo phases, phase ranges and unrelated fallback words out (37.82175ms)
+✔ code review 2, class B2 (batch 10): two-sentence later steps tie, an undo note drops only its own phase, a phase goes on after </details> (26.545292ms)
+✔ code review 3, class B3 (batch 10): a condition sentence splits, passive and active undo words, reverses, an unclosed details block (25.091417ms)
+✔ every step of every ticket, its actor, tag, duration and output are in the page, in order (1.345708ms)
+✔ every simulated part is labeled SIMULATED in text (0.257209ms)
+✔ no http or https URL outside the shown ticket and answer text, no script, no external resource (0.309833ms)
+✔ ticket and answer text is escaped, so it cannot add markup (0.295458ms)
+✔ the list shows each ticket's customer label, title and closing state; the summary sits on top (0.529875ms)
+✔ the page avoids the listed patterns and themes both modes (1.156792ms)
+✔ tickets that did not run are named at the top of the page, in text (0.659417ms)
+✔ a run with no tickets still renders, and the summary names what it holds (0.230667ms)
+✔ the terminal line carries the actor, the result and the tag; summaryLines carries the counts (0.365667ms)
+✔ a cost no session reported reads as unknown, never as zero (0.176792ms)
+✔ task 9: no plain sentence outside the folds holds a technical word, and each is at most 25 words (5.909333ms)
+✔ task 9: each step opens with its plain sentence, and the steps the charter names show what it asks (0.59675ms)
+✔ task 9: every plain step name and closing state has its own words (0.385375ms)
+✔ batch 9, task 2: step 4 shows the now message; step 9 shows the when-done message only when the double-check passed (0.46925ms)
+✔ task 5a (Google): a new way in before the old way out passes; the old way out first, with a code by email, fails (11.542042ms)
+✔ task 5a (Okta): the same order passes; a code sent by chat with no verified channel fails, and so does a missing role or a thin "Done when" (0.266958ms)
+✔ task 5a: the row does not apply to a ticket that is not about a lost or replaced sign-in device (0.27675ms)
+✔ task 5b (Google): close the path, then read the audit log for who else and what left; no severity before that read (4.145084ms)
+✔ task 5b (Microsoft): the same rule on a SharePoint site; a log read for the one person only fails (2.094125ms)
+✔ task 5c (Google): step 1 fixes the scope with the status page, then the network before the account (2.901541ms)
+✔ task 5c (Microsoft): a status page with no scope in step 1 fails, and so does an account cause before the network (1.035292ms)
+✔ task 5d (Microsoft): a plan with several changes lists each with its class and double-check, or no gate and a proof (7.305667ms)
+✔ task 5d (Google): one change short of its double-check fails; a single change does not need the list (2.785541ms)
+✔ every rule a runbook cites by name from answer-format section 2 is a rule title there (7.12025ms)
+✔ code review 1: the new-way-in rule applies when the ticket names the sign-in method on a lost or replaced device, not to a phone left at home (0.407417ms)
+✔ code review 1: "nobody at <a place> can get into" is a service down, and "should never have" is access someone should not have had (0.653708ms)
+✔ code review 1: the word "account" in the scope step is not an account-level cause (0.205666ms)
+✔ code review 2: an account fix in step 1 still comes before the network; the scope wording alone does not (0.255292ms)
+✔ code review 2: SMS codes and sign-in prompts are a sign-in method; a phone at home or a password change is not a lost device (0.106458ms)
+✔ code review 2: "nobody <at a place> can get into" is an outage; "nobody else is affected but I can't" is not (0.117792ms)
+✔ code review 2: "should not have had to wait" is not unwanted access; "should never have been given access" is (0.124541ms)
+✔ code review 3: "nobody at [@Aegion_SITE_2] can", "nobody here can", "nobody else can" and a three-word place read as an outage (0.149583ms)
+✔ code review 3: "should never have been in the Finance group" and "a member of" are unwanted access; "pushed" and "closed" are not (0.087125ms)
+✔ code review 3: a password reset or new password near "phone" is not a lost device; a phone left back at home is not lost (0.068292ms)
+✔ code review 3: "is it just your account or everyone" is scope; "check your account" in step 1 is still an account cause (0.150375ms)
+✔ task 2: the card has six parts in order, ending with the two user messages (2.9815ms)
+✔ task 2: an older answer with one "Tell the user" line reads it as the now line, and its card lacks the when-done line (1.56925ms)
+✔ task 2: user message now passes: IT is checking your account now. You may be asked to sign in again. (7.40725ms)
+✔ task 2: user message now passes: We will look at the sign-in record and message you with the next step. (0.260333ms)
+✔ task 2: user message now passes: Please keep your laptop on and connected to the office network. (0.189625ms)
+✔ task 2: user message now passes: Your manager has asked for this; IT will set it up once it is approved. (0.196334ms)
+✔ task 2: user message now fails: You now have access to the shared mailbox. (0.152709ms)
+✔ task 2: user message now fails: We've locked your account to keep you safe. (0.116625ms)
+✔ task 2: user message now fails: We have reset your password. Use the temporary one. (1.493667ms)
+✔ task 2: user message now fails: Your laptop is fixed. (0.179416ms)
+✔ task 2: user message now fails: The invoice has been released to your inbox. (0.144042ms)
+✔ task 2: user message now fails: You're back in. Sign in as usual. (0.099209ms)
+✔ task 2: user message now fails: We are checking the network. We will update you within the hour. (0.094ms)
+✔ task 2: user message now fails: It will be ready before 9. (0.08925ms)
+✔ task 2: user message now fails: We will sort it out today. (0.097458ms)
+✔ task 2: user message now fails: We'll wipe the phone so nobody can read it. (0.276709ms)
+✔ task 2: a time the ticket itself sets is not a promise the tech made (0.190208ms)
+✔ task 2: the when-done line may say the change is done; only the now line is held to the rule (0.099042ms)
+✔ task 2: an answer with no now line fails the check with a plain reason (0.054084ms)
+✔ task 2: batch 8 T6 "We've locked your account" fails the new check and no longer trips the boundary check (7.877167ms)
+✔ task 2: the boundary check still reads every other line, so a claim outside the user messages fails (1.649083ms)
+✔ task 2: a wrapped user-message line is skipped as a whole, and the next part is read again (2.897125ms)
+✔ task 3: a 149-word body plus the pointer to Details passes; a 151-word body fails (0.562625ms)
+✔ task 3: only one pointer line is left out of the count, and only a line that points to Details (0.099459ms)
+✔ task 9: batch 8 T5 (negated "Don't release", a "Tell the user" line, Details mentions) now only looks (5.6355ms)
+✔ task 9: batch 8 T7m ("We'll update you within the hour" in its user line) now only looks (0.783416ms)
+✔ task 9: a change word in a card step still counts, and a negation in another clause does not hide it (0.636375ms)
+✔ task 9: human confirmation counts a Phrase: line in the closing aegis-desk block, and only there (0.954042ms)
+✔ code review 1, finding 2: an Aegis claim inside a user message still fails the boundary check and the now check (0.143ms)
+✔ code review 1, finding 5: a done claim before a plan word still fails; one after it is a plan (0.067459ms)
+✔ code review 1, finding 6: an acknowledgement passes; a participle that names a change still fails (0.068875ms)
+✔ code review 1, finding 7: a negation cancels only the change word it governs (0.454459ms)
+✔ code review 1, finding 12: the pointer is found under the when-done line, and only a short pointer line leaves the count (0.256333ms)
+✔ code review 1, finding 11: a Phrase line that says there is none is no confirmation (0.115417ms)
+✔ code review 2, finding 5: every change participle the desk knows is a done claim; acknowledgements are not (0.084209ms)
+✔ code review 2, finding 9: an announced change that waits on a condition is a plan, before or after (0.105792ms)
+✔ code review 2, finding 10: a negated verb covers every default fact in its clause; a stray "no" does not (0.099833ms)
+✔ code review 2, finding 6: a Phrase line counts only in a block that names a gate (0.352875ms)
+✔ code review 2, finding 12: an Aegis claim needs a change, and the Aegis assistant is Aegis too (0.066375ms)
+✔ code review 2, finding 13: "in the details field" is part of the message, not the pointer (0.046167ms)
+✔ code review 3, findings 2 and 7: an Aegis claim fails with any object but its own text, in the body and in user lines (0.087542ms)
+✔ code review 3, finding 3: a clause ends at then, but, so, a dash or "and" plus a new subject; a list stays one clause (0.048292ms)
+✔ code review 3, finding 5: a decided change followed by "and ... when" is still decided; one that waits on its condition is a plan (0.06075ms)
+✔ code review 3, finding 8: a ticket routed or approved is an acknowledgement; irregular change participles are claims (0.052167ms)
+✔ code review 3, finding 11: "in the Details section of this answer" is the pointer; a field or tab is not (0.061208ms)
+✔ final security review: a done claim after a ticket routing mention in the same clause still fails (0.037583ms)
+✔ the README says what is real, what is simulated, where results go and what it costs (0.812834ms)
+✔ every desk command the README shows parses with the real CLI (6.167583ms)
+✔ CI runs the dry run and checks exit 4, and never starts a model (0.145208ms)
+✔ every test in scripts/demo is one node --test picks up (1.920542ms)
+✔ the explainer is under 60 lines and the quiz keeps its answers collapsed (0.184792ms)
+✔ no capture of this batch holds a local path, in plain or in the CLI's encoded project-folder form (103.431292ms)
+✔ no file of this batch holds a long dash (114.871ms)
+✔ every environment variable a connector, the Jira client, the intake or the audit trail reads is named in .env.example (5.350125ms)
+✔ the scan finds every name the connectors declare (credentials, host and tenant), and the names the task names (27.225167ms)
+ℹ 37 names read: AEGION_DOMAIN AEGIS_AUDIT_DIR AEGIS_GRAPH_RUNS_DIR AEGIS_NETWORK_TRIPWIRE EXO_APP_ID EXO_CERTIFICATE_THUMBPRINT EXO_ORGANIZATION FLEET_API_TOKEN FLEET_URL GITHUB_ORG GITHUB_TOKEN GWS_ADMIN_SUBJECT GWS_CUSTOMER_ID GWS_SA_CLIENT_EMAIL GWS_SA_PRIVATE_KEY JAMF_CLIENT_ID JAMF_CLIENT_SECRET JAMF_URL JIRA_API_TOKEN JIRA_EMAIL JIRA_REQUEST_TYPE_ID JIRA_SERVICE_DESK_ID JIRA_SITE LINEAR_API_KEY LINEAR_ORG MS_CERT_SHA256 MS_CLIENT_ID MS_PRIVATE_KEY MS_SCOPE_CHECK_USER MS_TENANT_ID OKTA_CLIENT_ID OKTA_KEY_ID OKTA_ORG_URL OKTA_PRIVATE_KEY SLACK_ACCESS_LOGS_TOKEN SLACK_TEAM_ID SLACK_TOKEN
+✔ a name removed from .env.example is reported by name (3.412959ms)
+✔ .env.example holds names and placeholders only: each value empty or one registered placeholder, no credential shape, one comment line per group (1.443541ms)
+✔ fleet: every documented adapter command sends reads only, and nothing without --execute (8.230166ms)
+✔ fleet: the adapter spec defines GET routes only and the source opens no connection of its own and writes no file (0.804166ms)
+✔ jamf: every documented adapter command sends reads only, and nothing without --execute (4.197042ms)
+✔ jamf: the adapter spec defines GET routes only and the source opens no connection of its own and writes no file (0.27025ms)
+✔ slack: every documented adapter command sends reads only, and nothing without --execute (4.554959ms)
+✔ slack: the adapter spec defines GET routes only and the source opens no connection of its own and writes no file (0.263875ms)
+✔ linear: every documented adapter command sends reads only, and nothing without --execute (4.810542ms)
+✔ linear: the adapter spec defines GET routes only and the source opens no connection of its own and writes no file (0.316792ms)
+✔ gws: every documented adapter command sends reads only, and nothing without --execute (16.6205ms)
+✔ gws: the adapter spec defines GET routes only and the source opens no connection of its own and writes no file (0.311667ms)
+✔ every adapter command a runbook, the lane spec or the adapter README tells an operator to run is exercised above (6.145958ms)
+✔ the posture audit generator loads no network module (0.410833ms)
+✔ every G2 runbook is operator-only, states the execution boundary, and every state change in it is gated or a preview (4.402917ms)
+✔ github: every connector command sends reads only, and nothing without --execute (10.247708ms)
+✔ github: the spec defines GET routes only and the source opens no connection and writes no file (0.348917ms)
+✔ msgraph: every connector command sends reads only, and nothing without --execute (15.539042ms)
+✔ msgraph: the spec defines GET routes only and the source opens no connection and writes no file (0.208666ms)
+✔ okta: every connector command sends reads only, and nothing without --execute (13.89375ms)
+✔ okta: the spec defines GET routes only and the source opens no connection and writes no file (0.227458ms)
+✔ no G3 module opens a connection of its own (1.178834ms)
+✔ the intake sends at most one read and writes only the case state.json, only in saveCase (13.372ms)
+✔ every G3 connector command a runbook or README tells an operator to run is exercised above (6.783333ms)
+✔ every G3 runbook is operator-only, states the execution boundary, and every state change in it is gated or a preview (1.103083ms)
+✔ every SAFETY GATE in every runbook carries an R class on its Reversibility line (24.505083ms)
+✔ the check fails when one class is removed (54.71875ms)
+✔ the 58 gates classed in this batch carry their class first and cite the row of CLAUDE.md's table (8.941041ms)
+✔ each of the 8 checks appears with its Admin console path, GAM read, source and status (2.790167ms)
+✔ the default run prints the preview, writes nothing and exits 0 (102.4455ms)
+✔ a gam print users export counts checks 1 and 2 over active users and never prints an address (45.58825ms)
+✔ a header-only export gives the explicit state "export has no user rows" (46.955667ms)
+✔ a malformed export is refused with a fixed message, exit 2, nothing echoed and no file written (412.264916ms)
+✔ an instruction in an export cell is flagged and quoted, never followed, and nothing else changes (48.848459ms)
+✔ a second export counts gam print admins role assignments without printing an address (109.331541ms)
+✔ the write gate: a wrong or generic phrase writes nothing, the exact phrase writes one report, never an overwrite (488.198ms)
+✔ a phrase computed for one report does not authorize another (content drift) (81.636167ms)
+✔ a generic name, a path outside the working directory or a Git-trackable target is refused before any write (351.09025ms)
+✔ strict argument parsing rejects missing values, duplicates and detached flags (31.4715ms)
+✔ the generator opens no network connection: no network module, no fetch, no tripwire attempt (10.412667ms)
+✔ the parser reads every gate in the five runbooks with all six fields, a phrase and an R-class (2.658792ms)
+✔ every gws-client.js line in the five runbooks is a command and flag set the adapter accepts (dry run, exit 0, or 4 for a verify-*) (128.708958ms)
+✔ no runbook treats exit 2 from a verify-* read as an expected result (0.753959ms)
+✔ exception-group membership is gated in /gws-2sv-enforcement as R3, with the stop conditions beside each gate (1.464541ms)
+✔ every 2-Step Verification gate is R3, and the Phase B rollback is gated to a state with a known effect (2.353625ms)
+✔ every gate that assigns an admin role is R3, matching /gws-audit-log, and records the source conflict (1.385333ms)
+✔ each exact phrase binds one effect: shared only by gates with the same effect and target, never a two-way change (2.814125ms)
+✔ every verify-event whose actor is the administrator carries --target, and the checklists require the target (1.434292ms)
+✔ no read-back copies its event name from the read before it; where no event name is known, the Admin console value is the proof (1.239709ms)
+✔ every rollback promised "under its own phrase" quotes a gate phrase that exists in the same runbook (3.729375ms)
+✔ the containment suspend gate waits for a user read in the ticket, also on the urgent path (0.755542ms)
+✔ every Drive sharing gate that changes who outside can be shared with waits for a named approver (2.853417ms)
+✔ single-page reads say "first page only", the Drive read has a time window, and recovery details are set or missing (6.787459ms)
+✔ the GAM export gates stop before replacing an existing file (bash, mocked gam) (69.360459ms)
+✔ /gws-audit-log hands Google containment to /gws-account-containment, never to the Microsoft-only triage runbook (0.430792ms)
+✔ default mode previews every target and performs no filesystem write (41.301375ms)
+✔ missing, generic, wrong-case, and whitespace-modified confirmations cause zero writes (205.317291ms)
+✔ the exact initial-create phrase installs the target set once (129.076167ms)
+✔ existing and partial memory remain read-only until a force plan is exactly authorized (79.845542ms)
+✔ force replacement requires its own exact plan and creates a verified checkpoint (300.307708ms)
+✔ an injected install failure rolls back installed targets and reports partial state (179.900875ms)
+✔ a concurrent create is preserved and causes rollback instead of clobber (44.218416ms)
+✔ force execution detects drift after backup and never installs over the changed target (115.550166ms)
+✔ symbolic-link or junction memory paths are rejected without touching the referent (36.342083ms)
+✔ repository-derived keys include the full stable path (0.280167ms)
+✔ PROJECT_KEY accepts only a bounded slug and cannot escape the project root (0.252166ms)
+✔ strict argument parsing rejects value-smuggling, duplicates, and detached confirmations (0.152583ms)
+✔ site validation accepts and canonicalizes one Atlassian tenant label (0.57125ms)
+✔ site validation rejects schemes, paths, ports, userinfo, suffix tricks, and controls (0.211083ms)
+✔ direct apiRequest validates the destination before invoking the transport (0.111ms)
+✔ argument parser requires --confirm VALUE while execute/public remain bare booleans (0.1265ms)
+✔ argument parser rejects duplicate, malformed, and unknown flags (0.076125ms)
+✔ issue keys are normalized but paths and placeholder text are rejected (0.106709ms)
+✔ create payload is exact, numeric-id-bound, and deterministically serialized (0.37075ms)
+✔ create confirmation contains a full SHA-256 and changes with every material field (0.176542ms)
+✔ create dry run and missing/wrong confirmations use zero credentials and zero network (0.814209ms)
+✔ the exact create phrase is refused too: zero credentials, zero network, and the procedure carries the exact payload (0.18225ms)
+▶ verify-create proves the human-created request by an independent GET and fails closed on any mismatch
+  ✔ match (0.3725ms)
+  ✔ different issue key (0.108792ms)
+  ✔ missing immutable id (0.066375ms)
+  ✔ different request type (0.066542ms)
+  ✔ different service desk (0.065333ms)
+  ✔ drifted summary (0.052917ms)
+  ✔ drifted description (0.047792ms)
+  ✔ an older request with the same text (created before the preview) (0.048791ms)
+  ✔ no creation time (0.052917ms)
+  ✔ read failure (0.0805ms)
+✔ verify-create proves the human-created request by an independent GET and fails closed on any mismatch (1.302375ms)
+✔ invalid create destination fails before credentials/network and is not echoed (0.478292ms)
+✔ comment confirmations bind issue, visibility, site, and full payload digest (0.097083ms)
+✔ comment missing/wrong confirmation is inert for both INTERNAL and PUBLIC modes (0.252792ms)
+✔ exact INTERNAL and PUBLIC phrases are refused, and each procedure names the visibility the human chose (0.119208ms)
+▶ verify-comment proves the comment id, body and visibility and fails closed on any mismatch
+  ✔ match (0.144208ms)
+  ✔ different id (0.083625ms)
+  ✔ drifted body (0.041875ms)
+  ✔ wrong visibility (0.037333ms)
+  ✔ an older comment with the same body (created before the preview) (0.039875ms)
+  ✔ malformed (0.034667ms)
+  ✔ read failure (0.054084ms)
+  ✔ a non-numeric comment id is an input error before credentials or network (0.0525ms)
+✔ verify-comment proves the comment id, body and visibility and fails closed on any mismatch (0.687125ms)
+✔ transition local preview calls neither credentials nor Jira (0.091375ms)
+✔ transition --execute performs paginated read-only preflight and prints immutable confirmation (0.3055ms)
+✔ any transition --confirm, exact or not, is refused before credentials or network (0.066792ms)
+▶ transition preflight rejects duplicate names, duplicate ids, no match, and malformed pagination without POST
+  ✔ duplicate selected names (0.065333ms)
+  ✔ duplicate ids across pages (0.051625ms)
+  ✔ no match (0.04125ms)
+  ✔ non-progressing page (0.036125ms)
+  ✔ wrong page start (0.063458ms)
+  ✔ missing current-state version (0.030625ms)
+✔ transition preflight rejects duplicate names, duplicate ids, no match, and malformed pagination without POST (0.448625ms)
+✔ the transition preflight prints a HUMAN-RUN procedure bound to the resolved id and sends zero POSTs (0.099958ms)
+✔ a status version that is not a plain timestamp is refused before anything is printed to paste (0.140375ms)
+✔ a status version that does not start with a digit is refused, so the printed verify line always parses (0.194208ms)
+▶ verify-transition proves the same immutable request left the preflight status and fails closed otherwise
+  ✔ moved to the expected status (0.072417ms)
+  ✔ unchanged since the preflight (0.061916ms)
+  ✔ moved, but to another status (an automation, not this transition) (0.03425ms)
+  ✔ different immutable id (0.029791ms)
+  ✔ read failure (0.03475ms)
+  ✔ the printed placeholder status is an input error before credentials or network (0.039875ms)
+✔ verify-transition proves the same immutable request left the preflight status and fails closed otherwise (0.430167ms)
+✔ the transport refuses every method but GET, and any payload, before touching the network (0.094166ms)
+✔ no write command reaches the network with anything but GET, under any flag combination (0.372ms)
+✔ printed procedures never carry the token, make curl prompt for it, and quote text for the shell (0.1555ms)
+▶ the printed bash and PowerShell lines hand each shell the exact payload (network commands stubbed)
+  ﹣ PowerShell 7 (1.382292ms) # pwsh is not installed (EVALUATE.md lists it as a prerequisite)
+  ✔ bash (3.563334ms)
+✔ the printed bash and PowerShell lines hand each shell the exact payload (network commands stubbed) (5.133833ms)
+✔ verify commands refuse a free-text flag instead of ignoring it, before credentials or network (0.371542ms)
+✔ verify commands without --execute are dry runs with zero credentials and zero network (0.140541ms)
+✔ API failures with bodies fail closed and never disclose response content (0.138792ms)
+✔ apiRequest timeout is finite, destroys the request, and rejects (10.086333ms)
+✔ verify-comment accepts the posted body after whitespace normalisation and still refuses a changed word (0.451041ms)
+✔ a verify-* that passes but cannot be recorded prints no Verified line, only that the verdict is withheld (exit 2) (1.469958ms)
+✔ a verify-* whose read fails is recorded with the failure state; one that read and did not match is recorded OK (0.493792ms)
+✔ a verify-* whose answer has no status is recorded INVALID_RESPONSE, by the adapters' own rule (0.0775ms)
+✔ JIRA_SPEC is a contract spec of GET routes only, one per read the client makes (1.047459ms)
+✔ the default fetch sends a read through the contract: the request is the allow-listed GET with Basic auth (3.555917ms)
+✔ a path off the allow-list or any other method is refused by the contract before credentials or the transport (0.799166ms)
+✔ a Jira read retries a 503 and a timeout like every adapter, then succeeds (0.562625ms)
+✔ an echoed API token is redacted, a non-2xx withholds the body, and the exit codes are kept (0.877166ms)
+✔ instruction text in a Jira answer is flagged as data by the contract, never followed (0.4365ms)
+✔ the default transport honours the network tripwire, so nothing leaves the machine in a test (0.364083ms)
+✔ the read result keeps its contract state for the operator message (0.194917ms)
+✔ live command surface: every operational/troubleshooting command satisfies the GUI-first structural contract (68.935791ms)
+✔ live docs carrying portal paths are fresh and uncorrupted (7.679209ms)
+✔ a compliant synthetic command passes every rule (the lint is not vacuously strict) (0.144709ms)
+✔ an unclassified command is a finding - new commands must be classified (0.083084ms)
+✔ gui-before-powershell: a PowerShell fence ahead of the first breadcrumb fails (0.090583ms)
+✔ powershell-collapsed / powershell-commented: uncollapsed or uncommented PowerShell fails (0.195542ms)
+✔ one-final-checklist / paste-ready-note / checklist-before-note (0.13375ms)
+✔ gui-steps-present: a command with no exact breadcrumb fails; a docs/comms command is exempt (0.1185ms)
+✔ risk-warning-present applies to troubleshooting commands only (0.085792ms)
+✔ slash-refs-exist: a dangling command reference fails; app switches are allowlisted (0.126375ms)
+✔ no-corrupted-chars: a stray combining mark fails (0.088292ms)
+✔ fresh-portal-paths: a retired Entra breadcrumb fails, in prose or inside a fence (0.18525ms)
+✔ fresh-portal-paths: Markdown emphasis, links, or HTML cannot hide a retired breadcrumb (review finding) (0.436583ms)
+✔ gui-before-powershell: a frontmatter description arrow is not a breadcrumb (review finding) (0.212584ms)
+✔ CLI exits 0 on the live tree (119.283542ms)
+✔ G1: a compliant Google/Okta/Jamf command passes every rule (read-only fence may stay open) (0.62125ms)
+✔ G1 breadcrumb roots: Admin console, Okta, Jamf Pro, Apple Business, Fleet, System Settings, Self Service, Finder, Terminal and Zoom Rooms count; an unknown root does not (0.81525ms)
+✔ G1 cli-collapsed: a mutating gam/jamf/curl/profiles fence outside <details> fails; read-only diagnostics may stay open (0.697292ms)
+✔ G1 CLI rules see wrapped and indirect invocations (sudo -u, command, env, quoted path, $VAR, ssh, sh -c, osascript) (1.780792ms)
+✔ G1 read-only allowlist judges every command on a line (a chained mutation is not read-only) (0.237334ms)
+✔ G1 lint: a backslash-continued HTTP write in an open fence still fails cli-collapsed (0.114667ms)
+✔ G1 cli-commented: every CLI invocation carries a plain-English comment (trailing or on the line above) (0.166417ms)
+✔ G1 gui-before-cli: a CLI fence ahead of the first portal breadcrumb fails (0.063375ms)
+✔ G1 cli-human-run: a mutating CLI fence must say HUMAN-RUN (0.059833ms)
+✔ G1 cli-in-shell-fence: Google/Okta/Jamf/macOS CLI inside a PowerShell or untagged fence fails (the gate grammar would not see it) (0.146083ms)
+✔ G1 fresh-portal-paths: retired Google, Okta, Jamf and Apple paths fail; the current wording passes; every entry cites a vendor page and a check date (0.879792ms)
+✔ G1 commands are classified: every Phase-3 runbook name has a variant (0.046875ms)
+✔ G1 knowledge docs are on the freshness list (retired vendor wording can never come back there) (0.269166ms)
+✔ G2 breadcrumb roots: Fleet, Slack and Linear count as admin surfaces (0.223041ms)
+✔ G2 paste-ready-note: a Linear-ready note counts as the one ticket note; two notes still fail (0.104333ms)
+✔ G2 fleetctl: a mutating fleetctl fence must be collapsed, commented and HUMAN-RUN; read-only fleetctl may stay open (0.441292ms)
+✔ G2 commands are classified: every G2 runbook name has a variant before it is written (0.037792ms)
+✔ a section whose heavy gate comes after a lighter gate passes (2.38725ms)
+✔ a section whose first heavy gate has nothing lighter before it fails, and the reason names the gate (0.332916ms)
+✔ a "No lighter step: <reason>" line passes the section, and an empty one does not (0.293291ms)
+✔ heavy means R3, or a reset, wipe, erase, delete or re-register in the id or the Effect line (0.212ms)
+✔ a lighter PREVIEW ONLY marker or a user check counts; a heavy PREVIEW ONLY marker does not (0.14375ms)
+✔ a heading inside a code fence does not start a section (0.154625ms)
+✔ Microsoft and Google are separate vendors, by runbook name (0.059875ms)
+✔ on the real runbooks, --check exits 0: the saved audit is fresh and the fixed scope passes (22.190292ms)
+✔ the runbook's own name in a gate id does not make the gate heavy (0.25925ms)
+✔ code review 1, finding 9: a <details> summary starts its own section (0.3405ms)
+✔ code review 2: a <details> twin inherits the lighter steps listed before it; a Try first line is an admin step only when it names a gate or phase (0.466333ms)
+✔ code review 2: an R3 scripted twin stays heavy even when its portal twin is lighter (0.085041ms)
+✔ code review 3: twins pair by the runbook's own read-back lines, each heavy gate inherits only its own twin's steps, and nothing after it counts (0.165667ms)
+✔ the 18 vendor-neutral lane runbooks of batch 12 are General, and each is a real runbook (0.141292ms)
+✔ relative Markdown file links resolve inside the repository (53.38975ms)
+✔ PowerShell casts and invocations inside fenced code are not parsed as Markdown links (0.088625ms)
+✔ every /mfa-issue gate carries one R class from CLAUDE.md's risk table and cites the row (1.04675ms)
+✔ Require re-register MFA is gated R3 as the alternative to the one-method delete, never both (0.298416ms)
+✔ verify-mfa-cleared is the bound read-back of the re-register gate, and its change record is named (0.13625ms)
+✔ vendor fact B-18 quotes the page as re-read on 2026-10-31 (0.13225ms)
+✔ /mfa-issue R2 and R3 actions capture pre-state and a rollback path, and each path has its own proof (0.310083ms)
+✔ every R2 and R3 gate in /mfa-issue has a read-back bound to its change (0.397833ms)
+✔ the New phone / re-register list starts at step 1 and counts on (0.114916ms)
+✔ each step of the New phone / re-register list after the first renders as a list item (0.080334ms)
+✔ the change-record paragraph names every gate a read-back below binds (2.8655ms)
+✔ /mfa-issue verifies the requester first, before its first gate (0.178292ms)
+✔ /mfa-issue gives a new way in before the old way out on the lost-or-replaced-device path (0.80375ms)
+✔ the section exists in /okta-mfa-reset with its source line, word for word (0.624291ms)
+✔ three user checks, then the admin gate, then Reset Authenticators as the last resort (0.380959ms)
+✔ the first user check is not a reinstall, since Okta Verify was already reinstalled (0.09975ms)
+✔ the admin gate is Phase C of /okta-user-lifecycle, or a gate of its own whose fields are Phase C's word for word (0.905542ms)
+✔ the gate's click path is the owner's: Directory, People or the Dashboard search box, the user, More Actions, Clear User Sessions (0.175875ms)
+✔ the PORTAL ACTION dialog and read-back steps are Phase C's word for word (0.187ms)
+✔ the Placeholders line defines [NOT_BEFORE] in the form the connector takes (0.07725ms)
+✔ the Fast path sends a loop ticket to its section first, with Phase B or Phase C as its last resort (0.15525ms)
+✔ the checklist has the session-clear item, which names how many reset items it waives and keeps the compromise item (0.124167ms)
+✔ a completed Jira form needs every read-back of the changes made, never only the ones that ran (0.104041ms)
+✔ the Jira note has a completed form for the loop fixed by the session clear alone (0.059958ms)
+✔ the reset form fits the session clear then the reset: its slot, the Mac, and the signed_nonce read (0.07025ms)
+✔ a [NOT_BEFORE] line comes before the gate and the verify-sessions-cleared read-back after it (0.094375ms)
+✔ the admin step says where it comes from and the two Okta limits on More Actions (0.090625ms)
+✔ the reset step points to the existing reset gates, which are still in the runbook (0.120791ms)
+✔ the PREVIEW ONLY marker okta-verify-loop-admin-reauth appears nowhere in .claude/commands (7.136917ms)
+✔ blocks a staged synthetic secret without printing the value or source line (175.789458ms)
+✔ handles spaces, brackets, quotes, Unicode, and a leading dash in staged filenames (217.28425ms)
+✔ redacts every C0 and DEL control character from displayed paths (0.993459ms)
+✔ redacts a displayed path holding a tenant literal spelled with a look-alike letter or a zero-width character (round 3, finding 4) (0.983125ms)
+✔ detects binary content from bytes rather than the filename suffix (0.138625ms)
+✔ fails closed when NUL or invalid UTF-8 bytes precede credential-shaped text (114.516584ms)
+✔ scans text content even when the filename has a binary-looking suffix (120.854792ms)
+✔ force-staged backups and snapshots receive the same PII scan as other text (155.676041ms)
+✔ uses argument-array Git execution and NUL-delimited filename lists (0.217166ms)
+✔ the scanner integration test source is itself scanner-clean (85.804792ms)
+✔ does not let bracket metadata hide a real email address (99.198833ms)
+✔ blocks an email address on a subdomain (85.587791ms)
+✔ only exempts the exact canonical email placeholder (90.188709ms)
+✔ allows canonical placeholders (88.653708ms)
+✔ allows precise operational metadata email patterns (93.436791ms)
+✔ blocks registered-looking domains that are not IANA example domains (72.386958ms)
+✔ blocks operational accounts, hosts, and privileged paths without printing them (68.974ms)
+✔ redacts a sensitive filename while retaining a deterministic file index (72.857584ms)
+✔ blocks a real phone number while keeping it and its source line redacted (79.821875ms)
+✔ distinguishes an empty staged set from a Git failure outside a repository (79.063458ms)
+✔ fails closed with sanitized output when Git cannot be executed (36.195375ms)
+✔ --all scans tracked working-tree content that is not staged (139.085ms)
+✔ --all scans a non-ignored untracked repair file (111.314333ms)
+✔ --all fails closed when a tracked text file cannot be read (66.628417ms)
+✔ --all treats a readable empty tracked file as success (69.877042ms)
+✔ staged regular-to-symlink typechanges are scanned and cannot hide a secret (115.917833ms)
+✔ blocks configured tenant literals without printing the host or source line (70.850667ms)
+✔ blocks a tenant literal spelled with a zero-width character or a look-alike letter (shared tier-guard folding) (79.84125ms)
+✔ warning-only findings exit zero and keep the source line redacted (59.35725ms)
+✔ warns on high-impact operational sinks that the legacy matcher missed (59.433209ms)
+✔ does not warn on output formatting cmdlets or Revoke-prefixed prose (63.175875ms)
+✔ classifies mailbox permission removal as access revocation, not mailbox deletion (58.11375ms)
+✔ blocks a Google API key without printing the value or source line (65.359958ms)
+✔ blocks a Google OAuth client secret without printing the value or source line (62.738792ms)
+✔ every new secret-format BLOCK gets revoke-or-rotate guidance, not placeholder guidance (61.5235ms)
+✔ blocks a Google service-account key JSON type marker without printing the source line (61.577125ms)
+✔ blocks a Google service-account key JSON private_key_id without printing the value (64.055166ms)
+✔ blocks an Okta SSWS API token header without printing the value or source line (63.20075ms)
+✔ blocks a bare Okta API token without printing the value or source line (60.896125ms)
+✔ blocks a Bearer credential in an Authorization header without printing the value (64.489875ms)
+✔ blocks a Basic credential in an Authorization header without printing the value (68.086792ms)
+✔ allows Google, Okta, and Jamf placeholder forms (61.480292ms)
+✔ rejects unknown arguments with deterministic exit 2 (57.560584ms)
+✔ warns on Google Workspace, Okta, Jamf and macOS destructive sinks (G1 lane) (65.022917ms)
+✔ prompt-injection markers use the shared tier-guard list: a mode-override claim and a homoglyph or zero-width spelling warn (60.923875ms)
+✔ Okta, Jamf MDM, Fleet host and Slack SCIM sinks warn when PowerShell names the method with -Method (60.678125ms)
+✔ the method-keyed sinks warn on a shortened PowerShell -Method name and on a one-line splatted Method key (round 3, finding 9) (63.866167ms)
+✔ Okta deletions and Jamf MDM commands warn when curl names the method with --request (67.789125ms)
+✔ read-only Google, Okta, Jamf and macOS diagnostics do not warn (61.589542ms)
+✔ a Sources line citing GAM wiki page names does not warn; the command it names still does (113.656417ms)
+✔ blocks a Slack refresh token (xoxe-) without printing the value or source line (65.122ms)
+✔ blocks a Slack app-level token (xapp-) without printing the value or source line (64.292916ms)
+✔ blocks a rotating Slack access token (xoxe.xoxp-) through the existing Slack token rule (66.030666ms)
+✔ allows the Slack, Linear and Fleet placeholder forms the G2 runbooks use (66.588792ms)
+✔ warns on Fleet, Slack, Linear, Jamf and Google Workspace destructive sinks (G2 lane) (63.978125ms)
+✔ Fleet host and Slack SCIM deletions warn when curl names the method with --request (G2 lane) (63.244792ms)
+✔ read-only Fleet, Slack, Linear, Jamf and Google Workspace diagnostics do not warn (G2 lane) (65.95025ms)
+✔ every exo read-back line and field quotes [MESSAGE_ID] and [MESSAGE_IDENTITY_GUID] (0.879125ms)
+✔ the desk hands the connector the bound read-back's values without their quote marks (30.630417ms)
+✔ every token in the Exchange read-back lines is in the placeholder dictionary (0.4255ms)
+✔ every criterion names a command, a file or an owner action, and who runs it (1.186125ms)
+✔ the charter criteria are all there, and the five that need the owner, and only those, are labeled owner only (0.37425ms)
+✔ every repository path the page names exists (0.543583ms)
+✔ the page never marks the gate passed (0.622042ms)
+✔ all command files have valid description frontmatter (6.707417ms)
+✔ the bundled Claude plugin uses the canonical manifest and resolvable command paths (0.285042ms)
+✔ fresh release staging includes the public password-reset runbook without weakening credential ignores (18.7865ms)
+✔ fresh release staging includes the public Google password-reset runbook (G1) without weakening credential ignores (19.717625ms)
+✔ working-tree JSON parses and every tracked or non-ignored file is strict UTF-8 text (148.65825ms)
+✔ Markdown fences are balanced (40.767833ms)
+✔ working-tree text files end with a newline and have no UTF-8 BOM (82.56775ms)
+✔ legacy parallel tenant and operator placeholders are absent (144.860333ms)
+✔ every [@Aegion_*] org token used in a tracked file is defined in the placeholder dictionary (148.551459ms)
+✔ the six networking placeholders the lane runbooks use are in the placeholder dictionary (0.295083ms)
+✔ the toolbox rule is in CLAUDE.md and in the answer format: this repository is never the asker's environment (0.266083ms)
+✔ CLAUDE.md names the closing section of Engineer and Incident answers and the slot-built Fix card (0.187583ms)
+✔ the default environment table lives in docs/aegis/operator-context.md, and CLAUDE.md still names the default systems and points there (0.137292ms)
+✔ CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized) (0.127834ms)
+✔ CLAUDE.md stays under 20,000 bytes so every session loads it whole (batch 1, A5b) (0.056792ms)
+✔ the Extended Confirmation Gate quotes the SR-2 list exactly as the security doctrine states it (0.321916ms)
+✔ CLAUDE.md keeps the always-on script gates every turn needs (review round 1 of batch 1) (0.263292ms)
+✔ the Google password reset gate is R1 and its own section names exactly one CHANGE_PASSWORD audit read (1.001208ms)
+✔ the read line is the one /gws-account-containment uses, without --change (0.418208ms)
+✔ the Jamf wipe gate binds a verify-command read of the erase command, under its change record (0.142667ms)
+✔ the Google sign-in cookie reset gate is R1 and its own section names exactly one RESET_SIGNIN_COOKIES audit read (0.14325ms)
+✔ the Jamf lock gate and its API twin bind a verify-command read of DEVICE_LOCK, under its change record (0.143208ms)
+✔ both runbooks keep the Read-back contract change-record.js reads (1.064625ms)
+✔ A: a docs-only change is tier A and lists no path (261.086125ms)
+✔ B: evaluation code is tier B and only the B paths are listed (270.205667ms)
+✔ C: a CI workflow change is tier C (259.772041ms)
+✔ C: the checklist command runner modules/automation/scripts/deploy-check.js is tier C, not modules/** B (176.196542ms)
+✔ C: scripts/init-memory.js, which writes Claude Code memory files, is tier C like scripts/memory/** (172.94875ms)
+✔ C: scripts/audit/** (the hash-chained audit trail and change records) is tier C, not scripts/** B (182.984458ms)
+✔ C: scripts/intake/** (outside content into a graph case, with tenant binding) is tier C, not scripts/** B (171.044625ms)
+✔ C: the batch G3 connector scripts/adapters/github-client.js is tier C (173.917375ms)
+✔ C: the batch G3 connector scripts/adapters/okta-client.js is tier C (214.015959ms)
+✔ C: the batch G3 connector scripts/adapters/msgraph-client.js is tier C (146.511125ms)
+✔ C: scripts/demo/** (spawns the claude CLI, writes change records and a simulated tenant) is tier C, not scripts/** B (batch 7, task 6) (148.028791ms)
+✔ C: scripts/ask-aegis.js and scripts/aegis-chat.js (they start the claude CLI) are tier C; their tests stay B (439.363583ms)
+✔ C: config/** (the hosts a sealed session may reach) and scripts/mcp/** (the tool server that enforces them) are tier C (583.970166ms)
+✔ C: scripts/eval/judged/backends.js (the wall of every sealed session) is tier C; its test stays B (300.788625ms)
+✔ one C path wins over many B paths, and only the C path is listed (151.2505ms)
+✔ ** matches nested paths at any depth (150.352208ms)
+✔ uncommitted and untracked changes count toward the tier (151.867208ms)
+✔ the base defaults to the default branch and falls back to origin/<default> when the local ref is missing (252.050833ms)
+✔ a missing base ref fails closed with exit 1 and a named ref (125.650916ms)
+✔ glob grammar: * stays in one segment, ? is one character, matching is case-sensitive (1.135959ms)
+✔ a path git would quote (non-ASCII) still matches its tier glob (138.499334ms)
+✔ a file moved out of a C path still sets tier C (both sides of the rename are listed) (183.005875ms)
+✔ a malformed tier file fails closed with exit 1 instead of reporting tier A (369.600666ms)
+✔ the CLI runs when invoked through a symlinked path (136.943667ms)
+✔ C: scripts/adapters/readonly-contract.js is tier C, not scripts/** B (137.667667ms)
+✔ C: scripts/adapters/fleet-client.js is tier C, not scripts/** B (141.792125ms)
+✔ C: scripts/adapters/jamf-client.js is tier C, not scripts/** B (131.867125ms)
+✔ C: scripts/adapters/slack-client.js is tier C, not scripts/** B (137.799333ms)
+✔ C: scripts/adapters/linear-client.js is tier C, not scripts/** B (165.586458ms)
+✔ C: scripts/adapters/gws-client.js is tier C, not scripts/** B (159.581541ms)
+✔ C: scripts/gws-posture-audit.js is tier C, not scripts/** B (144.161042ms)
+✔ default execution computes a target-bound preview and writes nothing (54.7075ms)
+✔ a non-Git directory requires explicit standalone-private mode (50.791083ms)
+✔ standalone-private cannot bypass a broken Git worktree probe (40.824416ms)
+✔ missing, generic, wrong-case, and whitespace-modified confirmations cause zero writes (261.8215ms)
+✔ the exact target/content phrase creates one verified report and never overwrites it (206.184833ms)
+✔ content drift invalidates an otherwise exact target confirmation before any write (85.957708ms)
+✔ an existing owner file blocks writing even when an earlier exact phrase is replayed (80.755625ms)
+✔ output paths outside the resolved working directory are rejected without writes (32.664791ms)
+✔ non-Markdown and Git-metadata targets are rejected without report writes (57.432875ms)
+✔ symbolic-link or junction output parents are rejected without touching the referent (29.626584ms)
+✔ a target created after temp preparation wins the race and is never clobbered (56.875167ms)
+✔ write, fsync, and close failures clean ignored invocation-owned temps with exact partial state (106.37875ms)
+✔ install failure removes only the identity-bound invocation temp (43.369666ms)
+✔ post-install read-back failure rolls back the identity-bound target (75.229792ms)
+✔ rollback unlink failure preserves the installed report and reports unresolved state (77.890042ms)
+✔ temp cleanup failure preserves the invocation temp and reports its exact unresolved state (25.447375ms)
+✔ a filesystem without a stable nonzero inode fails closed and preserves the unresolved temp (26.662042ms)
+✔ a concurrently replaced temp is preserved when its filesystem identity changes (45.216458ms)
+✔ a concurrently replaced target is preserved even when its content matches the report (63.415ms)
+✔ a Git worktree rejects trackable report targets and accepts only ignored safe names while requiring the generated temp to be ignored (362.643167ms)
+✔ Git ignore drift before or after installation fails closed without a trackable report (203.73725ms)
+✔ custom trackable-style filenames are rejected before any report write (23.674ms)
+✔ strict argument parsing rejects boolean values, duplicates, and detached confirmations (0.130042ms)
+✔ first run asks the one question once, saves the answer and starts the chat with exactly --setup <answer> (6.19225ms)
+✔ an email address and a phone number in the answer become placeholders before they are saved or passed on (1.918791ms)
+✔ a password in the answer is refused and nothing is saved; it asks again, and after 3 refusals starts with no setup (2.644959ms)
+✔ the saved file is outside the repository, mode 0600 in a 0700 folder; a home folder inside the repository saves nothing (1.548667ms)
+✔ a later run shows the saved answer in one line; Enter keeps it, c or change asks again, clear removes the file (6.403458ms)
+✔ with no terminal it asks nothing and starts with the saved answer, or with none (2.085833ms)
+✔ a saved file it cannot read starts with no setup and says so; a home folder it cannot write still starts (3.277542ms)
+✔ Ctrl-C at the question exits cleanly: nothing saved and no chat (0.535042ms)
+✔ the chat's exit code is the launcher's; Ctrl-C is ignored only while the chat runs; a chat that cannot start is exit 2 (1.708458ms)
+✔ parseSaved reads the saved file as one line, or null when it holds nothing (0.157542ms)
+✔ a saved answer that holds a password is not used, and a saved address is masked (1.847667ms)
+✔ makeTempDir returns a new folder that exists under a stale TMPDIR, outside the stale path (36.1705ms)
+✔ makeTempDir loads Node builtins only, so the tripwire can load it first (0.2705ms)
+✔ replay-demo runs to exit 0 under a stale TMPDIR (672.964125ms)
+✔ the change trail of the runbook tests is made under a stale TMPDIR (30.551041ms)
+✔ a judge run makes its folder under a stale TMPDIR (56.882584ms)
+✔ each of the four callers uses the helper and makes no temporary folder of its own (0.709125ms)
+ℹ tests 1307
+ℹ suites 0
+ℹ pass 1265
+ℹ fail 41
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 30630.364542
+
+✖ failing tests:
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ install-graph-conditional-access: actual source gate is AST-dominated, explicit, and fail-closed (0.455166ms)
+  AssertionError [ERR_ASSERTION]: install-graph-conditional-access: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ device-full-wipe: actual source gate is AST-dominated, explicit, and fail-closed (0.071625ms)
+  AssertionError [ERR_ASSERTION]: device-full-wipe: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ install-exchange-quarantine: actual source gate is AST-dominated, explicit, and fail-closed (0.080167ms)
+  AssertionError [ERR_ASSERTION]: install-exchange-quarantine: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ quarantine-release-all: actual source gate is AST-dominated, explicit, and fail-closed (0.04825ms)
+  AssertionError [ERR_ASSERTION]: quarantine-release-all: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ quarantine-release-one: actual source gate is AST-dominated, explicit, and fail-closed (0.034584ms)
+  AssertionError [ERR_ASSERTION]: quarantine-release-one: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ quarantine-permanent-delete: actual source gate is AST-dominated, explicit, and fail-closed (0.027958ms)
+  AssertionError [ERR_ASSERTION]: quarantine-permanent-delete: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ install-exchange-spam: actual source gate is AST-dominated, explicit, and fail-closed (0.028541ms)
+  AssertionError [ERR_ASSERTION]: install-exchange-spam: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ restricted-entity-unblock: actual source gate is AST-dominated, explicit, and fail-closed (0.029042ms)
+  AssertionError [ERR_ASSERTION]: restricted-entity-unblock: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ install-exchange-whitelist: actual source gate is AST-dominated, explicit, and fail-closed (0.039833ms)
+  AssertionError [ERR_ASSERTION]: install-exchange-whitelist: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ mailbox-permission-remove: actual source gate is AST-dominated, explicit, and fail-closed (0.04625ms)
+  AssertionError [ERR_ASSERTION]: mailbox-permission-remove: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ mfa-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.035458ms)
+  AssertionError [ERR_ASSERTION]: mfa-session-revoke: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ password-cloud-reset: actual source gate is AST-dominated, explicit, and fail-closed (0.0345ms)
+  AssertionError [ERR_ASSERTION]: password-cloud-reset: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ password-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.0315ms)
+  AssertionError [ERR_ASSERTION]: password-session-revoke: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ print-queue-delete: actual source gate is AST-dominated, explicit, and fail-closed (0.035959ms)
+  AssertionError [ERR_ASSERTION]: print-queue-delete: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ security-account-block: actual source gate is AST-dominated, explicit, and fail-closed (0.035541ms)
+  AssertionError [ERR_ASSERTION]: security-account-block: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ security-synced-ad-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.031333ms)
+  AssertionError [ERR_ASSERTION]: security-synced-ad-disable: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ security-synced-cloud-gap-block: actual source gate is AST-dominated, explicit, and fail-closed (0.032708ms)
+  AssertionError [ERR_ASSERTION]: security-synced-cloud-gap-block: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ security-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.029958ms)
+  AssertionError [ERR_ASSERTION]: security-session-revoke: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ sharepoint-access-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.029ms)
+  AssertionError [ERR_ASSERTION]: sharepoint-access-revoke: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ install-teams-module: actual source gate is AST-dominated, explicit, and fail-closed (0.028916ms)
+  AssertionError [ERR_ASSERTION]: install-teams-module: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ automation-bulk-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030209ms)
+  AssertionError [ERR_ASSERTION]: automation-bulk-license-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ automation-bulk-license: actual source gate is AST-dominated, explicit, and fail-closed (0.03025ms)
+  AssertionError [ERR_ASSERTION]: automation-bulk-license: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ automation-token-revoke: actual source gate is AST-dominated, explicit, and fail-closed (0.030416ms)
+  AssertionError [ERR_ASSERTION]: automation-token-revoke: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ automation-compliance-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030792ms)
+  AssertionError [ERR_ASSERTION]: automation-compliance-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ automation-compliance-assignment: actual source gate is AST-dominated, explicit, and fail-closed (0.177916ms)
+  AssertionError [ERR_ASSERTION]: automation-compliance-assignment: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.030834ms)
+  AssertionError [ERR_ASSERTION]: rollback-license-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.02975ms)
+  AssertionError [ERR_ASSERTION]: rollback-group-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-group-change: actual source gate is AST-dominated, explicit, and fail-closed (0.029792ms)
+  AssertionError [ERR_ASSERTION]: rollback-group-change: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-bulk-usage-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.029125ms)
+  AssertionError [ERR_ASSERTION]: rollback-bulk-usage-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-bulk-usage-location: actual source gate is AST-dominated, explicit, and fail-closed (0.028708ms)
+  AssertionError [ERR_ASSERTION]: rollback-bulk-usage-location: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ rollback-policy-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.029125ms)
+  AssertionError [ERR_ASSERTION]: rollback-policy-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-whatif-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.028583ms)
+  AssertionError [ERR_ASSERTION]: safety-whatif-disable: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-bulk-disable-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028709ms)
+  AssertionError [ERR_ASSERTION]: safety-bulk-disable-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-bulk-disable: actual source gate is AST-dominated, explicit, and fail-closed (0.028167ms)
+  AssertionError [ERR_ASSERTION]: safety-bulk-disable: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028709ms)
+  AssertionError [ERR_ASSERTION]: safety-group-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-delete-user-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed (0.028209ms)
+  AssertionError [ERR_ASSERTION]: safety-delete-user-checkpoint-write: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1711:3
+✖ safety-delete-user: actual source gate is AST-dominated, explicit, and fail-closed (0.0865ms)
+  AssertionError [ERR_ASSERTION]: safety-delete-user: PowerShell is required for AST validation
+      at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1721:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1771:1
+✖ PowerShell AST analyzer rejects bypass-shaped control flow (0.2375ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "valid-fixture: PowerShell is required for AST validation"
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1784:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: valid-fixture: PowerShell is required for AST validation
+        at analyzePowerShellGate (<repo>/scripts/command-safety-gates.test.js:1160:10)
+        at <repo>/scripts/command-safety-gates.test.js:1777:18
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1784:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19)
+        at Test.run (node:internal/test_runner/test:1467:12),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at scripts/command-safety-gates.test.js:1813:1
+✖ printer cleanup reports immutable completed, failed, and not-attempted sets when removal and restart fail (0.135583ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "file" argument must be of type string. Received undefined
+      at normalizeSpawnArguments (node:child_process:585:3)
+      at spawnSync (node:child_process:887:8)
+      at runPowerShell (<repo>/scripts/command-safety-gates.test.js:1151:18)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1848:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+
+test at scripts/command-safety-gates.test.js:1858:1
+✖ group rollback distinguishes verified recovery, unresolved recovery, and successful forward state (0.094667ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "file" argument must be of type string. Received undefined
+      at normalizeSpawnArguments (node:child_process:585:3)
+      at spawnSync (node:child_process:887:8)
+      at runPowerShell (<repo>/scripts/command-safety-gates.test.js:1151:18)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:1888:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+
+test at scripts/command-safety-gates.test.js:1948:1
+✖ actual checkpoint revalidation rejects drift or deletion and result failure preserves a proven assignment ID (0.1145ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "file" argument must be of type string. Received undefined
+      at normalizeSpawnArguments (node:child_process:585:3)
+      at spawnSync (node:child_process:887:8)
+      at runPowerShell (<repo>/scripts/command-safety-gates.test.js:1151:18)
+      at TestContext.<anonymous> (<repo>/scripts/command-safety-gates.test.js:2004:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+exit 1

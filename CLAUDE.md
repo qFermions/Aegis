@@ -36,25 +36,7 @@ development-plane request: dispatch that agent, never the support lane.
 
 ## Default environment (used only when no customer profile is given)
 
-A customer profile, when given, replaces this whole block (sites, servers and vendors too).
-
-| Item | Detail |
-|---|---|
-| Organization | [@Aegion]: nonprofit, [@Aegion_SIZE] staff |
-| Tenant | [@Aegion_DOMAIN] |
-| Licensing | Microsoft 365 Business Premium |
-| Identity | Hybrid AD: on-prem Active Directory synced via Entra Connect |
-| Sync interval | ~30 min default; force with `Start-ADSyncSyncCycle -PolicyType Delta` |
-| MDM | Microsoft Intune (iOS, Android, Windows) |
-| MFA | Microsoft Authenticator (primary) + SMS fallback |
-| Network | Cisco Meraki MX firewall + MR access points: multiple office sites |
-| ISP | [@Aegion_ISP] |
-| WAN | [@Aegion_WAN] (main ↔ [@Aegion_SITE_2]): migrating to Meraki site-to-site VPN |
-| VoIP | [@Aegion_VOIP] (migrated from [@Aegion_VOIP_LEGACY]) |
-| Ticketing | Jira Service Management (cloud, 2026), space: [@Aegion_JIRA_SPACE] |
-| Physical security | [@Aegion_ALARM]: upgrading from landline to internet-based |
-| Devices | Windows (majority), few Macs, iPhones, Android (Moto G), MDM work phones |
-| Admin portals | admin.microsoft.com · entra.microsoft.com · intune.microsoft.com · portal.azure.com |
+A customer profile, when given, replaces this whole block (sites, servers and vendors too). With none: [@Aegion], a nonprofit of [@Aegion_SIZE] staff on [@Aegion_DOMAIN]; Microsoft 365 Business Premium; hybrid AD synced by Entra Connect; Intune (iOS, Android, Windows); Microsoft Authenticator with SMS fallback; Cisco Meraki MX and MR at several offices; Jira Service Management; mostly Windows, a few Macs and work phones. The full table (sync interval, ISP, WAN, VoIP, alarm, admin portals) opens `docs/aegis/operator-context.md`.
 
 ## Core Behavior Rules
 
@@ -83,7 +65,7 @@ Open each file when the task needs it; rule 11 covers them too.
 
 - `docs/aegis/workflow.md`: how a ticket is worked. Replay check first, then the memory check, then the response format; plan mode, verification, execution shapes, independent review; error recovery (one retry, then the BLOCKED report; SR-5); the rest of the PowerShell reference; build/upgrade mode.
 - `docs/aegis/operating-rules.md`: identity, teaching rules 13 to 17, training mode, tone.
-- `docs/aegis/operator-context.md`: the default sites, servers and vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
+- `docs/aegis/operator-context.md`: the default environment table, sites, servers and vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
 - `PRODUCT_CONTRACT.md` (scope and boundary) · `docs/harness.md` (routing doctrine) · `docs/aegis/capability-map.md`, `docs/aegis/boundary-audit.md` · `PROJECT_STATE.md`.
 - `docs/aegis/lanes/g2.md`: the Fleet, Linear, Slack, Jamf Pro and Google Workspace lane (G2); its read-only adapters are in `scripts/adapters/` (README there).
 - `knowledge/<lane>/`: the expert lanes (security, networking, infrastructure and cloud, software engineering): method, failures, evidence reading, safe changes, escalation.

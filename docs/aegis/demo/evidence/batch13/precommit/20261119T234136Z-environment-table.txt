@@ -1,0 +1,20 @@
+staged for commit "environment-table" on feat/batch13-answer-shape at parent 49db7780:
+M	CLAUDE.md
+A	docs/aegis/demo/evidence/batch13/task6/environment-table-green.txt
+M	docs/aegis/operator-context.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: docs/aegis/operator-context.md
+    ⚠️  WARN  Line 15: Start-ADSyncSyncCycle - directory synchronization trigger
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

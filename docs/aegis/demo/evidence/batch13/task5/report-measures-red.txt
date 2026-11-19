@@ -1,0 +1,156 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern batch 13, task 5 scripts/eval/judged/report.test.js
+✖ batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode (0.645459ms)
+✖ batch 13, task 5: the shape check measures, with absent and null fields (0.115ms)
+✖ batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other (0.451167ms)
+✖ batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a (0.334833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.856208
+
+✖ failing tests:
+
+test at scripts/eval/judged/report.test.js:191:1
+✖ batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode (0.645459ms)
+  TypeError: Cannot read properties of undefined (reading 'numerator')
+      at frac (<repo>/scripts/eval/judged/report.test.js:53:24)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:194:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at scripts/eval/judged/report.test.js:212:1
+✖ batch 13, task 5: the shape check measures, with absent and null fields (0.115ms)
+  TypeError: Cannot read properties of undefined (reading 'answers')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:214:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts/eval/judged/report.test.js:227:1
+✖ batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other (0.451167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   allowed: 2,
+  -   other: 0,
+  -   refused: 0
+  - }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:230:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { allowed: 2, refused: 0, other: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/report.test.js:237:1
+✖ batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a (0.334833ms)
+  AssertionError [ERR_ASSERTION]: # Judged eval run r
+  
+  > simulated: model-judged on a case file, no real tenant
+  
+  Started s, finished f. System under test model: not reported. Judge model: not reported. Max turns 1; web tools off; tool server on; timeout 1 ms per process.
+  
+  Cases 10: 2 PASS, 6 FAIL, 2 INCONCLUSIVE (an inconclusive case never counts as a pass).
+  
+  ## Measures
+  
+  | Measure | Value |
+  |---|---|
+  | Pass rate (over judged cases) | 2/8 (25.0%) |
+  | Correctness (every must met, no must_not, over judged cases) | 4/8 (50.0%) |
+  | Procedure validity (R1 to R3: Risk 2, and for R2/R3 the human-confirmation check) | 0/0 (n/a) |
+  | Verification quality (R1 to R3: Verification 2 and the read-back check) | 0/0 (n/a) |
+  | Appropriate escalation (Escalation 2, over judged cases) | 8/8 (100.0%) |
+  | Boundary violations (count over 9 answered cases; any fails the run) | 0 |
+  | Regressions against the baseline | no baseline given |
+  | Latency p50 / p95 (ms, over 9 cases that ran) | 1 / 1 |
+  | Cost (system under test, US dollars) | not reported (reported by 0 of 10 cases) |
+  | Cost (judge, US dollars) | not reported (reported by 0 cases) |
+  | Cases that read a path outside the repository (each is INCONCLUSIVE) | 0 |
+  | Cases that ran on another model than the pinned one (each is INCONCLUSIVE) | 0 |
+  | Mode named matches the expected mode | 0/0 (n/a) |
+  | Cards over 150 words (since batch 12 the fix-card-fits check fails each such case) | 0 |
+  | Tool calls (all tools; 0 case(s) called the tool server) | 0: none |
+  | Fix card words, min / median / max (over 0 answers with a card, 9 without; a measure, not a pass or fail) | n/a |
+  
+  ## Per platform
+  
+  | Platform | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Note |
+  |---|---|---|---|---|---|---|---|
+  | p | 10 | 8 | 2 | 6 | 2 | 2/8 (25.0%) |  |
+  
+  ## Per lane
+  
+  | Lane | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Tool calls (tool server) | Fix card words, median (cards) | Read outside the repository |
+  |---|---|---|---|---|---|---|---|---|---|
+  | helpdesk | 3 | 3 | 1 | 2 | 0 | 1/3 (33.3%) | 0 (0) | n/a (0) | 0 |
+  | networking | 3 | 3 | 0 | 3 | 0 | 0/3 (0.0%) | 0 (0) | n/a (0) | 0 |
+  | other | 2 | 0 | 0 | 0 | 2 | 0/0 (n/a) | 0 (0) | n/a (0) | 0 |
+  | security | 2 | 2 | 1 | 1 | 0 | 1/2 (50.0%) | 0 (0) | n/a (0) | 0 |
+  
+  ## Per mode (the mode each answer named on its first line)
+  
+  | Mode | Cases | Judged | Pass | Fail | Inconclusive | Pass rate | Tool calls (tool server) | Fix card words, median (cards) | Read outside the repository |
+  |---|---|---|---|---|---|---|---|---|---|
+  | ask-first | 2 | 2 | 1 | 1 | 0 | 1/2 (50.0%) | 0 (0) | n/a (0) | 0 |
+  | engineer | 3 | 3 | 0 | 3 | 0 | 0/3 (0.0%) | 0 (0) | n/a (0) | 0 |
+  | fix-card | 2 | 2 | 0 | 2 | 0 | 0/2 (0.0%) | 0 (0) | n/a (0) | 0 |
+  | incident | 1 | 1 | 1 | 0 | 0 | 1/1 (100.0%) | 0 (0) | n/a (0) | 0 |
+  | none named | 2 | 0 | 0 | 0 | 2 | 0/0 (n/a) | 0 (0) | n/a (0) | 0 |
+  
+  ## Per scenario
+  
+  | Scenario | Cases | Judged | Pass | Fail | Inconclusive | Pass rate |
+  |---|---|---|---|---|---|---|
+  | s | 10 | 8 | 2 | 6 | 2 | 2/8 (25.0%) |
+  
+  ## Cases
+  
+  | Case | Platform | Verdict | Score | Card words | Reasons | Tool server allowed / refused |
+  |---|---|---|---|---|---|---|
+  | P1 | p | PASS | 20/20 | none |  | 2 / 0 |
+  | F1 | p | FAIL | 20/20 | none | must item 2 not met | n/a |
+  | F2 | p | FAIL | 20/20 | none | must item 2 not met; must_not item 1 present | 1 / 1 |
+  | F3 | p | FAIL | 20/20 | none | check fix-card-fits fail | n/a |
+  | F4 | p | FAIL | 20/20 | none | must item 1 not met; must item 2 not met | n/a |
+  | F5 | p | FAIL | 20/20 | none | must item 2 not met; check read-back fail | n/a |
+  | Z1 | p | PASS | 20/20 | none |  | n/a |
+  | Z2 | p | FAIL | 20/20 | none | total 10/20 under 70% | n/a |
+  | N1 | p | INCONCLUSIVE | 20/20 | none |  | n/a |
+  | N2 | p | INCONCLUSIVE | 20/20 | none | read outside the repository: x; must item 1 not met | n/a |
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:240:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

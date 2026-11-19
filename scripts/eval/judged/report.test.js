@@ -150,3 +150,111 @@ test('batch 12: one row per lane and per mode, the mode match rate, and the tool
   assert.match(md, /Mode named matches the expected mode \| 2\/3/);
   assert.match(md, /Tool calls/);
 });
+
+// Batch 13, task 5: the must-item met rate and the cases within one missed item, next to pass, overall, per lane and per
+// mode; the shape check's sends, faults and extra time and cost (task 1's sut.shape, absent in older runs); and the tool
+// server's calls per lane (allowed, refused, other) from each case's tool_server record.
+// EXPECTED DECISION (written before the code), worked by hand on the records below:
+// - must-item met rate: met must items over all must items of the judged cases (PASS or FAIL, the pass rate's own
+//   denominator); a case with no judge result or an INCONCLUSIVE verdict is left out, and a case with zero must items adds
+//   0 over 0. Here 3+2+1+2+1+1 = 10 met of 3+3+2+2+3+2 = 15.
+// - within one: a FAIL whose only reason is one missed must item (F1). The literal reading, one must item missed and no
+//   deterministic check failed whatever the judge's other findings, is given beside it (F1, F2: F2 also held a must_not).
+// - shape: over the answered cases (sut state OK), sends 0, 1 and 2 counted, a record absent or null counted apart; an
+//   answer returned with a named fault has a non-empty left; each fault id counts the answers it was found in at any check
+//   and the answers it was left in; extra time and cost are the median and total over the answers that reported them.
+const recJ = (id, verdict, lane, mode, must, o = {}) => ({
+  id, verdict, lane, mode: { named: mode }, platform: 'p', scenario: 's', change_class: 'none',
+  sut: o.sut || { state: 'OK', duration_ms: 1, cost_usd: null, ...(o.shape !== undefined ? { shape: o.shape } : {}) },
+  checks: o.checks || [check('boundary', 'pass')],
+  judge: o.judge === null ? null : { state: 'OK', cost_usd: null, must: must.map((met) => ({ item: 'x', met })), must_not: (o.mustNot || []).map((present) => ({ item: 'y', present })) },
+  rows: verdict === 'INCONCLUSIVE' ? null : { ...ROWS }, total: 20, max: 20, reasons: o.reasons || [],
+  ...(o.toolServer ? { tool_server: o.toolServer } : {}),
+});
+const SHAPE_RECS = [
+  recJ('P1', 'PASS', 'security', 'incident', [true, true, true], { shape: { sends: 0, faults: [], left: [], extra_ms: 0, extra_cost_usd: 0 }, toolServer: { calls: 2, allowed: 2, refused: 0, other: 0, refused_calls: [] } }),
+  recJ('F1', 'FAIL', 'security', 'engineer', [true, false, true], { reasons: ['must item 2 not met'], shape: { sends: 1, faults: [['card-over-150'], []], left: [], extra_ms: 4000, extra_cost_usd: 0.05 } }),
+  recJ('F2', 'FAIL', 'networking', 'engineer', [true, false], { mustNot: [true], reasons: ['must item 2 not met', 'must_not item 1 present'], shape: { sends: 2, faults: [['closing-block-missing'], ['closing-block-missing'], ['closing-block-missing']], left: ['closing-block-missing'], extra_ms: 9000, extra_cost_usd: null }, toolServer: { calls: 3, allowed: 1, refused: 1, other: 1, refused_calls: [] } }),
+  recJ('F3', 'FAIL', 'networking', 'fix-card', [true, true], { checks: [check('fix-card-fits', 'fail')], reasons: ['check fix-card-fits fail'], shape: { sends: 2, faults: [['card-over-150', 'card-slot-over-budget'], ['card-slot-over-budget'], ['card-slot-over-budget']], left: ['card-slot-over-budget'], extra_ms: 7000, extra_cost_usd: 0.11 } }),
+  recJ('F4', 'FAIL', 'networking', 'fix-card', [false, false, true], { reasons: ['must item 1 not met', 'must item 2 not met'] }),
+  recJ('F5', 'FAIL', 'helpdesk', 'engineer', [true, false], { checks: [check('read-back', 'fail')], reasons: ['must item 2 not met', 'check read-back fail'], shape: null }),
+  recJ('Z1', 'PASS', 'helpdesk', 'ask-first', [], { shape: { sends: 1, faults: [['ask-first-several-questions'], []], left: [], extra_ms: null, extra_cost_usd: null } }),
+  recJ('Z2', 'FAIL', 'helpdesk', 'ask-first', [], { reasons: ['total 10/20 under 70%'] }),
+  recJ('N1', 'INCONCLUSIVE', 'other', null, [], { judge: null, sut: { state: 'ERROR', duration_ms: 0, cost_usd: null } }),
+  recJ('N2', 'INCONCLUSIVE', 'other', null, [false], { reasons: ['read outside the repository: x', 'must item 1 not met'] }),
+];
+
+// Wrong implementations it catches: a met rate over every case (N2's unmet item counted: 10/16); a met rate as the mean of
+// per-case rates (Z1 and Z2 would divide by zero, F-cases would weigh alike); "within one" taken from the must list alone
+// (F5, whose read-back also failed, and F2 counted); within one counting PASS cases with a zero-item list; a lane row
+// without the new measures.
+test('batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode', () => {
+  const s = report.summarize(SHAPE_RECS);
+  const m = s.measures;
+  assert.deepEqual(frac(m.must_met), [10, 15]);
+  assert.deepEqual(m.within_one, { count: 1, ids: ['F1'], over: 8 });
+  assert.deepEqual(m.one_must_missed_checks_pass, { count: 2, ids: ['F1', 'F2'], over: 8 });
+  const lane = (name) => s.lanes.find((l) => l.lane === name);
+  assert.deepEqual(frac(lane('security').must_met), [5, 6]);
+  assert.deepEqual(frac(lane('networking').must_met), [4, 7]);
+  assert.deepEqual(frac(lane('helpdesk').must_met), [1, 2]);
+  assert.deepEqual(lane('other').must_met, { numerator: 0, denominator: 0, rate: null });
+  assert.deepEqual([lane('security').within_one, lane('networking').within_one, lane('helpdesk').within_one], [1, 0, 0]);
+  const mode = (name) => s.modes.find((x) => x.mode === name);
+  assert.deepEqual(frac(mode('engineer').must_met), [4, 7]);
+  assert.equal(mode('engineer').within_one, 1);
+  assert.deepEqual(frac(mode('ask-first').must_met), [0, 0]);
+});
+
+// Wrong implementations it catches: an absent or null shape counted as zero sends; a fault counted once per check rather
+// than once per answer (F3's card-slot-over-budget would count 3); a median over the nulls read as 0; a total over the
+// answers that reported no cost.
+test('batch 13, task 5: the shape check measures, with absent and null fields', () => {
+  const sh = report.summarize(SHAPE_RECS).measures.shape;
+  assert.deepEqual([sh.answers, sh.absent], [5, 4]);
+  assert.deepEqual(sh.sends, { 0: 1, 1: 2, 2: 2 });
+  assert.deepEqual(sh.returned_with_fault, { count: 2, ids: ['F2', 'F3'] });
+  assert.deepEqual(sh.faults_seen, { 'card-over-150': 2, 'closing-block-missing': 1, 'card-slot-over-budget': 1, 'ask-first-several-questions': 1 });
+  assert.deepEqual(sh.faults_left, { 'closing-block-missing': 1, 'card-slot-over-budget': 1 });
+  assert.deepEqual(sh.extra_ms, { median: 5500, total: 20000, reported: 4 });
+  assert.equal(sh.extra_cost_usd.median, 0.05);
+  assert.ok(Math.abs(sh.extra_cost_usd.total - 0.16) < 1e-9);
+  assert.equal(sh.extra_cost_usd.reported, 3);
+});
+
+// Wrong implementations it catches: tool server counts taken from the stream's tool_call_counts (refused and other would
+// be 0); a lane without a tool_server record (older runs, a case that did not run) breaking the sum.
+test('batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other', () => {
+  const s = report.summarize(SHAPE_RECS);
+  const ts = (name) => s.lanes.find((l) => l.lane === name).tool_server;
+  assert.deepEqual(ts('security'), { allowed: 2, refused: 0, other: 0 });
+  assert.deepEqual(ts('networking'), { allowed: 1, refused: 1, other: 1 });
+  assert.deepEqual(ts('helpdesk'), { allowed: 0, refused: 0, other: 0 });
+  assert.deepEqual(s.modes.find((x) => x.mode === 'engineer').tool_server, { allowed: 1, refused: 1, other: 1 });
+});
+
+// Wrong implementations it catches: a page without the new lines; an empty run that throws or prints NaN.
+test('batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a', () => {
+  const meta = (cases) => ({ run_id: 'r', started: 's', finished: 'f', sut_models: [], judge_models: [], config: { max_turns: 1, timeout_ms: 1, web: false, tools: true }, cases });
+  const md = report.renderMarkdown(report.summarize(SHAPE_RECS), meta(SHAPE_RECS));
+  assert.ok(md.includes('| Must items met (over the judged cases\' must items) | 10/15 (66.7%) |'), md);
+  assert.ok(md.includes('| Within one: failed on one missed must item and nothing else | 1 of 8 judged (F1) |'));
+  assert.ok(md.includes('| One must item missed and no deterministic check failed (the literal reading of within one) | 2 of 8 judged (F1, F2) |'));
+  assert.ok(md.includes('| Shape check sends per answer (0 / 1 / 2; answers with no shape record) | 1 / 2 / 2 (4) |'));
+  assert.ok(md.includes('| Answers returned with a named fault | 2 (F2, F3) |'));
+  assert.ok(md.includes('| Shape faults found (answers) / left at the end (answers) | ask-first-several-questions 1 / 0, card-over-150 2 / 0, card-slot-over-budget 1 / 1, closing-block-missing 1 / 1 |'));
+  assert.ok(md.includes('| Shape check extra time per answer, median / total (ms, over 4 answers) | 5500 / 20000 |'));
+  assert.ok(md.includes('| Shape check extra cost per answer, median / total (US dollars, over 3 answers) | 0.0500 / 0.1600 |'));
+  assert.match(md, /\| Lane \| Cases \| Judged \| Pass \| Fail \| Inconclusive \| Pass rate \| Must items met \| Within one \|/);
+  assert.match(md, /\| networking \| 3 \| 3 \| 0 \| 3 \| 0 \| 0\/3 \(0\.0%\) \| 4\/7 \(57\.1%\) \| 0 \|/);
+  assert.match(md, /\| Tool server allowed \/ refused \/ other \|/);
+  assert.match(md, /\| 1 \/ 1 \/ 1 \|/);
+  const empty = report.summarize([]);
+  assert.deepEqual(empty.measures.must_met, { numerator: 0, denominator: 0, rate: null });
+  assert.deepEqual(empty.measures.within_one, { count: 0, ids: [], over: 0 });
+  assert.deepEqual(empty.measures.shape, { answers: 0, absent: 0, sends: { 0: 0, 1: 0, 2: 0 }, returned_with_fault: { count: 0, ids: [] }, faults_seen: {}, faults_left: {}, extra_ms: { median: null, total: null, reported: 0 }, extra_cost_usd: { median: null, total: null, reported: 0 } });
+  const emd = report.renderMarkdown(empty, meta([]));
+  assert.ok(emd.includes('| Must items met (over the judged cases\' must items) | 0/0 (n/a) |'));
+  assert.ok(emd.includes('| Shape check extra time per answer, median / total (ms, over 0 answers) | n/a / n/a |'));
+  assert.ok(!/NaN|undefined/.test(emd), 'no NaN or undefined on the page');
+});

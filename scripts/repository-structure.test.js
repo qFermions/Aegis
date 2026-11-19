@@ -207,6 +207,15 @@ test('the default environment table lives in docs/aegis/operator-context.md, and
   assert.match(block, /`docs\/aegis\/operator-context\.md`/);
 });
 
+// Batch 13, task 6. Wrong implementation this catches: a long dash left in, or put back into, the two files every
+// session's rules come from (the repository's rule is none anywhere; these two still held twelve).
+test('CLAUDE.md and the placeholder dictionary hold no long dash', () => {
+  for (const file of ['CLAUDE.md', path.join('modules', 'security', 'placeholder-dictionary.md')]) {
+    const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => l.includes('\u2014'));
+    assert.deepEqual(lines.map(([n]) => n), [], `${file}: lines with a long dash`);
+  }
+});
+
 test('CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized)', () => {
   const content = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(content.length <= 40000, `CLAUDE.md is ${content.length} chars; Claude Code truncates the tail past 40,000`);

@@ -171,8 +171,10 @@ function buildPrompt(ticket, setup, replyTo = null) {
 
 // tools and auditFile: the read-only tool server (batch 12, task 5), on by default, its calls audited beside the answer;
 // typedFile (batch 12d): what the person typed, for the server's scope
-function askArgs(prompt, runRoot, maxUsd, model = null, { tools = true, auditFile = null, typedFile = null } = {}) {
-  return [...backends.sutArgs({ prompt, runRoot, maxTurns: MAX_TURNS, persist: false, model, tools, auditFile, typedFile }), '--max-budget-usd', maxUsd];
+// resultsDir (batch 13): this ask's own folder, denied wherever it is, since it holds the typed file and the audit file
+// while the session runs
+function askArgs(prompt, runRoot, maxUsd, model = null, { tools = true, auditFile = null, typedFile = null, resultsDir = null } = {}) {
+  return [...backends.sutArgs({ prompt, runRoot, caseDirs: resultsDir ? [resultsDir] : [], maxTurns: MAX_TURNS, persist: false, model, tools, auditFile, typedFile }), '--max-budget-usd', maxUsd];
 }
 
 // The desk's session environment (scripts/demo/customer-desk.js sessionEnv, not exported there).
@@ -292,8 +294,11 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
     }
   }
   // Every saved ask is denied to the session, so one ask never reads another's answer (review round 1,
-  // finding 2). A --results-dir elsewhere is empty when the session starts.
-  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: askArgs(prompt, path.join(homeOf(env), ASKS_DIR), args.maxUsd, args.model, { tools: args.tools, auditFile: path.join(dir, 'tool-audit.jsonl'), typedFile }), cwd: REPO_ROOT, env: sessionEnv(env), spawn: deps.spawn, timeoutMs: deps.timeoutMs || TIMEOUT_MS, graceMs: deps.graceMs });
+  // finding 2). A --results-dir elsewhere is denied by its own rule (batch 13): it holds the typed file and the audit
+  // file. A folder under ~/aegis-asks, in both its forms, is covered by that folder's rule already.
+  const asksRoot = path.join(homeOf(env), ASKS_DIR);
+  const underAsks = [dir, paths.effectivePath(dir)].every((p) => [asksRoot, paths.effectivePath(asksRoot)].some((root) => paths.isInside(p, root)));
+  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: askArgs(prompt, path.join(homeOf(env), ASKS_DIR), args.maxUsd, args.model, { tools: args.tools, auditFile: path.join(dir, 'tool-audit.jsonl'), typedFile, resultsDir: underAsks ? null : dir }), cwd: REPO_ROOT, env: sessionEnv(env), spawn: deps.spawn, timeoutMs: deps.timeoutMs || TIMEOUT_MS, graceMs: deps.graceMs });
   if (typedFile) try { fs.unlinkSync(typedFile); } catch { /* gone already */ }
   const stream = backends.parseStream(run.stdout);
   const turn = backends.summarizeTurn(stream, run);

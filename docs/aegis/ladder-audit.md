@@ -11,14 +11,14 @@ In the fixed scope (the identity, sign-in, MFA and device runbooks of Microsoft,
 |---|---|---|---|---|
 | Apple | 2 | 0 | 0 | 0 |
 | Fleet | 5 | 9 | 7 | 2 |
-| General | 44 | 14 | 14 | 0 |
+| General | 51 | 17 | 17 | 0 |
 | GitHub | 5 | 12 | 0 | 12 |
 | Google | 16 | 36 | 25 | 11 |
 | Jamf | 7 | 18 | 13 | 5 |
 | Jira | 2 | 0 | 0 | 0 |
 | Linear | 4 | 5 | 0 | 5 |
 | Meraki | 3 | 0 | 0 | 0 |
-| Microsoft | 32 | 31 | 28 | 3 |
+| Microsoft | 25 | 28 | 25 | 3 |
 | Okta | 4 | 14 | 8 | 6 |
 | Slack | 6 | 18 | 1 | 17 |
 | Unite | 3 | 0 | 0 | 0 |
@@ -121,8 +121,8 @@ In the fixed scope (the identity, sign-in, MFA and device runbooks of Microsoft,
 | Jamf | jamf-patch-management | no | Phase F: App Installers for a Jamf App Catalog app (R2 pilot, R3 rollout after independent review) (236) | jamf-patch-management-app-installer-rollout-portal | pass | jamf-patch-management-app-installer-portal (line 245) comes first |
 | Jamf | jamf-policies-self-service | no | Phase D: Change triggers, frequency or scope, or disable a policy (R1, R2 or R3) (167) | jamf-policies-self-service-change-portal | fail | jamf-policies-self-service-change-portal (line 178) has no lighter step before it in this section |
 | Jamf | jamf-policies-self-service | no | Phase E: Make a policy run again: flush logs (R2 for one Mac, R3 for all) (234) | jamf-policies-self-service-flush-all-portal | pass | jamf-policies-self-service-flush-one-portal (line 244) comes first |
-| Microsoft | leaked-key | no | B4: Azure app registration client secret: delete (R3) (129) | leaked-key-azure-secret-delete-portal | pass | a lighter step line (line 133) comes first |
-| Microsoft | leaked-key | no | Phase E: Delete a deactivated AWS key (R3, after the review) (244) | leaked-key-aws-key-delete-portal | pass | a lighter step line (line 246) comes first |
+| General | leaked-key | no | B4: Azure app registration client secret: delete (R3) (129) | leaked-key-azure-secret-delete-portal | pass | a lighter step line (line 133) comes first |
+| General | leaked-key | no | Phase E: Delete a deactivated AWS key (R3, after the review) (244) | leaked-key-aws-key-delete-portal | pass | a lighter step line (line 246) comes first |
 | Microsoft | license-audit | no | Step-by-step fix (portal first) (16) | license-remove-portal | pass | license-column-view (line 18) comes first |
 | Linear | linear-ticket-note | no | Delete a duplicate or misplaced copy (R3) (166) | linear-ticket-note-delete-portal | fail | linear-ticket-note-delete-portal (line 172) has no lighter step before it in this section |
 | Linear | linear-workspace-admin | no | Phase B: One issue: delete, or restore (R3 / R1) (87) | linear-workspace-admin-delete-portal | fail | linear-workspace-admin-delete-portal (line 95) has no lighter step before it in this section |
@@ -159,7 +159,7 @@ In the fixed scope (the identity, sign-in, MFA and device runbooks of Microsoft,
 | Okta | okta-user-lifecycle | yes | Phase F: Deactivate (R3) (230) | okta-user-lifecycle-deactivate-portal | pass | a lighter step line (line 234) comes first |
 | Okta | okta-user-lifecycle | yes | Okta API, the scale version (HUMAN-RUN, for reference) (310) | okta-user-lifecycle-reset-password | pass | okta-user-lifecycle-unlock-preview (line 136) comes first |
 | Okta | okta-user-lifecycle | yes | Phase H: Delete (R3, permanent, after deactivation and independent review) (289) | okta-user-lifecycle-delete-portal | pass | a lighter step line (line 293) comes first |
-| Microsoft | phishing-bec | no | Phase B: Block the sender, then remove the message (56) | phishing-bec-purge-portal | pass | phishing-bec-block-sender-portal (line 62) comes first |
+| General | phishing-bec | no | Phase B: Block the sender, then remove the message (56) | phishing-bec-purge-portal | pass | phishing-bec-block-sender-portal (line 62) comes first |
 | General | printer-issue | no | PowerShell - for reference only (54) | print-queue-delete | pass | printer-network-add-initial (line 27) comes first |
 | General | printer-issue | no | Step-by-step fix (19) | print-queue-delete-portal | pass | printer-network-add-initial (line 27) comes first |
 | General | safe-script | no | The apply run (HUMAN-RUN) (69) | safe-script-apply | pass | a lighter step line (line 71) comes first |

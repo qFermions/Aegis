@@ -51,6 +51,8 @@ const GENERAL = new Set(['aegis', 'aegis-update', 'ai-engineer-drill', 'board-re
   'backup-restore-test', 'cloud-access-denied', 'cloud-cost-spike', 'cloud-network-block', 'k8s-pod-failure', 'linux-server-triage', 'terraform-plan-review',
   'dns-troubleshoot', 'mtu-path-issue', 'tls-certificate', 'vpn-tunnel-down', 'zero-trust-block',
   'ci-failure', 'code-review-checklist', 'debug-stack-trace', 'dependency-problem', 'git-recovery', 'safe-script',
+  // the seven security lane runbooks of batch 12: each routes to whichever platform the ticket names (batch 13, task 6)
+  'incident-triage', 'identity-compromise', 'leaked-key', 'phishing-bec', 'ransomware-first-hour', 'oauth-app-review', 'vuln-triage',
 ]);
 function vendorOf(name) {
   const hit = PREFIX_VENDOR.find(([p]) => name.startsWith(p));

@@ -189,6 +189,24 @@ test('CLAUDE.md names the closing section of Engineer and Incident answers and t
   assert.match(claude, /six slots, at most 150 words/);
 });
 
+// Batch 13, task 6. Wrong implementations this catches: the table deleted instead of moved; CLAUDE.md left without the
+// names of the default systems, so a session could not write the Assumed setup line without opening another file; no
+// pointer to where the table went; the line that a customer profile replaces the block dropped with the table.
+test('the default environment table lives in docs/aegis/operator-context.md, and CLAUDE.md still names the default systems and points there', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const context = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'operator-context.md'), 'utf8');
+  for (const row of ['| Licensing | Microsoft 365 Business Premium |', '| Sync interval | ~30 min default; force with `Start-ADSyncSyncCycle -PolicyType Delta` |', '| MFA | Microsoft Authenticator (primary) + SMS fallback |', '| Admin portals |']) {
+    assert.ok(context.includes(row), `operator-context.md holds the row ${row}`);
+    assert.ok(!claude.includes(row), `CLAUDE.md no longer holds the row ${row}`);
+  }
+  const block = claude.slice(claude.indexOf('## Default environment'), claude.indexOf('## Core Behavior Rules'));
+  assert.match(block, /customer profile, when given, replaces this whole block/);
+  for (const name of ['[@Aegion_DOMAIN]', 'Microsoft 365 Business Premium', 'Entra Connect', 'Intune', 'Microsoft Authenticator', 'SMS fallback', 'Meraki', 'Jira Service Management']) {
+    assert.ok(block.includes(name), `CLAUDE.md still names ${name}`);
+  }
+  assert.match(block, /`docs\/aegis\/operator-context\.md`/);
+});
+
 test('CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized)', () => {
   const content = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(content.length <= 40000, `CLAUDE.md is ${content.length} chars; Claude Code truncates the tail past 40,000`);

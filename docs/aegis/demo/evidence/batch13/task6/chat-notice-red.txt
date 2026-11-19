@@ -1,0 +1,29 @@
+$ node --test --test-name-pattern="batch 13" scripts/aegis-chat.test.js
+✖ batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat (0.668833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.408667
+
+✖ failing tests:
+
+test at scripts/aegis-chat.test.js:428:1
+✖ batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat (0.668833ms)
+  AssertionError [ERR_ASSERTION]: no promise of any public record
+      at TestContext.<anonymous> (<repo>/scripts/aegis-chat.test.js:429:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'This Aegis chat reads only: Aegis can read its runbooks and make public lookups (vendor documentation on a fixed list, and public DNS, web and certificate records), and it cannot run commands, change files or change anything in your systems; a person does every change.',
+    expected: /public DNS, web and certificate records\)/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+exit 1

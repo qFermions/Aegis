@@ -421,3 +421,14 @@ test('batch 12d: a claude that ignores the signal is killed after the grace, and
   assert.deepEqual(killed, ['SIGTERM', 'SIGKILL']);
   assert.deepEqual(process.listeners('SIGTERM'), before);
 });
+
+// Batch 13, task 6. Since batch 12d the tool server looks up DNS, web and certificate records only for hosts on the two
+// lists or ones the person typed; the notice still promised any public record. Wrong implementations this catches: the
+// old wording kept; a notice that drops the lookups altogether; one that names no limit on which hosts.
+test('batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat', () => {
+  assert.doesNotMatch(chat.NOTICE_TOOLS, /public DNS, web and certificate records\)/, 'no promise of any public record');
+  assert.match(chat.NOTICE_TOOLS, /public lookups/);
+  assert.match(chat.NOTICE_TOOLS, /vendor documentation on a fixed list/);
+  assert.match(chat.NOTICE_TOOLS, /DNS, web and certificate records only for hosts on a fixed list or ones you name in this chat/);
+  assert.match(chat.NOTICE_TOOLS, /cannot run commands, change files or change anything in your systems/);
+});

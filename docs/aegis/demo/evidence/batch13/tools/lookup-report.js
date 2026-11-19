@@ -37,8 +37,10 @@ for (const phase of phases) {
     const init = JSON.parse(read(path.join(dir, 'init.json')) || '{}');
     if (typeof result.total_cost_usd === 'number') cost += result.total_cost_usd;
     if (init.model) models.add(init.model);
-    fs.writeFileSync(path.join(dest, `${t.id}-answer.md`), mask(answer));
-    fs.writeFileSync(path.join(dest, `${t.id}-tool-audit.jsonl`), mask(auditText));
+    // the repository's own test wants every text file to end with one newline; the model's answer often has none
+    const lf = (s) => (s === '' ? s : `${s.replace(/\n*$/, '')}\n`);
+    fs.writeFileSync(path.join(dest, `${t.id}-answer.md`), lf(mask(answer)));
+    fs.writeFileSync(path.join(dest, `${t.id}-tool-audit.jsonl`), lf(mask(auditText)));
     const claims = claimsWithoutCalls(answer, calls.map((c) => ({ tool: c.tool, error: c.decision !== 'ok' })));
     rows.push({
       phase, t, calls, cost: result.total_cost_usd, model: init.model,

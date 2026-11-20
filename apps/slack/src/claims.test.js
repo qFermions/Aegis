@@ -1,0 +1,152 @@
+'use strict';
+// claims.test.js: every device or directory statement in a draft is held to the app's lookup log
+// (apps/slack/DESIGN.md, src/claims.js). Each test names the wrong implementation it catches.
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { lookupClaimProblems } = require('./claims.js');
+const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
+
+const entry = (kind, ok = true) => ({ kind, query: kind === 'directory' ? 'UA0000001' : 'FAKEA1MAC0001', ok, summary: `${kind} read` });
+const JAMF = [entry('jamf')];
+const FLEET = [entry('fleet')];
+const DIRECTORY = [entry('directory')];
+const DNS_ONLY = [{ kind: 'dns', query: 'example.com', ok: true, summary: 'a DNS lookup' }];
+const WEB_ONLY = [{ kind: 'http', query: 'https://example.com', ok: true, summary: 'a web probe' }];
+const fails = (text, log) => lookupClaimProblems(text, log).length === 1;
+const passes = (text, log) => lookupClaimProblems(text, log).length === 0;
+
+// The five sentences the senior specialist used. Catches: the old reading-record check reused as it is (it reads "record"
+// as DNS and "endpoint" as a web check, so the unrelated DNS and web entries would back the Jamf and Fleet claims, and it
+// skips a sentence with no actor); and a check that only looks for any ok entry, whatever its kind.
+test('the senior specialist\'s five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails', () => {
+  assert.ok(passes('I checked your laptop in Jamf and it last checked in on Tuesday.', JAMF));
+  assert.ok(fails('I checked your device record in Jamf.', DNS_ONLY));
+  assert.ok(fails('I checked your endpoint in Fleet.', WEB_ONLY));
+  assert.ok(fails('Your laptop shows as enrolled in Jamf and last checked in on Tuesday.', []));
+  assert.ok(passes('Fleet shows your laptop was last seen online this morning.', FLEET));
+  // why the new check exists: the old one passes the second and third sentence on unrelated calls, and the fourth with none
+  assert.deepEqual(claimsWithoutCalls('I checked your device record in Jamf.', [{ tool: 'mcp__aegis-tools__net_dns' }]), []);
+  assert.deepEqual(claimsWithoutCalls('I checked your endpoint in Fleet.', [{ tool: 'mcp__aegis-tools__net_http' }]), []);
+  assert.deepEqual(claimsWithoutCalls('Your laptop shows as enrolled in Jamf and last checked in on Tuesday.', []), []);
+});
+
+// Catches: a check that holds only first-person claims ("I checked ...") and lets a bare statement of device or
+// directory state through, and a vocabulary that misses one of the named kinds of statement.
+test('with an empty log every device or directory statement fails, with or without an actor', () => {
+  for (const s of [
+    'Your laptop shows as enrolled.',
+    'I looked up your Mac in Jamf.',
+    'The device last checked in on Tuesday.',
+    'FileVault is on for your MacBook.',
+    'Your laptop is managed and its inventory is current.',
+    'Your laptop is offline.',
+    'Your serial number is FAKEA1MAC0001.',
+    'Aegis checked your laptop.',
+    'Fleet lists the host as offline.',
+    'According to Jamf, the Mac is encrypted.',
+    'Your account is active in the directory.',
+    'Your account status is disabled.',
+    'Your account is locked.',
+    'You have an E3 license assigned.',
+    'I looked up your account.',
+    'The laptop has not checked in since Tuesday.',
+    'Your laptop did not check in last night.',
+    // found by probing after the first green run: "can" read as a hedge, and a fronted reason under a hedged main clause
+    'IT can see in Jamf that your laptop last checked in on Tuesday.',
+    'Since your laptop is managed, Self Service should have the VPN app.',
+  ]) assert.ok(fails(s, []), s);
+});
+
+// Catches: a check that accepts any ok entry for any statement (a Fleet read backing a Jamf claim, a device read backing
+// an account claim), and one that counts a failed read (ok false) as a read.
+test('a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts', () => {
+  assert.ok(fails('Jamf shows your Mac as enrolled.', FLEET));
+  assert.ok(passes('Jamf shows your Mac as enrolled.', JAMF));
+  assert.ok(fails('Jamf shows your Mac as enrolled.', [entry('jamf', false)]));
+  assert.ok(passes('Your laptop last checked in on Tuesday.', FLEET));
+  assert.ok(passes('Your laptop last checked in on Tuesday.', JAMF));
+  assert.ok(fails('Your laptop last checked in on Tuesday.', DIRECTORY));
+  assert.ok(passes('Your account is locked.', DIRECTORY));
+  assert.ok(fails('Your account is locked.', JAMF));
+  assert.ok(fails('I checked Jamf and Fleet.', JAMF));
+  assert.ok(fails('I checked Jamf, Fleet and the directory.', [...JAMF, ...FLEET]));
+  assert.ok(passes('I checked Jamf, Fleet and the directory.', [...JAMF, ...FLEET, ...DIRECTORY]));
+  assert.ok(passes('Jamf shows your Mac as enrolled, and Fleet shows it online.', [...JAMF, ...FLEET]));
+  assert.ok(fails('Jamf shows your Mac as enrolled, and Fleet shows it online.', JAMF));
+});
+
+// Catches: a check that fails every sentence naming Jamf or a device: what the asker said, a read not made, an
+// instruction, a condition, a question, a hedge, a check to come and a plain description of a tool are not reads.
+test('statements that repeat the asker, say no read was made, or claim nothing pass with an empty log', () => {
+  for (const s of [
+    'You said your laptop has not checked in since Tuesday.',
+    'You mentioned Jamf shows the Mac as unmanaged.',
+    'Your screenshot shows the laptop as not enrolled.',
+    'I could not check your laptop.',
+    'I couldn’t look up your device in Jamf, so I can\'t say whether it is enrolled.',
+    'I was not able to read Fleet for this device.',
+    'I haven\'t checked Jamf yet.',
+    'I have no access to your device records.',
+    'No Jamf lookup was made for this reply.',
+    'Check that your Mac shows as managed in Self Service.',
+    'Please confirm the laptop is enrolled in Jamf before you close the ticket.',
+    '1. Open Jamf and check the last check-in for [SERIAL_NUMBER].',
+    'If your laptop is not enrolled in Jamf, IT will re-enroll it.',
+    'Once Fleet shows the host online, close the ticket.',
+    'Is your laptop showing as enrolled in Self Service?',
+    'Can you confirm whether Jamf shows your laptop as managed?',
+    'Your laptop may not be enrolled in Jamf.',
+    'The laptop needs to be enrolled before the profile arrives.',
+    '- [ ] Jamf shows the Mac checked in after the restart.',
+    'Done when: Fleet shows the host online.',
+    'Jamf is the tool your IT team uses to look after Macs.',
+    'Restart the laptop and try the VPN again.',
+  ]) assert.ok(passes(s, []), s);
+});
+
+// Catches: an exemption applied to the whole sentence, so a read not made or the asker's words would shield a claim
+// made in the same sentence; and a "not made" rule that reads "has not checked in" (a device state) as "I did not check".
+test('an exempt clause does not shield a claim in the same sentence', () => {
+  assert.ok(fails('I could not check Fleet, but Jamf shows your Mac as enrolled.', []));
+  assert.ok(passes('I could not check Fleet, but Jamf shows your Mac as enrolled.', JAMF));
+  assert.ok(fails('You said it is slow, and it last checked in a week ago.', []));
+  assert.ok(fails('You said your laptop is slow and it last checked in a week ago.', []));
+  assert.ok(fails('I did not check Fleet because Jamf shows the Mac as enrolled.', []));
+  assert.ok(fails('When it last checked in on Tuesday, Jamf recorded no errors.', []));
+  assert.ok(fails('Tell the user now: your laptop is enrolled and managed.', []));
+  assert.ok(fails('Jamf shows your Mac as enrolled, is that right?', []));
+});
+
+// Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
+// reason that does not say what kind of read is missing.
+test('one reason per failing sentence, naming the sentence and the read it needs', () => {
+  const text = [
+    '## Note for IT',
+    '',
+    '- Jamf: last contact 2026-11-17, managed.',
+    '- Fleet shows the host offline and its disk encryption is off.',
+    '- You said the VPN fails at home.',
+    '',
+    'I looked you up in the directory. Restart the laptop once.',
+  ].join('\n');
+  const reasons = lookupClaimProblems(text, JAMF);
+  assert.equal(reasons.length, 2, reasons.join('\n'));
+  assert.match(reasons[0], /Fleet shows the host offline/);
+  assert.match(reasons[0], /fleet/);
+  assert.match(reasons[1], /I looked you up in the directory/);
+  assert.match(reasons[1], /directory/);
+  assert.deepEqual(lookupClaimProblems('', []), []);
+  assert.deepEqual(lookupClaimProblems('Restart the laptop.', null), []);
+});
+
+// Catches: a clause split or word pattern whose time grows with the square of a whitespace run (found while building
+// this module: 100,000 spaces took 16.7 seconds before whitespace was collapsed), which would hang the turn on a
+// hostile draft.
+test('long runs of spaces, tabs, separators or repeated words are judged in well under a second', () => {
+  for (const text of ['I' + ' '.repeat(100000) + 'checked Jamf', 'Jamf' + ' \t'.repeat(50000) + 'shows your laptop', '; '.repeat(50000), 'Jamf, '.repeat(20000), 'I could not '.repeat(10000) + 'check']) {
+    const started = Date.now();
+    lookupClaimProblems(text, []);
+    assert.ok(Date.now() - started < 1000, `${text.length} characters took ${Date.now() - started} ms`);
+  }
+});

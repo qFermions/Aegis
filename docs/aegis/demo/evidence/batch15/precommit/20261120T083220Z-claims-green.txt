@@ -1,0 +1,8 @@
+staged for commit "claims-green" on wip/b15-adapters at parent 6aba479d:
+A	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/claims-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

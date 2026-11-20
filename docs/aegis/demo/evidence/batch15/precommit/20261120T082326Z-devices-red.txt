@@ -1,0 +1,27 @@
+staged for commit "devices-red" on wip/b15-adapters at parent cc0d618b:
+A	apps/slack/fixtures/adapters/fleet-host-one.json
+A	apps/slack/fixtures/adapters/jamf-inventory-none.json
+A	apps/slack/fixtures/adapters/jamf-inventory-one.json
+A	apps/slack/fixtures/adapters/jamf-token.json
+A	apps/slack/src/devices.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/devices-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/fixtures/adapters/fleet-host-one.json
+    ⚠️  WARN  Line 4: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: apps/slack/fixtures/adapters/jamf-inventory-one.json
+    ⚠️  WARN  Line 7: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  2 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

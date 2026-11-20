@@ -1,0 +1,9 @@
+staged for commit "attachments-red" on wip/b15-adapters at parent 34c97e98:
+A	apps/slack/fixtures/images/one-pixel.png.b64
+A	apps/slack/src/attachments.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/attachments-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083510Z-attachments-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

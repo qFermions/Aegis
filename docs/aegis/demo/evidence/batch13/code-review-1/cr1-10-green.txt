@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern CR1-10|a dry run prints the plan|the dry run shows both models scripts/eval/judged/shape-wall.test.js scripts/eval/judged/cli.test.js scripts/eval/judged/model-pin.test.js
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (3.830083ms)
+✔ judged-eval: the dry run shows both models; a bad --model is refused; a run pins every session and records what each reported (534.809333ms)
+✔ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (5.270625ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 602.337
+exit 0

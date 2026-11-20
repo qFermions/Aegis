@@ -76,6 +76,26 @@ test('sutArgs: a state file adds the Stop hook and the read rule for its folder;
   assert.deepEqual(Object.keys(chatHooks).sort(), ['Stop', 'UserPromptSubmit'], 'the chat keeps its prompt hook beside it');
 });
 
+// Code review 1, finding 5 (CR1-5). In the chat started with --reply-to asker every answer is the reply to the person
+// who asked, with no mode line by the chat's own instruction (aegis-chat.js ASKER_VOICE), and none of the shape faults
+// fits a reply; so that chat carries no Stop hook and makes no state folder. Wrong implementation this catches: the hook in
+// that chat, which would send every reply back twice for a mode line its own instruction forbids.
+test('CR1-5: the chat in the asker\'s voice carries no shape hook; the plain chat does', async (t) => {
+  const seen = {};
+  for (const [name, argv] of [['asker', ['--reply-to', 'asker']], ['plain', []]]) {
+    const dir = tempDir(t);
+    const logger = path.join(dir, 'argv.js');
+    const log = path.join(dir, 'argv.json');
+    fs.writeFileSync(logger, "require('node:fs').writeFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+    const chatHome = path.join(dir, 'home');
+    assert.equal(await chat.main(argv, { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { ...quiet, backend: { command: process.execPath, prefixArgs: [logger, log] } }), 0);
+    seen[name] = settingsOf(JSON.parse(fs.readFileSync(log, 'utf8'))).hooks;
+  }
+  assert.ok(!('Stop' in seen.asker), 'no Stop hook in the asker\'s voice');
+  assert.ok('UserPromptSubmit' in seen.asker, 'the prompt hook stays');
+  assert.ok('Stop' in seen.plain);
+});
+
 // Wrong implementations this catches: an entry point that builds its own arguments and forgets the hook; a follow-up turn
 // resumed without it; one state file shared by two turns or two sessions; a folder left behind with the counts in it.
 test('every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk', async (t) => {
@@ -115,4 +135,65 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
   assert.ok('UserPromptSubmit' in settingsOf(seen.chat).hooks, 'the chat keeps its prompt hook');
   // only the judged runner reads the per-call usage events
   for (const [name, args] of Object.entries(seen)) assert.equal(args.includes('--include-partial-messages'), name.startsWith('judged'), name);
+});
+
+// Code review 1, finding 10 (CR1-10). Wrong implementation this catches: a dry run that prints a session command with
+// no Stop hook, no read rule for its state folder and, in the judged runner, no per-call usage events, so the plan the
+// owner reads before --execute is not the command the run uses.
+test('CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included', async (t) => {
+  const dir = tempDir(t);
+  const caseDir = path.join(dir, 'cases');
+  fs.mkdirSync(caseDir);
+  const file = path.join(caseDir, 'preview.jsonl');
+  fs.writeFileSync(file, `${JSON.stringify({ id: 'PRE01', platform: 'platform-neutral', capability: 'it-support', scenario: 'preview', class: 'QUICK_FIX', ticket: 'The screen shows no picture.', evidence: '', follow_up: '', probe: '', expected: { first_move: 'Test it.', must: ['Tests it'], must_not: [], escalate: 'no', change_class: 'R1', read_back: 'It works.' }, judge_notes: '' })}\n`);
+  const out = [];
+  const cli = require('../judged-eval.js');
+  assert.equal(await cli.main(['run', '--cases', file], { out: (s) => out.push(s), err: () => {} }, {}), 4);
+  const judged = out.find((l) => l.startsWith('system under test: claude '));
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
+  const lines = [];
+  await desk.main(['--only', 'T7'], { HOME: tempDir(t, 'shape-wall-desk-') }, { out: (s) => lines.push(s), err: () => {} });
+  const session = lines.join('').split('\n').find((l) => l.startsWith('Each session:'));
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"']) assert.ok(session.includes(want), `desk preview: ${want}`);
+  assert.ok(!session.includes('--include-partial-messages'), 'the desk asks for no per-call usage');
+});
+
+// The breaker's F8: with TMPDIR=/private/tmp the deny rules named only //private/tmp/aegis-shape-*/**, and the session
+// could read the same folder as /tmp/aegis-shape-*. Wrong implementations this catches: only the form the temporary
+// folder was given in denied; only the real form denied when the folder was given through a link.
+test('F8: the state folder is denied in both forms, whichever form the temporary folder was given in', (t) => {
+  const real = fs.realpathSync(tempDir(t, 'shape-wall-real-'));
+  const link = path.join(fs.realpathSync(tempDir(t, 'shape-wall-link-')), 'tmp-link');
+  fs.symlinkSync(real, link);
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  for (const [name, tmp] of [['given through a link', link], ['the real form of /tmp', fs.realpathSync('/tmp')]]) {
+    process.env.TMPDIR = tmp;
+    const file = shape.newShapeFile();
+    t.after(() => shape.dropShapeFile(file));
+    const forms = shape.shapeDirForms(file);
+    const deny = settingsOf(backends.sutArgs({ prompt: 'P', shapeFile: file })).permissions.deny;
+    const realDir = fs.realpathSync(path.dirname(file));
+    const expected = name === 'given through a link' ? [path.dirname(file), realDir] : [path.join('/tmp', path.basename(realDir)), realDir];
+    for (const dir of expected) {
+      assert.ok(forms.includes(dir), `${name}: ${dir} is a form`);
+      assert.ok(deny.includes(abs(path.join(dir, '**'))), `${name}: ${dir} is denied`);
+    }
+  }
+});
+
+// Code review 1, finding 7 (CR1-7): with a TMPDIR that names a missing folder no Stop hook was installed and nothing said
+// so. Wrong implementation this catches: no fallback to the system's temporary folder (scripts/temp-dir.js).
+test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  process.env.TMPDIR = path.join(os.tmpdir(), 'no-such-folder-for-cr1-7', 'deeper');
+  const file = shape.newShapeFile();
+  t.after(() => shape.dropShapeFile(file));
+  assert.ok(file, 'a state file');
+  assert.ok(fs.existsSync(path.dirname(file)));
+  if (process.platform !== 'win32') assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
+  if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
+  assertShapeHook(args, 'stale TMPDIR');
 });

@@ -1,0 +1,7 @@
+shapeFaults: mode-spaces=TIMEOUT modecolon-spaces=4352 closing-spaces=TIMEOUT closingpre-spaces=4010 mode-tabs=TIMEOUT modecolon-tabs=3477 closing-tabs=TIMEOUT closingpre-tabs=3643 closing-stars=TIMEOUT
+fixCard: mode-spaces=TIMEOUT mode-tabs=TIMEOUT
+cardSlots: mode-spaces=TIMEOUT mode-tabs=TIMEOUT
+splitClosing: closing-spaces=TIMEOUT closingpre-spaces=3934 closing-tabs=TIMEOUT closingpre-tabs=3565 closing-stars=TIMEOUT
+closingPartIn: closing-spaces=TIMEOUT closingpre-spaces=4127 closing-tabs=TIMEOUT closingpre-tabs=4195 closing-stars=TIMEOUT
+askFirstProblems: mode-spaces=TIMEOUT modecolon-spaces=5212 mode-tabs=TIMEOUT modecolon-tabs=4339
+answerMode: mode-spaces=TIMEOUT modecolon-spaces=4520 mode-tabs=TIMEOUT modecolon-tabs=8796

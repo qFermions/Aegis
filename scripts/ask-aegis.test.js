@@ -27,12 +27,14 @@ const backends = require('./eval/judged/backends.js');
 const { REPO_ROOT } = require('./eval/judged/paths.js');
 const ask = require('./ask-aegis.js');
 const { TOOL_NAMES, mcpConfig } = require('./mcp/aegis-tools/session.js');
-const { shapeHooks } = require('./demo/shape-check.js');
+const { shapeHooks, shapeDirForms } = require('./demo/shape-check.js');
 
 const FAKE = path.join(__dirname, 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const SCRIPT = path.join(__dirname, 'ask-aegis.js');
 
+// batch 13: the exact mode line first, so the shape check (its mode-not-named fault) leaves the answer as it is
 const NEW_ANSWER = [
+  'Mode: Fix card',
   '## Fix',
   "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.",
   '**Do this:**',
@@ -112,7 +114,8 @@ test('the session argv is backends.sutArgs plus the budget, and nothing else', a
   assert.deepEqual(call.args, expected.filter((a) => a !== call.prompt));
   // the isolation backends.js builds sits in the argv whole; since batch 12 it carries the read-only aegis-tools
   // server (sutArgs loads it by default), whose four tool names are allowed and never listed in --tools
-  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: [path.dirname(shapeFile)], mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile) });
+  // the state folder in each of its forms (the breaker's F8)
+  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile) });
   const at = call.args.indexOf('--setting-sources');
   assert.deepEqual(call.args.slice(at, at + iso.length), iso);
   for (const flag of ['--tools', '--allowedTools']) {

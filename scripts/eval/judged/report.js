@@ -99,23 +99,26 @@ const toolServerOf = (list) => ['allowed', 'refused', 'other'].reduce((o, k) => 
 // The shape check (batch 13, task 1: sut.shape = { sends, faults: [[ids at each check]], left, extra_ms, extra_cost_usd })
 // over the answered cases; an answer with no shape record (an older run) is counted apart, and a null field is left out
 // of its median and total.
+// Each answer of an answered case, one per answer as the rows say: its first answer, and its follow-up when it gave one
+// (sut.follow_up_shape; code review 1 of batch 13, finding 8), named "<id> (follow-up)".
+const answersOf = (r) => [{ id: r.id, shape: r.sut.shape }, ...(typeof r.sut.follow_up_answer === 'string' || r.sut.follow_up_shape ? [{ id: `${r.id} (follow-up)`, shape: r.sut.follow_up_shape }] : [])];
 function shapeMeasures(results) {
-  const answered = results.filter(ran);
-  const shaped = answered.filter((r) => r.sut.shape && typeof r.sut.shape === 'object');
+  const all = results.filter(ran).flatMap(answersOf);
+  const shaped = all.filter((a) => a.shape && typeof a.shape === 'object');
   const sends = { 0: 0, 1: 0, 2: 0 };
   const seen = {};
   const left = {};
-  for (const { sut: { shape } } of shaped) {
+  for (const { shape } of shaped) {
     if (Object.prototype.hasOwnProperty.call(sends, shape.sends)) sends[shape.sends] += 1;
     for (const id of new Set((Array.isArray(shape.faults) ? shape.faults : []).flatMap((f) => (Array.isArray(f) ? f : [])))) seen[id] = (seen[id] || 0) + 1;
     for (const id of new Set(Array.isArray(shape.left) ? shape.left : [])) left[id] = (left[id] || 0) + 1;
   }
   const spread = (key) => {
-    const xs = shaped.map((r) => r.sut.shape[key]).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+    const xs = shaped.map((a) => a.shape[key]).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
     return { median: median(xs), total: xs.length ? xs.reduce((a, n) => a + n, 0) : null, reported: xs.length };
   };
-  const returned = idsOf(shaped, (r) => Array.isArray(r.sut.shape.left) && r.sut.shape.left.length > 0);
-  return { answers: shaped.length, absent: answered.length - shaped.length, sends, returned_with_fault: { count: returned.length, ids: returned }, faults_seen: seen, faults_left: left, extra_ms: spread('extra_ms'), extra_cost_usd: spread('extra_cost_usd') };
+  const returned = idsOf(shaped, (a) => Array.isArray(a.shape.left) && a.shape.left.length > 0);
+  return { answers: shaped.length, absent: all.length - shaped.length, sends, returned_with_fault: { count: returned.length, ids: returned }, faults_seen: seen, faults_left: left, extra_ms: spread('extra_ms'), extra_cost_usd: spread('extra_cost_usd') };
 }
 
 // Per lane and per mode (batch 12): tool calls, the Fix card words and the reads outside the repository of the group; and

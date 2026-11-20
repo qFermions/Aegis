@@ -305,12 +305,21 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   // The shape check (batch 13): the session's Stop hook sends a faulty answer back at most twice, counting in this state
   // file; the answer that comes back is checked here again and any fault still in it is named in its first line.
   const shapeFile = shapeCheck.newShapeFile();
+  if (!shapeFile) io.err(`ask-aegis: ${shapeCheck.NOT_INSTALLED_NOTE}.\n`);
   const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: askArgs(prompt, path.join(homeOf(env), ASKS_DIR), args.maxUsd, args.model, { tools: args.tools, auditFile: path.join(dir, 'tool-audit.jsonl'), typedFile, shapeFile, resultsDir: underAsks ? null : dir }), cwd: REPO_ROOT, env: sessionEnv(env), spawn: deps.spawn, timeoutMs: deps.timeoutMs || TIMEOUT_MS, graceMs: deps.graceMs });
   const endedAt = Date.now();
   if (typedFile) try { fs.unlinkSync(typedFile); } catch { /* gone already */ }
   const stream = backends.parseStream(run.stdout);
   const turn = backends.summarizeTurn(stream, run);
-  const shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+  let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+  // a session cut after a send (past --max-turns, the time limit or the budget) still returns the last complete answer
+  // the hook read, with its fault named (code review 1, finding 6)
+  const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt });
+  if (recovered) {
+    io.err(`ask-aegis: the session stopped after a send-back (${turn.reason || turn.state}); its last complete answer is returned.\n`);
+    Object.assign(turn, { state: 'OK', answer: recovered.answer });
+    shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+  }
   shapeCheck.dropShapeFile(shapeFile);
   if (turn.state !== 'OK') {
     const hint = /ENOENT/.test(turn.reason || '') ? ' Is Claude Code installed? Type claude once to install it and sign in.' : '';

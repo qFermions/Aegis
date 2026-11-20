@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern F7 scripts/demo/shape-check.test.js
+✖ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (1.425334ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.120334
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:322:1
+✖ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (1.425334ms)
+  AssertionError [ERR_ASSERTION]: the second send, counted on the first prompt's count
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:326:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

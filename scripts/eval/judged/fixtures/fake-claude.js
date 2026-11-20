@@ -31,12 +31,18 @@
 // exit 0 with {"decision":"block","reason"} or exit 2 with the reason on stderr continues the turn with a "Stop hook
 // feedback" user event; exit 0 with {"hookSpecificOutput":{"hookEventName":"Stop","additionalContext"}} continues it with no
 // event in the stream (as probe 2 of batch 13 showed); any other exit, or a hook past its timeout, lets the stop go ahead;
-// a systemMessage is shown as a system event; at most 8 continuations in a row. Options for it:
+// a systemMessage is shown as a system event; at most 8 continuations in a row, the hooks page's cap ("after stop hooks
+// have continued the turn eight times in a row, Claude Code overrides the next block"; a tool call resets that count,
+// and the fake makes none between continuations). Options for it:
 //   usage        SUT, with --include-partial-messages: [usage per answer], each on a message_delta (stop_reason end_turn)
 //                after a message_start
 //   break_shape_state  remove the folder of the state file a Stop hook names before the first stop (a hook that cannot
 //                save its count)
 //   hook_timeout_ms    the time limit given each hook instead of the settings' timeout (a hook that runs past its limit)
+//   cut_after_send     { sends: n, end: 'error_max_turns' | 'hang', match: <substring of the prompt> }: after the n-th send
+//                      the turn is cut before the session answers again (code review 1, finding 6): an error result with no
+//                      answer text, as the real CLI ends a turn past --max-turns, or no more output at all, until the
+//                      runner's timeout kills the fake; with match, only a prompt that holds it
 // With "log" set, every call appends one JSON line: role, cwd, argument count, the
 // prompt, whether --resume was given, the sorted NAMES (never values) of its environment, and typed: what the
 // tool server's --typed file held at the start (batch 12d).
@@ -137,13 +143,21 @@ function answer() {
   let at = 0;
   let current = seq[0];
   sayAnswer(current, 0);
-  const stops = role === 'sut' ? stopHooks() : [];
+  // a session that ends in an error runs no Stop hook (the hooks page: an API error fires StopFailure instead of Stop)
+  const stops = role === 'sut' && settings.mode !== 'error' ? stopHooks() : [];
   if (stops.length && settings.break_shape_state) breakShapeState(stops);
   const promptId = crypto.randomUUID();
   for (let continued = 0; stops.length; continued += 1) {
     const verdict = runStops(stops, { hook_event_name: 'Stop', session_id: sessionId, prompt_id: promptId, transcript_path: '/fake/transcript.jsonl', cwd: process.cwd(), permission_mode: 'default', stop_hook_active: continued > 0, last_assistant_message: current });
     if (!verdict.block || continued >= 8) break;
     if (!verdict.quiet) emit({ type: 'user', session_id: sessionId, message: { role: 'user', content: [{ type: 'text', text: `Stop hook feedback:\n${verdict.reason}` }] } });
+    const cut = settings.cut_after_send;
+    if (cut && continued + 1 >= cut.sends && (!cut.match || prompt.includes(cut.match))) {
+      if (cut.end === 'hang') { setInterval(() => {}, 60000); return; }
+      emit({ type: 'result', subtype: cut.end || 'error_max_turns', is_error: true, num_turns: continued + 2, session_id: sessionId, total_cost_usd: settings.cost === undefined ? 0.01 : settings.cost });
+      process.exitCode = 1;
+      return;
+    }
     at = Math.min(at + 1, seq.length - 1);
     current = seq[at];
     sayAnswer(current, at);

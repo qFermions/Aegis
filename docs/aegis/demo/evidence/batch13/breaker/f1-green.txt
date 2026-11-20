@@ -1,0 +1,76 @@
+$ node --test scripts/demo/shape-timing.test.js
+✔ the closing heading accepts and refuses exactly the forms it did before (98.498708ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (30.886417ms)
+ℹ 139032 forms compared
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (1956.224541ms)
+ℹ closing heading + spaces: shapeFaults 0.6 ms, runChecks 8.1 ms
+ℹ closing heading head + spaces: shapeFaults 0.9 ms, runChecks 8.2 ms
+ℹ mode line + spaces: shapeFaults 1.3 ms, runChecks 7.6 ms
+ℹ mode line head + spaces: shapeFaults 0.7 ms, runChecks 7.6 ms
+ℹ card label + spaces: shapeFaults 1.1 ms, runChecks 7.8 ms
+ℹ closing part + spaces: shapeFaults 0.7 ms, runChecks 7.8 ms
+ℹ closing heading + tabs: shapeFaults 0.6 ms, runChecks 7.7 ms
+ℹ closing heading head + tabs: shapeFaults 1.2 ms, runChecks 7.7 ms
+ℹ mode line + tabs: shapeFaults 1.2 ms, runChecks 7.5 ms
+ℹ mode line head + tabs: shapeFaults 0.6 ms, runChecks 7.4 ms
+ℹ card label + tabs: shapeFaults 1.1 ms, runChecks 7.5 ms
+ℹ closing part + tabs: shapeFaults 0.7 ms, runChecks 7.7 ms
+ℹ closing heading + mixed marks: shapeFaults 0.4 ms, runChecks 10.1 ms
+ℹ closing heading head + mixed marks: shapeFaults 0.5 ms, runChecks 10.0 ms
+ℹ mode line + mixed marks: shapeFaults 0.7 ms, runChecks 9.9 ms
+ℹ mode line head + mixed marks: shapeFaults 0.6 ms, runChecks 10.5 ms
+ℹ card label + mixed marks: shapeFaults 5.2 ms, runChecks 10.0 ms
+ℹ closing part + mixed marks: shapeFaults 0.7 ms, runChecks 10.1 ms
+ℹ closing heading + stars: shapeFaults 0.8 ms, runChecks 21.5 ms
+ℹ closing heading head + stars: shapeFaults 0.5 ms, runChecks 21.4 ms
+ℹ mode line + stars: shapeFaults 0.7 ms, runChecks 20.6 ms
+ℹ mode line head + stars: shapeFaults 0.6 ms, runChecks 20.2 ms
+ℹ card label + stars: shapeFaults 4.2 ms, runChecks 20.5 ms
+ℹ closing part + stars: shapeFaults 0.8 ms, runChecks 20.6 ms
+ℹ closing heading + stars and spaces: shapeFaults 0.5 ms, runChecks 11.2 ms
+ℹ closing heading head + stars and spaces: shapeFaults 0.5 ms, runChecks 11.0 ms
+ℹ mode line + stars and spaces: shapeFaults 0.7 ms, runChecks 11.0 ms
+ℹ mode line head + stars and spaces: shapeFaults 0.5 ms, runChecks 11.0 ms
+ℹ card label + stars and spaces: shapeFaults 3.5 ms, runChecks 11.1 ms
+ℹ closing part + stars and spaces: shapeFaults 0.7 ms, runChecks 10.9 ms
+✔ the hook as a process answers on each 100 KB hostile answer in bounded time (810.679125ms)
+ℹ closing heading + spaces: hook 27 ms, exit 1
+ℹ closing heading head + spaces: hook 27 ms, exit 1
+ℹ mode line + spaces: hook 27 ms, exit 1
+ℹ mode line head + spaces: hook 25 ms, exit 1
+ℹ card label + spaces: hook 26 ms, exit 1
+ℹ closing part + spaces: hook 27 ms, exit 1
+ℹ closing heading + tabs: hook 25 ms, exit 1
+ℹ closing heading head + tabs: hook 25 ms, exit 1
+ℹ mode line + tabs: hook 28 ms, exit 1
+ℹ mode line head + tabs: hook 26 ms, exit 1
+ℹ card label + tabs: hook 26 ms, exit 1
+ℹ closing part + tabs: hook 28 ms, exit 1
+ℹ closing heading + mixed marks: hook 30 ms, exit 1
+ℹ closing heading head + mixed marks: hook 27 ms, exit 1
+ℹ mode line + mixed marks: hook 26 ms, exit 1
+ℹ mode line head + mixed marks: hook 26 ms, exit 1
+ℹ card label + mixed marks: hook 33 ms, exit 1
+ℹ closing part + mixed marks: hook 27 ms, exit 1
+ℹ closing heading + stars: hook 26 ms, exit 1
+ℹ closing heading head + stars: hook 26 ms, exit 1
+ℹ mode line + stars: hook 25 ms, exit 1
+ℹ mode line head + stars: hook 26 ms, exit 1
+ℹ card label + stars: hook 28 ms, exit 1
+ℹ closing part + stars: hook 28 ms, exit 1
+ℹ closing heading + stars and spaces: hook 27 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 26 ms, exit 1
+ℹ mode line + stars and spaces: hook 27 ms, exit 1
+ℹ mode line head + stars and spaces: hook 26 ms, exit 1
+ℹ card label + stars and spaces: hook 30 ms, exit 1
+ℹ closing part + stars and spaces: hook 26 ms, exit 1
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2939.1195
+exit 0

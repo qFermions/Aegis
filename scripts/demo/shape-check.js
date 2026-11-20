@@ -15,13 +15,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { fixCard, slotsOver, PARTS, STEP_BUDGET } = require('./answer.js');
+const { makeTempDir, systemTempDir } = require('../temp-dir.js');
+const { fixCard, slotsOver, PARTS, STEP_BUDGET, CARD_HEADING, NEXT_SECTION } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
 const closing = require('../eval/judged/checks.js');
 
-const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions']);
+// mode-not-named and card-not-found (the breaker's F2): an answer whose mode or card the readers cannot read is sent back
+// too; the readers themselves are not loosened, so the desk's and the judged mode rows accept no more than before.
+const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions', 'mode-not-named', 'card-not-found']);
 const MAX_SENDS = 2;
+// The four first lines the format gives (docs/aegis/answer-format.md, section 9), exactly.
+const MODE_LINES = Object.freeze(['Mode: Fix card', 'Mode: Engineer answer', 'Mode: Incident answer', 'Mode: Ask first']);
 
 // '' when the closing section is whole; else what is missing. Whole: its heading, and either the no-change line inside it
 // or lines that name "Runs it:" (a person, not Aegis), "Confirms first:" and "Verify:", the parts the judged
@@ -29,38 +34,63 @@ const MAX_SENDS = 2;
 const NO_CHANGE_MARK = '\u0000';
 function closingMissing(text) {
   const lines = text.replace(/\r/g, '').split('\n');
-  if (!lines.some((l) => closing.CLOSING_HEADING.test(l))) return 'has no "## Human-run and read-back" section';
-  // splitClosing drops the no-change line wherever it is; marked, it stays in the section's lines when it is inside it
-  const marked = splitLines(lines.map((l) => (closing.NO_CHANGE_LINE.test(l) ? `${NO_CHANGE_MARK}${l}` : l)));
-  if (marked.some((l) => l.startsWith(NO_CHANGE_MARK))) return '';
+  // splitClosing drops the no-change line wherever it is; marked, it stays in the section's lines when it is inside it.
+  // Whether a section opened is splitClosing's own count, so a heading inside a code fence opens none (the breaker's F4).
+  const split = closing.splitClosing(lines.map((l) => (closing.NO_CHANGE_LINE.test(l) ? `${NO_CHANGE_MARK}${l}` : l)).join('\n'));
+  if (!split.sections) return 'has no "## Human-run and read-back" section';
+  if (split.closing.some((l) => l.startsWith(NO_CHANGE_MARK))) return '';
   const parts = [['Runs it', closing.RUNS_IT, closing.NOT_A_RUNNER], ['Confirms first', closing.CONFIRMS_FIRST], ['Verify', closing.VERIFY]];
-  const missing = parts.filter(([, re, refused]) => !closing.closingPartIn(marked, re, refused)).map(([name]) => `"${name}:"`);
+  const missing = parts.filter(([, re, refused]) => !closing.closingPartIn(split.closing, re, refused)).map(([name]) => `"${name}:"`);
   return missing.length ? `has a "## Human-run and read-back" section with no line that names ${missing.join(' and ')}` : '';
 }
-const splitLines = (lines) => closing.splitClosing(lines.join('\n')).closing;
+
+// The line without its trailing spaces and tabs, in one pass (the pattern /[ \t]+$/ is quadratic on a long run of spaces
+// with text after it).
+function trimSpacesTabs(s) {
+  let end = s.length;
+  while (end > 0 && (s[end - 1] === ' ' || s[end - 1] === '\t')) end -= 1;
+  return s.slice(0, end);
+}
 
 // The faults of an answer, in FAULT_IDS order: [{ id, detail }]. detail holds the measured number and the limit, never the
 // answer's own words.
 function shapeFaults(answer) {
   if (typeof answer !== 'string' || answer.trim() === '') return [];
+  // CR-only and CRLF line ends are read as lines (the breaker's F2)
+  const text = answer.replace(/\r\n?/g, '\n');
   const out = [];
-  const card = fixCard(answer);
-  if (card.present) {
-    const limit = BUDGETS['fix-card'];
-    if (card.words > limit) out.push({ id: 'card-over-150', detail: `the Fix card has ${card.words} words; the limit is ${limit}` });
-    const over = slotsOver(card);
-    if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.join('; ') });
-  }
-  const mode = answerMode(answer);
-  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident');
-  const missing = kind ? closingMissing(answer) : '';
+  const lines = text.split('\n');
+  const card = fixCard(text);
+  // every "## Fix" card (the breaker's F3): fixCard reads the first, so each is read from its own heading on; one card
+  // reads as before, with no card number in its words
+  // each read only up to the next section heading, where fixCard ends a card anyway, so many headings stay linear
+  const nextSection = new Array(lines.length + 1).fill(lines.length);
+  for (let i = lines.length - 1; i >= 0; i -= 1) nextSection[i] = NEXT_SECTION.test(lines[i]) ? i : nextSection[i + 1];
+  const cards = lines.map((l, i) => (CARD_HEADING.test(l) ? fixCard(lines.slice(i, nextSection[i + 1]).join('\n')) : null)).filter((c) => c && c.present);
+  const named = (i, s) => (cards.length > 1 ? `card ${i + 1} of ${cards.length}${s}` : '');
+  const limit = BUDGETS['fix-card'];
+  const long = cards.map((c, i) => (c.words > limit ? `${named(i, ' has') || 'the Fix card has'} ${c.words} words; the limit is ${limit}` : null)).filter(Boolean);
+  if (long.length) out.push({ id: 'card-over-150', detail: long.join('; ') });
+  const slots = cards.flatMap((c, i) => slotsOver(c).map((s) => `${named(i, ': ')}${s}`));
+  if (slots.length) out.push({ id: 'card-slot-over-budget', detail: slots.join('; ') });
+  const mode = answerMode(text);
+  // the closing check runs whenever an Engineer or Incident section is there, whatever the mode line says (F3); the
+  // heading is the one expert-rules.js sectionOf reads
+  const section = ['engineer', 'incident'].find((k) => lines.some((l) => new RegExp(`^##[ \\t]+${MODE_NAMES[k]}[ \\t]*$`, 'i').test(l.trim())));
+  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident') || section;
+  const missing = kind ? closingMissing(text) : '';
   if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });
-  if (mode.named === 'ask-first' || mode.shown === 'ask-first') {
+  // only when the mode line names Ask first: a reply or a prose follow-up that asks two things is not an Ask first
+  // answer (code review 1, finding 5)
+  if (mode.named === 'ask-first') {
     // askFirstProblems states the question marks as "<n> question marks, not one"
-    const marks = askFirstProblems(answer).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
+    const marks = askFirstProblems(text).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
     if (marks && Number(marks[1]) > 1) out.push({ id: 'ask-first-several-questions', detail: `this Ask first answer has ${marks[1]} question marks; it must be one question` });
   }
-  return out;
+  const first = trimSpacesTabs(text.split('\n').find((l) => l.trim() !== '') || '');
+  if (!MODE_LINES.includes(first)) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines, exactly as the format writes them' });
+  else if (first === 'Mode: Fix card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });
+  return out.sort((a, b) => FAULT_IDS.indexOf(a.id) - FAULT_IDS.indexOf(b.id));
 }
 
 // What each fault asks the session to do, in the format's own words.
@@ -70,6 +100,8 @@ const HOW = Object.freeze({
   'card-slot-over-budget': 'Cut each part named to its slot and move what does not fit to ## Details.',
   'closing-block-missing': 'Right after the mode\'s own section and before ## Details, add a section headed exactly "## Human-run and read-back" with one line per change you advise: "- **<the change>.** Runs it: <a role, never Aegis>. Confirms first: <what they check or get first>. Verify: <what shows it worked>." When you advise no change yet, its one line is "- No change is advised yet, so nothing is run and nothing is read back."',
   'ask-first-several-questions': 'Ask exactly one question (one question mark, at most 60 words) and nothing else.',
+  'mode-not-named': `Make the very first line exactly one of these, with nothing else on it and nothing before it: ${MODE_LINES.map((l) => `"${l}"`).join(', ')}.`,
+  'card-not-found': `Right after the mode line, put the card under a heading line that is exactly "## Fix", then its six parts in order, each on a line that starts with its label: ${PARTS.map((p) => `**${p.label}:**`).join(', ')}.`,
 });
 
 // The text sent back to the session: the rule ids, the measured numbers against the limits, the slot names, what to do.
@@ -89,16 +121,25 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
 // hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
-// no prompt id; stop_hook_active is never read. Returns { state, output }: output null lets the stop go ahead. A send uses
+// no prompt id; stop_hook_active only keeps an existing count, it never starts one or adds a send. Returns
+// { state, output }: output null lets the stop go ahead. A send uses
 // hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
 // the person as a hook problem.
 const MAX_CHECKS_KEPT = 10;
+const MAX_LAST_CHARS = 256 * 1024;
 function stopDecision(input, prev, now = Date.now()) {
   const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
-  const base = prev && prev.key === key && Number.isInteger(prev.sends) && Array.isArray(prev.faults) ? prev : { key, sends: 0, faults: [], first_stop_at: now };
+  // while the turn continues (stop_hook_active), a changed or missing prompt id never resets an existing count (the
+  // breaker's F7); the first stop of a new message has it false, so a chat's next message still starts at zero
+  const keep = prev && Number.isInteger(prev.sends) && Array.isArray(prev.faults) && (prev.key === key || input.stop_hook_active === true);
+  const base = keep ? prev : { key, sends: 0, faults: [], first_stop_at: now };
   const faults = shapeFaults(input.last_assistant_message);
-  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT) };
+  // the last answer read, so a launcher whose session is cut after a send can still return it (code review 1, finding 6);
+  // capped, as the state file holds it
+  const answer = input.last_assistant_message;
+  const last = typeof answer === 'string' && answer.length <= MAX_LAST_CHARS ? answer : null;
+  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT), last };
   if (!faults.length) return { state, output: null };
   if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: sendBack(faults, base.sends + 1) } } };
   return { state, output: { systemMessage: faultLine(faults, base.sends) } };
@@ -118,11 +159,28 @@ function shapeHooks(stateFile) {
 
 // A state file for one session: in a new 0700 folder under the system temporary folder, outside the repository; the
 // launcher denies the folder to the session's reads (backends.sutArgs). The hook creates the file at the first stop.
-// null when the folder cannot be made: the session then runs with no hook (nothing is sent back) and the launcher still
-// names any fault in the answer's first line.
+// Made by the repository's makeTempDir, which falls back to the system's temporary folder when TMPDIR names a missing one
+// (code review 1, finding 7). null when no folder can be made at all: the session then runs with no hook (nothing is sent
+// back), the record says the hook was not installed, and the launcher still names any fault in the answer's first line.
 const SHAPE_DIR_PREFIX = 'aegis-shape-';
 function newShapeFile() {
-  try { return path.join(fs.mkdtempSync(path.join(os.tmpdir(), SHAPE_DIR_PREFIX)), 'state.json'); } catch { return null; }
+  try { return path.join(makeTempDir(SHAPE_DIR_PREFIX), 'state.json'); } catch { return null; }
+}
+// The state file a dry run's printed command names (code review 1, finding 10): a placeholder where the run makes one.
+const previewShapeFile = () => path.join(os.tmpdir(), `${SHAPE_DIR_PREFIX}<id>`, 'state.json');
+// Every form of the state folder a session could read it by (the breaker's F8): as given, as resolved, and through each
+// known temporary-folder link whose target holds it (with TMPDIR=/private/tmp the folder is also /tmp/<name>).
+function shapeDirForms(file) {
+  const dir = path.dirname(path.resolve(file));
+  let real = dir;
+  try { real = fs.realpathSync(dir); } catch { /* the form given */ }
+  const forms = new Set([dir, real]);
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp']) {
+    let rootReal = null;
+    try { rootReal = fs.realpathSync(root); } catch { continue; }
+    if (real.startsWith(`${rootReal}${path.sep}`)) forms.add(path.join(root, real.slice(rootReal.length + 1)));
+  }
+  return [...forms];
 }
 // Removes the folder newShapeFile made, and only such a folder.
 function dropShapeFile(file) {
@@ -133,7 +191,7 @@ function dropShapeFile(file) {
 function readShapeState(file) {
   try {
     const s = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at);
+    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at) && (s.last === undefined || s.last === null || typeof s.last === 'string');
     return ok ? s : null;
   } catch { return null; }
 }
@@ -200,12 +258,51 @@ function shapeRecord({ state, answer, endedAt = Date.now(), stdout = '', totalCo
 // What a launcher that owns its output does when the session has ended: read the hook's count, check the answer itself,
 // and return it with any fault still there named in its first line, beside the record. Deterministic code, not a request
 // to the model, so a hook that crashed, timed out or never ran still leaves the fault named.
+// file null: no state folder could be made, so the session had no hook; the record says so (code review 1, finding 7).
 function finishAnswer({ file, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
   const record = shapeRecord({ state: file ? readShapeState(file) : null, answer, endedAt, stdout, totalCost });
+  if (!file) record.hook = HOOK_NOT_INSTALLED;
   return { answer: withFaultLine(answer, shapeFaults(answer), record.sends), shape: record };
 }
+const HOOK_NOT_INSTALLED = 'not installed';
+
+// The cost of every call the stream priced, or null when one call cannot be priced (the cost split's own pricing): what a
+// session cut off with no result event is known to have spent, a lower bound, since the call cut off is not in it.
+function pricedCalls(stdout) {
+  let sum = 0;
+  const models = {};
+  let calls = 0;
+  for (const line of String(stdout).split('\n')) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || typeof e !== 'object' || e.type !== 'stream_event' || !e.event) continue;
+    const who = e.parent_tool_use_id || '';
+    if (e.event.type === 'message_start') models[who] = e.event.message && e.event.message.model;
+    else if (e.event.type === 'message_delta') {
+      const c = callCost(e.event.usage, models[who]);
+      if (c === null) return null;
+      sum += c;
+      calls += 1;
+    }
+  }
+  return calls ? sum : null;
+}
+
+// A session that ended in error after a send (past --max-turns, its timeout or its budget: a real session counts each
+// continuation as a turn and ends error_max_turns with no answer text) still has a complete answer: the last one the hook
+// read. Returns { answer, answer_returned, shape } with shape.unfinished true, or null when no send was made or no answer
+// was kept (code review 1, finding 6).
+function recoverTurn({ file, endedAt = Date.now(), stdout = '', totalCost = null }) {
+  const state = file ? readShapeState(file) : null;
+  if (!state || state.sends < 1 || typeof state.last !== 'string' || state.last.trim() === '') return null;
+  const shape = { ...shapeRecord({ state, answer: state.last, endedAt, stdout, totalCost }), unfinished: true };
+  return { answer: state.last, answer_returned: withFaultLine(state.last, shapeFaults(state.last), state.sends), shape };
+}
+// What ask-aegis, the desk and the chat say on stderr when no hook could be installed.
+const NOT_INSTALLED_NOTE = 'the shape check could not be installed (no temporary folder could be made), so an answer that breaks its shape is not sent back';
 
 module.exports = {
   FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
-  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
+  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, shapeDirForms, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
+  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn, previewShapeFile,
 };

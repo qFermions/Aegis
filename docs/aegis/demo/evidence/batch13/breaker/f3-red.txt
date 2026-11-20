@@ -1,0 +1,68 @@
+$ node --test scripts/demo/shape-check.test.js
+✔ the fault ids are stable (0.511916ms)
+✔ red: a Fix card over 150 words names its count and the limit (1.268083ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.418083ms)
+✔ red: an Engineer answer with no closing section is caught (0.298708ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (0.788708ms)
+✔ red: an Ask first answer with two questions names the count (4.812125ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (1.44475ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.158083ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.204625ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.458667ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.145834ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.205708ms)
+✔ the count starts again on a new prompt, as in a new chat turn (0.39475ms)
+✔ a 200 KB hostile answer is checked in bounded time (70.739166ms)
+ℹ question marks: 204816 characters in 0.9 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 7.5 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 0.7 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 2.3 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 0.6 ms, faults none
+ℹ change verbs joined by and: 204817 characters in 6.2 ms, faults none
+ℹ path arrows: 204838 characters in 5.9 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 35.0 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 6.8 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 4.4 ms, faults none
+✔ an answer that is not text has no fault (0.056625ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (0.747959ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.081833ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.225875ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.079083ms)
+✖ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.821416ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.457625
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:292:1
+✖ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.821416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'card-over-150',
+  -   'card-slot-over-budget'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:295:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'card-over-150', 'card-slot-over-budget' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

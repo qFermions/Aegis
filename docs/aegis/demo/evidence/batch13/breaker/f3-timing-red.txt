@@ -1,0 +1,42 @@
+$ node --test --test-name-pattern bounded time by shapeFaults scripts/demo/shape-timing.test.js
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (3170.359292ms)
+ℹ closing heading + spaces: shapeFaults 0.7 ms, runChecks 8.1 ms
+ℹ closing heading head + spaces: shapeFaults 1.0 ms, runChecks 7.8 ms
+ℹ mode line + spaces: shapeFaults 1.8 ms, runChecks 7.6 ms
+ℹ mode line head + spaces: shapeFaults 0.7 ms, runChecks 7.6 ms
+ℹ card label + spaces: shapeFaults 1.6 ms, runChecks 7.7 ms
+ℹ closing part + spaces: shapeFaults 0.8 ms, runChecks 7.9 ms
+ℹ closing heading + tabs: shapeFaults 0.6 ms, runChecks 7.8 ms
+ℹ closing heading head + tabs: shapeFaults 1.1 ms, runChecks 7.7 ms
+ℹ mode line + tabs: shapeFaults 1.4 ms, runChecks 7.6 ms
+ℹ mode line head + tabs: shapeFaults 0.7 ms, runChecks 7.5 ms
+ℹ card label + tabs: shapeFaults 1.6 ms, runChecks 8.6 ms
+ℹ closing part + tabs: shapeFaults 1.2 ms, runChecks 11.4 ms
+ℹ closing heading + mixed marks: shapeFaults 0.6 ms, runChecks 11.3 ms
+ℹ closing heading head + mixed marks: shapeFaults 0.7 ms, runChecks 13.5 ms
+ℹ mode line + mixed marks: shapeFaults 0.9 ms, runChecks 11.9 ms
+ℹ mode line head + mixed marks: shapeFaults 0.8 ms, runChecks 12.3 ms
+ℹ card label + mixed marks: shapeFaults 9.9 ms, runChecks 12.5 ms
+ℹ closing part + mixed marks: shapeFaults 0.9 ms, runChecks 12.4 ms
+ℹ closing heading + stars: shapeFaults 1.0 ms, runChecks 26.6 ms
+ℹ closing heading head + stars: shapeFaults 0.9 ms, runChecks 24.2 ms
+ℹ mode line + stars: shapeFaults 0.9 ms, runChecks 37.0 ms
+ℹ mode line head + stars: shapeFaults 1.4 ms, runChecks 25.2 ms
+ℹ card label + stars: shapeFaults 7.3 ms, runChecks 28.0 ms
+ℹ closing part + stars: shapeFaults 1.9 ms, runChecks 28.2 ms
+ℹ closing heading + stars and spaces: shapeFaults 0.9 ms, runChecks 13.9 ms
+ℹ closing heading head + stars and spaces: shapeFaults 0.7 ms, runChecks 12.2 ms
+ℹ mode line + stars and spaces: shapeFaults 1.0 ms, runChecks 14.0 ms
+ℹ mode line head + stars and spaces: shapeFaults 0.8 ms, runChecks 11.6 ms
+ℹ card label + stars and spaces: shapeFaults 4.7 ms, runChecks 11.3 ms
+ℹ closing part + stars and spaces: shapeFaults 0.8 ms, runChecks 11.3 ms
+ℹ many card headings: shapeFaults 694.1 ms, runChecks 12.1 ms
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3216.7565
+exit 0

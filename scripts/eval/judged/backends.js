@@ -214,12 +214,15 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
   const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
-  const denied = shapeFile ? [...caseDirs, path.dirname(path.resolve(shapeFile))] : caseDirs;
+  // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
+  const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];
   if (resume) args.push('--resume', resume);
   if (!persist) args.push('--no-session-persistence');
-  args.push('--output-format', 'stream-json', '--verbose', ...(partialMessages ? ['--include-partial-messages'] : []), '--max-turns', String(maxTurns),
-    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
+  // the per-call usage flag sits after the tool lists and before the isolation, so the command's start and its last flag
+  // (the model) read as before
+  args.push('--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns),
+    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
   return args;
 }
 
@@ -422,7 +425,24 @@ async function shapedTurn(build, opts) {
     const endedAt = Date.now();
     const stream = parseStream(run.stdout);
     const turn = { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls, shape: null };
-    if (turn.state === 'OK') Object.assign(turn, shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd }));
+    // the checks and the judge read the answer the session wrote; the answer with the fault line is the launcher's text
+    // for the person (the breaker's F6, code review 1 finding 1)
+    if (turn.state === 'OK') {
+      const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd });
+      turn.shape = shaped.shape;
+      turn.answer_returned = shaped.answer;
+      return turn;
+    }
+    // a turn cut after a send (past --max-turns, the timeout or the budget) keeps the last complete answer the hook read,
+    // and is judged on it; a cut with no result event is costed at the calls the stream priced, a lower bound, so the
+    // run's limit can still be held (code review 1, finding 6)
+    const cost = turn.cost_usd === null ? shapeCheck.pricedCalls(run.stdout) : turn.cost_usd;
+    const recovered = shapeCheck.recoverTurn({ file: shapeFile, endedAt, stdout: run.stdout, totalCost: cost });
+    if (recovered) {
+      const unfinished = `${turn.state}${turn.reason ? `: ${turn.reason}` : ''}`;
+      Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer, answer_returned: recovered.answer_returned, shape: recovered.shape, unfinished_reason: unfinished });
+      if (turn.cost_usd === null && cost !== null) Object.assign(turn, { cost_usd: cost, cost_from_calls: true });
+    }
     return turn;
   } finally {
     shapeCheck.dropShapeFile(shapeFile);
@@ -479,6 +499,9 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     reason: failed ? failed.reason : null,
     answer: turns[0] ? turns[0].answer : null,
     follow_up_answer: turns[1] ? turns[1].answer : null,
+    // each answer as it is returned to the person: with the shape check's fault line first when a fault is left (batch 13)
+    answer_returned: turns[0] ? (turns[0].answer_returned || turns[0].answer) : null,
+    follow_up_answer_returned: turns[1] ? (turns[1].answer_returned || turns[1].answer) : null,
     // the shape check's record of each answer (batch 13): { sends, faults, left, extra_ms, extra_cost_usd }, null when the
     // turn gave no answer
     shape: turns[0] && turns[0].shape ? turns[0].shape : null,
@@ -488,7 +511,9 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     cost_usd: sum('cost_usd'),
     model: turns[0] ? turns[0].model : null,
     session_id: turns[0] ? turns[0].session_id : null,
-    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id })),
+    // unfinished_reason: the error that cut a turn after a send (its answer is the last complete one); cost_from_calls: its
+    // cost is the calls the stream priced, a lower bound (code review 1, finding 6)
+    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id, ...(t.unfinished_reason ? { unfinished_reason: t.unfinished_reason } : {}), ...(t.cost_from_calls ? { cost_from_calls: true } : {}) })),
     // the tools the first turn's session listed and the MCP servers it connected (batch 12, task 5)
     tools_available: turns[0] && turns[0].tools_available !== undefined ? turns[0].tools_available : null,
     mcp_servers: turns[0] && turns[0].mcp_servers !== undefined ? turns[0].mcp_servers : null,

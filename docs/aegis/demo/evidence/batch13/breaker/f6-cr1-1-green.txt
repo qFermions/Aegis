@@ -1,0 +1,36 @@
+$ node --test scripts/eval/judged/shape-loop.test.js scripts/eval/judged/cli.test.js
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (2.79375ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (175.361292ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (699.237917ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (653.29175ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (614.627417ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (309.004334ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (22.616416ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (627.471084ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (5985.519333ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (127.58925ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (144.417625ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (142.29475ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (71.7915ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (250.829791ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.4055ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (84.076042ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (105.833583ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (242.076833ms)
+✔ judged runner: a right answer is never sent back (58.583292ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (76.595375ms)
+✔ judged runner: results.json keeps sut.shape for each case (137.2375ms)
+✔ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (213.06675ms)
+✔ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (128.418291ms)
+✔ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (225.374125ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (196.363625ms)
+✔ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (184.289ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9871.166959
+exit 0

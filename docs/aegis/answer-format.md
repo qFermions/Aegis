@@ -374,12 +374,16 @@ Aegis's sessions run inside this repository. Its runbooks, knowledge files, scri
 
 ## 12. The shape check: every finished answer is read before it is returned
 
-Every finished answer, in every place Aegis answers (`ask-aegis.js`, the chat, the Customer Desk and the judged runner), is read for four faults of its own shape (batch 13). Each has a fixed id:
+Every finished answer, in every place Aegis answers (`ask-aegis.js`, the chat, the Customer Desk and the judged runner), is read for six faults of its own shape (batch 13). Each has a fixed id:
 
 - `card-over-150`: a Fix card over 150 words (section 1).
-- `card-slot-over-budget`: a card part over its slot in section 1's table. The desk shows this as its own row, "Each part of the Fix card keeps its slot" (`fix-card-slots`), which fails such a card and names the part.
-- `closing-block-missing`: an Engineer or Incident answer with no `## Human-run and read-back` section, or with one that holds neither the no-change line nor a line with its `Runs it:`, `Confirms first:` and `Verify:` parts (section 9).
-- `ask-first-several-questions`: an Ask first answer with more than one question mark (section 7).
+- `card-slot-over-budget`: a card part over its slot in section 1's table, or one "Do this" step over its own 14 words even when the steps together keep their slot. The desk shows this as its own row, "Each part of the Fix card keeps its slot" (`fix-card-slots`), which fails such a card and names the part or the step.
+- `closing-block-missing`: an Engineer or Incident answer with no `## Human-run and read-back` section, or with one that holds neither the no-change line nor a line with its `Runs it:`, `Confirms first:` and `Verify:` parts (section 9). A part counts only when its value, up to the next part's label, holds a word of two or more letters; `Runs it:` never names the first person or the assistant ("I", "me", "myself", "we", "the assistant", Aegis); and a heading inside a code fence opens no section. The judged human-run and read-back checks read the section the same way.
+- `ask-first-several-questions`: an answer whose mode line names Ask first, with more than one question mark (section 7); the full-width question mark counts. Two limits are left as they are: questions written with no mark at all need another reader, and a question mark inside a URL is still counted (narrowing that needs the owner's yes).
+- `mode-not-named`: the answer's first line is not exactly one of the four mode lines of section 9 (`Mode: Fix card`, `Mode: Engineer answer`, `Mode: Incident answer`, `Mode: Ask first`), with nothing else on it and nothing before it. This covers an answer with no mode line, a mode line with a note after it, and a first line that imitates the launcher's own fault line.
+- `card-not-found`: the first line is `Mode: Fix card` and no card is found under a heading line that is exactly `## Fix` (a `## Fix card` or `### Fix` heading, or a card in a blockquote).
+
+The last two send back what the desk's and the judged runner's readers cannot read; the readers themselves accept no more than before. Line ends written as a carriage return alone are read as line ends. Every `## Fix` card in an answer is read, not only the first, and the closing check runs whenever an `## Engineer answer` or `## Incident answer` section is there, whatever the mode line says.
 
 How it works:
 
@@ -387,7 +391,10 @@ How it works:
 - An answer with a fault goes back to the same session with each fault named: the id, the number measured against its limit, and the slot. The session answers again, whole.
 - At most two sends per message. The count sits in a state file in a private temporary folder that the session may not read and has no tool to write; in the chat, each new message starts at zero.
 - After two sends, ask-aegis, the desk and the judged runner check the answer themselves and, if a fault is still there, put one line first: `Shape check: this answer still breaks its shape after 2 sends back: <id> (<what was measured>).` In the chat, Claude Code owns the screen, so the hook shows that same line under the answer.
-- It fails open. If the hook cannot read its input, cannot save its count, crashes or runs past its 30-second limit, nothing is sent back and the answer is returned; the launchers still name any fault in the first line.
-- Each answer leaves a record: `shape.json` beside an ask-aegis answer, `shape` on a desk ticket in `run.json`, and `sut.shape` (`sends`, `faults`, `left`, `extra_ms`, `extra_cost_usd`) for each case in the judged runner's `results.json`.
+- That line is the launcher's text for the person. Every check, the desk's rows and the judge read the answer the session wrote; the judged runner keeps that answer in `sut.answer` and the one with the line in `sut.answer_returned`, and the desk saves the session's own answer and never stores an answer left at fault in the replay cache.
+- The chat started with `--reply-to asker` carries no shape hook: every answer there is the reply to the person who asked (section 8), with no mode line, and none of these faults fits a reply.
+- It fails open. If the hook cannot read its input, cannot save its count, crashes or runs past its 30-second limit, nothing is sent back and the answer is returned; the launchers still name any fault in the first line. If no private temporary folder can be made, the session runs with no hook: the launcher says so on stderr and the record says `hook: "not installed"`.
+- Each send-back counts as one turn against the session's `--max-turns`, and the session's time and cost limits still hold. A session cut by one of them after a send still answers: the launcher returns the last complete answer the hook read, with any fault named in the first line, and the record says `unfinished: true`. In the judged runner, a cut with no cost reported is costed at the calls the stream priced, a lower bound marked `cost_from_calls`.
+- Each answer leaves a record: `shape.json` beside an ask-aegis answer, `shape` on a desk ticket in `run.json`, and `sut.shape` (`sends`, `faults`, `left`, `extra_ms`, `extra_cost_usd`) for each case in the judged runner's `results.json`, with `sut.follow_up_shape` for a follow-up answer; the report counts each answer once.
 
 It reads form only: whether the steps are right, the escalation fits and the facts are true is still for the reader and the judge.

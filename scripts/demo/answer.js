@@ -54,7 +54,9 @@ const POINTER_LINE = /\b(?:see|in|under)\s+(?:the\s+)?Details\b(?!\s+(?:field|ta
 const ASSUMED_LINE = /^[\s>*_-]*(?:\*\*)?Assumed setup(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(.*)$/i;
 const DESK_FENCE = /^[ \t]*```[ \t]*aegis-desk[ \t]*$/;
 // The line that opens every answer since batch 12 (docs/aegis/answer-format.md, section 9): "Mode: <name>", bold allowed.
-const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*)?[ \t]*\.?[ \t]*$/i;
+// Each run of spaces has one way to match (batch 13, the breaker's F1: the form before let 4,000 spaces take 55 s); the
+// forms accepted are the same (shape-timing.test.js compares them with the old pattern).
+const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*[ \t]*)?(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*[ \t]*)?(?:\.[ \t]*)?$/i;
 const FENCE_END = /^[ \t]*```[ \t]*$/;
 
 // Words a reader reads: markdown marks, list numbers and arrows are not words. An underscore stays, so
@@ -154,7 +156,11 @@ function cardSlots(card) {
 }
 // Each part over its slot, in words a tech and a session read (batch 13, the slot row): the desk's fix-card-slots row and
 // the shape check (scripts/demo/shape-check.js) both say it this way.
-const slotsOver = (card) => cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`);
+// Each step over STEP_BUDGET too, even when the "Do this" total keeps its slot (batch 13, the breaker's slot gap).
+const slotsOver = (card) => [
+  ...cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`),
+  ...card.steps.map((step, i) => [i, words(step)]).filter(([, n]) => n > STEP_BUDGET).map(([i, n]) => `step ${i + 1} of "Do this" has ${n} words, its budget is ${STEP_BUDGET}`),
+];
 
 // What is wrong with a card's shape, one plain clause each; empty when it has the five parts in order
 // with the counts the format sets.
@@ -535,4 +541,4 @@ function withoutModeLine(text) {
   return lines.join('\n');
 }
 
-module.exports = { MODE_LINE, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };
+module.exports = { MODE_LINE, CARD_HEADING, NEXT_SECTION, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };

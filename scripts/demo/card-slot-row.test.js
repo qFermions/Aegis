@@ -47,6 +47,20 @@ test('the slot row sits after fix-card-words and follows the card rows: left off
   assert.equal(rowOf(noCard).verdict, 'fail');
 });
 
+// The breaker's minor slot gap: one 45-word step passed while the "Do this" total stayed within 70, though the format
+// and the send-back give each step at most STEP_BUDGET words. Wrong implementation this catches: a slot reader that
+// holds only the total, so one step can take the whole slot.
+test('a step over its own budget is named, even when the "Do this" total keeps its slot', () => {
+  const long = 'Plug the laptop straight into the screen with the HDMI cable from the spare shelf, then restart the screen from its power button, wait for the input menu, choose the HDMI input by hand and read the model and firmware number from its settings page aloud';
+  const card = read('card-right.md').replace(/^2\. .*\n3\. .*\n/m, `2. ${long}.\n`);
+  const c = answer.fixCard(card);
+  assert.ok(answer.cardSlots(c).find((s) => s.key === 'doThis').words <= 70, 'the total keeps its slot');
+  const r = rowOf(card);
+  assert.equal(r.verdict, 'fail');
+  assert.match(r.detail, /^step 2 of "Do this" has 46 words, its budget is 14$/);
+  assert.deepEqual(shape.shapeFaults(card).map((f) => f.id), ['card-slot-over-budget']);
+});
+
 // Wrong implementation this catches: the shape check and the desk row worded or counted apart (a tech and a session told
 // two different things about one card).
 test('the shape check names the slots in the row\'s own words', () => {

@@ -27,10 +27,12 @@ const LONG_DASH = String.fromCharCode(0x2014);
 const fault = (answer, id) => shape.shapeFaults(answer).find((f) => f.id === id);
 
 // Wrong implementation this catches: the ids renamed or reordered, so the judged runner's report code reads another key.
-test('the four fault ids are stable', () => {
-  assert.deepEqual(shape.FAULT_IDS, ['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions']);
+// The breaker's F2 added the last two.
+test('the fault ids are stable', () => {
+  assert.deepEqual(shape.FAULT_IDS, ['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions', 'mode-not-named', 'card-not-found']);
   assert.equal(shape.MAX_SENDS, 2);
 });
+
 
 // Wrong implementation this catches: a check that reads the card only by its slots, so a card whose every slot is over
 // still names no total; a limit moved from 150.
@@ -224,4 +226,109 @@ test('a 200 KB hostile answer is checked in bounded time', (t) => {
 // the hook on every such stop.
 test('an answer that is not text has no fault', () => {
   for (const x of [undefined, null, 42, {}, '']) assert.deepEqual(shape.shapeFaults(x), []);
+});
+
+// The breaker's F2: answers whose mode or card the readers cannot read got no fault. The readers are not loosened (that
+// would make the desk's and the judged mode rows accept more); two faults send these back instead. The forms are the
+// breaker's (/private/tmp/aegis-b13-breaker/probe-shape.js), built on this task's fixtures.
+const OVER = read('card-over-150.md');
+const ENG_NO = read('engineer-no-closing.md');
+const F2_FORMS = {
+  'heading "## Fix card"': [OVER.replace('## Fix\n', '## Fix card\n'), ['card-not-found']],
+  'heading "### Fix"': [OVER.replace('## Fix\n', '### Fix\n'), ['card-not-found']],
+  'heading "## Fix:"': [OVER.replace('## Fix\n', '## Fix:\n'), ['card-not-found']],
+  'heading "## **Fix**"': [OVER.replace('## Fix\n', '## **Fix**\n'), ['card-not-found']],
+  'heading with a no-break space': [OVER.replace('## Fix\n', '## Fix\n'), ['card-not-found']],
+  'heading "## fix"': [OVER.replace('## Fix\n', '## fix\n'), ['card-not-found']],
+  'heading "# Fix"': [OVER.replace('## Fix\n', '# Fix\n'), ['card-not-found']],
+  'the card in a blockquote': [OVER.split('\n').map((l, i) => (i === 0 || l.startsWith('```') || l.startsWith('Gate') ? l : `> ${l}`)).join('\n'), ['card-not-found']],
+  'CR-only line ends': [OVER.replace(/\n/g, '\r'), ['card-over-150', 'card-slot-over-budget']],
+  'mode line "Mode: Engineer answer (networking)"': [ENG_NO.replace('Mode: Engineer answer\n## Engineer answer\n', 'Mode: Engineer answer (networking)\n'), ['mode-not-named']],
+  'mode line "## Mode: Engineer answer"': [ENG_NO.replace('Mode: Engineer answer\n## Engineer answer\n', '## Mode: Engineer answer\n'), ['mode-not-named']],
+  'no mode line at all': [ENG_NO.replace('Mode: Engineer answer\n## Engineer answer\n', ''), ['mode-not-named']],
+  'a line before the mode line': [`Here is the corrected answer.\n${OVER}`, ['card-over-150', 'card-slot-over-budget', 'mode-not-named']],
+};
+
+// Wrong implementations this catches: a mode fault that accepts the lenient forms the mode row reads (bold, a trailing
+// note); a card fault that looks for the heading anywhere; a check that reads CR-only line ends as one line.
+test('F2: each of the breaker\'s unreadable forms gets a fault and is sent back', () => {
+  for (const [name, [answer, expected]] of Object.entries(F2_FORMS)) {
+    assert.deepEqual(ids(answer), expected, name);
+    assert.ok(sent(shape.stopDecision(input(answer), null, 1).output), `${name}: sent back`);
+  }
+});
+
+// Wrong implementations this catches: a send-back that says only "name the mode" (the session cannot know the exact
+// lines); one that quotes the answer's own first line back to it.
+test('F2: the send-back names the four exact mode lines, and the exact card heading and labels', () => {
+  const mode = shape.sendBack(shape.shapeFaults(`I could not do that.\n${ENG_NO}`), 1);
+  for (const line of ['Mode: Fix card', 'Mode: Engineer answer', 'Mode: Incident answer', 'Mode: Ask first']) assert.ok(mode.includes(`"${line}"`), line);
+  assert.doesNotMatch(mode, /I could not do that/);
+  const card = shape.sendBack(shape.shapeFaults(OVER.replace('## Fix\n', '## Fix card\n')), 1);
+  assert.ok(card.includes('"## Fix"'));
+  for (const label of ["What's wrong", 'Do this', 'Done when', 'Stop if', 'Tell the user now', 'Tell the user when done']) assert.ok(card.includes(`**${label}:**`), label);
+});
+
+// The breaker's F6 with F2. Wrong implementation this catches: a session's own first line that imitates the launcher's
+// line ("Shape check: ...") taken for the launcher's, so a right card under it, or a faulty one, passes unread.
+test('F2: a first line that imitates the launcher\'s fault line is a fault of its own', () => {
+  const forged = `Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 400 words; the limit is 150).\n${read('card-right.md')}`;
+  assert.deepEqual(ids(forged), ['mode-not-named']);
+  assert.deepEqual(ids(`Shape check: none.\n${OVER}`), ['card-over-150', 'card-slot-over-budget', 'mode-not-named']);
+});
+
+// Code review 1, finding 5 (CR1-5). Wrong implementation this catches: the Ask first fault raised on an answer whose
+// shape looks like a question but whose mode line does not name Ask first (a prose follow-up, a reply that asks two
+// things), so it is sent back twice for a fault it does not have.
+test('CR1-5: the Ask first fault is raised only when the mode line names Ask first', () => {
+  const prose = 'Which laptop is it? And since when has it failed?';
+  assert.deepEqual(ids(prose), ['mode-not-named'], 'a prose follow-up: the format asks every answer for its mode line, nothing more');
+  assert.deepEqual(ids(`Mode: Ask first\n${prose}`), ['ask-first-several-questions']);
+});
+
+// The breaker's F3. Wrong implementations this catches: only the first "## Fix" card read, so a right card followed by a
+// second card of 196 words passes; the closing check run only under an Engineer or Incident mode line, so "Mode: Fix
+// card" over a small card and an "## Incident answer" section with no closing section passes.
+test('F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there', () => {
+  const right = read('card-right.md');
+  const twoCards = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n${OVER.replace(/^Mode: Fix card\n/, '')}`;
+  assert.deepEqual(ids(twoCards), ['card-over-150', 'card-slot-over-budget']);
+  assert.match(fault(twoCards, 'card-over-150').detail, /card 2 of 2 has 196 words; the limit is 150/);
+  assert.match(fault(twoCards, 'card-slot-over-budget').detail, /^card 2 of 2: "What's wrong" has 21 words/);
+  const incident = `Mode: Fix card\n${right.replace(/^Mode: Fix card\n/, '').replace(/```aegis-desk[\s\S]*$/, '')}\n## Incident answer\n**Severity:** SEV-2: a mailbox forwards to an outside address.\n**Contain first:** the security lead decides; turn off the forwarding rule.\n\n\`\`\`aegis-desk\nGate: none\n\`\`\`\n`;
+  assert.deepEqual(ids(incident), ['closing-block-missing']);
+  assert.match(fault(incident, 'closing-block-missing').detail, /^this Incident answer has no/);
+  // one card reads as before: no card number in its words
+  assert.equal(fault(read('card-slot-over.md'), 'card-slot-over-budget').detail, '"What\'s wrong" has 17 words, its slot is 12');
+});
+
+// The breaker's F5. Wrong implementations this catches: three full-width question marks read as none, so an Ask first
+// answer with three questions passes; full-width marks counted in a way that lets a lone full-width question pass where it
+// failed before (the count may only refuse more). A question with no mark at all, and a mark inside a URL, are left as
+// they are (answer-format.md section 12 says so).
+test('F5: the full-width question mark is counted, and the count only refuses more', () => {
+  const { askFirstProblems } = require('./senior-rules.js');
+  const FW = '？';
+  assert.deepEqual(ids(`Mode: Ask first\nWhich laptop is it${FW} Since when${FW} What error${FW}`), ['ask-first-several-questions']);
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it${FW} Since when${FW} What error${FW}`).includes('3 question marks, not one'));
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it? Since when${FW}`).includes('2 question marks, not one'));
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it${FW}`).includes('0 question marks, not one'), 'a lone full-width mark fails as it did');
+  assert.ok(!askFirstProblems('Mode: Ask first\nWhich laptop is it, and since when?').some((p) => /question marks/.test(p)), 'one plain mark passes as it did');
+});
+
+// The breaker's F7 (cheap hardening; no session can cause either change). Wrong implementations this catches: a count
+// reset when the prompt id changes, or goes missing, between the stops of one continuing turn (two more sends each time);
+// a hardening that keeps the count across a new message of the chat, so its second question could never be sent back.
+test('F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero', () => {
+  const bad = read('engineer-no-closing.md');
+  let s = shape.stopDecision(input(bad, { prompt_id: 'p-1', stop_hook_active: false }), null, 1).state;
+  s = shape.stopDecision(input(bad, { prompt_id: 'p-2', stop_hook_active: true }), s, 2).state;
+  assert.equal(s.sends, 2, 'the second send, counted on the first prompt\'s count');
+  const third = shape.stopDecision(input(bad, { prompt_id: undefined, stop_hook_active: true }), s, 3);
+  assert.equal(sent(third.output), false, 'no third send with the prompt id gone');
+  assert.equal(third.state.sends, 2);
+  assert.equal(third.state.first_stop_at, 1, 'the same count, not a new one');
+  const next = shape.stopDecision(input(bad, { prompt_id: 'p-9', stop_hook_active: false }), third.state, 10);
+  assert.ok(sent(next.output), 'a new message is sent back again');
+  assert.equal(next.state.sends, 1);
 });

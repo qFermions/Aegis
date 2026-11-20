@@ -1,0 +1,11 @@
+{"kind":"bigCard","n":2000000,"bytes":2000041,"ms":73,"faults":["card-over-150","card-slot-over-budget"]}
+{"kind":"manyQuestions","n":2000000,"bytes":2000016,"ms":6,"faults":["ask-first-several-questions"]}
+{"kind":"manyLines","n":2000000,"bytes":2000022,"ms":297,"faults":["card-over-150"]}
+{"kind":"askNoMode","n":2000000,"bytes":2000000,"ms":2,"faults":[]}
+{"kind":"sentences","n":2000000,"bytes":2000014,"ms":307,"faults":[]}
+{"kind":"dots","n":2000000,"bytes":2000016,"ms":11,"faults":[]}
+{"kind":"runsItStars","n":2000000,"bytes":2000059,"ms":8,"faults":["closing-block-missing"]}
+{"kind":"labelStars","n":2000000,"bytes":2000024,"ms":121,"faults":[]}
+{"kind":"assumed","n":2000000,"bytes":2000037,"ms":8,"faults":[]}
+{"kind":"noChange","n":2000000,"bytes":2000059,"ms":14,"faults":["closing-block-missing"]}
+{"kind":"closingTabsStars","n":2000000,"bytes":2000050,"ms":3,"faults":["closing-block-missing"]}

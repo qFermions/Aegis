@@ -1,0 +1,4 @@
+{"kind":"closingSpaces","n":250,"bytes":300,"ms":657,"faults":["closing-block-missing"]}
+{"kind":"closingSpaces","n":500,"bytes":550,"ms":9563,"faults":["closing-block-missing"]}
+closingSpaces 1000: killed at 60s
+closingSpaces 2000: killed at 60s

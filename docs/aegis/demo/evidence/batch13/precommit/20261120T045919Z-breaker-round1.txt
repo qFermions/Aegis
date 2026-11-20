@@ -1,0 +1,23 @@
+staged for commit "breaker-round1" on feat/batch13-answer-shape at parent 77a0c4ca:
+A	docs/aegis/demo/evidence/batch13/breaker.md
+A	docs/aegis/demo/evidence/batch13/breaker/round1/always-send-hook.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/deny-rules.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/known-limit.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/launcher-hang.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-hook.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-hook.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-judged-view.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-judged-view.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-launcher-hang.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-shape.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-shape.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-slots.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-slots.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/probe-timing.js
+A	docs/aegis/demo/evidence/batch13/breaker/round1/timing-2mb.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/timing-closing.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round1/timing-small.out.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

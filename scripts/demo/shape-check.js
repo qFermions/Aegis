@@ -75,7 +75,8 @@ function shapeFaults(answer) {
   // each read only up to the next section heading, where fixCard ends a card anyway, so many headings stay linear
   const nextSection = new Array(lines.length + 1).fill(lines.length);
   for (let i = lines.length - 1; i >= 0; i -= 1) nextSection[i] = NEXT_SECTION.test(lines[i]) ? i : nextSection[i + 1];
-  const cards = lines.map((l, i) => (CARD_HEADING.test(l) ? fixCard(lines.slice(i, nextSection[i + 1]).join('\n')) : null)).filter((c) => c && c.present);
+  // a card heading inside a fence is quoted text, no card (code review 3, finding 8)
+  const cards = lines.map((l, i) => (outside[i] && CARD_HEADING.test(l) ? fixCard(lines.slice(i, nextSection[i + 1]).join('\n')) : null)).filter((c) => c && c.present);
   const named = (i, s) => (cards.length > 1 ? `card ${i + 1} of ${cards.length}${s}` : '');
   const limit = BUDGETS['fix-card'];
   const long = cards.map((c, i) => (c.words > limit ? `${named(i, ' has') || 'the Fix card has'} ${c.words} words; the limit is ${limit}` : null)).filter(Boolean);
@@ -86,7 +87,9 @@ function shapeFaults(answer) {
   // the closing check runs whenever an Engineer or Incident section is there, whatever the mode line says (F3); the
   // heading is the one expert-rules.js sectionOf reads
   const section = ['engineer', 'incident'].find((k) => lines.some((l, i) => outside[i] && new RegExp(`^##[ \\t]+${MODE_NAMES[k]}[ \\t]*$`, 'i').test(l.trim())));
-  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident') || section;
+  // the mode line or a section outside every fence; not the mode reader's shown mode, whose section reader takes a heading
+  // quoted in a fence (code review 3, finding 7)
+  const kind = (mode.named === 'engineer' || mode.named === 'incident' ? mode.named : null) || section;
   const missing = kind ? closingMissing(text) : '';
   if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });
   // only when the mode line names Ask first: a reply or a prose follow-up that asks two things is not an Ask first
@@ -102,7 +105,9 @@ function shapeFaults(answer) {
   // explanation of a step, a thank-you, the out-of-scope refusal) has no mode line and no fault.
   const first = text.split('\n').find((l) => l.trim() !== '') || '';
   const tried = MODE_ATTEMPT.test(first);
-  const ticket = card.present || lines.some((l, i) => outside[i] && CARD_ATTEMPT.test(l.replace(/[*\s>:]+/g, ' ').trim()))
+  // a card heading outside every fence, in any form (answer.js fixCard also takes one quoted in a fence: code review 3,
+  // finding 3)
+  const ticket = lines.some((l, i) => outside[i] && CARD_ATTEMPT.test(l.replace(/[*\s>:]+/g, ' ').trim()))
     || Boolean(section) || closing.splitClosing(text).sections > 0 || deskBlock(text).present;
   if (mode.named === null && (tried || ticket)) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines the format gives' });
   else if (mode.named === 'fix-card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });

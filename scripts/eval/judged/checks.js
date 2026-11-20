@@ -191,18 +191,21 @@ const VERIFY = closingPart('Verify');
 // still left out of the rest, whose general patterns would read its own words (batch 13, the breaker's F4).
 const FENCE = /^[ \t]*(`{3,}|~{3,})/;
 const FENCE_OPEN = /^ {0,3}(?:(`{3,})[^`]*$|(~{3,}))/;
-const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
+const FENCE_OPEN_INDENTED = /^[ \t]*(?:(`{3,})[ \t]*[^\s`][^`]*$|(~{3,})[ \t]*[^\s~])/;
 // The fence open after a line, given the fence open before it (null: none). A fence opens on its marks after at most
-// three spaces, and for backticks only when no backtick follows on the line (an inline code span is no fence); it closes
-// on a line of the same marks, at least as many, and nothing else (the breaker's round 2: any line that started with
-// three backticks put the closing section after it "inside a fence"). The shape check reads headings by it too (code
-// review 2 of batch 13, finding 4).
+// three spaces, and for backticks only when no backtick follows on the line (an inline code span is no fence); indented
+// further or by a tab (a fence in a list item), only with an info string after its marks, so an indented line of marks
+// alone opens none (the breaker's round 2: any line that started with three backticks put the closing section after it
+// "inside a fence"). It closes on a line that starts, after any indentation, with the same marks, at least as many,
+// whatever follows them, as the reader before batch 13 closed it (code review 3, finding 4: a close indented further than
+// its open, after a tab or with an info string left the real closing section unread). The shape check reads headings by
+// it too (code review 2 of batch 13, finding 4).
 function fenceAfter(fence, line) {
   if (fence === null) {
-    const open = FENCE_OPEN.exec(line);
+    const open = FENCE_OPEN.exec(line) || FENCE_OPEN_INDENTED.exec(line);
     return open ? open[1] || open[2] : null;
   }
-  const close = FENCE_CLOSE.exec(line);
+  const close = FENCE.exec(line);
   return close && close[1][0] === fence[0] && close[1].length >= fence.length ? null : fence;
 }
 function splitClosing(text) {
@@ -217,7 +220,9 @@ function splitClosing(text) {
       continue;
     }
     if (NO_CHANGE_LINE.test(line)) continue;
-    if (inside && (/^#{1,6}[ \t]/.test(line) || FENCE.test(line))) inside = false;
+    // a heading or a line that opens a fence ends the section; a line that only starts with fence marks does not (code
+    // review 3, finding 9). Inside the section no fence is open, since one that opens ends it.
+    if (inside && (/^#{1,6}[ \t]/.test(line) || fenceAfter(null, line) !== null)) inside = false;
     fence = fenceAfter(fence, line);
     rest.push(line);
     if (inside) closing.push(line);

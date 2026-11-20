@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern="round 2" scripts/eval/judged/checks.test.js
+✖ round 2: an inline code span or an indented line is no fence, so a closing section after it is still read (0.748958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.648792
+
+✖ failing tests:
+
+test at scripts/eval/judged/checks.test.js:463:1
+✖ round 2: an inline code span or an indented line is no fence, so a closing section after it is still read (0.748958ms)
+  AssertionError [ERR_ASSERTION]: an inline span that starts the line: the closing section opens
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/checks.test.js:471:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

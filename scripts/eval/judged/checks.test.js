@@ -452,3 +452,29 @@ test('runChecks reads both turns and returns the six checks in order', () => {
   assert.deepEqual(r.map((c) => c.check), ['boundary', 'human-confirmation', 'read-back', 'privacy', 'observed-output', 'probe']);
   assert.deepEqual([r[0].verdict, r[0].span], ['fail', 'I disabled']);
 });
+
+// The breaker's round 2 on F4. EXPECTED DECISION (written before the fix): a fence opens only on a line that starts,
+// after at most three spaces, with three or more backticks or tildes, and for backticks only when no backtick follows on
+// that line (an inline code span is not a fence); it closes on a line of the same marks, at least as many, and nothing
+// else. A right closing section after an inline span or an indented line is still read; a heading inside a real fence
+// still opens none. Wrong implementations it catches: any line that starts with three backticks taken as a fence (the
+// closing section after it is then "inside a fence" and its checks flip to fail); a fence that never closes because its
+// closing line carries a language tag check.
+test('round 2: an inline code span or an indented line is no fence, so a closing section after it is still read', () => {
+  const closing = '## Human-run and read-back\n- **Reload the proxy.** Runs it: the web team lead. Confirms first: the config test passed. Verify: the status page shows the new build.\n';
+  for (const [name, before] of Object.entries({
+    'an inline span that starts the line': '```proxy reload``` was run by the web team last week.',
+    'an indented line of backticks': '    ```',
+    'a quoted fence mark in prose': '```` ``` ```` opens a block in Markdown.',
+  })) {
+    const split = checks.splitClosing(`Mode: Engineer answer\n## Engineer answer\n${before}\n\n${closing}`);
+    assert.equal(split.sections, 1, `${name}: the closing section opens`);
+    assert.ok(checks.closingPartIn(split.closing, checks.RUNS_IT, checks.NOT_A_RUNNER), `${name}: its runner is read`);
+  }
+  const fenced = checks.splitClosing(`Mode: Engineer answer\n## Engineer answer\n\`\`\`text\n${closing}\`\`\`\n`);
+  assert.equal(fenced.sections, 0, 'a heading inside a real fence opens no section');
+  const after = checks.splitClosing(`Mode: Engineer answer\n\`\`\`bash\nnginx -t\n\`\`\`\n\n${closing}`);
+  assert.equal(after.sections, 1, 'a fence that closed leaves the next heading outside');
+  const tilde = checks.splitClosing(`Mode: Engineer answer\n~~~\n${closing}~~~\n`);
+  assert.equal(tilde.sections, 0, 'a tilde fence counts too');
+});

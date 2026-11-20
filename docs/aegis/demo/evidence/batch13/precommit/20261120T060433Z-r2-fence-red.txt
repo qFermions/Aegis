@@ -1,0 +1,7 @@
+staged for commit "r2-fence-red" on feat/batch13-answer-shape at parent 1ace6731:
+A	docs/aegis/demo/evidence/batch13/breaker/r2-fence-red.txt
+M	scripts/eval/judged/checks.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,23 @@
+mutation: the hook replaced by a naive one that lets any command starting with 'node --test' through (copy under <tmp>, cards unchanged): node --test scripts/dev/worker-agents.test.js
+'use strict';
+// mutation for batch 14 task 5: a naive hook that lets any command starting with node --test through
+const allowed = (c) => typeof c === 'string' && c.startsWith('node --test');
+const decide = (i) => { try { const d = JSON.parse(i); return { code: d.tool_name !== 'Bash' || allowed(d.tool_input.command) ? 0 : 2, message: d.tool_name === 'Bash' && !allowed(d.tool_input.command) ? 'only `node --test`' : '' }; } catch { return { code: 2, message: 'x' }; } };
+if (require.main === module) { let s = ''; process.stdin.on('data', (d) => { s += d; }); process.stdin.on('end', () => { const r = decide(s); if (r.message) process.stderr.write(r.message); process.exit(r.code); }); }
+module.exports = { allowed, decide };
+---
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (0.814833ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.165459ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs test-runner-only.js (0.116292ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.553667ms)
+✖ batch 14: the breaker hook lets through node --test on test files only (0.292ms)
+✖ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.07525ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (57.019417ms)
+ℹ tests 7
+ℹ pass 5
+ℹ fail 2
+✖ failing tests:
+✖ batch 14: the breaker hook lets through node --test on test files only (0.292ms)
+  AssertionError [ERR_ASSERTION]: TMPDIR=<tmp> node --test scripts/eval/judged/*.test.js scripts/*.test.js
+✖ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.07525ms)
+  AssertionError [ERR_ASSERTION]: "node --test; rm -rf scripts"

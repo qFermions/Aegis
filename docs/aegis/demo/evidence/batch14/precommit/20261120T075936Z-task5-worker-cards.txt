@@ -1,0 +1,15 @@
+staged for commit "task5-worker-cards" on wip/batch14-boss at parent 7ef2bd62:
+A	.claude/agents/breaker.md
+A	.claude/agents/builder.md
+A	.claude/agents/scout.md
+A	.claude/agents/senior-specialist.md
+A	docs/aegis/demo/evidence/batch14/task5/worker-agents-green.txt
+A	docs/aegis/demo/evidence/batch14/task5/worker-agents-mutation.txt
+A	docs/aegis/demo/evidence/batch14/task5/worker-agents-red.txt
+A	docs/aegis/demo/evidence/batch14/tools/commit.sh
+A	scripts/dev/test-runner-only.js
+A	scripts/dev/worker-agents.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

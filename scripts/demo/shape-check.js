@@ -163,13 +163,14 @@ function newShapeFile() {
 // The state file a dry run's printed command names (code review 1, finding 10): a placeholder where the run makes one.
 const previewShapeFile = () => path.join(os.tmpdir(), `${SHAPE_DIR_PREFIX}<id>`, 'state.json');
 // Every form of the state folder a session could read it by (the breaker's F8): as given, as resolved, and through each
-// known temporary-folder link whose target holds it (with TMPDIR=/private/tmp the folder is also /tmp/<name>).
+// known temporary-folder link whose target holds it (with TMPDIR=/private/tmp the folder is also /tmp/<name>; under
+// /private/var it is also /var/..., the breaker's round 2).
 function shapeDirForms(file) {
   const dir = path.dirname(path.resolve(file));
   let real = dir;
   try { real = fs.realpathSync(dir); } catch { /* the form given */ }
   const forms = new Set([dir, real]);
-  for (const root of [os.tmpdir(), systemTempDir(), '/tmp']) {
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp', '/var']) {
     let rootReal = null;
     try { rootReal = fs.realpathSync(root); } catch { continue; }
     if (real.startsWith(`${rootReal}${path.sep}`)) forms.add(path.join(root, real.slice(rootReal.length + 1)));

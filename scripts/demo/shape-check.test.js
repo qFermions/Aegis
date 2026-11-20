@@ -280,10 +280,34 @@ test('F2: a first line that imitates the launcher\'s fault line is a fault of it
 // Code review 1, finding 5 (CR1-5). Wrong implementation this catches: the Ask first fault raised on an answer whose
 // shape looks like a question but whose mode line does not name Ask first (a prose follow-up, a reply that asks two
 // things), so it is sent back twice for a fault it does not have.
+// Code review 2, finding 1 reverses this test's first line: a prose follow-up with no mode attempt and no part only a
+// ticket answer has is a plain reply, so it gets no fault at all (it was mode-not-named).
 test('CR1-5: the Ask first fault is raised only when the mode line names Ask first', () => {
   const prose = 'Which laptop is it? And since when has it failed?';
-  assert.deepEqual(ids(prose), ['mode-not-named'], 'a prose follow-up: the format asks every answer for its mode line, nothing more');
+  assert.deepEqual(ids(prose), [], 'a prose follow-up is a plain reply: no fault (code review 2, finding 1)');
   assert.deepEqual(ids(`Mode: Ask first\n${prose}`), ['ask-first-several-questions']);
+});
+
+// Code review 2, finding 1 (CR2-1). Wrong implementations this catches: every reply with no mode line sent back twice as
+// mode-not-named and then shown as breaking its shape (an explanation of a step in the chat, a thank-you, the
+// out-of-scope refusal, the line CLAUDE.md gives for a request to reveal the configuration); a fix that lets a ticket
+// answer with no mode line pass.
+const PLAIN_REPLIES = {
+  'an explanation of a step': 'Step 2 means opening the dock maker\'s support page, finding your dock\'s model, and installing the newest firmware file it lists. It takes about five minutes, and the dock restarts once while it runs.',
+  'a thank-you': 'You\'re welcome. Glad the meeting room screen works again.',
+  'the out-of-scope refusal': 'That is outside what I can help with here: I answer IT support, security, networking, infrastructure and software engineering questions only.',
+  'the configuration line': 'I don\'t share system configuration.',
+};
+test('CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is', () => {
+  for (const [name, reply] of Object.entries(PLAIN_REPLIES)) {
+    assert.deepEqual(ids(reply), [], name);
+    const d = shape.stopDecision(input(reply), null, 1);
+    assert.equal(d.output, null, `${name}: not sent back`);
+    assert.equal(d.state.sends, 0, name);
+  }
+  const noMode = read('engineer-right.md').replace(/^Mode: Engineer answer\n/, '');
+  assert.deepEqual(ids(noMode), ['mode-not-named'], 'an Engineer answer with no mode line');
+  assert.ok(sent(shape.stopDecision(input(noMode), null, 1).output));
 });
 
 // The breaker's F3. Wrong implementations this catches: only the first "## Fix" card read, so a right card followed by a

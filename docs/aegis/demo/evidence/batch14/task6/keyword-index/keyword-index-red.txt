@@ -1,0 +1,168 @@
+$ git rev-parse --short HEAD
+2ce5e66a
+$ TMPDIR=<tmp> node --test scripts/eval/retrieval/keyword-index.test.js
+✖ the committed knowledge/INDEX.md equals what the builder writes now (0.428375ms)
+✖ --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was (0.817667ms)
+✖ every runbook in .claude/commands and every lane file appears exactly once (0.046625ms)
+✖ every path in the index exists in the repository (0.037375ms)
+✖ invented tickets find their runbook on the index line that holds their words (0.114875ms)
+✖ the index holds no long dash, no real domain and no instruction-shaped line (0.063541ms)
+✖ the index stays readable in one Read call: under 2000 lines and 60 KB (0.032083ms)
+✖ prepare names knowledge/INDEX.md, is deterministic and never includes the ticket (0.098458ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.937958
+
+✖ failing tests:
+
+test at scripts/eval/retrieval/keyword-index.test.js:48:1
+✖ the committed knowledge/INDEX.md equals what the builder writes now (0.428375ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:49:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:55:1
+✖ --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was (0.817667ms)
+  Error: ENOENT: no such file or directory, copyfile '<repo>/scripts/eval/retrieval/build-keyword-index.js' -> '<tmp>/kwi-yDaoWR/scripts/eval/retrieval/build-keyword-index.js'
+      at Object.copyFileSync (node:fs:3200:11)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:60:6)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'copyfile',
+    path: '<repo>/scripts/eval/retrieval/build-keyword-index.js',
+    dest: '<tmp>/kwi-yDaoWR/scripts/eval/retrieval/build-keyword-index.js'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:79:1
+✖ every runbook in .claude/commands and every lane file appears exactly once (0.046625ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at entries (<repo>/scripts/eval/retrieval/keyword-index.test.js:25:23)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:80:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:85:1
+✖ every path in the index exists in the repository (0.037375ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at entries (<repo>/scripts/eval/retrieval/keyword-index.test.js:25:23)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:86:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:95:1
+✖ invented tickets find their runbook on the index line that holds their words (0.114875ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at entries (<repo>/scripts/eval/retrieval/keyword-index.test.js:25:23)
+      at lookup (<repo>/scripts/eval/retrieval/keyword-index.test.js:40:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:102:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:110:1
+✖ the index holds no long dash, no real domain and no instruction-shaped line (0.063541ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:111:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:129:1
+✖ the index stays readable in one Read call: under 2000 lines and 60 KB (0.032083ms)
+  Error: ENOENT: no such file or directory, open '<repo>/knowledge/INDEX.md'
+      at Object.readFileSync (node:fs:483:20)
+      at committed (<repo>/scripts/eval/retrieval/keyword-index.test.js:24:28)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:130:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/knowledge/INDEX.md'
+  }
+
+test at scripts/eval/retrieval/keyword-index.test.js:137:1
+✖ prepare names knowledge/INDEX.md, is deterministic and never includes the ticket (0.098458ms)
+  Error: Cannot find module './candidates/keyword-index.js'
+  Require stack:
+  - <repo>/scripts/eval/retrieval/keyword-index.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at candidate (<repo>/scripts/eval/retrieval/keyword-index.test.js:21:25)
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/keyword-index.test.js:138:13) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/retrieval/keyword-index.test.js' ]
+  }
+exit 1

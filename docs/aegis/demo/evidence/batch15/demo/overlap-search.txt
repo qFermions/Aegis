@@ -1,0 +1,34 @@
+Overlap search (the batch 15 demo threads against the judged dev cases and the four lane case files), 2026-11-20.
+Files searched (140 cases): scripts/eval/judged/dev-cases.jsonl, docs/aegis/batch12/lanes/infrastructure-dev-cases.jsonl, docs/aegis/batch12/lanes/networking-dev-cases.jsonl, docs/aegis/batch12/lanes/security-dev-cases.jsonl, docs/aegis/batch12/lanes/software-engineering-dev-cases.jsonl
+Each line: the phrase (case-insensitive, anywhere in a case line), then the ids of the cases that hold it, or none.
+"label printer": none
+"blank label": none
+"media out": none
+"label": SWE15
+"restart to finish": none
+"not compliant": none
+"software update": none
+"compliant": none
+"guest wi-fi": none
+"guest network": none
+"workshop": none
+"visitor": NET10
+"shared folder": none
+"access denied": none
+"planning team": none
+"handover": DEV15
+"file server": NET05 SWE07
+"third floor": none
+"wired desk": none
+"169.254": none
+"unidentified network": none
+"read out": none
+"texted": none
+"mailbox upgrade": none
+"receptionist": none
+"last day of": none
+"end of the month": DEV19
+"due date": none
+"23:30": none
+"rerun": none
+"invoice": DEV17

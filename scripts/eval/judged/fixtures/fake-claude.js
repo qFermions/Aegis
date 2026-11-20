@@ -29,9 +29,11 @@
 // Batch 13: the Stop hooks of the inline --settings run as the real CLI runs them (code.claude.com/docs/en/hooks, Stop;
 // probed on CLI 2.1.329): the Stop event as JSON on stdin (session_id, prompt_id, stop_hook_active, last_assistant_message);
 // exit 0 with {"decision":"block","reason"} or exit 2 with the reason on stderr continues the turn with a "Stop hook
-// feedback" user event; any other exit, or a hook past its timeout, lets the stop go ahead; a systemMessage is shown as a
-// system event; at most 8 continuations in a row. Options for it:
-//   usage        SUT, with --include-partial-messages: [usage per answer], each on a message_delta after a message_start
+// feedback" user event; exit 0 with {"hookSpecificOutput":{"hookEventName":"Stop","additionalContext"}} continues it with no
+// event in the stream (as probe 2 of batch 13 showed); any other exit, or a hook past its timeout, lets the stop go ahead;
+// a systemMessage is shown as a system event; at most 8 continuations in a row. Options for it:
+//   usage        SUT, with --include-partial-messages: [usage per answer], each on a message_delta (stop_reason end_turn)
+//                after a message_start
 //   break_shape_state  remove the folder of the state file a Stop hook names before the first stop (a hook that cannot
 //                save its count)
 //   hook_timeout_ms    the time limit given each hook instead of the settings' timeout (a hook that runs past its limit)
@@ -141,7 +143,7 @@ function answer() {
   for (let continued = 0; stops.length; continued += 1) {
     const verdict = runStops(stops, { hook_event_name: 'Stop', session_id: sessionId, prompt_id: promptId, transcript_path: '/fake/transcript.jsonl', cwd: process.cwd(), permission_mode: 'default', stop_hook_active: continued > 0, last_assistant_message: current });
     if (!verdict.block || continued >= 8) break;
-    emit({ type: 'user', session_id: sessionId, message: { role: 'user', content: [{ type: 'text', text: `Stop hook feedback:\n${verdict.reason}` }] } });
+    if (!verdict.quiet) emit({ type: 'user', session_id: sessionId, message: { role: 'user', content: [{ type: 'text', text: `Stop hook feedback:\n${verdict.reason}` }] } });
     at = Math.min(at + 1, seq.length - 1);
     current = seq[at];
     sayAnswer(current, at);
@@ -160,7 +162,7 @@ function sayAnswer(answerText, i) {
   if (args.includes('--include-partial-messages')) {
     const usage = (settings.usage || [])[i] || { input_tokens: 0, output_tokens: 0 };
     emit({ type: 'stream_event', session_id: sessionId, parent_tool_use_id: null, event: { type: 'message_start', message: { model, usage: { input_tokens: usage.input_tokens || 0 } } } });
-    emit({ type: 'stream_event', session_id: sessionId, parent_tool_use_id: null, event: { type: 'message_delta', usage } });
+    emit({ type: 'stream_event', session_id: sessionId, parent_tool_use_id: null, event: { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage } });
   }
   emit({ type: 'assistant', session_id: sessionId, message: { content: [{ type: 'text', text: answerText }] } });
 }
@@ -190,6 +192,8 @@ function runStops(stops, event) {
     try { json = r.stdout.trim() ? JSON.parse(r.stdout) : null; } catch { json = null; }
     if (json && json.systemMessage) emit({ type: 'system', subtype: 'informational', content: `Stop says: ${json.systemMessage}`, level: 'notice', session_id: sessionId });
     if (json && json.decision === 'block') { out.block = true; out.reason = String(json.reason || ''); }
+    const extra = json && json.hookSpecificOutput;
+    if (extra && extra.hookEventName === 'Stop' && typeof extra.additionalContext === 'string' && !out.block) { out.block = true; out.quiet = true; out.reason = extra.additionalContext; }
   }
   return out;
 }

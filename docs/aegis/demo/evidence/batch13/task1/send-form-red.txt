@@ -1,0 +1,200 @@
+$ node --test scripts/demo/shape-check.test.js scripts/demo/shape-hook.test.js scripts/eval/judged/shape-loop.test.js
+✔ the four fault ids are stable (0.643291ms)
+✔ red: a Fix card over 150 words names its count and the limit (1.530833ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.237875ms)
+✔ red: an Engineer answer with no closing section is caught (0.492375ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (0.598083ms)
+✔ red: an Ask first answer with two questions names the count (6.039917ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (1.927ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.209459ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.469333ms)
+✖ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.6085ms)
+✖ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (3.554834ms)
+✖ no send on an answer that is already right, and a repaired answer ends the loop (0.406375ms)
+✖ the count starts again on a new prompt, as in a new chat turn (0.587208ms)
+✔ a 200 KB hostile answer is checked in bounded time (84.107542ms)
+ℹ question marks: 204816 characters in 1.7 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 9.9 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 0.8 ms, faults none
+ℹ closing headings: 204841 characters in 2.9 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 0.8 ms, faults none
+ℹ change verbs joined by and: 204817 characters in 7.6 ms, faults none
+ℹ path arrows: 204838 characters in 7.0 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 41.1 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 6.9 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 4.3 ms, faults none
+✔ an answer that is not text has no fault (0.052792ms)
+✖ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (40.99625ms)
+✖ the real hook stops sending after two: the third stop of a prompt only shows the fault (97.673958ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (27.588917ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (137.889417ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (55.265292ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (51.47425ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.241084ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.109208ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.630292ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (1.492ms)
+✖ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.226417ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (98.537708ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (102.359334ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (213.191917ms)
+✔ judged runner: a right answer is never sent back (49.233875ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (77.72775ms)
+✔ judged runner: results.json keeps sut.shape for each case (130.821084ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (183.958542ms)
+✔ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (219.098958ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 27
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1135.870959
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:133:1
+✖ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.6085ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'decision',
+  +   'reason'
+  -   'hookSpecificOutput'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:135:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'decision', 'reason' ],
+    expected: [ 'hookSpecificOutput' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:143:1
+✖ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (3.554834ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(sent(outputs[0]))
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:152:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:164:1
+✖ no send on an answer that is already right, and a repaired answer ends the loop (0.406375ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(sent(bad.output))
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:170:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:179:1
+✖ the count starts again on a new prompt, as in a new chat turn (0.587208ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(sent(next.output))
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:185:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-hook.test.js:51:1
+✖ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (40.99625ms)
+  TypeError: Cannot read properties of undefined (reading 'hookEventName')
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:55:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at scripts/demo/shape-hook.test.js:69:1
+✖ the real hook stops sending after two: the third stop of a prompt only shows the fault (97.673958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   true,
+  -   true,
+      false,
+  +   false,
+  +   false
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ false, false, false ],
+    expected: [ true, true, false ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-hook.test.js:221:1
+✖ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.226417ms)
+  AssertionError [ERR_ASSERTION]: 0
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:222:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

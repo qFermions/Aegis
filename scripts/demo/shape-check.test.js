@@ -124,6 +124,18 @@ test('the fault line opens the answer, names each fault and the sends used, and 
 });
 
 const input = (answer, extra = {}) => ({ hook_event_name: 'Stop', session_id: 's-1', prompt_id: 'p-1', stop_hook_active: false, last_assistant_message: answer, ...extra });
+// A send back, in the CLI's non-error form for a hook that works as designed (code.claude.com/docs/en/hooks, Stop decision
+// control: hookSpecificOutput.additionalContext continues the turn under the same loop protections as decision "block").
+const sent = (o) => Boolean(o && o.hookSpecificOutput && o.hookSpecificOutput.hookEventName === 'Stop' && typeof o.hookSpecificOutput.additionalContext === 'string' && o.hookSpecificOutput.additionalContext !== '');
+
+// Wrong implementation this catches: a send made with decision "block", which the CLI reports as a hook error ("stop hook
+// problem", seen in the real sessions of this task) on every send the check makes as designed.
+test('a send uses the non-error form: the exact fault as additionalContext, no decision field', () => {
+  const d = shape.stopDecision(input(read('card-slot-over.md')), null, 1);
+  assert.deepEqual(Object.keys(d.output), ['hookSpecificOutput']);
+  assert.equal(d.output.hookSpecificOutput.hookEventName, 'Stop');
+  assert.equal(d.output.hookSpecificOutput.additionalContext, shape.sendBack(shape.shapeFaults(read('card-slot-over.md')), 1));
+});
 
 // Wrong implementations this catches: a loop with no count (the third faulty stop blocked again, up to the CLI's own cap
 // of eight); a count that trusts stop_hook_active (true on every stop after the first, so it says nothing about how many
@@ -137,11 +149,11 @@ test('the loop stops after two sends: the third faulty stop of one prompt is all
     state = d.state;
     outputs.push(d.output);
   }
-  assert.equal(outputs[0].decision, 'block');
-  assert.equal(outputs[1].decision, 'block');
-  assert.equal(outputs[2].decision, undefined, 'the third stop is not blocked');
+  assert.ok(sent(outputs[0]));
+  assert.ok(sent(outputs[1]));
+  assert.equal(sent(outputs[2]), false, 'the third stop is not sent back');
   assert.match(outputs[2].systemMessage, /closing-block-missing/);
-  assert.equal(outputs[3].decision, undefined, 'nor any later one');
+  assert.equal(sent(outputs[3]), false, 'nor any later one');
   assert.equal(state.sends, 2);
   assert.equal(state.first_stop_at, 1000);
   assert.deepEqual(state.faults.slice(0, 3), [['closing-block-missing'], ['closing-block-missing'], ['closing-block-missing']]);
@@ -155,7 +167,7 @@ test('no send on an answer that is already right, and a repaired answer ends the
   assert.equal(first.state.sends, 0);
   assert.deepEqual(first.state.faults, [[]]);
   const bad = shape.stopDecision(input(read('ask-first-two-questions.md')), null, 5);
-  assert.equal(bad.output.decision, 'block');
+  assert.ok(sent(bad.output));
   const fixed = shape.stopDecision(input(read('ask-first-right.md'), { stop_hook_active: true }), bad.state, 9);
   assert.equal(fixed.output, null);
   assert.equal(fixed.state.sends, 1);
@@ -170,7 +182,7 @@ test('the count starts again on a new prompt, as in a new chat turn', () => {
   for (let i = 0; i < 3; i += 1) state = shape.stopDecision(input(bad, { stop_hook_active: i > 0 }), state, i).state;
   assert.equal(state.sends, 2);
   const next = shape.stopDecision(input(bad, { prompt_id: 'p-2' }), state, 50);
-  assert.equal(next.output.decision, 'block');
+  assert.ok(sent(next.output));
   assert.equal(next.state.sends, 1);
   assert.equal(next.state.first_stop_at, 50);
   // a stop with no prompt id is counted for the session, never reset by stop_hook_active

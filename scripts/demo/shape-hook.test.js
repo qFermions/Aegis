@@ -3,7 +3,8 @@ require('../adapters/socket-tripwire.js');
 // shape-hook.test.js: batch 13, task 1. The Stop hook every sealed session carries (scripts/demo/shape-hook.js), run as
 // the CLI runs it: a child process with the Stop event as JSON on stdin and its state file as its one argument.
 // EXPECTED DECISION (written before the code)
-// - A faulty answer: the hook prints {"decision":"block","reason":<the exact fault>} and exits 0, after it saved the count
+// - A faulty answer: the hook prints {"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":<the exact fault>}}
+//   (the CLI's non-error way to continue the turn) and exits 0, after it saved the count
 //   in its state file (0600, in a 0700 folder outside the repository). The third faulty stop of a prompt prints only a
 //   systemMessage that names the fault; a right answer prints nothing.
 // - It fails open on every failure, so a session can never loop or hang on it: unreadable input, input over the size
@@ -51,9 +52,9 @@ test('a faulty answer is sent back with the exact fault, after the count is save
   const file = stateFile(t);
   const r = hook(file, event(read('card-slot-over.md')));
   assert.equal(r.code, 0, r.stderr);
-  assert.equal(r.json.decision, 'block');
-  assert.match(r.json.reason, /card-slot-over-budget/);
-  assert.match(r.json.reason, /What's wrong" has 17 words, its slot is 12/);
+  assert.equal(r.json.hookSpecificOutput.hookEventName, 'Stop');
+  assert.match(r.json.hookSpecificOutput.additionalContext, /card-slot-over-budget/);
+  assert.match(r.json.hookSpecificOutput.additionalContext, /What's wrong" has 17 words, its slot is 12/);
   const state = shape.readShapeState(file);
   assert.equal(state.sends, 1);
   assert.deepEqual(state.faults, [['card-slot-over-budget']]);
@@ -70,7 +71,7 @@ test('the real hook stops sending after two: the third stop of a prompt only sho
   const bad = event(read('incident-partial-closing.md'));
   const runs = [hook(file, bad), hook(file, event(read('incident-partial-closing.md'), { stop_hook_active: true })), hook(file, event(read('incident-partial-closing.md'), { stop_hook_active: true }))];
   assert.deepEqual(runs.map((r) => r.code), [0, 0, 0]);
-  assert.deepEqual(runs.map((r) => r.json && r.json.decision), ['block', 'block', undefined]);
+  assert.deepEqual(runs.map((r) => Boolean(r.json && r.json.hookSpecificOutput)), [true, true, false]);
   assert.match(runs[2].json.systemMessage, /^Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing/);
   assert.equal(shape.readShapeState(file).sends, 2);
 });
@@ -192,36 +193,36 @@ test('shapeRecord: exactly the five keys; left from the launcher\'s own check; n
   assert.deepEqual(zero, { sends: 0, faults: [[]], left: [], extra_ms: 60, extra_cost_usd: 0 });
 });
 
-// The stream of a session with one send, in the CLI's --include-partial-messages form: each call's final usage on its
-// message_delta, the send marked by the CLI's "Stop hook feedback" user event. At the Opus 5.5 list prices (per million
-// tokens: input 4, output 20, cache read 0.20, cache write 1 hour 8) the first call costs 0.0034730 and the second
-// 0.0059476; the CLI's total is their sum, 0.0094206.
-function streamOf({ total = 0.0094206, marker = true, model = 'claude-opus-5-5' } = {}) {
-  const call = (usage) => [
-    { type: 'stream_event', event: { type: 'message_start', message: { model, usage: { input_tokens: usage.input_tokens } } } },
-    { type: 'stream_event', event: { type: 'message_delta', usage } },
-  ];
-  const lines = [
-    { type: 'system', subtype: 'init', model },
-    ...call({ input_tokens: 2, cache_read_input_tokens: 17025, cache_creation_input_tokens: 0, output_tokens: 3, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }] }),
-    { type: 'assistant', message: { content: [{ type: 'text', text: 'first answer' }] } },
-    ...(marker ? [{ type: 'user', message: { content: [{ type: 'text', text: 'Stop hook feedback:\nAegis shape check, send 1 of 2: ...' }] } }] : []),
-    ...call({ input_tokens: 2, cache_read_input_tokens: 17058, cache_creation_input_tokens: 191, output_tokens: 50, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 191 } }] }),
-    { type: 'assistant', message: { content: [{ type: 'text', text: 'second answer' }] } },
-    { type: 'result', subtype: 'success', result: 'second answer', total_cost_usd: total },
-  ];
+// The stream of a session with one send, in the CLI's --include-partial-messages form: each call's final usage and its
+// stop_reason on its message_delta. The first stop is the end of the first call of the session's own thread that does
+// not stop for a tool (a subagent's calls carry a parent tool use id); every call after it was made after the first
+// stop. At the Opus 5.5 list prices (per million tokens: input 4, output 20, cache read 0.20, cache write 1 hour 8): a
+// tool call 0.0001, a subagent call 0.0002, the first answer 0.003473 and the second 0.0059476.
+const U = {
+  tool: { input_tokens: 5, output_tokens: 4, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }] },
+  sub: { input_tokens: 10, output_tokens: 8, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }] },
+  first: { input_tokens: 2, cache_read_input_tokens: 17025, cache_creation_input_tokens: 0, output_tokens: 3, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }] },
+  second: { input_tokens: 2, cache_read_input_tokens: 17058, cache_creation_input_tokens: 191, output_tokens: 50, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 191 } }] },
+};
+function streamOf({ calls = [['tool', 'tool_use'], ['sub', 'end_turn', 'toolu_1'], ['first', 'end_turn'], ['second', 'end_turn']], model = 'claude-opus-5-5', total } = {}) {
+  const lines = [{ type: 'system', subtype: 'init', model }];
+  for (const [u, stop, parent = null] of calls) {
+    lines.push({ type: 'stream_event', parent_tool_use_id: parent, event: { type: 'message_start', message: { model, usage: { input_tokens: U[u].input_tokens } } } });
+    lines.push({ type: 'stream_event', parent_tool_use_id: parent, event: { type: 'message_delta', delta: { stop_reason: stop }, usage: U[u] } });
+    lines.push({ type: 'assistant', parent_tool_use_id: parent, message: { content: [{ type: 'text', text: u }] } });
+  }
+  lines.push({ type: 'result', subtype: 'success', result: 'second', total_cost_usd: total === undefined ? 0.0097206 : total });
   return lines.map((l) => JSON.stringify(l)).join('\n');
 }
 
 // Wrong implementations this catches: the cost after the first stop taken as a share of the total by tokens or by time
 // (an estimate, not a measurement); a split that does not check itself against the CLI's total; another model priced at
-// these prices; the user's own first prompt read as a send.
-test('costAfterFirstSend: the calls after the first send-back, priced and checked against the CLI\'s own total', () => {
-  assert.ok(Math.abs(shape.costAfterFirstSend(streamOf(), 0.0094206) - 0.0059476) < 1e-9);
+// these prices; a tool call's end or a subagent's end read as the session's first stop.
+test('costAfterFirstSend: the calls after the session\'s first stop, priced and checked against the CLI\'s own total', () => {
+  assert.ok(Math.abs(shape.costAfterFirstSend(streamOf(), 0.0097206) - 0.0059476) < 1e-9, String(shape.costAfterFirstSend(streamOf(), 0.0097206)));
   assert.equal(shape.costAfterFirstSend(streamOf({ total: 0.02 }), 0.02), null, 'the split does not add up to the total');
-  assert.equal(shape.costAfterFirstSend(streamOf({ model: 'claude-other-1' }), 0.0094206), null, 'a model with no known price');
-  assert.equal(shape.costAfterFirstSend(streamOf({ marker: false }), 0.0094206), 0, 'no send, no cost after the first stop');
-  assert.equal(shape.costAfterFirstSend('not a stream\n{', null), 0, 'no send in it at all');
-  const plain = streamOf().split('\n').filter((l) => !l.includes('stream_event')).join('\n');
-  assert.equal(shape.costAfterFirstSend(plain, 0.0094206), null, 'a send, but no per-call usage to split');
+  assert.equal(shape.costAfterFirstSend(streamOf({ model: 'claude-other-1' }), 0.0097206), null, 'a model with no known price');
+  const one = [['tool', 'tool_use'], ['first', 'end_turn']];
+  assert.equal(shape.costAfterFirstSend(streamOf({ calls: one, total: 0.003573 }), 0.003573), 0, 'no call after the first stop');
+  assert.equal(shape.costAfterFirstSend('not a stream\n{', 0.01), null, 'no per-call usage to split');
 });

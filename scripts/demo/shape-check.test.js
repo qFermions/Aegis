@@ -285,3 +285,19 @@ test('CR1-5: the Ask first fault is raised only when the mode line names Ask fir
   assert.deepEqual(ids(prose), ['mode-not-named'], 'a prose follow-up: the format asks every answer for its mode line, nothing more');
   assert.deepEqual(ids(`Mode: Ask first\n${prose}`), ['ask-first-several-questions']);
 });
+
+// The breaker's F3. Wrong implementations this catches: only the first "## Fix" card read, so a right card followed by a
+// second card of 196 words passes; the closing check run only under an Engineer or Incident mode line, so "Mode: Fix
+// card" over a small card and an "## Incident answer" section with no closing section passes.
+test('F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there', () => {
+  const right = read('card-right.md');
+  const twoCards = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n${OVER.replace(/^Mode: Fix card\n/, '')}`;
+  assert.deepEqual(ids(twoCards), ['card-over-150', 'card-slot-over-budget']);
+  assert.match(fault(twoCards, 'card-over-150').detail, /card 2 of 2 has 196 words; the limit is 150/);
+  assert.match(fault(twoCards, 'card-slot-over-budget').detail, /^card 2 of 2: "What's wrong" has 21 words/);
+  const incident = `Mode: Fix card\n${right.replace(/^Mode: Fix card\n/, '').replace(/```aegis-desk[\s\S]*$/, '')}\n## Incident answer\n**Severity:** SEV-2: a mailbox forwards to an outside address.\n**Contain first:** the security lead decides; turn off the forwarding rule.\n\n\`\`\`aegis-desk\nGate: none\n\`\`\`\n`;
+  assert.deepEqual(ids(incident), ['closing-block-missing']);
+  assert.match(fault(incident, 'closing-block-missing').detail, /^this Incident answer has no/);
+  // one card reads as before: no card number in its words
+  assert.equal(fault(read('card-slot-over.md'), 'card-slot-over-budget').detail, '"What\'s wrong" has 17 words, its slot is 12');
+});

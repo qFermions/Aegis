@@ -32,6 +32,12 @@ const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'clos
 const MAX_SENDS = 2;
 // The four first lines the format gives (docs/aegis/answer-format.md, section 9), exactly.
 const MODE_LINES = Object.freeze(['Mode: Fix card', 'Mode: Engineer answer', 'Mode: Incident answer', 'Mode: Ask first']);
+// A first line that tries to name a mode, or imitates the launcher's own line: after spaces, quote marks, heading marks
+// or stars, the word "Mode", or "Shape check:" (code review 2, finding 1).
+const MODE_ATTEMPT = /^[\s>#*"'“‘]*(?:Mode\b|Shape check:)/i;
+// A heading that tries to open the Fix card ("## Fix", "### Fix", "## Fix card", bold, in a blockquote), read on the line
+// with each run of stars, spaces, quote marks and colons made one space, so the pattern has one way to match.
+const CARD_ATTEMPT = /^#{1,6} ?Fix(?: card)?$/i;
 
 // '' when the closing section is whole; else what is missing. Whole: its heading, and either the no-change line inside it
 // or lines that name "Runs it:" (a person, not Aegis), "Confirms first:" and "Verify:", the parts the judged
@@ -91,8 +97,14 @@ function shapeFaults(answer) {
     if (marks && Number(marks[1]) > 1) out.push({ id: 'ask-first-several-questions', detail: `this Ask first answer has ${marks[1]} question marks; it must be one question` });
   }
   // the mode reader's own verdict (expert-rules.js answerMode, which the desk's and the judged mode rows use): a first
-  // line it accepts, bold or in another case, is never sent back for its mode (the breaker's round 2)
-  if (mode.named === null) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines the format gives' });
+  // line it accepts, bold or in another case, is never sent back for its mode (the breaker's round 2). Only an answer
+  // that tried to name a mode or is a ticket answer is read for it (code review 2, finding 1): a plain reply (an
+  // explanation of a step, a thank-you, the out-of-scope refusal) has no mode line and no fault.
+  const first = text.split('\n').find((l) => l.trim() !== '') || '';
+  const tried = MODE_ATTEMPT.test(first);
+  const ticket = card.present || lines.some((l, i) => outside[i] && CARD_ATTEMPT.test(l.replace(/[*\s>:]+/g, ' ').trim()))
+    || Boolean(section) || closing.splitClosing(text).sections > 0 || deskBlock(text).present;
+  if (mode.named === null && (tried || ticket)) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines the format gives' });
   else if (mode.named === 'fix-card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });
   return out.sort((a, b) => FAULT_IDS.indexOf(a.id) - FAULT_IDS.indexOf(b.id));
 }

@@ -1,0 +1,37 @@
+# The Slack app manifest for the Aegis Slack front door (batch 15). The owner pastes this at api.slack.com/apps
+# ("Create New App", from a manifest) in a TEST workspace; docs/aegis/slack/owner-setup.md has every step and why.
+# Keys: https://docs.slack.dev/reference/app-manifest
+# The app reads messages in the help channels it is invited to, downloads the images people attach, and posts only text
+# a person approved with review.js. It asks for nothing else.
+display_information:
+  name: Aegis help desk (test)
+  description: Drafts replies to IT help requests for a person to read and approve. Posts nothing on its own.
+features:
+  bot_user:
+    display_name: aegis-helpdesk
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      # channels:history: the message.channels event below needs it; it delivers the messages of the public channels
+      # the app is a member of (https://docs.slack.dev/reference/events/message.channels)
+      - channels:history
+      # chat:write: posting the approved reply in the asker's thread and the IT note in the IT channel, both channels
+      # the app was invited to (https://docs.slack.dev/reference/methods/chat.postMessage)
+      - chat:write
+      # files:read: downloading an image a person attached, from url_private_download with the bot token
+      # (https://docs.slack.dev/messaging/working-with-files)
+      - files:read
+settings:
+  event_subscriptions:
+    bot_events:
+      # a message posted in a public channel the app is in; a private help channel would also need message.groups
+      # and the groups:history scope (https://docs.slack.dev/reference/events/message.groups)
+      - message.channels
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  # Socket Mode: the app opens the connection to Slack from the owner's machine, so no public web address is needed
+  # (https://docs.slack.dev/apis/events-api/using-socket-mode); its app-level token needs connections:write
+  socket_mode_enabled: true
+  token_rotation_enabled: false

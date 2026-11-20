@@ -94,6 +94,22 @@ test('a reply continues its thread: the second prompt holds the first message as
   assert.ok(!w.runClaude.calls[2].prompt.includes('Earlier message'), 'a new thread carries no earlier message');
 });
 
+// Wrong implementation it catches: a reply by someone other than the person who started the thread (a technician answering
+// by hand, a colleague) running lookups keyed to that person, so their account and devices are drafted as the asker's, and
+// a paid session for a message that asked nothing of Aegis.
+test('a reply by another person is kept in the thread as data and starts nothing', async () => {
+  const w = world();
+  const root = '1700000900.000100';
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'My printer will not print.' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000910.000100', thread_ts: root, text: 'I restarted the spooler.', user: 'U0TECH' }));
+  assert.equal(w.runClaude.calls.length, 1, 'no session for the other person');
+  assert.equal(w.outbox.list().length, 1);
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000920.000100', thread_ts: root, text: 'Still broken.' }));
+  assert.equal(w.runClaude.calls.length, 2);
+  assert.ok(w.runClaude.calls[1].prompt.includes('--- Earlier message 2 of 2, from another person in the thread ---\n| I restarted the spooler.'), w.runClaude.calls[1].prompt);
+  assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER'], 'lookups only for the person who asked');
+});
+
 // Wrong implementation it catches: a result posted straight to Slack (the default must be a draft only), or the poster
 // called for a draft no person approved.
 test('draft only by default: every result waits in the outbox and the poster gets zero calls', async () => {

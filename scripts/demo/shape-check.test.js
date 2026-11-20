@@ -429,3 +429,41 @@ test('CR3-8: a card quoted in a code fence is no card, so its words and slots ar
   assert.deepEqual(ids(quotedLong), [], 'a quoted card over 150 words');
   assert.deepEqual(ids(eng.replace('**Ask next:**', `## Fix\n**What's wrong:** ${'word '.repeat(30)}\n**Ask next:**`)), ['card-slot-over-budget'], 'a real second card is still read');
 });
+
+// Code review 3, finding 2 (CR3-2). EXPECTED DECISION (written before the fix): a first line tries to name a mode only when
+// "Mode" is followed by a colon and a mode name or a near miss of one (its first word Fix, Engineer, Incident or Ask, in
+// any form after that), or when it imitates the launcher's line; marks before it, backticks and underscores too, do not
+// hide it. A plain reply whose first word is "Mode" is a plain reply. Wrong implementations this catches: the word "Mode"
+// alone counted, so a reply about a display mode is sent back twice; an attempt test so narrow that a near miss of a mode
+// line over a body with no ticket part gets through.
+test('CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is', () => {
+  const replies = ['Mode: Duplicate means the laptop shows the same picture on both screens.', 'Mode 2 of the dock is the one with two screens.', 'mode switching happens when the dock restarts.', '**Mode:** Extend gives each screen its own picture.'];
+  assert.deepEqual(Object.fromEntries(replies.map((r) => [r, { ids: ids(r), sent: sent(shape.stopDecision(input(r), null, 1).output) }])), Object.fromEntries(replies.map((r) => [r, { ids: [], sent: false }])));
+  const body = '\nThe dock needs its newest firmware; the screen then shows the picture again.';
+  const misses = ['Mode: Engineer answer (networking)', 'Mode: Engineering answer', 'Mode: Fix', '**Mode:** Incident', '`Mode: Engineer answer`', '_Mode: Ask first_', '## Mode: Fix card', 'Shape check: none.'];
+  assert.deepEqual(Object.fromEntries(misses.map((l) => [l, ids(`${l}${body}`)])), Object.fromEntries(misses.map((l) => [l, ['mode-not-named']])));
+});
+
+// Code review 3, finding 5 (CR3-5). EXPECTED DECISION (written before the fix): where every answer answers a ticket
+// (ask-aegis, the desk, the judged runner's first turn and follow-up), an answer with no mode line the mode reader reads is
+// mode-not-named whatever it holds: an Ask first question with no mode line, an Engineer answer with a bold section
+// heading, a plain reply. The chat keeps code review 2's rule (finding 1): a plain reply there gets no fault. The hook is
+// told by a flag in its command; the launchers' own check is the ticket check. Wrong implementations this catches: the
+// ticket rule left out (these answers are returned with no mode line and no fault); the ticket rule applied in the chat
+// too (every plain chat reply sent back twice); the flag in the hook's command and not in the launcher's own check.
+const ASK_NO_MODE = 'Which laptop is it, and since when does the screen stay black?';
+const BOLD_SECTION = ENG_NO.replace('Mode: Engineer answer\n## Engineer answer\n', '## **Engineer answer**\n').replace(/```aegis-desk[\s\S]*$/, '');
+test('CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply', () => {
+  const answers = { 'an Ask first question with no mode line': ASK_NO_MODE, 'an Engineer answer with a bold section heading': BOLD_SECTION, ...PLAIN_REPLIES };
+  const read = (ticket) => Object.fromEntries(Object.entries(answers).map(([n, a]) => [n, { ids: shape.shapeFaults(a, ticket ? { ticket } : undefined).map((f) => f.id), sent: sent(shape.stopDecision(input(a), null, 1, ticket ? { ticket } : undefined).output) }]));
+  assert.deepEqual(read(true), Object.fromEntries(Object.keys(answers).map((n) => [n, { ids: ['mode-not-named'], sent: true }])), 'where every answer answers a ticket');
+  assert.deepEqual(read(false), Object.fromEntries(Object.keys(answers).map((n) => [n, { ids: [], sent: false }])), 'in the chat');
+  // the launchers' own check is the ticket check: the fault line names it and the record keeps it
+  const done = shape.finishAnswer({ file: null, answer: ASK_NO_MODE });
+  assert.match(done.answer.split('\n')[0], /^Shape check: .*mode-not-named/);
+  assert.deepEqual(done.shape.left, ['mode-not-named']);
+  // the hook's command carries the flag only when asked
+  const file = path.resolve('/x/aegis-shape-1/state.json');
+  assert.deepEqual(shape.shapeHooks(file, { ticket: true }).Stop[0].hooks[0].args, [shape.HOOK_PATH, file, '--ticket']);
+  assert.deepEqual(shape.shapeHooks(file).Stop[0].hooks[0].args, [shape.HOOK_PATH, file]);
+});

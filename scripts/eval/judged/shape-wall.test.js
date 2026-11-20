@@ -49,12 +49,14 @@ function fake(t, sut = {}) {
 }
 const quiet = { out: () => {}, err: () => {} };
 
-// The one Stop hook a session's arguments carry, checked whole; returns its state file.
-function assertShapeHook(args, name) {
+// The one Stop hook a session's arguments carry, checked whole; returns its state file. ticket: the session answers a
+// ticket (every entry point but the chat), so the hook's command carries --ticket (code review 3, finding 5).
+function assertShapeHook(args, name, ticket = true) {
   const s = settingsOf(args);
   assert.ok(s.hooks && Array.isArray(s.hooks.Stop), `${name}: a Stop hook`);
   const file = s.hooks.Stop[0].hooks[0].args[1];
-  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file).Stop, `${name}: the shape hook, exec form, with its time limit`);
+  assert.equal(s.hooks.Stop[0].hooks[0].args.includes('--ticket'), ticket, `${name}: the hook is ${ticket ? '' : 'not '}told every answer answers a ticket`);
+  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file, { ticket }).Stop, `${name}: the shape hook, exec form, with its time limit`);
   assert.equal(path.basename(file), 'state.json', name);
   assert.match(path.basename(path.dirname(file)), /^aegis-shape-/, name);
   // under os.tmpdir(), or under the system temporary folder makeTempDir falls back to (a stale TMPDIR; code review 2,
@@ -133,7 +135,7 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
     seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
   }
   const files = {};
-  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name);
+  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name, !name.startsWith('chat'));
   assert.equal(new Set(Object.values(files)).size, Object.keys(files).length, 'one state file per session and per turn');
   for (const [name, file] of Object.entries(files)) assert.equal(fs.existsSync(path.dirname(file)), false, `${name}: the state folder is removed when the session ends`);
   assert.ok('UserPromptSubmit' in settingsOf(seen.chat).hooks, 'the chat keeps its prompt hook');
@@ -154,11 +156,11 @@ test('CR1-10: the dry runs print the session command the run uses, the shape hoo
   const cli = require('../judged-eval.js');
   assert.equal(await cli.main(['run', '--cases', file], { out: (s) => out.push(s), err: () => {} }, {}), 4);
   const judged = out.find((l) => l.startsWith('system under test: claude '));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"', '"--ticket"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
   const lines = [];
   await desk.main(['--only', 'T7'], { HOME: tempDir(t, 'shape-wall-desk-') }, { out: (s) => lines.push(s), err: () => {} });
   const session = lines.join('').split('\n').find((l) => l.startsWith('Each session:'));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"']) assert.ok(session.includes(want), `desk preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"', '"--ticket"']) assert.ok(session.includes(want), `desk preview: ${want}`);
   assert.ok(!session.includes('--include-partial-messages'), 'the desk asks for no per-call usage');
 });
 

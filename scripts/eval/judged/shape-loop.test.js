@@ -360,3 +360,27 @@ test('the desk: an answer still faulty after two sends is shown with the fault l
   assert.equal(saved, SLOT_OVER);
   assert.match(k.steps.find((s) => s.n === 4).output.split('\n')[0], /^Shape check: .*card-slot-over-budget/);
 });
+
+// Code review 3, finding 5 (CR3-5), end to end: the fake CLI runs the hook command each launcher builds. Wrong
+// implementations this catches: a launcher whose hook is not told it answers a ticket (an Ask first question with no mode
+// line is then returned with no send and no fault); a follow-up turn whose hook is not told so.
+const ASK_NO_MODE = 'Which laptop is it, and since when does the screen stay black?';
+const ASK_RIGHT = read('ask-first-right.md');
+test('CR3-5: the judged runner, ask-aegis and the desk send back an answer with no mode line as mode-not-named', async (t) => {
+  const fixed = await runSut(t, { answers_seq: [ASK_NO_MODE, ASK_RIGHT] });
+  assert.equal(fixed.state, 'OK', fixed.reason);
+  assert.equal(fixed.answer, ASK_RIGHT, 'the judged runner: repaired after one send');
+  assert.deepEqual(fixed.shape.faults, [['mode-not-named'], []]);
+  const follow = await runSut(t, { answers_seq: [ASK_RIGHT, ASK_NO_MODE] }, kase({ follow_up: 'It is the laptop in room 2, since Monday.' }));
+  assert.equal(follow.follow_up_shape.sends, 2, 'the judged runner\'s follow-up');
+  assert.deepEqual(follow.follow_up_shape.left, ['mode-not-named']);
+  const stuck = await askRun(t, { answers_seq: [ASK_NO_MODE] });
+  assert.equal(stuck.shape.sends, 2, 'ask-aegis');
+  assert.match(stuck.answer.split('\n')[0], /^Shape check: .*after 2 sends back: mode-not-named/);
+  const home = tempDir(t, 'shape-loop-desk-');
+  const results = path.join(home, 'run');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', results], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: () => {}, backend: fake(t, { answers_seq: [ASK_NO_MODE], cost: 0.5 }) });
+  const k = JSON.parse(fs.readFileSync(path.join(results, 'run.json'), 'utf8')).tickets.find((x) => x.id === 'T7');
+  assert.equal(k.shape.sends, 2, 'the desk');
+  assert.deepEqual(k.shape.left, ['mode-not-named']);
+});

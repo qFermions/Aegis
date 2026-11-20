@@ -1,10 +1,10 @@
 red: at the base, with the four cards and scripts/dev/test-runner-only.js absent: node --test scripts/dev/worker-agents.test.js
     at require (node:internal/modules/helpers:157:16)
-    at Object.<anonymous> (/Users/thordsoul/Code/Aegis/.claude/worktrees/b14-boss/scripts/dev/worker-agents.test.js:11:29)
+    at Object.<anonymous> (<repo>/scripts/dev/worker-agents.test.js:11:29)
     at Module._compile (node:internal/modules/cjs/loader:1929:14) {
   code: 'MODULE_NOT_FOUND',
   requireStack: [
-    '/Users/thordsoul/Code/Aegis/.claude/worktrees/b14-boss/scripts/dev/worker-agents.test.js'
+    '<repo>/scripts/dev/worker-agents.test.js'
   ]
 }
 

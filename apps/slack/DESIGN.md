@@ -66,3 +66,30 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   `main.js`, `package.json` and its lockfile, `config/charter.json`, the CI step, the risk tier line.
 - Adapters (one builder): `identity.js`, `devices.js`, `guides.js`, `attachments.js`, `lookups.js`, `claims.js`.
 - Then (one builder): `e2e/`, `demo/`, `docs/aegis/slack/owner-setup.md`.
+
+## As built (where the code differs from the plan above)
+
+- **Framing:** every line of thread data in the prompt starts with `| `, and every Unicode line separator splits a line,
+  so no line of a message, lookup, guide or file name can open or close a block. This is stricter than escaping the
+  marker lines as `setupBlock` does, and it needs none of ask-aegis's lookalike table.
+- **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
+  starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
+  or `file_share`, are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
+  record, and a draft that says why.
+- **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
+  credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
+  Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.
+- **Images:** `attachments.slackFiles({ token, apiUrl, fetch })` downloads a file. It sends the bot token only to
+  `files.slack.com` (or the API's own origin, which is how the fake Slack works), follows no redirect, and stops reading
+  just past 5 MB. The skipped list (`.skipped` on the array `fetchImages` returns) goes into the draft's problems. The
+  images of a turn go under one attachments root, made when the app is created, so each session denies every other
+  customer's folder under it, and the turn's folder is removed afterwards.
+- **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
+  that is not that customer's help channel, and an auto post of a draft with problems. It escapes `&`, `<` and `>`.
+  `review.js edit` needs `--by`, so every change records who made it.
+- **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack
+  (`slackApiUrl`). Without it, a token start calls `auth.test` at slack.com.
+- **Tests and the fake Slack:** the `*.test.js` files run in process (they require the socket tripwire first, the
+  repository's convention). `e2e/e2e.js` and `demo/replay.js` run the fake Slack over loopback, under
+  `e2e/loopback-only.js`, which refuses any socket that is not to this machine; CI runs `node apps/slack/e2e/e2e.js` as
+  its own step.

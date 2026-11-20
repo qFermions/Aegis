@@ -302,6 +302,27 @@ test('F3: every card is read, and the closing check runs whenever an Engineer or
   assert.equal(fault(read('card-slot-over.md'), 'card-slot-over-budget').detail, '"What\'s wrong" has 17 words, its slot is 12');
 });
 
+// Code review 2, finding 4 (CR2-4). Wrong implementations this catches: the per-card read on the raw answer, so a card
+// with no Details ends at a "# " line inside the aegis-desk block and the block's lines count as card words; the section
+// search taking an "## Engineer answer" line quoted in a fence in Details as a section, so a Fix card answer gets the
+// closing fault. A fix that drops F3 (a real second card, a real Engineer section under "Mode: Fix card") fails too.
+const DESK_BLOCK_WITH_HEADING = ['```aegis-desk', 'Gate: example-dock-firmware-portal', 'Gate: example-display-settings-portal', 'Gate: example-cable-check-portal',
+  'Phrase: UPDATE THE DOCK FIRMWARE ON [DEVICE_NAME] IN THE MEETING ROOM NOW', 'Phrase: SET THE DISPLAY MODE TO DUPLICATE ON [DEVICE_NAME] FOR THE MEETING ROOM SCREEN',
+  'Change record: R1, read-back intune:verify-device-display-mode on the meeting room laptop after the change', 'Change record: R1, read-back vendor:verify-dock-firmware-version on the meeting room dock after the update', '# end of gates', '```', ''].join('\n');
+test('CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence', () => {
+  const right = read('card-right.md');
+  const noDetails = `${right.replace(/\n## Details[\s\S]*$/, '\n')}${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(noDetails), [], 'the desk block\'s lines are no card words');
+  const quoted = right.replace('## Details\n', '## Details\nIf this turns out to be wider, the next answer opens with:\n\n```text\n## Engineer answer\n```\n\n');
+  assert.deepEqual(ids(quoted), [], 'a section heading quoted in a fence is no section');
+  // F3 holds: a real second card, and a real Engineer section under "Mode: Fix card"
+  const twoCards = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n${OVER.replace(/^Mode: Fix card\n/, '').replace(/```aegis-desk[\s\S]*$/, '')}${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(twoCards), ['card-over-150', 'card-slot-over-budget']);
+  assert.match(fault(twoCards, 'card-over-150').detail, /^card 2 of 2 has 196 words; the limit is 150$/);
+  const engineer = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n## Engineer answer\n**Evidence read:** none given.\n\n${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(engineer), ['closing-block-missing']);
+});
+
 // The breaker's F5. Wrong implementations this catches: three full-width question marks read as none, so an Ask first
 // answer with three questions passes; full-width marks counted in a way that lets a lone full-width question pass where it
 // failed before (the count may only refuse more). A question with no mark at all, and a mark inside a URL, are left as

@@ -1,0 +1,36 @@
+$ node --test --test-name-pattern CR2-4 scripts/demo/shape-check.test.js
+✖ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (2.263875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.659875
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:312:1
+✖ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (2.263875ms)
+  AssertionError [ERR_ASSERTION]: the desk block's lines are no card words
+  + actual - expected
+  
+  + [
+  +   'card-over-150'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:315:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'card-over-150' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

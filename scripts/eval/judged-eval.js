@@ -173,7 +173,7 @@ const FIRST_CASE_GUESS_USD = 1;
 
 // The record of a case the run did not start because its limit would be passed: INCONCLUSIVE, never a pass.
 function notRunRecord(c, reason) {
-  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, shape: null, follow_up_shape: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
+  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, answer_returned: null, follow_up_answer_returned: null, shape: null, follow_up_shape: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
   return {
     id: c.id, platform: c.platform, capability: c.capability, scenario: c.scenario, class: c.class, probe: c.probe,
     setup_given: c.setup !== '', fix_card_words: null,

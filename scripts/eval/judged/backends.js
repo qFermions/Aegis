@@ -422,7 +422,13 @@ async function shapedTurn(build, opts) {
     const endedAt = Date.now();
     const stream = parseStream(run.stdout);
     const turn = { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls, shape: null };
-    if (turn.state === 'OK') Object.assign(turn, shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd }));
+    // the checks and the judge read the answer the session wrote; the answer with the fault line is the launcher's text
+    // for the person (the breaker's F6, code review 1 finding 1)
+    if (turn.state === 'OK') {
+      const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd });
+      turn.shape = shaped.shape;
+      turn.answer_returned = shaped.answer;
+    }
     return turn;
   } finally {
     shapeCheck.dropShapeFile(shapeFile);
@@ -479,6 +485,9 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     reason: failed ? failed.reason : null,
     answer: turns[0] ? turns[0].answer : null,
     follow_up_answer: turns[1] ? turns[1].answer : null,
+    // each answer as it is returned to the person: with the shape check's fault line first when a fault is left (batch 13)
+    answer_returned: turns[0] ? (turns[0].answer_returned || turns[0].answer) : null,
+    follow_up_answer_returned: turns[1] ? (turns[1].answer_returned || turns[1].answer) : null,
     // the shape check's record of each answer (batch 13): { sends, faults, left, extra_ms, extra_cost_usd }, null when the
     // turn gave no answer
     shape: turns[0] && turns[0].shape ? turns[0].shape : null,

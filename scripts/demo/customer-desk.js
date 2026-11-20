@@ -218,8 +218,9 @@ async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
     const stream = backends.parseStream(run.stdout);
     const turn = backends.summarizeTurn(stream, run);
     const shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
-    if (shaped) turn.answer = shaped.answer;
-    return { turn, stdout: run.stdout, init: stream.init, shape: shaped ? shaped.shape : null, typedNotWritten: ctx.tools && !written };
+    // turn.answer stays the session's own, for the desk's checks; returned is the answer with the fault line, for the
+    // person (the breaker's F6)
+    return { turn, returned: shaped ? shaped.answer : null, stdout: run.stdout, init: stream.init, shape: shaped ? shaped.shape : null, typedNotWritten: ctx.tools && !written };
   } finally {
     shapeCheck.dropShapeFile(shapeFile);
   }
@@ -527,6 +528,8 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
   // 4 AEGIS
   const answerFile = path.join(tickets, `${ticket.id}-answer.md`);
   let answer = null;
+  // the answer as the person is shown it: with the shape check's fault line first when a fault is left (batch 13)
+  let returned = null;
   let sessionReason = null;
   if (hit) {
     await timed('AEGIS', 'Aegis replay cache', REAL, async () => {
@@ -542,7 +545,8 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
       const prompt = backends.buildSutPrompt(kase);
       if (backends.promptTooLong(prompt)) { sessionReason = 'session did not finish: the prompt is too long for one argument'; return { result: sessionReason, model_session: false }; }
       const typed = [String(data.profileText(customer) || '').trim(), text].filter(Boolean).join('\n');
-      const { turn, stdout, init, shape, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      const { turn, returned: shown, stdout, init, shape, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      returned = shown;
       if (typedNotWritten) rec.typed_file = 'not written';
       // the tools the session listed (batch 12, task 5): the record shows which were available
       rec.tools_available = turn.tools_available;
@@ -565,13 +569,13 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
         exit_code: turn.exit_code, cost_usd: turn.cost_usd, model_session: started, cost_unknown: costUnknown,
         turns: turn.num_turns, model: turn.model, session_id: turn.session_id, session_state: turn.state, session_reason: turn.reason,
         result: answer ? `answered: ${turn.model || 'model'}, ${turn.num_turns} turns, ${turn.cost_usd === null ? 'cost not reported' : `${Number(turn.cost_usd.toFixed(4))} US dollars`}` : sessionReason,
-        output: answer || lastResultText(stdout),
+        output: returned || answer || lastResultText(stdout),
       };
     });
   }
   if (answer === null) return close('OPEN', sessionReason);
-  ctx.io.out(`--- Answer ---\n${answer}\n--- End of answer ---\n`);
-  fs.writeFileSync(answerFile, answer);
+  ctx.io.out(`--- Answer ---\n${returned || answer}\n--- End of answer ---\n`);
+  fs.writeFileSync(answerFile, returned || answer);
   rec.answer = answer;
   rec.answer_stats = answerStats(answer);
   // the mode the answer named on its first line (batch 12, task 2), null when it names none

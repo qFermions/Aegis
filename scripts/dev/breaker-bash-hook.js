@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// test-runner-only.js: the breaker worker's PreToolUse hook on Bash (batch 14, task 5). The breaker has read-only
+// breaker-bash-hook.js: the breaker worker's PreToolUse hook on Bash (batch 14, task 5). The breaker has read-only
 // tools plus the test runner, and a subagent's `tools` list cannot narrow Bash to one command
 // (code.claude.com/docs/en/sub-agents.md: a specifier in disallowedTools still removes the whole tool), so this hook
 // lets through only `node --test` on test files and refuses everything else with exit 2, which blocks the call.
@@ -47,10 +47,10 @@ function allowed(command) {
 
 function decide(input) {
   let data;
-  try { data = JSON.parse(input); } catch { return { code: 2, message: 'test-runner-only: the hook input is not JSON, so the call is refused' }; }
+  try { data = JSON.parse(input); } catch { return { code: 2, message: 'breaker-bash-hook: the hook input is not JSON, so the call is refused' }; }
   if (!data || data.tool_name !== 'Bash') return { code: 0, message: '' };
   if (allowed(data.tool_input && data.tool_input.command)) return { code: 0, message: '' };
-  return { code: 2, message: 'test-runner-only: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<path>), with no shell operators; report the input instead, and the boss turns it into a test' };
+  return { code: 2, message: 'breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<path>), with no shell operators; report the input instead, and the boss turns it into a test' };
 }
 
 if (require.main === module) {

@@ -9,7 +9,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/scripts/dev/test-runner-only.js"
+          command: node "$CLAUDE_PROJECT_DIR/scripts/dev/breaker-bash-hook.js"
 ---
 
 You attack one merged piece of Aegis, the one the boss's brief names, and report what breaks it.

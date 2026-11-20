@@ -34,12 +34,14 @@ function setup(change = (c) => c) {
 const refused = (file, words) => assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && words.test(e.message), `expected a refusal matching ${words}`);
 
 // Wrong implementation it catches: customerForTeam returning the first customer for any team id (or matching a team id by
-// prefix), so a message from an unknown team, or from customer B, is worked as customer A's.
+// prefix), so a message from an unknown team, or from customer B, is worked as customer A's. Breaker W1: a config that
+// does not carry its own file's path, so no session can be denied it.
 test('two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false', () => {
   const { file, root } = setup();
   const config = loadConfig(file);
   assert.equal(config.autoPost, false);
   assert.equal(config.stateDir, path.join(root, 'state'));
+  assert.equal(config.configFile, file, 'the config file\'s own path, for the session wall');
   assert.equal(customerForTeam(config, 'T0AAAA1').id, 'cust-a');
   assert.equal(customerForTeam(config, 'T0BBBB2').id, 'cust-b');
   assert.equal(customerForTeam(config, 'T0CCCC3'), null);

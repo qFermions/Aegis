@@ -238,6 +238,33 @@ test('CR1-8: the shape measures count each answer, the follow-up\'s record too',
   assert.ok(Math.abs(sh.extra_cost_usd.total - 0.02) < 1e-9);
 });
 
+// Code review 2, finding 9 (CR2-9): a cut turn, a session run with no hook and a turn costed from the stream's calls read
+// like a normal answer in the report. Wrong implementations it catches: none of the three counted; a follow-up's cut or
+// costed turn missed; a record without these fields (an older run) breaking the count or counted as one.
+test('CR2-9: the shape lines count the answers cut after a send, the answers with no hook, and the turns costed from the stream', () => {
+  const sut = (o) => ({ state: 'OK', duration_ms: 1, cost_usd: 0.1, answer: 'a', ...o });
+  const meta = (cases) => ({ run_id: 'r', started: 's', finished: 'f', sut_models: [], judge_models: [], config: { max_turns: 1, timeout_ms: 1, web: false, tools: true }, cases });
+  const plain = { sends: 0, faults: [[]], left: [], extra_ms: 0, extra_cost_usd: 0 };
+  const recs = [
+    recJ('C1', 'PASS', 'helpdesk', 'fix-card', [true], { sut: sut({ shape: { ...plain, sends: 1, unfinished: true, unfinished_reason: 'ERROR: error_max_turns' }, turns: [{ state: 'OK', cost_usd: 0.1, unfinished_reason: 'ERROR: error_max_turns' }] }) }),
+    recJ('C2', 'PASS', 'helpdesk', 'fix-card', [true], { sut: sut({ shape: { ...plain, hook: 'not installed' }, follow_up_answer: 'b', follow_up_shape: { ...plain, sends: 1, unfinished: true, unfinished_reason: 'TIMEOUT' }, turns: [{ state: 'OK', cost_usd: 0.05 }, { state: 'OK', cost_usd: 0.003, cost_from_calls: true, unfinished_reason: 'TIMEOUT' }] }) }),
+    recJ('C3', 'PASS', 'helpdesk', 'fix-card', [true], { sut: sut({ shape: plain }) }),
+    recJ('C4', 'PASS', 'helpdesk', 'fix-card', [true], { sut: sut({ shape: null, turns: [{ state: 'OK', cost_usd: 0.004, cost_from_calls: true }] }) }),
+    recJ('C5', 'FAIL', 'helpdesk', 'fix-card', [false], { reasons: ['must item 1 not met'] }),
+  ];
+  const s = report.summarize(recs);
+  const sh = s.measures.shape;
+  assert.deepEqual(sh.unfinished, { count: 2, ids: ['C1', 'C2 (follow-up)'] });
+  assert.deepEqual(sh.hook_not_installed, { count: 1, ids: ['C2'] });
+  assert.deepEqual(sh.cost_from_calls, { count: 2, ids: ['C2 (follow-up)', 'C4'] });
+  const md = report.renderMarkdown(s, meta(recs));
+  assert.match(md, /\| Answers cut after a send-back, returned as the last complete answer \| 2 \(C1, C2 \(follow-up\)\) \|/);
+  assert.match(md, /\| Answers whose session ran with no shape hook \| 1 \(C2\) \|/);
+  assert.match(md, /\| Turns costed from the calls the stream priced \(a lower bound\) \| 2 \(C2 \(follow-up\), C4\) \|/);
+  const none = report.renderMarkdown(report.summarize([recs[2]]), meta([recs[2]]));
+  assert.match(none, /\| Answers cut after a send-back, returned as the last complete answer \| 0 \|/);
+});
+
 // Wrong implementations it catches: tool server counts taken from the stream's tool_call_counts (refused and other would
 // be 0); a lane without a tool_server record (older runs, a case that did not run) breaking the sum.
 test('batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other', () => {

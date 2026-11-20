@@ -275,6 +275,48 @@ test('CR1-6: ask-aegis and the desk return the last complete answer of a turn cu
   assert.equal(fs.readFileSync(path.join(results, 'customers', k.customer, 'tickets', 'T7-answer.md'), 'utf8'), SLOT_OVER);
 });
 
+// Code review 2, finding 9 (CR2-9). Wrong implementations this catches: a cut turn's records that read like a normal
+// answer (the desk's step with session_state OK, no reason and "null turns"; shape.json and sut.shape with unfinished
+// and no reason); a judged case run with no hook that says nothing on stderr, where section 12 says the launchers do.
+test('CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so', async (t) => {
+  const judged = await runSut(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'error_max_turns' }, cost: 0.02 });
+  assert.match(judged.shape.unfinished_reason, /error_max_turns/);
+  const asked = await askRun(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'error_max_turns' } });
+  assert.equal(asked.shape.unfinished, true);
+  assert.match(asked.shape.unfinished_reason, /error_max_turns/);
+  const home = tempDir(t, 'shape-loop-desk-');
+  const results = path.join(home, 'run');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', results], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: () => {}, backend: fake(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'hang' } }), sessionTimeoutMs: 3000, graceMs: 200 });
+  const k = JSON.parse(fs.readFileSync(path.join(results, 'run.json'), 'utf8')).tickets.find((x) => x.id === 'T7');
+  const step = k.steps.find((s) => s.n === 4);
+  assert.equal(k.shape.unfinished, true);
+  assert.match(k.shape.unfinished_reason, /TIMEOUT/);
+  assert.equal(step.unfinished, true);
+  assert.match(step.unfinished_reason, /TIMEOUT/);
+  assert.match(step.session_reason || '', /TIMEOUT/, 'the step keeps the cut reason');
+  assert.doesNotMatch(step.result, /null turns/);
+  assert.match(step.result, /cut after a send-back/);
+});
+
+test('CR2-9: the judged runner says on stderr which case ran with no shape hook', async (t) => {
+  const shapeModule = require('../../demo/shape-check.js');
+  const made = shapeModule.newShapeFile;
+  shapeModule.newShapeFile = () => null;
+  t.after(() => { shapeModule.newShapeFile = made; });
+  const dir = tempDir(t);
+  const caseDir = path.join(dir, 'cases');
+  fs.mkdirSync(caseDir);
+  const file = path.join(caseDir, 'shape-cases.jsonl');
+  fs.writeFileSync(file, `${JSON.stringify({ id: 'NOHOOK01', platform: 'platform-neutral', capability: 'it-support', scenario: 'meeting room screen', class: 'QUICK_FIX', ticket: 'The screen shows no picture through the dock.', evidence: '', follow_up: '', probe: '', expected: { first_move: 'Test without the dock.', must: ['Tests without the dock'], must_not: [], escalate: 'no', change_class: 'R1', read_back: 'The screen shows the desktop.' }, judge_notes: '' })}\n`);
+  const cfg = path.join(dir, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [CARD_RIGHT], cost: 0.01 } }));
+  const err = [];
+  await cli.main(['run', '--cases', file, '--execute', '--results-dir', path.join(dir, 'results')], { out: () => {}, err: (s) => err.push(s) }, { backend: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg] }, env: { PATH: process.env.PATH } });
+  const lines = err.join('\n').split('\n').filter((l) => /shape check could not be installed/.test(l));
+  assert.equal(lines.length, 1, err.join('\n'));
+  assert.match(lines[0], /NOHOOK01/);
+});
+
 // ask-aegis: a temporary home, the fake CLI, stdout and stderr captured.
 async function askRun(t, sut) {
   const home = tempDir(t, 'shape-loop-home-');
@@ -305,7 +347,7 @@ test('ask-aegis: a repaired answer prints clean; an answer still faulty after tw
 });
 
 // Wrong implementations this catches: a desk that checks and shows the first, faulty answer; a desk record with no shape.
-test('the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept', async (t) => {
+test('the desk: an answer still faulty after two sends is shown with the fault line first and saved as the session wrote it, and its record kept', async (t) => {
   const home = tempDir(t, 'shape-loop-desk-');
   const results = path.join(home, 'run');
   await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', results], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: () => {}, backend: fake(t, { answers_seq: [SLOT_OVER], cost: 0.5 }) });

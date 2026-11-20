@@ -231,6 +231,15 @@ test('CLAUDE.md carries the lookup rule in one sentence and leaves the Assumed s
   assert.match(claude, /No setup given, no system named and not Ask first:/);
 });
 
+// Code review 1 of batch 13, finding 3. Wrong implementation this catches: the lookup sentence in CLAUDE.md without the
+// exception the answer format gives, so a session that reads only CLAUDE.md connects to a host a phishing ticket pasted.
+test('the lookup sentence in CLAUDE.md keeps the suspect-host exception of answer-format section 10', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const format = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'answer-format.md'), 'utf8');
+  assert.match(claude, /Look it up first:[^\n]*never a web or certificate lookup of a host the ticket gives as suspect/);
+  assert.match(format, /A host the ticket gives as suspect[^\n]*gets no web or certificate lookup/);
+});
+
 test('CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized)', () => {
   const content = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(content.length <= 40000, `CLAUDE.md is ${content.length} chars; Claude Code truncates the tail past 40,000`);

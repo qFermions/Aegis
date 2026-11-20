@@ -48,6 +48,12 @@ jobs:
           if [ -f apps/slack/package-lock.json ]; then npm ci --ignore-scripts --prefix apps/slack
           else echo "no apps/slack lockfile, nothing to install"; fi
 
+      - name: Slack front door end to end (a fake Slack on 127.0.0.1)
+        # Batch 15: its own step, outside node --test, because the battery runs every test under the socket tripwire,
+        # which refuses loopback too. No model starts (a fake session answers), no token or workspace is real, and
+        # apps/slack/e2e/loopback-only.js refuses a socket to any other host; it exits 1 when any check fails.
+        run: node apps/slack/e2e/e2e.js
+
       - name: Prerequisite check (PowerShell is required by the safety-gate tests)
         run: pwsh -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()'
 

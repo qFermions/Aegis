@@ -27,13 +27,15 @@ const { threadKey, ThreadStore } = require('./threads.js');
 const { Outbox } = require('./outbox.js');
 const { runTurn } = require('./session.js');
 const { postDraft } = require('./post.js');
+const { slackFiles } = require('./attachments.js');
 
 const NOT_STORED = '[a message that held a value Aegis never keeps; it was not stored]';
 const words = (text) => [...new Set(String(text).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])];
 const why = (e) => (e && e.message ? e.message.slice(0, 160) : 'error');
 
-// deps: Bolt's auth (token, or authorize), logger, poster (Slack's chat.postMessage, else the event's client), the
-// adapters (runLookups, guidesFor, fetchImages, lookupDeps), attachmentsRoot, and session (runTurn's deps).
+// deps: Bolt's auth (token, or authorize), clientOptions (Bolt's Web API client: the e2e points it at a fake Slack),
+// logger, poster (Slack's chat.postMessage, else the event's client), the adapters (runLookups, guidesFor, fetchImages,
+// lookupDeps), fetch (the image download's, else the global one), attachmentsRoot, and session (runTurn's deps).
 function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   // the switch first: no App, receiver or folder exists when it refuses
   if (config.autoPost) requireAutoPostAllowed(repoRoot);
@@ -45,9 +47,9 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const threads = new ThreadStore(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
   const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
-  const app = new App({ receiver, logger: deps.logger, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
+  const app = new App({ receiver, logger: deps.logger, clientOptions: deps.clientOptions, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
 
-  app.event('message', async ({ event, body, client, logger }) => {
+  app.event('message', async ({ event, body, client, context, logger }) => {
     if (!event || event.bot_id || (event.subtype !== undefined && event.subtype !== 'file_share') || typeof event.user !== 'string') return;
     const teamId = body && body.team_id;
     const customer = customerForTeam(config, teamId);
@@ -90,8 +92,9 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       const own = path.join(attachmentsRoot, customer.id);
       fs.mkdirSync(own, { recursive: true, mode: 0o700 });
       turnDir = fs.mkdtempSync(path.join(own, 'turn-'));
-      return fetchImages(files, client, turnDir);
+      return fetchImages(files, slackFiles({ token: context.botToken, apiUrl: client.slackApiUrl, fetch: deps.fetch }), turnDir);
     }, []) : [];
+    for (const s of attachments.skipped || []) problems.push(`an attached file was not read: ${s.name} (${s.reason})`);
 
     let draft;
     try {

@@ -7,8 +7,7 @@
 // per message. A file is fetched only through client.download(file) -> Buffer, written into destDir (made if missing,
 // mode 0700) under a safe name of its own (1-screen.png), mode 0600, never over an existing file. The caller makes a
 // fresh destDir for the turn and removes it after.
-// shortcut: the 5 MB check runs on the bytes the client returns, so it guards the disk, not memory; the real Slack
-// client should stop reading past 5 MB.
+// The app's client is slackFiles({ token, apiUrl, fetch }): Slack's file download, reading at most MAX_BYTES + 1 bytes.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -59,4 +58,31 @@ async function fetchImages(files, client, destDir) {
   return saved;
 }
 
-module.exports = { fetchImages, MAX_BYTES, MAX_IMAGES };
+// slackFiles({ token, apiUrl, fetch }) -> { download(file) -> Buffer }: Slack's file download (Bolt's Web API client has
+// none). The file's url_private_download (else url_private) is fetched with the bot token only when it is on the file host
+// of the Slack the app's client talks to: files.slack.com for slack.com, else the API's own origin (a fake Slack on this
+// machine). No redirect is followed, so the token never goes to another host, and reading stops just past MAX_BYTES, so
+// fetchImages refuses the file as over 5 MB without the rest being held in memory.
+function slackFiles({ token, apiUrl, fetch: fetchFn = globalThis.fetch }) {
+  const api = new URL(apiUrl);
+  const allowed = (u) => u.origin === api.origin || (api.origin === 'https://slack.com' && u.origin === 'https://files.slack.com');
+  return {
+    async download(file) {
+      const url = new URL(String(file.url_private_download || file.url_private || ''));
+      if (!allowed(url)) throw new Error('the file URL is not on the Slack file host');
+      if (!token) throw new Error('no bot token to download with');
+      const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` }, redirect: 'error' });
+      if (!res.ok) throw new Error(`the download answered ${res.status}`);
+      const chunks = [];
+      let n = 0;
+      for await (const chunk of res.body) {
+        chunks.push(chunk);
+        n += chunk.length;
+        if (n > MAX_BYTES) break;
+      }
+      return Buffer.concat(chunks);
+    },
+  };
+}
+
+module.exports = { fetchImages, slackFiles, MAX_BYTES, MAX_IMAGES };

@@ -1,0 +1,222 @@
+$ node --test --test-name-pattern CR3- scripts/eval/judged/closing-reader.test.js scripts/demo/shape-check.test.js
+✖ CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer (1.784667ms)
+✖ CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section (4.941291ms)
+✖ CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted (1.390584ms)
+✖ CR3-4: a fence the answer closed is closed at any indentation, after a tab or with an info string (4.129834ms)
+✖ CR3-9: inside a closing section, a line that opens no fence does not end it (0.227291ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.524167
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:409:1
+✖ CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer (1.784667ms)
+  AssertionError [ERR_ASSERTION]: a plain reply quoting a card heading
+  + actual - expected
+  
+  + [
+  +   'mode-not-named'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:411:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'mode-not-named' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:417:1
+✖ CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section (4.941291ms)
+  AssertionError [ERR_ASSERTION]: an Ask first answer quoting an Engineer heading
+  + actual - expected
+  
+  + [
+  +   'closing-block-missing'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:419:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'closing-block-missing' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:424:1
+✖ CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted (1.390584ms)
+  AssertionError [ERR_ASSERTION]: an Engineer answer quoting a card template
+  + actual - expected
+  
+  + [
+  +   'card-slot-over-budget'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:427:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'card-slot-over-budget' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/closing-reader.test.js:133:1
+✖ CR3-4: a fence the answer closed is closed at any indentation, after a tab or with an info string (4.129834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      'open 2 spaces, close 4 spaces (a nested list)': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  +     sections: 0,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+  -     sections: 1,
+  -     shape: []
+      },
+      'open and close with a tab': {
+        'human-confirmation': 'pass',
+        'read-back': 'pass',
+        runner: true,
+  ...
+      'open at 4 spaces, close at column 0': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  +     sections: 0,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+  -     sections: 1,
+  -     shape: []
+      },
+      'open at column 0, close with a tab': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  +     sections: 0,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+  -     sections: 1,
+  -     shape: []
+      },
+      'the closing line carries an info string': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  +     sections: 0,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+  -     sections: 1,
+  -     shape: []
+      }
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:135:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'open 2 spaces, close 4 spaces (a nested list)': { sections: 0, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] }, 'open and close with a tab': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, 'open at column 0, close with a tab': { sections: 0, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] }, 'the closing line carries an info string': { sections: 0, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] }, 'open at 4 spaces, close at column 0': { sections: 0, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] } },
+    expected: { 'open 2 spaces, close 4 spaces (a nested list)': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, 'open and close with a tab': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, 'open at column 0, close with a tab': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, 'the closing line carries an info string': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, 'open at 4 spaces, close at column 0': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/closing-reader.test.js:149:1
+✖ CR3-9: inside a closing section, a line that opens no fence does not end it (0.227291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      '    ```': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+        sections: 1,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     shape: []
+      },
+      '```nginx -s reload``` is the reload command.': {
+  +     'human-confirmation': 'fail',
+  +     'read-back': 'fail',
+  +     runner: false,
+  -     'human-confirmation': 'pass',
+  -     'read-back': 'pass',
+  -     runner: true,
+        sections: 1,
+  +     shape: [
+  +       'closing-block-missing'
+  +     ]
+  -     shape: []
+      }
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:152:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '```nginx -s reload``` is the reload command.': { sections: 1, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] }, '    ```': { sections: 1, runner: false, 'human-confirmation': 'fail', 'read-back': 'fail', shape: [Array] } },
+    expected: { '```nginx -s reload``` is the reload command.': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] }, '    ```': { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

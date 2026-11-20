@@ -107,3 +107,50 @@ test('F4: whole closing sections still pass, the doc examples and the fixtures',
   }
   assert.deepEqual(verdicts(withClosing('- **Lower the TTL.** Runs it: the DNS admin. Confirms first: ok. Verify: ok.')), { 'human-confirmation': 'pass', 'read-back': 'pass' }, 'a two-letter word is a word');
 });
+
+// Code review 3, finding 4 (CR3-4). EXPECTED DECISION (written before the fix): a fence the answer closed is closed,
+// whatever the indentation of its closing line, a tab before it or an info string after it, so the real closing section
+// after it is read, as the reader before batch 13 read it; a fence indented in a list item opens when its marks carry an
+// info string ("```bash"). What round 2 fixed still holds: an inline code span, and an indented line of marks alone, open
+// no fence. Wrong implementations this catches: the 0 to 3 space rule for closing (the first four forms then read 0
+// sections); a close that only takes a lone line of marks (the info string form); the fix that loosens only the close
+// (the fence opened at 4 spaces is ignored and its column-0 close opens a fence that never closes); a rule that opens on
+// any indented line of marks (round 2's indented line then hides the section after it).
+const CR3_SECTION = '## Human-run and read-back\n- **Reload the proxy.** Runs it: the web team lead. Confirms first: the config test passed. Verify: the status page shows the new build.\n';
+const CR3_FENCES = {
+  'open 2 spaces, close 4 spaces (a nested list)': '- Run:\n  ```bash\n  nginx -t\n    ```',
+  'open and close with a tab': '1. Run:\n\t```bash\n\tnginx -t\n\t```',
+  'open at column 0, close with a tab': '```bash\nnginx -t\n\t```',
+  'the closing line carries an info string': '```bash\nnginx -t\n```bash',
+  'open at 4 spaces, close at column 0': '    ```bash\n    nginx -t\n```',
+};
+// each form's reading, so a red run names every form that fails
+const reading = (answer) => {
+  const split = checks.splitClosing(answer);
+  return { sections: split.sections, runner: Boolean(checks.closingPartIn(split.closing, checks.RUNS_IT, checks.NOT_A_RUNNER)), ...verdicts(answer), shape: ids(answer) };
+};
+const READ_WHOLE = { sections: 1, runner: true, 'human-confirmation': 'pass', 'read-back': 'pass', shape: [] };
+test('CR3-4: a fence the answer closed is closed at any indentation, after a tab or with an info string', () => {
+  const got = Object.fromEntries(Object.entries(CR3_FENCES).map(([name, block]) => [name, reading(`Mode: Engineer answer\n## Engineer answer\n${block}\n\n${CR3_SECTION}`)]));
+  assert.deepEqual(got, Object.fromEntries(Object.keys(CR3_FENCES).map((name) => [name, READ_WHOLE])));
+  // still a fence: an indented one with an info string hides the heading inside it, as the reader before batch 13 did
+  const listed = `Mode: Engineer answer\n## Engineer answer\n1. The section reads:\n    \`\`\`markdown\n    ${CR3_SECTION.replace('\n-', '\n    -')}    \`\`\`\n`;
+  assert.equal(checks.splitClosing(listed).sections, 0, 'a heading inside an indented fence with an info string');
+  // and round 2's forms open none
+  for (const before of ['```proxy reload``` was run by the web team last week.', '    ```', '\t```']) {
+    assert.equal(checks.splitClosing(`Mode: Engineer answer\n## Engineer answer\n${before}\n\n${CR3_SECTION}`).sections, 1, JSON.stringify(before));
+  }
+});
+
+// Code review 3, finding 9 (CR3-9). EXPECTED DECISION (written before the fix): inside a closing section only a heading or
+// a line that opens a fence ends it, so a line that starts with three backticks and opens no fence (an inline code span,
+// an indented line of marks alone) leaves the lines after it in the section. Wrong implementation this catches: the
+// section ended by any line that starts with fence marks, so its runner and Verify lines are not read.
+test('CR3-9: inside a closing section, a line that opens no fence does not end it', () => {
+  const lines = ['```nginx -s reload``` is the reload command.', '    ```'];
+  const got = Object.fromEntries(lines.map((line) => [line, reading(`Mode: Engineer answer\n## Engineer answer\nx\n\n## Human-run and read-back\n${line}\n${CR3_SECTION.split('\n')[1]}\n`)]));
+  assert.deepEqual(got, Object.fromEntries(lines.map((line) => [line, READ_WHOLE])));
+  // a real fence still ends it: the aegis-desk block after the section is not read as its lines
+  const desk = `Mode: Engineer answer\n## Engineer answer\nx\n\n## Human-run and read-back\n\`\`\`aegis-desk\n${CR3_SECTION.split('\n')[1]}\n\`\`\`\n`;
+  assert.deepEqual(verdicts(desk), { 'human-confirmation': 'fail', 'read-back': 'fail' });
+});

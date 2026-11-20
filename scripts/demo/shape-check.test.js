@@ -399,3 +399,33 @@ test('round 2: a first line the mode reader accepts is not sent back as mode-not
   for (const line of ['Mode: Fix card (short)', '## Mode: Fix card', 'Mode - Fix card', 'Shape check: none.']) assert.ok(ids(`${line}\n${body}`).includes('mode-not-named'), line);
   assert.deepEqual(ids(`**Mode: Fix card**\nNo card here, only this line.\n`), ['card-not-found']);
 });
+
+// Code review 3, findings 3, 7 and 8 (CR3-3, CR3-7, CR3-8). EXPECTED DECISION (written before the fix): a heading inside a
+// code fence is quoted text, never a part of the answer, in every reader of the shape check: it makes no reply a ticket
+// answer (3), it makes no answer an Engineer or Incident answer whose closing section is then missing (7), and it opens
+// no Fix card whose words or slots are then counted (8). A fix that drops a real card, a real section or a real ticket
+// part fails the last line of each test.
+// Wrong implementation this catches: the ticket test reading answer.js fixCard, which sees a "## Fix" line inside a fence.
+test('CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer', () => {
+  const reply = 'The card always starts like this:\n\n```markdown\n## Fix\n**What\'s wrong:** one sentence.\n```\n\nThe rest follows the same order.';
+  assert.deepEqual(ids(reply), [], 'a plain reply quoting a card heading');
+  assert.equal(shape.stopDecision(input(reply), null, 1).output, null, 'not sent back');
+  assert.deepEqual(ids(reply.replace('```markdown\n', '').replace('\n```\n', '\n')), ['mode-not-named'], 'a real card heading still makes a ticket answer');
+});
+// Wrong implementation this catches: the closing check's kind taken from the mode reader's shown mode, whose section
+// reader (expert-rules.js sectionOf) has no fence rule.
+test('CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section', () => {
+  const askFirst = 'Mode: Ask first\nWhich exact error does the label server show, and since when?\n\n```text\n## Engineer answer\n```\n';
+  assert.deepEqual(ids(askFirst), [], 'an Ask first answer quoting an Engineer heading');
+  assert.deepEqual(ids(askFirst.replace('Engineer', 'Incident')), [], 'an Ask first answer quoting an Incident heading');
+  assert.deepEqual(ids('Mode: Ask first\nWhich exact error does the label server show, and since when?\n\n## Engineer answer\nx\n'), ['closing-block-missing'], 'a real Engineer section still needs its closing section');
+});
+// Wrong implementation this catches: the per-card loop testing the card heading on every line, inside fences too.
+test('CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted', () => {
+  const eng = read('engineer-right.md');
+  const quotedCard = eng.replace('**Ask next:**', `\`\`\`markdown\n## Fix\n**What's wrong:** ${'word '.repeat(30)}\n\`\`\`\n**Ask next:**`);
+  assert.deepEqual(ids(quotedCard), [], 'an Engineer answer quoting a card template');
+  const quotedLong = eng.replace('**Ask next:**', `\`\`\`markdown\n## Fix\n${'**Do this:** word word word.\n'.repeat(60)}\`\`\`\n**Ask next:**`);
+  assert.deepEqual(ids(quotedLong), [], 'a quoted card over 150 words');
+  assert.deepEqual(ids(eng.replace('**Ask next:**', `## Fix\n**What's wrong:** ${'word '.repeat(30)}\n**Ask next:**`)), ['card-slot-over-budget'], 'a real second card is still read');
+});

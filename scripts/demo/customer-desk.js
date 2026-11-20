@@ -222,10 +222,12 @@ async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
     let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
     // a session cut after a send (past --max-turns, the time limit or the budget) still answers with the last complete
     // answer the hook read, its fault named for the person (code review 1, finding 6)
-    const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt });
+    const cut = shapeCheck.cutReason(turn);
+    const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: cut });
     if (recovered) {
-      ctx.io.err(`customer-desk: the session stopped after a send-back (${turn.reason || turn.state}); its last complete answer is used.\n`);
-      Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer });
+      ctx.io.err(`customer-desk: the session stopped after a send-back (${cut}); its last complete answer is used.\n`);
+      // the step keeps the cut as its reason (code review 2, finding 9)
+      Object.assign(turn, { state: 'OK', reason: cut, answer: recovered.answer });
       shaped = { answer: recovered.answer_returned, shape: recovered.shape };
     }
     // turn.answer stays the session's own, for the desk's checks; returned is the answer with the fault line, for the
@@ -578,7 +580,9 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
         facts: { cache_hit: false, answered: Boolean(answer) },
         exit_code: turn.exit_code, cost_usd: turn.cost_usd, model_session: started, cost_unknown: costUnknown,
         turns: turn.num_turns, model: turn.model, session_id: turn.session_id, session_state: turn.state, session_reason: turn.reason,
-        result: answer ? `answered: ${turn.model || 'model'}, ${turn.num_turns} turns, ${turn.cost_usd === null ? 'cost not reported' : `${Number(turn.cost_usd.toFixed(4))} US dollars`}` : sessionReason,
+        // a turn cut after a send-back says so beside its answer (code review 2, finding 9)
+        ...(shape && shape.unfinished ? { unfinished: true, unfinished_reason: shape.unfinished_reason } : {}),
+        result: answer ? `answered: ${turn.model || 'model'}, ${turn.num_turns === null ? 'turns not reported' : `${turn.num_turns} turns`}, ${turn.cost_usd === null ? 'cost not reported' : `${Number(turn.cost_usd.toFixed(4))} US dollars`}${shape && shape.unfinished ? `, cut after a send-back (${shape.unfinished_reason})` : ''}` : sessionReason,
         output: returned || answer || lastResultText(stdout),
       };
     });

@@ -253,7 +253,8 @@ test('CR2-9: the shape lines count the answers cut after a send, the answers wit
     recJ('C5', 'FAIL', 'helpdesk', 'fix-card', [false], { reasons: ['must item 1 not met'] }),
   ];
   const s = report.summarize(recs);
-  const sh = s.measures.shape;
+  // apart from measures.shape, whose exact fields an earlier test pins
+  const sh = s.measures.shape_gaps;
   assert.deepEqual(sh.unfinished, { count: 2, ids: ['C1', 'C2 (follow-up)'] });
   assert.deepEqual(sh.hook_not_installed, { count: 1, ids: ['C2'] });
   assert.deepEqual(sh.cost_from_calls, { count: 2, ids: ['C2 (follow-up)', 'C4'] });

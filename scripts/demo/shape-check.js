@@ -307,12 +307,14 @@ function pricedCalls(stdout) {
 
 // A session that ended in error after a send (past --max-turns, its timeout or its budget: a real session counts each
 // continuation as a turn and ends error_max_turns with no answer text) still has a complete answer: the last one the hook
-// read. Returns { answer, answer_returned, shape } with shape.unfinished true, or null when no send was made or no answer
-// was kept (code review 1, finding 6).
-function recoverTurn({ file, endedAt = Date.now(), stdout = '', totalCost = null }) {
+// read. Returns { answer, answer_returned, shape } with shape.unfinished true and beside it unfinished_reason, the error
+// that cut the turn (code review 2, finding 9), or null when no send was made or no answer was kept (code review 1,
+// finding 6).
+const cutReason = (turn) => `${turn.state}${turn.reason ? `: ${turn.reason}` : ''}`;
+function recoverTurn({ file, endedAt = Date.now(), stdout = '', totalCost = null, reason = null }) {
   const state = file ? readShapeState(file) : null;
   if (!state || state.sends < 1 || typeof state.last !== 'string' || state.last.trim() === '') return null;
-  const shape = { ...shapeRecord({ state, answer: state.last, endedAt, stdout, totalCost }), unfinished: true };
+  const shape = { ...shapeRecord({ state, answer: state.last, endedAt, stdout, totalCost }), unfinished: true, unfinished_reason: reason };
   return { answer: state.last, answer_returned: withFaultLine(state.last, shapeFaults(state.last), state.sends), shape };
 }
 // What ask-aegis, the desk and the chat say on stderr when no hook could be installed.
@@ -321,5 +323,5 @@ const NOT_INSTALLED_NOTE = 'the shape check could not be installed (no temporary
 module.exports = {
   FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
   HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, shapeDirForms, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
-  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn, previewShapeFile,
+  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn, cutReason, previewShapeFile,
 };

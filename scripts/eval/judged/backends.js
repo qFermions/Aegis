@@ -434,12 +434,13 @@ async function shapedTurn(build, opts) {
       return turn;
     }
     // a turn cut after a send (past --max-turns, the timeout or the budget) keeps the last complete answer the hook read,
-    // and is judged on it; a cut with no result event is costed at the calls the stream priced, a lower bound, so the
-    // run's limit can still be held (code review 1, finding 6)
+    // and is judged on it (code review 1, finding 6). A cut with no result event is costed at the calls the stream priced:
+    // a lower bound without the call in flight, so --budget-usd can be passed by up to that one call per cut case, where
+    // an unknown cost would stop every later case (code review 2 closed this with that reason).
     const cost = turn.cost_usd === null ? shapeCheck.pricedCalls(run.stdout) : turn.cost_usd;
-    const recovered = shapeCheck.recoverTurn({ file: shapeFile, endedAt, stdout: run.stdout, totalCost: cost });
+    const unfinished = shapeCheck.cutReason(turn);
+    const recovered = shapeCheck.recoverTurn({ file: shapeFile, endedAt, stdout: run.stdout, totalCost: cost, reason: unfinished });
     if (recovered) {
-      const unfinished = `${turn.state}${turn.reason ? `: ${turn.reason}` : ''}`;
       Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer, answer_returned: recovered.answer_returned, shape: recovered.shape, unfinished_reason: unfinished });
       if (turn.cost_usd === null && cost !== null) Object.assign(turn, { cost_usd: cost, cost_from_calls: true });
     }

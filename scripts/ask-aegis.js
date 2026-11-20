@@ -314,9 +314,9 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
   // a session cut after a send (past --max-turns, the time limit or the budget) still returns the last complete answer
   // the hook read, with its fault named (code review 1, finding 6)
-  const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt });
+  const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: shapeCheck.cutReason(turn) });
   if (recovered) {
-    io.err(`ask-aegis: the session stopped after a send-back (${turn.reason || turn.state}); its last complete answer is returned.\n`);
+    io.err(`ask-aegis: the session stopped after a send-back (${shapeCheck.cutReason(turn)}); its last complete answer is returned.\n`);
     Object.assign(turn, { state: 'OK', answer: recovered.answer });
     shaped = { answer: recovered.answer_returned, shape: recovered.shape };
   }

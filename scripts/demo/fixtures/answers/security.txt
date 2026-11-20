@@ -3,8 +3,8 @@
 **Do this:**
 1. Call [FIRST_NAME] on the staff-list number and confirm what they entered.
 2. In Microsoft Entra admin center → Users → [UPN], sign them out of every session.
-3. Reset their password in the same place and give the new one over the phone.
-4. Open Entra → Sign-in logs, filter on [UPN], and look for sign-ins from places they have not been.
+3. Reset their password there and give the new one over the phone.
+4. Open Entra → Sign-in logs, filter on [UPN], and look for unfamiliar places.
 **Done when:** [FIRST_NAME] signs in with the new password; the sign-in logs show only them.
 **Stop if:** the logs show a sign-in from elsewhere: escalate now.
 **Tell the user now:** Thanks for telling us fast. We will call you about a new password.

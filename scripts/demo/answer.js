@@ -156,7 +156,11 @@ function cardSlots(card) {
 }
 // Each part over its slot, in words a tech and a session read (batch 13, the slot row): the desk's fix-card-slots row and
 // the shape check (scripts/demo/shape-check.js) both say it this way.
-const slotsOver = (card) => cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`);
+// Each step over STEP_BUDGET too, even when the "Do this" total keeps its slot (batch 13, the breaker's slot gap).
+const slotsOver = (card) => [
+  ...cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`),
+  ...card.steps.map((step, i) => [i, words(step)]).filter(([, n]) => n > STEP_BUDGET).map(([i, n]) => `step ${i + 1} of "Do this" has ${n} words, its budget is ${STEP_BUDGET}`),
+];
 
 // What is wrong with a card's shape, one plain clause each; empty when it has the five parts in order
 // with the counts the format sets.

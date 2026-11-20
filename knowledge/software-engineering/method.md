@@ -40,6 +40,8 @@ Eleven steps. Small tickets use few of them; none is skipped on purpose. The ste
 - The test fails for the bug, before the fix. It is the proof of the cause and the guard against the bug coming back.
 - Name one wrong implementation the test would catch. A test that passes against the buggy code catches nothing; fix the test.
 - Keep it small: one input, one expected output, the fewest moving parts.
+- In the answer, the test comes before the fix in the Recommendation, named with its input and its expected result; a script's test also runs it once on a throwaway copy of its target (a temporary folder, a test group) before the real one (batch 13).
+- Example: "Recommendation: first `test_totals_with_empty_month`, which feeds one month with no rows and expects a total of 0 (it fails today with ZeroDivisionError at report.py line 212), then the fix below."
 
 ## 7. Fix the root cause once, with the smallest change
 

@@ -147,6 +147,9 @@ function inScope(ctx, tool, target) {
   if (http ? typed.urls.has(target.u.href) : typed.hosts.has(host)) {
     // pasted evidence is typed text too, and each name a session may choose between is a signal it could send, so
     // one server process lets through at most TYPED_HOST_CAP distinct typed hosts (batch 13); listed hosts never count
+    // a host the guard refuses before any query (an internal name, a private literal address) takes no place: the
+    // guard refuses it right after this, as before, and nothing was looked up (code review 1 of batch 13, finding 4)
+    if (net.isIP(host) ? guard.addressProblem(host) : guard.checkName(host).state) return;
     if (!ctx.typedUsed.has(host) && ctx.typedUsed.size >= TYPED_HOST_CAP) throw new Refusal('refused_typed_host_cap', `${host.slice(0, 253)} is refused: this session has already looked up ${TYPED_HOST_CAP} different hosts the person typed, the limit per session; hosts on the docs allowlist and the probe allowlist do not count`);
     ctx.typedUsed.add(host);
     return;

@@ -75,7 +75,8 @@ suffix:
   typed set.
 - At most 5 distinct typed hosts are let through per session (batch 13), counted over the three tools together; a
   sixth is `refused_typed_host_cap` before any query. Pasted evidence is typed text too, so a block of many names
-  would otherwise let a session choose among them. Hosts on the two lists never count. The count is kept by the
+  would otherwise let a session choose among them. Hosts on the two lists never count, and neither does a typed host the guard refuses before any query (an
+  internal name, a private address). The count is kept by the
   server process: a turn that resumes a session starts a new process and a new count, as the call cap does.
 
 A miss is `refused_out_of_scope`, refused before any DNS query or connection, with a reason that names the three rules

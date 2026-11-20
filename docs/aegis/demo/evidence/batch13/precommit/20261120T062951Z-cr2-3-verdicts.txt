@@ -1,0 +1,7 @@
+staged for commit "cr2-3-verdicts" on worktree-agent-afa9f66b87844939d at parent 391cf0ee:
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-verdict-changes-from-00e23bfd.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-verdict-changes-from-fbb757f0.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

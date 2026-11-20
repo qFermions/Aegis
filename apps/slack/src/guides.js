@@ -1,0 +1,90 @@
+'use strict';
+// guides.js: the customer's own guides, searched for a turn (apps/slack/DESIGN.md).
+//
+// guidesFor(customer) -> { find(words, { max }) -> [{ path, excerpt }] }. Only markdown and text pages are read, and
+// only inside the customer's guidesDir: the real path of every page must sit inside the real path of the folder, so a
+// link out of it (relative with "..", absolute, or a linked folder) is never followed to another customer's page. A
+// link that stays inside is read once, under the page's own path. path is relative to the folder, so no local path
+// reaches the prompt. Pages are data: this module only reads and quotes them, and nothing in their text changes what
+// it does. An empty, missing or unset folder gives an empty list.
+// shortcut: a word count over at most 500 pages of 256 KB, 8 folders deep; use an index if a customer's folder grows.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const TEXT = /\.(?:md|markdown|txt)$/i;
+const MAX_PAGES = 500;
+const MAX_DEPTH = 8;
+const MAX_BYTES = 256 * 1024;
+const EXCERPT = 240;
+
+function realFolder(dir) {
+  if (typeof dir !== 'string' || !dir) return null;
+  try {
+    const real = fs.realpathSync(dir);
+    return fs.statSync(real).isDirectory() ? real : null;
+  } catch {
+    return null;
+  }
+}
+
+// Every page under root as { rel, real }. Only real folders are walked (a linked folder is not one); a page that is a
+// link counts only when its real path sits inside root, and real files come before links so a page keeps its own path.
+function pagesUnder(root) {
+  const out = [];
+  const seen = new Set();
+  const walk = (dir, rel, depth) => {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    entries.sort((x, y) => (x.isSymbolicLink() - y.isSymbolicLink()) || (x.name < y.name ? -1 : 1));
+    for (const e of entries) {
+      if (out.length >= MAX_PAGES) return;
+      const relPath = rel ? `${rel}/${e.name}` : e.name;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (depth < MAX_DEPTH) walk(full, relPath, depth + 1); continue; }
+      if (!TEXT.test(e.name) || !(e.isFile() || e.isSymbolicLink())) continue;
+      let real;
+      try { real = fs.realpathSync(full); } catch { continue; }
+      if (!real.startsWith(root + path.sep) || seen.has(real)) continue;
+      seen.add(real);
+      out.push({ rel: relPath, real });
+    }
+  };
+  walk(root, '', 0);
+  return out;
+}
+
+// The text from the start of the line holding the first hit, whitespace collapsed, at most EXCERPT characters.
+function excerptAt(text, at) {
+  const start = text.lastIndexOf('\n', at) + 1;
+  const flat = text.slice(start, start + EXCERPT * 3).replace(/\s+/g, ' ').trim();
+  return flat.length > EXCERPT ? `${flat.slice(0, EXCERPT)}...` : flat;
+}
+
+function guidesFor(customer) {
+  const dir = customer ? customer.guidesDir : undefined;
+  return Object.freeze({
+    find(words, { max = 3 } = {}) {
+      const terms = [...new Set((Array.isArray(words) ? words : [words]).filter((w) => typeof w === 'string').map((w) => w.trim().toLowerCase()).filter((w) => w.length >= 2))];
+      const limit = Number.isInteger(max) ? Math.min(Math.max(max, 1), 10) : 3;
+      const root = terms.length ? realFolder(dir) : null;
+      if (!root) return [];
+      const scored = [];
+      for (const page of pagesUnder(root)) {
+        let text;
+        try {
+          const stat = fs.statSync(page.real);
+          if (!stat.isFile() || stat.size > MAX_BYTES) continue;
+          text = fs.readFileSync(page.real, 'utf8');
+        } catch { continue; }
+        const lower = text.toLowerCase();
+        const hits = terms.filter((t) => lower.includes(t));
+        if (hits.length) scored.push({ path: page.rel, score: hits.length, at: Math.min(...hits.map((t) => lower.indexOf(t))), text });
+      }
+      scored.sort((x, y) => (y.score - x.score) || (x.path < y.path ? -1 : 1));
+      return scored.slice(0, limit).map((s) => ({ path: s.path, excerpt: excerptAt(s.text, s.at) }));
+    },
+  });
+}
+
+module.exports = { guidesFor };

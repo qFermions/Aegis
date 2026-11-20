@@ -56,8 +56,8 @@ test('a guide holding an instruction comes back only as an excerpt, unchanged, a
 });
 
 // Catches: a walk that follows links without checking the real path, so customer A's folder could reach customer B's
-// page through a relative link with "..", an absolute link, or a linked folder; and one that refuses every link, even
-// a link that stays inside the folder.
+// page through a relative link with "..", an absolute link, or a linked folder; and one that returns the same page
+// twice through a link that stays inside the folder.
 test('customer B\'s guide never reaches customer A, through no kind of link; a link that stays inside is read once', () => {
   const copy = copyBoth();
   try {

@@ -90,6 +90,14 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Lookups (breaker C1):** each log entry also carries `found`: true when the read found the person or record, false
   when it ran and found none (no person, no record, another serial, several records), null when the read failed. Only
   an entry with `ok` and `found` both true backs a claim.
+- **Claims (breaker C2 to C5):** an exemption covers its own clause only. A condition that opens a sentence covers
+  itself up to its first comma or semicolon outside brackets ("If so, your account is locked." is a claim). A hedge
+  shields only the stretch it stands in (to the next comma, semicolon, "and", "but", "so" or "which") and what follows
+  ("Your account is locked, which may explain it." is a claim). A read not made covers its own clause, also before
+  "and Jamf" or "and Fleet": each sentence is split with and without that split, and a claim found either way counts.
+  A read in the passive ("Jamf was checked") or by a named team or tool ("IT checked Jamf") has an actor, while
+  "nothing ... has been checked" is a read not made. A fronted "while" clause is a statement of its own, as a fronted
+  reason is.
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.

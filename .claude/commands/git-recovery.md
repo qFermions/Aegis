@@ -35,7 +35,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** know whether the branch is shared, whether it is protected, and which commit is which.
 
-**Vendor page first (answer-format section 10, rule 2):** what the hosting side enforces (a protected branch, a ruleset that blocks a force push, how a fork keeps a commit) is fetched from docs.github.com before the answer rests on it. The tool's own manual (git-scm.com) is not on the docs list: a fact about the tool itself rests on this runbook's sources. No lookup reads the person's clone: its reads are theirs to run and paste.
+**Vendor page first (answer-format section 10, rule 2):** what the hosting side enforces (a protected branch, a ruleset that blocks a force push, how a fork keeps a commit) is fetched from docs.github.com before the answer rests on it. The tool's own manual is not on the docs list: a fact about the tool itself rests on this runbook's sources. No lookup reads the person's clone: its reads are theirs to run and paste.
 
 1. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Settings → (Code, planning, and automation) Branches, and Rules → Rulesets: is `[BRANCH_NAME]` protected (B-03, B-04 in `docs/aegis/g3/vendor-facts.md`)? A protected branch takes changes only through pull requests.
 2. In the clone where the mistake happened, read the state below. The reflog is local to that clone (EV-27): read it there, not on a fresh clone.

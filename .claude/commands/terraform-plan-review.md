@@ -55,7 +55,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** know exactly what would change, and whether the real objects already differ from state.
 
-**Vendor page first (answer-format section 10, rule 2):** when the plan's risk rests on what a provider does with an argument (which change forces a replacement, what an apply does in place), the page is fetched before Phase B: Terraform on developer.hashicorp.com, the cloud's own behaviour on docs.aws.amazon.com, learn.microsoft.com or docs.cloud.google.com. The provider registry (registry.terraform.io) is not on the docs list: a fact only it holds stays unconfirmed.
+**Vendor page first (answer-format section 10, rule 2):** when the plan's risk rests on what a provider does with an argument (which change forces a replacement, what an apply does in place), the page is fetched before Phase B: Terraform on developer.hashicorp.com, the cloud's own behaviour on docs.aws.amazon.com, learn.microsoft.com or docs.cloud.google.com. The provider registry is not on the docs list: a fact only it holds stays unconfirmed.
 
 1. Pipeline plan: open the pipeline run's plan step, or HCP Terraform → Workspaces → `[TF_WORKSPACE]` → Runs → the run → Plan [unconfirmed: check the vendor page].
 2. Who changed the object outside Terraform, for an Azure object: portal.azure.com → Resource groups → `[RESOURCE_GROUP]` → Activity log, filtered to the object and the time since the last apply. AWS: CloudTrail → Event history. Google Cloud: Logging → Logs Explorer, the Admin Activity audit log.

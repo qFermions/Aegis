@@ -1,0 +1,38 @@
+$ node --test --test-name-pattern CR2-3 scripts/eval/judged/closing-reader.test.js
+✖ CR2-3: the first person and the assistant are refused as the whole value or a verb's subject; a role starting with those words is not (1.702709ms)
+✔ CR2-3: the runner refusal reads a 100 KB value in bounded time (0.655458ms)
+ℹ "I               "... (102402 characters): 0.2 ms
+ℹ "the assistant\t\t\t"... (102421 characters): 0.0 ms
+ℹ "we \t \t \t \t \t \t \t"... (102405 characters): 0.2 ms
+ℹ "aegis___________"... (102405 characters): 0.1 ms
+ℹ "me.............."... (102402 characters): 0.0 ms
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.89025
+
+✖ failing tests:
+
+test at scripts/eval/judged/closing-reader.test.js:62:1
+✖ CR2-3: the first person and the assistant are refused as the whole value or a verb's subject; a role starting with those words is not (1.702709ms)
+  AssertionError [ERR_ASSERTION]: the assistant director of IT
+  
+  'fail' !== 'pass'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:65:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'fail',
+    expected: 'pass',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

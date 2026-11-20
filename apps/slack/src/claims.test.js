@@ -175,6 +175,26 @@ test('the narrower exemptions still pass a sentence that claims no read: bracket
   assert.ok(fails('Your Mac is enrolled in Jamf and should get the profile.', []));
 });
 
+// Breaker C6. Catches: a word list that misses a device said to be in a product ("Your Mac is in Jamf."), compliance, a
+// password's expiry, or an account state said before the noun ("an active account"), so each passes with no read; and
+// an over-wide fix that fails a plural rule, a setting kept in Jamf, an instruction, or a rule about any account.
+test('a device in a product, compliance, a password expiry and an account state before the noun are claims', () => {
+  assert.deepEqual([
+    'Your Mac is in Jamf.',
+    'Your laptop is compliant.',
+    'Your password expired.',
+    'You have an active account.',
+    'Your Mac is in Jamf, which may explain it.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  assert.ok(passes('Your Mac is in Jamf.', JAMF));
+  assert.ok(fails('Your Mac is in Jamf.', FLEET));
+  assert.ok(passes('Your laptop is compliant.', FLEET));
+  assert.ok(passes('Your password expired.', DIRECTORY));
+  assert.ok(passes('You have an active account.', DIRECTORY));
+  assert.ok(fails('You have an active account.', JAMF));
+  for (const s of ['Passwords expire every 90 days.', 'The VPN profile is in Jamf.', 'Make sure your laptop is compliant.', 'A disabled account cannot sign in.']) assert.ok(passes(s, []), s);
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

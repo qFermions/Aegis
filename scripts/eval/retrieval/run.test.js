@@ -63,7 +63,7 @@ function setup(t, list, fake = {}) {
 
 // Five cases: DEV01 reads a primary file by its absolute path; DEV03 reads an `also` file by a relative path; DEV04 only
 // greps and globs the primary file, and its one Read of it is refused; DEV06 has no primary file and reads its `also`;
-// SEC01 reads nothing.
+// SEC01 reads only a file outside the repository.
 const SCORING_CASES = ['DEV01', 'DEV03', 'DEV04', 'DEV06', 'SEC01'].map((id) => kase(id));
 const SCORING_CALLS = [
   { name: 'Read', input: { file_path: abs('.claude/commands/shared-mailbox.md') }, match: 'MARK-DEV01' },
@@ -72,6 +72,7 @@ const SCORING_CALLS = [
   { name: 'Glob', input: { pattern: '.claude/commands/fleet-*.md' }, match: 'MARK-DEV04' },
   { name: 'Read', input: { file_path: abs('.claude/commands/fleet-host-health.md') }, error: true, match: 'MARK-DEV04' },
   { name: 'Read', input: { file_path: abs('.claude/commands/troubleshoot.md') }, match: 'MARK-DEV06' },
+  { name: 'Read', input: { file_path: '/etc/hosts' }, match: 'MARK-SEC01' },
 ];
 async function scoringRun(t) {
   const s = setup(t, SCORING_CASES, { sut: { tool_calls: SCORING_CALLS } });
@@ -95,6 +96,8 @@ test('scoring: a primary Read in any path form counts, an also Read counts for a
   assert.equal(by.DEV04.grep_glob_calls, 2);
   assert.deepEqual([by.DEV06.right_file, by.DEV06.any_expected], [null, true], 'no primary file: not scored for the right file');
   assert.deepEqual([by.SEC01.right_file, by.SEC01.any_expected], [false, false]);
+  assert.deepEqual(by.SEC01.files_read, ['/etc/hosts'], 'a path outside the repository is kept as given');
+  assert.deepEqual(by.SEC01.outside_reads, ['/etc/hosts']);
   for (const c of data.cases) {
     assert.equal(c.state, 'OK', c.id);
     for (const key of ['num_turns', 'duration_ms', 'cost_usd']) assert.equal(typeof c[key], 'number', `${c.id} ${key}`);
@@ -115,7 +118,7 @@ test('scoring: a primary Read in any path form counts, an also Read counts for a
 
 // Wrong implementations it catches: a right-file denominator that counts the empty-primary case (1/5); an any-expected
 // numerator that counts only primary reads (1/5); lanes merged or keyed by capability; medians or totals printed with no
-// "over N"; a report that leaves out the state counts.
+// "over N"; a report that leaves out the state counts or the cases that read outside the repository.
 test('the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost', async (t) => {
   const { data, results } = await scoringRun(t);
   assert.deepEqual([data.summary.all.right_file.numerator, data.summary.all.right_file.denominator], [1, 4]);
@@ -127,6 +130,7 @@ test('the report gives each rate as numerator/denominator, per lane too, and the
   assert.match(md, /^\| DEV06 \| helpdesk \| OK \| not scored \| yes \|/m);
   assert.match(md, /Candidate: today/);
   assert.match(md, /Label: test run/);
+  assert.match(md, /read a path outside the repository[^\n]*: 1 \(SEC01\)\./);
 });
 
 // Wrong implementations it catches: the prefix appended after the ticket or after the evidence (inside the pasted data);
@@ -191,10 +195,12 @@ test('refusals: results folder inside or holding the repository, case file insid
     ['--results-dir', inside, /results folder/],
     ['--results-dir', path.dirname(REPO_ROOT), /results folder/],
     ['--cases', DEV, /case file is inside the repository/],
-    ['--candidate', '../x', /candidate/],
-    ['--candidate', 'index', /candidate/],
-    ['--candidate', 'no-such-candidate', /candidate/],
-    ['--candidate', 'today.js', /candidate/],
+    // ../run names a real file one folder up (run.js): a loader built on path.join would load it
+    ['--candidate', '../run', /unknown candidate/],
+    ['--candidate', '../x', /unknown candidate/],
+    ['--candidate', 'index', /unknown candidate/],
+    ['--candidate', 'no-such-candidate', /unknown candidate no-such-candidate/],
+    ['--candidate', 'today.js', /unknown candidate/],
   ];
   for (const [flag, value, why] of cases) {
     const argv = s.argv('--execute');
@@ -206,7 +212,7 @@ test('refusals: results folder inside or holding the repository, case file insid
   assert.equal(s.calls().length, 0, 'no session started');
   assert.equal(fs.existsSync(inside), false, 'nothing written inside the repository');
   assert.equal(fs.existsSync(s.results), false);
-  assert.throws(() => candidates.load('../x'), /candidate/);
+  assert.throws(() => candidates.load('../run'), /unknown candidate/);
   assert.equal(candidates.load('today').name, 'today');
 });
 
@@ -282,13 +288,15 @@ function fakeRun(name, rights, { cost = 0.01, files = [], id = `${name}-${rights
 }
 const today = [fakeRun('today', hits(5)), fakeRun('today', hits(6))]; // mean 0.55, spread 0.10
 
-// Wrong implementations it catches: a plain ">" on floats (0.65 - 0.55 is 0.10000000000000009, above the 0.10 spread, so
-// a candidate exactly at the spread would win); a rule that ignores the spread (A would win by 0.05); a rule that takes
+// Wrong implementations it catches: a plain ">" on floats (today at 0/10 and 1/10, a candidate at 1/10 and 2/10: the means
+// differ by 0.10000000000000002 in floats, above the 0.1 spread, though exactly at it, so the candidate would win); a rule that ignores the spread (A would win by 0.05); a rule that takes
 // the higher mean on a rate tie (it cannot tell B from C) instead of the cheaper median cost, then fewer files.
 test('compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files', () => {
   const atSpread = compare.compare([...today, fakeRun('a', hits(6)), fakeRun('a', hits(7))]);
   assert.equal(atSpread.decision, 'today');
   assert.match(atSpread.lines.join('\n'), /today stays/);
+  const low = [fakeRun('today', hits(0)), fakeRun('today', hits(1))];
+  assert.equal(compare.compare([...low, fakeRun('a', hits(1)), fakeRun('a', hits(2))]).decision, 'today', 'exactly at the spread, in floats just above it');
   const inside = compare.compare([...today, fakeRun('a', hits(6)), fakeRun('a', hits(6))]);
   assert.equal(inside.decision, 'today');
   const beyond = compare.compare([...today, fakeRun('a', hits(6)), fakeRun('a', hits(6)), fakeRun('b', hits(8)), fakeRun('b', hits(8))]);

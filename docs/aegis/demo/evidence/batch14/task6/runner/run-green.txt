@@ -1,0 +1,21 @@
+green: TMPDIR=<tmp> node --test scripts/eval/retrieval/run.test.js
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (266.717167ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (258.801958ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (60.365916ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (57.230917ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.37075ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (1.052875ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (167.285833ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (52.325458ms)
+✔ today's candidate adds no words and no files (0.278042ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (1.558375ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (2.033417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 915.811958
+exit 0

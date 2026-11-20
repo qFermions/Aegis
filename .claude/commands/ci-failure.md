@@ -33,7 +33,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** the first red step, its error, and what differs from the last green run.
 
-1. www.githubstatus.com: is Actions, Packages or Git Operations degraded (EV-21)? Yes: nothing to fix on our side; say so and wait.
+1. www.githubstatus.com: is Actions, Packages or Git Operations degraded (EV-21)? Yes: nothing to fix on our side; say so and wait. The tech reads the page: Aegis's lookup of it shows only that it answers, never what it lists (answer-format section 10). How Actions behaves (secrets on forked pull requests, caches, permissions, runner images) is fetched from docs.github.com before the answer rests on it.
 2. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Actions → the workflow → the run `[RUN_ID]` → the first job with a red mark. Failed steps open on their own (EV-11). Read the first red step from its first error line, not the closing "Process completed with exit code 1".
 3. In the same job, open "Set up job" and read the runner image name and version and the GITHUB_TOKEN permissions (`reading-evidence.md`). Do the same for the last green run of the same workflow and write down what differs.
 4. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Settings → Actions → General: read the default workflow permissions [unconfirmed: check in the GitHub UI]. Read only; a change here is the repository owner's decision.

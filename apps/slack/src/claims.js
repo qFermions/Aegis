@@ -28,10 +28,16 @@
 // "Fleet" is the product only with its capital: "the fleet of laptops" is not a Fleet read
 const JAMF = /\bjamf\b/i;
 const FLEET = /\bFleet(?:DM)?\b/;
-const DIRECTORY_TERM = /\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)\b/i;
+// an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
+// password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
+const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
+const DIRECTORY_TERM = new RegExp(String.raw`\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
 const ACCOUNT_NOUN = /\b(?:accounts?|user records?)\b/i;
 const DEVICE_NOUN = /\b(?:laptops?|computers?|Macs?|MacBooks?|iMacs?|devices?|endpoints?|hosts?|machines?|PCs?|desktops?|workstations?|phones?|iPhones?|iPads?|tablets?|serial(?: numbers?)?)\b/i;
-const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:device|computer|host|inventory|asset) records?)\b/i;
+const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:non-?)?compliant|(?:device|computer|host|inventory|asset) records?)\b/i;
+// a device said to be in a product ("Your Mac is in Jamf"); it counts only beside a device noun, so "The VPN profile is
+// in Jamf" claims nothing
+const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s+|still\s+|now\s+|already\s+)?(?:(?:listed|registered|known)\s+)?in\s+(?:[Jj]amf|JAMF|Fleet)\b/;
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
 const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw)\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
@@ -92,7 +98,7 @@ const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split
 const STRETCH_END = /[,;]|\s(?:and|but|so|which|whereas)\s/i;
 function hedged(clause, passive) {
   const report = PRODUCT_REPORT.exec(clause);
-  const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);
+  const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);
   if (passive) starts.push(passive.index);
   if (report) starts.push(report.index + report[0].length);
   if (!starts.length) return HEDGE.test(clause);
@@ -115,7 +121,7 @@ function needsOf(raw, carry) {
   const jamf = JAMF.test(clause);
   const fleet = FLEET.test(clause);
   const directory = DIRECTORY_TERM.test(clause) || (actor && ACCOUNT_NOUN.test(clause));
-  const deviceState = STATE.test(clause) || SERIAL_VALUE.test(clause) || (DEVICE_STATUS.test(clause) && DEVICE_NOUN.test(clause));
+  const deviceState = STATE.test(clause) || SERIAL_VALUE.test(clause) || ((DEVICE_STATUS.test(clause) || IN_PRODUCT.test(clause)) && DEVICE_NOUN.test(clause));
   const device = deviceState || (actor && DEVICE_NOUN.test(clause));
   const claims = actor ? (jamf || fleet || directory || device)
     : (PRODUCT_REPORT.test(clause) || deviceState || DIRECTORY_TERM.test(clause) || (carry && (jamf || fleet)));

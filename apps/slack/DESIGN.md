@@ -98,6 +98,10 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   A read in the passive ("Jamf was checked") or by a named team or tool ("IT checked Jamf") has an actor, while
   "nothing ... has been checked" is a read not made. A fronted "while" clause is a statement of its own, as a fronted
   reason is.
+- **Claims, the word list (breaker C6):** also a claim: a device said to be in Jamf or Fleet ("Your Mac is in Jamf",
+  only beside a device noun), compliance ("compliant", "non-compliant"), a password's expiry ("Your password expired",
+  not the plural rule "Passwords expire every 90 days"), and an account state before the noun after "you have" or
+  "your" ("You have an active account"). It is still a word list (the shortcut line in `src/claims.js`).
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.

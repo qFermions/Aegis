@@ -1,0 +1,9 @@
+staged for commit "cr2-real" on worktree-agent-afa9f66b87844939d at parent 0cdf1ab0:
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-ask-aegis.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-chat-cost.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-chat-plain-reply.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/tools/chat-reply-check.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

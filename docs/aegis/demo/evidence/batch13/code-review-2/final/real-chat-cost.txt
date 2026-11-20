@@ -1,0 +1,5 @@
+$ bash -c grep -o "Estimated cost:[^T]*" "$1" | head -1; grep -o "claude-opus-5-5:[^(]*([^)]*)" "$1" | head -1; grep -o "claude-haiku-5-5:[^(]*([^)]*)" "$1" | head -1 _ <scratch>/real4/chat/screen.txt
+Estimated cost:$0.1984
+claude-opus-5-5:2input,1.7koutput,0cacheread,20.5kcache                        write ($0.1983)
+claude-haiku-5-5:      1.2k input, 19 output, 0 cache read, 0cache write                    ($0.0001)
+exit 0

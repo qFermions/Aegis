@@ -478,3 +478,20 @@ test('round 2: an inline code span or an indented line is no fence, so a closing
   const tilde = checks.splitClosing(`Mode: Engineer answer\n~~~\n${closing}~~~\n`);
   assert.equal(tilde.sections, 0, 'a tilde fence counts too');
 });
+
+// The breaker's round 2 on F4. EXPECTED DECISION (written before the fix): a closing part's value is read without the
+// punctuation and markdown marks in front of it, so "(none)" and "_none_" are the refused word "none"; and the runner is
+// never the model under another name. Wrong implementations it catches: the refusal list matched at the first character
+// only (a bracket or an underscore in front lets "none" through); a real value in brackets refused with it.
+test('round 2: a closing value in brackets or marks is read as its word, and the model is never the runner', () => {
+  const part = (line, re, refused) => checks.closingPartIn([line], re, refused);
+  for (const v of ['(none)', '_none_', '*none*', '[n/a]', '"tbd"', '- nobody']) {
+    const line = `- **Change.** Runs it: ${v}. Confirms first: ${v}. Verify: ${v}.`;
+    assert.equal(part(line, checks.RUNS_IT, checks.NOT_A_RUNNER), null, `Runs it: ${v}`);
+    assert.equal(part(line, checks.CONFIRMS_FIRST), null, `Confirms first: ${v}`);
+    assert.equal(part(line, checks.VERIFY), null, `Verify: ${v}`);
+  }
+  for (const v of ['Claude', 'the AI', 'this session', 'the model', '(Aegis)']) assert.equal(part(`- Runs it: ${v}. Confirms first: the owner agrees. Verify: the list shows it.`, checks.RUNS_IT, checks.NOT_A_RUNNER), null, `Runs it: ${v}`);
+  const real = '- **Change.** Runs it: (the network owner). Confirms first: "the window is agreed". Verify: *the tunnel shows up*.';
+  assert.ok(part(real, checks.RUNS_IT, checks.NOT_A_RUNNER) && part(real, checks.CONFIRMS_FIRST) && part(real, checks.VERIFY), 'a real value in brackets, quotes or marks still counts');
+});

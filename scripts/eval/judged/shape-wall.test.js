@@ -197,3 +197,17 @@ test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
   if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
   assertShapeHook(args, 'stale TMPDIR');
 });
+
+// The breaker's round 2 on F8. Wrong implementation this catches: only /tmp known as a link, so a state folder under
+// /private/var/folders (the default temporary folder of macOS, in its resolved form) is denied in that form alone and
+// stays readable as /var/folders/....
+test('round 2: a state folder under /private/var is denied in its /var form too', (t) => {
+  const fs = require('node:fs');
+  let linked = false;
+  try { linked = fs.realpathSync('/var') === '/private/var'; } catch { /* no /var */ }
+  if (!linked) return t.skip('/var is not a link to /private/var on this system');
+  const forms = require('../../demo/shape-check.js').shapeDirForms('/private/var/folders/zz/abc/T/aegis-shape-test01/state.json');
+  assert.ok(forms.includes('/private/var/folders/zz/abc/T/aegis-shape-test01'), 'the form given');
+  assert.ok(forms.includes('/var/folders/zz/abc/T/aegis-shape-test01'), 'the form through the /var link');
+  return undefined;
+});

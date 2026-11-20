@@ -1,0 +1,8 @@
+staged for commit "r2-values-var-red" on feat/batch13-answer-shape at parent 56bd8f2a:
+A	docs/aegis/demo/evidence/batch13/breaker/r2-values-and-var-red.txt
+M	scripts/eval/judged/checks.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

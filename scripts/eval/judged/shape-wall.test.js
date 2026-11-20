@@ -50,8 +50,10 @@ function fake(t, sut = {}) {
 const quiet = { out: () => {}, err: () => {} };
 
 // The one Stop hook a session's arguments carry, checked whole; returns its state file. ticket: the session answers a
-// ticket (every entry point but the chat), so the hook's command carries --ticket (code review 3, finding 5).
-function assertShapeHook(args, name, ticket = true) {
+// ticket (every entry point but the chat), so the hook's command carries --ticket (code review 3, finding 5). fallback: the
+// run fell back to the system temporary folder (a stale TMPDIR, CR1-7); only then is a folder there accepted (code review
+// 3, finding 12).
+function assertShapeHook(args, name, ticket = true, { fallback = false } = {}) {
   const s = settingsOf(args);
   assert.ok(s.hooks && Array.isArray(s.hooks.Stop), `${name}: a Stop hook`);
   const file = s.hooks.Stop[0].hooks[0].args[1];
@@ -62,7 +64,7 @@ function assertShapeHook(args, name, ticket = true) {
   // under os.tmpdir(), or under the system temporary folder makeTempDir falls back to (a stale TMPDIR; code review 2,
   // finding 2: the fallback folder is not under the macOS default TMPDIR, /var/folders/.../T)
   const parent = fs.realpathSync(path.dirname(path.dirname(file)));
-  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || isInside(parent, fs.realpathSync(systemTempDir())), `${name}: under the system temporary folder`);
+  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || (fallback && isInside(parent, fs.realpathSync(systemTempDir()))), `${name}: under the system temporary folder`);
   assert.ok(s.permissions.deny.includes(abs(path.join(path.dirname(file), '**'))), `${name}: the state folder is denied to the session's reads`);
   return file;
 }
@@ -201,7 +203,7 @@ test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
   const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
   if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
-  assertShapeHook(args, 'stale TMPDIR');
+  assertShapeHook(args, 'stale TMPDIR', true, { fallback: true });
 });
 
 // The breaker's round 2 on F8. Wrong implementation this catches: only /tmp known as a link, so a state folder under

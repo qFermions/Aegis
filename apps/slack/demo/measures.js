@@ -49,7 +49,7 @@ const out = [
   '',
   `**Cost:** ${cost.toFixed(2)} US dollars API-equivalent (the CLI's total_cost_usd, summed over ${data.sessions.length} sessions; the budget was 10, at most 1.50 a session). Session times: ${data.sessions.map((s) => `${s.seconds} s`).join(', ')}.`,
   '',
-  'The drafts, one file each: `t*-*.md` in this folder; the raw rows: `rows.json`. The threads match no judged dev case or lane case (`overlap-search.txt`).',
+  'The drafts, one file each: `t*-*.txt` in this folder; the raw rows: `rows.json`. The threads match no judged dev case or lane case (`overlap-search.txt`).',
   '',
   '## The measures',
   '',

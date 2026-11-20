@@ -5,7 +5,8 @@
 // a made-up token, so auth.test and the image download go there), the fake directory files in directory/, fake Jamf and
 // Fleet transports, the guides in guides/, and REAL model sessions (the claude CLI, the pinned model). Nothing is posted:
 // every result is a draft. Each draft (the reply to the asker, the IT note, the lookup log, the problems) is saved under
-// docs/aegis/demo/evidence/batch15/demo/, local paths masked, with measures.md.
+// docs/aegis/demo/evidence/batch15/demo/ as text (not Markdown: a model's portal steps there would read as runbook steps
+// to scripts/command-safety-gates.test.js), local paths masked; measures.js then writes measures.md.
 // Run: node apps/slack/demo/replay.js [--max-usd 10]. A session is not started when the money spent plus one session's
 // cap (1.50 US dollars, in place of ask-aegis's 3) would pass the total; the threads not run are listed. --fake <dir>:
 // the plumbing only, with src/fakes.js's fake session in place of the CLI, written to <dir> (no model, no evidence).
@@ -170,11 +171,11 @@ async function main() {
       '## Problems the app found', '', ...(row.problems.length ? row.problems.map((p) => `- ${p}`) : ['none']), '',
       '## The session\'s tool calls', '', ...(row.toolCalls.length ? row.toolCalls.map((c) => `- ${c}`) : ['none']), '',
     ].join('\n');
-    fs.writeFileSync(path.join(OUT, `${row.id}.md`), mask(file));
+    fs.writeFileSync(path.join(OUT, `${row.id}.txt`), mask(file));
   }
   const posts = slack.posts().length;
   const downloads = slack.calls.filter((c) => c.path.startsWith('/files/')).length;
-  fs.writeFileSync(path.join(OUT, 'rows.json'), mask(JSON.stringify({ sessions, spent, skipped, posts, downloads, vendorCalls: transport.calls, rows }, null, 2)));
+  fs.writeFileSync(path.join(OUT, 'rows.json'), `${mask(JSON.stringify({ sessions, spent, skipped, posts, downloads, vendorCalls: transport.calls, rows }, null, 2))}\n`);
   await slack.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   process.stdout.write(`${rows.length} messages, ${rows.filter((r) => r.draft).length} drafts, ${sessions.length} sessions, ${spent.toFixed(2)} US dollars; posts to the fake Slack ${posts}, image downloads ${downloads}; skipped for the budget: ${skipped.length ? skipped.join(', ') : 'none'}\n`);

@@ -4,7 +4,7 @@
 
 **Cost:** 3.86 US dollars API-equivalent (the CLI's total_cost_usd, summed over 8 sessions; the budget was 10, at most 1.50 a session). Session times: 46 s, 84 s, 55 s, 39 s, 66 s, 42 s, 64 s, 35 s.
 
-The drafts, one file each: `t*-*.md` in this folder; the raw rows: `rows.json`. The threads match no judged dev case or lane case (`overlap-search.txt`).
+The drafts, one file each: `t*-*.txt` in this folder; the raw rows: `rows.json`. The threads match no judged dev case or lane case (`overlap-search.txt`).
 
 ## The measures
 

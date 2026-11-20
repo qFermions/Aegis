@@ -190,6 +190,8 @@ const VERIFY = closingPart('Verify');
 // finding 1). A heading inside a code fence (the aegis-desk block, a ``` or ~~~ block) opens no section, and its line is
 // still left out of the rest, whose general patterns would read its own words (batch 13, the breaker's F4).
 const FENCE = /^[ \t]*(`{3,}|~{3,})/;
+const FENCE_OPEN = /^ {0,3}(?:(`{3,})[^`]*$|(~{3,}))/;
+const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 function splitClosing(text) {
   const rest = [];
   const closing = [];
@@ -202,9 +204,17 @@ function splitClosing(text) {
       continue;
     }
     if (NO_CHANGE_LINE.test(line)) continue;
-    const mark = FENCE.exec(line);
-    if (inside && (/^#{1,6}[ \t]/.test(line) || mark)) inside = false;
-    if (mark) fence = fence === null ? mark[1] : (mark[1][0] === fence[0] && mark[1].length >= fence.length ? null : fence);
+    if (inside && (/^#{1,6}[ \t]/.test(line) || FENCE.test(line))) inside = false;
+    // a fence opens on its marks after at most three spaces, and for backticks only when no backtick follows on the line
+    // (an inline code span is no fence); it closes on a line of the same marks, at least as many, and nothing else (the
+    // breaker's round 2: any line that started with three backticks put the closing section after it "inside a fence")
+    if (fence === null) {
+      const open = FENCE_OPEN.exec(line);
+      if (open) fence = open[1] || open[2];
+    } else {
+      const close = FENCE_CLOSE.exec(line);
+      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
+    }
     rest.push(line);
     if (inside) closing.push(line);
   }

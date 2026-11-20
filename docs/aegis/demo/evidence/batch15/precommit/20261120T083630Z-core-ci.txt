@@ -1,0 +1,10 @@
+staged for commit "core-ci" on wip/b15-core at parent f6e5f71d:
+M	.github/risk-tiers.json
+M	.github/workflows/ci.yml
+M	.github/workflows/release-gate.yml
+A	docs/aegis/demo/evidence/batch15/core/ci-install.txt
+A	docs/aegis/demo/evidence/batch15/core/risk-tier-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

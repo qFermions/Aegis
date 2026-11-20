@@ -1,0 +1,14 @@
+staged for commit "task6-runner" on wip/b14-runner at parent 3b126249:
+A	docs/aegis/demo/evidence/batch14/task6/runner/dry-run.txt
+A	docs/aegis/demo/evidence/batch14/task6/runner/run-green.txt
+A	docs/aegis/demo/evidence/batch14/task6/runner/run-mutations.txt
+A	docs/aegis/demo/evidence/batch14/task6/runner/suite.txt
+A	scripts/eval/retrieval/candidates/index.js
+A	scripts/eval/retrieval/candidates/today.js
+A	scripts/eval/retrieval/compare.js
+A	scripts/eval/retrieval/run.js
+M	scripts/eval/retrieval/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

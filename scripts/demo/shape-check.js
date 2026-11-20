@@ -120,14 +120,18 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
 // hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
-// no prompt id; stop_hook_active is never read. Returns { state, output }: output null lets the stop go ahead. A send uses
+// no prompt id; stop_hook_active only keeps an existing count, it never starts one or adds a send. Returns
+// { state, output }: output null lets the stop go ahead. A send uses
 // hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
 // the person as a hook problem.
 const MAX_CHECKS_KEPT = 10;
 function stopDecision(input, prev, now = Date.now()) {
   const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
-  const base = prev && prev.key === key && Number.isInteger(prev.sends) && Array.isArray(prev.faults) ? prev : { key, sends: 0, faults: [], first_stop_at: now };
+  // while the turn continues (stop_hook_active), a changed or missing prompt id never resets an existing count (the
+  // breaker's F7); the first stop of a new message has it false, so a chat's next message still starts at zero
+  const keep = prev && Number.isInteger(prev.sends) && Array.isArray(prev.faults) && (prev.key === key || input.stop_hook_active === true);
+  const base = keep ? prev : { key, sends: 0, faults: [], first_stop_at: now };
   const faults = shapeFaults(input.last_assistant_message);
   const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT) };
   if (!faults.length) return { state, output: null };

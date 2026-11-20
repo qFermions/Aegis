@@ -1,0 +1,8 @@
+staged for commit "f7-green" on worktree-agent-afa9f66b87844939d at parent 0deea4c7:
+A	docs/aegis/demo/evidence/batch13/breaker/f7-green.txt
+M	scripts/demo/shape-check.js
+M	scripts/eval/judged/fixtures/fake-claude.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -31,7 +31,9 @@
 // exit 0 with {"decision":"block","reason"} or exit 2 with the reason on stderr continues the turn with a "Stop hook
 // feedback" user event; exit 0 with {"hookSpecificOutput":{"hookEventName":"Stop","additionalContext"}} continues it with no
 // event in the stream (as probe 2 of batch 13 showed); any other exit, or a hook past its timeout, lets the stop go ahead;
-// a systemMessage is shown as a system event; at most 8 continuations in a row. Options for it:
+// a systemMessage is shown as a system event; at most 8 continuations in a row, the hooks page's cap ("after stop hooks
+// have continued the turn eight times in a row, Claude Code overrides the next block"; a tool call resets that count,
+// and the fake makes none between continuations). Options for it:
 //   usage        SUT, with --include-partial-messages: [usage per answer], each on a message_delta (stop_reason end_turn)
 //                after a message_start
 //   break_shape_state  remove the folder of the state file a Stop hook names before the first stop (a hook that cannot

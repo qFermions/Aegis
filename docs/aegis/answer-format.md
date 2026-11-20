@@ -383,7 +383,7 @@ Every finished answer, in every place Aegis answers (`ask-aegis.js`, the chat, t
 - `mode-not-named`: the answer's first line is not exactly one of the four mode lines of section 9 (`Mode: Fix card`, `Mode: Engineer answer`, `Mode: Incident answer`, `Mode: Ask first`), with nothing else on it and nothing before it. This covers an answer with no mode line, a mode line with a note after it, and a first line that imitates the launcher's own fault line.
 - `card-not-found`: the first line is `Mode: Fix card` and no card is found under a heading line that is exactly `## Fix` (a `## Fix card` or `### Fix` heading, or a card in a blockquote).
 
-The last two send back what the desk's and the judged runner's readers cannot read; the readers themselves accept no more than before. Line ends written as a carriage return alone are read as line ends.
+The last two send back what the desk's and the judged runner's readers cannot read; the readers themselves accept no more than before. Line ends written as a carriage return alone are read as line ends. Every `## Fix` card in an answer is read, not only the first, and the closing check runs whenever an `## Engineer answer` or `## Incident answer` section is there, whatever the mode line says.
 
 How it works:
 

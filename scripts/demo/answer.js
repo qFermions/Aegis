@@ -537,4 +537,4 @@ function withoutModeLine(text) {
   return lines.join('\n');
 }
 
-module.exports = { MODE_LINE, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };
+module.exports = { MODE_LINE, CARD_HEADING, NEXT_SECTION, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };

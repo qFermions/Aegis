@@ -81,6 +81,8 @@ function hostile() {
     out[`card label + ${name}`] = `Mode: Fix card\n## Fix\n**Stop if${fill(unit)}x\n`;
     out[`closing part + ${name}`] = `Mode: Engineer answer\n## Engineer answer\n## Human-run and read-back\n- Runs it${fill(unit)}x\n`;
   }
+  // the breaker's F3 reads every card: thousands of card headings must not make it quadratic
+  out['many card headings'] = `Mode: Fix card\n${fill("## Fix\n**What's wrong:** x.\n")}`;
   return out;
 }
 // A slow pattern blocks its process, so each reading runs in a child of its own, killed at KILL_MS: a regression fails the

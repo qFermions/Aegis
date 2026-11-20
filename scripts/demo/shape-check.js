@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { fixCard, slotsOver, PARTS, STEP_BUDGET } = require('./answer.js');
+const { fixCard, slotsOver, PARTS, STEP_BUDGET, CARD_HEADING, NEXT_SECTION } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
 const closing = require('../eval/judged/checks.js');
@@ -58,15 +58,25 @@ function shapeFaults(answer) {
   // CR-only and CRLF line ends are read as lines (the breaker's F2)
   const text = answer.replace(/\r\n?/g, '\n');
   const out = [];
+  const lines = text.split('\n');
   const card = fixCard(text);
-  if (card.present) {
-    const limit = BUDGETS['fix-card'];
-    if (card.words > limit) out.push({ id: 'card-over-150', detail: `the Fix card has ${card.words} words; the limit is ${limit}` });
-    const over = slotsOver(card);
-    if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.join('; ') });
-  }
+  // every "## Fix" card (the breaker's F3): fixCard reads the first, so each is read from its own heading on; one card
+  // reads as before, with no card number in its words
+  // each read only up to the next section heading, where fixCard ends a card anyway, so many headings stay linear
+  const nextSection = new Array(lines.length + 1).fill(lines.length);
+  for (let i = lines.length - 1; i >= 0; i -= 1) nextSection[i] = NEXT_SECTION.test(lines[i]) ? i : nextSection[i + 1];
+  const cards = lines.map((l, i) => (CARD_HEADING.test(l) ? fixCard(lines.slice(i, nextSection[i + 1]).join('\n')) : null)).filter((c) => c && c.present);
+  const named = (i, s) => (cards.length > 1 ? `card ${i + 1} of ${cards.length}${s}` : '');
+  const limit = BUDGETS['fix-card'];
+  const long = cards.map((c, i) => (c.words > limit ? `${named(i, ' has') || 'the Fix card has'} ${c.words} words; the limit is ${limit}` : null)).filter(Boolean);
+  if (long.length) out.push({ id: 'card-over-150', detail: long.join('; ') });
+  const slots = cards.flatMap((c, i) => slotsOver(c).map((s) => `${named(i, ': ')}${s}`));
+  if (slots.length) out.push({ id: 'card-slot-over-budget', detail: slots.join('; ') });
   const mode = answerMode(text);
-  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident');
+  // the closing check runs whenever an Engineer or Incident section is there, whatever the mode line says (F3); the
+  // heading is the one expert-rules.js sectionOf reads
+  const section = ['engineer', 'incident'].find((k) => lines.some((l) => new RegExp(`^##[ \\t]+${MODE_NAMES[k]}[ \\t]*$`, 'i').test(l.trim())));
+  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident') || section;
   const missing = kind ? closingMissing(text) : '';
   if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });
   // only when the mode line names Ask first: a reply or a prose follow-up that asks two things is not an Ask first

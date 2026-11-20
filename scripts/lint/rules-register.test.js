@@ -186,3 +186,11 @@ test('task 7: no example shares six words in a row with a dev, lane, corpus or d
   const r = rows[rows.length - 1]; const cells = [...r.cells]; cells[6] = dev;
   assert.notDeepEqual(checks.examplesMatchNoCase(parseRows(mutateRow(text, r, `| ${cells.join(' | ')} |`)), cases), []);
 });
+
+// Batch 14, task 7: CLAUDE.md points to the register and did not grow for it. Wrong implementation caught: a pointer
+// added by appending a line (CLAUDE.md larger than the 19,722 bytes it had when batch 14 began), or no pointer at all.
+test('batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  assert.match(text, /`docs\/aegis\/rules-register\.md`/);
+  assert.ok(Buffer.byteLength(text) <= 19722, `CLAUDE.md is ${Buffer.byteLength(text)} bytes`);
+});

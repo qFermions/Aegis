@@ -1,0 +1,13 @@
+green: with the pointer in CLAUDE.md (19721 bytes): node --test scripts/lint/rules-register.test.js
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (11.773458ms)
+✔ task 7: every id is unique (4.804209ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (6.0045ms)
+✔ task 7: every row names a line that exists and holds its quoted key words (15.960167ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (5.814875ms)
+✔ task 7: every numbered answer-format section has a row (4.726208ms)
+✔ task 7: the register holds no long dash (4.416584ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (396.53425ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (0.235667ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0

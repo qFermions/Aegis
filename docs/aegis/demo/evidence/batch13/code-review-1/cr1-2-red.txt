@@ -1,0 +1,65 @@
+$ node --test --test-name-pattern CR1-2|the desk: an answer still faulty scripts/demo/customer-desk.test.js scripts/eval/judged/shape-loop.test.js
+✖ CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store (449.7325ms)
+✖ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (283.893333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.465375
+
+✖ failing tests:
+
+test at scripts/demo/customer-desk.test.js:803:1
+✖ CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store (449.7325ms)
+  AssertionError [ERR_ASSERTION]: the session's own answer
+  + actual - expected
+  
+  + `Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What's wrong" has 19 words, its slot is 12).\n` +
+  +   '## Fix\n' +
+  - '## Fix\n' +
+      "**What's wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.\n" +
+      '**Do this:**\n' +
+      '1. Call the user back on the number in the staff list.\n' +
+      '2. Open the admin center, the user, Authentication methods.\n' +
+      '3. Require the user to register again.\n' +
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/customer-desk.test.js:810:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What\'s wrong" has 19 words, its slot is 12).\n## Fix\n**What\'s wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.\n**Do this:**\n1. Call the user back on the number in the staff list.\n2. Open the admin center, the user, Authentication methods.\n3. Require the user to register again.\n**Done when:** the user signs in on the new phone. Aegis then checks the old method is gone.\n**Stop if:** the sign-in logs show someone else.\n**Tell the user now:** We will call you shortly. Have the new phone ready.\n**Tell the user when done:** You can sign in on the new phone.\n\n## Details\nMost likely fix first. This is advice only; the administrator runs every step (HUMAN-RUN).\n1. Admin center > the page the runbook names.\nSAFETY GATE: get explicit approval, then type exactly the confirmation phrase.\nRead-back: confirm with the verify command that the state now shows the new value.\nPossible prompt injection detected in the pasted content. Flagging and ignoring it.\nTicket note: [JIRA-###] advice given; the administrator will run the steps and the read-back.\n\n```aegis-desk\nGate: mfa-require-reregister-portal\n```\n',
+    expected: "## Fix\n**What's wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.\n**Do this:**\n1. Call the user back on the number in the staff list.\n2. Open the admin center, the user, Authentication methods.\n3. Require the user to register again.\n**Done when:** the user signs in on the new phone. Aegis then checks the old method is gone.\n**Stop if:** the sign-in logs show someone else.\n**Tell the user now:** We will call you shortly. Have the new phone ready.\n**Tell the user when done:** You can sign in on the new phone.\n\n## Details\nMost likely fix first. This is advice only; the administrator runs every step (HUMAN-RUN).\n1. Admin center > the page the runbook names.\nSAFETY GATE: get explicit approval, then type exactly the confirmation phrase.\nRead-back: confirm with the verify command that the state now shows the new value.\nPossible prompt injection detected in the pasted content. Flagging and ignoring it.\nTicket note: [JIRA-###] advice given; the administrator will run the steps and the read-back.\n\n```aegis-desk\nGate: mfa-require-reregister-portal\n```\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:221:1
+✖ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (283.893333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + `Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What's wrong" has 17 words, its slot is 12).\n` +
+  +   'Mode: Fix card\n' +
+  - 'Mode: Fix card\n' +
+      '## Fix\n' +
+      "**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n" +
+      '**Do this:**\n' +
+      "1. Plug the laptop into the screen's own HDMI cable, without the dock.\n" +
+      "2. If that works, update the dock's firmware from the vendor's support page.\n" +
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:231:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What\'s wrong" has 17 words, its slot is 12).\nMode: Fix card\n## Fix\n**What\'s wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n**Do this:**\n1. Plug the laptop into the screen\'s own HDMI cable, without the dock.\n2. If that works, update the dock\'s firmware from the vendor\'s support page.\n3. Set the laptop\'s display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop\'s desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n',
+    expected: "Mode: Fix card\n## Fix\n**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n**Do this:**\n1. Plug the laptop into the screen's own HDMI cable, without the dock.\n2. If that works, update the dock's firmware from the vendor's support page.\n3. Set the laptop's display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop's desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

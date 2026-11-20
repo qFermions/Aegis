@@ -796,6 +796,25 @@ function fixtureDesk(t) {
   return { runbooksDir: dir, simTable };
 }
 
+// Code review 1, finding 2 (CR1-2). The desk wrote the answer with the launcher's "Shape check:" line into the answer
+// file, and storeVerified put that file in the customer's verified replay store, so a later cache hit served the line with
+// no session. Wrong implementations this catches: the answer file holding the launcher's line; an answer whose fault is
+// still there after its sends stored in the replay cache; a ticket record silent on why it was not stored.
+test('CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store', async (t) => {
+  const over = CARD.replace(/^\*\*What's wrong:\*\* .*$/m, "**What's wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.");
+  const answer = withBlock(`${over}\n${good()}`, 'mfa-require-reregister-portal');
+  const r = await runDesk(t, { only: ['T1'], answers: { T1: answer } });
+  const k = r.ticket('T1');
+  assert.equal(k.closing_state, 'RESOLVED (SIMULATED)', k.reason);
+  assert.deepEqual(k.shape.left, ['card-slot-over-budget']);
+  assert.equal(fs.readFileSync(path.join(r.results, 'customers', 'A', 'tickets', 'T1-answer.md'), 'utf8'), answer, 'the session\'s own answer');
+  assert.match(r.out, /--- Answer ---\nShape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget/, 'the person sees the line');
+  assert.match(k.reason, /still breaks its shape \(card-slot-over-budget\)/);
+  assert.match(step(k, 9).output, /not stored in the replay cache/);
+  const list = replay(path.join(r.results, 'customers', 'A', 'replay'), customersData.loadData().customers[0].tenant_vars.AEGION_DOMAIN, ['list']);
+  assert.ok(!list.stdout.includes('case-0001'), 'never stored');
+});
+
 test('T8 hits the cache when T4 was verified in the same run: no second session, its own read-back, its own customer store', async (t) => {
   const deps = fixtureDesk(t);
   const r = await runDesk(t, { only: ['T4', 'T8'], answers: { T4: good('fixture-mailbox-grant-portal') }, deps });

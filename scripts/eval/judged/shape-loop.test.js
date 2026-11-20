@@ -226,7 +226,8 @@ test('the desk: an answer still faulty after two sends is shown and saved with t
   const k = run.tickets.find((x) => x.id === 'T7');
   assert.equal(k.shape.sends, 2);
   assert.deepEqual(k.shape.left, ['card-slot-over-budget']);
+  // code review 1, finding 2: the answer file holds the session's own answer; the person is shown the line
   const saved = fs.readFileSync(path.join(results, 'customers', k.customer, 'tickets', 'T7-answer.md'), 'utf8');
-  assert.match(saved.split('\n')[0], /^Shape check: .*card-slot-over-budget/);
-  assert.match(k.steps.find((s) => s.n === 4).output.split('\n')[0], /^Shape check: /);
+  assert.equal(saved, SLOT_OVER);
+  assert.match(k.steps.find((s) => s.n === 4).output.split('\n')[0], /^Shape check: .*card-slot-over-budget/);
 });

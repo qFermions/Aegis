@@ -1,0 +1,31 @@
+suite: TMPDIR=<tmp> node --test scripts/eval/retrieval/*.test.js (files: scripts/eval/retrieval/lane-router.test.js )
+✔ the candidate has the shared interface (0.781584ms)
+✔ routes to networking and a fitting file: Browsers show a certificate warning on our publi... (12.637333ms)
+✔ routes to networking and a fitting file: Staff at [@Aegion_SITE_2] cannot resolve interna... (0.174958ms)
+✔ routes to security and a fitting file: A developer pasted an AWS access key into a publ... (0.135458ms)
+✔ routes to security and a fitting file: Finance got an email from a lookalike vendor dom... (0.161417ms)
+✔ routes to software-engineering and a fitting file: Our GitHub Actions workflow is red since Monday:... (0.151375ms)
+✔ routes to software-engineering and a fitting file: The nightly Python script crashes with a traceba... (0.1215ms)
+✔ routes to infrastructure and a fitting file: A pod in the payments namespace keeps restarting... (0.123875ms)
+✔ routes to infrastructure and a fitting file: terraform plan wants to destroy and recreate the... (0.114916ms)
+✔ routes to helpdesk and a fitting file: [FIRST_NAME] needs access to the shared mailbox ... (0.14325ms)
+✔ routes to helpdesk and a fitting file: The printer on the second floor shows offline fo... (0.1105ms)
+✔ a lane names its index file; helpdesk names none (0.239834ms)
+✔ a ticket only a lane README matches names the lane index and no empty file list (0.132208ms)
+✔ every path it names exists and sits under .claude/commands/ or knowledge/ (1.058542ms)
+✔ the evidence counts as much as the ticket (0.126584ms)
+✔ the company setup does not move the route (0.117292ms)
+✔ the same ticket gives the same answer, also after a fresh load (10.785542ms)
+✔ it writes only its own words and the paths, never the ticket or an instruction in it (0.400125ms)
+✔ an empty, filler-only or placeholder-only ticket returns an empty string (0.05925ms)
+✔ a ticket that is only an injection line is routed by its plain words and names nothing outside the two roots (0.183959ms)
+✔ the output stays under about 80 words (1.445875ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.079083
+exit 0

@@ -1,0 +1,48 @@
+holdout check: the ten test tickets and fifteen more invented tickets that are in no test (lane wanted and a file pattern that fits), scored by the final router. Columns: L = lane right, F = a fitting file among the three named; c/ = .claude/commands/, k/ = knowledge/.
+
+holdout tickets:
+  helpdesk /wifi/ Wi-Fi keeps dropping in the meeting room for several laptops.
+  networking /vpn-tunnel/ Our site-to-site IPsec tunnel to the branch is down; phase 2 fails to come up.
+  infrastructure /cloud-access/ Got AccessDenied calling s3 GetObject from the lambda execution role.
+  infrastructure /cost/ The AWS bill jumped 40 percent this month, mostly NAT gateway charges.
+  software-engineering /dependency/ npm install fails with ERESOLVE peer dependency conflict after the upgrade.
+  software-engineering /git/ I accidentally reset my branch and lost two days of commits; I need them back.
+  security /identity|alert|phish/ Defender alert: a suspicious inbox forwarding rule was created on [UPN] overnight.
+  security /ransomware/ Files on the file server are renamed with a .locked extension and there is a ransom note.
+  helpdesk /onboard|new-user/ A new hire starts Monday and needs an account and a laptop.
+  helpdesk /outlook/ Outlook keeps asking for the password every few minutes.
+  networking /zero-trust/ Users are blocked by Zscaler when they open the vendor portal.
+  networking /mtu/ Large file uploads over the VPN hang but small pages load fine.
+  infrastructure /linux/ The Linux server disk is full: /var at 100 percent and the service stopped.
+  security /vuln/ There is a critical CVE on our firewall appliance; should we patch now?
+  helpdesk /mfa/ User lost their phone and needs an MFA reset.
+
+LF want networking           got networking           c/tls-certificate.md, k/networking/reading-evidence.md, c/intune-compliance.md
+LF want networking           got networking           c/linux-server-triage.md, c/dns-troubleshoot.md, k/networking/decision-trees.md
+LF want security             got security             c/leaked-key.md, c/cloud-access-denied.md, k/infrastructure/sources.md
+LF want security             got security             c/phishing-bec.md, c/vendor-email.md, k/security/failure-catalog.md
+LF want software-engineering got software-engineering c/ci-failure.md, k/software-engineering/reading-evidence.md, k/software-engineering/decision-trees.md
+LF want software-engineering got software-engineering c/debug-stack-trace.md, k/software-engineering/reading-evidence.md, c/safe-script.md
+LF want infrastructure       got infrastructure       c/k8s-pod-failure.md, c/phishing-bec.md, c/zoom-room-issue.md
+LF want infrastructure       got infrastructure       c/terraform-plan-review.md, k/infrastructure/reading-evidence.md, k/infrastructure/decision-trees.md
+LF want helpdesk             got helpdesk             c/shared-mailbox.md, c/shared-mailbox-create.md, c/mailbox-permissions.md
+LF want helpdesk             got helpdesk             c/printer-issue.md, c/linear-ticket-note.md, c/zoom-room-issue.md
+test: lane 10/10, file 10/10
+
+-F want helpdesk             got networking           c/wifi-issue.md, c/zoom-room-issue.md, k/networking/decision-trees.md
+LF want networking           got networking           c/vpn-tunnel-down.md, k/networking/decision-trees.md, c/meraki-site-vpn.md
+-- want infrastructure       got security             c/gws-admin-roles.md, k/security/escalation.md, c/phishing-bec.md
+LF want infrastructure       got infrastructure       c/cloud-cost-spike.md, k/infrastructure/decision-trees.md, c/vpn-tunnel-down.md
+LF want software-engineering got software-engineering c/dependency-problem.md, k/software-engineering/decision-trees.md, c/jamf-policies-self-service.md
+LF want software-engineering got software-engineering c/git-recovery.md, c/gws-2sv-reset.md, c/github-branch-protection.md
+LF want security             got security             c/security-alert-triage.md, c/unite-extension-create.md, c/github-security-alerts.md
+L- want security             got security             c/linux-server-triage.md, k/security/failure-catalog.md, c/unite-extension-create.md
+LF want helpdesk             got helpdesk             c/mac-new-hire-laptop.md, c/gws-new-user.md, c/daily-start.md
+LF want helpdesk             got helpdesk             c/outlook-issue.md, c/gws-password-reset.md, c/password-reset.md
+LF want networking           got networking           c/zero-trust-block.md, c/vendor-email.md, c/cloud-network-block.md
+LF want networking           got networking           k/networking/decision-trees.md, c/mtu-path-issue.md, c/vpn-check.md
+LF want infrastructure       got infrastructure       c/linux-server-triage.md, k/infrastructure/decision-trees.md, c/jamf-policies-self-service.md
+LF want security             got security             c/jamf-patch-management.md, c/vuln-triage.md, c/fleet-vulnerable-software.md
+LF want helpdesk             got helpdesk             c/okta-mfa-reset.md, c/mfa-issue.md, c/gws-2sv-reset.md
+holdout: lane 13/15, file 13/15
+

@@ -1,0 +1,17 @@
+Five example outputs of the lane-router candidate on invented tickets (placeholders only; none is in the test file, the evaluator or the judged cases). Command: node -e (this list) with prepare({ ticket }, { repoRoot }).
+
+ticket (lane wanted: security): Several accounts consented to an unknown app called PDF Helper that asks to read all mail; it showed up in Entra enterprise applications last night.
+output (35 words): Lane router (from the runbook and lane text, not the ticket): lane security; lane index knowledge/security/README.md. Open first: .claude/commands/oauth-app-review.md, .claude/commands/okta-app-assignment.md, .claude/commands/slack-app-approval.md. A starting point only: if these do not cover the ticket, search as usual.
+
+ticket (lane wanted: networking): Cloudflare shows error 525 on our marketing site since the origin certificate was renewed yesterday.
+output (35 words): Lane router (from the runbook and lane text, not the ticket): lane networking; lane index knowledge/networking/README.md. Open first: .claude/commands/tls-certificate.md, knowledge/networking/decision-trees.md, .claude/commands/ps-error-decode.md. A starting point only: if these do not cover the ticket, search as usual.
+
+ticket (lane wanted: infrastructure): Azure returns AuthorizationFailed when the deploy service principal tries to write to the resource group.
+output (35 words): Lane router (from the runbook and lane text, not the ticket): lane infrastructure; lane index knowledge/infrastructure/README.md. Open first: .claude/commands/cloud-access-denied.md, .claude/commands/cloud-cost-spike.md, .claude/commands/gws-group-membership.md. A starting point only: if these do not cover the ticket, search as usual.
+
+ticket (lane wanted: software-engineering): pip install now fails in the build with a version conflict on urllib3 after we bumped requests.
+output (35 words): Lane router (from the runbook and lane text, not the ticket): lane software-engineering; lane index knowledge/software-engineering/README.md. Open first: knowledge/software-engineering/decision-trees.md, .claude/commands/dependency-problem.md, .claude/commands/debug-stack-trace.md. A starting point only: if these do not cover the ticket, search as usual.
+
+ticket (lane wanted: helpdesk): OneDrive stopped syncing on [DEVICE_NAME] and shows a red X on the Documents folder.
+output (35 words): Lane router (from the runbook and lane text, not the ticket): lane helpdesk (no lane module). Open first: .claude/commands/onedrive-issue.md, .claude/commands/onedrive-restore.md, .claude/commands/offboard.md. A starting point only: if these do not cover the ticket, search as usual.
+

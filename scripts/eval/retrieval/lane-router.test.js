@@ -74,6 +74,15 @@ test('a lane names its index file; helpdesk names none', () => {
   assert.ok(!pathsOf(desk).some((p) => p.endsWith('README.md')), desk);
 });
 
+// Catches: "Open first: ." with an empty list when the only file that scores is a lane README (found after the
+// first green run: "golden", "signal" and "SLO" occur only in the infrastructure README's coverage list).
+test('a ticket only a lane README matches names the lane index and no empty file list', () => {
+  const out = run('golden signals, SLO budget');
+  assert.equal(laneOf(out), 'infrastructure', out);
+  assert.deepEqual(pathsOf(out), ['knowledge/infrastructure/README.md'], out);
+  assert.doesNotMatch(out, /Open first: \./, out);
+});
+
 // Catches: paths built from a slug in the wrong folder or without the .md (".claude/commands/leaked-key",
 // "commands/leaked-key.md"), and paths outside the two places the router reads.
 test('every path it names exists and sits under .claude/commands/ or knowledge/', () => {

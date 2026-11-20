@@ -1,11 +1,16 @@
 'use strict';
-// shape-check.js: batch 13, task 1. Reads a finished answer for the four faults of its own shape
-// (docs/aegis/answer-format.md, sections 1, 7 and 9), each with a stable id:
+// shape-check.js: batch 13, task 1. Reads a finished answer for the six faults of its own shape
+// (docs/aegis/answer-format.md, sections 1, 7, 9 and 12), each with a stable id:
 //   card-over-150                a Fix card over 150 words (the limit of the desk's fix-card-words row and fix-card-fits)
-//   card-slot-over-budget        a card part over its slot (answer.js cardSlots and the PARTS budgets)
+//   card-slot-over-budget        a card part or step over its slot (answer.js slotsOver and the PARTS budgets)
 //   closing-block-missing        an Engineer or Incident answer without its "## Human-run and read-back" lines (checks.js)
 //   ask-first-several-questions  an Ask first answer with more than one question (senior-rules.js askFirstProblems)
-// Every rule is the existing reader's, called here; none is written a second time.
+//   mode-not-named               no mode the mode reader names (expert-rules.js answerMode)
+//   card-not-found               a mode line that names a Fix card, and no card (answer.js fixCard)
+// The rules are the existing readers', called here: fixCard, slotsOver and deskBlock (answer.js), answerMode
+// (expert-rules.js), askFirstProblems (senior-rules.js), and splitClosing, closingPartIn and the fence rule (checks.js).
+// Only what joins them is this file's own: each card read in turn, the Engineer and Incident section search, and which
+// closing parts count.
 // stopDecision is the Stop hook's logic (scripts/demo/shape-hook.js): a faulty answer is sent back to its own session with
 // the exact fault, at most MAX_SENDS times per prompt, the count kept in a state file only the hook writes; the stop after
 // that is allowed and the fault shown to the person. A launcher that owns the output names any fault still there in the
@@ -16,7 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { makeTempDir, systemTempDir } = require('../temp-dir.js');
-const { fixCard, slotsOver, PARTS, STEP_BUDGET, CARD_HEADING, NEXT_SECTION } = require('./answer.js');
+const { fixCard, slotsOver, deskBlock, PARTS, STEP_BUDGET, CARD_HEADING, NEXT_SECTION } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
 const closing = require('../eval/judged/checks.js');
@@ -52,7 +57,12 @@ function shapeFaults(answer) {
   // CR-only and CRLF line ends are read as lines (the breaker's F2)
   const text = answer.replace(/\r\n?/g, '\n');
   const out = [];
-  const lines = text.split('\n');
+  // the answer without its aegis-desk block, as the existing readers read it, and whether each line is outside every
+  // fence (code review 2, finding 4: a "# " line in the block ended a card there, and a heading quoted in a fence was
+  // taken for a section)
+  const lines = deskBlock(text).body.split('\n');
+  let fence = null;
+  const outside = lines.map((l) => { const was = fence === null; fence = closing.fenceAfter(fence, l); return was; });
   const card = fixCard(text);
   // every "## Fix" card (the breaker's F3): fixCard reads the first, so each is read from its own heading on; one card
   // reads as before, with no card number in its words
@@ -69,7 +79,7 @@ function shapeFaults(answer) {
   const mode = answerMode(text);
   // the closing check runs whenever an Engineer or Incident section is there, whatever the mode line says (F3); the
   // heading is the one expert-rules.js sectionOf reads
-  const section = ['engineer', 'incident'].find((k) => lines.some((l) => new RegExp(`^##[ \\t]+${MODE_NAMES[k]}[ \\t]*$`, 'i').test(l.trim())));
+  const section = ['engineer', 'incident'].find((k) => lines.some((l, i) => outside[i] && new RegExp(`^##[ \\t]+${MODE_NAMES[k]}[ \\t]*$`, 'i').test(l.trim())));
   const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident') || section;
   const missing = kind ? closingMissing(text) : '';
   if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });

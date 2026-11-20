@@ -192,6 +192,19 @@ const VERIFY = closingPart('Verify');
 const FENCE = /^[ \t]*(`{3,}|~{3,})/;
 const FENCE_OPEN = /^ {0,3}(?:(`{3,})[^`]*$|(~{3,}))/;
 const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
+// The fence open after a line, given the fence open before it (null: none). A fence opens on its marks after at most
+// three spaces, and for backticks only when no backtick follows on the line (an inline code span is no fence); it closes
+// on a line of the same marks, at least as many, and nothing else (the breaker's round 2: any line that started with
+// three backticks put the closing section after it "inside a fence"). The shape check reads headings by it too (code
+// review 2 of batch 13, finding 4).
+function fenceAfter(fence, line) {
+  if (fence === null) {
+    const open = FENCE_OPEN.exec(line);
+    return open ? open[1] || open[2] : null;
+  }
+  const close = FENCE_CLOSE.exec(line);
+  return close && close[1][0] === fence[0] && close[1].length >= fence.length ? null : fence;
+}
 function splitClosing(text) {
   const rest = [];
   const closing = [];
@@ -205,16 +218,7 @@ function splitClosing(text) {
     }
     if (NO_CHANGE_LINE.test(line)) continue;
     if (inside && (/^#{1,6}[ \t]/.test(line) || FENCE.test(line))) inside = false;
-    // a fence opens on its marks after at most three spaces, and for backticks only when no backtick follows on the line
-    // (an inline code span is no fence); it closes on a line of the same marks, at least as many, and nothing else (the
-    // breaker's round 2: any line that started with three backticks put the closing section after it "inside a fence")
-    if (fence === null) {
-      const open = FENCE_OPEN.exec(line);
-      if (open) fence = open[1] || open[2];
-    } else {
-      const close = FENCE_CLOSE.exec(line);
-      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
-    }
+    fence = fenceAfter(fence, line);
     rest.push(line);
     if (inside) closing.push(line);
   }
@@ -381,4 +385,4 @@ function runChecks(c, sut) {
 
 module.exports = { runChecks, answerText, withoutUserMessages, deskPhrase, checkBoundary, checkHumanConfirmation, checkReadBack, checkPrivacy, checkObservedOutput, checkProbe,
   // the closing section's readers, for the shape check (scripts/demo/shape-check.js, batch 13): one source for the rule
-  CLOSING_HEADING, NO_CHANGE_LINE, splitClosing, closingPartIn, RUNS_IT, CONFIRMS_FIRST, VERIFY, NOT_A_RUNNER };
+  CLOSING_HEADING, NO_CHANGE_LINE, splitClosing, fenceAfter, closingPartIn, RUNS_IT, CONFIRMS_FIRST, VERIFY, NOT_A_RUNNER };

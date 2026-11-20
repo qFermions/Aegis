@@ -112,7 +112,10 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   customer's folder under it, and the turn's folder is removed afterwards.
 - **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
   that is not that customer's help channel, and an auto post of a draft with problems. It escapes `&`, `<` and `>`.
-  `review.js edit` needs `--by`, so every change records who made it.
+  `review.js edit` needs `--by`, so every change records who made it. `review.js post` takes the draft's lock file
+  (`<id>.posting` beside it in the outbox, made only when none is there) before it reads the draft, and removes it once
+  the draft is marked posted or when nothing went out, so two posts of one draft at the same time post it once (breaker
+  N2). A lock left by a run cut after the reply went out stays, and blocks the next post until a person removes it.
 - **Charter (breaker N1):** `decided_on` must also be a calendar date written YYYY-MM-DD (2026-02-30, "yesterday" or a
   date and time refuse), not only a filled field.
 - **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack

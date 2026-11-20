@@ -80,6 +80,17 @@ class Outbox {
     return this.change(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
   }
 
+  // One post of a draft at a time: a lock file beside it, made only when none is there (O_EXCL, so two processes cannot
+  // both make it). Returns the function that removes it.
+  lockPost(id) {
+    const lock = path.join(this.dir, `${id}.posting`);
+    try { fs.writeFileSync(lock, `${new Date().toISOString()} pid ${process.pid}\n`, { flag: 'wx', mode: 0o600 }); } catch (e) {
+      if (e.code === 'EEXIST') throw new OutboxError(`draft ${id} is being posted by another run, or a post of it was cut before it was recorded: look in the thread, and only if the reply is not there remove ${lock} and post again`);
+      throw e;
+    }
+    return () => fs.rmSync(lock, { force: true });
+  }
+
   // result: what postDraft returned. A draft no person approved is marked posted only after an auto post.
   markPosted(id, result = {}) {
     const auto = result.auto === true;

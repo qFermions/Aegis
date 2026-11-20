@@ -1,0 +1,9 @@
+staged for commit "f2-cr1-5-red" on worktree-agent-afa9f66b87844939d at parent dbc7c2ee:
+A	docs/aegis/demo/evidence/batch13/breaker/f2-cr1-5-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-5-red.txt
+M	scripts/demo/shape-check.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

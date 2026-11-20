@@ -76,6 +76,26 @@ test('sutArgs: a state file adds the Stop hook and the read rule for its folder;
   assert.deepEqual(Object.keys(chatHooks).sort(), ['Stop', 'UserPromptSubmit'], 'the chat keeps its prompt hook beside it');
 });
 
+// Code review 1, finding 5 (CR1-5). In the chat started with --reply-to asker every answer is the reply to the person
+// who asked, with no mode line by the chat's own instruction (aegis-chat.js ASKER_VOICE), and none of the shape faults
+// fits a reply; so that chat carries no Stop hook and makes no state folder. Wrong implementation this catches: the hook in
+// that chat, which would send every reply back twice for a mode line its own instruction forbids.
+test('CR1-5: the chat in the asker\'s voice carries no shape hook; the plain chat does', async (t) => {
+  const seen = {};
+  for (const [name, argv] of [['asker', ['--reply-to', 'asker']], ['plain', []]]) {
+    const dir = tempDir(t);
+    const logger = path.join(dir, 'argv.js');
+    const log = path.join(dir, 'argv.json');
+    fs.writeFileSync(logger, "require('node:fs').writeFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+    const chatHome = path.join(dir, 'home');
+    assert.equal(await chat.main(argv, { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { ...quiet, backend: { command: process.execPath, prefixArgs: [logger, log] } }), 0);
+    seen[name] = settingsOf(JSON.parse(fs.readFileSync(log, 'utf8'))).hooks;
+  }
+  assert.ok(!('Stop' in seen.asker), 'no Stop hook in the asker\'s voice');
+  assert.ok('UserPromptSubmit' in seen.asker, 'the prompt hook stays');
+  assert.ok('Stop' in seen.plain);
+});
+
 // Wrong implementations this catches: an entry point that builds its own arguments and forgets the hook; a follow-up turn
 // resumed without it; one state file shared by two turns or two sessions; a folder left behind with the counts in it.
 test('every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk', async (t) => {

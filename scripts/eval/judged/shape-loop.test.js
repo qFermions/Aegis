@@ -371,7 +371,8 @@ test('CR3-5: the judged runner, ask-aegis and the desk send back an answer with 
   assert.equal(fixed.state, 'OK', fixed.reason);
   assert.equal(fixed.answer, ASK_RIGHT, 'the judged runner: repaired after one send');
   assert.deepEqual(fixed.shape.faults, [['mode-not-named'], []]);
-  const follow = await runSut(t, { answers_seq: [ASK_RIGHT, ASK_NO_MODE] }, kase({ follow_up: 'It is the laptop in room 2, since Monday.' }));
+  const follow = await runSut(t, { answer: ASK_RIGHT, follow_up_answer: ASK_NO_MODE }, kase({ follow_up: 'It is the laptop in room 2, since Monday.' }));
+  assert.equal(follow.shape.sends, 0, 'the first turn\'s right answer is not sent back');
   assert.equal(follow.follow_up_shape.sends, 2, 'the judged runner\'s follow-up');
   assert.deepEqual(follow.follow_up_shape.left, ['mode-not-named']);
   const stuck = await askRun(t, { answers_seq: [ASK_NO_MODE] });

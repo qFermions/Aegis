@@ -75,7 +75,21 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
   starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
   or `file_share`, are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
-  record, and a draft that says why.
+  record, and a draft that says why. What the asker typed (the tool server's scope, and the ticket `askerReply` and
+  `replyProblems` read) is the thread starter's own messages and the new message only; another person's reply is in the
+  prompt, marked as theirs (breaker W2). Every file name goes through `protect()` as the text does: a credential in a
+  name takes the credential path, and otherwise only the protected name is used, in the prompt, the saved file's name,
+  the problems and the outbox (breaker W3).
+- **Config (breaker W1, W4):** `loadConfig` also returns `configFile`, the config file's own resolved path. It also
+  refuses customer ids that are equal when letter case is folded (they name one attachments folder on macOS and
+  Windows), one IT channel, one help channel or one directory file (by resolved path) for two customers, and a state
+  folder that is inside or holds any guides folder (resolved paths, so a link counts).
+- **Session wall (breaker W1):** besides the folders, every session is denied, as files, every customer's directory file
+  (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The rules go
+  into the inline settings `sutArgs` builds, whose own rules are for folders only.
+- **Lookups (breaker C1):** each log entry also carries `found`: true when the read found the person or record, false
+  when it ran and found none (no person, no record, another serial, several records), null when the read failed. Only
+  an entry with `ok` and `found` both true backs a claim.
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.

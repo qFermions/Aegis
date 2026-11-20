@@ -1,0 +1,80 @@
+'use strict';
+require('../../../scripts/adapters/socket-tripwire.js');
+// outbox.test.js: the local outbox of drafts (batch 15, apps/slack/DESIGN.md). Every result is a draft; a person edits,
+// approves or rejects it, and every change is in its history with who and when.
+// Run: node --test apps/slack/src/outbox.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const { Outbox, OutboxError } = require('./outbox.js');
+
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+function outbox() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-outbox-'));
+  made.push(d);
+  return { dir: d, box: new Outbox(d) };
+}
+const DRAFT = { customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your mailbox is fine.', itNote: 'Mode: Fix card', lookups: [], problems: [] };
+
+// Wrong implementation it catches: add() that keeps a status or history given by the caller, so a result could enter the
+// outbox already approved; and files written with the default mode.
+test('add makes a draft with its first history entry; get and list read it back', () => {
+  const { dir, box } = outbox();
+  const d = box.add({ ...DRAFT, status: 'approved', history: [{ action: 'approved' }] });
+  assert.match(d.id, /^[0-9]{8}T[0-9]{9}Z-[0-9a-f]{8}$/);
+  assert.equal(d.status, 'draft');
+  assert.deepEqual(d.history.map((h) => [h.action, h.by]), [['drafted', 'aegis']]);
+  assert.deepEqual(box.get(d.id), d);
+  assert.deepEqual(box.list().map((x) => x.id), [d.id]);
+  assert.deepEqual(box.list({ status: 'approved' }), []);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(dir, 'outbox', `${d.id}.json`)).mode & 0o777, 0o600);
+});
+
+// Wrong implementation it catches: an edit that keeps an approved draft approved, so text no person approved is posted;
+// and history entries without who.
+test('the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  box.edit(id, { askerReply: 'Your mailbox is fine; a technician will look next.' }, 'tech-1');
+  assert.equal(box.approve(id, 'tech-1').status, 'approved');
+  const edited = box.edit(id, { itNote: 'changed note' }, 'tech-2');
+  assert.equal(edited.status, 'draft', 'an edit takes the approval back');
+  box.approve(id, 'tech-2');
+  const posted = box.markPosted(id, { auto: false, reply: { channel: 'C0HELPA', ts: '1700000005.000100' } });
+  assert.equal(posted.status, 'posted');
+  assert.equal(posted.askerReply, 'Your mailbox is fine; a technician will look next.');
+  assert.equal(posted.itNote, 'changed note');
+  assert.deepEqual(posted.history.map((h) => [h.action, h.by]), [['drafted', 'aegis'], ['edited', 'tech-1'], ['approved', 'tech-1'], ['edited', 'tech-2'], ['approved', 'tech-2'], ['posted', 'a person (review post)']]);
+  assert.ok(posted.history.every((h) => !Number.isNaN(Date.parse(h.at))), 'every entry says when');
+  assert.deepEqual(posted.history[1].fields, ['askerReply']);
+});
+
+// Wrong implementation it catches: approve() with no name, a second approval or a reject after posting, a draft with no
+// reply approved, an auto post marked on a draft no switch allowed, and an id with a path in it read from outside the
+// outbox folder.
+test('refusals: no name, wrong status, empty reply, a path as an id', () => {
+  const { box, dir } = outbox();
+  const { id } = box.add(DRAFT);
+  assert.throws(() => box.approve(id, ''), OutboxError);
+  assert.throws(() => box.approve(id, '   '), OutboxError);
+  assert.throws(() => box.edit(id, { askerReply: 'x' }, ''), OutboxError);
+  assert.throws(() => box.markPosted(id, { auto: false }), /not approved/);
+  const empty = box.add({ ...DRAFT, askerReply: '' });
+  assert.throws(() => box.approve(empty.id, 'tech-1'), /no reply/);
+  box.reject(id, 'tech-1');
+  assert.throws(() => box.approve(id, 'tech-1'), /rejected/);
+  assert.throws(() => box.edit(id, { askerReply: 'x' }, 'tech-1'), /rejected/);
+  assert.throws(() => box.markPosted(id, { auto: true }), /rejected/);
+  const auto = box.add(DRAFT);
+  assert.equal(box.markPosted(auto.id, { auto: true, reply: { channel: 'C0HELPA', ts: '1.2' } }).history.at(-1).by, 'auto-post (owner charter)');
+  assert.throws(() => box.reject(auto.id, 'tech-1'), /posted/);
+  fs.writeFileSync(path.join(dir, 'secret.json'), '{"status":"approved"}');
+  assert.equal(box.get('../secret'), null);
+  assert.throws(() => box.approve('../secret', 'tech-1'), /no draft/);
+  assert.equal(box.get('20261120T000000000Z-00000000'), null);
+});

@@ -1,0 +1,37 @@
+$ node --test apps/slack/src/post.test.js
+✔ a draft that is not approved is never posted, and the poster is not called (1.283125ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (0.418708ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (0.633417ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.197125ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.301666ms)
+✖ the texts are posted as text: Slack's control characters are escaped (0.448917ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.678542
+
+✖ failing tests:
+
+test at apps/slack/src/post.test.js:89:1
+✖ the texts are posted as text: Slack's control characters are escaped (0.448917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Done <!channel> & <https://example.com|click here>'
+  - 'Done &lt;!channel&gt; &amp; &lt;https://example.com|click here&gt;'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/post.test.js:92:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Done <!channel> & <https://example.com|click here>',
+    expected: 'Done &lt;!channel&gt; &amp; &lt;https://example.com|click here&gt;',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

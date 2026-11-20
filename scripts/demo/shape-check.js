@@ -33,15 +33,15 @@ const MODE_LINES = Object.freeze(['Mode: Fix card', 'Mode: Engineer answer', 'Mo
 const NO_CHANGE_MARK = '\u0000';
 function closingMissing(text) {
   const lines = text.replace(/\r/g, '').split('\n');
-  if (!lines.some((l) => closing.CLOSING_HEADING.test(l))) return 'has no "## Human-run and read-back" section';
-  // splitClosing drops the no-change line wherever it is; marked, it stays in the section's lines when it is inside it
-  const marked = splitLines(lines.map((l) => (closing.NO_CHANGE_LINE.test(l) ? `${NO_CHANGE_MARK}${l}` : l)));
-  if (marked.some((l) => l.startsWith(NO_CHANGE_MARK))) return '';
+  // splitClosing drops the no-change line wherever it is; marked, it stays in the section's lines when it is inside it.
+  // Whether a section opened is splitClosing's own count, so a heading inside a code fence opens none (the breaker's F4).
+  const split = closing.splitClosing(lines.map((l) => (closing.NO_CHANGE_LINE.test(l) ? `${NO_CHANGE_MARK}${l}` : l)).join('\n'));
+  if (!split.sections) return 'has no "## Human-run and read-back" section';
+  if (split.closing.some((l) => l.startsWith(NO_CHANGE_MARK))) return '';
   const parts = [['Runs it', closing.RUNS_IT, closing.NOT_A_RUNNER], ['Confirms first', closing.CONFIRMS_FIRST], ['Verify', closing.VERIFY]];
-  const missing = parts.filter(([, re, refused]) => !closing.closingPartIn(marked, re, refused)).map(([name]) => `"${name}:"`);
+  const missing = parts.filter(([, re, refused]) => !closing.closingPartIn(split.closing, re, refused)).map(([name]) => `"${name}:"`);
   return missing.length ? `has a "## Human-run and read-back" section with no line that names ${missing.join(' and ')}` : '';
 }
-const splitLines = (lines) => closing.splitClosing(lines.join('\n')).closing;
 
 // The line without its trailing spaces and tabs, in one pass (the pattern /[ \t]+$/ is quadratic on a long run of spaces
 // with text after it).

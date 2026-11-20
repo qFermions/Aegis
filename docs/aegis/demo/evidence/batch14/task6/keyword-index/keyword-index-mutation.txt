@@ -1,0 +1,128 @@
+Each wrong implementation named in keyword-index.test.js applied one at a time, the tests run, the file restored (TMPDIR=<tmp> node --test scripts/eval/retrieval/keyword-index.test.js), at parent c0ccbae5 with the builder, candidate and index uncommitted, as committed next. "restored: yes" compares the files' hashes before and after.
+
+Part 1: the mutant left in place, the committed index as built by the right builder.
+
+CAUGHT: stale index: one runbook line missing from the committed file (knowledge/INDEX.md)
+    fails: the committed knowledge/INDEX.md equals what the builder writes now
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46288 bytes
+CAUGHT: a date in the header (not deterministic) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: the committed knowledge/INDEX.md equals what the builder writes now
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46274 bytes
+CAUGHT: --check always exits 0 (scripts/eval/retrieval/build-keyword-index.js)
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46274 bytes
+CAUGHT: --check writes the fresh index instead of comparing (scripts/eval/retrieval/build-keyword-index.js)
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 140 lines, 34366 bytes
+CAUGHT: runbooks without lane files (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 221 lines, 50524 bytes
+CAUGHT: a runbook written twice (a lane mention gets its own line) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 45077 bytes
+CAUGHT: path without its folder (commands/x.md) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: every path in the index exists in the repository
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 18242 bytes
+CAUGHT: names only (no description, list or heading words) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 68115 bytes
+CAUGHT: headings read inside code fences only (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 109412 bytes
+CAUGHT: text copied as written (no word split) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 257344 bytes
+CAUGHT: every word kept from every file body (no size bound) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: no host name is written into the index as words
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes
+CAUGHT: prepare puts the ticket in (scripts/eval/retrieval/candidates/keyword-index.js)
+    fails: prepare names knowledge/INDEX.md, is deterministic and never includes the ticket
+    restored: yes
+CAUGHT: prepare adds a counter (scripts/eval/retrieval/candidates/keyword-index.js)
+    fails: prepare names knowledge/INDEX.md, is deterministic and never includes the ticket
+    restored: yes
+CAUGHT: prepare does not name the index (scripts/eval/retrieval/candidates/keyword-index.js)
+    fails: prepare names knowledge/INDEX.md, is deterministic and never includes the ticket
+    restored: yes
+
+Part 2: builder mutants only, each one also rebuilds knowledge/INDEX.md before the tests run (a wrong builder whose output was committed); both files restored after.
+
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46288 bytes
+CAUGHT: a date in the header (not deterministic) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: the committed knowledge/INDEX.md equals what the builder writes now
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46274 bytes
+CAUGHT: --check always exits 0 (scripts/eval/retrieval/build-keyword-index.js)
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 46274 bytes
+CAUGHT: --check writes the fresh index instead of comparing (scripts/eval/retrieval/build-keyword-index.js)
+    fails: --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 140 lines, 34366 bytes
+CAUGHT: runbooks without lane files (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 221 lines, 50524 bytes
+CAUGHT: a runbook written twice (a lane mention gets its own line) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 45077 bytes
+CAUGHT: path without its folder (commands/x.md) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: every path in the index exists in the repository
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 18242 bytes
+CAUGHT: names only (no description, list or heading words) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 68115 bytes
+CAUGHT: headings read inside code fences only (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 109412 bytes
+CAUGHT: text copied as written (no word split) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: every runbook in .claude/commands and every lane file appears exactly once
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: the index holds no long dash, no real domain and no instruction-shaped line
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes
+    rebuilt with the mutant: wrote knowledge/INDEX.md: 174 lines, 257344 bytes
+CAUGHT: every word kept from every file body (no size bound) (scripts/eval/retrieval/build-keyword-index.js)
+    fails: invented tickets find their runbook on the index line that holds their words
+    fails: no host name is written into the index as words
+    fails: the index stays readable in one Read call: under 2000 lines and 60 KB
+    restored: yes

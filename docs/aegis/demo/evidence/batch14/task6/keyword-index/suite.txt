@@ -1,0 +1,79 @@
+$ git rev-parse --short HEAD (builder, candidate, index and evidence uncommitted, as committed next)
+c0ccbae5
+$ TMPDIR=<tmp> node --test scripts/eval/retrieval/*.test.js scripts/lint/*.test.js
+✔ the committed knowledge/INDEX.md equals what the builder writes now (54.248667ms)
+✔ --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was (66.065083ms)
+✔ every runbook in .claude/commands and every lane file appears exactly once (1.044167ms)
+✔ every path in the index exists in the repository (0.689375ms)
+✔ invented tickets find their runbook on the index line that holds their words (7.162334ms)
+✔ the index holds no long dash, no real domain and no instruction-shaped line (2.10675ms)
+✔ no host name is written into the index as words (0.2885ms)
+✔ the index stays readable in one Read call: under 2000 lines and 60 KB (0.179459ms)
+✔ prepare names knowledge/INDEX.md, is deterministic and never includes the ticket (0.470958ms)
+✔ live command surface: every operational/troubleshooting command satisfies the GUI-first structural contract (58.202375ms)
+✔ live docs carrying portal paths are fresh and uncorrupted (5.698083ms)
+✔ a compliant synthetic command passes every rule (the lint is not vacuously strict) (0.135541ms)
+✔ an unclassified command is a finding - new commands must be classified (0.07975ms)
+✔ gui-before-powershell: a PowerShell fence ahead of the first breadcrumb fails (0.083167ms)
+✔ powershell-collapsed / powershell-commented: uncollapsed or uncommented PowerShell fails (0.084084ms)
+✔ one-final-checklist / paste-ready-note / checklist-before-note (0.111042ms)
+✔ gui-steps-present: a command with no exact breadcrumb fails; a docs/comms command is exempt (0.112625ms)
+✔ risk-warning-present applies to troubleshooting commands only (0.080084ms)
+✔ slash-refs-exist: a dangling command reference fails; app switches are allowlisted (0.12775ms)
+✔ no-corrupted-chars: a stray combining mark fails (0.082666ms)
+✔ fresh-portal-paths: a retired Entra breadcrumb fails, in prose or inside a fence (0.275625ms)
+✔ fresh-portal-paths: Markdown emphasis, links, or HTML cannot hide a retired breadcrumb (review finding) (0.293459ms)
+✔ gui-before-powershell: a frontmatter description arrow is not a breadcrumb (review finding) (0.104958ms)
+✔ CLI exits 0 on the live tree (82.495042ms)
+✔ G1: a compliant Google/Okta/Jamf command passes every rule (read-only fence may stay open) (0.355417ms)
+✔ G1 breadcrumb roots: Admin console, Okta, Jamf Pro, Apple Business, Fleet, System Settings, Self Service, Finder, Terminal and Zoom Rooms count; an unknown root does not (0.580875ms)
+✔ G1 cli-collapsed: a mutating gam/jamf/curl/profiles fence outside <details> fails; read-only diagnostics may stay open (0.540708ms)
+✔ G1 CLI rules see wrapped and indirect invocations (sudo -u, command, env, quoted path, $VAR, ssh, sh -c, osascript) (1.405ms)
+✔ G1 read-only allowlist judges every command on a line (a chained mutation is not read-only) (0.179667ms)
+✔ G1 lint: a backslash-continued HTTP write in an open fence still fails cli-collapsed (0.087041ms)
+✔ G1 cli-commented: every CLI invocation carries a plain-English comment (trailing or on the line above) (0.126417ms)
+✔ G1 gui-before-cli: a CLI fence ahead of the first portal breadcrumb fails (0.04775ms)
+✔ G1 cli-human-run: a mutating CLI fence must say HUMAN-RUN (0.054625ms)
+✔ G1 cli-in-shell-fence: Google/Okta/Jamf/macOS CLI inside a PowerShell or untagged fence fails (the gate grammar would not see it) (0.112167ms)
+✔ G1 fresh-portal-paths: retired Google, Okta, Jamf and Apple paths fail; the current wording passes; every entry cites a vendor page and a check date (0.692666ms)
+✔ G1 commands are classified: every Phase-3 runbook name has a variant (0.034375ms)
+✔ G1 knowledge docs are on the freshness list (retired vendor wording can never come back there) (0.235042ms)
+✔ G2 breadcrumb roots: Fleet, Slack and Linear count as admin surfaces (0.171833ms)
+✔ G2 paste-ready-note: a Linear-ready note counts as the one ticket note; two notes still fail (0.08125ms)
+✔ G2 fleetctl: a mutating fleetctl fence must be collapsed, commented and HUMAN-RUN; read-only fleetctl may stay open (0.424292ms)
+✔ G2 commands are classified: every G2 runbook name has a variant before it is written (0.028292ms)
+✔ a section whose heavy gate comes after a lighter gate passes (1.320958ms)
+✔ a section whose first heavy gate has nothing lighter before it fails, and the reason names the gate (0.169375ms)
+✔ a "No lighter step: <reason>" line passes the section, and an empty one does not (0.164875ms)
+✔ heavy means R3, or a reset, wipe, erase, delete or re-register in the id or the Effect line (0.125333ms)
+✔ a lighter PREVIEW ONLY marker or a user check counts; a heavy PREVIEW ONLY marker does not (0.089209ms)
+✔ a heading inside a code fence does not start a section (0.059084ms)
+✔ Microsoft and Google are separate vendors, by runbook name (0.044167ms)
+✔ on the real runbooks, --check exits 0: the saved audit is fresh and the fixed scope passes (22.039459ms)
+✔ the runbook's own name in a gate id does not make the gate heavy (0.098ms)
+✔ code review 1, finding 9: a <details> summary starts its own section (0.126042ms)
+✔ code review 2: a <details> twin inherits the lighter steps listed before it; a Try first line is an admin step only when it names a gate or phase (0.328625ms)
+✔ code review 2: an R3 scripted twin stays heavy even when its portal twin is lighter (0.062833ms)
+✔ code review 3: twins pair by the runbook's own read-back lines, each heavy gate inherits only its own twin's steps, and nothing after it counts (0.141166ms)
+✔ the 18 vendor-neutral lane runbooks of batch 12 are General, and each is a real runbook (0.109375ms)
+✔ the seven security lane runbooks of batch 12 are General, and each is a real runbook (0.051292ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.240625
+exit 0
+
+$ node scripts/lint/ladder-audit.js --check
+ladder-audit: 157 sections audited, the fixed scope passes
+exit 0
+
+Beyond the brief: the tests that walk knowledge/ or every Markdown file, run once to see the new knowledge/INDEX.md breaks none of them (summary lines only)
+$ TMPDIR=<tmp> node --test scripts/repository-structure.test.js scripts/markdown-links.test.js scripts/mcp/aegis-tools/server.test.js
+ℹ tests 83
+ℹ pass 83
+ℹ fail 0
+exit 0

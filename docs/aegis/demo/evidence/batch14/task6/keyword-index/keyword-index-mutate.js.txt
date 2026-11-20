@@ -1,0 +1,39 @@
+// Run from the repository root with TMPDIR set: node <this file> "$PWD" [rebuild]. Kept as text so no test runner loads it.
+// mutate.js <repo>: applies one wrong implementation at a time to the builder, the candidate or the index, runs the
+// keyword-index tests, prints which tests failed, and restores the file. Prints the file's hash before and after.
+const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process'); const crypto = require('crypto');
+const repo = process.argv[2];
+const B = 'scripts/eval/retrieval/build-keyword-index.js', C = 'scripts/eval/retrieval/candidates/keyword-index.js', I = 'knowledge/INDEX.md';
+const mutations = process.argv[3] === 'rebuild' ? [] : [] ; const all = [
+  ['stale index: one runbook line missing from the committed file', I, (s) => s.replace(/^\.claude\/commands\/vent\.md:.*\n/m, '')],
+  ['a date in the header (not deterministic)', B, (s) => s.replace("const out = [HEADER,", "const out = [`${HEADER} ${Date.now()}`,")],
+  ['--check always exits 0', B, (s) => s.replace('process.exit(1);', 'process.exit(0);')],
+  ['--check writes the fresh index instead of comparing', B, (s) => s.replace("if (now !== fresh) {", "if (now !== fresh) { fs.writeFileSync(file, fresh);")],
+  ['runbooks without lane files', B, (s) => s.replace("for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {", "for (const file of []) {")],
+  ['a runbook written twice (a lane mention gets its own line)', B, (s) => s.replace("for (const [name, text] of runbooks) fromLanes.set(name, `${fromLanes.get(name) || ''} ${text}`);", "for (const [name, text] of runbooks) { fromLanes.set(name, text); entries.push({ path: `.claude/commands/${name}.md`, parts: [text] }); }")],
+  ['path without its folder (commands/x.md)', B, (s) => s.replace("entries.push({ path: `.claude/commands/${file}`", "entries.push({ path: `.claude/${file}`").replace("e.path.startsWith('.claude/')) out.push", "e.path.startsWith('.claude/')) out.push")],
+  ['names only (no description, list or heading words)', B, (s) => s.replace("parts: [description(text), fromLanes.get(file.slice(0, -3)) || '', headings(text).join(' ')]", "parts: [file.slice(0, -3)]")],
+  ['headings read inside code fences only', B, (s) => s.replace("return !fenced;", "return fenced;")],
+  ['text copied as written (no word split)', B, (s) => s.replace("const line = (e, i) => `${e.path}: ${lists[i].filter((w) => df.get(w) <= limit).join(' ')}`.trimEnd();", "const line = (e) => `${e.path}: ${e.parts.join(' ')}`.trimEnd();")],
+  ['every word kept from every file body (no size bound)', B, (s) => s.replace("const parts = file === 'README.md'", "const parts = [text, text.toLowerCase()]; const unused = file === 'README.md'").replace("parts: [description(text),", "parts: [text, text.toLowerCase(), description(text),")],
+  ['prepare puts the ticket in', C, (s) => s.replace('prepare: () => WORDS,', "prepare: ({ ticket }) => `${WORDS} Ticket: ${ticket}`,")],
+  ['prepare adds a counter', C, (s) => s.replace('prepare: () => WORDS,', 'prepare: (() => { let n = 0; return () => `${WORDS} (${++n})`; })(),')],
+  ['prepare does not name the index', C, (s) => s.replace("read knowledge/INDEX.md:", "read the index:")],
+];
+mutations.push(...all.filter(([, f]) => process.argv[3] !== 'rebuild' || f === B));
+const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(repo, f))).digest('hex').slice(0, 12);
+for (const [label, file, fn] of mutations) {
+  const full = path.join(repo, file); const orig = fs.readFileSync(full, 'utf8'); const before = hash(file);
+  const changed = fn(orig);
+  if (changed === orig) { console.log(`NOT APPLIED: ${label}`); continue; }
+  const idx = path.join(repo, I); const origIdx = fs.readFileSync(idx, 'utf8'); const idxBefore = hash(I);
+  fs.writeFileSync(full, changed);
+  try {
+    if (file === B) { const b = spawnSync(process.execPath, [B], { cwd: repo, encoding: 'utf8' }); console.log(`    rebuilt with the mutant: ${b.stdout.trim()}`); }
+    const r = spawnSync(process.execPath, ['--test', 'scripts/eval/retrieval/keyword-index.test.js'], { cwd: repo, encoding: 'utf8', env: process.env });
+    const failed = [...new Set((r.stdout.split('✖ failing tests:')[1] || '').split('\n').filter((l) => l.startsWith('✖ ')).map((l) => l.slice(2).replace(/ \([\d.]+ms\)$/, '')))];
+    console.log(`${failed.length ? 'CAUGHT' : 'MISSED'}: ${label} (${file})`);
+    for (const f of failed) console.log(`    fails: ${f}`);
+  } finally { fs.writeFileSync(idx, origIdx); fs.writeFileSync(full, orig); }
+  console.log(`    restored: ${hash(file) === before && hash(I) === idxBefore ? 'yes' : 'NO'}`);
+}

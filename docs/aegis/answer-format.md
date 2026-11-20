@@ -321,3 +321,23 @@ Aegis's sessions run inside this repository. Its runbooks, knowledge files, scri
 - The sealed sessions cannot read this repository's `.git` at all (`scripts/eval/judged/backends.js`, `gitDirs`), so a question about someone's git history is never answered from Aegis's own.
 
 > Example: "Our deploy script fails on the staging server with 'permission denied' at line 12." The answer does not open a script of that name in this repository and quote its line 12 as theirs. It says: "Paste lines 5 to 15 of your deploy script and the output of `ls -l` for the file line 12 names; until then this is reasoning, not a reading of your server."
+
+## 12. The shape check: every finished answer is read before it is returned
+
+Every finished answer, in every place Aegis answers (`ask-aegis.js`, the chat, the Customer Desk and the judged runner), is read for four faults of its own shape (batch 13). Each has a fixed id:
+
+- `card-over-150`: a Fix card over 150 words (section 1).
+- `card-slot-over-budget`: a card part over its slot in section 1's table. The desk shows this as its own row, "Each part of the Fix card keeps its slot" (`fix-card-slots`), which fails such a card and names the part; it adds a failing row, so where section 1 and rule e say a single slot fails nothing, this section is newer.
+- `closing-block-missing`: an Engineer or Incident answer with no `## Human-run and read-back` section, or with one that holds neither the no-change line nor a line with its `Runs it:`, `Confirms first:` and `Verify:` parts (section 9).
+- `ask-first-several-questions`: an Ask first answer with more than one question mark (section 7).
+
+How it works:
+
+- The check is a Stop hook in each session's settings (Claude Code's hooks: https://code.claude.com/docs/en/hooks, the Stop event's `last_assistant_message` and `prompt_id`, and its `hookSpecificOutput.additionalContext`, which continues the turn without reporting a hook error). When the answer is finished, the hook reads it with the same rules the desk and the judged runner use (`scripts/demo/shape-check.js`).
+- An answer with a fault goes back to the same session with each fault named: the id, the number measured against its limit, and the slot. The session answers again, whole.
+- At most two sends per message. The count sits in a state file in a private temporary folder that the session may not read and has no tool to write; in the chat, each new message starts at zero.
+- After two sends, ask-aegis, the desk and the judged runner check the answer themselves and, if a fault is still there, put one line first: `Shape check: this answer still breaks its shape after 2 sends back: <id> (<what was measured>).` In the chat, Claude Code owns the screen, so the hook shows that same line under the answer.
+- It fails open. If the hook cannot read its input, cannot save its count, crashes or runs past its 30-second limit, nothing is sent back and the answer is returned; the launchers still name any fault in the first line.
+- Each answer leaves a record: `shape.json` beside an ask-aegis answer, `shape` on a desk ticket in `run.json`, and `sut.shape` (`sends`, `faults`, `left`, `extra_ms`, `extra_cost_usd`) for each case in the judged runner's `results.json`.
+
+It reads form only: whether the steps are right, the escalation fits and the facts are true is still for the reader and the judge.

@@ -16,6 +16,9 @@
 // is claude's. The chat runs on backends.PINNED_MODEL (claude-opus-5-5) unless --model names another (batch 11 resumed).
 // Batch 12d: with the tools on, what the person types (the setup, then each message, through a UserPromptSubmit hook)
 // goes to typed.txt in the chat's folder for the tool server's scope, and the file is removed when the chat ends.
+// Batch 13: the session's Stop hook sends an answer that breaks its own shape back at most twice per message
+// (docs/aegis/answer-format.md section 12); after that it shows the fault under the answer, since this launcher hands the
+// terminal to claude and cannot write the answer's first line.
 
 const childProcess = require('node:child_process');
 const os = require('node:os');

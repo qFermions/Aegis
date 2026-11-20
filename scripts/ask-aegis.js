@@ -14,6 +14,9 @@
 // event outside the repository: ~/aegis-asks/<run id>/answer.md and result.json, and the session's init event as init.json,
 // which names the model it ran on. The session runs on backends.PINNED_MODEL (claude-opus-5-5) unless --model names
 // another, never on the settings file's default model (batch 11 resumed).
+// Batch 13: the session's Stop hook sends an answer that breaks its own shape back at most twice (docs/aegis/answer-format.md
+// section 12); a fault still there is named in the answer's first line, here and in answer.md, and shape.json beside it
+// records the sends.
 // With --reply-to asker (batch 11, task 6) the session also writes the reply to the person who asked
 // (docs/aegis/answer-format.md, section 8): stdout is only that reply, the whole tech answer is saved beside it
 // (answer.md and reply.md), and everything else this command says goes to stderr. The reply is text a person

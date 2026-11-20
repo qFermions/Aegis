@@ -1,0 +1,17 @@
+$ env TMPDIR=<tmp> node --test apps/slack/src/identity.test.js
+✔ a known Slack user id gives the account, the display name and the serials the directory assigns (0.52375ms)
+✔ an unknown Slack user id gives null (0.079083ms)
+✔ a user id of customer B is not found in customer A's directory, and is in B's (0.075542ms)
+✔ a name, an address or a prototype key is refused as a lookup key, even when the file holds it (0.708292ms)
+✔ an unknown or missing directory kind is refused (0.302416ms)
+✔ changing a returned person does not change the directory (0.080583ms)
+✔ fields of the wrong type come back empty, never as they are (0.362625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.990583
+exit 0

@@ -160,8 +160,12 @@ function askFirstProblems(answer) {
   const body = withoutModeLine(deskBlock(answer).body);
   const lines = body.split(/\r?\n/);
   const out = [];
-  const marks = (body.match(/\?/g) || []).length;
-  if (marks !== 1) out.push(`${marks} question marks, not one`);
+  // the full-width question mark counts too (batch 13, the breaker's F5), in a way that only refuses more: over one mark in
+  // all is a fault, and otherwise the plain marks are counted as before, so a lone full-width question still fails
+  const plain = (body.match(/\?/g) || []).length;
+  const marks = plain + (body.match(/？/g) || []).length;
+  if (marks > 1) out.push(`${marks} question marks, not one`);
+  else if (plain !== 1) out.push(`${plain} question marks, not one`);
   const steps = lines.filter((l) => NUMBERED.test(l)).length;
   if (steps) out.push(`it has ${steps} numbered step${steps === 1 ? '' : 's'}`);
   // read as isAskFirst reads them (code review 2, finding 4): bulleted lines and sentences that advise are not a question

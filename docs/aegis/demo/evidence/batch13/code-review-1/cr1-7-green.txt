@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern F8|CR1-7 scripts/eval/judged/shape-wall.test.js scripts/eval/judged/shape-loop.test.js
+✔ CR1-7: with no state folder the record says the hook was not installed, and ask-aegis, the desk and the chat say so (238.7135ms)
+✔ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (2.726292ms)
+✔ CR1-7: a stale TMPDIR still gets a state folder and a hook (1.116584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.967334
+exit 0

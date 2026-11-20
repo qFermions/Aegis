@@ -214,7 +214,8 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
   const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
-  const denied = shapeFile ? [...caseDirs, path.dirname(path.resolve(shapeFile))] : caseDirs;
+  // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
+  const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];
   if (resume) args.push('--resume', resume);
   if (!persist) args.push('--no-session-persistence');

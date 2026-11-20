@@ -24,7 +24,7 @@ const backends = require('./eval/judged/backends.js');
 const { REPO_ROOT } = require('./eval/judged/paths.js');
 const chat = require('./aegis-chat.js');
 const { TOOL_NAMES, mcpConfig, typedHooks } = require('./mcp/aegis-tools/session.js');
-const { shapeHooks } = require('./demo/shape-check.js');
+const { shapeHooks, shapeDirForms } = require('./demo/shape-check.js');
 
 // What every chat session gets, written out from backends.js's exports rather than from the command. The
 // whole ~/aegis-asks folder is denied (review round 1, finding 2), so a chat never reads saved answers. Since batch 11
@@ -37,7 +37,7 @@ const { shapeHooks } = require('./demo/shape-check.js');
 // hook in the inline --settings; chatArgs alone passes none
 // shape (batch 13, so this helper changed): the state file of the shape check's Stop hook a chat started by main() carries,
 // with its folder denied to reads; chatArgs alone passes none
-const ISOLATED = (home, model = backends.PINNED_MODEL, audit = null, typed = null, shape = null) => ['--tools', ...backends.SUT_TOOLS, '--allowedTools', ...backends.SUT_TOOLS, ...TOOL_NAMES, '--disallowedTools', 'Bash', ...backends.WEB_TOOLS, ...backends.isolationArgs({ runRoot: path.join(home, 'aegis-asks'), ...(shape ? { caseDirs: [path.dirname(shape)] } : {}), mcpConfig: mcpConfig({ auditFile: audit, typedFile: typed }), ...(typed || shape ? { hooks: { ...(typed ? typedHooks(typed) : {}), ...(shape ? shapeHooks(shape) : {}) } } : {}) }), '--model', model];
+const ISOLATED = (home, model = backends.PINNED_MODEL, audit = null, typed = null, shape = null) => ['--tools', ...backends.SUT_TOOLS, '--allowedTools', ...backends.SUT_TOOLS, ...TOOL_NAMES, '--disallowedTools', 'Bash', ...backends.WEB_TOOLS, ...backends.isolationArgs({ runRoot: path.join(home, 'aegis-asks'), ...(shape ? { caseDirs: shapeDirForms(shape) } : {}), mcpConfig: mcpConfig({ auditFile: audit, typedFile: typed }), ...(typed || shape ? { hooks: { ...(typed ? typedHooks(typed) : {}), ...(shape ? shapeHooks(shape) : {}) } } : {}) }), '--model', model];
 // null in the chat in the asker's voice, which carries no shape hook (code review 1, finding 5)
 const shapeOf = (argv) => { const stop = JSON.parse(argv[argv.indexOf('--settings') + 1]).hooks.Stop; return stop ? stop[0].hooks[0].args[1] : null; };
 function auditOf(argv) {

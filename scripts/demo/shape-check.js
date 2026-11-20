@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { makeTempDir, systemTempDir } = require('../temp-dir.js');
 const { fixCard, slotsOver, PARTS, STEP_BUDGET, CARD_HEADING, NEXT_SECTION } = require('./answer.js');
 const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
@@ -153,11 +154,26 @@ function shapeHooks(stateFile) {
 
 // A state file for one session: in a new 0700 folder under the system temporary folder, outside the repository; the
 // launcher denies the folder to the session's reads (backends.sutArgs). The hook creates the file at the first stop.
-// null when the folder cannot be made: the session then runs with no hook (nothing is sent back) and the launcher still
-// names any fault in the answer's first line.
+// Made by the repository's makeTempDir, which falls back to the system's temporary folder when TMPDIR names a missing one
+// (code review 1, finding 7). null when no folder can be made at all: the session then runs with no hook (nothing is sent
+// back), the record says the hook was not installed, and the launcher still names any fault in the answer's first line.
 const SHAPE_DIR_PREFIX = 'aegis-shape-';
 function newShapeFile() {
-  try { return path.join(fs.mkdtempSync(path.join(os.tmpdir(), SHAPE_DIR_PREFIX)), 'state.json'); } catch { return null; }
+  try { return path.join(makeTempDir(SHAPE_DIR_PREFIX), 'state.json'); } catch { return null; }
+}
+// Every form of the state folder a session could read it by (the breaker's F8): as given, as resolved, and through each
+// known temporary-folder link whose target holds it (with TMPDIR=/private/tmp the folder is also /tmp/<name>).
+function shapeDirForms(file) {
+  const dir = path.dirname(path.resolve(file));
+  let real = dir;
+  try { real = fs.realpathSync(dir); } catch { /* the form given */ }
+  const forms = new Set([dir, real]);
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp']) {
+    let rootReal = null;
+    try { rootReal = fs.realpathSync(root); } catch { continue; }
+    if (real.startsWith(`${rootReal}${path.sep}`)) forms.add(path.join(root, real.slice(rootReal.length + 1)));
+  }
+  return [...forms];
 }
 // Removes the folder newShapeFile made, and only such a folder.
 function dropShapeFile(file) {
@@ -235,12 +251,18 @@ function shapeRecord({ state, answer, endedAt = Date.now(), stdout = '', totalCo
 // What a launcher that owns its output does when the session has ended: read the hook's count, check the answer itself,
 // and return it with any fault still there named in its first line, beside the record. Deterministic code, not a request
 // to the model, so a hook that crashed, timed out or never ran still leaves the fault named.
+// file null: no state folder could be made, so the session had no hook; the record says so (code review 1, finding 7).
 function finishAnswer({ file, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
   const record = shapeRecord({ state: file ? readShapeState(file) : null, answer, endedAt, stdout, totalCost });
+  if (!file) record.hook = HOOK_NOT_INSTALLED;
   return { answer: withFaultLine(answer, shapeFaults(answer), record.sends), shape: record };
 }
+const HOOK_NOT_INSTALLED = 'not installed';
+// What ask-aegis, the desk and the chat say on stderr when no hook could be installed.
+const NOT_INSTALLED_NOTE = 'the shape check could not be installed (no temporary folder could be made), so an answer that breaks its shape is not sent back';
 
 module.exports = {
   FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
-  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
+  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, shapeDirForms, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
+  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE,
 };

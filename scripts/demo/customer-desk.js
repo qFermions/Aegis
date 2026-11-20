@@ -212,6 +212,7 @@ async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
   let written = false;
   if (ctx.tools) { try { ctx.writeTyped(typedFileFor(debugFile), typed); written = true; } catch { /* no typed file */ } }
   const shapeFile = shapeCheck.newShapeFile();
+  if (!shapeFile) ctx.io.err(`customer-desk: ${shapeCheck.NOT_INSTALLED_NOTE}.\n`);
   try {
     const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools, shapeFile, written), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
     const endedAt = Date.now();

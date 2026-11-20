@@ -217,3 +217,14 @@ test('round 2: a state folder under /private/var is denied in its /var form too'
   assert.ok(forms.includes('/var/folders/zz/abc/T/aegis-shape-test01'), 'the form through the /var link');
   return undefined;
 });
+
+// Code review 3, finding 12 (CR3-12). The folder check of assertShapeHook took the system temporary folder for every
+// entry point, so a state folder made outside the TMPDIR given passed it. Wrong implementation this catches: the fallback
+// form accepted where the run did not fall back to it (only the stale-TMPDIR test, CR1-7, makes it there).
+test('CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check', (t) => {
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  process.env.TMPDIR = tempDir(t, 'shape-wall-tmpdir-');
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: path.join(systemTempDir(), 'aegis-shape-elsewhere', 'state.json') });
+  assert.throws(() => assertShapeHook(args, 'elsewhere'), /elsewhere: under the system temporary folder/);
+});

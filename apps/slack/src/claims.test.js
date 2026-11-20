@@ -7,7 +7,8 @@ const test = require('node:test');
 const { lookupClaimProblems } = require('./claims.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 
-const entry = (kind, ok = true) => ({ kind, query: kind === 'directory' ? 'UA0000001' : 'FAKEA1MAC0001', ok, summary: `${kind} read` });
+// an ok read here found its record (found true), as lookups.js logs one; a failed read found nothing to say (found null)
+const entry = (kind, ok = true) => ({ kind, query: kind === 'directory' ? 'UA0000001' : 'FAKEA1MAC0001', ok, found: ok ? true : null, summary: `${kind} read` });
 const JAMF = [entry('jamf')];
 const FLEET = [entry('fleet')];
 const DIRECTORY = [entry('directory')];
@@ -74,6 +75,16 @@ test('a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fl
   assert.ok(passes('I checked Jamf, Fleet and the directory.', [...JAMF, ...FLEET, ...DIRECTORY]));
   assert.ok(passes('Jamf shows your Mac as enrolled, and Fleet shows it online.', [...JAMF, ...FLEET]));
   assert.ok(fails('Jamf shows your Mac as enrolled, and Fleet shows it online.', JAMF));
+});
+
+// Breaker C1. Catches: a claim held to the kind of read only, not to what it returned, so a directory read that found no
+// person backs "Your account is locked." and a Jamf read that found no record backs "Jamf shows your Mac as enrolled.".
+test('a lookup that found nothing backs no claim', () => {
+  const nothing = (kind) => ({ ...entry(kind), found: false });
+  assert.ok(fails('Your account is locked.', [nothing('directory')]));
+  assert.ok(fails('Jamf shows your Mac as enrolled.', [nothing('jamf')]));
+  assert.ok(fails('Your laptop last checked in on Tuesday.', [nothing('fleet'), nothing('jamf')]));
+  assert.ok(passes('Jamf shows your Mac as enrolled.', [nothing('jamf'), entry('jamf')]), 'another read of that kind that found its record backs it');
 });
 
 // Catches: a check that fails every sentence naming Jamf or a device: what the asker said, a read not made, an

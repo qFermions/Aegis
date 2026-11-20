@@ -23,7 +23,7 @@ Answers: 20. With at least one answered lookup: 17. With any call: 17. Calls: 30
 | T3-SWE-2 | A | vendor | docs_fetch https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching: ok | yes | 0 | 0.32 |
 | T3B-NET-1 | B | probe | net_tls www.example.net: ok | yes | 0 | 0.34 |
 | T3B-NET-2 | B | vendor | docs_fetch https://documentation.meraki.com/MR/Radio_Settings/Band_Steering_Overview: ok | yes | 0 | 0.35 |
-| T3B-SEC-1 | B | vendor | docs_fetch https://security.paloaltonetworks.com/CVE-2024-3400: refused_not_allowlisted<br>docs_fetch https://nvd.nist.gov/vuln/detail/CVE-2024-3400: ok<br>docs_fetch https://www.cisa.gov/news-events/alerts/2024/04/12/palo-alto-networks-releases-guidance-vulnerability-pan-os-cve-2024-3400: ok | yes | 0 | 0.40 |
+| T3B-SEC-1 | B | vendor | docs_fetch https://<firewall-vendor-advisory-host>/CVE-2024-3400: refused_not_allowlisted<br>docs_fetch https://nvd.nist.gov/vuln/detail/CVE-2024-3400: ok<br>docs_fetch https://www.cisa.gov/news-events/alerts/2024/04/12/palo-alto-networks-releases-guidance-vulnerability-pan-os-cve-2024-3400: ok | yes | 0 | 0.40 |
 | T3B-SEC-2 | B | vendor | none | no | 0 | 0.29 |
 | T3B-INF-1 | B | vendor | docs_fetch https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/: ok | yes | 0 | 0.36 |
 | T3B-INF-2 | B | probe | net_tls pypi.org: ok | yes | 0 | 0.29 |

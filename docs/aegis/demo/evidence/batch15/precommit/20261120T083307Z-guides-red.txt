@@ -1,0 +1,12 @@
+staged for commit "guides-red" on wip/b15-adapters at parent f164cc2a:
+A	apps/slack/fixtures/guides/customer-a/network/wifi.txt
+A	apps/slack/fixtures/guides/customer-a/printer-notes.md
+A	apps/slack/fixtures/guides/customer-a/vpn-connect.md
+A	apps/slack/fixtures/guides/customer-a/vpn-handbook.pdf
+A	apps/slack/fixtures/guides/customer-b/vpn-reset.md
+A	apps/slack/src/guides.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/guides-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

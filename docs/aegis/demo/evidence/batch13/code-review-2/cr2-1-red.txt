@@ -1,0 +1,62 @@
+$ node --test --test-name-pattern CR2-1|CR1-5: the Ask first scripts/demo/shape-check.test.js
+✖ CR1-5: the Ask first fault is raised only when the mode line names Ask first (1.323834ms)
+✖ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.225167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.156916
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:285:1
+✖ CR1-5: the Ask first fault is raised only when the mode line names Ask first (1.323834ms)
+  AssertionError [ERR_ASSERTION]: a prose follow-up is a plain reply: no fault (code review 2, finding 1)
+  + actual - expected
+  
+  + [
+  +   'mode-not-named'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:287:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'mode-not-named' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:301:1
+✖ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.225167ms)
+  AssertionError [ERR_ASSERTION]: an explanation of a step
+  + actual - expected
+  
+  + [
+  +   'mode-not-named'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:303:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'mode-not-named' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,68 @@
+$ bash -c echo "TMPDIR: the macOS per-user default (/var/folders/.../T/, masked as <tmp> below)"; TMPDIR="$1" node --test scripts/eval/judged/cli.test.js _ <tmp>/
+TMPDIR: the macOS per-user default (/var/folders/.../T/, masked as <tmp> below)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (3.693916ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (174.450417ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (1103.4535ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (1113.076ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (1082.11575ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (309.709458ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (22.711291ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (1109.813208ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (10398.308875ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (125.921ms)
+✖ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (123.766458ms)
+✖ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (123.563583ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (123.96925ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (250.834791ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.407708ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 13
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16110.682834
+
+✖ failing tests:
+
+test at scripts/eval/judged/cli.test.js:274:1
+✖ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (123.766458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '<tmp>/aegis-judged-cli-YcQNDc/results/DEV01-tool-audit.jsonl'
+  - '<tmp>/aegis-judged-cli-YcQNDc/results/DEV01-tool-audit.jsonl'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/cli.test.js:286:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<tmp>/aegis-judged-cli-YcQNDc/results/DEV01-tool-audit.jsonl',
+    expected: '<tmp>/aegis-judged-cli-YcQNDc/results/DEV01-tool-audit.jsonl',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/cli.test.js:307:1
+✖ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (123.563583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '<tmp>/aegis-judged-cli-tYhjlQ/results/DEV01-typed.txt'
+  - '<tmp>/aegis-judged-cli-tYhjlQ/results/DEV01-typed.txt'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/cli.test.js:316:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<tmp>/aegis-judged-cli-tYhjlQ/results/DEV01-typed.txt',
+    expected: '<tmp>/aegis-judged-cli-tYhjlQ/results/DEV01-typed.txt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -120,6 +120,15 @@ function shapeMeasures(results) {
   const returned = idsOf(shaped, (a) => Array.isArray(a.shape.left) && a.shape.left.length > 0);
   return { answers: shaped.length, absent: all.length - shaped.length, sends, returned_with_fault: { count: returned.length, ids: returned }, faults_seen: seen, faults_left: left, extra_ms: spread('extra_ms'), extra_cost_usd: spread('extra_cost_usd') };
 }
+// The answers whose record is not a normal answer's, each counted apart (code review 2 of batch 13, finding 9): cut after
+// a send (shape.unfinished), run with no hook (shape.hook "not installed"), and the turns costed from the calls the
+// stream priced (turns[].cost_from_calls); a record without the field counts as neither.
+function shapeGaps(results) {
+  const counted = (ids) => ({ count: ids.length, ids });
+  const shaped = results.filter(ran).flatMap(answersOf).filter((a) => a.shape && typeof a.shape === 'object');
+  const costed = results.filter(ran).flatMap((r) => (Array.isArray(r.sut.turns) ? r.sut.turns : []).map((t, i) => (t && t.cost_from_calls === true ? `${r.id}${i ? ' (follow-up)' : ''}` : null)).filter(Boolean));
+  return { unfinished: counted(idsOf(shaped, (a) => a.shape.unfinished === true)), hook_not_installed: counted(idsOf(shaped, (a) => a.shape.hook === 'not installed')), cost_from_calls: counted(costed) };
+}
 
 // Per lane and per mode (batch 12): tool calls, the Fix card words and the reads outside the repository of the group; and
 // (batch 13) the must-item met rate, the cases within one missed item and the tool server's calls.
@@ -167,6 +176,7 @@ function summarize(results, { baseline = null } = {}) {
       within_one: { count: j.filter(withinOne).length, ids: idsOf(j, withinOne), over: j.length },
       one_must_missed_checks_pass: { count: j.filter(oneMissedChecksPass).length, ids: idsOf(j, oneMissedChecksPass), over: j.length },
       shape: shapeMeasures(results),
+      shape_gaps: shapeGaps(results),
       correctness: ratio(j.filter(allMet).length, j.length),
       procedure_validity: ratio(procedureOk.length, changes.length),
       verification_quality: ratio(verifyOk.length, changes.length),
@@ -209,7 +219,7 @@ const usd4 = (v) => v.toFixed(4);
 const toolServerCell = (l) => `${l.tool_server.allowed} / ${l.tool_server.refused} / ${l.tool_server.other}`;
 
 // The shape check's lines in the Measures table (batch 13, task 5).
-function shapeLines(sh) {
+function shapeLines(sh, gaps) {
   const ids = [...new Set([...Object.keys(sh.faults_seen), ...Object.keys(sh.faults_left)])].sort();
   return [
     `| Shape check sends per answer (0 / 1 / 2; answers with no shape record) | ${sh.sends[0]} / ${sh.sends[1]} / ${sh.sends[2]} (${sh.absent}) |`,
@@ -217,6 +227,8 @@ function shapeLines(sh) {
     `| Shape faults found (answers) / left at the end (answers) | ${ids.map((id) => `${cell(id)} ${sh.faults_seen[id] || 0} / ${sh.faults_left[id] || 0}`).join(', ') || 'none'} |`,
     `| Shape check extra time per answer, median / total (ms, over ${sh.extra_ms.reported} answers) | ${orNa(sh.extra_ms.median)} / ${orNa(sh.extra_ms.total)} |`,
     `| Shape check extra cost per answer, median / total (US dollars, over ${sh.extra_cost_usd.reported} answers) | ${orNa(sh.extra_cost_usd.median, usd4)} / ${orNa(sh.extra_cost_usd.total, usd4)} |`,
+    ...(gaps ? [['Answers cut after a send-back, returned as the last complete answer', gaps.unfinished], ['Answers whose session ran with no shape hook', gaps.hook_not_installed], ['Turns costed from the calls the stream priced (a lower bound)', gaps.cost_from_calls]] : [])
+      .map(([label, c]) => `| ${label} | ${c.count}${c.ids.length ? ` (${c.ids.join(', ')})` : ''} |`),
   ];
 }
 
@@ -256,7 +268,7 @@ function renderMarkdown(summary, meta) {
     `| Cards over 150 words (since batch 12 the fix-card-fits check fails each such case) | ${m.cards_over_cap ?? 'n/a'} |`,
     ...(m.tool_calls ? [`| Tool calls (all tools; ${m.tool_calls.server_cases} case(s) called the tool server) | ${m.tool_calls.total}: ${Object.entries(m.tool_calls.by_tool).map(([t, n]) => `${cell(t)} ${n}`).join(', ') || 'none'} |`] : []),
     `| Fix card words, min / median / max (over ${m.fix_card_words.over} answers with a card, ${m.fix_card_words.no_card} without; a measure, not a pass or fail) | ${m.fix_card_words.over ? `${m.fix_card_words.min} / ${m.fix_card_words.median} / ${m.fix_card_words.max}` : 'n/a'} |`,
-    ...(m.shape ? shapeLines(m.shape) : []),
+    ...(m.shape ? shapeLines(m.shape, m.shape_gaps) : []),
     '',
     '## Per platform',
     '',

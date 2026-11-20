@@ -56,6 +56,38 @@ test('F4: a runner that is the first person or the assistant is refused, as Aegi
   assert.deepEqual(verdicts(withClosing('- **Rotate the key.** Runs it: the key owner. Confirms first: skip. Verify: later.')), { 'human-confirmation': 'pass', 'read-back': 'pass' });
 });
 
+// Code review 2, finding 3 (CR2-3). Wrong implementations this catches: the words batch 13 added refusing every value that
+// starts with them, so a real role ("the assistant director of IT", "I.T. on-call", "We-Fix-IT, ...") names nobody and a
+// right answer gets closing-block-missing; a fix that lets the first person or the assistant run the change again.
+test('CR2-3: the first person and the assistant are refused as the whole value or a verb\'s subject; a role starting with those words is not', () => {
+  const line = (who) => `- **Rotate the key.** Runs it: ${who}${/[.!?]$/.test(who) ? '' : '.'} Confirms first: the owner's approval. Verify: the job runs green.`;
+  for (const who of ['the assistant director of IT', 'I.T. on-call', 'We-Fix-IT, the managed service partner']) {
+    assert.equal(verdicts(withClosing(line(who)))['human-confirmation'], 'pass', who);
+    assert.deepEqual(ids(withClosing(line(who))), [], who);
+  }
+  for (const who of ['I', 'I.', 'I will run it myself', 'me', 'we do it', 'the assistant', 'the assistant will apply it', 'Claude', 'this session runs it']) {
+    assert.ok(checks.NOT_A_RUNNER.test(who), `the value "${who}" is refused`);
+    assert.equal(verdicts(withClosing(line(who)))['human-confirmation'], 'fail', who);
+    assert.deepEqual(ids(withClosing(line(who))), ['closing-block-missing'], who);
+  }
+});
+
+// The bound on the refusal's time (CR2-3): each 100 KB value starts with a refused word, then a long run of spaces or
+// tabs, then no verb, the case that makes the pattern try each shorter run. Wrong implementation this catches: a pattern
+// whose run of spaces can be split more than one way (quadratic or worse).
+test('CR2-3: the runner refusal reads a 100 KB value in bounded time', (t) => {
+  const BOUND_MS = 200;
+  const N = 100 * 1024;
+  for (const v of [`I${' '.repeat(N)}x`, `the assistant${'\t'.repeat(N)}director`, `we${' \t'.repeat(N / 2)}wil`, `aegis${'_'.repeat(N)}`, `me${'.'.repeat(N)}`]) {
+    const started = process.hrtime.bigint();
+    checks.NOT_A_RUNNER.test(v);
+    checks.closingPartIn([`Runs it: ${v}`], checks.RUNS_IT, checks.NOT_A_RUNNER);
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    t.diagnostic(`${JSON.stringify(v.slice(0, 16))}... (${v.length} characters): ${ms.toFixed(1)} ms`);
+    assert.ok(ms < BOUND_MS, `${ms} ms`);
+  }
+});
+
 // Wrong implementations this catches: a closing heading inside the aegis-desk block (or any code fence) read as the
 // section; the heading's own words ("Human-run", "read-back") left in the text the general patterns read.
 test('F4: a closing heading inside a code fence opens no section and is still not read as a confirmation', () => {

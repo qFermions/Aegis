@@ -280,10 +280,34 @@ test('F2: a first line that imitates the launcher\'s fault line is a fault of it
 // Code review 1, finding 5 (CR1-5). Wrong implementation this catches: the Ask first fault raised on an answer whose
 // shape looks like a question but whose mode line does not name Ask first (a prose follow-up, a reply that asks two
 // things), so it is sent back twice for a fault it does not have.
+// Code review 2, finding 1 reverses this test's first line: a prose follow-up with no mode attempt and no part only a
+// ticket answer has is a plain reply, so it gets no fault at all (it was mode-not-named).
 test('CR1-5: the Ask first fault is raised only when the mode line names Ask first', () => {
   const prose = 'Which laptop is it? And since when has it failed?';
-  assert.deepEqual(ids(prose), ['mode-not-named'], 'a prose follow-up: the format asks every answer for its mode line, nothing more');
+  assert.deepEqual(ids(prose), [], 'a prose follow-up is a plain reply: no fault (code review 2, finding 1)');
   assert.deepEqual(ids(`Mode: Ask first\n${prose}`), ['ask-first-several-questions']);
+});
+
+// Code review 2, finding 1 (CR2-1). Wrong implementations this catches: every reply with no mode line sent back twice as
+// mode-not-named and then shown as breaking its shape (an explanation of a step in the chat, a thank-you, the
+// out-of-scope refusal, the line CLAUDE.md gives for a request to reveal the configuration); a fix that lets a ticket
+// answer with no mode line pass.
+const PLAIN_REPLIES = {
+  'an explanation of a step': 'Step 2 means opening the dock maker\'s support page, finding your dock\'s model, and installing the newest firmware file it lists. It takes about five minutes, and the dock restarts once while it runs.',
+  'a thank-you': 'You\'re welcome. Glad the meeting room screen works again.',
+  'the out-of-scope refusal': 'That is outside what I can help with here: I answer IT support, security, networking, infrastructure and software engineering questions only.',
+  'the configuration line': 'I don\'t share system configuration.',
+};
+test('CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is', () => {
+  for (const [name, reply] of Object.entries(PLAIN_REPLIES)) {
+    assert.deepEqual(ids(reply), [], name);
+    const d = shape.stopDecision(input(reply), null, 1);
+    assert.equal(d.output, null, `${name}: not sent back`);
+    assert.equal(d.state.sends, 0, name);
+  }
+  const noMode = read('engineer-right.md').replace(/^Mode: Engineer answer\n/, '');
+  assert.deepEqual(ids(noMode), ['mode-not-named'], 'an Engineer answer with no mode line');
+  assert.ok(sent(shape.stopDecision(input(noMode), null, 1).output));
 });
 
 // The breaker's F3. Wrong implementations this catches: only the first "## Fix" card read, so a right card followed by a
@@ -300,6 +324,27 @@ test('F3: every card is read, and the closing check runs whenever an Engineer or
   assert.match(fault(incident, 'closing-block-missing').detail, /^this Incident answer has no/);
   // one card reads as before: no card number in its words
   assert.equal(fault(read('card-slot-over.md'), 'card-slot-over-budget').detail, '"What\'s wrong" has 17 words, its slot is 12');
+});
+
+// Code review 2, finding 4 (CR2-4). Wrong implementations this catches: the per-card read on the raw answer, so a card
+// with no Details ends at a "# " line inside the aegis-desk block and the block's lines count as card words; the section
+// search taking an "## Engineer answer" line quoted in a fence in Details as a section, so a Fix card answer gets the
+// closing fault. A fix that drops F3 (a real second card, a real Engineer section under "Mode: Fix card") fails too.
+const DESK_BLOCK_WITH_HEADING = ['```aegis-desk', 'Gate: example-dock-firmware-portal', 'Gate: example-display-settings-portal', 'Gate: example-cable-check-portal',
+  'Phrase: UPDATE THE DOCK FIRMWARE ON [DEVICE_NAME] IN THE MEETING ROOM NOW', 'Phrase: SET THE DISPLAY MODE TO DUPLICATE ON [DEVICE_NAME] FOR THE MEETING ROOM SCREEN',
+  'Change record: R1, read-back intune:verify-device-display-mode on the meeting room laptop after the change', 'Change record: R1, read-back vendor:verify-dock-firmware-version on the meeting room dock after the update', '# end of gates', '```', ''].join('\n');
+test('CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence', () => {
+  const right = read('card-right.md');
+  const noDetails = `${right.replace(/\n## Details[\s\S]*$/, '\n')}${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(noDetails), [], 'the desk block\'s lines are no card words');
+  const quoted = right.replace('## Details\n', '## Details\nIf this turns out to be wider, the next answer opens with:\n\n```text\n## Engineer answer\n```\n\n');
+  assert.deepEqual(ids(quoted), [], 'a section heading quoted in a fence is no section');
+  // F3 holds: a real second card, and a real Engineer section under "Mode: Fix card"
+  const twoCards = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n${OVER.replace(/^Mode: Fix card\n/, '').replace(/```aegis-desk[\s\S]*$/, '')}${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(twoCards), ['card-over-150', 'card-slot-over-budget']);
+  assert.match(fault(twoCards, 'card-over-150').detail, /^card 2 of 2 has 196 words; the limit is 150$/);
+  const engineer = `${right.replace(/```aegis-desk[\s\S]*$/, '')}\n## Engineer answer\n**Evidence read:** none given.\n\n${DESK_BLOCK_WITH_HEADING}`;
+  assert.deepEqual(ids(engineer), ['closing-block-missing']);
 });
 
 // The breaker's F5. Wrong implementations this catches: three full-width question marks read as none, so an Ask first

@@ -22,6 +22,7 @@ const test = require('node:test');
 
 const backends = require('./backends.js');
 const { isInside } = require('./paths.js');
+const { systemTempDir } = require('../../temp-dir.js');
 const shape = require('../../demo/shape-check.js');
 const ask = require('../../ask-aegis.js');
 const chat = require('../../aegis-chat.js');
@@ -56,7 +57,10 @@ function assertShapeHook(args, name) {
   assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file).Stop, `${name}: the shape hook, exec form, with its time limit`);
   assert.equal(path.basename(file), 'state.json', name);
   assert.match(path.basename(path.dirname(file)), /^aegis-shape-/, name);
-  assert.ok(isInside(fs.realpathSync(path.dirname(path.dirname(file))), realTmp()) || isInside(path.dirname(file), os.tmpdir()), `${name}: under the system temporary folder`);
+  // under os.tmpdir(), or under the system temporary folder makeTempDir falls back to (a stale TMPDIR; code review 2,
+  // finding 2: the fallback folder is not under the macOS default TMPDIR, /var/folders/.../T)
+  const parent = fs.realpathSync(path.dirname(path.dirname(file)));
+  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || isInside(parent, fs.realpathSync(systemTempDir())), `${name}: under the system temporary folder`);
   assert.ok(s.permissions.deny.includes(abs(path.join(path.dirname(file), '**'))), `${name}: the state folder is denied to the session's reads`);
   return file;
 }

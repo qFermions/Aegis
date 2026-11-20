@@ -154,6 +154,17 @@ test('C: scripts/eval/judged/backends.js (the wall of every sealed session) is t
   assert.equal(run(other, ['main'])[0], 'tier=B');
 });
 
+// Batch 15. Wrong configuration it catches: the Slack front door (apps/slack/**: it posts to Slack, holds the auto-post
+// switch's check and starts sealed sessions) left at tier A as everything else, or its lockfile left at A because the root
+// package-lock.json glob matches the root file only.
+test('C: apps/slack/** (the Slack front door: posts to Slack, starts sealed sessions) is tier C, its tests and lockfile too', () => {
+  for (const file of ['apps/slack/src/post.js', 'apps/slack/src/app.test.js', 'apps/slack/package-lock.json']) {
+    const cwd = sandbox();
+    commit(cwd, [file, 'docs/notes.md']);
+    assert.deepEqual(run(cwd, ['main']), ['tier=C', file]);
+  }
+});
+
 test('one C path wins over many B paths, and only the C path is listed', () => {
   const cwd = sandbox();
   const many = Array.from({ length: 12 }, (_, i) => `scripts/eval/case-${i}.js`);

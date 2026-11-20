@@ -1,0 +1,85 @@
+'use strict';
+// config.js: the Slack front door's config file (batch 15, apps/slack/DESIGN.md).
+//
+// { "stateDir": "<absolute folder outside the repository>", "autoPost": false,
+//   "customers": [{ "id", "teamId", "helpChannels": [ids], "itChannel", "guidesDir": "<absolute folder>",
+//                   "directory": { "kind": "fake", "file" }, "devices": { "jamf": settings or null, "fleet": settings or null } }] }
+//
+// The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
+// or one customer id twice, guides folders that are the same, nested or reached through a link, an IT channel that is a
+// help channel (the internal note would land where the asker reads it), and a state folder inside the repository.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { insideRepo } = require('../../../scripts/ask-aegis.js');
+const { isInside, foldCase } = require('../../../scripts/eval/judged/paths.js');
+
+class ConfigError extends Error {
+  constructor(message) { super(message); this.name = 'ConfigError'; }
+}
+
+// Slack ids are capital letters and digits; a customer id names files, so it is a plain name.
+const SLACK_ID = /^[A-Z0-9]{2,32}$/;
+const CUSTOMER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const fail = (message) => { throw new ConfigError(message); };
+
+function realDir(dir, what) {
+  if (typeof dir !== 'string' || !path.isAbsolute(dir)) fail(`${what} must be an absolute path`);
+  try {
+    if (!fs.statSync(dir).isDirectory()) fail(`${what} is not a folder: ${dir}`);
+    return fs.realpathSync(dir);
+  } catch (e) {
+    if (e instanceof ConfigError) throw e;
+    return fail(`${what} does not exist: ${dir}`);
+  }
+}
+
+function checkCustomer(c, i) {
+  const at = `customers[${i}]`;
+  if (!c || typeof c !== 'object') fail(`${at} must be an object`);
+  if (typeof c.id !== 'string' || !CUSTOMER_ID.test(c.id)) fail(`${at}: the customer id must be letters, digits, - or _`);
+  if (typeof c.teamId !== 'string' || !SLACK_ID.test(c.teamId)) fail(`${at}: the team id must be a Slack id (capital letters and digits)`);
+  if (!Array.isArray(c.helpChannels) || !c.helpChannels.length || !c.helpChannels.every((ch) => typeof ch === 'string' && SLACK_ID.test(ch))) fail(`${at}: helpChannels must be a list of Slack channel ids`);
+  if (typeof c.itChannel !== 'string' || !SLACK_ID.test(c.itChannel)) fail(`${at}: the IT channel must be a Slack channel id`);
+  const dir = c.directory;
+  if (!dir || dir.kind !== 'fake' || typeof dir.file !== 'string' || !dir.file) fail(`${at}: directory must be { "kind": "fake", "file": "<path>" }`);
+  const devices = c.devices || {};
+  for (const k of ['jamf', 'fleet']) if (devices[k] !== undefined && devices[k] !== null && typeof devices[k] !== 'object') fail(`${at}: devices.${k} must be an object or null`);
+  return { id: c.id, teamId: c.teamId, helpChannels: [...c.helpChannels], itChannel: c.itChannel, guidesDir: c.guidesDir, directory: { kind: 'fake', file: dir.file }, devices: { jamf: devices.jamf || null, fleet: devices.fleet || null } };
+}
+
+function loadConfig(file) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return fail(`cannot read the config file (${e.code || 'error'}): ${file}`); }
+  let raw;
+  try { raw = JSON.parse(text); } catch { return fail(`the config file is not valid JSON: ${file}`); }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('the config file must hold one JSON object');
+  if (raw.autoPost !== undefined && typeof raw.autoPost !== 'boolean') fail('autoPost must be true or false (no quotes); leave it out for false');
+  if (typeof raw.stateDir !== 'string' || !path.isAbsolute(raw.stateDir)) fail('the state folder (stateDir) must be an absolute path');
+  if (insideRepo(raw.stateDir)) fail('the state folder (stateDir) is inside the Aegis repository; name a folder outside it');
+  if (!Array.isArray(raw.customers) || !raw.customers.length) fail('customers must be a list of at least one customer');
+  const customers = raw.customers.map(checkCustomer);
+
+  const seen = (key, what) => {
+    const all = customers.map((c) => c[key]);
+    const twice = all.find((v, i) => all.indexOf(v) !== i);
+    if (twice) fail(`two customers have the same ${what}: ${twice}`);
+  };
+  seen('id', 'customer id');
+  seen('teamId', 'team id');
+  const help = new Set(customers.flatMap((c) => c.helpChannels));
+  for (const c of customers) if (help.has(c.itChannel)) fail(`the IT channel of ${c.id} is also a help channel; the IT note would be posted where the asker reads it`);
+  // compared by real path, so a link to another customer's folder counts as that folder
+  const reals = customers.map((c) => foldCase(realDir(c.guidesDir, `the guides folder of ${c.id}`)));
+  reals.forEach((a, i) => reals.forEach((b, j) => {
+    if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
+  }));
+  return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, customers };
+}
+
+function customerForTeam(config, teamId) {
+  return (config && Array.isArray(config.customers) && config.customers.find((c) => c.teamId === teamId)) || null;
+}
+
+module.exports = { loadConfig, customerForTeam, ConfigError };

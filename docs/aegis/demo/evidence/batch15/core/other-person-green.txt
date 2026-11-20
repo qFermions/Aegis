@@ -1,0 +1,18 @@
+$ node --test apps/slack/src/app.test.js
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (68.766458ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (41.459417ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (28.295791ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (42.15975ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (1.103416ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (29.619208ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (17.294584ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (14.1565ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 401.871916
+exit 0

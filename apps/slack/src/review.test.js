@@ -1,0 +1,101 @@
+'use strict';
+require('../../../scripts/adapters/socket-tripwire.js');
+// review.test.js: the person's side of the outbox (batch 15, apps/slack/DESIGN.md): list, show, edit, approve, reject and
+// post a draft. Run in process through main(argv, env, deps) with a fake poster or a recording client maker.
+// Run: node --test apps/slack/src/review.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const review = require('./review.js');
+const { Outbox } = require('./outbox.js');
+const { ThreadStore } = require('./threads.js');
+const { fakePoster } = require('./fakes.js');
+
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+
+// A config file with one placeholder customer, its state folder holding one draft, and a run() that captures the output.
+function world() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-review-'));
+  made.push(root);
+  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] };
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(config));
+  const outbox = new Outbox(config.stateDir);
+  const draft = outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your printer is not broken.', itNote: 'Mode: Fix card', lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: 'account found' }], problems: ['reply: it has a list'] });
+  const run = async (args, env = {}, deps = {}) => {
+    const out = [];
+    const err = [];
+    const code = await review.main([...args, '--config', file], env, { out: (s) => out.push(s), err: (s) => err.push(s), ...deps });
+    return { code, out: out.join(''), err: err.join('') };
+  };
+  return { root, file, outbox, threads: new ThreadStore(config.stateDir), draft, run };
+}
+
+// Wrong implementation it catches: show that leaves out the lookup log or the problems, so a person approves a draft
+// without seeing what its claims were held to or what its checks found.
+test('list and show: the draft with its reply, note, lookup log, problems and history', async () => {
+  const w = world();
+  const list = await w.run(['list']);
+  assert.equal(list.code, 0);
+  assert.match(list.out, new RegExp(`${w.draft.id}\\s+draft\\s+cust-a`));
+  assert.match(list.out, /1 problem/);
+  const show = await w.run(['show', w.draft.id]);
+  assert.equal(show.code, 0);
+  for (const part of ['Your printer is not broken.', 'Mode: Fix card', '1. directory U0ASKER: ok: account found', '- reply: it has a list', 'aegis drafted']) assert.ok(show.out.includes(part), `${part} in:\n${show.out}`);
+  assert.equal((await w.run(['show', 'no-such-id'])).code, 1);
+});
+
+// Wrong implementation it catches: a change made with no --by (the history loses who), an approval that hides the problems
+// it was given with, and an edit that leaves the old approval standing.
+test('edit, approve and reject need --by; each change is in the history; approve names the problems', async () => {
+  const w = world();
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'Your printer is not broken: its queue is stuck.\n');
+  assert.equal((await w.run(['approve', w.draft.id])).code, 1);
+  assert.equal(w.outbox.get(w.draft.id).status, 'draft', 'nothing changed without a name');
+  const approved = await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  assert.equal(approved.code, 0);
+  assert.match(approved.out, /reply: it has a list/);
+  assert.equal((await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2'])).code, 0);
+  const d = w.outbox.get(w.draft.id);
+  assert.equal(d.askerReply, 'Your printer is not broken: its queue is stuck.');
+  assert.equal(d.status, 'draft');
+  assert.equal((await w.run(['reject', w.draft.id, '--by', 'tech-2'])).code, 0);
+  assert.deepEqual(w.outbox.get(w.draft.id).history.map((h) => `${h.by} ${h.action}`), ['aegis drafted', 'tech-1 approved', 'tech-2 edited', 'tech-2 rejected']);
+  assert.equal((await w.run(['edit', w.draft.id, '--by', 'tech-2'])).code, 1, 'an edit with nothing to change');
+});
+
+// Wrong implementation it catches: post that sends a draft no person approved, posts with no client named (falling back to
+// some default), sends the bot token to a --fake-slack URL, or accepts a --fake-slack URL that is not on this machine.
+test('post: refused unless approved and a client is named; an approved draft is posted and recorded', async () => {
+  const w = world();
+  const poster = fakePoster();
+  const refused = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(refused.code, 1);
+  assert.match(refused.err, /not approved/);
+  assert.equal(poster.calls.length, 0);
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const noClient = await w.run(['post', w.draft.id]);
+  assert.equal(noClient.code, 1);
+  assert.match(noClient.err, /SLACK_BOT_TOKEN|--fake-slack/);
+  const made2 = [];
+  const makeClient = (token, options) => { made2.push({ token, options }); return { chat: { postMessage: async () => { throw new Error('the recording client posts nothing'); } } }; };
+  assert.equal((await w.run(['post', w.draft.id, '--fake-slack', 'https://slack.example.com/api/'], {}, { makeClient })).code, 1, 'a fake Slack off this machine is refused');
+  assert.equal(made2.length, 0);
+  await w.run(['post', w.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' }, { makeClient });
+  assert.deepEqual(made2, [{ token: undefined, options: { slackApiUrl: 'http://127.0.0.1:9/api/' } }], 'the token never goes to the fake');
+  assert.equal(w.outbox.get(w.draft.id).status, 'approved', 'a failed post leaves the draft approved');
+  const posted = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(posted.code, 0, posted.err);
+  assert.equal(poster.calls.length, 2);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+  assert.deepEqual(w.threads.get(w.draft.threadKey).messages.map((m) => [m.kind, m.text]), [['posted', 'Your printer is not broken.']]);
+  assert.equal((await w.run(['post', w.draft.id], {}, { poster })).code, 1, 'never posted twice');
+  assert.equal(poster.calls.length, 2);
+});

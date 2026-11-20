@@ -41,6 +41,13 @@ jobs:
           elif [ -f package.json ]; then echo "::error::package.json without package-lock.json: commit the lockfile (REVIEW.md, tier C)"; exit 1
           else echo "no package manifest, nothing to install"; fi
 
+      - name: Install the Slack front door (apps/slack)
+        # Batch 15: the app's own manifest and lockfile, installed the same way (lockfile only, lifecycle scripts off), so
+        # the test suite below can load @slack/bolt for apps/slack's in-process tests.
+        run: |
+          if [ -f apps/slack/package-lock.json ]; then npm ci --ignore-scripts --prefix apps/slack
+          else echo "no apps/slack lockfile, nothing to install"; fi
+
       - name: Prerequisite check (PowerShell is required by the safety-gate tests)
         run: pwsh -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()'
 

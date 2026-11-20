@@ -1,0 +1,16 @@
+$ node --test apps/slack/src/post.test.js
+✔ a draft that is not approved is never posted, and the poster is not called (0.95125ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (0.427666ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (0.617834ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.19275ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.3015ms)
+✔ the texts are posted as text: Slack's control characters are escaped (0.179833ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.16275
+exit 0

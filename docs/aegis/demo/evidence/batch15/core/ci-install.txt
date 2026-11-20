@@ -1,0 +1,12 @@
+$ bash -c if [ -f apps/slack/package-lock.json ]; then npm ci --ignore-scripts --prefix apps/slack; else echo "no apps/slack lockfile, nothing to install"; fi; git status --short apps/slack
+
+added 109 packages, and audited 110 packages in 865ms
+
+33 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+?? apps/slack/package-lock.json
+?? apps/slack/package.json
+?? apps/slack/src/
+exit 0

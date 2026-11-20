@@ -1,0 +1,209 @@
+'use strict';
+require('../../../scripts/adapters/socket-tripwire.js');
+// app.test.js: the Slack front door end to end in process (batch 15, apps/slack/DESIGN.md). Bolt's real App, a custom
+// receiver that injects Events API envelopes (no socket: the tripwire above throws on any), an authorize function in place
+// of a token, a fake poster, a fake claude and fake adapters.
+// Run: node --test apps/slack/src/app.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const { createApp } = require('./app.js');
+const { AutoPostRefused } = require('./charter.js');
+const { Outbox } = require('./outbox.js');
+const { ThreadStore, threadKey } = require('./threads.js');
+const { fakePoster, charterRoot, answerWith, fakeRunClaude, InjectingReceiver, messageBody, silentLogger, fakeAdapters, REPLY, LOOKUPS } = require('./fakes.js');
+
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+const keep = (d) => { made.push(d); return d; };
+
+const TEAM_A = 'T0AAAA1';
+const TEAM_B = 'T0BBBB2';
+// Two placeholder customers and a running app; options: autoPost, repoRoot (a charter root), adapters, runClaude.
+function world({ autoPost = false, repoRoot = keep(charterRoot(false)), adapters = fakeAdapters(), runClaude = fakeRunClaude() } = {}) {
+  const root = keep(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-app-')));
+  for (const d of ['state', 'guides-a', 'guides-b', 'att']) fs.mkdirSync(path.join(root, d));
+  const customer = (id, teamId, x) => ({ id, teamId, helpChannels: [`C0HELP${x}`], itChannel: `C0IT${x}`, guidesDir: path.join(root, `guides-${x.toLowerCase()}`), directory: { kind: 'fake', file: 'x' }, devices: { jamf: null, fleet: null } });
+  const config = { stateDir: path.join(root, 'state'), autoPost, customers: [customer('cust-a', TEAM_A, 'A'), customer('cust-b', TEAM_B, 'B')] };
+  const receiver = new InjectingReceiver();
+  const poster = fakePoster();
+  const logger = silentLogger();
+  const deps = { authorize: async () => ({ botId: 'B0AEGIS', botUserId: 'U0AEGIS' }), logger, poster, ...adapters, attachmentsRoot: path.join(root, 'att'), session: { runClaude, lookupClaimProblems: adapters.lookupClaimProblems } };
+  const app = createApp({ config, repoRoot, receiver, deps });
+  return { root, config, receiver, poster, logger, adapters, runClaude, app, outbox: new Outbox(config.stateDir), threads: new ThreadStore(config.stateDir), deps, repoRoot };
+}
+const stateFiles = (w) => fs.readdirSync(w.config.stateDir);
+
+// Wrong implementation it catches: a customer picked by channel id or by the first customer instead of by the envelope's
+// team id, an unknown team worked as a known one, a bot's own message or an edit answered (a loop, or a second session for
+// one question), and a lookup run before the routing rules (a lookup for a team no customer has).
+test('routing: two customers, an unknown team, a bot message, an edit, another channel', async () => {
+  const w = world();
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000000.000100', text: 'My printer will not print.' }));
+  await w.receiver.send(messageBody(TEAM_B, { channel: 'C0HELPB', ts: '1700000000.000200', text: 'Outlook keeps asking for my password.', user: 'U0OTHER' }));
+  assert.deepEqual(w.outbox.list().map((d) => [d.customerId, d.channel, d.status]).sort(), [['cust-a', 'C0HELPA', 'draft'], ['cust-b', 'C0HELPB', 'draft']]);
+  assert.deepEqual(w.adapters.calls.lookups.map((c) => [c.customer.id, c.slackUserId]), [['cust-a', 'U0ASKER'], ['cust-b', 'U0OTHER']], 'lookups keyed by the envelope');
+  assert.equal(w.runClaude.calls.length, 2);
+
+  const quiet = world();
+  const nothing = [
+    messageBody('T0CCCC3', { channel: 'C0HELPA', ts: '1700000001.000100', text: 'unknown team, a known channel id' }),
+    messageBody(TEAM_A, { channel: 'C0HELPB', ts: '1700000001.000200', text: 'team A in customer B\'s help channel' }),
+    messageBody(TEAM_A, { channel: 'C0RANDOM', ts: '1700000001.000300', text: 'another channel' }),
+    messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000001.000400', text: 'a bot', bot_id: 'B0OTHER', subtype: 'bot_message' }),
+    messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000001.000500', text: 'a bot with no subtype', bot_id: 'B0OTHER' }),
+    messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000001.000600', subtype: 'message_changed', message: { text: 'edited' } }),
+    messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000001.000700', subtype: 'message_deleted' }),
+    messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000001.000800', text: 'joined', subtype: 'channel_join' }),
+  ];
+  for (const body of nothing) await quiet.receiver.send(body);
+  assert.equal(quiet.adapters.calls.lookups.length, 0, 'no lookup');
+  assert.equal(quiet.adapters.calls.guides.length, 0);
+  assert.equal(quiet.runClaude.calls.length, 0, 'no session');
+  assert.deepEqual(stateFiles(quiet), [], 'no file');
+  assert.equal(quiet.poster.calls.length + w.poster.calls.length, 0, 'nothing posted');
+});
+
+// Wrong implementation it catches: each message answered alone (the second session never sees the first), a key without
+// the root ts (two threads of one channel merged), a reply in a thread the app never started opening one, and a repeated
+// event running a second session.
+test('a reply continues its thread: the second prompt holds the first message as data', async () => {
+  const w = world();
+  const root = '1700000000.000100';
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'My printer will not print.' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000050.000100', thread_ts: root, text: 'It still does not print.' }));
+  assert.equal(w.runClaude.calls.length, 2);
+  const second = w.runClaude.calls[1].prompt;
+  assert.ok(second.includes('--- Earlier message 1 of 1, from the asker ---\n| My printer will not print.'), second);
+  assert.ok(second.includes('--- The new message, from the asker ---\n| It still does not print.'));
+  assert.equal(w.runClaude.calls[1].typed, 'My printer will not print.\nIt still does not print.\n');
+  const key = threadKey({ teamId: TEAM_A, channel: 'C0HELPA', threadTs: root });
+  assert.deepEqual(w.threads.get(key).messages.map((m) => m.text), ['My printer will not print.', 'It still does not print.']);
+  assert.deepEqual(w.outbox.list().map((d) => d.threadKey), [key, key]);
+  // the same event again, and a reply in a thread this app never started: nothing
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000050.000100', thread_ts: root, text: 'It still does not print.' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000060.000100', thread_ts: '1600000000.000100', text: 'an old thread' }));
+  assert.equal(w.runClaude.calls.length, 2);
+  assert.equal(w.outbox.list().length, 2);
+  // a second top-level message is its own thread
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000070.000100', text: 'Another question.' }));
+  assert.ok(!w.runClaude.calls[2].prompt.includes('Earlier message'), 'a new thread carries no earlier message');
+});
+
+// Wrong implementation it catches: a reply by someone other than the person who started the thread (a technician answering
+// by hand, a colleague) running lookups keyed to that person, so their account and devices are drafted as the asker's, and
+// a paid session for a message that asked nothing of Aegis.
+test('a reply by another person is kept in the thread as data and starts nothing', async () => {
+  const w = world();
+  const root = '1700000900.000100';
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'My printer will not print.' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000910.000100', thread_ts: root, text: 'I restarted the spooler.', user: 'U0TECH' }));
+  assert.equal(w.runClaude.calls.length, 1, 'no session for the other person');
+  assert.equal(w.outbox.list().length, 1);
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000920.000100', thread_ts: root, text: 'Still broken.' }));
+  assert.equal(w.runClaude.calls.length, 2);
+  assert.ok(w.runClaude.calls[1].prompt.includes('--- Earlier message 2 of 2, from another person in the thread ---\n| I restarted the spooler.'), w.runClaude.calls[1].prompt);
+  assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER'], 'lookups only for the person who asked');
+});
+
+// Wrong implementation it catches: a result posted straight to Slack (the default must be a draft only), or the poster
+// called for a draft no person approved.
+test('draft only by default: every result waits in the outbox and the poster gets zero calls', async () => {
+  const w = world();
+  for (let i = 0; i < 3; i += 1) await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: `170000010${i}.000100`, text: `question ${i}` }));
+  assert.equal(w.poster.calls.length, 0);
+  assert.deepEqual(w.outbox.list().map((d) => d.status), ['draft', 'draft', 'draft']);
+  const d = w.outbox.list()[0];
+  assert.equal(d.askerReply, REPLY);
+  assert.match(d.itNote, /^Mode: Fix card/);
+  assert.deepEqual(d.lookups, LOOKUPS.log, 'the lookup log is kept on the draft');
+  assert.ok(Array.isArray(d.problems));
+});
+
+// Wrong implementation it catches: the switch read after the App is built (or never), a charter that fails open when it is
+// missing or unreadable, owner_allowed true accepted without who and when, and a post made on any refused path.
+test('the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned', () => {
+  const unreadable = keep(charterRoot(undefined));
+  fs.mkdirSync(path.join(unreadable, 'config', 'charter.json'));
+  const unsigned = keep(charterRoot(undefined));
+  fs.writeFileSync(path.join(unsigned, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { owner_allowed: true, decided_by: null, decided_on: null } }));
+  for (const repoRoot of [keep(charterRoot(false)), keep(charterRoot(undefined)), unreadable, unsigned]) {
+    const receiver = new InjectingReceiver();
+    const poster = fakePoster();
+    const config = { stateDir: keep(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-app-'))), autoPost: true, customers: [] };
+    assert.throws(() => createApp({ config, repoRoot, receiver, deps: { authorize: async () => ({}), poster } }), AutoPostRefused);
+    assert.equal(receiver.inits, 0, 'no App was built');
+    assert.equal(poster.calls.length, 0);
+  }
+});
+
+// Wrong implementation it catches: an auto post that skips postDraft (no charter check at post time, no record), or one
+// that posts a draft whose reply failed its checks.
+test('auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits', async () => {
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)) });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000200.000100', text: 'My printer will not print.' }));
+  assert.equal(w.poster.calls.length, 2);
+  assert.deepEqual(w.poster.calls[0], { channel: 'C0HELPA', thread_ts: '1700000200.000100', text: REPLY });
+  assert.equal(w.poster.calls[1].channel, 'C0ITA');
+  const [d] = w.outbox.list();
+  assert.equal(d.status, 'posted');
+  assert.equal(d.history.at(-1).by, 'auto-post (owner charter)');
+  assert.equal(d.history.at(-1).result.auto, true);
+  assert.deepEqual(w.threads.get(d.threadKey).messages.map((m) => m.kind), ['asker', 'posted']);
+
+  const bad = world({ autoPost: true, repoRoot: keep(charterRoot(true)), runClaude: fakeRunClaude(answerWith(`${REPLY}\n\n- a list item`)) });
+  await bad.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000300.000100', text: 'My printer will not print.' }));
+  assert.equal(bad.poster.calls.length, 0);
+  assert.equal(bad.outbox.list()[0].status, 'draft');
+  assert.ok(bad.logger.said.some(([level, text]) => level === 'warn' && /not auto-posted/.test(text)));
+});
+
+// Wrong implementation it catches: an empty message that runs a paid session, a session error or time-out thrown away
+// with no draft (the asker waits on nothing) or posted, a failed lookup that stops the turn, and a password in a message
+// stored in the thread record or sent to a session.
+test('empty and error states: an empty message, a session that errors or times out, a failed lookup, a password', async () => {
+  const w = world();
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000400.000100', text: '   ' }));
+  assert.equal(w.runClaude.calls.length, 0);
+  assert.deepEqual(stateFiles(w), []);
+
+  const timeout = world({ runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit within 1500000 ms', stdout: '' }) });
+  await timeout.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000500.000100', text: 'My printer will not print.' }));
+  const [late] = timeout.outbox.list();
+  assert.equal(late.status, 'draft');
+  assert.equal(late.askerReply, '');
+  assert.match(late.problems.join('; '), /the session did not finish \(TIMEOUT/);
+  assert.match(late.itNote, /did not finish/);
+  assert.equal(timeout.poster.calls.length, 0);
+
+  const down = world({ adapters: fakeAdapters({ lookupsFail: true }) });
+  await down.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000600.000100', text: 'My printer will not print.' }));
+  const [d] = down.outbox.list();
+  assert.ok(d.problems.some((p) => /the lookups failed \(fake directory down\)/.test(p)), d.problems.join('; '));
+  assert.equal(down.runClaude.calls.length, 1, 'the session still runs, with no lookup to hold claims to');
+
+  const secret = world();
+  await secret.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000700.000100', text: 'my password is Hunter22! and it fails' }));
+  assert.equal(secret.runClaude.calls.length, 0, 'no session');
+  assert.equal(secret.adapters.calls.lookups.length, 0, 'no lookup');
+  const [held] = secret.outbox.list();
+  assert.match(held.problems[0], /a value Aegis never keeps/);
+  const record = JSON.stringify(secret.threads.get(held.threadKey));
+  assert.ok(!record.includes('Hunter22'), 'the password is not stored');
+  assert.ok(!JSON.stringify(held).includes('Hunter22'));
+});
+
+// Wrong implementation it catches: images fetched into a folder another customer's session may read, or left on disk after
+// the turn.
+test('attachments: fetched into the customer\'s own folder for the turn, passed as data, removed after', async () => {
+  const w = world();
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000800.000100', text: 'see the screenshot', subtype: 'file_share', files: [{ name: 'queue.png', mimetype: 'image/png' }] }));
+  const [{ destDir }] = w.adapters.calls.images;
+  assert.ok(destDir.startsWith(path.join(w.root, 'att', 'cust-a') + path.sep), destDir);
+  assert.ok(!fs.existsSync(destDir), 'removed after the turn');
+  assert.ok(w.runClaude.calls[0].prompt.includes(`| 1. queue.png (image/png, 10 bytes), saved at ${path.join(destDir, 'queue.png')}`));
+});

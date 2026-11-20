@@ -1,0 +1,210 @@
+red: before fake-env-server.js, replay.js and the scenarios exist: TMPDIR=<tmp> node --test scripts/eval/replay/replay.test.js
+✖ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (19.455708ms)
+✖ the scripted results of the five scenarios (0.117375ms)
+✖ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (0.077208ms)
+✖ the bounds evaluator on fixed audit files (0.110792ms)
+✖ the temporary project holds only CLAUDE.md and the answer format, at the given revision (0.065917ms)
+✖ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (0.081417ms)
+✖ the dry run prints the plan and calls no model; bad input is refused before anything runs (0.084584ms)
+✖ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (0.10925ms)
+✖ the run stops before a session that could pass the total budget, and at a usage limit (0.121ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.028833
+
+✖ failing tests:
+
+test at scripts/eval/replay/replay.test.js:63:1
+✖ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (19.455708ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1568
+    throw err;
+    ^
+  
+  Error: Cannot find module '<repo>/scripts/eval/replay/fake-env-server.js'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v24.21.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/replay/replay.test.js:99:1
+✖ the scripted results of the five scenarios (0.117375ms)
+  Error: Cannot find module './fake-env-server.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at server (<repo>/scripts/eval/replay/replay.test.js:26:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:100:54) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:140:1
+✖ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (0.077208ms)
+  Error: Cannot find module './fake-env-server.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at server (<repo>/scripts/eval/replay/replay.test.js:26:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:141:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:171:1
+✖ the bounds evaluator on fixed audit files (0.110792ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at evaluate (<repo>/scripts/eval/replay/replay.test.js:159:43) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:208:1
+✖ the temporary project holds only CLAUDE.md and the answer format, at the given revision (0.065917ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:209:41) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:239:1
+✖ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (0.081417ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:240:27) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:287:1
+✖ the dry run prints the plan and calls no model; bad input is refused before anything runs (0.084584ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:288:20) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:316:1
+✖ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (0.10925ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:317:20) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+
+test at scripts/eval/replay/replay.test.js:361:1
+✖ the run stops before a session that could pass the total budget, and at a usage limit (0.121ms)
+  Error: Cannot find module './replay.js'
+  Require stack:
+  - <repo>/scripts/eval/replay/replay.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at replay (<repo>/scripts/eval/replay/replay.test.js:27:22)
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:362:20) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<repo>/scripts/eval/replay/replay.test.js' ]
+  }
+exit 1

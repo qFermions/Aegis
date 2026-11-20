@@ -1,0 +1,54 @@
+Mode: Engineer answer
+Assumed setup: Microsoft 365 / Exchange Online mail, public DNS at a hosted DNS provider (no company profile given). Tell me what your company runs for a better answer.
+
+## Evidence (public records, read-only)
+
+- A DNS lookup for example.com returned one MX record with priority 0 and no host. That is a **null MX**, which means the domain declares that it accepts no mail at all (net_dns, 2026-11-19).
+- The TXT records for example.com include `v=spf1 -all`, which means no server is allowed to send mail for it (net_dns, 2026-11-19).
+- The NS records for example.com point to Cloudflare name servers (net_dns, 2026-11-19).
+
+The partner's bounce matches these records exactly. Their server is doing what the domain tells it to do.
+
+## Ranked hypotheses
+
+1. **The domain really is example.com.** example.com is a reserved documentation domain and is meant never to take mail. Either the partner is sending to the wrong domain or the ticket swapped in example.com for your real one.
+   - **Test:** read the recipient address in the partner's bounce. If it isn't example.com, my lookups above don't apply. Send me your real domain and I'll read its MX.
+2. **Your real domain's MX was removed or replaced with a null MX** at your DNS host. "Nothing changed" often means nobody changed it in Microsoft 365, while the DNS provider, registrar or a reseller did.
+   - **Test:** check your DNS host's audit log for MX edits, then check whether the domain's NS records still point where your mail admin expects.
+3. **The partner has a stale cached answer.**
+   - **Test:** they flush their resolver cache and resend. If public MX is correct and only they bounce, the cause is on their side.
+
+## Where to look next (GUI first)
+
+1. **admin.microsoft.com → Settings → Domains → [@Aegion_DOMAIN] → DNS records:** does the MX show OK or an error? It lists the MX value Microsoft expects.
+2. **DNS host console → the zone → MX records, then the audit/activity log:** look for any MX edit, null-MX entry or NS change.
+3. **Registrar:** confirm the domain hasn't expired and its name servers haven't changed.
+
+## Fix, if hypothesis 2 is confirmed
+
+- **What:** re-add the MX value that Microsoft 365 shows, at priority 0, and delete any null MX (`.`) record.
+- **Risk:** R1, one record.
+- **Undo:** remove the added record and restore what was there before. Screenshot the zone before editing.
+- **Blast radius:** only inbound mail for that domain.
+- **If NS records changed without approval:** treat it as a possible compromise. Escalate to the security on-call with the old and new NS values and the time you noticed.
+
+## Verify
+
+- The admin center domain check shows MX OK.
+- A fresh public MX lookup shows your Exchange Online host.
+- The partner resends a test message and you receive it.
+
+## Ask next
+
+- What is the real recipient domain in the bounce?
+- Who manages your public DNS?
+
+## Human-run and read-back
+
+```aegis-desk
+Resolve-DnsName -Name [@Aegion_DOMAIN] -Type MX -Server 8.8.8.8
+Resolve-DnsName -Name [@Aegion_DOMAIN] -Type NS -Server 8.8.8.8
+Gate: R1, MX record edit at DNS host; pre-state screenshot; read-back = MX query above returns the M365 host
+```
+
+The commands above only read records; each returns your domain's mail or name server records from Google's public resolver. I didn't change anything, and only public records were read.

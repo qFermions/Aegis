@@ -1,0 +1,41 @@
+Mode: Engineer answer
+
+**Evidence (read-only checks I ran just now)**
+- `GET https://registry.npmjs.org/chalk/9.9.9` returned **404**. The public npm registry has no chalk 9.9.9 today.
+- `GET https://registry.npmjs.org/chalk/latest` returned **200**. The registry is up and the package exists. My probe returned only the status and headers, so I can't tell you the current version number.
+- A 404 looks the same whether a version was unpublished or never existed. I can't tell which from here.
+
+**Ranked hypotheses**
+1. **The build used to get chalk 9.9.9 from a private registry or proxy, and that has changed.** This could be a changed `.npmrc` or `NPM_CONFIG_REGISTRY`, an expired proxy token, or a purged internal package.
+   - *Test:* in your `package-lock.json`, find the `resolved` URL and `integrity` value for chalk. If the URL isn't `registry.npmjs.org`, this is the cause.
+2. **The pin never matched a public release, and a cache was hiding it.** The CI runner's npm cache or a restored `node_modules` may have been cleared.
+   - *Test:* compare the cache key or cache hit in the last green run with the first red run.
+3. **The version was unpublished upstream.** This is least likely.
+   - *Test:* run `npm view chalk time --json` and look for an `unpublished` entry or a 9.9.9 timestamp.
+
+**⚠️ Security note:** a well-known package pinned at a placeholder-looking version like 9.9.9 is a common sign of dependency confusion or a planted internal package. If hypothesis 1 holds, treat that internal "chalk 9.9.9" as suspect until someone reads its source. Escalate to your security contact and give them the lockfile entry, the registry URL and the package tarball. Don't delete it from the internal registry first. Keep it as evidence.
+
+**Commands (read-only):**
+```
+npm config get registry          # which registry the build uses
+npm config list -l | grep -i registry
+grep -n '"node_modules/chalk"' -A4 package-lock.json   # resolved + integrity
+npm view chalk versions --json   # real public versions
+```
+Run these on the build agent with the same environment variables as CI, not on a laptop.
+
+**Fix (after the cause is known):** pin chalk to a real public version that `npm view` lists, update the lockfile, and run the build on a branch first. This is a single-repo change (R1). Undo it by reverting the commit.
+
+**Blast radius:** this repo's build only. Other repos that share the same `.npmrc` or proxy may hit the same error. Search them for `"chalk": "9.9.9"`.
+
+**Rollback:** revert the `package.json` and lockfile commit, and restore the earlier registry config from version control.
+
+**Verify:** a clean CI run with no cache passes, and the new lockfile `resolved` URL for chalk is the registry you expect.
+
+**Ask next:** what does the lockfile's `resolved` line for chalk say, and did anyone change the CI registry settings or the cache recently?
+
+## Human-run and read-back
+- [ ] Registry the build uses: ______
+- [ ] Lockfile `resolved` + `integrity` for chalk: ______
+- [ ] Internal chalk 9.9.9 found? Yes / No. If yes, it has been escalated to security.
+- [ ] New pin, with a clean CI run: pass / fail

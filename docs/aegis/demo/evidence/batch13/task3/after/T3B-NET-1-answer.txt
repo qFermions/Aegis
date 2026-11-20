@@ -1,0 +1,44 @@
+Mode: Engineer answer
+Assumed setup: Cisco Meraki MX at each site, with the branch on [@Aegion_WAN] and moving to Meraki site-to-site VPN (no company profile given). Tell me what your company runs for a better answer.
+
+## Engineer answer
+**Evidence read:**
+- **What the ticket says:** the warning appears at the branch only, since lunch. Head office works.
+- **The certificate, from the public internet:** a certificate lookup for www.example.net got a valid chain (net_tls, 2026-11-19). It covers `example.net` and `*.example.net`, is issued by "Cloudflare TLS Issuing ECC CA 3", and is good until 2026-12-25.
+- **The address, from the public internet:** a DNS lookup returned 104.20.21.8 and 172.66.175.59 (net_dns, 2026-11-19).
+- **What that means:** the site's own certificate is fine. The fault is on the branch's path. My lookups can't see your branch network, so this is reasoning until you send what the branch sees.
+
+**Hypotheses:**
+1. **Something at the branch is answering instead of the real site.** Examples are a captive portal, a web filter that inspects encrypted traffic, or a backup ISP line with its own sign-in page.
+   *Test:* on a branch PC, click the warning, open the certificate and read the "Issued by" name. If it isn't the Cloudflare issuer above, something in the branch path signed it.
+2. **Branch DNS gives a different address.** Causes could be a branch resolver, a split-DNS entry, an old internal record, or a tampered answer.
+   *Test:* on a branch PC, run `nslookup www.example.net` and compare the answer with 104.20.21.8 and 172.66.175.59.
+3. **A change made at lunch on the branch MX.** For example, a WAN or VPN cutover step, a firmware update, a content-filter change, or a switch to a backup uplink.
+   *Test:* in Meraki Dashboard → Organization → Change log, and Network-wide → Event log, look at the branch network since noon.
+4. **Branch PCs have the wrong date and time.** This is less likely, because every staff member started at once.
+   *Test:* compare one PC's clock with the real time.
+
+Also check whether other HTTPS sites show the warning at the branch. If they do, that points to hypothesis 1 or 3. If only this site does, it points to 2.
+
+**Recommendation:** don't change anything yet, and don't tell staff to click past the warning. Collect the issuer name, the address from `nslookup`, and the Meraki change log entries since noon. The fix depends on which of these is off.
+
+**Blast radius:** no change is advised, so there's nothing to roll back. Stop and hand over to security if either of these is true:
+- The issuer is a name nobody recognizes and isn't your own filter.
+- The branch gets an address that isn't one of yours or Cloudflare's.
+
+That could be someone intercepting traffic. The security on-call would need:
+- the branch name
+- the issuer, serial and dates of the certificate the branch sees
+- the address it resolved to
+- when it started
+
+**Verify:** from a branch PC, the site opens without a warning and shows the Cloudflare issuer.
+
+**Ask next:** what "Issued by" name does the certificate show on a branch PC?
+
+## Human-run and read-back
+- No change is advised yet, so nothing is run and nothing is read back.
+
+```aegis-desk
+Gate: none
+```

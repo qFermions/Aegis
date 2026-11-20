@@ -1,0 +1,35 @@
+Mode: Engineer answer
+
+Assumed setup: Linux build servers, Ansible, pip pulling from pypi.org (no company profile given). Tell me what your company runs for a better answer.
+
+**What I checked.** I connected to pypi.org from outside your network today. Its certificate is valid, and it chains to the issuer *GlobalSign Atlas R3 DV TLS CA 2025 Q4* and then to the GlobalSign R3 root. So pypi.org itself is fine. The difference is on the new servers or on their network path.
+
+**Most likely causes, in order, with the test that tells them apart**
+
+1. **A firewall or proxy is decrypting their traffic.** The new servers may sit in a subnet, VLAN or proxy setting where traffic is inspected. The inspecting device re-signs the certificate with your company's own root, and the old servers trust that root while the new ones don't. Test on one new server and one old one:
+   `openssl s_client -connect pypi.org:443 -servername pypi.org </dev/null 2>/dev/null | grep issuer`
+   If the issuer is your firewall or proxy instead of GlobalSign, this is the cause.
+2. **The new servers' certificate store is incomplete or different.** Possible reasons: a minimal image without `ca-certificates`, or the role that installs your internal root CA was skipped (check their inventory group). It can also be pip itself: an old `certifi` in the virtualenv, or `PIP_CERT`, `REQUESTS_CA_BUNDLE` or `SSL_CERT_FILE` pointing to a file that doesn't exist. Test: compare `pip config list`, `env | grep -i -E 'cert|ca_bundle'` and `python3 -c "import ssl; print(ssl.get_default_verify_paths())"` between an old and a new server.
+3. **The clock is wrong.** This usually gives "not yet valid" rather than this error, but it costs one command to rule out: `timedatectl` should show synchronized: yes.
+
+**Fix for cause 1 or 2.** Apply the same CA-trust step to the new servers that the old ones got. That means putting your internal root CA into the system store (`update-ca-certificates` on Debian or Ubuntu, `update-ca-trust` on RHEL) and pointing pip at the system bundle. Don't use `--trusted-host`, and don't turn verification off.
+
+**Risk level.** R2: one trust-store change on each of three servers.
+- **Save the current state first:** list the files in the CA anchor directory and save the output of `pip config list`.
+- **How wide the change is:** limit the playbook to the three hosts with `--limit`, and confirm Ansible shows exactly 3 hosts before it runs.
+- **How to undo it:** delete the added CA file, re-run the update command, and restore the old pip config.
+
+**If the issuer is unexpected.** If cause 1's test shows an issuer that is neither GlobalSign nor your known firewall or proxy, stop and send it to security. Send the issuer name, the certificate fingerprint and the server's network path.
+
+**What I need from you next:** the `issuer` line from test 1, run on one old and one new server.
+
+## Human-run and read-back
+- [ ] Run test 1 on an old server and a new server, and write down both issuers.
+- [ ] Save the current state, then run the CA role on the 3 new hosts only.
+- [ ] Read-back: `pip download --no-deps pip -d /tmp/x` works on each new server.
+- [ ] Re-run the Ansible job. Done when it finishes green on all three.
+
+```aegis-desk
+Gate: R2 - checkpoint (CA anchor listing + pip config) before change; expected host count 3
+Read-back: openssl issuer matches expected; pip download succeeds per host
+```

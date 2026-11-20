@@ -1,0 +1,47 @@
+Mode: Engineer answer
+
+**Evidence**
+- **The site is up.** I probed it just now (20 Nov 2026 00:15 UTC) from outside your network: HTTP 200 in about 250 ms, behind Cloudflare. DNS gives two addresses, 172.66.147.243 and 104.20.23.154. This was checked from where Aegis runs, not from inside your VPC.
+- It loads from the office and times out (rather than being refused) from the Lambda. That points to a missing route out of the VPC, not to the partner's site.
+
+**Ranked hypotheses, with the test that tells each apart**
+1. **The private subnet has no route to the internet (most likely).** A Lambda attached to a VPC gets no public IP, so it can only reach the internet through a NAT gateway. Test: open the route table for each of the Lambda's subnets and look for `0.0.0.0/0 → nat-…`. If it's missing, or points to an internet gateway (`igw-…`), that's the cause.
+2. **The NAT gateway itself is broken.** Test: the NAT must sit in a *public* subnet whose own route table has `0.0.0.0/0 → igw-…`, and its state must be *Available*.
+3. **The security group or network ACL blocks traffic.** Test: the Lambda's security group needs outbound TCP 443 allowed. The subnet's network ACL needs outbound 443 *and* inbound return traffic on ports 1024–65535 allowed.
+4. **DNS isn't resolving inside the VPC.** Test: the VPC needs *DNS resolution* turned on. Log the resolved address in the function before it makes the call.
+5. **The partner only accepts known IP addresses.** If your office IP is on their allow-list and your NAT's public IP isn't, you'll see the same timeout. Ask the partner.
+6. **The function's own timeout is too short.** Lambda defaults to 3 s. Look at the timeout setting and the duration in CloudWatch.
+
+**Fastest split:** turn on VPC Flow Logs for the Lambda's network interface. `REJECT` on 443 means a security group or ACL is blocking it. `ACCEPT` with no reply, or no record at all, means a routing or NAT problem.
+
+**Blast radius**
+- Adding a `0.0.0.0/0 → NAT` route affects every resource using that route table, not just this Lambda.
+- A new NAT gateway is billed per hour plus per GB of data.
+
+**Rollback**
+- Delete the added route, or put the security group rule back the way it was. Save a screenshot or JSON export of the route table and security group before you change them.
+
+**Verify**
+- Invoke the function with a test event. You should get 200 from the feed URL within the timeout.
+- Flow logs should show `ACCEPT` on 443 out to the partner's addresses.
+
+**Ask next**
+- Do these subnets already have a NAT gateway?
+- Did the partner give you an IP allow-list?
+- What timeout is the function set to?
+
+## Human-run and read-back
+Your admin runs every change. Aegis doesn't change anything.
+
+```aegis-desk
+# R0 read-only (run in AWS CloudShell)
+aws lambda get-function-configuration --function-name [FUNCTION_NAME] --query '{Subnets:VpcConfig.SubnetIds,SGs:VpcConfig.SecurityGroupIds,Timeout:Timeout}'
+aws ec2 describe-route-tables --filters Name=association.subnet-id,Values=[SUBNET_ID]
+aws ec2 describe-nat-gateways --query 'NatGateways[].{Id:NatGatewayId,State:State,Subnet:SubnetId,PublicIp:NatGatewayAddresses[0].PublicIp}'
+aws ec2 describe-security-groups --group-ids [SG_ID] --query 'SecurityGroups[].IpPermissionsEgress'
+aws ec2 describe-vpc-attribute --vpc-id [VPC_ID] --attribute enableDnsSupport
+# R1 (one route): undo = aws ec2 delete-route --route-table-id [RTB_ID] --destination-cidr-block 0.0.0.0/0
+aws ec2 create-route --route-table-id [RTB_ID] --destination-cidr-block 0.0.0.0/0 --nat-gateway-id [NAT_ID]
+# Read-back: describe-route-tables again shows 0.0.0.0/0 -> [NAT_ID] state active; test-invoke returns 200
+Gate: R1, state the undo first; R2 if the route table is shared by other workloads (save its JSON before the change)
+```

@@ -1,0 +1,44 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** Only the ticket: two sends at 02:00, only *some* customers got a duplicate, nothing deployed. Kubernetes' own CronJob page says a CronJob creates a Job "approximately once" per schedule. In some cases it can create two Jobs or none, and Kubernetes says the Job should be idempotent. With the default `concurrencyPolicy: Allow`, overlapping runs are allowed. The page also says Kubernetes keeps only 3 successful Jobs and 1 failed Job by default (https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/, fetched 2026-11-20 UTC). So yes, a CronJob can run twice. Nothing about your cluster has been read yet; what follows is reasoning.
+
+**Hypotheses:**
+1. **One Job, retried partway through.** The pod died after sending some invoices (out of memory, eviction, a node drain) and `backoffLimit` started it again from the beginning. This fits "some customers" best. Test: `kubectl describe job <last-night's job>` shows more than one pod, or failed pods.
+2. **Two Jobs from the same CronJob.** The controller created two Jobs for one schedule, for example after a control-plane restart or a leader change. Test: `kubectl get jobs -n <ns> -o custom-columns=NAME:.metadata.name,SCHED:.metadata.annotations.batch\.kubernetes\.io/cronjob-scheduled-timestamp,CREATED:.metadata.creationTimestamp`. Two Jobs with the same scheduled time means the controller did it.
+3. **Two CronJobs.** An old copy in another namespace or Helm release has the same schedule. `concurrencyPolicy` never stops this. Test: `kubectl get cronjobs -A` and look for the same image and schedule.
+
+**Recommendation:** The real fix is in the sender's code. Make each send idempotent, so a second run skips every invoice already sent. Changing the CronJob's settings is a second line of defence only. It does not stop hypothesis 1 or 3.
+
+```sql
+-- one row per invoice; a rerun's INSERT does nothing, so that invoice is skipped
+CREATE TABLE invoice_sends (invoice_id text PRIMARY KEY, sent_at timestamptz NOT NULL DEFAULT now());
+-- per invoice: INSERT ... ON CONFLICT DO NOTHING; send only if 1 row was inserted;
+-- if the send fails, delete the row so the next run retries it
+```
+```yaml
+spec:
+  concurrencyPolicy: Forbid      # no overlapping runs of this CronJob
+  startingDeadlineSeconds: 600   # a late start after 10 min is skipped, not caught up
+```
+If your email provider supports an idempotency key, pass the invoice id as that key `[unconfirmed: check the vendor page]`. Both changes go through a reviewed pull request on a new branch. Reverting that pull request is the rollback.
+
+**Blast radius:** The sender's code path and one CronJob. CronJob changes only affect Jobs that start after the change. Stop if invoices start being skipped (no row for an unpaid invoice).
+
+**Verify:** Use staging. Run the Job twice by hand: the second run sends nothing. Kill a pod partway through: every invoice still arrives exactly once.
+
+**Ask next:** Save the output of the three tests now. Kubernetes keeps only the last 3 successful Jobs and 1 failed Job by default, so last night's record will soon be removed.
+
+## Human-run and read-back
+- **Save last night's Job and pod evidence.** Runs it: the platform on-call. Confirms first: nothing has been cleaned up yet. Verify: the saved output is attached to the ticket. No runbook gate covers this.
+- **Tell customers who got two invoices.** Runs it: the finance owner. Confirms first: the list of affected invoice ids from the mail log. Verify: no customer has paid twice. No runbook gate covers this.
+- **Add the idempotent send.** Runs it: the service's developer, through a reviewed pull request. Confirms first: the staging double-run test passes. Verify: the next 02:00 run sends one email per invoice. No runbook gate covers this.
+- **Set Forbid and the starting deadline.** Runs it: the CronJob's owner, through the same review process. Confirms first: the current manifest is saved for rollback. Verify: `kubectl get cronjob` shows the new policy. No runbook gate covers this.
+
+## Details
+- Step 3 (code change): R1 through review. Step 4 (CronJob spec): R1, one object.
+- An administrator or developer makes each change; Aegis only advises.
+- Jira note: Invoice CronJob produced duplicate sends at 02:00. Likely cause is a Job retry or a duplicate Job. Fix: an idempotent send, plus `concurrencyPolicy: Forbid`. Evidence saved before history cleanup.
+
+```aegis-desk
+Gate: none
+```

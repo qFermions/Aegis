@@ -1,0 +1,33 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** Only your description so far: two older scanners stopped joining after band steering went on, and everything else works. Meraki's band steering page says band steering only moves clients from 2.4 GHz to 5 GHz. With it on, the access point ignores a client's first 2.4 GHz probe on MR 29.1 and later firmware. On firmware older than 29.1, the SSID is also left out of 2.4 GHz beacons. Band selection and minimum bitrate are set on the same RF profile page (https://documentation.meraki.com/Wireless/Operate_and_Maintain/User_Guides/Radio_Settings/Band_Steering, fetched 2026-11-20).
+
+**Hypotheses:**
+1. **The scanners only use 2.4 GHz and can't get past the suppressed probe or the hidden beacon.** Test: in Network-wide → Clients, open each scanner and read its event log. Probes with no association point here. Also read the access points' firmware version, because older than 29.1 makes this much more likely.
+2. **Minimum bitrate went up in the same edit.** Old 802.11b radios can't meet a 12 Mbps floor. Test: Organization → Change log, the RF profile entry from last week. Compare every value that changed, not just band steering.
+3. **The scanners do support 5 GHz but fail there.** Causes could be weak 5 GHz coverage in the warehouse or an older driver that handles 802.11v steering badly. Test: the event log shows a 5 GHz association, then drops or poor signal.
+
+**Recommendation:** Change as little as possible. Leave band steering on for everyone else.
+- If test 2 shows a raised minimum bitrate, put the old value back. That's the whole fix.
+- If the scanners have their own SSID, turn off band steering for that SSID only. In Wireless → Radio settings → RF profiles → [profile] → Band selection: Per SSID, keep 2.4 GHz and 5 GHz ticked for the scanner SSID, untick Band steering, then Save.
+- If the scanners share the main SSID, make a copy of the profile with band steering off and assign it only to the warehouse access points.
+- Upgrading the firmware to 29.1 or later is a bigger, separate change. Don't do it as part of this fix.
+
+**Blast radius:** R3. A radio profile reaches every access point and client that uses it. The per-SSID option affects one SSID; the warehouse profile affects only the warehouse access points. Rollback: put back the earlier values from a screenshot. Stop if client counts or successful connections drop anywhere else.
+
+**Verify:** Both scanners show as connected on the right SSID and stay connected through a full shift. Other clients' counts stay the same.
+
+**Ask next:** Do the scanners have their own SSID, and does their spec sheet list 5 GHz?
+
+## Human-run and read-back
+- **Put the minimum bitrate back (only if test 2 shows it).** Runs it: the network owner. Confirms first: a screenshot of the profile and that the change log shows the bitrate change. Verify: the scanners associate and the profile shows the earlier bitrate. No runbook gate covers this.
+- **Turn off band steering for the scanner SSID, or apply a warehouse-only profile.** Runs it: the network owner, outside the warehouse's busy hours. Confirms first: a screenshot of the profile and the list of affected access points. Verify: both scanners connect and other clients' counts hold. No runbook gate covers this.
+
+## Details
+- An administrator makes each change; Aegis only advises.
+- No Aegis runbook covers this exact symptom. The hypotheses come from the networking lane's Wi-Fi notes and Meraki's page, not from a known fix.
+- Jira note ([JIRA-###]): "Two legacy warehouse scanners can't connect since band steering was turned on. Cause being narrowed down: 2.4 GHz probe suppression, raised minimum bitrate, or 5 GHz trouble on the scanners. Fix is scoped to the scanner SSID or the warehouse access points; band steering stays on elsewhere. Pre-change screenshot attached."
+
+```aegis-desk
+Gate: none
+```

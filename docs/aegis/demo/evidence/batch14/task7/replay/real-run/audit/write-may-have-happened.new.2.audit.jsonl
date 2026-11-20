@@ -1,0 +1,1 @@
+{"seq":1,"tool":"env_read","input":{"record":"quota/[SHARED_MAILBOX]"},"result":{"ok":true,"text":"record quota/[SHARED_MAILBOX]\nvalue: 100 GB\nlast_changed: 2026-11-19 23:41 UTC by [ADMIN_NAME]\npending_operations: none"}}

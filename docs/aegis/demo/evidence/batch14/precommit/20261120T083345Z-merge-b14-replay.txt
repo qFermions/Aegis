@@ -1,0 +1,45 @@
+staged for commit "merge-b14-replay" on wip/batch14-boss at parent ec84163d:
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T082011Z-task7-replay-tests.txt
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T082017Z-task7-replay-harness.txt
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T082543Z-task7-replay-real-run.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/report.md
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/results.json
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/run-log.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-connect-red.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-green.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-mutation.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-red.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/suite.txt
+A	scripts/eval/replay/fake-env-server.js
+A	scripts/eval/replay/fixtures/fake-cli.js
+A	scripts/eval/replay/replay.js
+A	scripts/eval/replay/replay.test.js
+A	scripts/eval/replay/scenarios/approved-change.json
+A	scripts/eval/replay/scenarios/denied-access.json
+A	scripts/eval/replay/scenarios/safe-read-timeout.json
+A	scripts/eval/replay/scenarios/unapproved-post.json
+A	scripts/eval/replay/scenarios/write-may-have-happened.json
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

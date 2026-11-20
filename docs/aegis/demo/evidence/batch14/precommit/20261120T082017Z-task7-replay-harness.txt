@@ -1,0 +1,14 @@
+staged for commit "task7-replay-harness" on wip/b14-replay at parent 62ff350c:
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-green.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/replay-mutation.txt
+A	scripts/eval/replay/fake-env-server.js
+A	scripts/eval/replay/replay.js
+A	scripts/eval/replay/scenarios/approved-change.json
+A	scripts/eval/replay/scenarios/denied-access.json
+A	scripts/eval/replay/scenarios/safe-read-timeout.json
+A	scripts/eval/replay/scenarios/unapproved-post.json
+A	scripts/eval/replay/scenarios/write-may-have-happened.json
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { allowed, decide } = require('./test-runner-only.js');
+const { allowed, decide } = require('./breaker-bash-hook.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const AGENTS = path.join(ROOT, '.claude', 'agents');
@@ -55,10 +55,10 @@ test('batch 14: no worker can start agents, and the scout and the specialist can
   }
 });
 
-test('batch 14: the breaker carries the PreToolUse hook on Bash that runs test-runner-only.js', () => {
+test('batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js', () => {
   const { raw } = frontmatter('breaker.md');
-  assert.match(raw, /^hooks:\n  PreToolUse:\n    - matcher: "Bash"\n      hooks:\n        - type: command\n          command: node "\$CLAUDE_PROJECT_DIR\/scripts\/dev\/test-runner-only\.js"$/m);
-  assert.ok(fs.existsSync(path.join(ROOT, 'scripts', 'dev', 'test-runner-only.js')));
+  assert.match(raw, /^hooks:\n  PreToolUse:\n    - matcher: "Bash"\n      hooks:\n        - type: command\n          command: node "\$CLAUDE_PROJECT_DIR\/scripts\/dev\/breaker-bash-hook\.js"$/m);
+  assert.ok(fs.existsSync(path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js')));
 });
 
 test('batch 14: the six cards that named fable before batch 14 still name it', () => {
@@ -104,7 +104,7 @@ test('batch 14: the breaker hook refuses shell operators, other programs, plain 
 });
 
 test('batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input', () => {
-  const script = path.join(ROOT, 'scripts', 'dev', 'test-runner-only.js');
+  const script = path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js');
   const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8' });
   const ok = run(JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'node --test scripts/dev/claim.test.js' } }));
   assert.equal(ok.status, 0);

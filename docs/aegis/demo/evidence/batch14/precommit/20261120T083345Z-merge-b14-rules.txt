@@ -1,0 +1,14 @@
+staged for commit "merge-b14-rules" on wip/batch14-boss at parent 6f1b5d87:
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T081108Z-task7-register-test-red.txt
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T083012Z-task7-rules-register.txt
+A	docs/aegis/demo/evidence/batch14/precommit/20261120T083137Z-task7-suite.txt
+A	docs/aegis/demo/evidence/batch14/task7/register/hashes.txt
+A	docs/aegis/demo/evidence/batch14/task7/register/rules-register-green.txt
+A	docs/aegis/demo/evidence/batch14/task7/register/rules-register-red.txt
+A	docs/aegis/demo/evidence/batch14/task7/register/suite.txt
+A	docs/aegis/rules-register.md
+A	scripts/lint/rules-register.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

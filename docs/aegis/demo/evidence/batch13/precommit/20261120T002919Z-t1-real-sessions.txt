@@ -1,0 +1,22 @@
+staged for commit "t1-real-sessions" on worktree-agent-afa9f66b87844939d at parent b40c0663:
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-after-two-sends.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-r1-block.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-r2-context.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-fail-open-crash.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-fail-open-timeout.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-hook-works-r2.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-hook-works.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-print-mode-sessions-r2.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-print-mode-sessions.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-sessions.md
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-excerpt.py
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-notice-probe.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-pty.py
+A	docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/notice-hook.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/real-summary.js
+M	docs/aegis/demo/evidence/batch13/task1/tools/save.sh
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

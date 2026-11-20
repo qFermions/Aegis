@@ -1,0 +1,16 @@
+$ node docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js works
+== works: exit 0, 3991 ms
+system status: ""
+assistant text: "Mode: Ask first\nWhat happens when you open it? Since when has it happened?"
+call ends: stop_reason end_turn, parent none, output_tokens 27
+system status: ""
+system thinking_tokens: ""
+system thinking_tokens: ""
+assistant text: "Mode: Ask first\nWhat happens when you open it, and since when has it happened?"
+call ends: stop_reason end_turn, parent none, output_tokens 155
+answer: "Mode: Ask first\nWhat happens when you open it, and since when has it happened?"
+num_turns 1, cost_usd 0.0105302, models claude-opus-5-5
+cost after the first stop (costAfterFirstSend): 0.006570200000000001
+state file written: true {"key":"<prompt id>","sends":1,"faults":[["ask-first-several-questions"],[]],"first_stop_at":1795133967259}
+shape faults of the answer: []
+exit 0

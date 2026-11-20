@@ -1,0 +1,6 @@
+staged for commit "dash-replay-test" on wip/batch14-boss at parent 8af050bf:
+M	scripts/eval/replay/replay.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

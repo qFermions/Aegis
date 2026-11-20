@@ -198,6 +198,9 @@ A ticket that names a thing and gives no symptom, no error text, no who and no s
 
 - The first line is `Mode: Ask first`; it is not part of the question and not counted in its words.
 - The answer is the one question, in at most 60 words, with one question mark. The one question may ask what happens, for whom and since when together.
+- Nothing else goes in (batch 13): no Assumed setup line (section 1's line is for the other modes), no list of examples, no reason for asking, no advice, no second request. The question asks for what would show the cause: the exact words on the screen or in the error, what the person was doing, and since when.
+
+> Example: "Please make the warehouse team admins on the label server." The whole answer, after the mode line: "What exactly does the label server say when the warehouse team tries, which task were they doing, and since when?"
 - Where the desk asks for the closing `aegis-desk` block, the block holds only `Gate: none`; it is not part of the question.
 - Every other ticket keeps CLAUDE.md's Rule 8: assume the most common scenario, give the Fix card, then ask if adjustments are needed. A ticket that names its thing and gives any one of the four (a symptom, an error text, a who, a since-when) is such a ticket.
 - The desk reads an ask-first answer as its CLARIFY state, and its "ask first" row checks the form: one question mark, no `## Fix`, no numbered steps, at most 60 words.

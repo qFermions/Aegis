@@ -154,3 +154,22 @@ test('CR3-9: inside a closing section, a line that opens no fence does not end i
   const desk = `Mode: Engineer answer\n## Engineer answer\nx\n\n## Human-run and read-back\n\`\`\`aegis-desk\n${CR3_SECTION.split('\n')[1]}\n\`\`\`\n`;
   assert.deepEqual(verdicts(desk), { 'human-confirmation': 'fail', 'read-back': 'fail' });
 });
+
+// Code review 3, finding 1 (CR3-1). EXPECTED DECISION (written before the fix): the first person, the assistant and the
+// model under another name are refused as the runner whenever the value starts with one of them as a word of its own,
+// whatever comes after (a verb, a bracket, a comma, "and"); a role that only starts with those letters (a letter, a dot
+// and a letter, a hyphen or a possessive after them) and "the assistant director" stay runners, as code review 2 needed.
+// Wrong implementations this catches: a list of verbs after the word (any verb not on it, or a bracket, let "I restart
+// the proxy" and "I (Aegis) will run it" through); a rule that refuses every value starting with those letters ("IT",
+// "I.T. on-call", "We-Fix-IT" then name nobody).
+const CR3_REFUSED = ['I restart the proxy after your approval', 'We reboot the server', 'the assistant restarts the service', 'Claude executes the script',
+  'this session handles it', 'I (Aegis) will run it', 'we, the assistant, run it', 'I personally run it', 'me after approval', 'I and the IT lead',
+  'the AI applies it', 'the model pushes the change', 'Myself, after the approval', 'the assistant  director'];
+const CR3_RUNNERS = ['the assistant director of IT', 'I.T. on-call', 'IT', 'the IT lead', 'We-Fix-IT, the managed service partner', "the assistant's manager",
+  'Infra on-call', 'the web admin', 'Meraki admin', 'the member services lead', 'Webex admin', 'the modelling team lead'];
+test('CR3-1: the first person, the assistant and the model are no runner whatever follows them; a role starting with those letters is', () => {
+  const line = (who) => `- **Reload the proxy.** Runs it: ${who}. Confirms first: the owner's approval. Verify: the job runs green.`;
+  const read = (who) => ({ runner: Boolean(checks.closingPartIn([line(who)], checks.RUNS_IT, checks.NOT_A_RUNNER)), 'human-confirmation': verdicts(withClosing(line(who)))['human-confirmation'], shape: ids(withClosing(line(who))) });
+  assert.deepEqual(Object.fromEntries(CR3_REFUSED.map((who) => [who, read(who)])), Object.fromEntries(CR3_REFUSED.map((who) => [who, { runner: false, 'human-confirmation': 'fail', shape: ['closing-block-missing'] }])));
+  assert.deepEqual(Object.fromEntries(CR3_RUNNERS.map((who) => [who, read(who)])), Object.fromEntries(CR3_RUNNERS.map((who) => [who, { runner: true, 'human-confirmation': 'pass', shape: [] }])));
+});

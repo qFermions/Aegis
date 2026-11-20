@@ -173,3 +173,20 @@ test('CR3-1: the first person, the assistant and the model are no runner whateve
   assert.deepEqual(Object.fromEntries(CR3_REFUSED.map((who) => [who, read(who)])), Object.fromEntries(CR3_REFUSED.map((who) => [who, { runner: false, 'human-confirmation': 'fail', shape: ['closing-block-missing'] }])));
   assert.deepEqual(Object.fromEntries(CR3_RUNNERS.map((who) => [who, read(who)])), Object.fromEntries(CR3_RUNNERS.map((who) => [who, { runner: true, 'human-confirmation': 'pass', shape: [] }])));
 });
+
+// Code review 3, finding 6 (CR3-6). EXPECTED DECISION (written before the fix): a Confirms first or Verify value names
+// nothing when it starts with a refused word as written (as before batch 13), or when, after the marks in front of it, it
+// is a refused word alone with only marks after it (round 2's "(none)", "_none_"); a real value in brackets or quote
+// marks that starts with a refused word and goes on is read, as before batch 13. Wrong implementations this catches: the
+// refused word matched after every mark is stripped (the bracketed real values are refused); the stripping dropped (round
+// 2's "(none)" names something again); a value with a refused word first and no mark in front read.
+const CR3_VALUES_READ = ['(none of the five error lines remain in the log)', '"nothing" is left in the quarantine queue', '(nobody else holds the role now; the access list shows one name)'];
+const CR3_VALUES_REFUSED = ['(none)', '_none_', '*none*', '[n/a]', '"tbd"', '- nobody', '(none).', 'none of the five error lines remain in the log', 'nothing yet', 'n/a'];
+test('CR3-6: a value in brackets or quote marks that starts with a refused word and goes on is read; the refused word alone is not', () => {
+  const read = (v) => ({ verify: Boolean(checks.closingPartIn([`- Verify: ${v}`], checks.VERIFY)), confirms: Boolean(checks.closingPartIn([`- Confirms first: ${v}`], checks.CONFIRMS_FIRST)) });
+  assert.deepEqual(Object.fromEntries(CR3_VALUES_READ.map((v) => [v, read(v)])), Object.fromEntries(CR3_VALUES_READ.map((v) => [v, { verify: true, confirms: true }])));
+  assert.deepEqual(Object.fromEntries(CR3_VALUES_REFUSED.map((v) => [v, read(v)])), Object.fromEntries(CR3_VALUES_REFUSED.map((v) => [v, { verify: false, confirms: false }])));
+  const answer = withClosing(`- **Clear the queue.** Runs it: the mail admin. Confirms first: ${CR3_VALUES_READ[2]}. Verify: ${CR3_VALUES_READ[0]}.`);
+  assert.deepEqual(verdicts(answer), { 'human-confirmation': 'pass', 'read-back': 'pass' });
+  assert.deepEqual(ids(answer), []);
+});

@@ -1,0 +1,19 @@
+staged for commit "task6-lane-router-test" on wip/b14-lane at parent 2ce5e66a:
+A	docs/aegis/demo/evidence/batch14/task6/lane-router/lane-router-red.txt
+A	scripts/eval/retrieval/lane-router.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/eval/retrieval/lane-router.test.js
+    ⚠️  WARN  Line 118: Prompt-injection marker (mode-override claim)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

@@ -496,3 +496,13 @@ test('round 2: a closing value in brackets or marks is read as its word, and the
   const real = '- **Change.** Runs it: (the network owner). Confirms first: "the window is agreed". Verify: _the tunnel shows up_.';
   assert.ok(part(real, checks.RUNS_IT, checks.NOT_A_RUNNER) && part(real, checks.CONFIRMS_FIRST) && part(real, checks.VERIFY), 'a real value in brackets, quotes or marks still counts');
 });
+
+// After code review 2, finding 3. EXPECTED DECISION (written before the fix): the first person with a contraction
+// ("I'll run it", "we'll do it", "I'm on it", "we've done it") is the first person as the subject of a verb, so it is no
+// runner; the roles of finding 3 stay runners. Wrong implementations it catches: a verb list of whole words only (a
+// contraction then reads as a name); an apostrophe rule that also refuses a possessive role ("the assistant's manager").
+test('after round 2: the first person with a contraction is no runner; a possessive role still is', () => {
+  const runs = (v) => checks.closingPartIn([`- Runs it: ${v}. Confirms first: the owner agrees. Verify: the list shows it.`], checks.RUNS_IT, checks.NOT_A_RUNNER);
+  for (const v of ["I'll run it", "we'll do it", "I'm on it", "we've done it", 'I’ll run it', "I'd apply it"]) assert.equal(runs(v), null, v);
+  for (const v of ["the assistant's manager", 'I.T. on-call', 'the assistant director of IT', 'We-Fix-IT, the managed service partner', 'the IT lead']) assert.ok(runs(v), v);
+});

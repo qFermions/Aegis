@@ -574,8 +574,10 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
     });
   }
   if (answer === null) return close('OPEN', sessionReason);
+  // the person is shown the answer with the shape check's line; the answer file (the change record's procedure, and what
+  // the replay store would keep) holds the session's own answer (code review 1, finding 2)
   ctx.io.out(`--- Answer ---\n${returned || answer}\n--- End of answer ---\n`);
-  fs.writeFileSync(answerFile, returned || answer);
+  fs.writeFileSync(answerFile, answer);
   rec.answer = answer;
   rec.answer_stats = answerStats(answer);
   // the mode the answer named on its first line (batch 12, task 2), null when it names none
@@ -742,9 +744,16 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
   // The read-back proves the simulated change, not the answer, so an answer enters the store only when
   // every check that applies to it passed. Only verified solutions replay.
   const unsettled = results.filter((r) => r.applies && r.verdict !== 'pass').map((r) => `${r.check} ${r.verdict}`);
+  // an answer whose shape fault is still there after its sends is never replayed (code review 1, finding 2)
+  const left = !rec.cache_hit && rec.shape && Array.isArray(rec.shape.left) ? rec.shape.left : [];
   let stored = 'Answered from the replay cache, so nothing new is stored.';
-  if (!rec.cache_hit) stored = unsettled.length ? 'Resolved, and not stored in the replay cache: an answer enters it only when every check passed.' : storeVerified(rec, answerFile, gates, verdicts.map((v) => v.evidence), { customer, customerDir }, ctx);
-  return close('RESOLVED (SIMULATED)', unsettled.length ? `the read-back passed, but the answer did not pass these checks: ${unsettled.join(', ')}` : null, stored);
+  if (!rec.cache_hit) {
+    if (unsettled.length) stored = 'Resolved, and not stored in the replay cache: an answer enters it only when every check passed.';
+    else if (left.length) stored = `Resolved, and not stored in the replay cache: the answer still breaks its shape (${left.join(', ')}), and only an answer that keeps its shape is replayed.`;
+    else stored = storeVerified(rec, answerFile, gates, verdicts.map((v) => v.evidence), { customer, customerDir }, ctx);
+  }
+  const why = [unsettled.length ? `the answer did not pass these checks: ${unsettled.join(', ')}` : null, left.length ? `the answer still breaks its shape (${left.join(', ')}), so it is not stored in the replay cache` : null].filter(Boolean);
+  return close('RESOLVED (SIMULATED)', why.length ? `the read-back passed, but ${why.join('; and ')}` : null, stored);
 }
 
 // What Run A compares with full run 1 (batch 8, task 11): the Fix card's words, the whole answer's words

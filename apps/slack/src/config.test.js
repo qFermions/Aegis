@@ -91,3 +91,32 @@ test('a missing file, a file that is not JSON, and wrong types are refused with 
   refused(setup((c) => { c.customers[0].directory = { kind: 'ldap', file: 'x' }; return c; }).file, /directory/);
   assert.equal(loadConfig(setup((c) => { c.autoPost = true; return c; }).file).autoPost, true);
 });
+
+// Breaker W4. Wrong implementation it catches: customer ids compared as typed (cust-a and CUST-A name one attachment folder
+// on macOS and Windows); a state folder inside or holding a guides folder, by path or through a link (one customer's guide
+// search would quote another asker's typed file); two customers with one IT channel, one help channel or one directory
+// file, by path or through a link (one customer's IT note, question or people would reach the other).
+test('a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file', () => {
+  const cases = {
+    'ids equal when case is folded': [(c) => { c.customers[1].id = 'CUST-A'; return c; }, /same customer id/],
+    'a state folder inside a guides folder': [(c, root) => { c.stateDir = path.join(root, 'guides-a', 'state'); return c; }, /state folder/],
+    'a state folder holding the guides folders': [(c, root) => { c.stateDir = root; return c; }, /state folder/],
+    'a state folder inside a guides folder through a link': [(c, root) => { fs.symlinkSync(path.join(root, 'guides-b'), path.join(root, 'link-to-b')); c.stateDir = path.join(root, 'link-to-b', 'state'); return c; }, /state folder/],
+    'one IT channel for two customers': [(c) => { c.customers[1].itChannel = 'C0ITA'; return c; }, /same IT channel/],
+    'one help channel for two customers': [(c) => { c.customers[1].helpChannels = ['C0HELPB', 'C0HELPA']; return c; }, /same help channel/],
+    'one directory file for two customers': [(c) => { c.customers[1].directory.file = c.customers[0].directory.file; return c; }, /same directory file/],
+    'one directory file for two customers through a link': [(c, root) => {
+      fs.writeFileSync(path.join(root, 'people.json'), '{}');
+      fs.symlinkSync(path.join(root, 'people.json'), path.join(root, 'people-link.json'));
+      c.customers[0].directory.file = path.join(root, 'people.json');
+      c.customers[1].directory.file = path.join(root, 'people-link.json');
+      return c;
+    }, /same directory file/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: one customer naming its own help channel twice
+  assert.equal(loadConfig(setup((c) => { c.customers[0].helpChannels = ['C0HELPA', 'C0HELPA']; return c; }).file).customers.length, 2);
+});

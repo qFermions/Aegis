@@ -1,0 +1,51 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/config.test.js (at 933cb161 plus the working tree)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (0.993125ms)
+✔ two customers with one team id, or one customer id, are refused (0.663875ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.2845ms)
+✔ a state folder inside the repository is refused, also through a link (0.823ms)
+✔ an IT channel that is a help channel is refused (0.31275ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.685958ms)
+✖ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (2.461291ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.132541
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:99:1
+✖ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (2.461291ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'ids equal when case is folded',
+  +   'a state folder inside a guides folder',
+  +   'a state folder holding the guides folders',
+  +   'a state folder inside a guides folder through a link',
+  +   'one IT channel for two customers',
+  +   'one help channel for two customers',
+  +   'one directory file for two customers',
+  +   'one directory file for two customers through a link'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/config.test.js:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'ids equal when case is folded', 'a state folder inside a guides folder', 'a state folder holding the guides folders', 'a state folder inside a guides folder through a link', 'one IT channel for two customers', 'one help channel for two customers', 'one directory file for two customers', 'one directory file for two customers through a link' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

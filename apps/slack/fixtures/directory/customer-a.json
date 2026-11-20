@@ -1,0 +1,4 @@
+{
+  "UA0000001": { "account": "person-a1@example.com", "display": "Placeholder Person A1", "deviceSerials": ["FAKEA1MAC0001", "FAKEA1WIN0002"] },
+  "UA0000002": { "account": "person-a2@example.com", "display": "Placeholder Person A2", "deviceSerials": [] }
+}

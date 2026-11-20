@@ -1,0 +1,9 @@
+staged for commit "identity-red" on wip/b15-adapters at parent e1d1f7cf:
+A	apps/slack/fixtures/directory/customer-a.json
+A	apps/slack/fixtures/directory/customer-b.json
+A	apps/slack/src/identity.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/identity-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

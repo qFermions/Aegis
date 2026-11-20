@@ -7,8 +7,8 @@
 // edit or any other subtype (a file share is a message), a reply in a thread this app never started, an event seen
 // before, or an empty message. A reply by someone other than the person who started the thread is kept in the thread
 // record as data and starts nothing else.
-// For each new message: protect() (a credential stops the turn, nothing is stored or sent; emails and phone numbers become
-// placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
+// For each new message: protect() on its text and on every file name (a credential stops the turn, nothing is stored or
+// sent; emails and phone numbers become placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
 // fetched into a folder of this customer's own, one sealed session (session.js), and a draft in the outbox. Nothing is
 // posted unless config.autoPost is on, which createApp refuses before anything else unless the owner's charter allows it;
 // even then a post goes through postDraft, which checks the charter again and never posts a draft with problems.
@@ -73,12 +73,17 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       return;
     }
     const base = { customerId: customer.id, threadKey: key, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts, messageTs: event.ts };
+    // every file name is read as the message is (breaker W3): a credential in one takes the credential path, and otherwise
+    // only the protected name is used (the prompt, the saved file's name, the problems, the outbox)
     const safe = protect(text);
-    if (safe.blocked) {
+    const names = files.map((f) => protect(f && typeof f.name === 'string' ? f.name : ''));
+    const blocked = [...new Set([...(safe.blocked || []), ...names.flatMap((n) => n.blocked || [])])];
+    if (blocked.length) {
       threads.appendAsker(key, { ts: event.ts, user: event.user, text: NOT_STORED });
-      outbox.add({ ...base, askerReply: '', itNote: `The new message held a value Aegis never keeps (${safe.blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message held a value Aegis never keeps (${safe.blocked.join('; ')})`] });
+      outbox.add({ ...base, askerReply: '', itNote: `The new message, or the name of a file attached to it, held a value Aegis never keeps (${blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message or an attached file's name held a value Aegis never keeps (${blocked.join('; ')})`] });
       return;
     }
+    const shown = files.map((f, i) => (f && typeof f === 'object' && typeof f.name === 'string' ? { ...f, name: names[i].text } : f));
     threads.appendAsker(key, { ts: event.ts, user: event.user, text: safe.text });
 
     const problems = [];
@@ -92,7 +97,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       const own = path.join(attachmentsRoot, customer.id);
       fs.mkdirSync(own, { recursive: true, mode: 0o700 });
       turnDir = fs.mkdtempSync(path.join(own, 'turn-'));
-      return fetchImages(files, slackFiles({ token: context.botToken, apiUrl: client.slackApiUrl, fetch: deps.fetch }), turnDir);
+      return fetchImages(shown, slackFiles({ token: context.botToken, apiUrl: client.slackApiUrl, fetch: deps.fetch }), turnDir);
     }, []) : [];
     for (const s of attachments.skipped || []) problems.push(`an attached file was not read: ${s.name} (${s.reason})`);
 

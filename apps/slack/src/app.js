@@ -1,0 +1,109 @@
+'use strict';
+// app.js: the Slack front door's Bolt app (batch 15, apps/slack/DESIGN.md).
+//
+// A message in a configured help channel (top level) starts a thread record; a reply in that thread continues it. The
+// customer is the one whose team id the event's envelope carries, the only tenant guard. Nothing at all happens (no lookup,
+// no session, no file) for a team no customer has, a channel that is not that customer's help channel, a bot message, an
+// edit or any other subtype (a file share is a message), a reply in a thread this app never started, an event seen
+// before, or an empty message.
+// For each new message: protect() (a credential stops the turn, nothing is stored or sent; emails and phone numbers become
+// placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
+// fetched into a folder of this customer's own, one sealed session (session.js), and a draft in the outbox. Nothing is
+// posted unless config.autoPost is on, which createApp refuses before anything else unless the owner's charter allows it;
+// even then a post goes through postDraft, which checks the charter again and never posts a draft with problems.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { App } = require('@slack/bolt');
+
+const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
+const backends = require('../../../scripts/eval/judged/backends.js');
+const { protect } = require('../../../scripts/ask-aegis.js');
+const { makeTempDir } = require('../../../scripts/temp-dir.js');
+const { customerForTeam } = require('./config.js');
+const { requireAutoPostAllowed } = require('./charter.js');
+const { threadKey, ThreadStore } = require('./threads.js');
+const { Outbox } = require('./outbox.js');
+const { runTurn } = require('./session.js');
+const { postDraft } = require('./post.js');
+
+const NOT_STORED = '[a message that held a value Aegis never keeps; it was not stored]';
+const words = (text) => [...new Set(String(text).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])];
+const why = (e) => (e && e.message ? e.message.slice(0, 160) : 'error');
+
+// deps: Bolt's auth (token, or authorize), logger, poster (Slack's chat.postMessage, else the event's client), the
+// adapters (runLookups, guidesFor, fetchImages, lookupDeps), attachmentsRoot, and session (runTurn's deps).
+function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
+  // the switch first: no App, receiver or folder exists when it refuses
+  if (config.autoPost) requireAutoPostAllowed(repoRoot);
+  const adapter = (name, file) => deps[name] || require(file)[name];
+  const runLookups = adapter('runLookups', './lookups.js');
+  const guidesFor = adapter('guidesFor', './guides.js');
+  const fetchImages = adapter('fetchImages', './attachments.js');
+  const outbox = new Outbox(config.stateDir);
+  const threads = new ThreadStore(config.stateDir);
+  // one root for every turn's images, made now, so every session denies the other customers' folders under it
+  const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
+  const app = new App({ receiver, logger: deps.logger, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
+
+  app.event('message', async ({ event, body, client, logger }) => {
+    if (!event || event.bot_id || (event.subtype !== undefined && event.subtype !== 'file_share') || typeof event.user !== 'string') return;
+    const teamId = body && body.team_id;
+    const customer = customerForTeam(config, teamId);
+    if (!customer || !customer.helpChannels.includes(event.channel)) return;
+    const reply = typeof event.thread_ts === 'string' && event.thread_ts !== event.ts;
+    let key;
+    try { key = threadKey({ teamId, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts }); } catch { return; }
+    const thread = threads.get(key);
+    if (reply && !thread) return;
+    if (thread && thread.messages.some((m) => m.kind === 'asker' && m.ts === event.ts)) return;
+    const files = Array.isArray(event.files) ? event.files : [];
+    const text = String(event.text || '').trim();
+    if (!text && !files.length) return;
+
+    const base = { customerId: customer.id, threadKey: key, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts, messageTs: event.ts };
+    const safe = protect(text);
+    if (safe.blocked) {
+      threads.appendAsker(key, { ts: event.ts, text: NOT_STORED });
+      outbox.add({ ...base, askerReply: '', itNote: `The new message held a value Aegis never keeps (${safe.blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message held a value Aegis never keeps (${safe.blocked.join('; ')})`] });
+      return;
+    }
+    threads.appendAsker(key, { ts: event.ts, text: safe.text });
+
+    const problems = [];
+    const attempt = async (what, fn, fallback) => {
+      try { return await fn(); } catch (e) { problems.push(`${what} failed (${why(e)})`); return fallback; }
+    };
+    const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, deps.lookupDeps || {}), { log: [], identity: null, devices: [] });
+    const guides = await attempt('the guide search', () => guidesFor(customer).find(words(safe.text), { max: 3 }), []);
+    let turnDir = null;
+    const attachments = files.length ? await attempt('the attachments', () => {
+      const own = path.join(attachmentsRoot, customer.id);
+      fs.mkdirSync(own, { recursive: true, mode: 0o700 });
+      turnDir = fs.mkdtempSync(path.join(own, 'turn-'));
+      return fetchImages(files, client, turnDir);
+    }, []) : [];
+
+    let draft;
+    try {
+      const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, deps.session || {}), null);
+      const turn = result || { askerReply: '', itNote: 'The turn failed before a session answered; read the thread and answer it by hand.', problems: [], costUsd: null, toolCalls: [] };
+      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: turn.itNote, lookups: lookups.log || [], problems: [...problems, ...turn.problems], costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord) });
+    } finally {
+      if (turnDir) fs.rmSync(turnDir, { recursive: true, force: true });
+    }
+
+    if (!config.autoPost) return;
+    try {
+      const poster = deps.poster || { postMessage: (m) => client.chat.postMessage(m) };
+      const posted = await postDraft(draft, poster, customer, { auto: true, repoRoot });
+      outbox.markPosted(draft.id, posted);
+      threads.appendPosted(key, { ts: posted.reply.ts, text: draft.askerReply });
+    } catch (e) {
+      logger.warn(`draft ${draft.id} was not auto-posted: ${why(e)}; it waits in the outbox for a person`);
+    }
+  });
+  return app;
+}
+
+module.exports = { createApp };

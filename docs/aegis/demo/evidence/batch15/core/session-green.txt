@@ -1,0 +1,16 @@
+$ node --test apps/slack/src/session.test.js
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (0.855375ms)
+✔ a forged block marker in a message does not break the framing (0.3155ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.699583ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (31.299167ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (16.973958ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (1.838083ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.864459
+exit 0

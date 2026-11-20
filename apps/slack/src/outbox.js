@@ -1,0 +1,93 @@
+'use strict';
+// outbox.js: the local outbox (batch 15, apps/slack/DESIGN.md). Every session's result is a draft here; nothing is posted
+// from it unless a person approved it (or the auto-post switch is on, which the owner's charter must allow). One JSON
+// file per draft under <state folder>/outbox, mode 0600. Every change is appended to the draft's history with who and when.
+// Status: draft, then approved or rejected; approved, then posted. An edit takes an approval back, since the approval was
+// given to the old text.
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { writePrivate, readJson } = require('./threads.js');
+
+class OutboxError extends Error {
+  constructor(message) { super(message); this.name = 'OutboxError'; }
+}
+
+// the creation time to the millisecond, so a listing is in the order the drafts were made
+const ID = /^[0-9]{8}T[0-9]{9}Z-[0-9a-f]{8}$/;
+const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.randomBytes(4).toString('hex')}`;
+const who = (by) => {
+  if (typeof by !== 'string' || by.trim() === '') throw new OutboxError('say who you are with --by <name>');
+  return by.trim();
+};
+
+class Outbox {
+  constructor(stateDir) { this.dir = path.join(stateDir, 'outbox'); }
+
+  file(id) { return path.join(this.dir, `${id}.json`); }
+
+  get(id) { return ID.test(String(id)) ? readJson(this.file(id)) : null; }
+
+  list({ status } = {}) {
+    let names = [];
+    try { names = fs.readdirSync(this.dir); } catch { return []; }
+    return names.filter((n) => n.endsWith('.json') && ID.test(n.slice(0, -5))).sort().map((n) => this.get(n.slice(0, -5)))
+      .filter((d) => d && (!status || d.status === status));
+  }
+
+  add(draft) {
+    const { status, history, id, ...fields } = draft; // a caller never sets these
+    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: 'aegis', action: 'drafted' }] };
+    writePrivate(this.file(d.id), d);
+    return d;
+  }
+
+  change(id, from, apply) {
+    const d = this.get(id);
+    if (!d) throw new OutboxError(`no draft with id ${String(id).slice(0, 40)}`);
+    if (!from.includes(d.status)) throw new OutboxError(`draft ${id} is ${d.status}, not ${from.join(' or ')}`);
+    const entry = apply(d);
+    d.history.push({ at: new Date().toISOString(), ...entry });
+    writePrivate(this.file(id), d);
+    return d;
+  }
+
+  edit(id, { askerReply, itNote } = {}, by) {
+    const name = who(by);
+    return this.change(id, ['draft', 'approved'], (d) => {
+      const fields = [];
+      if (typeof askerReply === 'string') { d.askerReply = askerReply; fields.push('askerReply'); }
+      if (typeof itNote === 'string') { d.itNote = itNote; fields.push('itNote'); }
+      if (!fields.length) throw new OutboxError('nothing to edit: give a new reply or a new note');
+      d.status = 'draft';
+      return { by: name, action: 'edited', fields };
+    });
+  }
+
+  approve(id, by) {
+    const name = who(by);
+    return this.change(id, ['draft'], (d) => {
+      if (d.askerReply.trim() === '') throw new OutboxError(`draft ${id} has no reply to the asker; edit one in before approving`);
+      d.status = 'approved';
+      return { by: name, action: 'approved' };
+    });
+  }
+
+  reject(id, by) {
+    const name = who(by);
+    return this.change(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
+  }
+
+  // result: what postDraft returned. A draft no person approved is marked posted only after an auto post.
+  markPosted(id, result = {}) {
+    const auto = result.auto === true;
+    return this.change(id, auto ? ['draft', 'approved'] : ['approved'], (d) => {
+      d.status = 'posted';
+      return { by: auto ? 'auto-post (owner charter)' : 'a person (review post)', action: 'posted', result };
+    });
+  }
+}
+
+module.exports = { Outbox, OutboxError };

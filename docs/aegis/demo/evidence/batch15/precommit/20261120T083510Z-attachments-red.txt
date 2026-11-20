@@ -1,0 +1,19 @@
+staged for commit "attachments-red" on wip/b15-adapters at parent 34c97e98:
+A	apps/slack/fixtures/images/one-pixel.png
+A	apps/slack/src/attachments.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/attachments-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/fixtures/images/one-pixel.png
+    🔴 BLOCK  Line n/a: Binary, NUL-containing, or invalid UTF-8 content
+      Guidance: Public release files must be strict UTF-8 text; remove or explicitly review and redesign this artifact.
+
+🔴 COMMIT BLOCKED - 1 critical issue(s) found.
+   Fix the issues above, then re-stage and commit.
+
+exit 1

@@ -67,7 +67,14 @@ A senior tech does these things before advising a change. The card's steps follo
 
 > Example: "The booking system will not load." Step 1: "Ask whether it fails for one person or everyone, at one site or all, and whether other websites load; open the vendor's status page." Step 2, with no incident listed: "Try another network, and look up the system's address by name." The account (licence, password, sign-in logs) comes after both.
 
-**Every change carries its class and its double-check.** In a plan with several changes (onboarding, offboarding, a migration), every step that changes something shows its risk class and its read-back in Details. A step that has no gate says so and names a proof a person can see with their own eyes. Section 3 sets the form of those lines.
+**Every change carries its class and its double-check.** In a plan with several changes (onboarding, offboarding, a migration), every step that changes something shows its risk class and its read-back in Details. A step that has no gate says so and names a proof a person can see with their own eyes. Section 3 sets the form of those lines. In every mode (batch 13):
+
+- The class comes from what the change touches, by CLAUDE.md's R0 to R3 table and the lane's safe-changes table, never from how small the edit looks: a grant of a role or permission, an allow that outranks a security rule, or a certificate or rule set others share is R2 at least; a security control, a whole site's or tunnel's settings, or more than 10 objects is R3. A step no gate covers still has its class when it changes a system (a handover of a device changes none). An Engineer answer writes it in **Blast radius**.
+- The double-check reads what the change set, where it set it, for the last change too: a closed ticket's status, a released message in its inbox, a removed account in the restore list, a link from both ends.
+- A change over many objects validates its input first, lists the objects and their count in a dry run for the ticket, runs on one or a few as a pilot, and changes nothing when run a second time.
+- The answer says who makes each change (a role) and that Aegis only advises; a Fix card says it in one line of Details.
+
+> Example: a team calendar is renamed and 12 of its events move to a new one. Details: "An administrator makes each change; Aegis only advises." "Step 1 (rename the calendar): R1, no gate. Proof: the new name shows in the calendar list." "Step 2 (move 12 events): R3, more than 10 objects. Dry run: the 12 events and their dates go in the ticket, one moves first. Double-check: Aegis reads the new calendar's event count."
 
 > Example: a contractor starts Monday. Details lists: "Step 1 (create the account): R1. Double-check: Aegis reads the new account." "Step 2 (add to the project group): R1. Double-check: Aegis reads the group's members." "Step 3 (hand over the laptop): no gate. Proof: the laptop's asset tag is on the signed handover sheet."
 
@@ -128,7 +135,7 @@ Everything else goes under `## Details`, after the card: the sections of the Res
 When the answer advises two or more changes, Details lists them, one line per change in the order the steps advise them (section 2, "Every change carries its class and its double-check"):
 
 - `Step <n> (<the change in a few words>): <R1, R2 or R3>. Double-check: <what Aegis reads back, in plain words>.`
-- or, for a change no gate covers: `Step <n> (<the change>): no gate. Proof: <what a person can see with their own eyes>.`
+- or, for a change no gate covers: `Step <n> (<the change>): <R1, R2 or R3>, no gate. Proof: <what a person can see with their own eyes>.` A step that changes no system (handing over a laptop) leaves the class out.
 
 The desk's row counts these lines against the changes the answer advises.
 

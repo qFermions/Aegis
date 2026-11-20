@@ -332,3 +332,25 @@ test('F7: while the turn continues, a changed or missing prompt id never resets 
   assert.ok(sent(next.output), 'a new message is sent back again');
   assert.equal(next.state.sends, 1);
 });
+
+// The breaker's round 2. EXPECTED DECISION (written before the fix): mode-not-named is raised exactly when the format's
+// own mode reader (expert-rules.js answerMode, the one the desk's and the judged mode rows use) names no mode, and
+// card-not-found when that reader names a Fix card and no card is found. A first line the mode reader accepts is never
+// sent back for its mode. Wrong implementations this catches: a second, stricter list of mode lines in the shape check
+// (bold, another case, a quote mark or a final period then cost two sends on an answer every other reader passes); a
+// fault tied to the first line's exact bytes (a byte order mark or a leading space).
+test('round 2: a first line the mode reader accepts is not sent back as mode-not-named', () => {
+  const right = read('card-right.md');
+  assert.match(right, /^Mode: Fix card\n/);
+  const body = right.slice('Mode: Fix card\n'.length);
+  const forms = ['**Mode:** Fix card', '**Mode**: Fix card', 'Mode: **Fix card**', '**Mode: Fix card**', 'Mode: Fix card.', 'mode: fix card', 'MODE: FIX CARD', 'Mode: Fix Card', 'Mode : Fix card', 'Mode:Fix card', 'Mode:\tFix card', 'Mode:  Fix card', ' Mode: Fix card', '\tMode: Fix card', '> Mode: Fix card', '﻿Mode: Fix card', 'Mode: Fix card   '];
+  const { answerMode } = require('./expert-rules.js');
+  for (const line of forms) {
+    const answer = `${line}\n${body}`;
+    assert.equal(answerMode(answer).named, 'fix-card', `${JSON.stringify(line)}: the mode reader names the mode`);
+    assert.deepEqual(ids(answer), [], `${JSON.stringify(line)}: no fault`);
+  }
+  // and what the mode reader refuses is still a fault
+  for (const line of ['Mode: Fix card (short)', '## Mode: Fix card', 'Mode - Fix card', 'Shape check: none.']) assert.ok(ids(`${line}\n${body}`).includes('mode-not-named'), line);
+  assert.deepEqual(ids(`**Mode: Fix card**\nNo card here, only this line.\n`), ['card-not-found']);
+});

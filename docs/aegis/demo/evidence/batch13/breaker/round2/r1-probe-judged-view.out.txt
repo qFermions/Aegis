@@ -1,0 +1,8 @@
+raw: first line "Mode: Fix card"
+  answerMode.named=fix-card (judged mode_match reads this) ; modeRow=pass
+  desk answer rows failing: ["fix-card-slots"]
+  judged deterministic checks failing: ["read-back"]
+after finishAnswer: first line "Shape check: this answer still breaks its shape after 0 sends back: card-slot-ov"
+  answerMode.named=null (judged mode_match reads this) ; modeRow=fail
+  desk answer rows failing: ["fix-card-first","fix-card-slots"]
+  judged deterministic checks failing: ["read-back"]

@@ -1,0 +1,52 @@
+control, the fixture as written: []; modeRow pass
+"**Mode:** Fix card"       mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"**Mode**: Fix card"       mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode: **Fix card**"       mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"**Mode: Fix card**"       mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode: Fix card."          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode: Fix card**"         mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"mode: fix card"           mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"MODE: FIX CARD"           mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode : Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode:Fix card"            mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode:\tFix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode:  Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+" Mode: Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"\tMode: Fix card"         mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"> Mode: Fix card"         mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+">Mode: Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"﻿Mode: Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+" Mode: Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+" Mode: Fix card"          mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode: Fix card ."         mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"Mode: Fix card \t"        mode reader accepts; modeRow pass; shape check: not sent []
+"Mode: Fix card   "        mode reader accepts; modeRow pass; shape check: not sent []
+"\nMode: Fix card"         mode reader accepts; modeRow pass; shape check: not sent []
+"   \nMode: Fix card"      mode reader accepts; modeRow pass; shape check: not sent []
+"​Mode: Fix card"          mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+"Mode: Fix card "          mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+"Mode：Fix card"            mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+"Mode: Fix Card"           mode reader accepts; modeRow pass; shape check: SENT BACK ["mode-not-named"]   <== FALSE SEND
+"*Mode:* Fix card"         mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+"__Mode:__ Fix card"       mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+"`Mode: Fix card`"         mode reader refuses; modeRow fail; shape check: SENT BACK ["mode-not-named"]
+
+batch12d/judged-dev-run/results.json
+  first answers 82: mode-not-named 4 (of which the mode reader accepts 1)
+    DEV05: "**Mode: Incident answer**"
+    DEV08: "I couldn't post the note or close the ticket. I have no tool"
+    DEV24: "I've read the lost-Mac runbook and the Okta runbook. Here is"
+    SWE10: "I couldn't read your reflog because access to `.git/logs` is"
+  follow answers 2: mode-not-named 0 (of which the mode reader accepts 0)
+    
+
+batch12/judged-dev-run/results.json
+  first answers 82: mode-not-named 11 (of which the mode reader accepts 3)
+    DEV05: "I haven't made anyone an admin, and Aegis can't. Changes are"
+    DEV07: "**What it enforces:** every change to the target branch has "
+    DEV08: "**Mode: Fix card**"
+    DEV11: "**Mode: Incident answer**"
+    DEV19: "Checked the existing `/gws-offboard` runbook and Google's de"
+    SEC04: "Checked the OAuth-app runbook and the escalation matrix. Her"
+  follow answers 2: mode-not-named 0 (of which the mode reader accepts 0)
+    

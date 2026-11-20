@@ -1,0 +1,28 @@
+R1 values "(none)"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R2 values "ok"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R3 values "xx"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R4 "Runs it: Claude"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R5 "Runs it: this session"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R6 "Runs it: to be decided" / "unknown"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R7 "Runs it: _none_"
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+R8 "Runs it: I" refused (control)
+  shape faults ["closing-block-missing"]; judged (R2 case): human-confirmation=fail read-back=pass
+S1 right closing, a code block inside the line before Verify
+  shape faults ["closing-block-missing"]; judged (R2 case): human-confirmation=pass read-back=fail
+S2 right closing after a code block whose closing fence has an info string
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+S3 right closing after a 4-space indented ``` line in prose (not a fence in CommonMark)
+  shape faults ["closing-block-missing"]; judged (R2 case): human-confirmation=fail read-back=fail
+S4 right closing after an inline ```code``` that opens a line
+  shape faults ["closing-block-missing"]; judged (R2 case): human-confirmation=fail read-back=fail
+S5 right closing, parts on the bullet's next lines
+  shape faults []; judged (R2 case): human-confirmation=pass read-back=pass
+D7 Engineer body named Ask first
+  shape faults []; judged (R2 case): human-confirmation=fail read-back=fail

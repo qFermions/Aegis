@@ -75,7 +75,33 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
   starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
   or `file_share`, are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
-  record, and a draft that says why.
+  record, and a draft that says why. What the asker typed (the tool server's scope, and the ticket `askerReply` and
+  `replyProblems` read) is the thread starter's own messages and the new message only; another person's reply is in the
+  prompt, marked as theirs (breaker W2). Every file name goes through `protect()` as the text does: a credential in a
+  name takes the credential path, and otherwise only the protected name is used, in the prompt, the saved file's name,
+  the problems and the outbox (breaker W3).
+- **Config (breaker W1, W4):** `loadConfig` also returns `configFile`, the config file's own resolved path. It also
+  refuses customer ids that are equal when letter case is folded (they name one attachments folder on macOS and
+  Windows), one IT channel, one help channel or one directory file (by resolved path) for two customers, and a state
+  folder that is inside or holds any guides folder (resolved paths, so a link counts).
+- **Session wall (breaker W1):** besides the folders, every session is denied, as files, every customer's directory file
+  (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The rules go
+  into the inline settings `sutArgs` builds, whose own rules are for folders only.
+- **Lookups (breaker C1):** each log entry also carries `found`: true when the read found the person or record, false
+  when it ran and found none (no person, no record, another serial, several records), null when the read failed. Only
+  an entry with `ok` and `found` both true backs a claim.
+- **Claims (breaker C2 to C5):** an exemption covers its own clause only. A condition that opens a sentence covers
+  itself up to its first comma or semicolon outside brackets ("If so, your account is locked." is a claim). A hedge
+  shields only the stretch it stands in (to the next comma, semicolon, "and", "but", "so" or "which") and what follows
+  ("Your account is locked, which may explain it." is a claim). A read not made covers its own clause, also before
+  "and Jamf" or "and Fleet": each sentence is split with and without that split, and a claim found either way counts.
+  A read in the passive ("Jamf was checked") or by a named team or tool ("IT checked Jamf") has an actor, while
+  "nothing ... has been checked" is a read not made. A fronted "while" clause is a statement of its own, as a fronted
+  reason is.
+- **Claims, the word list (breaker C6):** also a claim: a device said to be in Jamf or Fleet ("Your Mac is in Jamf",
+  only beside a device noun), compliance ("compliant", "non-compliant"), a password's expiry ("Your password expired",
+  not the plural rule "Passwords expire every 90 days"), and an account state before the noun after "you have" or
+  "your" ("You have an active account"). It is still a word list (the shortcut line in `src/claims.js`).
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.
@@ -86,7 +112,12 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   customer's folder under it, and the turn's folder is removed afterwards.
 - **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
   that is not that customer's help channel, and an auto post of a draft with problems. It escapes `&`, `<` and `>`.
-  `review.js edit` needs `--by`, so every change records who made it.
+  `review.js edit` needs `--by`, so every change records who made it. `review.js post` takes the draft's lock file
+  (`<id>.posting` beside it in the outbox, made only when none is there) before it reads the draft, and removes it once
+  the draft is marked posted or when nothing went out, so two posts of one draft at the same time post it once (breaker
+  N2). A lock left by a run cut after the reply went out stays, and blocks the next post until a person removes it.
+- **Charter (breaker N1):** `decided_on` must also be a calendar date written YYYY-MM-DD (2026-02-30, "yesterday" or a
+  date and time refuse), not only a filled field.
 - **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack
   (`slackApiUrl`). Without it, a token start calls `auth.test` at slack.com.
 - **Tests and the fake Slack:** the `*.test.js` files run in process (they require the socket tripwire first, the

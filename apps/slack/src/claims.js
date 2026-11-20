@@ -5,12 +5,19 @@
 // or claims a directory or device read (Jamf, Fleet, enrolled, last checked in or seen, managed, inventory, a serial,
 // encryption or FileVault state, the directory, account status, a license) and the log holds no ok entry of the kind it
 // needs: a clause naming Jamf needs a jamf entry, one naming Fleet a fleet entry, a directory or account statement a
-// directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An empty log
+// directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An entry backs
+// a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
 // fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read).
 //
 // What is not a read, judged clause by clause so it never shields a claim made in the same sentence: the asker's own
 // words ("you said ..."), a read that was not made ("I could not check ..."), an instruction ("Check that ..."), a
 // condition, a question, a hedge or a rule ("may", "needs to"), a check to come (a checklist line, "Done when:").
+// A condition that opens a sentence covers only itself, up to its first comma outside brackets ("If so, your account is
+// locked." is a claim). A hedge shields only the stretch of its clause it stands in, up to the next comma, "and", "but",
+// "so" or "which", and what follows it ("Your account is locked, which may explain it." and "Your Mac is enrolled and
+// should get the profile." are claims; "Your laptop may not be enrolled." is not). A read not made covers its own clause
+// only, also before "and Jamf" or "and Fleet". A read in the passive ("Jamf was checked") or by a named team or tool ("IT
+// checked Jamf", "Jamf checked your Mac") has an actor.
 //
 // Why not scripts/demo/reading-claims.js claimsWithoutCalls: it knows five kinds (docs, dns, tls, http, runbook), reads
 // "records" as DNS and "endpoint" as a web check, and skips a sentence with no actor, so a device or directory claim is
@@ -21,14 +28,24 @@
 // "Fleet" is the product only with its capital: "the fleet of laptops" is not a Fleet read
 const JAMF = /\bjamf\b/i;
 const FLEET = /\bFleet(?:DM)?\b/;
-const DIRECTORY_TERM = /\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)\b/i;
+// an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
+// password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
+const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
+const DIRECTORY_TERM = new RegExp(String.raw`\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
 const ACCOUNT_NOUN = /\b(?:accounts?|user records?)\b/i;
 const DEVICE_NOUN = /\b(?:laptops?|computers?|Macs?|MacBooks?|iMacs?|devices?|endpoints?|hosts?|machines?|PCs?|desktops?|workstations?|phones?|iPhones?|iPads?|tablets?|serial(?: numbers?)?)\b/i;
-const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:device|computer|host|inventory|asset) records?)\b/i;
+const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:non-?)?compliant|(?:device|computer|host|inventory|asset) records?)\b/i;
+// a device said to be in a product ("Your Mac is in Jamf"); it counts only beside a device noun, so "The VPN profile is
+// in Jamf" claims nothing
+const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s+|still\s+|now\s+|already\s+)?(?:(?:listed|registered|known)\s+)?in\s+(?:[Jj]amf|JAMF|Fleet)\b/;
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
 const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw)\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
 const ACTOR = /\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged)\b/i;
+// a read in the passive, or by a named team or tool; the names are case-sensitive, so "it checked in" is not IT
+const READ_VERB = String.raw`(?:checked(?![- ]in\b)|looked(?: up| at| into)?|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled(?: up)?|found|searched|ran|tested|scanned|pinged)`;
+const PASSIVE = new RegExp(String.raw`\b(?:was|were|has been|have been|had been)\s+(?:(?:also|just|already|now|first|then)\s+)?${READ_VERB}\b`, 'i');
+const NAMED_ACTOR = new RegExp(String.raw`\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw)\b`);
 
 const NEG = String.raw`(?:could not|couldn't|cannot|can't|can not|did not|didn't|do not|don't|does not|doesn't|have not|haven't|has not|hasn't|had not|hadn't|was not able to|wasn't able to|were not able to|weren't able to|am not able to|am unable to|was unable to|were unable to|unable to|not able to|never|have no way to|had no way to)`;
 const NOT_MADE_VERB = String.raw`(?:check(?:ed)?(?![- ]in\b)|look(?:ed)?|read|access(?:ed)?|reach(?:ed)?|quer(?:y|ied)|confirm(?:ed)?|verif(?:y|ied)|run|ran|pull(?:ed)?|open(?:ed)?|search(?:ed)?|say|tell|know)`;
@@ -38,6 +55,8 @@ const NOT_MADE = new RegExp([
   String.raw`\b(?:was|were|has|have|had|is|are)\s+not\s+(?:been\s+|yet\s+)?(?:checked(?![- ]in\b)|looked up|read|queried|verified|confirmed)\b`,
   String.raw`\bno\s+(?:\w+\s+){0,2}(?:lookup|read|check)\s+(?:was|has been|could be|is|ran)\b`,
   String.raw`\bwithout\s+(?:a\s+|any\s+)?(?:checking|looking|reading|lookup|read)\b`,
+  // "nothing on the account has been checked yet": a passive read with no one as its subject
+  String.raw`\b(?:nothing|none|no one|nobody)\b[^.;]{0,40}?\b(?:was|were|is|are|has been|have been|had been)\s+(?:yet\s+)?(?:checked(?![- ]in\b)|looked up|read|queried|verified|confirmed)\b`,
 ].join('|'), 'i');
 const ASKER = /\byou (?:said|say|mentioned|mention|told|wrote|reported|described|noted|shared|sent|pasted)\b|\baccording to you\b|\b(?:in|from|per) your (?:message|ticket|note|screenshot|post|paste|report)\b|\byour (?:message|ticket|note|screenshot|post|paste|report) (?:says|said|shows|showed|mentions|mentioned)\b/i;
 const QUESTION = /^(?:is|are|was|were|do|does|did|can|could|would|will|has|have|should|what|which|when|where|who|why|how)\b[^]*\?$/i;
@@ -51,9 +70,17 @@ const LABEL = /^[A-Z][A-Za-z' ]{0,30}:\s+/;
 const CHECKLIST = /^\s*(?:[-*+]\s*)?\[[ xX]?\]/;
 const FUTURE = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:Done when|Stop if|Verify|Test|Check|Read[- ]?back|Ask next|Rollback|Undo)\s*:/i;
 const BULLET = /^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)/;
-// a fronted reason ("Since your laptop is managed, ...") is a statement of its own, whatever the main clause says
-const REASON_FIRST = /^((?:since|because|as|given that|now that)\b[^,]{1,160}),\s*/i;
+// a fronted reason ("Since your laptop is managed, ...") or "while" clause is a statement of its own, whatever the main
+// clause says
+const REASON_FIRST = /^((?:since|because|as|given that|now that|while)\b[^,]{1,160}),\s*/i;
+// a sentence that opens with a condition: the condition up to its first comma or semicolon outside brackets.
+// shortcut: a condition holding a comma of its own outside brackets ends at it, so its rest is judged as a statement (it
+// fails, never passes); upgrade to a model-judged row if the drafts show it.
+const CONDITION_FIRST = /^(?:if|unless|in case|should|whether)\b(?:[^,;()]|\([^()]*\))*[,;]\s*/i;
 const SPLIT = /\s*;\s*|,\s*(?=(?:and|but|so|while|whereas|although|though|yet|however|because|it|its|it's|your|the|this|that|I|I've|we|Aegis|they|their|Jamf|JAMF|Fleet|is)\b)|\s+(?=(?:but|whereas|although|though|however|because)\b)|\s+and\s+(?=(?:it|its|it's|your|the|this|that|I|I've|we|Aegis|they|their)\b)/;
+// the and-split before a product (C4) frees "and Jamf shows ..." from a read not made before it, but it can also cut
+// "Jamf Pro and Fleet ... show" from its verb, so a sentence is judged both ways and a claim found either way counts
+const SPLIT_PRODUCT = new RegExp(`${SPLIT.source}|\\s+and\\s+(?=(?:Jamf|JAMF|Fleet)\\b)`);
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -64,19 +91,37 @@ const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split
   .map((s) => s.trim())
   .filter(Boolean);
 
+// A hedge shields a clause only when it stands before the end of the stretch that holds the first word stating a read:
+// "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
+// locked, which may explain it" or "should" in "is enrolled and should get the profile". A product report counts from
+// its verb, so "Jamf and Fleet may show" is hedged.
+const STRETCH_END = /[,;]|\s(?:and|but|so|which|whereas)\s/i;
+function hedged(clause, passive) {
+  const report = PRODUCT_REPORT.exec(clause);
+  const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);
+  if (passive) starts.push(passive.index);
+  if (report) starts.push(report.index + report[0].length);
+  if (!starts.length) return HEDGE.test(clause);
+  const from = Math.min(...starts);
+  const end = clause.slice(from).search(STRETCH_END);
+  return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end));
+}
+
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check.
 function needsOf(raw, carry) {
   const clause = raw.replace(LEAD, '').trim();
   if (!clause || ASKER.test(clause) || NOT_MADE.test(clause) || QUESTION.test(clause)) return { needs: [], actor: false };
-  const actor = ACTOR.test(clause);
+  const named = ACTOR.test(clause) || NAMED_ACTOR.test(clause);
+  const passive = PASSIVE.exec(clause);
+  const actor = named || Boolean(passive);
   const head = clause.replace(LABEL, '').replace(LEAD, '');
   if (TEMPORAL.test(head) && (!actor || PERFECT.test(clause))) return { needs: [], actor: false };
-  if (!actor && (IMPERATIVE.test(head) || HEDGE.test(clause))) return { needs: [], actor: false };
+  if (!named && (IMPERATIVE.test(head) || hedged(clause, passive))) return { needs: [], actor: false };
   const jamf = JAMF.test(clause);
   const fleet = FLEET.test(clause);
   const directory = DIRECTORY_TERM.test(clause) || (actor && ACCOUNT_NOUN.test(clause));
-  const deviceState = STATE.test(clause) || SERIAL_VALUE.test(clause) || (DEVICE_STATUS.test(clause) && DEVICE_NOUN.test(clause));
+  const deviceState = STATE.test(clause) || SERIAL_VALUE.test(clause) || ((DEVICE_STATUS.test(clause) || IN_PRODUCT.test(clause)) && DEVICE_NOUN.test(clause));
   const device = deviceState || (actor && DEVICE_NOUN.test(clause));
   const claims = actor ? (jamf || fleet || directory || device)
     : (PRODUCT_REPORT.test(clause) || deviceState || DIRECTORY_TERM.test(clause) || (carry && (jamf || fleet)));
@@ -90,17 +135,23 @@ function needsOf(raw, carry) {
 }
 
 function lookupClaimProblems(text, log) {
-  const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true).map((e) => e.kind));
+  const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
   const out = [];
   for (const sentence of sentencesOf(text)) {
-    if (CONDITIONAL.test(sentence.replace(LABEL, '').replace(LEAD, ''))) continue;
+    const head = sentence.replace(LABEL, '').replace(LEAD, '');
+    // an opening condition covers itself only; with no comma or semicolon its clause is the whole sentence
+    const condition = CONDITION_FIRST.exec(head);
+    if (!condition && CONDITIONAL.test(head)) continue;
+    const judged = condition ? head.slice(condition[0].length) : sentence;
     const missing = new Set();
-    let carry = false;
-    for (const clause of sentence.replace(REASON_FIRST, '$1; ').split(SPLIT)) {
-      const { needs, actor } = needsOf(clause, carry);
-      carry = actor;
-      for (const need of needs) if (!backed(need)) missing.add(need);
+    for (const split of [SPLIT, SPLIT_PRODUCT]) {
+      let carry = false;
+      for (const clause of judged.replace(REASON_FIRST, '$1; ').split(split)) {
+        const { needs, actor } = needsOf(clause, carry);
+        carry = actor;
+        for (const need of needs) if (!backed(need)) missing.add(need);
+      }
     }
     if (missing.size) {
       const kinds = [...missing].join(', ');

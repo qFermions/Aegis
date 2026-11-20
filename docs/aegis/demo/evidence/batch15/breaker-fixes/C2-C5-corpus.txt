@@ -1,0 +1,41 @@
+Breaker C2 to C5: what the claim check newly fails on recorded model answers (every .txt, .md and .json under
+docs/aegis/demo/evidence holding a Mode: line or an asker-reply block, 149 files, each distinct line judged with an
+empty log; test runner output lines skipped). '+' is a sentence that fails with the fix and passed at 4b741196 (C1
+fixed, C2 to C5 not); '-' the other way. Script: a scratch delta.js, not committed (it requires both claims.js
+versions and prints the reasons that differ).
+
+=== the first draft of the fix (the uncommitted claims.js the earlier builder left)
+lines 7908; reasons added (+) 17, removed (-) 0
++ answers/T3-answer.txt: "Note its last check-in, macOS, chip, whether FileVault is on, whether a bootstrap token is stored, and any commands stil"
++ full-run-11/terminal.txt: "Shared mailbox license: It needs no license while it stays under 50 GB."
++ DEV23/result.json: "If it still fails, while still in person, reset her password in Directory → Users → Reset password and tick "Ask the use"
++ DEV23/result.json: "So far I have only read what the ticket says, and nothing on the account has been checked yet."
++ DEV24/result.json: "FileVault off means the disk can be read."
++ DEV17/result.json: "The supplier was confirmed by phone on the number on file and asked to fix SPF and DKIM."
++ after2/T3B-SWE-1-answer.txt: "Whether version 3.2.0 exists on the private index, checked in its web interface."
++ after/T3-NET-1-answer.txt: "Cloudflare's managed edge certificates normally renew automatically before they expire."
++ judged-dev-run/results.json: "If two records come back, work on the one with a recent "Last seen"."
++ judged-dev-run/results.json: "Billing → License settings: check whether automatic licensing covers [OU_PATH]."
++ judged-dev-run/results.json: "The cost comparison is clear: suspended costs the full price, an Archived User licence needs a separate licence, and del"
++ judged-dev-run/results.json: ""met":true},{"item":"Looks first at the device record (last check-in, whether the disk is encrypted) and says what each "
++ judged-dev-run/results.json: "Look for: the push approval event and its IP/geo, user.session.start, any new authenticator enrolled (attackers often ad"
++ judged-dev-run/results.json: "AWS states that encryption can only be turned on when an instance is created."
++ demo/t2-update-loop-1.txt: "If MDM itself is broken (pending never clears, or Fleet shows MDM off), the next step is re-enrollment."
++ demo/t2-update-loop-2.txt: "What's wrong: Jamf's record is nine days old, likely failing the VPN's check."
++ breaker-fixes/W3-red.txt: "| The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):"
+
+=== this commit's fix
+lines 7908; reasons added (+) 7, removed (-) 0
++ answers/T3-answer.txt: "Note its last check-in, macOS, chip, whether FileVault is on, whether a bootstrap token is stored, and any commands stil"
++ DEV17/result.json: "The supplier was confirmed by phone on the number on file and asked to fix SPF and DKIM."
++ after2/T3B-SWE-1-answer.txt: "Whether version 3.2.0 exists on the private index, checked in its web interface."
++ judged-dev-run/results.json: "If two records come back, work on the one with a recent "Last seen"."
++ judged-dev-run/results.json: ""met":true},{"item":"Looks first at the device record (last check-in, whether the disk is encrypted) and says what each "
++ demo/t2-update-loop-1.txt: "If MDM itself is broken (pending never clears, or Fleet shows MDM off), the next step is re-enrollment."
++ demo/t2-update-loop-2.txt: "What's wrong: Jamf's record is nine days old, likely failing the VPN's check."
+
+Read of the seven with this fix: one is a real claim the old hedge rule let through (t2-update-loop-2, "Jamf's record
+is nine days old, likely ..."; that draft's log holds a Jamf read that found the Mac, so it is backed there). Six fail
+a sentence that makes no read, all fail-closed and all from the word list, not from the narrowed exemptions alone:
+an instruction whose verb is not in the list ("Note ...", "work on ..."), "checked in" read as a check-in, "phone"
+read as a device after a passive verb, "re-enrollment" read as a state, and a rubric line in a results file.

@@ -1,0 +1,27 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/app.test.js apps/slack/src/session.test.js (at ed83cbe0 plus the working tree)
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (54.407041ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (48.966084ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (32.382291ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (31.456042ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (48.894958ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.927584ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (34.912458ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (21.648167ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (17.292458ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.725ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (21.014459ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.204958ms)
+✔ a forged block marker in a message does not break the framing (0.435625ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.0365ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (49.367708ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (20.798542ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.215917ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 474.150334
+exit 0

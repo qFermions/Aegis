@@ -23,8 +23,9 @@ function world() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-session-'));
   made.push(root);
   for (const d of ['state', 'guides-a', 'guides-b', 'att']) fs.mkdirSync(path.join(root, d));
-  const customer = (id, teamId) => ({ id, teamId, helpChannels: [`C0HELP${id.slice(-1).toUpperCase()}`], itChannel: `C0IT${id.slice(-1).toUpperCase()}`, guidesDir: path.join(root, `guides-${id.slice(-1)}`), directory: { kind: 'fake', file: 'x' }, devices: { jamf: null, fleet: null } });
-  const config = { stateDir: path.join(root, 'state'), autoPost: false, customers: [customer('cust-a', 'T0AAAA1'), customer('cust-b', 'T0BBBB2')] };
+  const customer = (id, teamId) => ({ id, teamId, helpChannels: [`C0HELP${id.slice(-1).toUpperCase()}`], itChannel: `C0IT${id.slice(-1).toUpperCase()}`, guidesDir: path.join(root, `guides-${id.slice(-1)}`), directory: { kind: 'fake', file: path.join(root, `people-${id}.json`) }, devices: { jamf: null, fleet: null } });
+  const config = { stateDir: path.join(root, 'state'), autoPost: false, configFile: path.join(root, 'config.json'), customers: [customer('cust-a', 'T0AAAA1'), customer('cust-b', 'T0BBBB2')] };
+  for (const f of [config.configFile, ...config.customers.map((c) => c.directory.file)]) fs.writeFileSync(f, '{}');
   return { root, config, a: config.customers[0], b: config.customers[1] };
 }
 const LOOKUPS = { log: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: 'account found, 1 device serial' }], identity: { account: '[UPN]', display: '[FIRST_NAME]', deviceSerials: ['[SERIAL_NUMBER]'] }, devices: [] };
@@ -99,6 +100,8 @@ test('the size cap: older messages are dropped first, with a line saying how man
 // Wrong implementation it catches: a session argv without the state folder or another customer's guides folder in its
 // read-deny rules (a session could read every thread, draft and customer guide), one that persists the session, allows
 // Bash, drops the tool server or the shape hook, or passes the app's own environment (SLACK_BOT_TOKEN) to the session.
+// Breaker W1: a deny list of folders only, so any customer's directory file (people, accounts, serials) and the config
+// file stay readable; or file rules for the given form only, so the /var to /private/var link reads them anyway.
 test('the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment', async () => {
   const w = world();
   const runClaude = fakeRunClaude();
@@ -120,6 +123,11 @@ test('the wall: persist false, no Bash, the tool server with a typed file, the s
     assert.ok(deny.includes(rule(effectivePath(dir))), `${dir} denied as resolved`);
   }
   assert.ok(!deny.includes(rule(path.join(w.root, 'att', 'cust-a'))), 'the customer\'s own attachments stay readable');
+  const fileRule = (f) => `Read(//${f.replace(/^\/+/, '')})`;
+  for (const f of [w.a.directory.file, w.b.directory.file, w.config.configFile]) {
+    assert.ok(deny.includes(fileRule(f)), `${f} denied as given`);
+    assert.ok(deny.includes(fileRule(effectivePath(f))), `${f} denied as resolved`);
+  }
   assert.equal(args[args.indexOf('--max-budget-usd') + 1], '3.00');
   assert.equal(args[args.indexOf('--model') + 1], backends.PINNED_MODEL);
   assert.equal(env.SLACK_BOT_TOKEN, undefined);

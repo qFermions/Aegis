@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { runLookups } = require('./lookups.js');
+const { lookupClaimProblems } = require('./claims.js');
 
 const FIXTURES = path.join(__dirname, '..', 'fixtures');
 const answer = (name) => fs.readFileSync(path.join(FIXTURES, 'adapters', name), 'utf8');
@@ -39,11 +40,12 @@ function vendors() {
   return transport;
 }
 const deps = (transport, env = ENV) => ({ transport, env, sleep: async () => {} });
-const KEYS = ['kind', 'ok', 'query', 'summary'];
+const KEYS = ['found', 'kind', 'ok', 'query', 'summary'];
 
-// Catches: device reads run before (or without) the directory read, and a log that carries more than the four fields
-// (a vendor record, the identity object), which would put unchecked text where claims are judged.
-test('a known asker: the directory read first, then each device read, each logged with kind, query, ok and summary only', async () => {
+// Catches: device reads run before (or without) the directory read, and a log that carries more than the five fields
+// (a vendor record, the identity object), which would put unchecked text where claims are judged. Breaker C1: a log with
+// no found, so a read that found nothing cannot be told from one that found its record.
+test('a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only', async () => {
   const transport = vendors();
   const { log, identity, devices } = await runLookups({ customer: customerA, slackUserId: 'UA0000001' }, deps(transport));
   assert.deepEqual(log.map((e) => [e.kind, e.query, e.ok]), [
@@ -55,6 +57,8 @@ test('a known asker: the directory read first, then each device read, each logge
     assert.deepEqual(Object.keys(e).sort(), KEYS);
     assert.equal(typeof e.summary, 'string');
   }
+  // the directory found the person; Jamf knows only the Mac, Fleet only the Windows laptop
+  assert.deepEqual(log.map((e) => e.found), [true, true, false, false, true]);
   assert.match(log[0].summary, /person-a1@example\.com/);
   assert.match(log[0].summary, /2 device serial/);
   assert.equal(identity.account, 'person-a1@example.com');
@@ -62,10 +66,12 @@ test('a known asker: the directory read first, then each device read, each logge
 });
 
 // Catches: device reads made with serials from anywhere but the directory's answer (a default list, the last asker's).
+// Breaker C1: a directory read that found no person logged so that it backs an account claim.
 test('an unknown asker: one directory entry that says so, and no device read', async () => {
   const transport = vendors();
   const { log, identity, devices } = await runLookups({ customer: customerA, slackUserId: 'UB0000001' }, deps(transport));
-  assert.deepEqual(log.map((e) => [e.kind, e.ok]), [['directory', true]]);
+  assert.deepEqual(log.map((e) => [e.kind, e.ok, e.found]), [['directory', true, false]]);
+  assert.equal(lookupClaimProblems('Your account is locked.', log).length, 1, 'a read that found no one backs no account claim');
   assert.match(log[0].summary, /no person/);
   assert.equal(identity, null);
   assert.deepEqual(devices, []);
@@ -78,7 +84,7 @@ test('a directory that cannot be read is logged with ok false and its reason, an
   const transport = vendors();
   const wrongKind = { ...customerA, directory: { kind: 'ldap' } };
   const r1 = await runLookups({ customer: wrongKind, slackUserId: 'UA0000001' }, deps(transport));
-  assert.deepEqual(r1.log.map((e) => [e.kind, e.ok]), [['directory', false]]);
+  assert.deepEqual(r1.log.map((e) => [e.kind, e.ok, e.found]), [['directory', false, null]]);
   assert.match(r1.log[0].summary, /directory kind/);
   const missing = { ...customerA, directory: { kind: 'fake', file: path.join(FIXTURES, 'directory', 'no-such-file.json') } };
   const r2 = await runLookups({ customer: missing, slackUserId: 'UA0000001' }, deps(transport));

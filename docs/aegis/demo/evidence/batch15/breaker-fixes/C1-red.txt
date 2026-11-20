@@ -1,0 +1,120 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/claims.test.js apps/slack/src/lookups.test.js (at 173b2282 plus the working tree)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (8.529583ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.145334ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.0875ms)
+✖ a lookup that found nothing backs no claim (1.648958ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.124083ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.060792ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.094584ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (10.763583ms)
+✖ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (2.701208ms)
+✖ an unknown asker: one directory entry that says so, and no device read (0.156667ms)
+✖ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.117875ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.34775ms)
+✔ nothing from the message text is read or logged (0.092958ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 9
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.201084
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:82:1
+✖ a lookup that found nothing backs no claim (1.648958ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(fails('Your account is locked.', [nothing('directory')]))
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:84:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/lookups.test.js:48:1
+✖ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (2.701208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'found',
+      'kind',
+      'ok',
+      'query',
+      'summary'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:57:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'kind', 'ok', 'query', 'summary' ],
+    expected: [ 'found', 'kind', 'ok', 'query', 'summary' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/lookups.test.js:70:1
+✖ an unknown asker: one directory entry that says so, and no device read (0.156667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'directory',
+        true,
+  +     undefined
+  -     false
+      ]
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:73:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'directory', true, undefined ] ],
+    expected: [ [ 'directory', true, false ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/lookups.test.js:83:1
+✖ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.117875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'directory',
+        false,
+  +     undefined
+  -     null
+      ]
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:87:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'directory', false, undefined ] ],
+    expected: [ [ 'directory', false, null ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

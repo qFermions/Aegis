@@ -65,6 +65,17 @@ test('refused: the charter missing, unreadable, not JSON, false, truthy but not 
   }
 });
 
+// Breaker N1. Wrong implementation it catches: decided_on checked only for being filled, so "yesterday" or a date that
+// does not exist turns the switch on; or a check by pattern alone, which takes 2026-02-30 and 2026-13-01.
+test('refused: decided_on that is not a calendar date written YYYY-MM-DD', () => {
+  for (const when of ['yesterday', '20 November 2026', '2026-11-20T10:00:00Z', '2026-13-01', '2026-02-30', '2026-11-2']) {
+    const result = autoPostAllowed(root(entry({ owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: when })));
+    assert.equal(result.allowed, false, when);
+    assert.match(result.reason, /decided_on/, when);
+  }
+  assert.equal(autoPostAllowed(root(entry({ owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2024-02-29' }))).allowed, true, 'a leap day is a date');
+});
+
 // Wrong implementation it catches: a reader that never allows (the switch could never be turned on by the owner).
 test('allowed: owner_allowed exactly true with decided_by and decided_on filled', () => {
   const dir = root(entry({ owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' }));

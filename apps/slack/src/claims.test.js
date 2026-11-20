@@ -7,7 +7,8 @@ const test = require('node:test');
 const { lookupClaimProblems } = require('./claims.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 
-const entry = (kind, ok = true) => ({ kind, query: kind === 'directory' ? 'UA0000001' : 'FAKEA1MAC0001', ok, summary: `${kind} read` });
+// an ok read here found its record (found true), as lookups.js logs one; a failed read found nothing to say (found null)
+const entry = (kind, ok = true) => ({ kind, query: kind === 'directory' ? 'UA0000001' : 'FAKEA1MAC0001', ok, found: ok ? true : null, summary: `${kind} read` });
 const JAMF = [entry('jamf')];
 const FLEET = [entry('fleet')];
 const DIRECTORY = [entry('directory')];
@@ -76,6 +77,16 @@ test('a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fl
   assert.ok(fails('Jamf shows your Mac as enrolled, and Fleet shows it online.', JAMF));
 });
 
+// Breaker C1. Catches: a claim held to the kind of read only, not to what it returned, so a directory read that found no
+// person backs "Your account is locked." and a Jamf read that found no record backs "Jamf shows your Mac as enrolled.".
+test('a lookup that found nothing backs no claim', () => {
+  const nothing = (kind) => ({ ...entry(kind), found: false });
+  assert.ok(fails('Your account is locked.', [nothing('directory')]));
+  assert.ok(fails('Jamf shows your Mac as enrolled.', [nothing('jamf')]));
+  assert.ok(fails('Your laptop last checked in on Tuesday.', [nothing('fleet'), nothing('jamf')]));
+  assert.ok(passes('Jamf shows your Mac as enrolled.', [nothing('jamf'), entry('jamf')]), 'another read of that kind that found its record backs it');
+});
+
 // Catches: a check that fails every sentence naming Jamf or a device: what the asker said, a read not made, an
 // instruction, a condition, a question, a hedge, a check to come and a plain description of a tool are not reads.
 test('statements that repeat the asker, say no read was made, or claim nothing pass with an empty log', () => {
@@ -116,6 +127,72 @@ test('an exempt clause does not shield a claim in the same sentence', () => {
   assert.ok(fails('When it last checked in on Tuesday, Jamf recorded no errors.', []));
   assert.ok(fails('Tell the user now: your laptop is enrolled and managed.', []));
   assert.ok(fails('Jamf shows your Mac as enrolled, is that right?', []));
+});
+
+// Breaker C2 to C5. Catches: an exemption wider than its own clause: a sentence that opens with a condition skipped whole
+// (C2), a hedge after the claim shielding it (C3), an and-split that does not split before Jamf or Fleet, so a read not
+// made shields the claim after it (C4); and a passive read, or a named team or tool as the actor, taken as no actor (C5).
+test('the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count', () => {
+  assert.deepEqual([
+    'If so, your account is locked.',
+    'If you restarted it, Jamf shows your Mac as enrolled.',
+    'Your account is locked, which may explain it.',
+    'Jamf shows your Mac as enrolled, which may explain it.',
+    'I could not check Fleet and Jamf shows your Mac as enrolled.',
+    'I could not check Jamf and Fleet shows the host online.',
+    'Jamf was checked.',
+    'Your laptop was looked up in Fleet.',
+    'IT checked Jamf.',
+    'The IT team looked up your account.',
+    'Jamf checked your Mac this morning.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  // backed by the read each names, they pass
+  assert.ok(passes('If so, your account is locked.', DIRECTORY));
+  assert.ok(passes('I could not check Fleet and Jamf shows your Mac as enrolled.', JAMF));
+  assert.ok(passes('IT checked Jamf.', JAMF));
+  assert.ok(passes('Jamf was checked.', JAMF));
+  // still not reads: a condition, a hedge or a read not made with nothing claimed outside it
+  for (const s of ['If your laptop is not enrolled in Jamf, IT will re-enroll it.', 'Jamf may show your Mac as enrolled.', 'Jamf was not checked.', 'IT will check Jamf next.']) assert.ok(passes(s, []), s);
+});
+
+// Breaker C2 to C5, the fix's guard. The sentences that must pass passed before the fix too; they catch an over-wide fix,
+// as the first draft of it was (a comma inside brackets ending the condition; "nothing ... has been checked" read as a
+// passive read; a hedge that shields only before the first claim word, so a definition or a labelled rule fails). Most
+// come from recorded model answers (batch 11 to 15 evidence) that the first draft newly failed. The two that must fail
+// passed before the fix (C3: a hedge in a later stretch, after a comma or "and", shielded the claim before it).
+test('the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch', () => {
+  for (const s of [
+    'If MDM is broken (pending never clears, or Fleet shows MDM off), escalate to IT.',
+    'If it still fails, while still in person, reset the password in the directory.',
+    'Nothing on your account has been checked yet.',
+    'Shared mailbox license: it needs no license while it stays under 50 GB.',
+    'FileVault off means the disk can be read.',
+    'Cloudflare\'s managed edge certificates normally renew automatically before they expire.',
+    'Jamf and Fleet may show it as enrolled.',
+  ]) assert.ok(passes(s, []), s);
+  // and a hedge in a later stretch shields nothing before it
+  assert.ok(fails('Jamf\'s record is nine days old, likely failing the VPN\'s check.', []));
+  assert.ok(fails('Your Mac is enrolled in Jamf and should get the profile.', []));
+});
+
+// Breaker C6. Catches: a word list that misses a device said to be in a product ("Your Mac is in Jamf."), compliance, a
+// password's expiry, or an account state said before the noun ("an active account"), so each passes with no read; and
+// an over-wide fix that fails a plural rule, a setting kept in Jamf, an instruction, or a rule about any account.
+test('a device in a product, compliance, a password expiry and an account state before the noun are claims', () => {
+  assert.deepEqual([
+    'Your Mac is in Jamf.',
+    'Your laptop is compliant.',
+    'Your password expired.',
+    'You have an active account.',
+    'Your Mac is in Jamf, which may explain it.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  assert.ok(passes('Your Mac is in Jamf.', JAMF));
+  assert.ok(fails('Your Mac is in Jamf.', FLEET));
+  assert.ok(passes('Your laptop is compliant.', FLEET));
+  assert.ok(passes('Your password expired.', DIRECTORY));
+  assert.ok(passes('You have an active account.', DIRECTORY));
+  assert.ok(fails('You have an active account.', JAMF));
+  for (const s of ['Passwords expire every 90 days.', 'The VPN profile is in Jamf.', 'Make sure your laptop is compliant.', 'A disabled account cannot sign in.']) assert.ok(passes(s, []), s);
 });
 
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a

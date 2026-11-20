@@ -5,7 +5,8 @@
 // server with a typed file, the shape hook), the desk's 40 turns and ask-aegis's budget, the session environment scrubbed
 // by ask-aegis's sessionEnv, run from the repository root. Added to the denied folders: the state folder (every thread,
 // draft and typed file), every customer's guides folder, and, when attachments are kept under one root, every other
-// customer's attachment folder. A thread is continued by replay, never by resume: the thread so far goes into the prompt
+// customer's attachment folder. Added as files: every customer's directory file, the asker's own too (people, accounts
+// and serials), and the config file. A thread is continued by replay, never by resume: the thread so far goes into the prompt
 // as data, and no CLI transcript is kept.
 //
 // The framing: each block opens with "--- <name> ---" and closes with "--- End of <name> ---", and every line of data
@@ -23,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const backends = require('../../../scripts/eval/judged/backends.js');
-const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
+const { REPO_ROOT, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const ask = require('../../../scripts/ask-aegis.js');
 const { askerReply, replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { catalog } = require('../../../scripts/demo/catalog.js');
@@ -58,13 +59,18 @@ const FRAMING = [
   'Work the ticket the way Aegis works any ticket.',
 ].join('\n');
 
+// A thread's messages, and whether one is another person's: the thread starter is the user of its first asker message.
+const messagesOf = (thread) => (thread && Array.isArray(thread.messages) ? thread.messages : []);
+const starterOf = (messages) => (messages.find((m) => m.kind === 'asker') || {}).user;
+const byOther = (m, starter) => Boolean(starter && m.user && m.user !== starter);
+
 // input: { customer, thread, message, lookups, guides, attachments }; the prompt names no customer.
 function buildTurnPrompt({ thread, message, lookups, guides = [], attachments = [] }) {
-  const prior = thread && Array.isArray(thread.messages) ? thread.messages : [];
-  const starter = (prior.find((m) => m.kind === 'asker') || {}).user;
+  const prior = messagesOf(thread);
+  const starter = starterOf(prior);
   const who = (m) => {
     if (m.kind === 'posted') return 'posted in the thread by a person after review';
-    return starter && m.user && m.user !== starter ? 'from another person in the thread' : 'from the asker';
+    return byOther(m, starter) ? 'from another person in the thread' : 'from the asker';
   };
   const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${who(m)}`, `earlier message ${i + 1}`, m.text));
   const tail = [
@@ -85,6 +91,19 @@ function buildTurnPrompt({ thread, message, lookups, guides = [], attachments = 
   return make(start);
 }
 
+// The files a session is denied, as given and as resolved, put into the inline settings sutArgs built: its rules are for
+// folders (dir/**), which never match a file. The rule is backends.js absoluteReadRule's form (not exported).
+const fileRule = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
+function denyFiles(args, files) {
+  const at = args.indexOf('--settings') + 1;
+  const settings = JSON.parse(args[at]);
+  for (const f of files) {
+    for (const form of [path.resolve(f), effectivePath(f)]) if (!settings.permissions.deny.includes(fileRule(form))) settings.permissions.deny.push(fileRule(form));
+  }
+  args[at] = JSON.stringify(settings);
+  return args;
+}
+
 // One turn
 const REPLY_BLOCK = /^[ \t]*```[ \t]*asker-reply[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
 const withoutReply = (answer) => answer.replace(REPLY_BLOCK, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -102,8 +121,11 @@ async function runTurn(input, deps = {}) {
   const prompt = buildTurnPrompt(input);
   if (backends.promptTooLong(prompt)) return failed('was not started: the new message, its lookups and guides are too long for one session even with every earlier message dropped');
 
-  // what the asker typed, for the tool server's scope: every asker message of the thread, as protect() kept them
-  const asked = [...((thread && thread.messages) || []).filter((m) => m.kind === 'asker').map((m) => m.text), message].join('\n');
+  // what the asker typed, for the tool server's scope, askerReply and replyProblems: the thread starter's own messages, as
+  // protect() kept them, and the new message; another person's reply is in the prompt as theirs, never here (breaker W2)
+  const prior = messagesOf(thread);
+  const starter = starterOf(prior);
+  const asked = [...prior.filter((m) => m.kind === 'asker' && !byOther(m, starter)).map((m) => m.text), message].join('\n');
   const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
@@ -112,7 +134,8 @@ async function runTurn(input, deps = {}) {
     try { writeTyped(typedFile, asked); } catch (e) { return failed(`was not started: the typed file could not be written (${e.code || 'error'})`); }
     const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
     const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...others];
-    const args = [...backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
+    const files = [...config.customers.map((c) => c.directory && c.directory.file), config.configFile].filter((f) => typeof f === 'string' && f);
+    const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || TIMEOUT_MS });
     const endedAt = Date.now();
     const stream = backends.parseStream(run.stdout);

@@ -1,0 +1,114 @@
+Breaker C2 to C5, the guard test (claims.test.js: "the narrower exemptions still pass a sentence that claims no read ...").
+Run 1: red at 6cb4d73c (C1 fixed, C2 to C5 not): a hedge in a later stretch still shields the claim before it (C3).
+Run 2: the wrong implementation it catches: the first draft of the fix fails a sentence that claims no read.
+
+=== run 1
+$ TMPDIR=<tmp> node --test apps/slack/src/claims.test.js (at 6cb4d73c with this commit's claims.test.js)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (9.314083ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.156708ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.097208ms)
+✔ a lookup that found nothing backs no claim (0.06275ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.128083ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.0645ms)
+✖ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.704875ms)
+✖ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (1.33525ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.117458ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (10.948333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.795208
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:135:1
+✖ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.704875ms)
+  AssertionError [ERR_ASSERTION]: each of these states a read with an empty log
+  + actual - expected
+  
+  + [
+  +   'If so, your account is locked.',
+  +   'If you restarted it, Jamf shows your Mac as enrolled.',
+  +   'Your account is locked, which may explain it.',
+  +   'Jamf shows your Mac as enrolled, which may explain it.',
+  +   'I could not check Fleet and Jamf shows your Mac as enrolled.',
+  +   'I could not check Jamf and Fleet shows the host online.',
+  +   'Jamf was checked.',
+  +   'Your laptop was looked up in Fleet.',
+  +   'IT checked Jamf.',
+  +   'The IT team looked up your account.',
+  +   'Jamf checked your Mac this morning.'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<scratch copy at 6cb4d73c>/apps/slack/src/claims.test.js:136:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'If so, your account is locked.', 'If you restarted it, Jamf shows your Mac as enrolled.', 'Your account is locked, which may explain it.', 'Jamf shows your Mac as enrolled, which may explain it.', 'I could not check Fleet and Jamf shows your Mac as enrolled.', 'I could not check Jamf and Fleet shows the host online.', 'Jamf was checked.', 'Your laptop was looked up in Fleet.', 'IT checked Jamf.', 'The IT team looked up your account.', 'Jamf checked your Mac this morning.' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/claims.test.js:163:1
+✖ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (1.33525ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(fails('Jamf\'s record is nine days old, likely failing the VPN\'s check.', []))
+  
+      at TestContext.<anonymous> (<scratch copy at 6cb4d73c>/apps/slack/src/claims.test.js:174:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+=== run 2
+$ TMPDIR=<tmp> node --test --test-name-pattern=narrower apps/slack/src/claims.test.js (at 6cb4d73c with this commit's claims.test.js and the first draft of the C2 to C5 fix, the uncommitted claims.js the earlier builder left)
+✖ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (6.377208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.93425
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:163:1
+✖ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (6.377208ms)
+  AssertionError [ERR_ASSERTION]: If MDM is broken (pending never clears, or Fleet shows MDM off), escalate to IT.
+      at TestContext.<anonymous> (<scratch copy at 6cb4d73c>/apps/slack/src/claims.test.js:172:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

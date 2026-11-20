@@ -6,14 +6,16 @@
 //                   "directory": { "kind": "fake", "file" }, "devices": { "jamf": settings or null, "fleet": settings or null } }] }
 //
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
-// or one customer id twice, guides folders that are the same, nested or reached through a link, an IT channel that is a
-// help channel (the internal note would land where the asker reads it), and a state folder inside the repository.
+// or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
+// link, an IT channel that is a help channel (the internal note would land where the asker reads it), one IT channel, one
+// help channel or one directory file (by its resolved path) for two customers, a state folder inside the repository, and a
+// state folder inside or holding a guides folder (a guide search would read the thread records and typed files).
 
 const fs = require('node:fs');
 const path = require('node:path');
 
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
-const { isInside, foldCase } = require('../../../scripts/eval/judged/paths.js');
+const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 
 class ConfigError extends Error {
   constructor(message) { super(message); this.name = 'ConfigError'; }
@@ -61,13 +63,16 @@ function loadConfig(file) {
   if (!Array.isArray(raw.customers) || !raw.customers.length) fail('customers must be a list of at least one customer');
   const customers = raw.customers.map(checkCustomer);
 
-  const seen = (key, what) => {
-    const all = customers.map((c) => c[key]);
+  const seen = (all, what) => {
     const twice = all.find((v, i) => all.indexOf(v) !== i);
     if (twice) fail(`two customers have the same ${what}: ${twice}`);
   };
-  seen('id', 'customer id');
-  seen('teamId', 'team id');
+  // a customer id names its attachment folder, one folder on macOS and Windows whatever its case
+  seen(customers.map((c) => c.id.toLowerCase()), 'customer id (letter case aside)');
+  seen(customers.map((c) => c.teamId), 'team id');
+  seen(customers.map((c) => c.itChannel), 'IT channel');
+  seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
+  seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
   const help = new Set(customers.flatMap((c) => c.helpChannels));
   for (const c of customers) if (help.has(c.itChannel)) fail(`the IT channel of ${c.id} is also a help channel; the IT note would be posted where the asker reads it`);
   // compared by real path, so a link to another customer's folder counts as that folder
@@ -75,7 +80,12 @@ function loadConfig(file) {
   reals.forEach((a, i) => reals.forEach((b, j) => {
     if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
-  return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, customers };
+  const state = foldCase(effectivePath(raw.stateDir));
+  reals.forEach((g, i) => {
+    if (isInside(state, g) || isInside(g, state)) fail(`the state folder (stateDir) and the guides folder of ${customers[i].id} are the same folder or one is inside the other; a guide search would read the thread records`);
+  });
+  // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
+  return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
 }
 
 function customerForTeam(config, teamId) {

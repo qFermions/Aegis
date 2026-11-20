@@ -1,0 +1,6 @@
+staged for commit "suite" on wip/b15-boss at parent da90028f:
+A	docs/aegis/demo/evidence/batch15/e2e/suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -38,3 +38,24 @@ Not tried: the real CLI's own limit on continuations (its one real session, on t
 | slot gap | `9a4e914b` (red `abec8da4`): each "Do this" step over 14 words is named; two fixture answers shortened to stay inside it | `slot-step-*` |
 
 Left unfixed, with the reason: a label followed by a blank line, `### Stop if` used as a label and words joined with slashes (fixing them changes the card parser or the word counter, which other card rows measure).
+
+## Round 2, at `4cd7194f` (probes and outputs in `breaker/round2/`)
+
+Not all fixes held. F1, F2, F3, F6 and F7 hold; F4 and F8 leaked in part; the new mode fault made false sends.
+
+| # | Result | What the retest showed | Outcome |
+|---|---|---|---|
+| F1 | holds | every 2 MB hostile line on the two patterns takes 8 ms or less; the round 1 hang input through ask-aegis takes 104 ms at 1 KB and 133 ms at 1 MB; old and new patterns agree on 24.5 million closing-heading inputs and 600,000 mode-line inputs | none needed |
+| F2 | holds, with false sends | every round 1 form now raises a fault. But `mode-not-named` held its own list of four exact lines and sent back 21 first-line forms the mode reader accepts (bold, another case, a final period, a quote mark, a byte order mark); 4 of 164 saved real first answers use one | fixed in `1ace6731` (red `r2-false-sends-red.txt`): the fault follows the mode reader's own verdict |
+| F3 | holds | a second over-length card is named "card 2 of 2"; an Incident body under another mode line gets the closing fault | none needed |
+| F4 | holds in part | "-", "?", a first-person runner and labels inside a fence are caught. Still passing: `(none)`, `_none_` and the like, and "Claude" or "this session" as the runner. New break from the fence tracking: a right closing section after a line that starts with three backticks and is no fence (an inline code span, an indented line) was read as inside a fence, and the judged checks flipped to fail | fixed in `ad3e3717` (values and runner) and the commit before it (the fence rule), red `r2-values-and-var-red.txt` and `r2-fence-red.txt`. Left as the judge's reading: values such as "ok", "unknown", "to be decided" |
+| F5 | as decided | the full-width mark counts; questions with no mark, one mark plus several requests, and a question mark in a URL are as in round 1 | listed for the owner |
+| F6 | holds | the judge reads the session's own answer, the replay store records it, the fault line goes to the person only | none needed |
+| F7 | holds, confirmed on the real CLI | `stop_hook_active` is true on every continuation and the prompt id stays the same; the CLI's own cap ends the turn after 9 blocks in a row; continuations count against `--max-turns` | none needed |
+| F8 | holds in part | the `/tmp` form is denied; under `/private/var/...` the `/var/...` form was not | fixed in `8d6b6f8a` |
+
+Other results of round 2: no loop is reachable (the hook stops at two sends); the `last` answer kept in the state file cannot bring back text the session did not write; no path was found for the launcher's line to reach the judge, the replay store or a later session; the slowest check measured was 305 ms (about 285,000 `## Fix` lines, 2 MB). Two real sessions on the small model, 0.0011 US dollars.
+
+Not tried in round 2: whether a chat's fault message reaches the model on later messages; the desk's and the judged runner's recovery path beyond reading the code; the `/var` deny form in a real session.
+
+The four fixes after round 2 have had no third breaker round: they rest on their tests (the breaker's own inputs) and on code review round 2 where its range covers them.

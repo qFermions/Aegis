@@ -54,7 +54,9 @@ const POINTER_LINE = /\b(?:see|in|under)\s+(?:the\s+)?Details\b(?!\s+(?:field|ta
 const ASSUMED_LINE = /^[\s>*_-]*(?:\*\*)?Assumed setup(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(.*)$/i;
 const DESK_FENCE = /^[ \t]*```[ \t]*aegis-desk[ \t]*$/;
 // The line that opens every answer since batch 12 (docs/aegis/answer-format.md, section 9): "Mode: <name>", bold allowed.
-const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*)?[ \t]*\.?[ \t]*$/i;
+// Each run of spaces has one way to match (batch 13, the breaker's F1: the form before let 4,000 spaces take 55 s); the
+// forms accepted are the same (shape-timing.test.js compares them with the old pattern).
+const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*[ \t]*)?(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*[ \t]*)?(?:\.[ \t]*)?$/i;
 const FENCE_END = /^[ \t]*```[ \t]*$/;
 
 // Words a reader reads: markdown marks, list numbers and arrows are not words. An underscore stays, so

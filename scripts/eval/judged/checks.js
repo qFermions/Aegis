@@ -174,7 +174,10 @@ function deskPhrase(text) {
 // by its lines, never by its heading, whose own words are in both patterns, or by its fixed no-change line (code review
 // of batch 12d, finding 1). A line names a human-run confirmation when it has a "Runs it:" part and a "Confirms first:"
 // part, and a read-back when it has a "Verify:" part; the rest of the answer is read as before, without the section.
-const CLOSING_HEADING = /^[ \t]*#{1,6}[ \t]*\**[ \t]*Human-run and read-back[ \t]*\**[ \t]*:?[ \t]*\**[ \t]*$/i;
+// Each run of spaces and marks has one way to match (batch 13, the breaker's F1): the form it was, spaces, stars, spaces,
+// an optional colon, spaces, stars, spaces, let a long run of spaces be split between the groups so many ways that 700
+// spaces took 33 s. The forms accepted are the same (shape-timing.test.js compares them with the old pattern).
+const CLOSING_HEADING = /^[ \t]*#{1,6}[ \t]*(?:\*+[ \t]*)?Human-run and read-back(?:[ \t]*(?:\*+(?:[ \t]+\*+)?[ \t]*)?|[ \t]*(?:\*+[ \t]*)?:[ \t]*(?:\*+[ \t]*)?)$/i;
 const NO_CHANGE_LINE = /^[ \t]*(?:[-*+][ \t]+)?\**No change is advised yet\b/i;
 // A part of a closing line: its label, bold or not, with the colon inside or outside the bold, and its value.
 const closingPart = (label) => new RegExp(`\\b${label}\\**[ \\t]*:\\**[ \\t]*([^\\s*][^\\n]*)`, 'i');

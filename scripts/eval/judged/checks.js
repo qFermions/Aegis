@@ -237,8 +237,15 @@ const NEXT_PART = /\b(?:Runs it|Confirms first|Verify)\**[ \t]*:/i;
 // breaker's round 2)
 const valueOf = (v) => v.split(NEXT_PART)[0].trim().replace(/^[^\p{L}\p{N}]+/u, '');
 const closingPartIn = (closing, re, refused = NO_VALUE) => closing.map((l) => re.exec(l)).find((m) => m && /\p{L}{2}/u.test(valueOf(m[1])) && !refused.test(valueOf(m[1]))) || null;
-// Aegis never runs a change, and neither does the first person or the assistant answering (the breaker's F4)
-const NOT_A_RUNNER = /^(?:none|n\/?a|nothing|nobody|no one|tbd|null|aegis|i|me|myself|we|the assistant|claude|the ai|the model|this session)(?![\p{L}\p{N}])/iu;
+// Aegis never runs a change, and neither does the first person or the assistant answering (the breaker's F4). The words
+// refused before batch 13 read as they did; the first person and the assistant are refused only as the whole value, before
+// a stop mark, or as the subject of a verb (code review 2, finding 3: "the assistant director of IT", "I.T. on-call" and
+// "We-Fix-IT, the partner" are roles). The run of spaces before the verb has one way to match.
+const NOT_A_RUNNER = new RegExp([
+  '^(?:(?:none|n\\/?a|nothing|nobody|no one|tbd|null|aegis)(?![\\p{L}\\p{N}])',
+  '|(?:i|me|myself|we|the assistant|claude|the ai|the model|this session)',
+  '(?:$|[.,;:!?()\\[\\]{}](?:\\s|$)|[ \\t]+(?:will|would|can|could|shall|should|must|may|might|do|does|did|am|are|is|run|runs|ran|apply|applies|make|makes|then|myself|itself|ourselves)(?![\\p{L}\\p{N}])))',
+].join(''), 'iu');
 const span = (m) => m[0].slice(0, 80);
 
 function checkHumanConfirmation(answer, c) {

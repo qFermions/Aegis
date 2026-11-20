@@ -1,0 +1,25 @@
+staged for commit "lookup-infrastructure" on worktree-agent-adad7ba5845ca538a at parent 1b45d06c:
+M	.claude/commands/backup-restore-test.md
+M	.claude/commands/cloud-access-denied.md
+M	.claude/commands/cloud-cost-spike.md
+M	.claude/commands/cloud-network-block.md
+M	.claude/commands/k8s-pod-failure.md
+M	.claude/commands/linux-server-triage.md
+M	.claude/commands/terraform-plan-review.md
+M	knowledge/infrastructure/method.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/cloud-access-denied.md
+    ⚠️  WARN  Line 20: scp/sftp - local or remote file transfer
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

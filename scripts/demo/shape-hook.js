@@ -3,8 +3,9 @@
 // shape-hook.js <state file>: the Stop hook of every sealed Aegis session (batch 13, task 1). The CLI runs it when the
 // session's answer is finished, with the Stop event as JSON on stdin (code.claude.com/docs/en/hooks, Stop: session_id,
 // prompt_id, last_assistant_message). It reads the answer for the four shape faults (shape-check.js); a faulty answer
-// goes back to the same session with the exact fault ({"decision":"block","reason":...} on stdout), at most twice per
-// prompt, counted in the state file the launcher named, which only this hook writes and no session may read.
+// goes back to the same session with the exact fault ({"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":...}}
+// on stdout, which continues the turn), at most twice per prompt, counted in the state file the launcher named, which only
+// this hook writes and no session may read.
 // It fails open: unreadable or oversized input, a state file it cannot read or write, and any error exit 1, which the CLI
 // takes as a non-blocking error, so the stop goes ahead; a send is printed only after its count is saved. The launcher
 // names any fault still in the answer in its first line, whatever happened here. The answer is data: it is never echoed,

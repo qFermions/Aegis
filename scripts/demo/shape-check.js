@@ -89,7 +89,10 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
 // hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
-// no prompt id; stop_hook_active is never read. Returns { state, output }: output null lets the stop go ahead.
+// no prompt id; stop_hook_active is never read. Returns { state, output }: output null lets the stop go ahead. A send uses
+// hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
+// session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
+// the person as a hook problem.
 const MAX_CHECKS_KEPT = 10;
 function stopDecision(input, prev, now = Date.now()) {
   const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
@@ -97,7 +100,7 @@ function stopDecision(input, prev, now = Date.now()) {
   const faults = shapeFaults(input.last_assistant_message);
   const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT) };
   if (!faults.length) return { state, output: null };
-  if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { decision: 'block', reason: sendBack(faults, base.sends + 1) } };
+  if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: sendBack(faults, base.sends + 1) } } };
   return { state, output: { systemMessage: faultLine(faults, base.sends) } };
 }
 
@@ -141,11 +144,12 @@ function writeShapeState(file, state) {
   fs.renameSync(tmp, file);
 }
 
-// The cost after the first send, from the stream the CLI prints with --include-partial-messages: each API call's final
-// usage is on its message_delta event, and the CLI marks a send with a "Stop hook feedback" user event. Priced at the list
-// prices below (US dollars per million tokens), checked against the CLI's own total_cost_usd: a split that does not add up
-// (another model, a web search, a call with no usage) gives null. shortcut: the pinned model's prices only; a session on
-// another model gives null until its prices are added.
+// The cost after the first stop, from the stream the CLI prints with --include-partial-messages: each API call's final
+// usage and stop_reason are on its message_delta event. The first stop ends the first call of the session's own thread
+// (no parent tool use id) that does not stop for a tool; every call after it, the session's or a subagent's, was made
+// after that stop. Priced at the list prices below (US dollars per million tokens) and checked against the CLI's own
+// total_cost_usd: a split that does not add up (another model, a web search, a call with no usage or no stop_reason)
+// gives null. shortcut: the pinned model's prices only; a session on another model gives null until its prices are added.
 const PRICES = Object.freeze({ 'claude-opus-5-5': Object.freeze({ input: 4, output: 20, read: 0.2, write5m: 5, write1h: 8 }) });
 const num = (x) => (Number.isFinite(x) ? x : 0);
 function callCost(usage, model) {
@@ -158,14 +162,8 @@ function callCost(usage, model) {
   return (num(usage.input_tokens) * p.input + num(usage.output_tokens) * p.output + num(usage.cache_read_input_tokens) * p.read
     + write('ephemeral_5m_input_tokens') * p.write5m + write('ephemeral_1h_input_tokens') * p.write1h) / 1e6;
 }
-const SEND_MARK = /^Stop hook feedback:[\s\S]*Aegis shape check, send \d/;
-function sendMarked(ev) {
-  const c = ev.message && ev.message.content;
-  const texts = typeof c === 'string' ? [c] : (Array.isArray(c) ? c.filter((p) => p && p.type === 'text').map((p) => String(p.text)) : []);
-  return texts.some((t) => SEND_MARK.test(t));
-}
-function splitCost(stdout, total) {
-  let sent = false;
+function costAfterFirstSend(stdout, total) {
+  let stopped = false;
   let priced = true;
   let sum = 0;
   let after = 0;
@@ -173,21 +171,21 @@ function splitCost(stdout, total) {
   for (const line of String(stdout).split('\n')) {
     let e;
     try { e = JSON.parse(line); } catch { continue; }
-    if (!e || typeof e !== 'object') continue;
-    if (e.type === 'user' && !sent && sendMarked(e)) sent = true;
-    if (e.type !== 'stream_event' || !e.event) continue;
+    if (!e || typeof e !== 'object' || e.type !== 'stream_event' || !e.event) continue;
     // a subagent's calls stream beside the session's own, so each stream keeps the model its message_start named
     const who = e.parent_tool_use_id || '';
     if (e.event.type === 'message_start') models[who] = e.event.message && e.event.message.model;
     else if (e.event.type === 'message_delta') {
       const c = callCost(e.event.usage, models[who]);
       if (c === null) priced = false;
-      else { sum += c; if (sent) after += c; }
+      else { sum += c; if (stopped) after += c; }
+      const why = e.event.delta && e.event.delta.stop_reason;
+      if (!who && typeof why !== 'string') priced = false;
+      else if (!who && why !== 'tool_use') stopped = true;
     }
   }
-  return { sent, cost: priced && typeof total === 'number' && Math.abs(sum - total) < 1e-6 ? after : null };
+  return priced && typeof total === 'number' && Math.abs(sum - total) < 1e-6 ? after : null;
 }
-const costAfterFirstSend = (stdout, total) => { const s = splitCost(stdout, total); return s.sent ? s.cost : 0; };
 
 // One answer's record (the judged runner's sut.shape): sends and the faults of each check from the hook's state; left,
 // the faults of the answer the launcher returns, by its own check; extra_ms, wall time from the first stop to the end of
@@ -196,8 +194,7 @@ const costAfterFirstSend = (stdout, total) => { const s = splitCost(stdout, tota
 function shapeRecord({ state, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
   const left = shapeFaults(answer).map((f) => f.id);
   if (!state) return { sends: 0, faults: [left], left, extra_ms: null, extra_cost_usd: 0 };
-  const split = splitCost(stdout, totalCost);
-  return { sends: state.sends, faults: state.faults, left, extra_ms: Math.max(0, endedAt - state.first_stop_at), extra_cost_usd: state.sends === 0 ? 0 : (split.sent ? split.cost : null) };
+  return { sends: state.sends, faults: state.faults, left, extra_ms: Math.max(0, endedAt - state.first_stop_at), extra_cost_usd: state.sends === 0 ? 0 : costAfterFirstSend(stdout, totalCost) };
 }
 
 // What a launcher that owns its output does when the session has ended: read the hook's count, check the answer itself,

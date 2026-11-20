@@ -1,0 +1,7 @@
+staged for commit "lookups-green" on wip/b15-adapters at parent 9a6be71c:
+A	apps/slack/src/lookups.js
+A	docs/aegis/demo/evidence/batch15/adapters/lookups-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

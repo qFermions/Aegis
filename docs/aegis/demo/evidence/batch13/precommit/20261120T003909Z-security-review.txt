@@ -1,0 +1,6 @@
+staged for commit "security-review" on feat/batch13-answer-shape at parent 316946ef:
+A	docs/aegis/demo/evidence/batch13/security-review.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

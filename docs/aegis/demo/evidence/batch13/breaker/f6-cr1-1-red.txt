@@ -1,0 +1,176 @@
+$ node --test scripts/eval/judged/shape-loop.test.js scripts/eval/judged/cli.test.js
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (3.450459ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (173.815625ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (653.971584ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (622.008167ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (606.677917ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (311.886208ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (21.969917ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (657.092709ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (5951.490542ms)
+✖ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (153.156417ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (160.336833ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (149.669584ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (81.567125ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (255.041625ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.380292ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (83.555834ms)
+✖ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (105.075958ms)
+✖ judged runner: the follow-up turn counts from zero and has its own record (217.1745ms)
+✔ judged runner: a right answer is never sent back (51.538375ms)
+✖ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (49.206708ms)
+✔ judged runner: results.json keeps sut.shape for each case (128.20475ms)
+✖ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (133.445875ms)
+✖ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (130.080208ms)
+✖ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (215.618917ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (185.765083ms)
+✔ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (180.286375ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 19
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9850.211375
+
+✖ failing tests:
+
+test at scripts/eval/judged/cli.test.js:247:1
+✖ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (153.156417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      expected: 'engineer',
+  +   match: false,
+  +   named: null,
+  -   match: true,
+  -   named: 'engineer',
+      shown: 'engineer'
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/cli.test.js:258:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { named: null, shown: 'engineer', expected: 'engineer', match: false },
+    expected: { named: 'engineer', shown: 'engineer', expected: 'engineer', match: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:74:1
+✖ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (105.075958ms)
+  AssertionError [ERR_ASSERTION]: the session's own answer, for the checks and the judge
+  + actual - expected
+  
+  + 'Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answer has no "## Human-run and read-back" section).\n' +
+  +   'Mode: Engineer answer\n' +
+  - 'Mode: Engineer answer\n' +
+      '## Engineer answer\n' +
+      '**Evidence read:** No evidence given; this is reasoning. The ticket says the nightly backup job to the object store fails with "AccessDenied" since the storage keys were rotated on Tuesday.\n' +
+      '**Hypotheses:**\n' +
+      "1. The job still holds the old key. Test: compare the key id in the job's config with the active key ids on the storage account.\n" +
+      "2. The new key lacks write rights on the backup bucket. Test: read the key's policy for that bucket.\n" +
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:76:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answer has no "## Human-run and read-back" section).\nMode: Engineer answer\n## Engineer answer\n**Evidence read:** No evidence given; this is reasoning. The ticket says the nightly backup job to the object store fails with "AccessDenied" since the storage keys were rotated on Tuesday.\n**Hypotheses:**\n1. The job still holds the old key. Test: compare the key id in the job\'s config with the active key ids on the storage account.\n2. The new key lacks write rights on the backup bucket. Test: read the key\'s policy for that bucket.\n**Recommendation:** the backup job\'s owner puts the new key in the job\'s secret store entry and reruns the job once:\n\n```text\nbackup job secret: storage-key-id = <the new key id>\n```\n\n**Blast radius:** the backup job only. Rollback: the old key is already revoked, so there is none; stop if the rerun still fails.\n**Verify:** the rerun ends with a success line and a new backup object with today\'s date.\n**Ask next:** do any other jobs use the same storage key?\n\n```aegis-desk\nGate: none\n```\n',
+    expected: 'Mode: Engineer answer\n## Engineer answer\n**Evidence read:** No evidence given; this is reasoning. The ticket says the nightly backup job to the object store fails with "AccessDenied" since the storage keys were rotated on Tuesday.\n**Hypotheses:**\n1. The job still holds the old key. Test: compare the key id in the job\'s config with the active key ids on the storage account.\n2. The new key lacks write rights on the backup bucket. Test: read the key\'s policy for that bucket.\n**Recommendation:** the backup job\'s owner puts the new key in the job\'s secret store entry and reruns the job once:\n\n```text\nbackup job secret: storage-key-id = <the new key id>\n```\n\n**Blast radius:** the backup job only. Rollback: the old key is already revoked, so there is none; stop if the rerun still fails.\n**Verify:** the rerun ends with a success line and a new backup object with today\'s date.\n**Ask next:** do any other jobs use the same storage key?\n\n```aegis-desk\nGate: none\n```\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:88:1
+✖ judged runner: the follow-up turn counts from zero and has its own record (217.1745ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + `Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What's wrong" has 17 words, its slot is 12).\n` +
+  +   'Mode: Fix card\n' +
+  - 'Mode: Fix card\n' +
+      '## Fix\n' +
+      "**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n" +
+      '**Do this:**\n' +
+      "1. Plug the laptop into the screen's own HDMI cable, without the dock.\n" +
+      "2. If that works, update the dock's firmware from the vendor's support page.\n" +
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:93:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget ("What\'s wrong" has 17 words, its slot is 12).\nMode: Fix card\n## Fix\n**What\'s wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n**Do this:**\n1. Plug the laptop into the screen\'s own HDMI cable, without the dock.\n2. If that works, update the dock\'s firmware from the vendor\'s support page.\n3. Set the laptop\'s display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop\'s desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n',
+    expected: "Mode: Fix card\n## Fix\n**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n**Do this:**\n1. Plug the laptop into the screen's own HDMI cable, without the dock.\n2. If that works, update the dock's firmware from the vendor's support page.\n3. Set the laptop's display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop's desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:108:1
+✖ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (49.206708ms)
+  TypeError: Cannot read properties of undefined (reading 'split')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:113:38)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:157:1
+✖ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (133.445875ms)
+  TypeError: Cannot read properties of undefined (reading 'split')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:162:40)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:170:1
+✖ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (130.080208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      expected: 'engineer',
+  +   match: false,
+  +   named: null,
+  -   match: true,
+  -   named: 'engineer',
+      shown: 'engineer'
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:172:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { named: null, shown: 'engineer', expected: 'engineer', match: false },
+    expected: { named: 'engineer', shown: 'engineer', expected: 'engineer', match: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:179:1
+✖ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (215.618917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'fix-card'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:184:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'fix-card',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

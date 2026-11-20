@@ -1,0 +1,7 @@
+staged for commit "cr1-4-red" on feat/batch13-answer-shape at parent d2de196b:
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-4-typed-cap-refused-names-red.txt
+M	scripts/mcp/aegis-tools/server.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

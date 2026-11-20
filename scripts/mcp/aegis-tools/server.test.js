@@ -1150,3 +1150,21 @@ test('batch 13: a session looks up at most 5 distinct typed hosts, a sixth is re
   assert.equal((await call(s, 'net_dns', { name: 'pypi.org', type: 'A' })).isError, false, 'a listed host after the limit is still answered');
   assert.equal((await call(s, 'net_dns', { name: names[0], type: 'A' })).isError, false, 'an accepted host after the limit is still answered');
 });
+
+// Code review 1 of batch 13, finding 4. EXPECTED DECISION (written before the fix): only a host a query can go out for
+// takes one of the five places. A typed internal name or private address, which the guard refuses before any query,
+// takes none, by any tool. Wrong implementations it catches: the place taken at the scope check, before the guard ran
+// (five typed internal names then shut out the one public name the ticket turns on); the name guard moved ahead for
+// net_dns only.
+test('batch 13: a typed host the guard refuses before any query takes none of the five places', async () => {
+  const dead = ['fs01.corp.local', 'printer.office.lan', 'vpn.branch.internal', '10.0.0.5', '192.168.1.1', 'nas.home.arpa'];
+  const live = 'portal.example.org';
+  const resolver = fakeResolver({ [live]: { A: [PUBLIC_IP] } });
+  const s = scoped(`Hosts in the ticket: ${dead.join(', ')} and ${live}.`, { resolver, tlsConnect: OK_TLS() });
+  for (const host of dead) await refusedWith(s, 'net_tls', { host }, ['refused_name', 'refused_private_address']);
+  for (const name of dead.filter((h) => !/^\d/.test(h))) await refusedWith(s, 'net_dns', { name, type: 'A' }, 'refused_name');
+  assert.deepEqual(resolver.log, [], 'no query went out for any of them');
+  const r = await call(s, 'net_dns', { name: live, type: 'A' });
+  assert.equal(r.isError, false, `the public name is still answered: ${r.content[0].text}`);
+  assert.equal((await call(s, 'net_tls', { host: live })).isError, false);
+});

@@ -110,6 +110,20 @@ test('a reply by another person is kept in the thread as data and starts nothing
   assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER'], 'lookups only for the person who asked');
 });
 
+// Breaker W2. Wrong implementation it catches: what the asker typed (the tool server's scope, askerReply's and
+// replyProblems' ticket) built from every message kept as asker kind, so a host another person typed in the thread is
+// one the asker's session may probe; and the fix done by dropping the other person's reply from the prompt as well.
+test('another person\'s reply is not what the asker typed: out of the typed file, kept in the prompt as theirs', async () => {
+  const w = world();
+  const root = '1700002000.000100';
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'VPN fails.' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700002010.000100', thread_ts: root, text: 'https://evil.example.net/x', user: 'U0OTHER' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700002020.000100', thread_ts: root, text: 'Still broken.' }));
+  assert.equal(w.runClaude.calls.length, 2);
+  assert.equal(w.runClaude.calls[1].typed, 'VPN fails.\nStill broken.\n', 'only the thread starter\'s messages and the new one');
+  assert.ok(w.runClaude.calls[1].prompt.includes('--- Earlier message 2 of 2, from another person in the thread ---\n| https://evil.example.net/x'), w.runClaude.calls[1].prompt);
+});
+
 // Wrong implementation it catches: a result posted straight to Slack (the default must be a draft only), or the poster
 // called for a draft no person approved.
 test('draft only by default: every result waits in the outbox and the poster gets zero calls', async () => {

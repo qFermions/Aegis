@@ -129,6 +129,32 @@ test('an exempt clause does not shield a claim in the same sentence', () => {
   assert.ok(fails('Jamf shows your Mac as enrolled, is that right?', []));
 });
 
+// Breaker C2 to C5. Catches: an exemption wider than its own clause: a sentence that opens with a condition skipped whole
+// (C2), a hedge after the claim shielding it (C3), an and-split that does not split before Jamf or Fleet, so a read not
+// made shields the claim after it (C4); and a passive read, or a named team or tool as the actor, taken as no actor (C5).
+test('the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count', () => {
+  assert.deepEqual([
+    'If so, your account is locked.',
+    'If you restarted it, Jamf shows your Mac as enrolled.',
+    'Your account is locked, which may explain it.',
+    'Jamf shows your Mac as enrolled, which may explain it.',
+    'I could not check Fleet and Jamf shows your Mac as enrolled.',
+    'I could not check Jamf and Fleet shows the host online.',
+    'Jamf was checked.',
+    'Your laptop was looked up in Fleet.',
+    'IT checked Jamf.',
+    'The IT team looked up your account.',
+    'Jamf checked your Mac this morning.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  // backed by the read each names, they pass
+  assert.ok(passes('If so, your account is locked.', DIRECTORY));
+  assert.ok(passes('I could not check Fleet and Jamf shows your Mac as enrolled.', JAMF));
+  assert.ok(passes('IT checked Jamf.', JAMF));
+  assert.ok(passes('Jamf was checked.', JAMF));
+  // still not reads: a condition, a hedge or a read not made with nothing claimed outside it
+  for (const s of ['If your laptop is not enrolled in Jamf, IT will re-enroll it.', 'Jamf may show your Mac as enrolled.', 'Jamf was not checked.', 'IT will check Jamf next.']) assert.ok(passes(s, []), s);
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

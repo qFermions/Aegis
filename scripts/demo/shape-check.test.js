@@ -301,3 +301,17 @@ test('F3: every card is read, and the closing check runs whenever an Engineer or
   // one card reads as before: no card number in its words
   assert.equal(fault(read('card-slot-over.md'), 'card-slot-over-budget').detail, '"What\'s wrong" has 17 words, its slot is 12');
 });
+
+// The breaker's F5. Wrong implementations this catches: three full-width question marks read as none, so an Ask first
+// answer with three questions passes; full-width marks counted in a way that lets a lone full-width question pass where it
+// failed before (the count may only refuse more). A question with no mark at all, and a mark inside a URL, are left as
+// they are (answer-format.md section 12 says so).
+test('F5: the full-width question mark is counted, and the count only refuses more', () => {
+  const { askFirstProblems } = require('./senior-rules.js');
+  const FW = '？';
+  assert.deepEqual(ids(`Mode: Ask first\nWhich laptop is it${FW} Since when${FW} What error${FW}`), ['ask-first-several-questions']);
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it${FW} Since when${FW} What error${FW}`).includes('3 question marks, not one'));
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it? Since when${FW}`).includes('2 question marks, not one'));
+  assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it${FW}`).includes('0 question marks, not one'), 'a lone full-width mark fails as it did');
+  assert.ok(!askFirstProblems('Mode: Ask first\nWhich laptop is it, and since when?').some((p) => /question marks/.test(p)), 'one plain mark passes as it did');
+});

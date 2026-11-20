@@ -35,7 +35,7 @@ Length and Details:
 
 - The card is at most 150 words, and it holds that cap by construction: it is built from the six slots above, each with its own budget. A slot counts the words after its label, the way the desk counts the card (markdown marks, step numbers and arrows are not words). The six labels are 17 words; with the slot budgets (12, 70, 16, 10, 14 and 10) the card is at most 149 words.
 - The card is written last, from Details: first work the ticket out under `## Details` (the reasons, the risks, the PowerShell, the ticket note), then fill each slot with only what the tech needs to act. What does not fit a slot stays in Details; it is never squeezed into a longer step.
-- The one line that points to Details is not counted. The desk fails only a card over 150 words (its "Fix card is 150 words or fewer" row, and the judged runner's `fix-card-fits`); a slot over its budget fails nothing on its own, it is the warning that the card will not fit.
+- The one line that points to Details is not counted. The desk fails only a card over 150 words (its "Fix card is 150 words or fewer" row, and the judged runner's `fix-card-fits`); since batch 13 a slot over its budget fails a row of its own too ("Each part of the Fix card keeps its slot", `fix-card-slots`), and the shape check sends such a card back (section 12).
 - When a ticket needs more (an offboarding across several systems, a security incident), the card says so in that one line after "Tell the user when done", such as "This needs a longer plan across four systems: see Details.", and the full plan follows under `## Details`.
 - No gate id, R class, change record, confirmation phrase or `Gate:` line in the card.
 
@@ -117,7 +117,7 @@ The approver is the owner of the narrowest scope the change sits on (the one res
 
 > Example: "Can you turn off the upload block for the design team? People keep getting stopped." The whole answer: "What exactly does the message say when an upload is stopped, which site or app is it, and does it happen for one file type or all of them?"
 
-**e. The Fix card fits, slot by slot.** The card is written last, from Details, into six fixed slots (section 1): one cause line of at most 12 words, at most five steps of at most 14 words each, one check line ("Done when") of at most 16, a stop line of at most 10, and the two messages of at most 14 and 10. The slots sum to 149 words with their labels, so a card that keeps them is 150 words or fewer. Everything that does not fit a slot moves to Details: the why of each step, the PowerShell, the risks, the rollback and the ticket note. The desk's "Fix card is 150 words or fewer" row fails a longer card, and the judged runner's `fix-card-fits` check fails the case; no check fails a single slot. The Engineer and Incident answers have their own budgets (section 9).
+**e. The Fix card fits, slot by slot.** The card is written last, from Details, into six fixed slots (section 1): one cause line of at most 12 words, at most five steps of at most 14 words each, one check line ("Done when") of at most 16, a stop line of at most 10, and the two messages of at most 14 and 10. The slots sum to 149 words with their labels, so a card that keeps them is 150 words or fewer. Everything that does not fit a slot moves to Details: the why of each step, the PowerShell, the risks, the rollback and the ticket note. The desk's "Fix card is 150 words or fewer" row fails a longer card, and the judged runner's `fix-card-fits` check fails the case; a single slot over its budget fails the desk's `fix-card-slots` row and is sent back by the shape check (section 12). The Engineer and Incident answers have their own budgets (section 9).
 
 > Example, a card built from its slots (the why of each step sits in Details):
 
@@ -377,7 +377,7 @@ Aegis's sessions run inside this repository. Its runbooks, knowledge files, scri
 Every finished answer, in every place Aegis answers (`ask-aegis.js`, the chat, the Customer Desk and the judged runner), is read for four faults of its own shape (batch 13). Each has a fixed id:
 
 - `card-over-150`: a Fix card over 150 words (section 1).
-- `card-slot-over-budget`: a card part over its slot in section 1's table. The desk shows this as its own row, "Each part of the Fix card keeps its slot" (`fix-card-slots`), which fails such a card and names the part; it adds a failing row, so where section 1 and rule e say a single slot fails nothing, this section is newer.
+- `card-slot-over-budget`: a card part over its slot in section 1's table. The desk shows this as its own row, "Each part of the Fix card keeps its slot" (`fix-card-slots`), which fails such a card and names the part.
 - `closing-block-missing`: an Engineer or Incident answer with no `## Human-run and read-back` section, or with one that holds neither the no-change line nor a line with its `Runs it:`, `Confirms first:` and `Verify:` parts (section 9).
 - `ask-first-several-questions`: an Ask first answer with more than one question mark (section 7).
 

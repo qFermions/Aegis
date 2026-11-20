@@ -1,0 +1,14 @@
+Batch 15, core builder: hypothesis and what "verified" means, written 2026-11-20 before the first edit.
+
+Hypothesis: the core fits in nine small CommonJS modules under apps/slack/src with one test file each. Bolt's App
+takes a custom receiver object (init(app), start(), stop()), a test injects a message event through
+app.processEvent({ body, ack }), and with tokenVerificationEnabled false (or an authorize function that returns the
+bot ids) Bolt makes no network call, so the same tests pass with every socket blocked by the tripwire. The sealed
+session is ask-aegis's own wall (backends.sutArgs with persist false) with the state folder and every customer's
+guides folder added to the denied folders; a fake runClaude returns a stream-json stdout, so the real parseStream,
+summarizeTurn and shape check run in the tests.
+
+Verified means: each piece's test red before its code and green after (<piece>-red.txt, <piece>-green.txt here);
+`node --test apps/slack` green plainly and with NODE_OPTIONS="--require <repo>/scripts/adapters/socket-tripwire.js";
+the fake poster records zero calls in every default-mode test; licenses.txt lists only MIT, Apache-2.0, BSD or ISC
+runtime licenses; the suite command of the instruction saved as suite.txt passes in both runs.

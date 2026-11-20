@@ -1,20 +1,20 @@
-$ git rev-parse --short HEAD (builder, candidate and index uncommitted, as committed next)
-c0ccbae5
+$ git rev-parse --short HEAD (the test file's two long-dash patterns written as escapes, uncommitted, as committed next)
+4fa3d4d2
 $ node scripts/eval/retrieval/build-keyword-index.js --check
 knowledge/INDEX.md equals a fresh build
 exit 0
 $ wc -l -c knowledge/INDEX.md
      174   46274 knowledge/INDEX.md
 $ TMPDIR=<tmp> node --test scripts/eval/retrieval/keyword-index.test.js
-✔ the committed knowledge/INDEX.md equals what the builder writes now (31.003417ms)
-✔ --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was (60.0125ms)
-✔ every runbook in .claude/commands and every lane file appears exactly once (0.82525ms)
-✔ every path in the index exists in the repository (0.556792ms)
-✔ invented tickets find their runbook on the index line that holds their words (7.011917ms)
-✔ the index holds no long dash, no real domain and no instruction-shaped line (1.939041ms)
-✔ no host name is written into the index as words (0.28525ms)
-✔ the index stays readable in one Read call: under 2000 lines and 60 KB (0.076083ms)
-✔ prepare names knowledge/INDEX.md, is deterministic and never includes the ticket (0.455125ms)
+✔ the committed knowledge/INDEX.md equals what the builder writes now (37.286709ms)
+✔ --check exits 0 on a fresh index and 1 after a runbook is added without a rebuild, and leaves the file as it was (59.467459ms)
+✔ every runbook in .claude/commands and every lane file appears exactly once (0.835542ms)
+✔ every path in the index exists in the repository (0.535666ms)
+✔ invented tickets find their runbook on the index line that holds their words (7.182791ms)
+✔ the index holds no long dash, no real domain and no instruction-shaped line (1.899917ms)
+✔ no host name is written into the index as words (0.266417ms)
+✔ the index stays readable in one Read call: under 2000 lines and 60 KB (0.080958ms)
+✔ prepare names knowledge/INDEX.md, is deterministic and never includes the ticket (0.3955ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -22,5 +22,5 @@ $ TMPDIR=<tmp> node --test scripts/eval/retrieval/keyword-index.test.js
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 131.847541
+ℹ duration_ms 142.528625
 exit 0

@@ -35,3 +35,24 @@ The first start was cut off by the usage limit before it reported; the same revi
 | CR1-12 | `9934b6dc` | measured, nothing changed: one invented ticket's stream is 163,651 bytes with per-call events on (30,090 off); the longest real session of the task is 183,921 bytes in 9 turns; the cap is 32 MiB (`cr1-12-stream-sizes.md`). Not measured: a real 24-turn case | closed with the numbers |
 
 Round 1 in all: 12 findings; 11 fixed or measured as above (CR1-12 closed on the measurement), 1 closed with a reason (CR1-9).
+
+## Round 2 (the last round): `fbb757f0..4cd7194f`, the new diff only
+
+12 findings: 6 important, 5 nits, 1 older than the branch. The head moved while the review ran, so three of its findings were already fixed by commits made after its range.
+
+| # | Severity | Finding | File | Outcome |
+|---|---|---|---|---|
+| CR2-1 | important | A plain reply that is not a ticket answer (a chat explanation, a thank-you, the out-of-scope refusal, the "I don't share system configuration" line) is sent back twice as `mode-not-named` | `scripts/demo/shape-check.js` | fix: the fault is raised only when the answer tried to name a mode or holds a part only a ticket answer has; see the fixes table below |
+| CR2-2 | important | The new test "CR1-7: a stale TMPDIR still gets a state folder and a hook" fails under the macOS default TMPDIR | `scripts/eval/judged/shape-wall.test.js` | fix: see below |
+| CR2-3 | important | A real role that starts with "the assistant", "I", "me" or "we" ("the assistant director of IT", "I.T. on-call") is read as naming nobody | `scripts/eval/judged/checks.js` | fix: see below |
+| CR2-4 | important | Two new readers scan the raw answer where the existing ones leave out the aegis-desk block: a `# ` line in the desk block ends a card and its lines count as card words; a mode section heading inside a code fence counts as a section | `scripts/demo/shape-check.js` | fix: see below |
+| CR2-5 | important | A whole closing section after a line that starts with three backticks and is no fence is read as inside a fence | `scripts/eval/judged/checks.js` | fixed after the range in `56bd8f2a` (the breaker's round 2 found the same); test "round 2: an inline code span or an indented line is no fence, so a closing section after it is still read" |
+| CR2-6 | important | A mode line the mode reader accepts (bold, another case, a final period) is sent back as `mode-not-named` | `scripts/demo/shape-check.js` | fixed after the range in `1ace6731`; test "round 2: a first line the mode reader accepts is not sent back as mode-not-named" |
+| CR2-7 | nit | A saved breaker output held this machine's per-user temporary folder path | `breaker/round1/deny-rules.out.txt` | fixed: the path is masked in the commit that adds this table |
+| CR2-8 | nit | With `--budget-usd`, a case cut by the timeout after a send records only the calls the stream priced, so the run can pass its limit by the one call in flight | `scripts/eval/judged/backends.js` | closed: recording a lower bound and going on was chosen in CR1-6 so that one cut case does not stop every later case; the under-count is at most one model call per cut case and the record marks it `cost_from_calls`. The comment that said the limit is still held is corrected |
+| CR2-9 | nit | A session cut after a send, or run with no hook, leaves records that read like a normal answer; the report counts neither | `scripts/eval/judged/report.js`, `scripts/demo/customer-desk.js`, `scripts/ask-aegis.js` | fix: see below |
+| CR2-10 | nit | With TMPDIR in its resolved form, the state folder stays readable as `/var/folders/...` | `scripts/demo/shape-check.js` | fixed after the range in `8d6b6f8a`; test "round 2: a state folder under /private/var is denied in its /var form too" |
+| CR2-11 | nit | Two commits each fix two findings (`b3c274c2`: F2 and CR1-5; `166f2486`: F8 and CR1-7) | records | closed with a reason in checks.md (row E-CR2): in each pair the two findings are one change to one function, and the branch's history is not rewritten |
+| CR2-12 | older than the branch | A closing value written in bold ("Runs it: **the DNS administrator**.") is not read, so the answer fails human-confirmation and read-back | `scripts/eval/judged/checks.js` | not changed: reading it would make a check accept more, which this batch may do only in task 2's three places. Listed in the report as a check believed wrong |
+
+Three more nits the review left out under REVIEW.md's cap of five: stale comments that still say "four faults" and a test title that says the opposite of what it asserts (fixed with CR2-4 and CR2-9); the `progress.md` next action inside the merge commit itself was stale (rewritten in the next commit); the hook's state file holds the last answer until the launcher exits (as designed in CR1-6; it sits in a folder only its owner can open and the session cannot read).

@@ -1,0 +1,8 @@
+staged for commit "code-review-2-record" on feat/batch13-answer-shape at parent c8889527:
+M	docs/aegis/demo/evidence/batch13/breaker/round1/deny-rules.out.txt
+M	docs/aegis/demo/evidence/batch13/code-review.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

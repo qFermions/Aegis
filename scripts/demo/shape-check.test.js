@@ -315,3 +315,20 @@ test('F5: the full-width question mark is counted, and the count only refuses mo
   assert.ok(askFirstProblems(`Mode: Ask first\nWhich laptop is it${FW}`).includes('0 question marks, not one'), 'a lone full-width mark fails as it did');
   assert.ok(!askFirstProblems('Mode: Ask first\nWhich laptop is it, and since when?').some((p) => /question marks/.test(p)), 'one plain mark passes as it did');
 });
+
+// The breaker's F7 (cheap hardening; no session can cause either change). Wrong implementations this catches: a count
+// reset when the prompt id changes, or goes missing, between the stops of one continuing turn (two more sends each time);
+// a hardening that keeps the count across a new message of the chat, so its second question could never be sent back.
+test('F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero', () => {
+  const bad = read('engineer-no-closing.md');
+  let s = shape.stopDecision(input(bad, { prompt_id: 'p-1', stop_hook_active: false }), null, 1).state;
+  s = shape.stopDecision(input(bad, { prompt_id: 'p-2', stop_hook_active: true }), s, 2).state;
+  assert.equal(s.sends, 2, 'the second send, counted on the first prompt\'s count');
+  const third = shape.stopDecision(input(bad, { prompt_id: undefined, stop_hook_active: true }), s, 3);
+  assert.equal(sent(third.output), false, 'no third send with the prompt id gone');
+  assert.equal(third.state.sends, 2);
+  assert.equal(third.state.first_stop_at, 1, 'the same count, not a new one');
+  const next = shape.stopDecision(input(bad, { prompt_id: 'p-9', stop_hook_active: false }), third.state, 10);
+  assert.ok(sent(next.output), 'a new message is sent back again');
+  assert.equal(next.state.sends, 1);
+});

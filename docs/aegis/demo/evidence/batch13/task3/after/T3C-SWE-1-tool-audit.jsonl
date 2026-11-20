@@ -1,0 +1,1 @@
+{"time":"2026-11-20T00:17:10.155Z","tool":"net_http","input":{"url":"https://www.githubstatus.com/api/v2/summary.json"},"decision":"ok","addresses":["108.138.246.3"],"bytes":4096,"duration_ms":172}

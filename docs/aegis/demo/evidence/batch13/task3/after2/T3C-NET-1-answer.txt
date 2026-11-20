@@ -1,0 +1,55 @@
+Mode: Engineer answer
+Assumed setup: the office's DNS server (192.0.2.53) is Windows Server DNS on an on-premises Active Directory domain controller, and the office laptops are Windows and Mac (no company profile given). Tell me what your company runs for a better answer.
+
+## Engineer answer
+**Evidence read:**
+- Your `dig` output shows the office DNS server, 192.0.2.53, still answering `198.51.100.20`.
+- That answer has **84112 seconds (about 23 hours) left before it expires**.
+- `flags: qr rd ra` has no `aa`, so 192.0.2.53 is giving a stored answer or passing on someone else's. It is not answering from a copy of the zone it holds itself.
+- A public lookup of www.example.com returned 104.20.23.154 and 172.66.147.243 (net_dns, via 1.1.1.1 and 8.8.8.8, 2026-11-19). The public internet sees different addresses from the office. If example.com stands in for your real domain, that name needs its own lookup.
+- `dig` skips the laptop's hosts file and its own DNS cache, so the stale answer is coming from the office DNS path, not from each laptop.
+
+**Hypotheses:**
+1. **The office DNS server stored the old answer and will keep it until the time runs out.** If the record's time limit is 86400 seconds (24 hours), the server fetched it about 38 minutes ago, which was after your change. That points to hypothesis 2. If the limit is longer, it was stored before your change.
+   - Test: ask your DNS host directly for the record, with `dig @<your DNS host's nameserver> www.example.com A +norec`. Compare the address and the time value.
+2. **The office server gets its answers from another resolver that still has the old address**, such as your ISP's resolver or another domain controller.
+   - Test: in DNS Manager → server → Properties → **Forwarders**, read which resolvers it asks. Then run `dig @<forwarder> www.example.com A`.
+3. **A copy of the zone inside the office still lists the old address** (split DNS): an internal example.com zone, a conditional forwarder or a stub zone.
+   - Test: in DNS Manager, expand **Forward Lookup Zones** and **Conditional Forwarders** and look for example.com.
+
+**Recommendation:**
+- **If hypothesis 1 or 2:** in DNS Manager, choose View → **Advanced**. Then go to **Cached Lookups** → .(root) → com → example and delete the `www` entry. Do the same on each internal DNS server and on the forwarder, if you control it.
+- **If hypothesis 3:** update the `www` A record in the internal zone to the new address.
+- After either fix, clear each laptop's own DNS cache, or wait a few minutes.
+- Keep the old server running until the office reaches the new site.
+- Next time, lower the record's time limit to 300 seconds a day before a move.
+
+<details><summary>PowerShell, for reference only</summary>
+
+⚠️ SCRIPT SAFETY SCAN, Line 2: Clear-DnsServerCache, clears the server's whole cache, not just the one name. Confirm the line before running it.
+
+```powershell
+Get-DnsServerCache | Out-Null                          # read-only: confirms you can reach the DNS server
+Clear-DnsServerCache -Force                            # empties the cache, so the next lookup fetches fresh answers from the internet
+Resolve-DnsName www.example.com -Server 192.0.2.53     # asks the office server again: the answer should now be the new address
+```
+On a laptop: `ipconfig /flushdns` (Windows) or `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` (Mac).
+</details>
+
+**Blast radius:**
+- Deleting the one cached entry affects only www.example.com, R1. Undo: nothing, the server fetches it again on the next lookup.
+- Clearing the whole cache makes DNS lookups slightly slower for a short time, R1.
+- Editing the internal zone record affects every office device, R1. Undo: set the record back to 198.51.100.20.
+- Stop if the record at your DNS host itself still shows 198.51.100.20. Then the change never published.
+
+**Verify:** `dig www.example.com A` from an office laptop shows the new address, and the browser loads the new site.
+
+**Ask next:** what does your DNS host's nameserver return for the record, both the address and its time value?
+
+## Human-run and read-back
+- **Delete the stored www entry, or clear the cache, on the office DNS servers.** Runs it: the domain/DNS administrator. Confirms first: your DNS host's nameserver returns the new address. Verify: a lookup against 192.0.2.53 returns the new address. No runbook gate covers this.
+- **Update the internal www record (only if hypothesis 3).** Runs it: the domain/DNS administrator. Confirms first: the old address is written down for rollback, and the website owner approves. Verify: DNS Manager and a lookup against 192.0.2.53 both show the new address. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

@@ -1,0 +1,50 @@
+Mode: Incident answer
+## Incident answer
+**Severity:** SEV-2. One account is taken over: she typed her password on a fake page and approved an MFA prompt. Nothing yet shows it spreading.
+
+**Contain first:** do steps 1 and 2 one right after the other. Revoking sessions on its own leaves the attacker her password and any sign-in method they added.
+1. **Reset her password where it is managed.** If her account syncs from on-prem AD, reset it there, twice. The security on-call decides. Cost: she is signed out everywhere.
+2. **Click Revoke sessions.** The security on-call decides. **Your phone question:** Outlook on her phone does not stop at once, but it should not run for a full hour either. Outlook for iOS and Android supports continuous access evaluation. On a revoke or a password reset, Exchange stops accepting her token almost at once, with up to 15 minutes of delay (https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation, fetched 2026-11-19). If her app is out of date or a policy has that feature turned off, the token she already has keeps working for up to 1 hour (https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access, fetched 2026-11-19). The attacker gets the same delay.
+3. **Check her sign-in methods for one she didn't add.** Remove it only after she has a temporary pass and has registered her own method. The security on-call decides.
+4. **Turn off forwarding and any suspicious inbox rules.** Turn them off, don't delete them. The security on-call decides.
+5. **Block sign-in only if activity continues after steps 1 to 4.** The security lead decides. She cannot work while blocked.
+
+**Preserve:** before step 1, export:
+- this morning's Entra sign-ins, both interactive and non-interactive
+- her sign-in methods with the dates they were added
+- forwarding and inbox rules, hidden rules included
+
+Skip this if security calls containment urgent.
+
+**Escalate to:** the security on-call, now. They need:
+- [UPN]
+- when she typed the password and approved the prompt
+- the fake page's address, as text only (don't open it)
+- the phishing email with its headers
+- the exports
+
+**Communications:** call her on the number on file. Tell her she will have to sign in again, not to approve prompts she didn't start, and to keep the phishing email.
+
+**Timeline:** phished this morning (time unknown), reported now. Unknown so far: whether the attacker signed in, added a method, or read or sent mail.
+
+## Human-run and read-back
+- **Reset the password at its source.** Runs it: AD admin. Confirms first: the exports are saved and security approves. Verify: the password change shows on [UPN] after sync.
+- **Revoke sessions.** Runs it: Entra admin. Confirms first: the reset has synced. Verify: the revoke shows in [UPN]'s record and her phone asks her to sign in again.
+- **Remove sign-in methods she didn't add.** Runs it: Authentication Administrator. Confirms first: she has registered her own method using a temporary pass read out on a verified call. Verify: only her methods are listed.
+- **Turn off forwarding and suspicious rules.** Runs it: Exchange admin. Confirms first: each item is recorded in the ticket. Verify: forwarding is empty and each rule shows disabled.
+
+## Details
+- **Who else, and what left:** list everyone who got the same phishing email, and read the message trace and mailbox audit for mail she sent, forwarded or opened. Until that is done, the ticket says "contained, use not yet reviewed."
+- **Classes:** the reset and the revoke are R2; forwarding and rules are R1. An administrator makes each change; Aegis only advises. Steps 3 to 5 have their own gates in the identity-compromise runbook, used only if those items exist.
+- **Not confirmed:** how long sign-in logs are kept. Check the vendor page.
+
+```aegis-desk
+Gate: password-reset-synced-portal
+Phrase: RESET AD PASSWORD FOR [first.last] MAPPED TO [UPN]
+Change record: R2
+Read-back: msgraph-client.js verify-password-changed --user [USER_ID] --not-before [NOT_BEFORE] --change [CHANGE_ID] --execute
+Gate: security-session-revoke-portal
+Phrase: REVOKE ENTRA SESSIONS FOR [UPN]
+Change record: R2
+Read-back: msgraph-client.js verify-sessions-revoked --user [USER_ID] --not-before [NOT_BEFORE] --change [CHANGE_ID] --execute
+```

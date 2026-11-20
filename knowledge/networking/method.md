@@ -18,12 +18,13 @@ Answer-format section 2, "How wide before why", is step one of every networking 
 | IPv4 and IPv6, or one of them? | One family only: that family's route, record (A against AAAA) or firewall rule. |
 | Since when, and what changed then? | A change in the same window is the first suspect (a firewall rule, a DNS record, a certificate renewal, a firmware upgrade, a new ISP circuit, a new zero-trust policy). |
 
-Read the vendor's status page in the same step: the ISP, Cisco Meraki (`status.meraki.net`), Cloudflare (`www.cloudflarestatus.com`), Zscaler (`trust.zscaler.com`), the cloud provider. With no vendor incident listed, the network path and name resolution come before any account-level cause.
+Read the vendor's status page in the same step: the ISP, Cisco Meraki (`status.meraki.net`), Cloudflare (`www.cloudflarestatus.com`), Zscaler (`trust.zscaler.com`), the cloud provider. The tech reads it, or asks the person to: Aegis's lookups cannot read any of these pages, and on the two status hosts they can reach (slack-status.com, www.githubstatus.com) `net_http` shows only that the page answers, never what it lists. With no vendor incident listed, the network path and name resolution come before any account-level cause.
 
 ## Step 1: what changed, then look before guessing
 
 - **What changed.** Tie the first diagnostic to the change named in the ticket or found in a change log. Stale state is the first suspect: a cached DNS answer inside its TTL, a negative answer inside its negative-cache time, an old certificate still bound to a listener, an ARP or MAC entry for a replaced device, a VPN security association built before a proposal changed, a DHCP lease from a server that should not exist.
 - **Look before guessing.** When a log or a read can show the failing event, read it first and say what each result would mean: the Meraki event log (Network-wide, Monitor, Event Log) for VPN negotiation and DHCP events, the firewall's own log or a packet capture, the zero-trust activity log for the policy that matched, a resolver's answer with its status, the certificate the host serves.
+- **Look up the public side before the first hypothesis** (answer-format section 10, rule 1). A public name, URL or certificate in the ticket gets its lookup now (a reserved example name such as example.com too, with a line that it may stand in for the real one), also when the person pasted their own `dig`, `curl` or `openssl` output: the public answer is the second view to hold against theirs, and where they differ is the lead. `README.md` has the table of which lookup settles which ticket and what each result means. A vendor's behaviour gets its page (rule 2): Meraki on documentation.meraki.com, Cloudflare on developers.cloudflare.com, AWS on docs.aws.amazon.com, Azure on learn.microsoft.com, a protocol on www.rfc-editor.org. What a lookup cannot reach (an internal name, a tunnel, Wi-Fi, a private path) is read from the person's side.
 - **No runbook covers it.** Say so in one line and mark the steps as reasoning, not a known fix.
 
 ## Step 2: walk the layers
@@ -43,7 +44,7 @@ Start at the lowest layer the scope points to, and move up only when the test at
 
 ## Step 3: the smallest test that splits two layers
 
-The cheapest discriminating test beats a long checklist. Each row tells one suspect from its neighbour.
+The cheapest discriminating test beats a long checklist. Each row tells one suspect from its neighbour. Aegis's own `net_dns` asks only the two public resolvers, with no flags, so the resolver-against-authoritative and `+cd` rows below are the person's tests to run and paste.
 
 | To tell apart | Smallest test | Reading |
 |---|---|---|

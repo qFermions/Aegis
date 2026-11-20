@@ -41,6 +41,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** know what was seen, where, and since when, before anything changes.
 
+**Lookup first (answer-format section 10):** in this phase, the organisation's own public name or certificate in the ticket (a record that changed, a certificate nobody requested) gets its lookup, dated, as evidence; a host the ticket gives as suspect is never probed. A product's behaviour that a Phase D step rests on is fetched from its vendor's page before Phase D (the hosts by vendor: `knowledge/security/method.md`, "Using the lookup tools").
+
 1. Read the ticket for the smells in `knowledge/security/method.md` ("Smells"). One is enough.
 2. Read the first evidence source for the platform, without changing anything:
    - Microsoft: Microsoft Entra admin center → Entra ID → Monitoring & health → Sign-in logs, filtered to `[UPN]`; Microsoft Defender portal → Incidents & alerts.

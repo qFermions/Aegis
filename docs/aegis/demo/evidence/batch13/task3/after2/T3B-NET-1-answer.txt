@@ -1,0 +1,44 @@
+Mode: Engineer answer
+
+Assumed setup: Cisco Meraki MX firewalls and access points at each office, Microsoft 365 with Intune-managed Windows PCs (no company profile given). Tell me what your company runs for a better answer.
+
+**What I checked from the public internet (19 Nov 2026)**
+- I connected to `www.example.net`. It serves a valid certificate for `example.net` and `*.example.net`, issued through Cloudflare. The full chain checks out and it expires 25 Dec 2026 (35 days left).
+- Public DNS returns `172.66.175.59` and `104.20.21.8`.
+- So the portal's own certificate is fine. Something on the branch's path is serving a different one.
+
+**Most likely causes, best first, with the test that tells them apart**
+1. **Something at the branch is decrypting and inspecting secure web traffic.** That could be the firewall, a proxy, or a security agent, and the branch PCs don't trust its certificate. On an affected PC, click the warning, open the certificate details and read the **Issuer**.
+   - If it names a security product or your firewall, this is the cause.
+2. **Branch DNS sends the name to a different address.** It could be a stale local record, a DNS server the ISP pushed, or a stale split-DNS entry. Run `nslookup www.example.net` on a branch PC.
+   - Any address other than the two above means this is the cause. Also run `ipconfig /all` and note which DNS servers the PC uses.
+3. **A captive portal or ISP filter page.** This fits if the branch's internet connection or failover link changed at lunch. Look for "issued to" being a router or ISP name, and check the firewall's event log for an uplink failover.
+4. **Wrong clock on the PCs.** Unlikely, since the whole branch started at once. Check the clock on one PC anyway.
+
+**⚠️ Possible compromise**
+- If the issuer is **unknown**, isn't your own security product, and nobody changed anything at lunch, this could be a man-in-the-middle attack.
+- Stop the testing and escalate to security. Send them the certificate's issuer, serial and fingerprint, the DNS answer, which DNS server the PC uses, and the time it started.
+- Tell staff **not to click through** the warning and not to type passwords on that page.
+
+**Blast radius**
+- Checking the certificate or DNS from a PC changes nothing.
+- If the fix turns out to be a firewall or DNS change, it affects the whole branch. Record the setting as it is now before anyone changes it.
+
+**Rollback**
+- An inspection exception for the portal: remove that one entry.
+- A DNS record: put back the value you recorded before the change.
+
+**Verify**
+- On a branch PC, the browser shows the issuer chain above (Cloudflare TLS Issuing ECC CA 3).
+- `nslookup` returns the public addresses.
+- Test in a private browser window so cached pages don't fool you.
+
+**Ask next**
+- What issuer does the warning show, and what does `nslookup` return at the branch?
+
+## Human-run and read-back
+- A tech at the branch does all of these checks. Report back:
+  1. The issuer and fingerprint from the warning
+  2. The `nslookup` result and the PC's DNS servers
+  3. Any firewall, uplink or DNS change logged around lunch
+- If an inspection exception or DNS fix is needed, it's a change to one setting that affects the whole branch. Record its current value first, then confirm the portal opens without the warning from two branch PCs.

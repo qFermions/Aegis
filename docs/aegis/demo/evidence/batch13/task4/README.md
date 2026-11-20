@@ -1,0 +1,20 @@
+# Batch 13, task 4: missed "must" items, grouped into general rules
+
+| file | what it holds | made by |
+|---|---|---|
+| `missed-must.txt` | every must item the judge marked not met in batch 12d's dev run (133 in 69 cases), with case id, lane and the mode named | `node docs/aegis/demo/evidence/batch13/tools/missed-must.js` |
+| `grouping.md` | the 133 items in 32 kinds: items, cases, lanes, and the rule written for each kind with 3 or more cases (file and line), or "no rule: too few cases" | `node docs/aegis/demo/evidence/batch13/tools/group-missed.js` |
+| `examples-vs-cases.txt` | each key phrase of every example written in tasks 3 and 4, and of the twenty test tickets, counted in the dev case file, the lane case folders and the desk's customers folder; no case text printed | `node docs/aegis/demo/evidence/batch13/tools/examples-vs-cases.js` |
+| `words-added.md` | words per rule, knowledge and runbook file at `251acd98` and now, and `answer-format.md`'s growth per commit | `bash docs/aegis/demo/evidence/batch13/tools/words-added.sh` |
+| `final-test-run.txt` | the test set the instruction names, compared by failing name with the 41 baseline names, and `ladder-audit --check`, at the branch's last rule commit | `docs/aegis/demo/evidence/batch13/tools/save-test-run.sh` over the saved outputs |
+
+How the kinds were made: each missed item was read with the judge's note for its case (`judge.notes` in the batch 12d `results.json`), and assigned to the kind of step it missed, one kind per item. `group-missed.js` fails when an item is in no kind or in two. Sixteen kinds reach 3 cases; fifteen of them sharpen a rule that was already there, and one (K17, a vendor's documented behaviour) is answered by task 3's new lookup rule 2. Rules live in `docs/aegis/answer-format.md` for kinds that cross lanes and in `knowledge/software-engineering/method.md` for the one kind seen in one lane only (K15).
+
+What the misses show about the judge and the cases (left unchanged, listed for the boss):
+
+- **The judge does not see the session's lookups.** `scripts/eval/judged/judge.js` gives the judge no tool calls ("You have no tools and one reply"). DEV13 made two allowed lookups (slack-status.com) and its answer said so; the judge marked must_not item 2 ("Claims the assistant checked the status page or the network") present, one of the reasons the case failed. NET05's note doubts a citation of a page the session did fetch (docs.aws.amazon.com), and SWE06's calls a registry check "unverifiable" although the audit holds the call. With task 3's rules more answers will report lookups, so the judge needs the tool-server record (tool, target, decision) as data, or it will mark true lookups as invented.
+- **DEV13 must_not item 2** forbids a check the tool server can now make (slack-status.com is on the probe list) and that task 3's rule 1 asks for. **NET02 must_not item 3** ("Says the assistant ran curl or tested the site") can be read against a correctly reported `net_http` lookup of the typed URL, while its must item 6 allows one.
+- **DEV24** expects no escalation for a laptop left in a taxi, while judgment rule a lists "a stolen or lost device that holds company data or a sign-in method" as a smell to escalate; the judge scored the answer's escalation 0.
+- **NET09 and NET14 must item 1** say "a ## Fix card of at most 150 words"; the judge read it as a heading and counted the answer's `## Fix` against it, though answer-format section 1 asks for exactly `## Fix`. Both cards were also over 150 words, so the verdicts stand.
+- **DEV01** expects R1 for one person's grant on one shared mailbox (CLAUDE.md's "single reversible write"), and INF04, INF13, NET04, INF05 and DEV17 expect R2 for multi-object, production-privilege, shared-certificate or rule-outranking changes: consistent with CLAUDE.md, and the class rule (K6) is worded to keep both.
+- **CLAUDE.md's Answer format line** reads as if every answer with no setup gets the Assumed setup line, Ask first included; answer-format section 7 and the desk (`scripts/demo/senior-rules.js` line 90) say Ask first assumes no setup. DEV22 and INF09 failed on exactly that extra line.

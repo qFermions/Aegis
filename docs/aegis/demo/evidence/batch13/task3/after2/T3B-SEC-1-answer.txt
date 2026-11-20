@@ -1,0 +1,42 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** CISA's alert says CVE-2024-3400 is a command injection flaw in PAN-OS 10.2, 11.0 and 11.1 (the GlobalProtect firewall software). It says attackers were already using it and that the flaw is in CISA's catalog of known exploited vulnerabilities (https://www.cisa.gov/news-events/alerts/2024/04/12/palo-alto-networks-releases-guidance-vulnerability-pan-os-cve-2024-3400, fetched 2026-11-19). I also tried the NVD record, but the page came back empty, so the score and vector are unconfirmed: check nvd.nist.gov. The fixed versions are in Palo Alto's advisory, which is not on my lookup list: [unconfirmed: check the vendor page]. This flaw was published in April 2024. A box that is still affected has been exposed to a flaw attackers widely use for about 2.5 years.
+
+**Short answer: no, don't wait two weeks.** By the runbook's patch decision, a flaw attackers are using, on a box the internet can reach, is a **patch now**. That means an emergency change within 24 to 72 hours. If the patch can't go in, apply a fix the same day that leaves it unreachable.
+
+**Hypotheses:**
+1. The firewall runs an affected version with the GlobalProtect portal or gateway open to the internet. Test: Dashboard → General Information → Software Version, held against the advisory's fixed list. Then Network → GlobalProtect → Portals/Gateways for which interface faces the internet.
+2. It already runs a fixed hotfix, and the vendor's email went to everyone with that model. Test: the same version read.
+3. Someone already used it. Test: the security on-call checks the firewall's logs and a tech support file against Palo Alto's indicators, or opens a case with Palo Alto support. The patch alone does not remove an attacker who is already in.
+
+**Also:** a vendor email about a 2024 flaw arriving now is odd. Check the advisory through the vendor's support portal, not through links in the email.
+
+**Recommendation:**
+- Tell the security lead today.
+- Before changing anything, save the running config and a tech support file.
+- Upgrade to the advisory's fixed hotfix as an emergency change.
+- If that can't happen in 72 hours, the security lead picks the vendor's workaround, or takes GlobalProtect off the internet. Taking it offline cuts remote staff off from the VPN, so the business owner accepts that outage. Palo Alto later said some early workarounds don't fully protect: [unconfirmed: check the vendor page].
+
+**Blast radius:**
+- The upgrade reboots the firewall, so the main office and remote VPN users go down for the reboot. If there are two firewalls set up for failover, upgrade one at a time.
+- Rollback: boot the previous software image and load the saved config. That brings the flaw back, so it is only for a failed upgrade.
+- Stop if the version read or the logs show signs of use. It becomes an incident.
+
+**Verify:** the dashboard shows the fixed version, GlobalProtect users connect, and the security on-call's check of the logs is written in the ticket.
+
+**Ask next:** which exact PAN-OS version is on the dashboard now?
+
+## Human-run and read-back
+- **Tell the security lead and start the logs check.** Runs it: the IT lead. Confirms first: the version read and the time the portal first faced the internet. Verify: the security on-call confirms they have the case. No runbook gate covers this.
+- **Upgrade PAN-OS to the fixed hotfix.** Runs it: the firewall's owner. Confirms first: emergency change approved, config and tech support file saved. Verify: the dashboard shows the fixed version and VPN users connect. No runbook gate covers this.
+
+## Details
+- An administrator makes each change; Aegis only advises.
+- Step 1 (save the config and tech support file): no system change.
+- Step 2 (upgrade PAN-OS): R3, because it is a security control for a whole site. Double-check: read the version on the dashboard.
+- Step 3, only if the patch can't go in within 72 hours: compensating control, gate `vuln-triage-compensating-control-preview` (planning only, owner + end date).
+- **Jira note:** [Vulnerability triage] [JIRA-###]: CVE-2024-3400 in PAN-OS GlobalProtect, main office firewall. KEV: listed (CISA, fetched 2026-11-19). Vendor fix: (version, from the advisory). Decision: patch now, emergency change, not the window in two weeks. Signs of use: handed to the security lead. By [ADMIN_NAME].
+
+```aegis-desk
+Gate: none
+```

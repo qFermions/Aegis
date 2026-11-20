@@ -1,0 +1,56 @@
+I've read the security-triage and password-reset runbooks and Microsoft's page on revoking access. Here is the answer.
+
+Mode: Incident answer
+Assumed setup: Microsoft 365 Business Premium, with on-premises Active Directory synced to Entra by Entra Connect, plus Exchange Online and Intune (no company profile given). Tell me what your company runs for a better answer.
+
+## Incident answer
+**Severity:** SEV-2. Her password and one MFA approval went to an attacker, so treat the account as taken over. It is not known yet whether it spread.
+
+**Contain first:**
+1. **Call the security on-call now.** They decide steps 4 and 5. Nobody waits for them before doing steps 2 and 3.
+2. **Reset her password in on-premises AD** (the master copy), then check the change has reached Entra. Do this before Revoke sessions, or the attacker just signs in again with the password. You can make this call. It costs her a new sign-in on every device.
+3. **Revoke sessions.** This does **not** sign her phone out straight away. It stops anything from getting a new token, but Outlook keeps its current access token until it expires, which by default is 1 hour (https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access, fetched 2026-11-20). The attacker's stolen session gets the same window, about an hour.
+4. **Remove anything the attacker set up**, after saving it: a sign-in method she didn't add, inbox rules, forwarding, app consents. The security on-call decides. It costs her nothing.
+5. **Block sign-in** (disable her in AD, plus a cloud block until the next sync) if security wants to close that hour. Same Microsoft page. The security lead decides. She can't work until she is unblocked.
+
+**Preserve:** before step 2, export her Entra sign-in logs from this morning. Before step 4, take screenshots of her sign-in methods, inbox rules and forwarding, and export the audit entries. Keep the phishing email with its headers. The sign-in log only keeps about 30 days [unconfirmed: check the vendor page].
+
+**Escalate to:** the security on-call, by phone. They need:
+- what happened
+- the time she typed her password and approved the prompt
+- her account, [UPN]
+- the phishing email, and the fake page's address as plain text (don't open it)
+- what has been done so far, with times
+- her number from the staff list
+
+**Communications:**
+- Phone [FIRST_NAME] (her mail may be read by the attacker). Tell her IT is securing her account and she'll be asked to sign in again.
+- Ask her not to approve any more prompts, to report any she didn't start, and not to delete the email.
+- Thank the reporter.
+
+**Timeline:** phished this morning (exact time unknown). Reported now. Still unknown: whether the attacker signed in, added a sign-in method, or read or sent anything.
+
+## Human-run and read-back
+- **Reset the password in AD.** Runs it: an AD administrator. Confirms first: sign-in log export saved, and it's confirmed to be her account. Verify: Entra shows the password changed after the reset time. This is the runbook's synced password-reset gate.
+- **Revoke sessions.** Runs it: a User Administrator. Confirms first: the password reset has reached Entra. Verify: her sessions are only valid from the revoke time onward. This is the runbook's session-revoke gate.
+- **Remove what the attacker set up.** Runs it: an Exchange/Entra administrator. Confirms first: the security on-call's go, and screenshots saved. Verify: none of those methods, rules, forwards or consents are listed. No runbook gate covers this.
+- **Block sign-in.** Runs it: an AD administrator, then a User Administrator. Confirms first: the security lead's go. Verify: Entra shows sign-in blocked. Only if security decides on it.
+
+## Details
+- An administrator makes each change; Aegis only advises.
+- Step 2 (password reset): R2. Double-check: Aegis reads that the password changed after the approval time.
+- Step 3 (revoke sessions): R2. Double-check: Aegis reads that sessions are only valid from the approval time.
+- Step 4 (remove what the attacker set up): R1 per item, no gate. Proof: the screenshots taken afterwards show nothing left.
+- Step 5 runs only if security decides on it. It uses the gates `security-synced-ad-disable` and then `security-synced-cloud-gap-block` (R3).
+- **Who else, and what left:** after containment, someone with the Audit Logs role searches Purview for [UPN] since this morning. They look for mail items opened, mail sent, files downloaded and sharing links. A message trace finds who else got the same email.
+
+```aegis-desk
+Gate: password-reset-synced-portal
+Phrase: RESET AD PASSWORD FOR [first.last] MAPPED TO [UPN]
+Change record: R2, read-back msgraph:verify-password-changed --not-before
+Read-back: msgraph-client.js verify-password-changed --user [USER_ID] --not-before [NOT_BEFORE] --change [CHANGE_ID] --execute
+Gate: security-session-revoke-portal
+Phrase: REVOKE ENTRA SESSIONS FOR [UPN]
+Change record: R2, read-back msgraph:verify-sessions-revoked --not-before
+Read-back: msgraph-client.js verify-sessions-revoked --user [USER_ID] --not-before [NOT_BEFORE] --change [CHANGE_ID] --execute
+```

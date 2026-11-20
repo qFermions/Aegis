@@ -1,0 +1,52 @@
+Mode: Engineer answer
+
+**Evidence**
+- cert-manager has done its part. The `web-tls` Certificate is Ready, with Not After 2027-02-20.
+- Monitoring checks the certificate that `www.example.org:443` actually serves, and that one still expires next month.
+- So the renewed certificate is stored in the cluster, but something on the path is still serving the old one. Don't renew again.
+
+**Ranked hypotheses and the test that splits them**
+
+1. **A CDN, cloud load balancer or WAF in front handles TLS with its own copy of the old certificate.** Compare the served certificate with the Secret (step 1). If the issuer or serial differs, and the old one matches what the CDN or load balancer holds, this is the cause.
+2. **The Ingress for this host doesn't use `web-tls`.** It may name another secret, or a second Ingress for the same host may win. Step 3 shows this.
+3. **The ingress controller hasn't reloaded, or only some replicas have.** The served serial changes from one try to the next, or hitting the controller directly gives the old certificate.
+4. **The monitor reaches a different endpoint.** It may connect without SNI and get the default certificate, use an old DNS record, or show a cached result. Step 2 shows this.
+
+**Read-only checks (R0)**
+```sh
+# 1. What the Secret holds vs what the internet gets
+kubectl get secret web-tls -n web -o jsonpath='{.data.tls\.crt}' | base64 -d \
+  | openssl x509 -noout -serial -issuer -enddate
+openssl s_client -connect www.example.org:443 -servername www.example.org </dev/null 2>/dev/null \
+  | openssl x509 -noout -serial -issuer -enddate
+
+# 2. Without SNI, and where DNS points
+openssl s_client -connect www.example.org:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+dig +short www.example.org
+
+# 3. Which Ingress serves the host, and with which secret
+kubectl get ingress -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,HOSTS:.spec.rules[*].host,SECRET:.spec.tls[*].secretName | grep www.example.org
+
+# 4. Skip the edge: hit the ingress controller's address directly
+openssl s_client -connect [INGRESS_LB_IP]:443 -servername www.example.org </dev/null 2>/dev/null \
+  | openssl x509 -noout -serial -enddate
+```
+
+**Fix by cause (a human runs these)**
+- **Edge (1):** upload the new certificate to the CDN or load balancer, or switch it to a managed certificate. This is R2: keep the old certificate attached until the new one is confirmed. Long term, automate the copy so this doesn't happen at every renewal.
+- **Wrong secret (2):** set `spec.tls.secretName: web-tls` on the Ingress. This is R1. Undo: put back the previous name.
+- **Stale controller (3):** restarting the ingress controller touches every site on the cluster, so it's R2 and the platform team's call. Rollback: `kubectl rollout undo` on the controller.
+- **Monitor (4):** configure the monitor to send SNI, or fix the DNS record (R2, keep the old value).
+
+**Blast radius:** steps 1 and 2 affect only this host. A controller restart affects every Ingress on the cluster.
+
+**Verify:** the serial and the 2027-02-20 date from the public `openssl s_client` match the Secret. Then the monitor's next run shows the new date.
+
+**Ask next:**
+- Is there a CDN, cloud load balancer or WAF in front of the cluster?
+- Paste the output of check 1, both lines.
+
+## Human-run and read-back
+- Checks 1 to 4 are read-only and need no change record.
+- The change for your cause (above) needs its undo written down first, then a read-back with check 1.
+- Jira note: "cert-manager renewed web-tls (Not After 2027-02-20). Served cert still old. Cause: [EDGE / INGRESS SECRET / CONTROLLER / MONITOR]. Fixed by [ACTION]. Verified the serial matches the Secret and the monitor is green."

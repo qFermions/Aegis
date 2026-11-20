@@ -1,0 +1,42 @@
+Mode: Engineer answer
+Assumed setup: Microsoft 365 / Exchange Online mail, DNS hosted at a third party (no company profile given). Tell me what your company runs for a better answer.
+
+**Evidence (public DNS lookup I ran just now, answers from 1.1.1.1 and 8.8.8.8)**
+- **MX:** `0 .`, which is priority 0 with no mail host. This is a **null MX** (RFC 7505). It tells every sender on the internet that the domain accepts no mail. The partner's bounce text, "domain does not accept mail", is the standard rejection for a null MX. The partner's server is behaving correctly.
+- **TXT/SPF:** `v=spf1 -all`, which means no server is allowed to send mail as this domain.
+- **NS:** `hera.ns.cloudflare.com` and `elliott.ns.cloudflare.com`.
+
+⚠️ **Check this first:** `example.com` is a reserved documentation domain (RFC 2606). Its null MX is set on purpose and is permanent. If the requester wrote `example.com` in place of the real domain, this lookup says nothing about your mail. Send me the real domain and I'll look up the same records.
+
+**Ranked hypotheses (if the real domain also shows a null MX or no MX)**
+1. **Someone edited the DNS zone or moved it to another provider.** The mail admin may be telling the truth about the mail server while the DNS was changed. Test: does the registrar's NS list match the zone you edit? Is there a change entry in the DNS provider's audit log for MX records?
+2. **The domain is unverified or was removed in M365.** Test: in admin.microsoft.com, go to Settings → Domains → [@Aegion_DOMAIN] and check DNS records for "MX missing/incorrect".
+3. **The partner is using an old cached answer or the wrong domain.** Test: get the full bounce (NDR) text and the exact recipient address from the partner.
+
+**Where to look next (all read-only, R0)**
+1. Get the full bounce text from the partner, including the rejecting server and the recipient address.
+2. Look at the zone at the DNS host and its change history.
+3. Check the M365 domain health page. The expected MX target looks like `[@Aegion_DOMAIN]-tld.mail.protection.outlook.com` (Microsoft's format: dots in the domain become dashes).
+4. Look up the registrar's NS records to confirm which provider is actually authoritative.
+
+**Blast radius:** a null MX or missing MX blocks **all** inbound mail from every sender, not just this partner. Treat it as urgent.
+
+**Fix (human-run, R1):** an admin replaces the null MX with the MX value shown on the M365 domain page. Write down the current record before changing it. That record is your undo.
+
+<details><summary>PowerShell, for reference only</summary>
+
+```powershell
+# Asks a public resolver (1.1.1.1) for the domain's mail (MX) record
+Resolve-DnsName -Name [@Aegion_DOMAIN] -Type MX -Server 1.1.1.1
+```
+</details>
+
+## Human-run and read-back
+- [ ] Bounce text and recipient address received from the partner
+- [ ] Real domain confirmed (not the placeholder `example.com`)
+- [ ] Old MX record written down before any change
+- [ ] After the change, the MX lookup shows the M365 host, not `0 .`
+- [ ] Partner sends a test message and it arrives
+- Jira note: "Inbound mail from the partner bounced. Public MX for the domain looked up and recorded. Root cause: [CAUSE]. Fixed by [ADMIN_NAME] on [DATE]. Partner retest confirmed."
+
+**Ask next:** what is the real domain, and what does the partner's full bounce say?

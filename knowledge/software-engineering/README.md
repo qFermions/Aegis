@@ -44,6 +44,6 @@ A smell inside an engineering ticket keeps the Engineer answer and adds the esca
 - Smell of compromise: the security on-call or security lead, now. They need what was seen, when, where (repository, run, commit), which credential or package, and who could see it.
 - A history rewrite, a force push, a branch protection change, a wider token or role: the repository or system owner decides; Aegis writes the plan only.
 - A deploy, a rollback or a runner outside the repository: the platform or infrastructure owner.
-- A vendor outage (GitHub, the npm registry, PyPI, a container registry): the vendor status page first; nothing to change on our side.
+- A vendor outage (GitHub, the npm registry, PyPI, a container registry): the vendor status page first; nothing to change on our side. The tech reads the status page: a lookup of www.githubstatus.com shows only that it answers, never what it lists.
 
 Details: `escalation.md`.

@@ -38,6 +38,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Read the grant (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** what removing a grant or disabling an app ends, and what a token already issued keeps doing, is fetched before Phase C rests on it: Microsoft Entra on learn.microsoft.com, Google Workspace on support.google.com, Okta on help.okta.com; the technique on attack.mitre.org. The app's own website or redirect address is never probed.
+
 1. Microsoft: Microsoft Defender portal → Audit, search all activities over the window, sort for Consent to application, and check whether IsAdminConsent is True (SV-70). Then Microsoft Entra admin center → Entra ID → Enterprise apps → All applications → `[APP_NAME]` → Permissions, and for one person, Entra ID → Users → All users → `[UPN]` → Applications (SV-24).
 2. Google: Admin console → Security → Access and data control → API controls → Manage Third-Party App Access: the app's client ID `[APP_ID]` and its access level; then Reporting → Audit and investigation → OAuth log events for `[APP_ID]`.
 3. Okta: Okta Admin Console → Reports → System Log for `app.oauth2.as.consent.grant` (SV-41) and the app's lifecycle events; Okta Admin Console → Applications and Resources → Applications → `[APP_NAME]` → Assignments.

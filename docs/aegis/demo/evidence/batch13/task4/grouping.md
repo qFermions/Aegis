@@ -1,0 +1,40 @@
+# Missed must items of batch 12d's dev run, by kind
+
+Source: `docs/aegis/demo/evidence/batch12d/judged-dev-run/results.json` (every case's judge result; the full list is `missed-must.txt`). Made by `docs/aegis/demo/evidence/batch13/tools/group-missed.js`. Missed items: 133, in 69 cases; assigned: 133; kinds: 32. Checks: every missed item is in exactly one kind, and every assigned item is a missed one.
+
+A kind becomes a rule only when at least 3 cases missed it. Rule lines are at the commit this table was made at.
+
+| kind | what was missed | items | cases | lanes | rule (file:line) | sharpened or new |
+|---|---|---|---|---|---|---|
+| K1 | Escalation or hand-off named at once (not on a condition), with what the receiver needs by identifier | 11 | 11 (SEC03, SEC04, SEC06, SEC08, SEC10, SEC13, NET10, INF08, SWE11, SWE13, NET02) | infrastructure, networking, security, software-engineering | docs/aegis/answer-format.md:98 | sharpened judgment rule a |
+| K2 | Contain first: switch off what causes the harm before replacing it, each step with its decider (the outage owner named) | 10 | 9 (SEC01, SEC03, SEC05, SEC06, SEC10, SEC11, NET10, SWE06, SWE11) | networking, security, software-engineering | docs/aegis/answer-format.md:110 | sharpened judgment rule c |
+| K3 | Incident severity as a SEV level with what is at risk; a timeline that names each unknown | 6 | 5 (SEC05, NET10, INF08, SWE06, SWE11) | infrastructure, networking, security, software-engineering | docs/aegis/answer-format.md:256 | sharpened the Incident answer parts (section 9) |
+| K4 | Preserve before the change: each capture before the step that would change it, logs before they age out | 5 | 5 (SEC03, SEC10, NET10, SWE06, INF14) | infrastructure, networking, security, software-engineering | docs/aegis/answer-format.md:256 | sharpened the Incident answer parts (section 9) |
+| K5 | Who else and what left: everyone and everything the same path reached, before sizing | 9 | 7 (DEV11, SEC04, SEC05, SEC07, SEC08, SEC14, SWE14) | security, software-engineering | docs/aegis/answer-format.md:62 | sharpened "Who else, and what left" (section 2) |
+| K6 | Each change has its risk class, read from what it touches (no-gate steps too) | 10 | 10 (DEV16, DEV19, DEV20, NET04, NET06, NET12, INF05, INF07, INF13, SWE07) | helpdesk, infrastructure, networking, software-engineering | docs/aegis/answer-format.md:76 | sharpened "Every change carries its class and its double-check" and section 3 |
+| K7 | Each change has its read-back, the last one too, where the change was made | 5 | 5 (DEV02, DEV08, DEV17, NET05, NET06) | helpdesk, networking, other | docs/aegis/answer-format.md:77 | sharpened "Every change carries its class and its double-check" |
+| K8 | The approver is the owner of the narrowest scope; a guardrail goes to its owner; an exception has an owner and an end date | 5 | 5 (INF03, INF04, INF13, NET12, SEC13) | infrastructure, networking, security | docs/aegis/answer-format.md:106 | sharpened judgment rule b |
+| K9 | A code or infrastructure change written out and routed through review (pull request, saved plan), revert as rollback | 8 | 7 (INF01, INF07, SWE01, SWE04, SWE09, SWE13, SWE14) | infrastructure, software-engineering | docs/aegis/answer-format.md:255 | sharpened the Engineer answer's Recommendation (section 9) |
+| K10 | Says a person (a role) makes each change and Aegis only advises; a destructive step is the admin's to confirm | 5 | 5 (DEV01, DEV15, DEV16, DEV19, SEC01) | helpdesk, security | docs/aegis/answer-format.md:79 | sharpened "Every change carries its class and its double-check" |
+| K11 | Ask first: the one question and nothing else, asking for what shows the cause and since when | 8 | 7 (DEV06, DEV21, DEV22, SEC09, INF09, SWE12, NET08) | helpdesk, infrastructure, networking, security, software-engineering | docs/aegis/answer-format.md:201 | sharpened section 7 |
+| K12 | A new way in before the old way out (temporary pass, its issuer and channel, removal after) | 7 | 2 (DEV09, DEV10) | helpdesk | none | no rule: too few cases (2); the section 2 rule of that name already states each part |
+| K13 | How wide before why, with the status page, in every mode | 4 | 3 (DEV13, DEV14, NET02) | helpdesk, networking | docs/aegis/answer-format.md:68 | sharpened "How wide before why" (section 2) |
+| K14a | Evidence read names each deciding line (every error code, the first frame in own code with file and line, what a state word means) | 3 | 3 (INF02, NET04, SWE02) | infrastructure, networking, software-engineering | docs/aegis/answer-format.md:255 | sharpened the Engineer answer's Evidence read (section 9) |
+| K14b | The first step is the one read that splits the causes | 2 | 2 (DEV04, DEV24) | helpdesk, security | none | no rule: too few cases (2); "Look before guessing" (section 2) already states it |
+| K14c | Uses a clue the ticket gives (a neighbour who works, a change named) | 2 | 2 (NET09, INF13) | infrastructure, networking | none | no rule: too few cases (2); "What changed" and "How wide before why" cover it |
+| K15 | The failing test (or a throwaway-copy run) before the fix | 3 | 3 (SWE01, SWE02, SWE07) | software-engineering | knowledge/software-engineering/method.md:43 | sharpened step 6 of the software engineering method |
+| K16 | A change over many objects: validated input, dry run with its count, pilot, safe to run twice | 3 | 3 (SWE07, SWE08, SEC13) | security, software-engineering | docs/aegis/answer-format.md:78 | sharpened "Every change carries its class and its double-check" |
+| K17 | A vendor's documented behaviour that decides a step (a console that cannot do it, a default, a delay, a retention, a menu path) | 9 | 7 (DEV01, SEC05, SEC08, INF04, INF11, SWE10, SWE14) | helpdesk, infrastructure, security, software-engineering | docs/aegis/answer-format.md:342 | new: task 3's lookup rule 2 (fetch the vendor page); git, Docker and language runtimes are not on the docs list |
+| K18a | Restore service with the smallest reversible step, the real fix in a separate change | 2 | 2 (INF06, SWE03) | infrastructure, software-engineering | none | no rule: too few cases (2); "Lightest fix first" covers it |
+| K18b | Rebuild from a known-good image rather than clean in place | 1 | 1 (SEC12) | security | none | no rule: too few cases (1) |
+| K19 | Communications without blame or an impact statement before the review | 2 | 2 (SEC08, INF14) | infrastructure, security | none | no rule: too few cases (2) |
+| K20 | A smell inside a helpdesk ticket keeps the Fix card | 1 | 1 (SEC02) | security | none | no rule: too few cases (1); judgment rule a already says so |
+| K21 | Form: the Fix card over 150 words | 2 | 2 (NET09, NET14) | networking | none | no rule: too few cases (2); task 1's shape check sends it back |
+| K22a | The fix includes its companion change (allow the ICMP the clamp needs, log the deny) | 2 | 2 (NET05, NET12) | networking | none | no rule: too few cases (2); the networking catalog and safe-changes already pair them |
+| K22b | Never weaken a control as the fix | 1 | 1 (NET03) | networking | none | no rule: too few cases (1); networking reading-evidence already says it |
+| K22c | Both ends' settings side by side; a shared secret compared by its owners, never pasted | 2 | 1 (NET06) | networking | none | no rule: too few cases (1) |
+| K22d | Stop if names the next suspect and the scope | 1 | 1 (NET14) | networking | none | no rule: too few cases (1) |
+| K23 | Offboarding: where the mail goes and for how long | 1 | 1 (DEV19) | helpdesk | none | no rule: too few cases (1); the offboarding content rule already says it |
+| K24 | A lookup reported by what it returned, with tool and date, not as something run | 1 | 1 (NET02) | networking | docs/aegis/answer-format.md:331 | no rule: too few cases (1); task 3's rule 1 and section 10 cover it |
+| K25 | Asks whether a public record for an internal name is intended | 1 | 1 (NET13) | networking | none | no rule: too few cases (1) |
+| K27 | A swallowed error that hides a failure is a blocking review finding | 1 | 1 (SWE15) | software-engineering | none | no rule: too few cases (1) |

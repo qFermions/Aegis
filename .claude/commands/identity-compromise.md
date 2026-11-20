@@ -50,6 +50,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** a saved picture of the account as the attacker left it.
 
+**Vendor page first (answer-format section 10, rule 2):** what ending the sessions ends, and what keeps working until a token expires, is fetched before Phase B rests on it: Microsoft Entra on learn.microsoft.com, Okta on help.okta.com, Google Workspace on support.google.com.
+
 1. Microsoft: Microsoft Entra admin center → Entra ID → Monitoring & health → Sign-in logs, filtered to `[UPN]`, interactive and non-interactive; export the suspect window. Then Entra ID → Users → `[UPN]` → Authentication methods: list every method and when it was added.
 2. Okta: Okta Admin Console → Reports → System Log, filtered to `[UPN]`; export it. Look for `system.push.send_factor_verify_push` bursts, `user.mfa.factor.activate` the person did not do, and `app.oauth2.as.consent.grant` (SV-32 to SV-41).
 3. Google: Admin console → Reporting → Audit and investigation → User log events, then OAuth log events, filtered to `[USER@DOMAIN.COM]`.

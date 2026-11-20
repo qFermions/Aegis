@@ -1,0 +1,56 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** only the ticket. GitHub's Dependabot options reference was fetched (https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference, fetched 2026-11-19). It says:
+- Without `groups`, Dependabot opens one pull request per dependency.
+- `groups` with `update-types: minor, patch` puts all matching updates into one pull request.
+- `interval: weekly` runs on Monday unless `day` says otherwise.
+- By default, at most 5 version-update pull requests are open at once. Security updates have their own limit of 10.
+
+I haven't seen your file, so the rest is reasoning.
+
+**Hypotheses:**
+1. The file has no `groups`, and either `open-pull-requests-limit` is set high or the file lists several ecosystems or directories, since each entry gets its own limit. Test: read the file for `groups`, `open-pull-requests-limit`, the number of `updates` entries and `interval`.
+2. Some of the 40 are security updates, which ignore the schedule. Test: filter the pull requests by the `security` label or title.
+
+**Recommendation:** change each `updates` entry to the pattern below. Keep your own `package-ecosystem` and `directory`. A maintainer opens it as a pull request on a new branch, a second maintainer reviews it, and reverting it is the rollback.
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "npm"        # keep yours
+    directory: "/"                  # keep yours
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"           # set your zone
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+```
+
+- **Major updates** still arrive one per pull request, up to the limit. If the team wants none, add an `ignore` rule with `update-types: ["version-update:semver-major"]`.
+- **Several ecosystems** still give one pull request per ecosystem each week. For a single pull request across ecosystems, use `multi-ecosystem-groups`.
+- **The 40 open pull requests:** I haven't confirmed whether Dependabot closes the ones the group replaces, so wait for the first grouped pull request before closing anything.
+
+**Blast radius:** one config file in one repository. No code changes until someone merges a grouped pull request. Rollback is reverting the config commit. Stop if Dependabot shows a config error on the repository's Dependabot page.
+
+**Verify:** after the next Monday run there is one `minor-and-patch` pull request per ecosystem, and its description lists several dependencies.
+
+**Ask next:** paste your current `dependabot.yml` (without any registry credentials) so I can check which hypothesis explains the 40.
+
+## Human-run and read-back
+- **Change dependabot.yml to weekly with a minor-and-patch group.** Runs it: a repository maintainer, through a reviewed pull request. Confirms first: a second maintainer approves, and the team agrees how to handle major updates. Verify: the Dependabot page shows no config error, and the next run opens one grouped pull request. No runbook gate covers this.
+- **Close the individual pull requests the group replaces (only after the first grouped one exists).** Runs it: a repository maintainer. Confirms first: a list of the pull requests and their count goes in the ticket, security updates are excluded, and one is closed as a pilot. Verify: each closed one appears in the grouped pull request, and security ones stay open. No runbook gate covers this.
+
+## Details
+- Change 1 (config file): R1, no gate. Proof: the merged commit, and a grouped pull request after the next run.
+- Change 2 (closing more than 10 pull requests): R3, because it touches more than 10 objects. It can be undone by reopening them. Dry run: the list and count go in the ticket. Pilot: close one first.
+- An administrator makes each change. Aegis only advises.
+
+```aegis-desk
+Gate: none
+Gate: none
+```

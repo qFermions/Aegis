@@ -1,0 +1,37 @@
+Mode: Incident answer
+Assumed setup: a public website with DNS at an outside provider, and possibly a CDN in front of it (no company profile given). Tell me what your company runs for a better answer.
+
+## Incident answer
+**Severity:** SEV-3: someone may be able to impersonate your site, and there is no sign yet that the certificate was used. The flagged certificate is **not** the one your site serves now. A certificate lookup for www.example.net and for example.net returned a certificate issued by Cloudflare TLS Issuing ECC CA 3, valid 2026-09-26 to 2026-12-25, not the Example Trust one (net_tls, 2026-11-19). example.net publishes no CAA record (net_dns, 2026-11-19).
+
+**Contain first:**
+1. Ask Example Trust for the order record: who ordered it, how they proved control of the domain, and when. The security lead decides. This costs nothing.
+2. Ask each provider that can get certificates for your domain (host, CDN, mail or marketing platform) whether it ordered this one. The website owner decides. This costs nothing.
+3. Only if nobody owns it: ask Example Trust to revoke it as unauthorised. The security lead decides. If a forgotten vendor uses it, that vendor's service breaks.
+4. Publish CAA records that allow only your CAs, including your CDN's. The domain owner decides. A wrong record blocks your own renewals.
+
+**Preserve:** before step 3, save the CT entry: serial number, SHA-256 fingerprint and log link. Before anyone changes a password, export the DNS provider's and registrar's audit logs, plus the web server's access logs for `/.well-known/` around 2026-11-18 21:40 UTC. Host logs often roll over within days. Keep any validation emails sent to admin@ or webmaster@.
+
+**Escalate to:** the security lead, now. They need the serial number, fingerprint, issuer, names, dates and CT entry, plus the names of whoever holds the DNS, registrar and hosting logins.
+
+**Communications:** tell the website and DNS owners that an unrequested certificate is under review. No public notice for now. Thank the reporter and keep the monitoring alert open.
+
+**Timeline:** logged 2026-11-18 21:40 UTC, reported this morning. Unknown: who ordered it, how they proved control, and whether it was used.
+
+## Human-run and read-back
+- **Ask Example Trust to revoke the certificate (only after steps 1 and 2 find no owner).** Runs it: the security lead. Confirms first: the CT entry is saved and no provider claims the certificate. Verify: the CA's revocation status shows the serial as revoked. No runbook gate covers this.
+- **Publish CAA records.** Runs it: the domain owner, through the DNS provider. Confirms first: a full list of every CA that issues for the domain, CDN included, and the current DNS records saved. Verify: a public CAA lookup lists exactly those CAs, and the next renewal still succeeds. No runbook gate covers this.
+
+## Details
+- **Is it live?** Not on the public site right now: the lookups show a different certificate. That does not clear it. A certificate that isn't served can still be used on a look-alike server, together with a DNS or network hijack. This matches the networking lane's escalation row for "a certificate nobody requested".
+- **Common harmless cause:** CDNs and hosting platforms sometimes order backup certificates from a second CA without telling you. That's why step 2 comes before revoking. Don't call it harmless until the security lead has seen the CA's answer.
+- **If example.net stands in for your real domain**, the lookups above say nothing about your site. Send me the real host name and I'll look up what it serves.
+- No runbook covers this procedure, so these steps are reasoning, not a known fix. An administrator makes each change; Aegis only advises.
+- Step 3 (revoke): R3, can't be undone, no gate. Proof: the CA shows the serial as revoked.
+- Step 4 (CAA records): R3, a security control on the whole domain, no gate. Proof: a public lookup shows only the allowed CAs.
+- If the DNS or registrar logs show a login nobody recognises: reset those credentials and require MFA. This is a separate R3 step for the security lead, done after the logs are exported.
+- **Jira note:** "CT monitoring flagged an unrequested certificate for www.example.net / example.net (issuer Example Trust Issuing CA R9, logged 2026-11-18 21:40 UTC). The public site serves a different certificate (Cloudflare-issued, expires 2026-12-25). No CAA record. Escalated to the security lead; asked the CA and providers for the order record. Revocation and CAA records are pending that answer."
+
+```aegis-desk
+Gate: none
+```

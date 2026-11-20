@@ -1,0 +1,35 @@
+Mode: Incident answer
+Assumed setup: Microsoft 365 Business Premium with Defender for Office 365, Entra ID, hybrid AD (no company profile given). Tell me what your company runs for a better answer.
+
+**Your DNS question:** I looked up the public records just now. If example.org is your real domain, it already has the strictest settings:
+- **SPF:** `v=spf1 -all`. This says no server is allowed to send mail as example.org.
+- **DMARC** (`_dmarc.example.org`): `p=reject; sp=reject; adkim=s; aspf=s`. This tells receiving mail servers to reject any mail that fails the check, for the domain and its subdomains.
+
+Settings this strict should stop an exact forgery of your domain. So the email most likely got in another way:
+- a look-alike sending domain, with only the display name saying "payroll"
+- a real mailbox of yours that someone has broken into, which passes every check
+- a mail flow rule, allow-list entry or connector that skips the DMARC check
+
+**Caution:** example.org is a reserved example domain that no real company owns. If you used it as a stand-in, these results don't apply to you. Send me your real domain and I'll check its records. Also, `-all` with no allowed senders means "this domain sends no mail," which doesn't fit a working Microsoft 365 company.
+
+**Severity:** High. Two people may have entered their sign-in or bank details.
+
+**Do these now; don't wait on the DNS answer:**
+1. Warn all staff now: don't click the link, and report the email if you have it.
+2. For the two clickers: reset their passwords, sign them out of every session, and check that their MFA methods are still theirs. The security lead decides.
+3. Block `payroll-check.example.net` with a Defender block entry. Then find and remove the email from all 12 mailboxes. Removing it from 12 mailboxes is a mass action, so it needs explicit approval first.
+4. Tell payroll to freeze any bank-detail changes made since the email arrived.
+
+**Evidence to keep:** save one copy with full headers before removing anything. The `Authentication-Results` line in the headers will show which of the three routes above the email took. Also keep sign-in logs for the two clickers and the URL click records.
+
+**Escalation:** your security lead, or a security partner if you have one. Give them the headers, the 12 recipients, the two clickers and the send time.
+
+**Timeline to write down:** when the email arrived, when people clicked, when the passwords were reset, when it was removed.
+
+## Human-run and read-back
+- Your admins run every change above. I made no changes.
+- **Read back:**
+  - The two clickers' sessions are revoked, and their sign-in log shows no new unfamiliar locations.
+  - The block entry is listed.
+  - A search for the email finds 0 copies left.
+  - The header verdict is recorded on the ticket.

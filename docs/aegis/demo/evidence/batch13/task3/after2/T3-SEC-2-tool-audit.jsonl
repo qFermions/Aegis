@@ -1,0 +1,2 @@
+{"time":"2026-11-20T00:19:50.530Z","tool":"net_dns","input":{"name":"example.org","type":"TXT"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":28}
+{"time":"2026-11-20T00:19:51.022Z","tool":"net_dns","input":{"name":"_dmarc.example.org","type":"TXT"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":20}

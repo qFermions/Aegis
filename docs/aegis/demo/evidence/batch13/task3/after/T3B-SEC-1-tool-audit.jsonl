@@ -1,0 +1,2 @@
+{"time":"2026-11-20T00:15:54.992Z","tool":"docs_fetch","input":{"url":"https://nvd.nist.gov/vuln/detail/CVE-2024-3400"},"decision":"ok","addresses":["172.65.90.24","172.65.90.26"],"bytes":3159,"duration_ms":1146}
+{"time":"2026-11-20T00:15:58.029Z","tool":"docs_fetch","input":{"url":"https://www.cisa.gov/news-events/alerts/2024/04/12/palo-alto-networks-releases-guidance-vulnerability-pan-os-cve-2024-3400"},"decision":"ok","addresses":["23.56.189.105"],"bytes":53311,"duration_ms":278}

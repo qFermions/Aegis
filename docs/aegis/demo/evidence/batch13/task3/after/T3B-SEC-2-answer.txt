@@ -1,0 +1,51 @@
+I've read the Slack app-approval runbook and the security escalation guide, and done one public DNS lookup on the link. The answer:
+
+Mode: Incident answer
+Assumed setup: Slack, plus Microsoft 365 as the sign-in the page is probably after (no company profile given). Tell me what your company runs for a better answer.
+
+## Incident answer
+**Severity:** SEV-3: an app nobody in IT approved posted a sign-in link to all staff. Nobody is known to have typed a password yet. It becomes SEV-2 as soon as someone has, or if the person who installed the app says they didn't.
+
+**How it got in (what to check):** most likely a staff member installed it, because "Require approved apps" is off. The other possibility is that a staff account was taken over and used to install it. Check who installed it in Slack admin → Slack Marketplace → Installed apps → HR Survey, then ask that person.
+
+**Contain first:**
+1. Block the app in Slack (Restrict) and remove the copy that's installed. Decided by the Workspace Owner. Cost: none, since nobody in IT uses it.
+2. Post a warning in the all-staff channel: "Don't sign in. If you did, tell IT now." Decided by the security lead.
+3. Block the link's address at the web filter and DNS. Decided by the network owner.
+
+**Preserve:** do this before step 1:
+- A screenshot of the message, its permalink, the full link, and the message's posted time.
+- The app's page: app ID, who installed it, when, and the permissions it was given.
+- The Slack access log for the installer's account.
+
+Keep the message itself until security says it can go.
+
+**Escalate to:** the security on-call, marked urgent, today. They need the app's name and ID, its permissions, who installed it and when, the link, and how many people saw the message.
+
+**Communications:** staff get the warning from step 2. The reporter is thanked and asked not to click the link or reply to the app.
+
+**Timeline:**
+- First seen: this morning.
+- Reported: now.
+- Still unknown: who installed it, whether anyone typed a password, what the app could read.
+
+## Human-run and read-back
+- **Restrict and remove HR Survey.** Runs it: Workspace Owner. Confirms first: the captures above are saved and security on-call agrees. Verify: the app's page shows Restricted and it's gone from Installed apps. The runbook's restrict gate covers this.
+- **Post the staff warning.** Runs it: security lead or IT. Confirms first: security approves the wording. Verify: the warning appears in the channel, pinned. No runbook gate covers this.
+- **Block the link's address.** Runs it: network owner. Confirms first: security agrees on the exact address. Verify: a test laptop gets the filter's block page. No runbook gate covers this.
+
+## Details
+- **The link:** a public DNS lookup of `hr-survey.example.net` returned no address. `example.net` is a reserved name used in examples, so the ticket's link was probably edited. Send me the real address so it can be checked. I didn't open the page on purpose.
+- **If someone signed in:** treat that account as taken over (SEV-2). End all its sessions, reset the password over a confirmed channel, and check the sign-in log.
+- **Who else and what left:** the app's permissions show what it could read. If it had message-history or file permissions, that content was exposed for as long as the app was installed. Don't state a final severity until this has been reviewed.
+- **Next step, after containment:** if Require approved apps is off, turn it on (gate `slack-app-approval-require-portal`, R3, Workspace Owner) so the next app waits for a review.
+- **Deleting the message:** this is a gated deletion under `/slack-retention-export`, and only after security releases it.
+- **Not run:** no replay lookup was run for this ticket. This answer comes from the `/slack-app-approval` runbook and `knowledge/security/`.
+
+```aegis-desk
+Gate: slack-app-approval-restrict-portal
+Phrase: RESTRICT SLACK APP [APP_NAME] [APP_ID]
+Read-back: node scripts/adapters/slack-client.js verify-app-restricted --app-id [APP_ID] --execute
+Gate: none
+Gate: none
+```

@@ -1,0 +1,231 @@
+staged for commit "merge-lanes" on feat/batch13-answer-shape at parent 65dd2781:
+M	.claude/commands/backup-restore-test.md
+M	.claude/commands/ci-failure.md
+M	.claude/commands/cloud-access-denied.md
+M	.claude/commands/cloud-cost-spike.md
+M	.claude/commands/cloud-network-block.md
+M	.claude/commands/code-review-checklist.md
+M	.claude/commands/debug-stack-trace.md
+M	.claude/commands/dependency-problem.md
+M	.claude/commands/dns-troubleshoot.md
+M	.claude/commands/git-recovery.md
+M	.claude/commands/identity-compromise.md
+M	.claude/commands/incident-triage.md
+M	.claude/commands/k8s-pod-failure.md
+M	.claude/commands/lan-wan.md
+M	.claude/commands/leaked-key.md
+M	.claude/commands/linux-server-triage.md
+M	.claude/commands/meraki-health.md
+M	.claude/commands/meraki-site-vpn.md
+M	.claude/commands/meraki-vpn-status.md
+M	.claude/commands/mtu-path-issue.md
+M	.claude/commands/oauth-app-review.md
+M	.claude/commands/phishing-bec.md
+M	.claude/commands/ransomware-first-hour.md
+M	.claude/commands/safe-script.md
+M	.claude/commands/terraform-plan-review.md
+M	.claude/commands/tls-certificate.md
+M	.claude/commands/vpn-check.md
+M	.claude/commands/vpn-tunnel-down.md
+M	.claude/commands/vuln-triage.md
+M	.claude/commands/wifi-issue.md
+M	.claude/commands/zero-trust-block.md
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235356Z-t3-before-run.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235401Z-soa-type.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235421Z-t3-newline.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235608Z-t3-answers-txt.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235615Z-lookup-rules.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235951Z-lookup-networking.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000217Z-lookup-security.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000527Z-lookup-infrastructure.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000611Z-lookup-software.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000814Z-t4-change-discipline.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000933Z-t4-incident.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001041Z-t4-engineer.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001129Z-t4-approver.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001205Z-t4-ask-first.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001242Z-t4-test-first.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001904Z-t3-after-and-reserved.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001939Z-t4-class-r1.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T002352Z-t3-reserved-lanes.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T002600Z-no-other-domains.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T002747Z-t3-t4-evidence.txt
+A	docs/aegis/demo/evidence/batch13/task3/README.md
+A	docs/aegis/demo/evidence/batch13/task3/after-report.md
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2-report.md
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3B-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after2/T3C-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after3-report.md
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before-report.md
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/before/T3C-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/tickets.json
+A	docs/aegis/demo/evidence/batch13/task4/README.md
+A	docs/aegis/demo/evidence/batch13/task4/examples-vs-cases.txt
+A	docs/aegis/demo/evidence/batch13/task4/final-test-run.txt
+A	docs/aegis/demo/evidence/batch13/task4/grouping.md
+A	docs/aegis/demo/evidence/batch13/task4/missed-must.txt
+A	docs/aegis/demo/evidence/batch13/task4/words-added.md
+A	docs/aegis/demo/evidence/batch13/tools/examples-vs-cases.js
+A	docs/aegis/demo/evidence/batch13/tools/group-missed.js
+A	docs/aegis/demo/evidence/batch13/tools/lookup-report.js
+A	docs/aegis/demo/evidence/batch13/tools/missed-must.js
+A	docs/aegis/demo/evidence/batch13/tools/run-lookup-tickets.js
+A	docs/aegis/demo/evidence/batch13/tools/save-test-run.sh
+A	docs/aegis/demo/evidence/batch13/tools/words-added.sh
+M	docs/aegis/ladder-audit.md
+M	knowledge/infrastructure/method.md
+M	knowledge/networking/README.md
+M	knowledge/networking/escalation.md
+M	knowledge/networking/method.md
+M	knowledge/networking/reading-evidence.md
+M	knowledge/security/method.md
+M	knowledge/software-engineering/README.md
+M	knowledge/software-engineering/method.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/cloud-access-denied.md
+    ⚠️  WARN  Line 20: scp/sftp - local or remote file transfer
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: .claude/commands/git-recovery.md
+    ⚠️  WARN  Line 235: git reset --hard - destroys uncommitted work
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 266: git push --force - can overwrite remote history
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: .claude/commands/leaked-key.md
+    ⚠️  WARN  Line 240: git push --force - can overwrite remote history
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  4 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

@@ -40,7 +40,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: How far did it get (R0)
 
-1. Read the headers (`knowledge/security/reading-evidence.md`, message headers): Authentication-Results, From against Reply-To and Return-Path. A DNS lookup can show the sending domain's SPF and DMARC records; report what it returned with the tool and the date. Never open the link or the attachment, and never probe the link's host.
+1. Read the headers (`knowledge/security/reading-evidence.md`, message headers): Authentication-Results, From against Reply-To and Return-Path. A DNS lookup can show the SPF record of a sending domain the person typed; its DMARC record (`_dmarc.<domain>`) only when they typed that full name, since the tool refuses a subdomain (answer-format section 10). Report what it returned with the tool and the date. Never open the link or the attachment, and never probe the link's host.
 2. Find every recipient: Microsoft Defender portal → Email & collaboration → Explorer, filtered on the sender or the subject [unconfirmed: check the vendor page for the menu path]; or Exchange admin center → Mail flow → Message trace.
 3. Size it with `decision-trees.md` tree 7 and escalate at that level.
 

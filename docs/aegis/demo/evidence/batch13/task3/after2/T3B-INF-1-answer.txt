@@ -1,0 +1,58 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** Only the ticket text. Nothing from your cluster was pasted, so the causes below are reasoning, not a reading of your system. I also fetched the Kubernetes CronJob page. It says a CronJob creates a Job "approximately once" per scheduled time, that in some cases two Jobs may be created, and that Jobs should therefore be idempotent. It also says `concurrencyPolicy` defaults to `Allow` and only applies to Jobs from the same CronJob (https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/, fetched 2026-11-20 UTC). **Yes, a CronJob can run twice without any deploy.** "Some customers", rather than all of them, points to a partial re-run.
+
+**Hypotheses:**
+1. **One Job, retried pod.** The first pod sent some invoices, then died (out of memory, evicted, or its node was drained overnight). The Job's `backoffLimit` started a new pod, which sent everything again. Test: list the Jobs from 02:00 and count each one's pods. If one Job has 2 or more pods, this is the cause.
+2. **The controller created two Jobs for one schedule.** This can follow a control-plane restart or leader change. Test: two Jobs carry the same `batch.kubernetes.io/cronjob-scheduled-timestamp` annotation (v1.32+).
+3. **Two CronJobs exist.** For example, an old release in another namespace. `Forbid` cannot stop this one. Test: list CronJobs in all namespaces and look for the same image or command.
+
+```sh
+kubectl get cronjobs -A -o wide
+kubectl get jobs -n <ns> -o custom-columns=NAME:.metadata.name,SCHED:.metadata.annotations.batch\.kubernetes\.io/cronjob-scheduled-timestamp,START:.status.startTime,OK:.status.succeeded,FAILED:.status.failed
+kubectl get pods -n <ns> -l job-name=<job> -o wide
+kubectl get events -n <ns> --sort-by=.lastTimestamp
+```
+
+**Recommendation:** Make the send idempotent. That is the real fix, and it covers all three causes. Tightening the CronJob spec is a secondary guard.
+
+```sql
+-- claim each invoice before sending; a second run claims nothing
+CREATE UNIQUE INDEX ux_invoice_send ON invoice_sends (invoice_id, billing_period);
+INSERT INTO invoice_sends (invoice_id, billing_period, status) VALUES ($1,$2,'sending')
+ON CONFLICT DO NOTHING;   -- send only if 1 row inserted; mark 'sent' after the provider accepts
+```
+If your mail provider supports an idempotency key, also pass the invoice ID and billing period as that key.
+
+```yaml
+spec:
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  timeZone: "Etc/UTC"        # or your billing zone
+  jobTemplate:
+    spec:
+      backoffLimit: 0        # only once sends are idempotent may you raise it again
+```
+Both changes go in through a reviewed pull request on a new branch. Reverting that pull request is the rollback.
+
+**Blast radius:** The invoice job only. With `backoffLimit: 0`, a failed run stays failed until someone re-runs it, so alert on Job failure. Stop if the claim table shows rows stuck in "sending": those invoices need a person to check them before any re-send.
+
+**Verify:** Run the job by hand twice in staging against the same data. The second run sends 0 emails.
+
+**Ask next:** Did last night create two invoice *records*, or only two emails for one record? That decides whether finance has to void duplicates.
+
+## Human-run and read-back
+- **Save the evidence before history limits or a TTL delete it:** the Job and pod listings, events and pod logs. Runs it: the platform on-call. Confirms first: nothing has been cleaned up yet. Verify: the listings are attached to the ticket. No runbook gate covers this.
+- **Add an idempotent claim to the invoice sender.** Runs it: the service's maintainer, through a reviewed pull request. Confirms first: the migration has been tested in staging. Verify: a second staging run sends 0 emails. No runbook gate covers this.
+- **Set Forbid, a starting deadline and `backoffLimit: 0` on the CronJob.** Runs it: the platform owner, through GitOps or a pull request. Confirms first: the current spec has been saved for rollback. Verify: `kubectl get cronjob` shows the new fields. No runbook gate covers this.
+
+## Details
+- Aegis only advises. An engineer makes each change.
+- Step 2 (send idempotency): R2, a shared production data path. Double-check: claim rows match the emails sent.
+- Step 3 (CronJob spec): R1. Double-check: read the spec back.
+- Finance or account managers decide what customers are told about the duplicate invoices.
+
+```aegis-desk
+Gate: none
+Gate: none
+```

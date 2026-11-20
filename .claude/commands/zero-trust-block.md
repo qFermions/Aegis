@@ -14,14 +14,14 @@ disable-model-invocation: true
 ## Phase 1: How wide before why (R0)
 
 1. One person or everyone? Only with the zero-trust client on, or on every network? This site only, or many?
-2. Vendor status: https://www.cloudflarestatus.com for Cloudflare, https://trust.zscaler.com for Zscaler, and the site's own status page.
+2. Vendor status: https://www.cloudflarestatus.com for Cloudflare, https://trust.zscaler.com for Zscaler, and the site's own status page. The tech reads them; Aegis's lookups cannot.
 3. What changed: a new or reordered policy, a category update, TLS inspection turned on, a client update, a new certificate on devices.
 
 ## Phase 2: Who served the page (R0)
 
 Read the vendor's log for that person, URL and time before deciding anything: Cloudflare dashboard → Zero Trust → Insights → Logs, then the Gateway DNS or HTTP log, gives the action (Allow or Block) and the name of the matched policy. On Zscaler, the admin portal's web logs for that user and time give the same [unconfirmed: check the vendor page]. Gateway's HTTP policies can inspect HTTPS only with TLS decryption on; with it off, a block on an HTTPS site came from a DNS or network policy, so read the DNS log first.
 
-For a public site, a web lookup shows what the open internet gets, with no zero-trust path in between; report it by what it returned, such as "A web request to https://[HOSTNAME]/ returned 522 with a Cloudflare Ray ID (net_http, 2026-11-14)". It cannot see the company's policy, which sits on the user's path.
+**Lookup first (answer-format section 10, rule 1):** for the exact URL the person typed, a `net_http` lookup comes before the answer; it shows what the open internet gets, with no zero-trust path in between. Report it by what it returned, such as "A web request to https://[HOSTNAME]/ returned 522 with a Cloudflare Ray ID (net_http, 2026-11-14)". It cannot see the company's policy, which sits on the user's path, and it returns no page text, so a block page's words come from the person. A public 200 while the user is blocked puts the cause in the policy layer. Cloudflare Gateway and WARP behaviour is cited from developers.cloudflare.com (rule 2); Zscaler's help site is not on the docs list, so a Zscaler fact stays unconfirmed.
 
 <details>
 <summary>curl: the same request from the user's device and from outside (HUMAN-RUN, read-only)</summary>

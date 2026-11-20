@@ -1,0 +1,22 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/session.test.js apps/slack/src/config.test.js (at 4ae71f21 plus the working tree)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (0.861167ms)
+✔ two customers with one team id, or one customer id, are refused (0.654625ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.337042ms)
+✔ a state folder inside the repository is refused, also through a link (0.911166ms)
+✔ an IT channel that is a help channel is refused (0.29175ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.648125ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.047125ms)
+✔ a forged block marker in a message does not break the framing (0.442125ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.005125ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (33.597792ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (20.336208ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (1.975333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.750917
+exit 0

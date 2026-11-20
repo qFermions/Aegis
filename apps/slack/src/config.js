@@ -75,7 +75,8 @@ function loadConfig(file) {
   reals.forEach((a, i) => reals.forEach((b, j) => {
     if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
-  return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, customers };
+  // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
+  return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
 }
 
 function customerForTeam(config, teamId) {

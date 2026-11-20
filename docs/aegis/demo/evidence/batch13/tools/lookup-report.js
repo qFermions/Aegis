@@ -29,6 +29,8 @@ for (const phase of phases) {
   fs.mkdirSync(dest, { recursive: true });
   for (const t of tickets) {
     const dir = path.join(outRoot, phase, t.id);
+    // a phase that ran only some tickets (after3) has no folder for the others: they are left out, not missing
+    if (!fs.existsSync(dir)) continue;
     const answer = read(path.join(dir, 'answer.md'));
     if (answer === null) { rows.push({ phase, t, missing: true }); continue; }
     const auditText = read(path.join(dir, 'tool-audit.jsonl')) || '';

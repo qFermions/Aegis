@@ -7,11 +7,13 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// [set]: A or B to run one set only (set B was added after set A's before run); every ticket by default.
+// [set]: A, B or C to run one set only (sets B and C were added after set A's before run), or a comma-separated list
+// of ticket ids; every ticket by default.
 const [phase, outRoot, set] = process.argv.slice(2);
-if (!phase || !outRoot) { console.error('usage: run-lookup-tickets.js <phase> <out root> [set]'); process.exit(1); }
+if (!phase || !outRoot) { console.error('usage: run-lookup-tickets.js <phase> <out root> [set | id,id,...]'); process.exit(1); }
 const repo = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const tickets = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'task3', 'tickets.json'), 'utf8')).tickets.filter((t) => !set || t.set === set);
+const ids = set && set.includes('-') ? set.split(',') : null;
+const tickets = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'task3', 'tickets.json'), 'utf8')).tickets.filter((t) => (ids ? ids.includes(t.id) : !set || t.set === set));
 
 function one(t) {
   const dir = path.join(outRoot, phase, t.id);

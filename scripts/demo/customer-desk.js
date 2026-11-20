@@ -218,7 +218,15 @@ async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
     const endedAt = Date.now();
     const stream = backends.parseStream(run.stdout);
     const turn = backends.summarizeTurn(stream, run);
-    const shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+    let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+    // a session cut after a send (past --max-turns, the time limit or the budget) still answers with the last complete
+    // answer the hook read, its fault named for the person (code review 1, finding 6)
+    const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt });
+    if (recovered) {
+      ctx.io.err(`customer-desk: the session stopped after a send-back (${turn.reason || turn.state}); its last complete answer is used.\n`);
+      Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer });
+      shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+    }
     // turn.answer stays the session's own, for the desk's checks; returned is the answer with the fault line, for the
     // person (the breaker's F6)
     return { turn, returned: shaped ? shaped.answer : null, stdout: run.stdout, init: stream.init, shape: shaped ? shaped.shape : null, typedNotWritten: ctx.tools && !written };

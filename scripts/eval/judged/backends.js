@@ -429,6 +429,17 @@ async function shapedTurn(build, opts) {
       const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd });
       turn.shape = shaped.shape;
       turn.answer_returned = shaped.answer;
+      return turn;
+    }
+    // a turn cut after a send (past --max-turns, the timeout or the budget) keeps the last complete answer the hook read,
+    // and is judged on it; a cut with no result event is costed at the calls the stream priced, a lower bound, so the
+    // run's limit can still be held (code review 1, finding 6)
+    const cost = turn.cost_usd === null ? shapeCheck.pricedCalls(run.stdout) : turn.cost_usd;
+    const recovered = shapeCheck.recoverTurn({ file: shapeFile, endedAt, stdout: run.stdout, totalCost: cost });
+    if (recovered) {
+      const unfinished = `${turn.state}${turn.reason ? `: ${turn.reason}` : ''}`;
+      Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer, answer_returned: recovered.answer_returned, shape: recovered.shape, unfinished_reason: unfinished });
+      if (turn.cost_usd === null && cost !== null) Object.assign(turn, { cost_usd: cost, cost_from_calls: true });
     }
     return turn;
   } finally {
@@ -498,7 +509,9 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     cost_usd: sum('cost_usd'),
     model: turns[0] ? turns[0].model : null,
     session_id: turns[0] ? turns[0].session_id : null,
-    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id })),
+    // unfinished_reason: the error that cut a turn after a send (its answer is the last complete one); cost_from_calls: its
+    // cost is the calls the stream priced, a lower bound (code review 1, finding 6)
+    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id, ...(t.unfinished_reason ? { unfinished_reason: t.unfinished_reason } : {}), ...(t.cost_from_calls ? { cost_from_calls: true } : {}) })),
     // the tools the first turn's session listed and the MCP servers it connected (batch 12, task 5)
     tools_available: turns[0] && turns[0].tools_available !== undefined ? turns[0].tools_available : null,
     mcp_servers: turns[0] && turns[0].mcp_servers !== undefined ? turns[0].mcp_servers : null,

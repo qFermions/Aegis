@@ -127,6 +127,7 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
 // the person as a hook problem.
 const MAX_CHECKS_KEPT = 10;
+const MAX_LAST_CHARS = 256 * 1024;
 function stopDecision(input, prev, now = Date.now()) {
   const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
   // while the turn continues (stop_hook_active), a changed or missing prompt id never resets an existing count (the
@@ -134,7 +135,11 @@ function stopDecision(input, prev, now = Date.now()) {
   const keep = prev && Number.isInteger(prev.sends) && Array.isArray(prev.faults) && (prev.key === key || input.stop_hook_active === true);
   const base = keep ? prev : { key, sends: 0, faults: [], first_stop_at: now };
   const faults = shapeFaults(input.last_assistant_message);
-  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT) };
+  // the last answer read, so a launcher whose session is cut after a send can still return it (code review 1, finding 6);
+  // capped, as the state file holds it
+  const answer = input.last_assistant_message;
+  const last = typeof answer === 'string' && answer.length <= MAX_LAST_CHARS ? answer : null;
+  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT), last };
   if (!faults.length) return { state, output: null };
   if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: sendBack(faults, base.sends + 1) } } };
   return { state, output: { systemMessage: faultLine(faults, base.sends) } };
@@ -184,7 +189,7 @@ function dropShapeFile(file) {
 function readShapeState(file) {
   try {
     const s = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at);
+    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at) && (s.last === undefined || s.last === null || typeof s.last === 'string');
     return ok ? s : null;
   } catch { return null; }
 }
@@ -258,11 +263,44 @@ function finishAnswer({ file, answer, endedAt = Date.now(), stdout = '', totalCo
   return { answer: withFaultLine(answer, shapeFaults(answer), record.sends), shape: record };
 }
 const HOOK_NOT_INSTALLED = 'not installed';
+
+// The cost of every call the stream priced, or null when one call cannot be priced (the cost split's own pricing): what a
+// session cut off with no result event is known to have spent, a lower bound, since the call cut off is not in it.
+function pricedCalls(stdout) {
+  let sum = 0;
+  const models = {};
+  let calls = 0;
+  for (const line of String(stdout).split('\n')) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || typeof e !== 'object' || e.type !== 'stream_event' || !e.event) continue;
+    const who = e.parent_tool_use_id || '';
+    if (e.event.type === 'message_start') models[who] = e.event.message && e.event.message.model;
+    else if (e.event.type === 'message_delta') {
+      const c = callCost(e.event.usage, models[who]);
+      if (c === null) return null;
+      sum += c;
+      calls += 1;
+    }
+  }
+  return calls ? sum : null;
+}
+
+// A session that ended in error after a send (past --max-turns, its timeout or its budget: a real session counts each
+// continuation as a turn and ends error_max_turns with no answer text) still has a complete answer: the last one the hook
+// read. Returns { answer, answer_returned, shape } with shape.unfinished true, or null when no send was made or no answer
+// was kept (code review 1, finding 6).
+function recoverTurn({ file, endedAt = Date.now(), stdout = '', totalCost = null }) {
+  const state = file ? readShapeState(file) : null;
+  if (!state || state.sends < 1 || typeof state.last !== 'string' || state.last.trim() === '') return null;
+  const shape = { ...shapeRecord({ state, answer: state.last, endedAt, stdout, totalCost }), unfinished: true };
+  return { answer: state.last, answer_returned: withFaultLine(state.last, shapeFaults(state.last), state.sends), shape };
+}
 // What ask-aegis, the desk and the chat say on stderr when no hook could be installed.
 const NOT_INSTALLED_NOTE = 'the shape check could not be installed (no temporary folder could be made), so an answer that breaks its shape is not sent back';
 
 module.exports = {
   FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
   HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, shapeDirForms, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
-  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE,
+  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn,
 };

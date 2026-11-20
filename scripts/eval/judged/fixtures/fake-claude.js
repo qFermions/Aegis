@@ -143,7 +143,8 @@ function answer() {
   let at = 0;
   let current = seq[0];
   sayAnswer(current, 0);
-  const stops = role === 'sut' ? stopHooks() : [];
+  // a session that ends in an error runs no Stop hook (the hooks page: an API error fires StopFailure instead of Stop)
+  const stops = role === 'sut' && settings.mode !== 'error' ? stopHooks() : [];
   if (stops.length && settings.break_shape_state) breakShapeState(stops);
   const promptId = crypto.randomUUID();
   for (let continued = 0; stops.length; continued += 1) {

@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern CR1-6 scripts/eval/judged/shape-loop.test.js
+✔ CR1-6: a turn cut after a send returns the last complete answer with its fault named, and says the send did not finish (3060.208459ms)
+✔ CR1-6: in a judged run with a limit, a case cut after a send does not stop the cases after it (3208.33875ms)
+✔ CR1-6: ask-aegis and the desk return the last complete answer of a turn cut after a send (220.041ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6537.771417
+exit 0

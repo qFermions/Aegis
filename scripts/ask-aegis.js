@@ -311,7 +311,15 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   if (typedFile) try { fs.unlinkSync(typedFile); } catch { /* gone already */ }
   const stream = backends.parseStream(run.stdout);
   const turn = backends.summarizeTurn(stream, run);
-  const shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+  let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+  // a session cut after a send (past --max-turns, the time limit or the budget) still returns the last complete answer
+  // the hook read, with its fault named (code review 1, finding 6)
+  const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt });
+  if (recovered) {
+    io.err(`ask-aegis: the session stopped after a send-back (${turn.reason || turn.state}); its last complete answer is returned.\n`);
+    Object.assign(turn, { state: 'OK', answer: recovered.answer });
+    shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+  }
   shapeCheck.dropShapeFile(shapeFile);
   if (turn.state !== 'OK') {
     const hint = /ENOENT/.test(turn.reason || '') ? ' Is Claude Code installed? Type claude once to install it and sign in.' : '';

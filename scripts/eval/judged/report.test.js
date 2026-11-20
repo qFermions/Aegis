@@ -222,6 +222,22 @@ test('batch 13, task 5: the shape check measures, with absent and null fields', 
   assert.equal(sh.extra_cost_usd.reported, 3);
 });
 
+// Code review 1, finding 8 (CR1-8): the follow-up answer's own record (sut.follow_up_shape) was read nowhere. Wrong
+// implementations it catches: only the first answer counted, so a follow-up sent back twice and left at fault is missing
+// from the sends, the faults left, the answers returned with a fault and the extra time and cost; a case counted once
+// where it gave two answers.
+test('CR1-8: the shape measures count each answer, the follow-up\'s record too', () => {
+  const both = recJ('FU1', 'FAIL', 'helpdesk', 'fix-card', [true], { reasons: ['must item 1 not met'], sut: { state: 'OK', duration_ms: 1, cost_usd: null, answer: 'a', follow_up_answer: 'b', shape: { sends: 0, faults: [[]], left: [], extra_ms: 100, extra_cost_usd: 0 }, follow_up_shape: { sends: 2, faults: [['card-slot-over-budget'], ['card-slot-over-budget'], ['card-slot-over-budget']], left: ['card-slot-over-budget'], extra_ms: 3000, extra_cost_usd: 0.02 } } });
+  const noRecord = recJ('FU2', 'PASS', 'helpdesk', 'fix-card', [true], { sut: { state: 'OK', duration_ms: 1, cost_usd: null, answer: 'a', follow_up_answer: 'b', shape: { sends: 0, faults: [[]], left: [], extra_ms: 50, extra_cost_usd: 0 } } });
+  const sh = report.summarize([both, noRecord]).measures.shape;
+  assert.deepEqual([sh.answers, sh.absent], [3, 1], 'three answers with a record, one follow-up with none');
+  assert.deepEqual(sh.sends, { 0: 2, 1: 0, 2: 1 });
+  assert.deepEqual(sh.returned_with_fault, { count: 1, ids: ['FU1 (follow-up)'] });
+  assert.deepEqual(sh.faults_left, { 'card-slot-over-budget': 1 });
+  assert.deepEqual(sh.extra_ms, { median: 100, total: 3150, reported: 3 });
+  assert.ok(Math.abs(sh.extra_cost_usd.total - 0.02) < 1e-9);
+});
+
 // Wrong implementations it catches: tool server counts taken from the stream's tool_call_counts (refused and other would
 // be 0); a lane without a tool_server record (older runs, a case that did not run) breaking the sum.
 test('batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other', () => {

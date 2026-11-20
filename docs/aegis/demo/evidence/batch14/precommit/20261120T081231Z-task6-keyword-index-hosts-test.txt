@@ -1,0 +1,7 @@
+staged for commit "task6-keyword-index-hosts-test" on wip/b14-keyword at parent 3e230e8c:
+A	docs/aegis/demo/evidence/batch14/task6/keyword-index/keyword-index-hosts-red.txt
+M	scripts/eval/retrieval/keyword-index.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

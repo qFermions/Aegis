@@ -125,6 +125,12 @@ test('the index holds no long dash, no real domain and no instruction-shaped lin
   if (literal) assert.ok(!text.toLowerCase().includes(literal), 'the tenant domain is absent');
 });
 
+// Wrong implementation it catches: a builder that splits a host name into words (docs.aws.amazon.com written as
+// "docs aws amazon com"), so a real domain sits in the index with spaces for dots.
+test('no host name is written into the index as words', () => {
+  for (const e of entries()) for (const w of ['www', 'com']) assert.ok(!e.words.includes(w), `${e.path} holds "${w}", a piece of a host name`);
+});
+
 // Wrong implementation it catches: an index of every word in every file (the session must read it in one Read call).
 test('the index stays readable in one Read call: under 2000 lines and 60 KB', () => {
   const text = committed();

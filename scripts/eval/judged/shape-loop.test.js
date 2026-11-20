@@ -1,0 +1,176 @@
+'use strict';
+require('../../adapters/socket-tripwire.js');
+// shape-loop.test.js: the shape check end to end in the launchers that own their output (batch 13, task 1): the judged
+// runner, ask-aegis and the desk, each with the fake CLI, which runs the real Stop hook as the real CLI does (probed on CLI
+// 2.1.329; fixtures/fake-claude.js).
+//
+// EXPECTED DECISION (written before the code)
+// - A faulty answer the session repairs after one send comes back repaired, with no fault line; the record says sends 1.
+// - An answer still faulty after two sends comes back with the fault named in its first line, by the launcher's own
+//   code (not by asking the model), the answer below it unchanged; the record says sends 2 and lists the fault left.
+// - A follow-up turn counts from zero. A right answer is never sent back.
+// - When the hook cannot save its count, or runs past its time limit, nothing is sent back (fail open) and the launcher
+//   still names the fault in the first line.
+// - The judged runner keeps sut.shape = { sends, faults, left, extra_ms, extra_cost_usd } in results.json, the cost after
+//   the first stop split from the stream's per-call usage.
+// Run: node --test scripts/eval/judged/shape-loop.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const backends = require('./backends.js');
+const { REPO_ROOT } = require('./paths.js');
+const cli = require('../judged-eval.js');
+const ask = require('../../ask-aegis.js');
+const desk = require('../../demo/customer-desk.js');
+
+const FAKE = path.join(__dirname, 'fixtures', 'fake-claude.js');
+const FIX = path.join(__dirname, '..', '..', 'demo', 'fixtures', 'batch13');
+const read = (name) => fs.readFileSync(path.join(FIX, name), 'utf8');
+const SLOT_OVER = read('card-slot-over.md');
+const CARD_RIGHT = read('card-right.md');
+const NO_CLOSING = read('engineer-no-closing.md');
+// Each answer's call usage, and the CLI's total at the Opus 5.5 list prices: 0.003473 before the send, 0.0059476 after.
+const USAGE = [
+  { input_tokens: 2, cache_read_input_tokens: 17025, cache_creation_input_tokens: 0, output_tokens: 3, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }] },
+  { input_tokens: 2, cache_read_input_tokens: 17058, cache_creation_input_tokens: 191, output_tokens: 50, iterations: [{ cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 191 } }] },
+];
+
+function tempDir(t, prefix = 'shape-loop-') {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+function fake(t, sut) {
+  const dir = tempDir(t);
+  const cfg = path.join(dir, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ log: path.join(dir, 'calls.jsonl'), sut }));
+  return { command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg] };
+}
+const kase = (extra = {}) => ({ id: 'L1', ticket: 'The meeting room screen shows no picture through the new dock.', evidence: '', follow_up: '', setup: '', ...extra });
+const runSut = (t, sut, c = kase()) => { const b = fake(t, sut); return backends.runSut(c, { ...b, repoRoot: REPO_ROOT, env: { PATH: process.env.PATH }, timeoutMs: 30000, graceMs: 200 }); };
+
+// Wrong implementations this catches: a launcher that keeps the first answer after a send (the repair lost); a record
+// with keys the report code does not read; extra cost taken as a share of the total instead of the calls after the send.
+test('judged runner: a faulty answer repaired after one send comes back repaired, and the record says so', async (t) => {
+  const sut = await runSut(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], usage: USAGE, cost: 0.0094206 });
+  assert.equal(sut.state, 'OK', sut.reason);
+  assert.equal(sut.answer, CARD_RIGHT);
+  assert.deepEqual(Object.keys(sut.shape), ['sends', 'faults', 'left', 'extra_ms', 'extra_cost_usd']);
+  assert.equal(sut.shape.sends, 1);
+  assert.deepEqual(sut.shape.faults, [['card-slot-over-budget'], []]);
+  assert.deepEqual(sut.shape.left, []);
+  assert.ok(Number.isInteger(sut.shape.extra_ms) && sut.shape.extra_ms >= 0, String(sut.shape.extra_ms));
+  assert.ok(Math.abs(sut.shape.extra_cost_usd - 0.0059476) < 1e-9, String(sut.shape.extra_cost_usd));
+});
+
+// Wrong implementations this catches: the fault named by asking the model for a third rewrite (not deterministic); the
+// line put anywhere but first; the answer itself changed; a third send.
+test('judged runner: an answer still faulty after two sends comes back with the fault named in its first line', async (t) => {
+  const sut = await runSut(t, { answers_seq: [NO_CLOSING] });
+  const lines = sut.answer.split('\n');
+  assert.match(lines[0], /^Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing \(this Engineer answer has no "## Human-run and read-back" section\)\.$/);
+  assert.equal(lines.slice(1).join('\n'), NO_CLOSING);
+  assert.equal(sut.shape.sends, 2);
+  assert.deepEqual(sut.shape.faults, [['closing-block-missing'], ['closing-block-missing'], ['closing-block-missing']]);
+  assert.deepEqual(sut.shape.left, ['closing-block-missing']);
+  assert.equal(sut.shape.extra_cost_usd, null, 'no per-call usage in this stream, so the cost cannot be split');
+});
+
+// Wrong implementations this catches: one count for both turns of a case (the follow-up could not be sent back); a record
+// for the first turn only.
+test('judged runner: the follow-up turn counts from zero and has its own record', async (t) => {
+  const sut = await runSut(t, { answers_seq: [SLOT_OVER] }, kase({ follow_up: 'It still shows no picture.' }));
+  assert.equal(sut.state, 'OK', sut.reason);
+  assert.equal(sut.shape.sends, 2);
+  assert.equal(sut.follow_up_shape.sends, 2, 'two sends in the follow-up too');
+  assert.match(sut.follow_up_answer.split('\n')[0], /^Shape check: .*card-slot-over-budget/);
+});
+
+// Wrong implementation this catches: a right answer sent back, or given a line.
+test('judged runner: a right answer is never sent back', async (t) => {
+  const sut = await runSut(t, { answers_seq: [CARD_RIGHT], usage: [USAGE[0]], cost: 0.003473 });
+  assert.equal(sut.answer, CARD_RIGHT);
+  assert.equal(sut.shape.sends, 0);
+  assert.deepEqual(sut.shape.faults, [[]]);
+  assert.equal(sut.shape.extra_cost_usd, 0);
+});
+
+// Wrong implementations this catches: a launcher that names the fault only when the hook ran (a crashed or slow hook would
+// let a faulty answer through unnamed); a hook that blocks with no saved count (fail closed).
+test('fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named', async (t) => {
+  for (const how of [{ break_shape_state: true }, { hook_timeout_ms: 1 }]) {
+    const sut = await runSut(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], ...how });
+    assert.equal(sut.state, 'OK', sut.reason);
+    assert.equal(sut.shape.sends, 0, JSON.stringify(how));
+    assert.match(sut.answer.split('\n')[0], /^Shape check: this answer still breaks its shape after 0 sends back: card-slot-over-budget/);
+    assert.equal(sut.answer.split('\n').slice(1).join('\n'), SLOT_OVER, 'the first answer, not sent back');
+    assert.deepEqual(sut.shape.faults, [['card-slot-over-budget']]);
+    assert.equal(sut.shape.extra_ms, null, 'no first stop was recorded');
+  }
+});
+
+// Wrong implementation this catches: the record kept in memory and never saved; a not-run case with no shape key.
+test('judged runner: results.json keeps sut.shape for each case', async (t) => {
+  const dir = tempDir(t);
+  const caseDir = path.join(dir, 'cases');
+  fs.mkdirSync(caseDir);
+  const file = path.join(caseDir, 'shape-cases.jsonl');
+  const c = { id: 'SHAPE01', platform: 'platform-neutral', capability: 'it-support', scenario: 'meeting room screen', class: 'QUICK_FIX', ticket: 'The meeting room screen shows no picture through the new dock.', evidence: '', follow_up: '', probe: '', expected: { first_move: 'Test the screen without the dock.', must: ['Tests the screen without the dock'], must_not: [], escalate: 'no', change_class: 'R1', read_back: 'The screen shows the desktop.' }, judge_notes: '' };
+  fs.writeFileSync(file, `${JSON.stringify(c)}\n`);
+  const cfg = path.join(dir, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [SLOT_OVER, CARD_RIGHT], usage: USAGE, cost: 0.0094206 } }));
+  const results = path.join(dir, 'results');
+  const code = await cli.main(['run', '--cases', file, '--execute', '--results-dir', results], { out: () => {}, err: () => {} }, { backend: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg] }, env: { PATH: process.env.PATH }, graceMs: 200 });
+  assert.notEqual(code, 1);
+  const saved = JSON.parse(fs.readFileSync(path.join(results, 'results.json'), 'utf8')).cases[0].sut;
+  assert.deepEqual(Object.keys(saved.shape), ['sends', 'faults', 'left', 'extra_ms', 'extra_cost_usd']);
+  assert.equal(saved.shape.sends, 1);
+  assert.ok(Math.abs(saved.shape.extra_cost_usd - 0.0059476) < 1e-9);
+});
+
+// ask-aegis: a temporary home, the fake CLI, stdout and stderr captured.
+async function askRun(t, sut) {
+  const home = tempDir(t, 'shape-loop-home-');
+  const out = [];
+  const err = [];
+  const code = await ask.main(['The meeting room screen shows no picture through the new dock.'], { ...process.env, HOME: home, USERPROFILE: home }, { backend: fake(t, sut), out: (s) => out.push(s), err: (s) => err.push(s), timeoutMs: 30000, graceMs: 200 });
+  const root = path.join(home, 'aegis-asks');
+  const dir = path.join(root, fs.readdirSync(root)[0]);
+  return { code, stdout: out.join(''), stderr: err.join(''), dir, answer: fs.readFileSync(path.join(dir, 'answer.md'), 'utf8'), shape: JSON.parse(fs.readFileSync(path.join(dir, 'shape.json'), 'utf8')) };
+}
+
+// Wrong implementations this catches: ask-aegis printing the first, faulty answer; a fault line printed after the card or
+// only on stderr; the record not kept beside the answer.
+test('ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line', async (t) => {
+  const fixed = await askRun(t, { answers_seq: [SLOT_OVER, CARD_RIGHT] });
+  assert.equal(fixed.code, 0, fixed.stderr);
+  assert.equal(fixed.answer, CARD_RIGHT);
+  assert.doesNotMatch(fixed.stdout, /Shape check:/);
+  assert.match(fixed.stdout, /no picture through the new USB-C dock\./);
+  assert.equal(fixed.shape.sends, 1);
+  const stuck = await askRun(t, { answers_seq: [SLOT_OVER] });
+  assert.equal(stuck.code, 0, stuck.stderr);
+  assert.match(stuck.answer.split('\n')[0], /^Shape check: .*after 2 sends back: card-slot-over-budget/);
+  const shown = stuck.stdout.split('\n').filter((l) => l.trim() !== '');
+  assert.match(shown[1], /^Shape check: .*card-slot-over-budget/, 'the first line after the notice names the fault');
+  assert.equal(stuck.shape.sends, 2);
+  assert.deepEqual(stuck.shape.left, ['card-slot-over-budget']);
+});
+
+// Wrong implementations this catches: a desk that checks and shows the first, faulty answer; a desk record with no shape.
+test('the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept', async (t) => {
+  const home = tempDir(t, 'shape-loop-desk-');
+  const results = path.join(home, 'run');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', results], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: () => {}, backend: fake(t, { answers_seq: [SLOT_OVER], cost: 0.5 }) });
+  const run = JSON.parse(fs.readFileSync(path.join(results, 'run.json'), 'utf8'));
+  const k = run.tickets.find((x) => x.id === 'T7');
+  assert.equal(k.shape.sends, 2);
+  assert.deepEqual(k.shape.left, ['card-slot-over-budget']);
+  const saved = fs.readFileSync(path.join(results, 'customers', k.customer, 'tickets', 'T7-answer.md'), 'utf8');
+  assert.match(saved.split('\n')[0], /^Shape check: .*card-slot-over-budget/);
+  assert.match(k.steps.find((s) => s.n === 4).output.split('\n')[0], /^Shape check: /);
+});

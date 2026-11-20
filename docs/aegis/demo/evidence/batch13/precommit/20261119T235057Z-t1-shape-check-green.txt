@@ -1,0 +1,8 @@
+staged for commit "t1-shape-check-green" on worktree-agent-afa9f66b87844939d at parent 43d957c3:
+A	docs/aegis/demo/evidence/batch13/task1/shape-check-green.txt
+A	scripts/demo/shape-check.js
+M	scripts/eval/judged/checks.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

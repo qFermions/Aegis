@@ -1,0 +1,29 @@
+$ python3 docs/aegis/demo/evidence/batch13/task1/tools/chat-excerpt.py <scratch>/real2/notice
+states: [
+ {
+  "seconds": 14.1,
+  "state": {
+   "key": "stand-in",
+   "sends": 2,
+   "faults": [
+    [
+     "card-over-150",
+     "card-slot-over-budget"
+    ],
+    [
+     "card-over-150",
+     "card-slot-over-budget"
+    ],
+    [
+     "card-over-150",
+     "card-slot-over-budget"
+    ]
+   ],
+   "first_stop_at": 1795134344351
+  }
+ }
+]
+[hook notice] Stop says: Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words; the limit is 150); card-slot-over-budget ("What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done wh
+[shape check line] Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words; the limit is 150); card-slot-over-budget ("What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 
+[cost] Estimated cost: $0.1550 Total duration (API):1s Total duration (wall):1m45s Total code changes: 0 lines added, 0 lines removed Usage by model: claude-haiku-5-5: 1.2k input, 14 output, 0 cache read, 0 cache write ($0.00
+exit 0

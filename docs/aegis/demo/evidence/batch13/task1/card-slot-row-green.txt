@@ -1,0 +1,85 @@
+$ node --test scripts/demo/card-slot-row.test.js scripts/demo/answer.test.js scripts/demo/assumed-setup.test.js scripts/demo/wiring.test.js scripts/demo/card-slots.test.js scripts/demo/shape-check.test.js
+✔ task 1: each fixture answer opens with the card, has the five parts in order, at most 150 words, no command, no desk-only text, and the aegis-desk block last (24.727291ms)
+✔ task 1: each break of the format is caught (17.766084ms)
+✔ task 8: the five answer checks, in page order, pass on a good answer and each fails on its own break (7.481916ms)
+✔ the INVESTIGATE step rule: steps that only look pass, a step that changes something does not (6.48ms)
+✔ a blank line inside "Do this" keeps its steps; only the default block's tokens are its facts; a placeholder is one word (0.2815ms)
+✔ a wrapped or bulleted line inside a step keeps the later steps, so a change is still seen (0.183458ms)
+✔ an unindented wrapped line inside a step keeps the later steps (0.100958ms)
+✔ a change hidden before the first step, on the label line, or after a stray label still counts (0.575666ms)
+✔ an indented numbered sub-item is part of its step, and a bold number starts a step (0.135208ms)
+✔ the default organization's tokens are read from the dictionary, without the connection tokens (0.853ms)
+✔ an indented numbered change line is still scanned, with or without a card (0.121417ms)
+✔ a change in any step form, in odd characters, in another card part or in a Details list is still seen (1.659708ms)
+✔ a default fact a negation opens its clause with is not the answer using that fact (1.265ms)
+✔ batch 10, task 2: the T7m and T7 answers of full runs 4 and 5 only look ("a macOS update", "a large update" are nouns) (1.563666ms)
+✔ batch 10, task 2: "Restart the Mac" and "Update the profile" as admin steps still count (0.161791ms)
+✔ batch 10, task 2, pair 1: "Read the install log" is a look; "Install the printer driver" is a change (0.081375ms)
+✔ batch 10, task 2, pair 2: a reset named as a noun is a look; the verb after "then", "please" or a leading condition is a change (0.274292ms)
+✔ batch 10, task 2, pair 3: words inside a user check the tech relays do not count; the asked verb itself and a second sentence of the tech's own do (0.238291ms)
+✔ batch 10, task 2: the batch 9 cases still hold (a negated verb hands over, "Done when" still counts) (0.229834ms)
+✔ batch 10, task 2, pair 4: a verb after a leading place phrase or "only" counts; a look after one is still a look (0.208667ms)
+✔ evidence review 1 (batch 10): a verb after "and", and a sentence of the tech's own after a relayed ask, count (0.236833ms)
+✔ code review 1, class A (batch 10): a change behind a prefix, after a comma, on a button or in a sub-bullet is still seen (0.420792ms)
+✔ code review 2, class A2 (batch 10): no-space steps, negations, placeholder objects, menu names and invisible characters (0.502208ms)
+✔ code review 3, class A3 (batch 10): real buttons, paths after a lead, a dash after a negation and dropdown values count (0.285208ms)
+✔ task 2: three answers that must carry the line: no setup given and a ticket that names no system (2.834667ms)
+✔ task 2: the line counts only directly under the heading, with the systems and the words that no profile was given (0.321334ms)
+✔ task 2: three answers that must not carry the line: a setup was given (1.79125ms)
+✔ task 2: with a Google or Okta setup given, a Microsoft admin path in the answer fails the row (0.429459ms)
+✔ task 2: a setup that lacks the system the ticket is about: the line names the missing system (0.774042ms)
+✔ task 2: no setup given and a ticket that names its system: the line is not required (0.073125ms)
+✔ task 2: the line is not counted in the card's words, and the card still reads its six parts (7.3115ms)
+✔ code review 1: a system the setup says the company does not run is not listed by it (0.409333ms)
+✔ code review 2: a negation takes out only the systems it governs, in the setup and in the Assumed setup line (1.033167ms)
+✔ code review 3: a negation stops at a comma unless its list goes on; "is not used" needs a system as its subject; curly apostrophes count (0.713459ms)
+✔ task 4 (batch 12): the line invites the setup and sits after the mode line outside a card (0.445291ms)
+✔ an ask-first answer to a bare ticket is not held to the Assumed setup line (2.9675ms)
+✔ the slot row fails a card within 150 words that has one part over its slot, and names that part (7.793708ms)
+✔ the slot row names every part over its slot, and passes a card that keeps them all (0.70725ms)
+✔ the slot row sits after fix-card-words and follows the card rows: left off with no card in another mode (1.388667ms)
+✔ the shape check names the slots in the row's own words (0.459ms)
+✔ the six labels and the six slot budgets sum to 149, under the 150-word cap (0.638084ms)
+✔ section 1 gives each part its slot budget, the same numbers as the code (0.212083ms)
+✔ the example cards of sections 2 and 6 and the batch 12d fixture keep every slot (1.779208ms)
+✔ a single slot over its budget fails nothing; a card over 150 words still fails the desk row and the judged check (10.265167ms)
+✔ the four fault ids are stable (0.625083ms)
+✔ red: a Fix card over 150 words names its count and the limit (1.971666ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.507625ms)
+✔ red: an Engineer answer with no closing section is caught (0.45725ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (0.769334ms)
+✔ red: an Ask first answer with two questions names the count (6.907416ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (1.079875ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.208625ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.298541ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.272958ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.292833ms)
+✔ the count starts again on a new prompt, as in a new chat turn (0.808459ms)
+✔ a 200 KB hostile answer is checked in bounded time (87.216542ms)
+ℹ question marks: 204816 characters in 1.0 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 10.0 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 0.9 ms, faults none
+ℹ closing headings: 204841 characters in 2.9 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 0.7 ms, faults none
+ℹ change verbs joined by and: 204817 characters in 7.7 ms, faults none
+ℹ path arrows: 204838 characters in 11.9 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 39.0 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 6.3 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 6.5 ms, faults none
+✔ an answer that is not text has no fault (0.049292ms)
+✔ the README says what is real, what is simulated, where results go and what it costs (0.551708ms)
+✔ every desk command the README shows parses with the real CLI (2.815208ms)
+✔ CI runs the dry run and checks exit 4, and never starts a model (0.215666ms)
+✔ every test in scripts/demo is one node --test picks up (1.410334ms)
+✔ the explainer is under 60 lines and the quiz keeps its answers collapsed (0.388583ms)
+✔ no capture of this batch holds a local path, in plain or in the CLI's encoded project-folder form (223.101791ms)
+✔ no file of this batch holds a long dash (90.590875ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.26575
+exit 0

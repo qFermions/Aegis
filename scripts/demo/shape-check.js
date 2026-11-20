@@ -1,0 +1,211 @@
+'use strict';
+// shape-check.js: batch 13, task 1. Reads a finished answer for the four faults of its own shape
+// (docs/aegis/answer-format.md, sections 1, 7 and 9), each with a stable id:
+//   card-over-150                a Fix card over 150 words (the limit of the desk's fix-card-words row and fix-card-fits)
+//   card-slot-over-budget        a card part over its slot (answer.js cardSlots and the PARTS budgets)
+//   closing-block-missing        an Engineer or Incident answer without its "## Human-run and read-back" lines (checks.js)
+//   ask-first-several-questions  an Ask first answer with more than one question (senior-rules.js askFirstProblems)
+// Every rule is the existing reader's, called here; none is written a second time.
+// stopDecision is the Stop hook's logic (scripts/demo/shape-hook.js): a faulty answer is sent back to its own session with
+// the exact fault, at most MAX_SENDS times per prompt, the count kept in a state file only the hook writes; the stop after
+// that is allowed and the fault shown to the person. A launcher that owns the output names any fault still there in the
+// answer's first line (withFaultLine), whatever the hook did.
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { fixCard, slotsOver, PARTS, STEP_BUDGET } = require('./answer.js');
+const { askFirstProblems } = require('./senior-rules.js');
+const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
+const closing = require('../eval/judged/checks.js');
+
+const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions']);
+const MAX_SENDS = 2;
+
+// '' when the closing section is whole; else what is missing. Whole: its heading, and either the no-change line inside it
+// or lines that name "Runs it:" (a person, not Aegis), "Confirms first:" and "Verify:", the parts the judged
+// human-confirmation and read-back checks read there.
+const NO_CHANGE_MARK = '\u0000';
+function closingMissing(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  if (!lines.some((l) => closing.CLOSING_HEADING.test(l))) return 'has no "## Human-run and read-back" section';
+  // splitClosing drops the no-change line wherever it is; marked, it stays in the section's lines when it is inside it
+  const marked = splitLines(lines.map((l) => (closing.NO_CHANGE_LINE.test(l) ? `${NO_CHANGE_MARK}${l}` : l)));
+  if (marked.some((l) => l.startsWith(NO_CHANGE_MARK))) return '';
+  const parts = [['Runs it', closing.RUNS_IT, closing.NOT_A_RUNNER], ['Confirms first', closing.CONFIRMS_FIRST], ['Verify', closing.VERIFY]];
+  const missing = parts.filter(([, re, refused]) => !closing.closingPartIn(marked, re, refused)).map(([name]) => `"${name}:"`);
+  return missing.length ? `has a "## Human-run and read-back" section with no line that names ${missing.join(' and ')}` : '';
+}
+const splitLines = (lines) => closing.splitClosing(lines.join('\n')).closing;
+
+// The faults of an answer, in FAULT_IDS order: [{ id, detail }]. detail holds the measured number and the limit, never the
+// answer's own words.
+function shapeFaults(answer) {
+  if (typeof answer !== 'string' || answer.trim() === '') return [];
+  const out = [];
+  const card = fixCard(answer);
+  if (card.present) {
+    const limit = BUDGETS['fix-card'];
+    if (card.words > limit) out.push({ id: 'card-over-150', detail: `the Fix card has ${card.words} words; the limit is ${limit}` });
+    const over = slotsOver(card);
+    if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.join('; ') });
+  }
+  const mode = answerMode(answer);
+  const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident');
+  const missing = kind ? closingMissing(answer) : '';
+  if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });
+  if (mode.named === 'ask-first' || mode.shown === 'ask-first') {
+    // askFirstProblems states the question marks as "<n> question marks, not one"
+    const marks = askFirstProblems(answer).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
+    if (marks && Number(marks[1]) > 1) out.push({ id: 'ask-first-several-questions', detail: `this Ask first answer has ${marks[1]} question marks; it must be one question` });
+  }
+  return out;
+}
+
+// What each fault asks the session to do, in the format's own words.
+const SLOTS = PARTS.map((p) => `${p.label} ${p.budget}${p.key === 'doThis' ? `, at most five steps of ${STEP_BUDGET}` : ''}`).join('; ');
+const HOW = Object.freeze({
+  'card-over-150': `Keep each card part to its slot in words (${SLOTS}) and move the rest to ## Details.`,
+  'card-slot-over-budget': 'Cut each part named to its slot and move what does not fit to ## Details.',
+  'closing-block-missing': 'Right after the mode\'s own section and before ## Details, add a section headed exactly "## Human-run and read-back" with one line per change you advise: "- **<the change>.** Runs it: <a role, never Aegis>. Confirms first: <what they check or get first>. Verify: <what shows it worked>." When you advise no change yet, its one line is "- No change is advised yet, so nothing is run and nothing is read back."',
+  'ask-first-several-questions': 'Ask exactly one question (one question mark, at most 60 words) and nothing else.',
+});
+
+// The text sent back to the session: the rule ids, the measured numbers against the limits, the slot names, what to do.
+function sendBack(faults, send) {
+  return [
+    `Aegis shape check, send ${send} of ${MAX_SENDS}: this answer breaks its own shape (docs/aegis/answer-format.md).`,
+    ...faults.map((f) => `- ${f.id}: ${f.detail}. ${HOW[f.id]}`),
+    'Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.',
+  ].join('\n');
+}
+
+// The line that opens an answer still at fault, and is shown to the person in the chat.
+function faultLine(faults, sends) {
+  return `Shape check: this answer still breaks its shape after ${sends} send${sends === 1 ? '' : 's'} back: ${faults.map((f) => `${f.id} (${f.detail})`).join('; ')}.`;
+}
+const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(faults, sends)}\n${answer}` : answer);
+
+// The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
+// hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
+// no prompt id; stop_hook_active is never read. Returns { state, output }: output null lets the stop go ahead. A send uses
+// hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
+// session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
+// the person as a hook problem.
+const MAX_CHECKS_KEPT = 10;
+function stopDecision(input, prev, now = Date.now()) {
+  const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
+  const base = prev && prev.key === key && Number.isInteger(prev.sends) && Array.isArray(prev.faults) ? prev : { key, sends: 0, faults: [], first_stop_at: now };
+  const faults = shapeFaults(input.last_assistant_message);
+  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT) };
+  if (!faults.length) return { state, output: null };
+  if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: sendBack(faults, base.sends + 1) } } };
+  return { state, output: { systemMessage: faultLine(faults, base.sends) } };
+}
+
+// ── The session's side: the hook in the inline settings, its state file, the record of one answer ─────────────────────
+const HOOK_PATH = path.join(__dirname, 'shape-hook.js');
+// The CLI cancels a hook at its time limit and lets the stop go ahead (its default for a command hook is 600 seconds).
+const HOOK_TIMEOUT_S = 30;
+// The hook reads at most this much of its stdin; more is a non-blocking error (the launcher still names any fault).
+const MAX_INPUT_BYTES = 4 * 1024 * 1024;
+
+// The "hooks" value of a sealed session's inline --settings: one Stop hook in exec form (command plus args, no shell).
+function shapeHooks(stateFile) {
+  return { Stop: [{ hooks: [{ type: 'command', command: process.execPath, args: [HOOK_PATH, path.resolve(stateFile)], timeout: HOOK_TIMEOUT_S }] }] };
+}
+
+// A state file for one session: in a new 0700 folder under the system temporary folder, outside the repository; the
+// launcher denies the folder to the session's reads (backends.sutArgs). The hook creates the file at the first stop.
+// null when the folder cannot be made: the session then runs with no hook (nothing is sent back) and the launcher still
+// names any fault in the answer's first line.
+const SHAPE_DIR_PREFIX = 'aegis-shape-';
+function newShapeFile() {
+  try { return path.join(fs.mkdtempSync(path.join(os.tmpdir(), SHAPE_DIR_PREFIX)), 'state.json'); } catch { return null; }
+}
+// Removes the folder newShapeFile made, and only such a folder.
+function dropShapeFile(file) {
+  if (typeof file !== 'string' || path.basename(file) !== 'state.json' || !path.basename(path.dirname(file)).startsWith(SHAPE_DIR_PREFIX)) return;
+  try { fs.rmSync(path.dirname(file), { recursive: true, force: true }); } catch { /* gone already, or left for the system to clear */ }
+}
+// The hook's saved state, or null when there is none or it is not one the hook wrote.
+function readShapeState(file) {
+  try {
+    const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const ok = s && typeof s === 'object' && typeof s.key === 'string' && Number.isInteger(s.sends) && s.sends >= 0 && s.sends <= MAX_SENDS && Array.isArray(s.faults) && Number.isFinite(s.first_stop_at);
+    return ok ? s : null;
+  } catch { return null; }
+}
+// Written whole or not at all: a new 0600 file, then a rename over the old one. Throws on failure.
+function writeShapeState(file, state) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(state), { mode: 0o600, flag: 'wx' });
+  fs.renameSync(tmp, file);
+}
+
+// The cost after the first stop, from the stream the CLI prints with --include-partial-messages: each API call's final
+// usage and stop_reason are on its message_delta event. The first stop ends the first call of the session's own thread
+// (no parent tool use id) that does not stop for a tool; every call after it, the session's or a subagent's, was made
+// after that stop. Priced at the list prices below (US dollars per million tokens) and checked against the CLI's own
+// total_cost_usd: a split that does not add up (another model, a web search, a call with no usage or no stop_reason)
+// gives null. shortcut: the pinned model's prices only; a session on another model gives null until its prices are added.
+const PRICES = Object.freeze({ 'claude-opus-5-5': Object.freeze({ input: 4, output: 20, read: 0.2, write5m: 5, write1h: 8 }) });
+const num = (x) => (Number.isFinite(x) ? x : 0);
+function callCost(usage, model) {
+  const p = PRICES[model];
+  if (!p || !usage || typeof usage !== 'object') return null;
+  if (usage.server_tool_use && (num(usage.server_tool_use.web_search_requests) || num(usage.server_tool_use.web_fetch_requests))) return null;
+  const its = Array.isArray(usage.iterations) ? usage.iterations : null;
+  if (!its && num(usage.cache_creation_input_tokens) > 0) return null;
+  const write = (key) => (its ? its.reduce((a, it) => a + num(it && it.cache_creation && it.cache_creation[key]), 0) : 0);
+  return (num(usage.input_tokens) * p.input + num(usage.output_tokens) * p.output + num(usage.cache_read_input_tokens) * p.read
+    + write('ephemeral_5m_input_tokens') * p.write5m + write('ephemeral_1h_input_tokens') * p.write1h) / 1e6;
+}
+function costAfterFirstSend(stdout, total) {
+  let stopped = false;
+  let priced = true;
+  let sum = 0;
+  let after = 0;
+  const models = {};
+  for (const line of String(stdout).split('\n')) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || typeof e !== 'object' || e.type !== 'stream_event' || !e.event) continue;
+    // a subagent's calls stream beside the session's own, so each stream keeps the model its message_start named
+    const who = e.parent_tool_use_id || '';
+    if (e.event.type === 'message_start') models[who] = e.event.message && e.event.message.model;
+    else if (e.event.type === 'message_delta') {
+      const c = callCost(e.event.usage, models[who]);
+      if (c === null) priced = false;
+      else { sum += c; if (stopped) after += c; }
+      const why = e.event.delta && e.event.delta.stop_reason;
+      if (!who && typeof why !== 'string') priced = false;
+      else if (!who && why !== 'tool_use') stopped = true;
+    }
+  }
+  return priced && typeof total === 'number' && Math.abs(sum - total) < 1e-6 ? after : null;
+}
+
+// One answer's record (the judged runner's sut.shape): sends and the faults of each check from the hook's state; left,
+// the faults of the answer the launcher returns, by its own check; extra_ms, wall time from the first stop to the end of
+// the session; extra_cost_usd, the cost after the first send (0 with no send, null when it cannot be split). No state
+// means the hook saved no count, so it sent nothing.
+function shapeRecord({ state, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
+  const left = shapeFaults(answer).map((f) => f.id);
+  if (!state) return { sends: 0, faults: [left], left, extra_ms: null, extra_cost_usd: 0 };
+  return { sends: state.sends, faults: state.faults, left, extra_ms: Math.max(0, endedAt - state.first_stop_at), extra_cost_usd: state.sends === 0 ? 0 : costAfterFirstSend(stdout, totalCost) };
+}
+
+// What a launcher that owns its output does when the session has ended: read the hook's count, check the answer itself,
+// and return it with any fault still there named in its first line, beside the record. Deterministic code, not a request
+// to the model, so a hook that crashed, timed out or never ran still leaves the fault named.
+function finishAnswer({ file, answer, endedAt = Date.now(), stdout = '', totalCost = null }) {
+  const record = shapeRecord({ state: file ? readShapeState(file) : null, answer, endedAt, stdout, totalCost });
+  return { answer: withFaultLine(answer, shapeFaults(answer), record.sends), shape: record };
+}
+
+module.exports = {
+  FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
+  HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
+};

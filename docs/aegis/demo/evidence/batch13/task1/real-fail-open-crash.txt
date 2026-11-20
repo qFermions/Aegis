@@ -1,0 +1,8 @@
+$ node docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js crash
+== crash: exit 0, 2023 ms
+system notification: "stop hook problem · ctrl+o to see"
+answer: "Mode: Ask first\nWhat happens when you open it? Since when has it happened?"
+num_turns 1, cost_usd 0.0902124, models claude-opus-5-5
+state file written: false
+shape faults of the answer: ["ask-first-several-questions"]
+exit 0

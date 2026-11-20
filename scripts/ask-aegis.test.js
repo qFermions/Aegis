@@ -27,6 +27,7 @@ const backends = require('./eval/judged/backends.js');
 const { REPO_ROOT } = require('./eval/judged/paths.js');
 const ask = require('./ask-aegis.js');
 const { TOOL_NAMES, mcpConfig } = require('./mcp/aegis-tools/session.js');
+const { shapeHooks } = require('./demo/shape-check.js');
 
 const FAKE = path.join(__dirname, 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const SCRIPT = path.join(__dirname, 'ask-aegis.js');
@@ -105,11 +106,13 @@ test('the session argv is backends.sutArgs plus the budget, and nothing else', a
   // what the person typed from typed.txt there (this test changed for that one argument)
   const audit = path.join(asksIn(s.home)[0], 'tool-audit.jsonl');
   const typedFile = path.join(asksIn(s.home)[0], 'typed.txt');
-  const expected = [...backends.sutArgs({ prompt: call.prompt, runRoot: path.join(s.home, 'aegis-asks'), maxTurns: 40, persist: false, auditFile: audit, typedFile }), '--max-budget-usd', '3.00'];
+  // since batch 13 the shape check's Stop hook names a state file of its own (this test changed for that one argument)
+  const shapeFile = JSON.parse(call.args[call.args.indexOf('--settings') + 1]).hooks.Stop[0].hooks[0].args[1];
+  const expected = [...backends.sutArgs({ prompt: call.prompt, runRoot: path.join(s.home, 'aegis-asks'), maxTurns: 40, persist: false, auditFile: audit, typedFile, shapeFile }), '--max-budget-usd', '3.00'];
   assert.deepEqual(call.args, expected.filter((a) => a !== call.prompt));
   // the isolation backends.js builds sits in the argv whole; since batch 12 it carries the read-only aegis-tools
   // server (sutArgs loads it by default), whose four tool names are allowed and never listed in --tools
-  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), mcpConfig: mcpConfig({ auditFile: audit, typedFile }) });
+  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: [path.dirname(shapeFile)], mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile) });
   const at = call.args.indexOf('--setting-sources');
   assert.deepEqual(call.args.slice(at, at + iso.length), iso);
   for (const flag of ['--tools', '--allowedTools']) {
@@ -496,7 +499,8 @@ test('batch 11, task 6: without the flag the output is exactly today\'s, whole',
   assert.equal(s.stderr(), '');
   // init.json (batch 11 resumed) records the model the session ran on; the output above is unchanged by it
   // batch 12: the tool server's audit file sits beside the answer (empty when no lookup was made); still no reply file
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['answer.md', 'init.json', 'result.json', 'tool-audit.jsonl'], 'no reply file without the flag');
+  // batch 13: the shape check's record of the answer, shape.json, sits beside it too
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['answer.md', 'init.json', 'result.json', 'shape.json', 'tool-audit.jsonl'], 'no reply file without the flag');
 });
 
 // Batch 11 (found by the judged-runner worker while reusing setupBlock for a case's setup): a setup that holds

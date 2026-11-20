@@ -1,0 +1,118 @@
+'use strict';
+require('../../adapters/socket-tripwire.js');
+// shape-wall.test.js: every sealed session carries the shape check's Stop hook (batch 13, task 1).
+//
+// EXPECTED DECISION (written before the code)
+// - The inline --settings of every sealed session hold one Stop hook in exec form: this Node binary runs
+//   scripts/demo/shape-hook.js with the session's own state file, under a time limit. The judged runner's first turn and
+//   its follow-up, ask-aegis, the chat with and without the tool server, and the desk all carry it, each launched for real
+//   (the fake CLI logs the arguments it was given); the judge carries none.
+// - The state file sits in a fresh aegis-shape-* folder under the system temporary folder, outside the repository, and
+//   that folder is denied to the session's reads like a case folder; the launcher removes it when the session ends.
+// - Only the judged runner asks the CLI for the per-call usage events (--include-partial-messages) its cost split reads.
+// What this proves: the hook is in the settings every launcher builds. That the CLI runs it and continues the turn on a
+// block is shown by real sessions (docs/aegis/demo/evidence/batch13/task1/).
+// Run: node --test scripts/eval/judged/shape-wall.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const backends = require('./backends.js');
+const { isInside } = require('./paths.js');
+const shape = require('../../demo/shape-check.js');
+const ask = require('../../ask-aegis.js');
+const chat = require('../../aegis-chat.js');
+const desk = require('../../demo/customer-desk.js');
+
+const FAKE = path.join(__dirname, 'fixtures', 'fake-claude.js');
+const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
+const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);
+const realTmp = () => fs.realpathSync(os.tmpdir());
+
+function tempDir(t, prefix = 'shape-wall-') {
+  const dir = fs.mkdtempSync(path.join(realTmp(), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+// A fake claude that logs every call's arguments.
+function fake(t, sut = {}) {
+  const dir = tempDir(t);
+  const log = path.join(dir, 'calls.jsonl');
+  const cfg = path.join(dir, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ log, sut }));
+  const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+  return { dir, backend: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg] }, calls };
+}
+const quiet = { out: () => {}, err: () => {} };
+
+// The one Stop hook a session's arguments carry, checked whole; returns its state file.
+function assertShapeHook(args, name) {
+  const s = settingsOf(args);
+  assert.ok(s.hooks && Array.isArray(s.hooks.Stop), `${name}: a Stop hook`);
+  const file = s.hooks.Stop[0].hooks[0].args[1];
+  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file).Stop, `${name}: the shape hook, exec form, with its time limit`);
+  assert.equal(path.basename(file), 'state.json', name);
+  assert.match(path.basename(path.dirname(file)), /^aegis-shape-/, name);
+  assert.ok(isInside(fs.realpathSync(path.dirname(path.dirname(file))), realTmp()) || isInside(path.dirname(file), os.tmpdir()), `${name}: under the system temporary folder`);
+  assert.ok(s.permissions.deny.includes(abs(path.join(path.dirname(file), '**'))), `${name}: the state folder is denied to the session's reads`);
+  return file;
+}
+
+// Wrong implementations this catches: the hook added only when a caller remembers it (sutArgs with no state file must
+// stay byte for byte as before); the judge given a hook; a state folder that is readable by the session.
+test('sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none', () => {
+  const file = path.join(os.tmpdir(), 'aegis-shape-x', 'state.json');
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
+  assert.equal(assertShapeHook(args, 'judged'), path.resolve(file));
+  const plain = backends.sutArgs({ prompt: 'P' });
+  assert.equal(settingsOf(plain).hooks, undefined, 'no state file, no hook');
+  assert.ok(!plain.includes('--include-partial-messages'));
+  assert.ok(backends.sutArgs({ prompt: 'P', partialMessages: true }).includes('--include-partial-messages'));
+  assert.equal(settingsOf(backends.judgeArgs({ prompt: 'J' })).hooks, undefined, 'the judge');
+  const chatHooks = settingsOf(backends.sutArgs({ prompt: '', typedFile: '/x/typed.txt', promptHook: true, shapeFile: file })).hooks;
+  assert.deepEqual(Object.keys(chatHooks).sort(), ['Stop', 'UserPromptSubmit'], 'the chat keeps its prompt hook beside it');
+});
+
+// Wrong implementations this catches: an entry point that builds its own arguments and forgets the hook; a follow-up turn
+// resumed without it; one state file shared by two turns or two sessions; a folder left behind with the counts in it.
+test('every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk', async (t) => {
+  const seen = {};
+  // the judged runner: a case with a follow-up, so two turns
+  const j = fake(t);
+  const sut = await backends.runSut({ id: 'W1', ticket: 'The meeting room screen shows no picture.', evidence: '', follow_up: 'Still nothing after the firmware.', setup: '' }, { command: j.backend.command, prefixArgs: j.backend.prefixArgs, repoRoot: path.join(__dirname, '..', '..', '..'), env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 });
+  assert.equal(sut.state, 'OK', sut.reason);
+  const [first, follow] = j.calls();
+  seen['judged first turn'] = first.args;
+  seen['judged follow-up'] = follow.args;
+  assert.ok(follow.resume, 'the follow-up resumes the session');
+  // ask-aegis
+  const a = fake(t);
+  const home = tempDir(t, 'shape-wall-home-');
+  assert.equal(await ask.main(['The meeting room screen shows no picture.'], { ...process.env, HOME: home, USERPROFILE: home }, { ...quiet, backend: a.backend, timeoutMs: 20000, graceMs: 200 }), 0);
+  seen['ask-aegis'] = a.calls()[0].args;
+  // the desk
+  const d = fake(t);
+  const deskHome = tempDir(t, 'shape-wall-desk-');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(deskHome, 'run')], { PATH: process.env.PATH, HOME: deskHome }, { ...quiet, backend: d.backend });
+  seen.desk = d.calls()[0].args;
+  // the chat, with and without the tool server: a fake that logs its argv
+  for (const [name, argv] of [['chat', []], ['chat with no tool server', ['--no-tools']]]) {
+    const dir = tempDir(t);
+    const logger = path.join(dir, 'argv.js');
+    const log = path.join(dir, 'argv.json');
+    fs.writeFileSync(logger, "require('node:fs').writeFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+    const chatHome = path.join(dir, 'home');
+    assert.equal(await chat.main(argv, { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { ...quiet, backend: { command: process.execPath, prefixArgs: [logger, log] } }), 0);
+    seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
+  }
+  const files = {};
+  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name);
+  assert.equal(new Set(Object.values(files)).size, Object.keys(files).length, 'one state file per session and per turn');
+  for (const [name, file] of Object.entries(files)) assert.equal(fs.existsSync(path.dirname(file)), false, `${name}: the state folder is removed when the session ends`);
+  assert.ok('UserPromptSubmit' in settingsOf(seen.chat).hooks, 'the chat keeps its prompt hook');
+  // only the judged runner reads the per-call usage events
+  for (const [name, args] of Object.entries(seen)) assert.equal(args.includes('--include-partial-messages'), name.startsWith('judged'), name);
+});

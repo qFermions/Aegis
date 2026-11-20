@@ -1,0 +1,9 @@
+staged for commit "t1-entry-points-red" on worktree-agent-afa9f66b87844939d at parent f3adce54:
+A	docs/aegis/demo/evidence/batch13/task1/entry-points-red.txt
+M	scripts/eval/judged/fixtures/fake-claude.js
+A	scripts/eval/judged/shape-loop.test.js
+A	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

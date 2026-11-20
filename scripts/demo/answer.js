@@ -152,6 +152,9 @@ const CARD_LABEL_WORDS = PARTS.reduce((n, p) => n + words(`${p.label}:`), 0);
 function cardSlots(card) {
   return PARTS.map((p) => ({ key: p.key, label: p.label, budget: p.budget, words: words(p.key === 'doThis' ? [card.parts.doThis || '', ...card.steps].join(' ') : card.parts[p.key] || '') }));
 }
+// Each part over its slot, in words a tech and a session read (batch 13, the slot row): the desk's fix-card-slots row and
+// the shape check (scripts/demo/shape-check.js) both say it this way.
+const slotsOver = (card) => cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`);
 
 // What is wrong with a card's shape, one plain clause each; empty when it has the five parts in order
 // with the counts the format sets.
@@ -333,6 +336,7 @@ function answerChecks(answer, { profile = '', ticket = '' } = {}) {
   const card = fixCard(answer);
   const block = deskBlock(answer);
   const shape = cardProblems(card);
+  const over = card.present ? slotsOver(card) : [];
   const command = commandIn(block.body);
   const facts = defaultFactsIn(block.body, profile);
   const now = card.present && card.parts.tellNow !== undefined ? userMessageProblems(card.parts.tellNow, ticket) : null;
@@ -347,7 +351,9 @@ function answerChecks(answer, { profile = '', ticket = '' } = {}) {
   return [
     ...(noCardMode ? [] : [row('fix-card-first', card.present && card.first, 'The Fix card comes first', card.present ? (card.first ? 'the answer opens with "## Fix"' : 'the card is not the first thing in the answer') : 'there is no "## Fix" card'),
     row('fix-card-parts', card.present && shape.length === 0, 'The Fix card has its five parts in order', shape.length ? shape.join('; ') : 'what is wrong, do this (3 to 5 steps), done when, stop if, tell the user'),
-    row('fix-card-words', card.present && card.words <= 150, 'The Fix card is 150 words or fewer', card.present ? `${card.words} words${card.pointer ? ', not counting the line that points to Details' : ''}` : 'there is no "## Fix" card')]),
+    row('fix-card-words', card.present && card.words <= 150, 'The Fix card is 150 words or fewer', card.present ? `${card.words} words${card.pointer ? ', not counting the line that points to Details' : ''}` : 'there is no "## Fix" card'),
+    // batch 13: the slot row batch 12d proposed; it only refuses more
+    row('fix-card-slots', card.present && over.length === 0, 'Each part of the Fix card keeps its slot', card.present ? (over.join('; ') || 'every part within its slot') : 'there is no "## Fix" card')]),
     row('no-command', command === null, 'The answer asks the tech to run no command', command ? `a command outside the aegis-desk block: ${command}` : 'none outside the aegis-desk block'),
     row('customer-facts', facts.length === 0, "The answer uses only this customer's facts", facts.length ? `names ${facts.join('; ')}, which the customer profile does not have` : 'no default-environment fact the profile lacks'),
     row('user-message-now', now !== null && now.length === 0, 'The message to the user now makes no done claim', now === null ? 'there is no "Tell the user now" line' : (now.length ? `"${card.parts.tellNow}": ${now.join('; ')}` : 'it says what happens next, with no done claim and no time the tech does not control')),
@@ -529,4 +535,4 @@ function withoutModeLine(text) {
   return lines.join('\n');
 }
 
-module.exports = { MODE_LINE, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };
+module.exports = { MODE_LINE, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };

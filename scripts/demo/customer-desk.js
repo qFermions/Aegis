@@ -34,6 +34,7 @@ const backends = require('../eval/judged/backends.js');
 const checks = require('../eval/judged/checks.js');
 const paths = require('../eval/judged/paths.js');
 const { writeTyped } = require('../mcp/aegis-tools/session.js');
+const shapeCheck = require('./shape-check.js');
 const { SMOKE_USD_PER_SESSION } = require('../eval/judged-eval.js');
 const intake = require('../intake/intake.js');
 const { clarify } = require('../intake/clarify.js');
@@ -192,23 +193,36 @@ function sessionEnv(env) {
 // tools: the read-only tool server (batch 12, task 5), on by default; its calls are audited beside the ticket's debug log,
 // and what the person typed goes to it in the typed file there (batch 12d).
 const typedFileFor = (debugFile) => debugFile.replace(/-debug\.log$/, '-typed.txt');
-function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true, typed = true) {
+// shapeFile (batch 13): the shape check's state file; the dry run's preview names none. typed (batch 13): false when the
+// typed file could not be written, so the session names none
+function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true, shapeFile = null, typed = true) {
   const auditFile = debugFile.replace(/-debug\.log$/, '-tool-audit.jsonl');
-  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typed ? typedFileFor(debugFile) : null }), '--debug-file', debugFile];
+  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typed ? typedFileFor(debugFile) : null, shapeFile }), '--debug-file', debugFile];
   return maxUsd === null ? args : [...args, '--max-budget-usd', maxUsd];
 }
 
 // typed: what the person typed (the customer's profile and the ticket text the intake accepted), written to the typed
 // file before the session when the tools are on (batch 12d)
+// The shape check (batch 13): the session's Stop hook sends a faulty answer back at most twice; the answer that comes back
+// is checked here again and any fault still in it is named in its first line, before the desk's own checks read it.
 async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
   const backend = ctx.backend;
   // a typed file that cannot be written does not stop the ticket (batch 13): the session then names none, so its
   // lookups reach only the two lists, and the record says so, as the judged runner's does
   let written = false;
   if (ctx.tools) { try { ctx.writeTyped(typedFileFor(debugFile), typed); written = true; } catch { /* no typed file */ } }
-  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools, written), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
-  const stream = backends.parseStream(run.stdout);
-  return { turn: backends.summarizeTurn(stream, run), stdout: run.stdout, init: stream.init, typedNotWritten: ctx.tools && !written };
+  const shapeFile = shapeCheck.newShapeFile();
+  try {
+    const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools, shapeFile, written), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
+    const endedAt = Date.now();
+    const stream = backends.parseStream(run.stdout);
+    const turn = backends.summarizeTurn(stream, run);
+    const shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+    if (shaped) turn.answer = shaped.answer;
+    return { turn, stdout: run.stdout, init: stream.init, shape: shaped ? shaped.shape : null, typedNotWritten: ctx.tools && !written };
+  } finally {
+    shapeCheck.dropShapeFile(shapeFile);
+  }
 }
 
 // ── Small tools ───────────────────────────────────────────────────────────────────────────────
@@ -528,10 +542,12 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
       const prompt = backends.buildSutPrompt(kase);
       if (backends.promptTooLong(prompt)) { sessionReason = 'session did not finish: the prompt is too long for one argument'; return { result: sessionReason, model_session: false }; }
       const typed = [String(data.profileText(customer) || '').trim(), text].filter(Boolean).join('\n');
-      const { turn, stdout, init, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      const { turn, stdout, init, shape, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
       if (typedNotWritten) rec.typed_file = 'not written';
       // the tools the session listed (batch 12, task 5): the record shows which were available
       rec.tools_available = turn.tools_available;
+      // the shape check's record of the answer (batch 13): sends, the faults of each check, and what was left
+      rec.shape = shape;
       // the tool server's calls allowed and refused, and each refused one with its reason, from this ticket's audit (batch 12d)
       rec.tool_server = backends.toolServerRecord(path.join(tickets, `${ticket.id}-tool-audit.jsonl`));
       // a session that ran and reported no cost (killed at the timeout or the output cap, or started with no result): what

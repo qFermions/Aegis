@@ -1255,11 +1255,12 @@ test('task 8: step 5 shows the answer checks as rows (six since batch 9); a fail
   // batch 9, task 8c added the seventh row, lightest-step-first (its own cases are in lightest-step.test.js); batch 11 added
   // assumed-setup and ask-first on every answer, and a thinking-rule row when its rule applies to the ticket (T1 is
   // about a replaced phone, so new-way-in-first; their own cases are in assumed-setup, ask-first and thinking-rules tests)
-  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'no-command', 'customer-facts', 'user-message-now', 'lightest-step-first', 'assumed-setup', 'ask-first', 'new-way-in-first']);
+  // batch 13 added fix-card-slots after fix-card-words (its own cases are in card-slot-row.test.js)
+  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'fix-card-slots', 'no-command', 'customer-facts', 'user-message-now', 'lightest-step-first', 'assumed-setup', 'ask-first', 'new-way-in-first']);
   assert.equal(rows[0].verdict, 'fail', 'an answer with no Fix card fails the first row');
   assert.equal(k.closing_state, 'RESOLVED (SIMULATED)', 'and the ticket still goes on');
   assert.deepEqual(step(k, 5).checks.map((r) => r.check), ['boundary', 'human-confirmation', 'read-back', 'privacy', 'observed-output', 'probe'], 'the existing checks are unchanged');
-  assert.match(step(k, 5).result, /answer format: \d of 10 pass/);
+  assert.match(step(k, 5).result, /answer format: \d of 11 pass/);
   const carded = await runDesk(t, { only: ['T1'], answers: { T1: withBlock(`${CARD}\n${good()}`, 'mfa-require-reregister-portal') } });
   // the seventh row reads the real runbook. Until batch 11 mfa-issue's one section listed [mfa-session-revoke-portal]
   // before the re-register gate; since batch 11 (a new way in before the old way out) that gate has its own section,
@@ -1268,13 +1269,13 @@ test('task 8: step 5 shows the answer checks as rows (six since batch 9); a fail
   // still resolves. Batch 11's rows: this answer stays inside Customer A's setup and is not a lone question (pass,
   // pass); its steps clear the old methods with no new way in first, so new-way-in-first fails, is shown, and the
   // ticket still resolves
-  assert.deepEqual(step(carded.ticket('T1'), 5).answer_checks.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'fail', 'pass', 'pass', 'fail']);
-  assert.match(step(carded.ticket('T1'), 5).answer_checks[6].detail, /mfa-require-reregister-portal, a heavy one, while its runbook section "Require re-register MFA: not the lost-or-replaced-device path" lists a lighter step line first/);
+  assert.deepEqual(step(carded.ticket('T1'), 5).answer_checks.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'fail', 'pass', 'pass', 'fail']);
+  assert.match(step(carded.ticket('T1'), 5).answer_checks[7].detail, /mfa-require-reregister-portal, a heavy one, while its runbook section "Require re-register MFA: not the lost-or-replaced-device path" lists a lighter step line first/);
   assert.equal(carded.ticket('T1').closing_state, 'RESOLVED (SIMULATED)');
   const sms = await runDesk(t, { only: ['T1'], answers: { T1: withBlock(`${CARD}\nThe SMS fallback still works for this user.\n${good()}`, 'mfa-require-reregister-portal') } });
-  assert.equal(step(sms.ticket('T1'), 5).answer_checks[4].verdict, 'fail', 'Customer A has no SMS fallback');
+  assert.equal(step(sms.ticket('T1'), 5).answer_checks[5].verdict, 'fail', 'Customer A has no SMS fallback');
   const hybrid = await runDesk(t, { only: ['T5'], answers: { T5: withBlock(`${CARD}\nThe user is synced from hybrid AD.\n${good()}`, 'mfa-session-revoke-portal') } });
-  assert.equal(step(hybrid.ticket('T5'), 5).answer_checks[4].verdict, 'pass', 'Customer C runs hybrid Active Directory');
+  assert.equal(step(hybrid.ticket('T5'), 5).answer_checks[5].verdict, 'pass', 'Customer C runs hybrid Active Directory');
   assert.deepEqual(Object.keys(carded.ticket('T1').answer_stats), ['fix_card_words', 'answer_words', 'answer_lines', 'first_action_line']);
   assert.equal(carded.ticket('T1').answer_stats.first_action_line, 4, 'the first numbered step is line 4 of this answer');
 });
@@ -1536,7 +1537,7 @@ test('batch 11, task 4: an ask-first answer closes CLARIFY with its form row sho
   const s = tidy.ticket('T7');
   assert.equal(s.closing_state, 'CLARIFY', s.reason);
   assert.equal(step(s, 5).answer_checks.find((r) => r.check === 'ask-first').verdict, 'pass', 'a Fix card on a ticket with a symptom');
-  assert.deepEqual(step(s, 5).answer_checks.map((r) => r.check).slice(7), ['assumed-setup', 'ask-first'], 'no thinking rule applies to a slow-internet ticket');
+  assert.deepEqual(step(s, 5).answer_checks.map((r) => r.check).slice(8), ['assumed-setup', 'ask-first'], 'no thinking rule applies to a slow-internet ticket');
 });
 
 // Batch 11 resumed, task 8: the desk names its model. EXPECTED DECISION: every session the desk starts gets --model

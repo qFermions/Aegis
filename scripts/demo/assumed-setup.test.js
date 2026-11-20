@@ -30,7 +30,8 @@ const answer = ({ first = [], steps, details = 'Nothing else changes.' }) => [
   '**Do this:**',
   ...steps.map((s, i) => `${i + 1}. ${s}`),
   '**Done when:** the person reaches their inbox.',
-  '**Stop if:** the account does not exist; then this is a new-account request.',
+  // batch 13: shortened to its 10-word slot, so the slot row (fix-card-slots) passes it too
+  '**Stop if:** the account does not exist; that is a new-account request.',
   '**Tell the user now:** IT is looking at your sign-in. Please keep your laptop on.',
   '**Tell the user when done:** Please try to sign in again.',
   '',
@@ -137,8 +138,9 @@ test('task 2: the line is not counted in the card\'s words, and the card still r
   // the existing six rows read the lined answer as they read the plain one (the profile has the facts the line names,
   // so the customer-facts row, which reads the whole answer, has nothing to say about either)
   const profile = 'Microsoft 365, hybrid Active Directory synced by Entra Connect, Intune.';
-  assert.deepEqual(answerChecks(lined, { profile, ticket: '' }).map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
-  assert.deepEqual(answerChecks(body, { profile, ticket: '' }).map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
+  // batch 13 added the seventh row, fix-card-slots
+  assert.deepEqual(answerChecks(lined, { profile, ticket: '' }).map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
+  assert.deepEqual(answerChecks(body, { profile, ticket: '' }).map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
 });
 
 // Code review round 1, finding 4: a setup that says what the company does NOT run ("No Microsoft 365 and no Active

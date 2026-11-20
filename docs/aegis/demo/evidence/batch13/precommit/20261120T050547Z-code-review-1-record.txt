@@ -1,0 +1,7 @@
+staged for commit "code-review-1-record" on feat/batch13-answer-shape at parent fda1881e:
+A	docs/aegis/demo/evidence/batch13/code-review.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

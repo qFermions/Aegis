@@ -240,9 +240,11 @@ const closingPartIn = (closing, re, refused = NO_VALUE) => closing.map((l) => re
 // Aegis never runs a change, and neither does the first person or the assistant answering (the breaker's F4). The words
 // refused before batch 13 read as they did; the first person and the assistant are refused only as the whole value, before
 // a stop mark, or as the subject of a verb (code review 2, finding 3: "the assistant director of IT", "I.T. on-call" and
-// "We-Fix-IT, the partner" are roles). The run of spaces before the verb has one way to match.
+// "We-Fix-IT, the partner" are roles). The run of spaces before the verb has one way to match. "I'll", "we've" and the
+// like are the first person with its verb.
 const NOT_A_RUNNER = new RegExp([
   '^(?:(?:none|n\\/?a|nothing|nobody|no one|tbd|null|aegis)(?![\\p{L}\\p{N}])',
+  '|(?:i|we)[\'\u2019](?:ll|m|d|re|ve)(?![\\p{L}\\p{N}])',
   '|(?:i|me|myself|we|the assistant|claude|the ai|the model|this session)',
   '(?:$|[.,;:!?()\\[\\]{}](?:\\s|$)|[ \\t]+(?:will|would|can|could|shall|should|must|may|might|do|does|did|am|are|is|run|runs|ran|apply|applies|make|makes|then|myself|itself|ourselves)(?![\\p{L}\\p{N}])))',
 ].join(''), 'iu');

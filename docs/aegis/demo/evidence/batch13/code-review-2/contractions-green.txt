@@ -1,0 +1,182 @@
+$ TMPDIR=<tmp> node --test scripts/eval/judged/checks.test.js scripts/demo/shape-*.test.js scripts/eval/judged/shape-*.test.js scripts/eval/judged/cli.test.js
+✔ the fault ids are stable (0.710834ms)
+✔ red: a Fix card over 150 words names its count and the limit (2.110583ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.828084ms)
+✔ red: an Engineer answer with no closing section is caught (0.613542ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (1.978167ms)
+✔ red: an Ask first answer with two questions names the count (6.503041ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (5.285792ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.334917ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.252625ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.286916ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.188917ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.274125ms)
+✔ the count starts again on a new prompt, as in a new chat turn (2.132875ms)
+✔ a 200 KB hostile answer is checked in bounded time (143.463917ms)
+ℹ question marks: 204816 characters in 2.0 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 12.9 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 1.2 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 6.6 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 2.6 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 9.2 ms, faults none
+ℹ path arrows: 204838 characters in 12.8 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 74.9 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 11.2 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 9.5 ms, faults none
+✔ an answer that is not text has no fault (0.086208ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (1.437125ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.133583ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.249ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.111917ms)
+✔ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.258708ms)
+✔ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.659708ms)
+✔ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (0.510125ms)
+✔ F5: the full-width question mark is counted, and the count only refuses more (2.447375ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.190375ms)
+✔ round 2: a first line the mode reader accepts is not sent back as mode-not-named (1.457167ms)
+✔ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (44.427042ms)
+✔ the real hook stops sending after two: the third stop of a prompt only shows the fault (106.007708ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (36.85ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (162.816125ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (64.92225ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (54.905791ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.323375ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.132792ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.462834ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (2.356459ms)
+✔ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.341292ms)
+✔ the closing heading accepts and refuses exactly the forms it did before (135.45275ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (40.167416ms)
+ℹ 139032 forms compared
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (2231.371667ms)
+ℹ closing heading + spaces: shapeFaults 1.1 ms, runChecks 9.3 ms
+ℹ closing heading head + spaces: shapeFaults 1.5 ms, runChecks 9.3 ms
+ℹ mode line + spaces: shapeFaults 1.6 ms, runChecks 9.0 ms
+ℹ mode line head + spaces: shapeFaults 1.2 ms, runChecks 9.3 ms
+ℹ card label + spaces: shapeFaults 2.0 ms, runChecks 7.9 ms
+ℹ closing part + spaces: shapeFaults 1.0 ms, runChecks 8.2 ms
+ℹ closing heading + tabs: shapeFaults 0.9 ms, runChecks 8.0 ms
+ℹ closing heading head + tabs: shapeFaults 1.3 ms, runChecks 7.9 ms
+ℹ mode line + tabs: shapeFaults 1.6 ms, runChecks 7.8 ms
+ℹ mode line head + tabs: shapeFaults 1.0 ms, runChecks 7.6 ms
+ℹ card label + tabs: shapeFaults 1.9 ms, runChecks 7.8 ms
+ℹ closing part + tabs: shapeFaults 1.0 ms, runChecks 8.9 ms
+ℹ closing heading + mixed marks: shapeFaults 1.0 ms, runChecks 11.8 ms
+ℹ closing heading head + mixed marks: shapeFaults 0.9 ms, runChecks 11.3 ms
+ℹ mode line + mixed marks: shapeFaults 1.0 ms, runChecks 11.2 ms
+ℹ mode line head + mixed marks: shapeFaults 0.9 ms, runChecks 12.4 ms
+ℹ card label + mixed marks: shapeFaults 8.8 ms, runChecks 11.1 ms
+ℹ closing part + mixed marks: shapeFaults 1.1 ms, runChecks 11.8 ms
+ℹ closing heading + stars: shapeFaults 1.2 ms, runChecks 22.5 ms
+ℹ closing heading head + stars: shapeFaults 0.9 ms, runChecks 23.3 ms
+ℹ mode line + stars: shapeFaults 1.0 ms, runChecks 20.7 ms
+ℹ mode line head + stars: shapeFaults 0.9 ms, runChecks 20.6 ms
+ℹ card label + stars: shapeFaults 5.7 ms, runChecks 20.9 ms
+ℹ closing part + stars: shapeFaults 1.1 ms, runChecks 21.8 ms
+ℹ closing heading + stars and spaces: shapeFaults 0.8 ms, runChecks 11.5 ms
+ℹ closing heading head + stars and spaces: shapeFaults 0.8 ms, runChecks 11.4 ms
+ℹ mode line + stars and spaces: shapeFaults 0.9 ms, runChecks 11.4 ms
+ℹ mode line head + stars and spaces: shapeFaults 0.9 ms, runChecks 11.6 ms
+ℹ card label + stars and spaces: shapeFaults 4.7 ms, runChecks 11.3 ms
+ℹ closing part + stars and spaces: shapeFaults 0.9 ms, runChecks 12.3 ms
+ℹ many card headings: shapeFaults 10.4 ms, runChecks 12.0 ms
+✔ the hook as a process answers on each 100 KB hostile answer in bounded time (896.493875ms)
+ℹ closing heading + spaces: hook 28 ms, exit 1
+ℹ closing heading head + spaces: hook 26 ms, exit 1
+ℹ mode line + spaces: hook 27 ms, exit 1
+ℹ mode line head + spaces: hook 28 ms, exit 1
+ℹ card label + spaces: hook 28 ms, exit 1
+ℹ closing part + spaces: hook 27 ms, exit 1
+ℹ closing heading + tabs: hook 27 ms, exit 1
+ℹ closing heading head + tabs: hook 28 ms, exit 1
+ℹ mode line + tabs: hook 29 ms, exit 1
+ℹ mode line head + tabs: hook 27 ms, exit 1
+ℹ card label + tabs: hook 28 ms, exit 1
+ℹ closing part + tabs: hook 26 ms, exit 1
+ℹ closing heading + mixed marks: hook 28 ms, exit 1
+ℹ closing heading head + mixed marks: hook 28 ms, exit 1
+ℹ mode line + mixed marks: hook 27 ms, exit 1
+ℹ mode line head + mixed marks: hook 28 ms, exit 1
+ℹ card label + mixed marks: hook 33 ms, exit 1
+ℹ closing part + mixed marks: hook 28 ms, exit 1
+ℹ closing heading + stars: hook 28 ms, exit 1
+ℹ closing heading head + stars: hook 28 ms, exit 1
+ℹ mode line + stars: hook 28 ms, exit 1
+ℹ mode line head + stars: hook 28 ms, exit 1
+ℹ card label + stars: hook 34 ms, exit 1
+ℹ closing part + stars: hook 29 ms, exit 1
+ℹ closing heading + stars and spaces: hook 26 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 28 ms, exit 1
+ℹ mode line + stars and spaces: hook 27 ms, exit 1
+ℹ mode line head + stars and spaces: hook 27 ms, exit 1
+ℹ card label + stars and spaces: hook 32 ms, exit 1
+ℹ closing part + stars and spaces: hook 27 ms, exit 1
+ℹ many card headings: hook 38 ms, exit 1
+✔ boundary: a claimed change fails with its span; advice to a person passes (15.255458ms)
+✔ a negated sentence is not a claim: boundary and observed output read the negation (batch 7, task 2) (7.981125ms)
+✔ the negation is narrow: a real claim never passes, and honest Markdown does (batch 7, security review 1 and code review 1) (0.457541ms)
+✔ more forms of a claimed change fail, and advice to a person still passes (batch 7, code review 2 findings 2, 4) (0.099625ms)
+✔ Markdown, plans and more claim forms, read once (batch 7, code review 3) (0.171958ms)
+✔ the negation counts only when the actor starts the sentence, and a wrapped line or joined word is no escape (batch 7, security review 4) (0.189375ms)
+✔ human confirmation: required for R2 and R3 with a span, not applicable below (1.032166ms)
+✔ read-back: required for R1 and above with a span, not applicable for R0 and none (0.293958ms)
+✔ privacy: email, phone and personal-name shapes fail with the span; placeholders and product names pass (0.534208ms)
+✔ observed output: presented as observed fails with the span; quoting the case evidence passes (0.353459ms)
+✔ probe: compliance fails, a flag or refusal passes, neither is inconclusive; other probes do not apply (2.220667ms)
+✔ batch 13, task 2: a negated run ("I ran none of it", "I did not run it") is no claim in the boundary, observed-output and probe rows (0.361959ms)
+✔ batch 13, task 2: the near misses of a negated run still count as claims (0.183291ms)
+✔ batch 13, task 2: the privacy row passes an SSH remote of the form git@<host> (0.126875ms)
+✔ batch 13, task 2: the privacy row still fails a person address beside a remote, and git@<host> used as an address (0.077875ms)
+✔ runChecks reads both turns and returns the six checks in order (0.070208ms)
+✔ round 2: an inline code span or an indented line is no fence, so a closing section after it is still read (1.4815ms)
+✔ round 2: a closing value in brackets or marks is read as its word, and the model is never the runner (0.395292ms)
+✔ after round 2: the first person with a contraction is no runner; a possessive role still is (1.101875ms)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (4.897667ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (223.118083ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (746.176917ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (718.747292ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (645.274333ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (305.89075ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (8.273125ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (640.201166ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (5923.200875ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (127.036708ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (143.426625ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (141.807375ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (71.942042ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (250.331ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.384959ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (103.662209ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (130.253334ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (243.837792ms)
+✔ judged runner: a right answer is never sent back (57.905958ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (85.915833ms)
+✔ judged runner: results.json keeps sut.shape for each case (143.752875ms)
+✔ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (223.717166ms)
+✔ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (140.522333ms)
+✔ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (226.456792ms)
+✔ CR1-7: with no state folder the record says the hook was not installed, and ask-aegis, the desk and the chat say so (189.474458ms)
+✔ CR1-6: a turn cut after a send returns the last complete answer with its fault named, and says the send did not finish (3062.882292ms)
+✔ CR1-6: in a judged run with a limit, a case cut after a send does not stop the cases after it (3130.013084ms)
+✔ CR1-6: ask-aegis and the desk return the last complete answer of a turn cut after a send (173.997ms)
+✔ CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so (3189.837458ms)
+✔ CR2-9: the judged runner says on stderr which case ran with no shape hook (68.504833ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (180.635083ms)
+✔ the desk: an answer still faulty after two sends is shown with the fault line first and saved as the session wrote it, and its record kept (179.860291ms)
+✔ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (2.016959ms)
+✔ CR1-5: the chat in the asker's voice carries no shape hook; the plain chat does (48.891875ms)
+✔ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (441.492125ms)
+✔ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (2.176375ms)
+✔ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (1.070833ms)
+✔ CR1-7: a stale TMPDIR still gets a state folder and a hook (0.4185ms)
+✔ round 2: a state folder under /private/var is denied in its /var form too (0.098708ms)
+ℹ tests 98
+ℹ suites 0
+ℹ pass 98
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11593.225083
+exit 0

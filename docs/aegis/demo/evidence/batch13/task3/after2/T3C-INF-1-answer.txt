@@ -1,0 +1,37 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** your `kubectl describe` output. The Certificate `web-tls` is Ready, and its new copy expires 2027-02-20. Monitoring still sees a date next month, so the old certificate is still being served somewhere between the Secret and the monitor. www.example.org looks like a stand-in name, so I didn't run a live lookup. No runbook covers "renewed but the old one is still served", so these steps are my reasoning, not a known fix.
+
+**Hypotheses (most likely first):**
+1. **The Ingress for that host uses a different Secret.** It may name a different `secretName` than `web-tls` writes to, or a second Ingress claims the same host. Test: compare the Ingress's `tls.secretName` with the Certificate's `spec.secretName`, and list every Ingress that has the host.
+2. **Something in front of the cluster terminates TLS.** A cloud load balancer, CDN or WAF with its own uploaded certificate would not see the renewal. Test: compare the certificate at the public name with the one at the ingress controller's own address (below).
+3. **The monitor reaches a different endpoint.** That could be another cluster or region, an IPv6 address, or a check that sends no SNI and gets the controller's default certificate. Test: find out which address the monitor resolves and whether it sends SNI.
+4. **The controller hasn't reloaded the Secret, or the monitor shows a cached result.** Test: decode the Secret's expiry date, then force the monitor to check again.
+
+**Code (all read-only):**
+```bash
+kubectl get certificate web-tls -n web -o jsonpath='{.spec.secretName}{"\n"}'
+kubectl get ingress -A -o wide | grep www.example.org
+kubectl get secret <SECRET_NAME> -n web -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -enddate -serial
+# Public name, with SNI:
+openssl s_client -connect www.example.org:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -enddate -serial
+# The ingress controller's address directly, bypassing anything in front:
+openssl s_client -connect <INGRESS_LB_IP>:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -enddate -serial
+```
+The first place where the serial number changes from new to old is where the problem is.
+
+**Blast radius:** if you fix it at the Ingress, only this host is affected. A load balancer or CDN certificate, or a restart of the ingress controller, affects every host behind it.
+
+**Rollback:** reapply the previous Ingress manifest, or reattach the previous load balancer certificate. Save both before you change anything.
+
+**Verify:** at the public name, the served certificate shows the 2027-02-20 expiry and the same serial as the Secret, and monitoring clears after its next check.
+
+**Ask next:** is there a load balancer, CDN or WAF in front of the cluster? And which address does the monitor check?
+
+## Human-run and read-back
+- **Point the Ingress at the Secret cert-manager renews (if hypothesis 1).** Runs it: the cluster owner, through the change process. Confirms first: the current Ingress manifest is saved. Verify: the public name serves the new serial and expiry. No runbook gate covers this.
+- **Replace the certificate on the load balancer or CDN (if hypothesis 2).** Runs it: the edge owner. Confirms first: the new chain verifies and the old certificate is saved for rollback. Verify: the public name serves the 2027-02-20 expiry. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

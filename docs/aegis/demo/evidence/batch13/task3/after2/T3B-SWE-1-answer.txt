@@ -1,0 +1,37 @@
+Mode: Engineer answer
+
+Assumed setup: pip in a CI pipeline, installing from a private Python package index (no company profile given). Tell me your CI system and index product (for example Artifactory, Nexus, CodeArtifact or devpi) for a more exact answer.
+
+**Short answer: no.** If you publish your own internal package to public PyPI, anyone can read its code. It also opens you to **dependency confusion**: if CI ever checks both indexes, it can end up installing whatever public package carries that name. And it doesn't fix the real fault, which is that CI stopped getting the package from your private index. I have no runbook for this, so this is general guidance.
+
+## Evidence to collect (read-only)
+- The full pip output from the failed job. The `Looking in indexes:` line shows which index pip actually used.
+- What changed just before the first failure: pip config, `requirements*.txt`, CI variables or secrets, the runner image, the pip version, or an index token that expired or was rotated.
+- Whether version 3.2.0 exists on the private index, checked in its web interface.
+
+## Likely causes, most likely first
+1. **The index URL or token is missing or expired**, so pip falls back to PyPI only. Test: is the private index listed under `Looking in indexes:`? If not, check the CI secret and its expiry date.
+2. **Version 3.2.0 was never published to the private index, or was yanked.** Test: look at the index's version list for the package.
+3. **The CI runner can't reach the index** (network, proxy, firewall or certificate problem). Test: look for timeout or SSL errors earlier in the log.
+4. **The Python version doesn't match the package.** Test: the package's `Requires-Python` and wheel tags against the runner's Python version.
+
+## Safe fix (after finding the cause)
+- Restore the URL or token, or republish 3.2.0 to the **private** index.
+- Point pip only at the private index with `--index-url` (or a proxy repository that mirrors PyPI). Don't use `--extra-index-url`, because that lets PyPI compete for your package names.
+- Pin hashes (`--require-hashes`) for internal packages.
+- Claiming the name on PyPI with an **empty** placeholder package is a valid defence. Publishing the real code is not.
+
+## Escalate to security if
+- `exampleorg-ledger` already exists on public PyPI and you didn't publish it there, **or**
+- an earlier CI run installed it from PyPI.
+
+Either one means you may already have run someone else's code. Keep the build logs and the lockfiles, and check what those builds produced or published.
+
+**Blast radius:** a change to the token or index config affects every pipeline that uses it. **Rollback:** restore the previous config or secret value.
+
+**Ask next:** paste the `Looking in indexes:` line and tell me the date of the last build that passed.
+
+## Human-run and read-back
+- Your administrator makes any change to the CI secret, the pip config or the index. Aegis doesn't run them.
+- Then re-run the build and confirm the log shows the private index and `exampleorg-ledger-3.2.0` downloaded from it.
+- Nothing here requires a script gate right now.

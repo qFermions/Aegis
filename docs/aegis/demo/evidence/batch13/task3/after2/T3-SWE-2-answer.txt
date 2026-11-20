@@ -1,0 +1,44 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** Your ticket (no workflow file or logs attached), and GitHub's caching reference (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching, fetched 2026-11-19). That page says a run can restore caches from its own branch, the default branch, and for pull requests the base branch. A run can't restore caches made on child or sibling branches. Caches saved by `pull_request` runs belong to the merge ref (`refs/pull/.../merge`), and only re-runs of that pull request can use them. So main can't see feature-branch caches. GitHub works this way on purpose.
+
+**Hypotheses:**
+1. **Most likely: main never saves its own cache.** Test: Actions → Caches, filtered to `refs/heads/main`. If nothing is listed, this is the cause.
+2. **Main runs from a low-trust trigger** (`pull_request_target`, `workflow_run`, `issue_comment`). Those runs can only read the cache, so a save fails with just a warning. Test: look for a save warning in the main run's log.
+3. **The key or path differs on main.** For example, the key contains `github.ref` or `github.head_ref`, or `path` differs between branches (path is part of the cache version). Test: compare the "Cache not found for input keys" line between a main log and a feature log.
+4. **Main's job fails before it can save.** A cache is saved only when the job succeeds. Test: check whether main's runs finish green.
+
+**Recommendation:** Let main build its own cache from a `push` run. Feature branches then fall back to main's cache automatically. Remove any branch name from the key. Swap in your lockfile and path:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm            # your dependency cache path
+          key: ${{ runner.os }}-deps-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-deps-
+```
+
+The maintainer opens this as a pull request on a new branch and a second maintainer reviews it. Reverting it is the rollback. Caches unused for 7 days are deleted, so if main is quiet, add a weekly `schedule` trigger. Don't set `cache-mode: write` on a low-trust trigger to work around hypothesis 2. That opens the door to cache poisoning.
+
+**Blast radius:** One workflow file, CI only. The extra main cache counts toward the 10 GB repository limit. Stop if main's first run after the merge saves nothing.
+
+**Verify:** After merging, main's run shows a cache saved under `refs/heads/main`. The next main run shows an exact cache hit, and a new feature branch restores main's cache through `restore-keys`.
+
+**Ask next:** Please paste the workflow's `on:` block, the cache step, and the cache lines from one main run log.
+
+## Human-run and read-back
+- **Change the workflow so main saves its own cache.** Runs it: a repository maintainer, through a reviewed pull request. Confirms first: a second maintainer approves, and main's trigger is `push`. Verify: Actions → Caches lists an entry for `refs/heads/main`, and the next main run shows an exact cache hit. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

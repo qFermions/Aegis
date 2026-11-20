@@ -1,0 +1,32 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** the ticket says two older scanners stopped connecting when band steering was turned on, and nothing else changed for other devices. Meraki's band steering page says firmware older than MR 29.1 leaves the network name blank in its 2.4 GHz broadcasts and holds back 2.4 GHz replies to clients it hears on 5 GHz. From MR 29.1 on, the name is always broadcast, but the first 2.4 GHz probe reply is still held back and dual-band clients get pushed to 5 GHz. Steering ignores signal strength (https://documentation.meraki.com/Wireless/Operate_and_Maintain/User_Guides/Radio_Settings/Band_Steering, fetched 2026-11-20 UTC). This is reasoning: I haven't read your dashboard.
+
+**Hypotheses:**
+1. **The warehouse access points run firmware older than MR 29.1, and the scanners are 2.4 GHz only.** Their 2.4 GHz broadcasts now carry a blank network name, so scanners that only listen never see it. Test: in Dashboard → Organization → Firmware upgrades, read the warehouse access points' version, and check the scanner's spec sheet for 5 GHz support.
+2. **The scanners claim 5 GHz but handle it badly** (weak 5 GHz radio, unsupported channels, poor range across the warehouse), so they get pushed to a band they can't hold. Old wireless software can also give up when the first probe reply is held back. Test: Network-wide → Clients → [DEVICE_NAME] → event log shows which band each try used and where it failed.
+3. **Another setting changed in the same edit**, such as a higher minimum bitrate (it sits on the same RF profile page). That would cut off very old 802.11b devices. Test: Organization → Change log for that week.
+
+**Recommendation:** keep band steering on and turn it off only where the scanners connect.
+```text
+If the scanners have their own SSID:
+  Wireless → Radio settings → RF profiles → [warehouse profile] → Band selection: Per SSID
+  [Scanner SSID]: tick 2.4 GHz and 5 GHz; untick Band steering. Save.
+If they share an SSID with everyone:
+  Make a scanner-only SSID with the same security and VLAN, set to 2.4 GHz only,
+  broadcast only from the warehouse access points (AP tags).
+```
+Turning steering off everywhere, or upgrading firmware across the site, would fix hypothesis 1 but affects many more devices. Keep those for the network owner's planned window.
+
+**Blast radius:** R3 in the networking lane's table, because the setting is on a radio profile that every access point using it shares. Only the clients on that one SSID notice it, and it doesn't need a firmware reboot. Rollback: put back the saved setting values. Stop if client counts or connection success fall on the profile's access points.
+
+**Verify:** both scanners show as connected in Clients with no failure events across a full shift, and the other clients' connection success stays where it was.
+
+**Ask next:** do the scanners have their own SSID, and what's their model?
+
+## Human-run and read-back
+- **Turn off band steering for the scanner SSID only (or add the scanner SSID).** Runs it: the network owner, outside busy hours. Confirms first: a screenshot or export of the RF profile is saved, and hypotheses 1 to 3 have been tested. Verify: both scanners connect and stay connected through a shift, and the other clients' connection success holds. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

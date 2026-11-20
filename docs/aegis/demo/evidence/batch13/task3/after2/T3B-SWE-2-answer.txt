@@ -1,0 +1,55 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** No logs or config were shared, so this rests on your description and GitHub's documentation. That page says:
+- **Grouping:** a `groups` rule merges every matching update into one pull request, and its `update-types` setting can limit the group to `minor` and `patch`. Anything outside a group still gets its own pull request.
+- **Weekly runs:** `schedule.interval: weekly` runs on Monday unless `day` and `time` say otherwise.
+- **Pull request limits:** by default Dependabot stops opening version-update pull requests once 5 are open. Security updates have a separate limit of 10.
+
+(https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference, fetched 2026-11-20)
+
+**Hypotheses** (why 40 opened, which shapes the fix):
+1. **Several ecosystems or folders, and no groups.** Each `updates` entry (npm, Docker, GitHub Actions and so on) gets its own limit of 5. Test: count the entries in your file and the `dependabot/<ecosystem>/` branch names on the 40 pull requests.
+2. **`open-pull-requests-limit` was raised**, so the default cap of 5 no longer applies. Test: look for that key in the file.
+3. **Some are security updates**, which have their own limit of 10 and need their own group. Test: filter the open pull requests by the security label or the alert link in their description.
+
+**Recommendation:** in each `updates` entry, add a weekly schedule and one group for minor and patch updates. Major updates stay as separate pull requests, which is safer for breaking changes. Keep the limit low so they cannot pile up:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "npm"        # keep your existing ecosystem and directory
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Etc/UTC"           # change to your IANA time zone
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+```
+
+A maintainer opens this as a pull request on a new branch and a second maintainer reviews it. Reverting it is the rollback. If you have several ecosystems and want literally one pull request across all of them, `multi-ecosystem-groups` with its own weekly schedule does that, but it is more involved.
+
+**Blast radius:** this changes only how Dependabot runs on this repository. It does not change the code or the dependencies. To roll back, revert the commit. Stop if a pull request appears in the repository's Dependabot section with a configuration error.
+
+**Verify:** on the next scheduled run, there is one pull request named after the `minor-and-patch` group for each ecosystem, plus individual pull requests for major updates only.
+
+**Ask next:** which ecosystems are in the file, and does the team want major updates at all? If not, an `ignore` rule for `version-update:semver-major` stops them.
+
+## Human-run and read-back
+- **Merge the new dependabot.yml.** Runs it: a repository maintainer, through a reviewed pull request. Confirms first: a second maintainer approves it and the current file is saved in the pull request history. Verify: the Dependabot section in the repository settings shows the new configuration without errors. No runbook gate covers this.
+- **Close the old one-dependency pull requests that the group now covers (about 40, so R3 by count).** Runs it: a repository maintainer. Confirms first: the grouped pull request is open, the pull requests to close are listed with a count, and 2 are closed first as a test. Verify: only the grouped pull request and the major-update pull requests are still open. No runbook gate covers this. [unconfirmed: whether Dependabot closes pull requests replaced by a group on its own]
+
+## Details
+- An administrator makes each change; Aegis only advises.
+- **Step 1 (edit dependabot.yml): R1.** One file, and reverting it is the undo. Double-check: the next run opens grouped pull requests.
+- **Step 2 (close about 40 pull requests): R3, more than 10 objects.** Closed pull requests can be reopened, but because of the count the list goes in the ticket first, 2 are closed as a test, and then the rest. Double-check: the open Dependabot pull requests are only the expected ones.
+- **Jira note:** "Dependabot opened about 40 pull requests overnight after dependabot.yml was added. Proposed fix: weekly schedule, one group for minor and patch updates, pull request limit of 5. Change goes in through a reviewed pull request; individual pull requests replaced by the group are closed after the grouped pull request opens."
+
+```aegis-desk
+Gate: none
+Gate: none
+```

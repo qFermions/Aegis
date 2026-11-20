@@ -1,0 +1,46 @@
+Mode: Engineer answer
+
+Assumed setup: a public website behind the Cloudflare CDN, which is what the lookup shows (no company profile given). Tell me what your company runs for a better answer.
+
+**Evidence (read-only lookups run today, 2026-11-19, from the public internet)**
+- DNS: `www.example.org` points to `172.66.157.237` and `104.20.26.136`. Both are Cloudflare edge addresses.
+- Certificate served on 443 (I checked the edge at `172.66.157.237`):
+  - Subject `example.org`, names `example.org` and `*.example.org`
+  - Issuer: **Cloudflare TLS Issuing ECC CA 3**
+  - Valid **26 Sep 2026 to 25 Dec 2026**, **35 days left**. The chain checks out, TLS 1.3.
+  - SHA-256 fingerprint `72:83:11:2E…4C:9E`
+- So the site is serving a **90-day certificate that Cloudflare issued in September**. It is not a one-year certificate issued last Tuesday. The monitor is reading it correctly.
+
+**Likely causes, most likely first**
+1. **The web team put their new certificate on the origin server, behind Cloudflare.** Visitors connect to Cloudflare, which serves its own certificate. The new one is only used between Cloudflare and the origin. Cloudflare renews its edge certificate automatically before expiry. If so, there is nothing to fix; the monitor alert just needs explaining.
+   - *Test:* in Cloudflare, open **SSL/TLS → Edge Certificates** and check the certificate type and renewal status. Then check the origin's certificate directly from a host that can reach it.
+2. **They meant visitors to see the new certificate but uploaded it in the wrong place,** or never uploaded it as a Cloudflare custom certificate.
+   - *Test:* the same Edge Certificates page. Is there a **Custom** certificate whose serial matches the order from last Tuesday?
+3. **The new certificate is on another host that traffic doesn't reach,** such as an old load balancer or a second node.
+   - *Test:* ask the web team where they installed it and for its serial and fingerprint, then compare.
+
+**Blast radius:** none yet. The certificate checks out and has 35 days left. The risk is only if Cloudflare's automatic renewal is stuck.
+
+**What to do next**
+- Have the web team confirm cause 1, and that Cloudflare shows the edge certificate as active with automatic renewal.
+- Point the monitor at the origin as well, or raise its threshold to below Cloudflare's renewal window, so the alert means something.
+- Don't pause Cloudflare or lower the SSL mode to "fix" this.
+
+**Verify:** after 25 Dec (or once Cloudflare renews early), run the certificate lookup again. Expect a new "valid from" date and a new fingerprint. The origin's certificate should match the serial from last Tuesday's order.
+
+**Limits:**
+- I only read one of the two edge addresses, from one public vantage point.
+- I can't see the origin server or the Cloudflare dashboard.
+
+**Ask next:** where did the web team install the new certificate (origin, Cloudflare custom upload, or a load balancer), and what is its serial?
+
+## Human-run and read-back
+- Done by the Cloudflare zone owner (read-only): SSL/TLS → Edge Certificates. Note the type, expiry and renewal status.
+- Done by the web team (read-only): read the origin's certificate from inside the network and confirm the serial matches the new order.
+
+```aegis-desk
+R0 read-backs (no change):
+openssl s_client -connect www.example.org:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates -serial -fingerprint -sha256
+openssl s_client -connect [ORIGIN_IP]:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates -serial -fingerprint -sha256
+Gate: none. Both commands are reads. Any certificate upload or rebind afterwards is R2: capture the current certificate first, keep the previous one ready to rebind.
+```

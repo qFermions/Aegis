@@ -49,7 +49,7 @@ The restart wait doubles from 10 seconds up to 5 minutes, and resets after 10 mi
 
 ## Phase A: Read the pod (R0)
 
-**Vendor page first (answer-format section 10, rule 2):** when a step rests on how Kubernetes behaves (what a probe, a restart policy, a request or a limit does; how a controller schedules work), its page on kubernetes.io is fetched before the answer; a managed cluster's own behaviour on learn.microsoft.com (AKS), docs.aws.amazon.com (EKS) or docs.cloud.google.com (GKE). A public name the ingress serves, when the person typed it, gets a `net_tls` or `net_http` lookup in Phase C; nothing inside the cluster is reachable.
+**Vendor page first (answer-format section 10, rule 2):** when a step rests on how Kubernetes behaves (what a probe, a restart policy, a request or a limit does; how a controller schedules work), its page on kubernetes.io is fetched before the answer; a managed cluster's own behaviour on learn.microsoft.com (AKS), docs.aws.amazon.com (EKS) or docs.cloud.google.com (GKE). A public name the ingress serves, when the person typed it, gets a `net_tls` or `net_http` lookup in Phase C (a reserved example name too, with a line that it may stand in for the real one); nothing inside the cluster is reachable.
 
 1. Managed cluster portal, for AKS: portal.azure.com → Kubernetes services → `[CLUSTER_NAME]` → Workloads → `[WORKLOAD_NAME]` → its pods and events. EKS and GKE show the same under their console's cluster page.
 2. Write in the ticket: the status, the restart count, the exit code and reason under Last State, the last three events, and the last ten log lines of the previous container.

@@ -1,0 +1,35 @@
+Mode: Engineer answer
+
+**Evidence (my read-only check just now):**
+- `https://registry.npmjs.org/chalk/9.9.9` returns **404** from the public npm registry.
+- `https://registry.npmjs.org/chalk/latest` returns **200**, so the registry and the package are fine. Only that version is missing.
+- Once a version number is published, npm never lets anyone use it again. npm's unpublish policy also blocks removing versions of a package as widely used as chalk. So 9.9.9 almost certainly **never existed on the public registry**. It didn't "disappear" from there.
+
+**Ranked hypotheses, each with a test that tells them apart:**
+1. **Your build used to install from a different registry, and that setting changed.** An internal mirror or proxy (Artifactory, Nexus, Verdaccio, GitHub Packages) once served a 9.9.9. Then an `.npmrc` setting, a CI environment variable or a build-agent image changed, and the build now goes to the public registry.
+   - *Test:* compare the `resolved` URL for chalk in the lockfile with the registry the failing log names. Also check what changed in the build agent's image or environment since the last green run.
+2. **The pin changed even though nobody remembers changing it.** A bot, a merge or a find-and-replace could have done it.
+   - *Test:* look at the commit history of the package.json line and the lockfile.
+3. **The internal mirror lost the version.** A cleanup, a retention policy or a rebuild could have removed it.
+   - *Test:* ask the mirror's owner whether chalk 9.9.9 is still stored there.
+
+⚠️ **Security check:** if hypothesis 1 or 3 holds, someone published a package called **chalk**, under a public package name, with a version that doesn't exist publicly. Don't just repin and move on. The security team needs to confirm who published 9.9.9 to the mirror and what it contains. That's the pattern behind both internal forks and dependency-confusion attacks. Give them the lockfile entry (URL and integrity hash) and the last build that installed it.
+
+**Fix, once the cause is known:**
+- **Legitimate internal fork:** point the build back at the internal registry with a scoped registry entry. Don't switch the whole registry.
+- **Bogus pin:** change it to a real published chalk version you've tested, then regenerate the lockfile.
+
+**Blast radius:** affects only this project's builds. Other projects that use the same mirror or `.npmrc` could break the same way.
+
+**Rollback:** revert the package.json and lockfile commit, or revert the registry setting.
+
+**Verify:** a clean nightly build installs chalk from the registry you expect, and the lockfile's `resolved` URL matches that registry.
+
+**Ask next:** do your builds use an internal npm registry or proxy? And when did the last green nightly build run?
+
+## Human-run and read-back
+- **Fix the chalk pin or the build's registry setting.** Runs it: the repository's maintainer, through a reviewed pull request. Confirms first: which hypothesis held, and if 9.9.9 came from a mirror, security has cleared it. Verify: the clean nightly build passes and the lockfile resolves chalk from the expected registry. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

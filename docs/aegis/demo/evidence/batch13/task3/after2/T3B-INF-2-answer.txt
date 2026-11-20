@@ -1,0 +1,31 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** Your error, "certificate verify failed: unable to get local issuer certificate", means the client got a certificate whose issuer it does not trust. A certificate lookup for pypi.org (net_tls, 2026-11-19) found a complete chain that verifies: the pypi.org leaf, the GlobalSign Atlas R3 DV TLS CA 2025 Q4 intermediate, and the GlobalSign R3 root. So the public server is fine, and the difference is on the new servers or on their network path. This lookup cannot see your network. No runbook covers this exact case, so the ranking below is reasoning from the networking and infrastructure failure catalogs.
+
+**Hypotheses:**
+1. **The new servers reach the internet through TLS inspection, and they don't trust its root certificate.** This could be a new subnet or VLAN, or a proxy set in their environment. The old servers either bypass the inspection or have the company root installed. Test: on one old and one new server, run `openssl s_client -connect pypi.org:443 -servername pypi.org -showcerts </dev/null | grep -E 'issuer|Verify return'`. If the new server shows any issuer other than GlobalSign, it is being inspected.
+2. **The issuer matches, but the new servers' trust settings differ.** Possible causes: a minimal image without `ca-certificates`, an old `certifi` in the venv, or a company CA file and `PIP_CERT`/`REQUESTS_CA_BUNDLE`/`/etc/pip.conf` setting that only the old servers have, perhaps added by hand. Test: run `pip config list`, `env | grep -iE 'proxy|ca_bundle|pip_cert|ssl_cert'` and `python3 -c "import ssl;print(ssl.get_default_verify_paths())"` on both servers and compare the output.
+3. **The clock is wrong.** This usually gives "not yet valid" rather than this error, so it ranks last. Test: `timedatectl` should say synchronized: yes.
+
+**Recommendation:** If it's hypothesis 1, add the inspection root to the system trust store in an Ansible pre-task that runs before pip. Point pip at the system bundle so it doesn't rely only on its own `certifi` bundle. Get the root certificate from the network or security owner, and check its fingerprint with them.
+```yaml
+- name: Trust corporate inspection root (Debian/Ubuntu; RHEL: /etc/pki/ca-trust/source/anchors + update-ca-trust)
+  ansible.builtin.copy: { src: files/corp-root.crt, dest: /usr/local/share/ca-certificates/corp-root.crt, mode: "0644" }
+  notify: update-ca-certificates
+- name: Point pip at the system bundle
+  ansible.builtin.copy: { dest: /etc/pip.conf, content: "[global]\ncert = /etc/ssl/certs/ca-certificates.crt\n" }
+```
+Send it as a pull request on a new branch and have a second maintainer review it. Reverting the pull request is the rollback. Do **not** use `--trusted-host` or turn off verification. Whether to exempt pypi.org from inspection is the security owner's call, not a workaround.
+
+**Blast radius:** R2: a shared trust root goes onto three production build servers. Pilot it on one server first. Rollback: remove the file, run the update command again, and restore the old `pip.conf`. Stop if the issuer is something other than your company's known proxy CA. That points to an unknown intercepting device and goes to security.
+
+**Verify:** On each new server, `openssl s_client` returns `Verify return code: 0 (ok)`, and the Ansible pip task passes.
+
+**Ask next:** Paste the issuer lines from that `openssl` test on one old and one new server.
+
+## Human-run and read-back
+- **Add the trust root and pip.conf via Ansible.** Runs it: the build-infrastructure maintainer, through a reviewed pull request. Confirms first: the security owner confirms the root's fingerprint, and the pilot server and current `pip.conf` are saved. Verify: all three new servers return verify code 0 and complete the pip task. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

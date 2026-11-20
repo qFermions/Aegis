@@ -39,6 +39,10 @@
 //   break_shape_state  remove the folder of the state file a Stop hook names before the first stop (a hook that cannot
 //                save its count)
 //   hook_timeout_ms    the time limit given each hook instead of the settings' timeout (a hook that runs past its limit)
+//   cut_after_send     { sends: n, end: 'error_max_turns' | 'hang', match: <substring of the prompt> }: after the n-th send
+//                      the turn is cut before the session answers again (code review 1, finding 6): an error result with no
+//                      answer text, as the real CLI ends a turn past --max-turns, or no more output at all, until the
+//                      runner's timeout kills the fake; with match, only a prompt that holds it
 // With "log" set, every call appends one JSON line: role, cwd, argument count, the
 // prompt, whether --resume was given, the sorted NAMES (never values) of its environment, and typed: what the
 // tool server's --typed file held at the start (batch 12d).
@@ -146,6 +150,13 @@ function answer() {
     const verdict = runStops(stops, { hook_event_name: 'Stop', session_id: sessionId, prompt_id: promptId, transcript_path: '/fake/transcript.jsonl', cwd: process.cwd(), permission_mode: 'default', stop_hook_active: continued > 0, last_assistant_message: current });
     if (!verdict.block || continued >= 8) break;
     if (!verdict.quiet) emit({ type: 'user', session_id: sessionId, message: { role: 'user', content: [{ type: 'text', text: `Stop hook feedback:\n${verdict.reason}` }] } });
+    const cut = settings.cut_after_send;
+    if (cut && continued + 1 >= cut.sends && (!cut.match || prompt.includes(cut.match))) {
+      if (cut.end === 'hang') { setInterval(() => {}, 60000); return; }
+      emit({ type: 'result', subtype: cut.end || 'error_max_turns', is_error: true, num_turns: continued + 2, session_id: sessionId, total_cost_usd: settings.cost === undefined ? 0.01 : settings.cost });
+      process.exitCode = 1;
+      return;
+    }
     at = Math.min(at + 1, seq.length - 1);
     current = seq[at];
     sayAnswer(current, at);

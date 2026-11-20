@@ -1,0 +1,7 @@
+$ node docs/aegis/demo/evidence/batch13/code-review-1/tools/turns-probe.js 1
+== --max-turns 1: exit 1, 1828 ms, stdout 14161 bytes
+assistant text: "first"
+call ends: stop_reason end_turn
+result: subtype error_max_turns, is_error true, num_turns 2, answer (none in the result event), cost_usd 0.0034262000000000003, models claude-opus-5-5
+hook count: sends 1, faults [["mode-not-named"]]
+exit 0

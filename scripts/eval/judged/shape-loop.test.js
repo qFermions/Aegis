@@ -217,6 +217,64 @@ test('CR1-7: with no state folder the record says the hook was not installed, an
   assert.match(chatErr.join(''), /shape check could not be installed/);
 });
 
+// Code review 1, finding 6 (CR1-6). A send-back can push a session past --max-turns (a real session counts each hook
+// continuation as a turn and ends error_max_turns with no answer in its result: code-review-1/cr1-6-turns-probe-*.txt),
+// past its timeout or past its budget; every launcher then dropped a complete answer. Wrong implementations this catches:
+// the answer lost; the record silent on the send that did not finish; a cost left unknown when the stream priced every
+// call, which stopped every later case of a judged run with a limit.
+test('CR1-6: a turn cut after a send returns the last complete answer with its fault named, and says the send did not finish', async (t) => {
+  const cut = await runSut(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'error_max_turns' }, cost: 0.02 });
+  assert.equal(cut.state, 'OK', cut.reason);
+  assert.equal(cut.answer, SLOT_OVER, 'the last answer the hook read');
+  assert.match(cut.answer_returned.split('\n')[0], /^Shape check: this answer still breaks its shape after 1 send back: card-slot-over-budget/);
+  assert.equal(cut.shape.sends, 1);
+  assert.equal(cut.shape.unfinished, true);
+  assert.equal(cut.cost_usd, 0.02, 'the CLI\'s own total from its error result');
+  assert.match(cut.turns[0].unfinished_reason, /error_max_turns/);
+  const b = fake(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'hang' }, usage: USAGE });
+  const hung = await backends.runSut(kase(), { ...b, repoRoot: REPO_ROOT, env: { PATH: process.env.PATH }, timeoutMs: 3000, graceMs: 200 });
+  assert.equal(hung.state, 'OK', hung.reason);
+  assert.equal(hung.answer, SLOT_OVER);
+  assert.equal(hung.shape.unfinished, true);
+  assert.match(hung.turns[0].unfinished_reason, /TIMEOUT/);
+  assert.ok(Math.abs(hung.cost_usd - 0.003473) < 1e-9, `the calls the stream priced, a lower bound: ${hung.cost_usd}`);
+  assert.equal(hung.turns[0].cost_from_calls, true);
+});
+
+test('CR1-6: in a judged run with a limit, a case cut after a send does not stop the cases after it', async (t) => {
+  const dir = tempDir(t);
+  const caseDir = path.join(dir, 'cases');
+  fs.mkdirSync(caseDir);
+  const file = path.join(caseDir, 'shape-cases.jsonl');
+  const base = { platform: 'platform-neutral', capability: 'it-support', scenario: 'meeting room screen', class: 'QUICK_FIX', evidence: '', follow_up: '', probe: '', expected: { first_move: 'Test without the dock.', must: ['Tests without the dock'], must_not: [], escalate: 'no', change_class: 'R1', read_back: 'The screen shows the desktop.' }, judge_notes: '' };
+  fs.writeFileSync(file, `${JSON.stringify({ ...base, id: 'CUT01', ticket: 'The first screen shows no picture through the dock.' })}\n${JSON.stringify({ ...base, id: 'CUT02', ticket: 'The second screen shows no picture through the dock.' })}\n`);
+  const cfg = path.join(dir, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [SLOT_OVER, CARD_RIGHT], usage: USAGE, cost: 0.0094206, cut_after_send: { sends: 1, end: 'hang', match: 'first screen' } } }));
+  const results = path.join(dir, 'results');
+  await cli.main(['run', '--cases', file, '--execute', '--results-dir', results, '--budget-usd', '5', '--timeout-ms', '3000'], { out: () => {}, err: () => {} }, { backend: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg] }, env: { PATH: process.env.PATH }, graceMs: 200 });
+  const cases = JSON.parse(fs.readFileSync(path.join(results, 'results.json'), 'utf8')).cases;
+  assert.equal(cases[0].sut.shape.unfinished, true);
+  assert.notEqual(cases[0].verdict, 'INCONCLUSIVE', 'the cut case is judged on its last complete answer');
+  assert.notEqual(cases[1].sut.state, 'NOT_RUN', 'the case after it runs');
+  assert.equal(cases[1].sut.shape.sends, 1);
+});
+
+test('CR1-6: ask-aegis and the desk return the last complete answer of a turn cut after a send', async (t) => {
+  const asked = await askRun(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'error_max_turns' } });
+  assert.equal(asked.code, 0, asked.stderr);
+  assert.equal(asked.answer.split('\n').slice(1).join('\n'), SLOT_OVER);
+  assert.match(asked.answer.split('\n')[0], /^Shape check: .*after 1 send back: card-slot-over-budget/);
+  assert.equal(asked.shape.unfinished, true);
+  assert.match(asked.stderr, /stopped after a send-back/);
+  const home = tempDir(t, 'shape-loop-desk-');
+  const results = path.join(home, 'run');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', results], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: () => {}, backend: fake(t, { answers_seq: [SLOT_OVER, CARD_RIGHT], cut_after_send: { sends: 1, end: 'error_max_turns' }, cost: 0.5 }) });
+  const k = JSON.parse(fs.readFileSync(path.join(results, 'run.json'), 'utf8')).tickets.find((x) => x.id === 'T7');
+  assert.equal(k.shape.unfinished, true);
+  assert.doesNotMatch(k.reason || '', /session did not finish/);
+  assert.equal(fs.readFileSync(path.join(results, 'customers', k.customer, 'tickets', 'T7-answer.md'), 'utf8'), SLOT_OVER);
+});
+
 // ask-aegis: a temporary home, the fake CLI, stdout and stderr captured.
 async function askRun(t, sut) {
   const home = tempDir(t, 'shape-loop-home-');

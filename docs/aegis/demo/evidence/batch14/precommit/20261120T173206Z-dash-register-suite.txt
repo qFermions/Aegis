@@ -1,0 +1,6 @@
+staged for commit "dash-register-suite" on wip/batch14-boss at parent 7b60e051:
+M	docs/aegis/demo/evidence/batch14/task7/register/suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -59,13 +59,18 @@ const FRAMING = [
   'Work the ticket the way Aegis works any ticket.',
 ].join('\n');
 
+// A thread's messages, and whether one is another person's: the thread starter is the user of its first asker message.
+const messagesOf = (thread) => (thread && Array.isArray(thread.messages) ? thread.messages : []);
+const starterOf = (messages) => (messages.find((m) => m.kind === 'asker') || {}).user;
+const byOther = (m, starter) => Boolean(starter && m.user && m.user !== starter);
+
 // input: { customer, thread, message, lookups, guides, attachments }; the prompt names no customer.
 function buildTurnPrompt({ thread, message, lookups, guides = [], attachments = [] }) {
-  const prior = thread && Array.isArray(thread.messages) ? thread.messages : [];
-  const starter = (prior.find((m) => m.kind === 'asker') || {}).user;
+  const prior = messagesOf(thread);
+  const starter = starterOf(prior);
   const who = (m) => {
     if (m.kind === 'posted') return 'posted in the thread by a person after review';
-    return starter && m.user && m.user !== starter ? 'from another person in the thread' : 'from the asker';
+    return byOther(m, starter) ? 'from another person in the thread' : 'from the asker';
   };
   const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${who(m)}`, `earlier message ${i + 1}`, m.text));
   const tail = [
@@ -116,8 +121,11 @@ async function runTurn(input, deps = {}) {
   const prompt = buildTurnPrompt(input);
   if (backends.promptTooLong(prompt)) return failed('was not started: the new message, its lookups and guides are too long for one session even with every earlier message dropped');
 
-  // what the asker typed, for the tool server's scope: every asker message of the thread, as protect() kept them
-  const asked = [...((thread && thread.messages) || []).filter((m) => m.kind === 'asker').map((m) => m.text), message].join('\n');
+  // what the asker typed, for the tool server's scope, askerReply and replyProblems: the thread starter's own messages, as
+  // protect() kept them, and the new message; another person's reply is in the prompt as theirs, never here (breaker W2)
+  const prior = messagesOf(thread);
+  const starter = starterOf(prior);
+  const asked = [...prior.filter((m) => m.kind === 'asker' && !byOther(m, starter)).map((m) => m.text), message].join('\n');
   const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();

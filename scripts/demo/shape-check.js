@@ -38,7 +38,7 @@ const MODE_LINES = Object.freeze(['Mode: Fix card', 'Mode: Engineer answer', 'Mo
 // attempt: "Mode: Duplicate shows the same picture" is a plain reply (code review 3, finding 2).
 const MODE_ATTEMPT = /^[\s>#*_`"'“‘]*(?:Mode[\s*_`]*:[\s*_`]*(?:fix|engineer|incident|ask)|Shape check:)/i;
 // A heading that tries to open the Fix card ("## Fix", "### Fix", "## Fix card", bold, in a blockquote), read on the line
-// with each run of stars, spaces, quote marks and colons made one space, so the pattern has one way to match.
+// with each run of stars, spaces, blockquote marks (">") and colons made one space, so the pattern has one way to match.
 const CARD_ATTEMPT = /^#{1,6} ?Fix(?: card)?$/i;
 
 // '' when the closing section is whole; else what is missing. Whole: its heading, and either the no-change line inside it

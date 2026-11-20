@@ -249,8 +249,8 @@ const F2_FORMS = {
   'a line before the mode line': [`Here is the corrected answer.\n${OVER}`, ['card-over-150', 'card-slot-over-budget', 'mode-not-named']],
 };
 
-// Wrong implementations this catches: a mode fault that accepts the lenient forms the mode row reads (bold, a trailing
-// note); a card fault that looks for the heading anywhere; a check that reads CR-only line ends as one line.
+// Wrong implementations this catches: a mode fault that accepts what the mode reader refuses (a trailing note, a
+// heading mark); a card fault that looks for the heading anywhere; a check that reads CR-only line ends as one line.
 test('F2: each of the breaker\'s unreadable forms gets a fault and is sent back', () => {
   for (const [name, [answer, expected]] of Object.entries(F2_FORMS)) {
     assert.deepEqual(ids(answer), expected, name);

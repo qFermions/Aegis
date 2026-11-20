@@ -44,13 +44,6 @@ function closingMissing(text) {
   return missing.length ? `has a "## Human-run and read-back" section with no line that names ${missing.join(' and ')}` : '';
 }
 
-// The line without its trailing spaces and tabs, in one pass (the pattern /[ \t]+$/ is quadratic on a long run of spaces
-// with text after it).
-function trimSpacesTabs(s) {
-  let end = s.length;
-  while (end > 0 && (s[end - 1] === ' ' || s[end - 1] === '\t')) end -= 1;
-  return s.slice(0, end);
-}
 
 // The faults of an answer, in FAULT_IDS order: [{ id, detail }]. detail holds the measured number and the limit, never the
 // answer's own words.
@@ -87,9 +80,10 @@ function shapeFaults(answer) {
     const marks = askFirstProblems(text).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
     if (marks && Number(marks[1]) > 1) out.push({ id: 'ask-first-several-questions', detail: `this Ask first answer has ${marks[1]} question marks; it must be one question` });
   }
-  const first = trimSpacesTabs(text.split('\n').find((l) => l.trim() !== '') || '');
-  if (!MODE_LINES.includes(first)) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines, exactly as the format writes them' });
-  else if (first === 'Mode: Fix card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });
+  // the mode reader's own verdict (expert-rules.js answerMode, which the desk's and the judged mode rows use): a first
+  // line it accepts, bold or in another case, is never sent back for its mode (the breaker's round 2)
+  if (mode.named === null) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines the format gives' });
+  else if (mode.named === 'fix-card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });
   return out.sort((a, b) => FAULT_IDS.indexOf(a.id) - FAULT_IDS.indexOf(b.id));
 }
 

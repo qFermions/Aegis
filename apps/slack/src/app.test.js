@@ -249,3 +249,38 @@ test('an image is downloaded from Slack\'s file URL with the bot token; a file t
   const [d] = w.outbox.list();
   assert.ok(d.problems.some((p) => /other\.png/.test(p) && /download failed/.test(p)), d.problems.join('; '));
 });
+
+// Breaker W3. Wrong implementation it catches: a Slack file name used as Slack gives it, so a token in a name lands in the
+// draft's problems and the session's argv; or a name with a token masked or dropped while the turn still runs (it must
+// take the credential path: no lookup, no session, nothing stored).
+test('a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere', async () => {
+  const TOKEN_NAME = 'xox' + 'b-0000000000-fake';
+  for (const [text, files] of [['', [{ name: TOKEN_NAME }]], ['see the screenshot', [{ name: `${TOKEN_NAME}.png`, mimetype: 'image/png' }]]]) {
+    const w = world();
+    await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700003000.000100', text, subtype: 'file_share', files }));
+    assert.equal(w.runClaude.calls.length, 0, 'no session');
+    assert.equal(w.adapters.calls.lookups.length + w.adapters.calls.guides.length + w.adapters.calls.images.length, 0, 'no lookup, guide search or download');
+    const [held] = w.outbox.list();
+    assert.match(held.problems[0], /a value Aegis never keeps/);
+    assert.ok(!JSON.stringify(held).includes('0000000000-fake'), 'the name is not in the draft');
+    assert.ok(!JSON.stringify(w.threads.get(held.threadKey)).includes('0000000000-fake'), 'nor in the thread record');
+  }
+});
+
+// Breaker W3. Wrong implementation it catches: an address in a file name reaching the prompt unmasked, or protect()
+// applied to the prompt line only, so the not-read file's problem (outbox, review show) still names the raw address.
+test('an address in a file name is masked in the prompt, the saved name and the draft\'s problems', async () => {
+  const PNG = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'images', 'one-pixel.png.b64'), 'utf8'), 'base64');
+  const { fetchImages: _fake, ...adapters } = fakeAdapters();
+  const w = world({ adapters, deps: { fetch: async () => new Response(PNG), authorize: async () => ({ botToken: 'fake-bot-' + 'token', botId: 'B0AEGIS', botUserId: 'U0AEGIS' }) } });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700003100.000100', text: 'see the screenshot', subtype: 'file_share', files: [
+    { id: 'F0001', name: 'person.one@example.com screen.png', mimetype: 'image/png', size: PNG.length, url_private_download: 'https://files.slack.com/files-pri/T0AAAA1-F0001/download/screen.png' },
+    { id: 'F0002', name: 'person.one@example.com notes.txt', mimetype: 'text/plain', size: 10, url_private_download: 'https://files.slack.com/files-pri/T0AAAA1-F0002/download/notes.txt' },
+  ] }));
+  const prompt = w.runClaude.calls[0].prompt;
+  assert.ok(!prompt.includes('person.one'), prompt);
+  assert.match(prompt, /\| 1\. \[USER@DOMAIN\.COM\] screen\.png \(image\/png, \d+ bytes\), saved at /);
+  const [d] = w.outbox.list();
+  assert.ok(d.problems.some((p) => p.includes('[USER@DOMAIN.COM] notes.txt')), d.problems.join('; '));
+  assert.ok(!JSON.stringify(d).includes('person.one'), 'the address is in no field of the draft');
+});

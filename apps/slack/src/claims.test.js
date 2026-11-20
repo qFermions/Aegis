@@ -155,6 +155,26 @@ test('the condition, hedge and not-made exemptions cover only their own clause; 
   for (const s of ['If your laptop is not enrolled in Jamf, IT will re-enroll it.', 'Jamf may show your Mac as enrolled.', 'Jamf was not checked.', 'IT will check Jamf next.']) assert.ok(passes(s, []), s);
 });
 
+// Breaker C2 to C5, the fix's guard. The sentences that must pass passed before the fix too; they catch an over-wide fix,
+// as the first draft of it was (a comma inside brackets ending the condition; "nothing ... has been checked" read as a
+// passive read; a hedge that shields only before the first claim word, so a definition or a labelled rule fails). Most
+// come from recorded model answers (batch 11 to 15 evidence) that the first draft newly failed. The two that must fail
+// passed before the fix (C3: a hedge in a later stretch, after a comma or "and", shielded the claim before it).
+test('the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch', () => {
+  for (const s of [
+    'If MDM is broken (pending never clears, or Fleet shows MDM off), escalate to IT.',
+    'If it still fails, while still in person, reset the password in the directory.',
+    'Nothing on your account has been checked yet.',
+    'Shared mailbox license: it needs no license while it stays under 50 GB.',
+    'FileVault off means the disk can be read.',
+    'Cloudflare\'s managed edge certificates normally renew automatically before they expire.',
+    'Jamf and Fleet may show it as enrolled.',
+  ]) assert.ok(passes(s, []), s);
+  // and a hedge in a later stretch shields nothing before it
+  assert.ok(fails('Jamf\'s record is nine days old, likely failing the VPN\'s check.', []));
+  assert.ok(fails('Your Mac is enrolled in Jamf and should get the profile.', []));
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

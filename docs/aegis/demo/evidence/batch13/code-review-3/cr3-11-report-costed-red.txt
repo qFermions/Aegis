@@ -1,0 +1,40 @@
+$ node --test --test-name-pattern CR3-11 scripts/eval/judged/report.test.js
+✖ CR3-11: a turn costed from the stream is counted even when its case did not finish (1.297459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.509333
+
+✖ failing tests:
+
+test at scripts/eval/judged/report.test.js:309:1
+✖ CR3-11: a turn costed from the stream is counted even when its case did not finish (1.297459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   count: 0,
+  +   ids: []
+  -   count: 1,
+  -   ids: [
+  -     'E1'
+  -   ]
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:315:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { count: 0, ids: [] },
+    expected: { count: 1, ids: [ 'E1' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

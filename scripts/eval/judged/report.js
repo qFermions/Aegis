@@ -122,11 +122,12 @@ function shapeMeasures(results) {
 }
 // The answers whose record is not a normal answer's, each counted apart (code review 2 of batch 13, finding 9): cut after
 // a send (shape.unfinished), run with no hook (shape.hook "not installed"), and the turns costed from the calls the
-// stream priced (turns[].cost_from_calls); a record without the field counts as neither.
+// stream priced (turns[].cost_from_calls), over every case, a case that did not finish too, since its cost is in the run's
+// spend (code review 3, finding 11); a record without the field counts as neither.
 function shapeGaps(results) {
   const counted = (ids) => ({ count: ids.length, ids });
   const shaped = results.filter(ran).flatMap(answersOf).filter((a) => a.shape && typeof a.shape === 'object');
-  const costed = results.filter(ran).flatMap((r) => (Array.isArray(r.sut.turns) ? r.sut.turns : []).map((t, i) => (t && t.cost_from_calls === true ? `${r.id}${i ? ' (follow-up)' : ''}` : null)).filter(Boolean));
+  const costed = results.filter((r) => r.sut && Array.isArray(r.sut.turns)).flatMap((r) => r.sut.turns.map((t, i) => (t && t.cost_from_calls === true ? `${r.id}${i ? ' (follow-up)' : ''}` : null)).filter(Boolean));
   return { unfinished: counted(idsOf(shaped, (a) => a.shape.unfinished === true)), hook_not_installed: counted(idsOf(shaped, (a) => a.shape.hook === 'not installed')), cost_from_calls: counted(costed) };
 }
 

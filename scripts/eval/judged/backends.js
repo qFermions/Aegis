@@ -213,7 +213,9 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
-  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
+  // every session but the chat (the one that takes the prompt hook) answers one ticket, so its shape hook is told so and
+  // an answer there with no mode line is sent back (code review 3, finding 5); the chat keeps the plain reply
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook }) : {}) };
   // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
   const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];

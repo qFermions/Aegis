@@ -1,0 +1,12 @@
+staged for commit "cr3-2-5-fix" on batch13-cr3-fixes at parent 8f20e553:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-2-5-ticket-answer-green.txt
+M	scripts/ask-aegis.test.js
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-hook.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/shape-loop.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

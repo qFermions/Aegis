@@ -49,18 +49,22 @@ function fake(t, sut = {}) {
 }
 const quiet = { out: () => {}, err: () => {} };
 
-// The one Stop hook a session's arguments carry, checked whole; returns its state file.
-function assertShapeHook(args, name) {
+// The one Stop hook a session's arguments carry, checked whole; returns its state file. ticket: the session answers a
+// ticket (every entry point but the chat), so the hook's command carries --ticket (code review 3, finding 5). fallback: the
+// run fell back to the system temporary folder (a stale TMPDIR, CR1-7); only then is a folder there accepted (code review
+// 3, finding 12).
+function assertShapeHook(args, name, ticket = true, { fallback = false } = {}) {
   const s = settingsOf(args);
   assert.ok(s.hooks && Array.isArray(s.hooks.Stop), `${name}: a Stop hook`);
   const file = s.hooks.Stop[0].hooks[0].args[1];
-  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file).Stop, `${name}: the shape hook, exec form, with its time limit`);
+  assert.equal(s.hooks.Stop[0].hooks[0].args.includes('--ticket'), ticket, `${name}: the hook is ${ticket ? '' : 'not '}told every answer answers a ticket`);
+  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file, { ticket }).Stop, `${name}: the shape hook, exec form, with its time limit`);
   assert.equal(path.basename(file), 'state.json', name);
   assert.match(path.basename(path.dirname(file)), /^aegis-shape-/, name);
   // under os.tmpdir(), or under the system temporary folder makeTempDir falls back to (a stale TMPDIR; code review 2,
   // finding 2: the fallback folder is not under the macOS default TMPDIR, /var/folders/.../T)
   const parent = fs.realpathSync(path.dirname(path.dirname(file)));
-  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || isInside(parent, fs.realpathSync(systemTempDir())), `${name}: under the system temporary folder`);
+  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || (fallback && isInside(parent, fs.realpathSync(systemTempDir()))), `${name}: under the system temporary folder`);
   assert.ok(s.permissions.deny.includes(abs(path.join(path.dirname(file), '**'))), `${name}: the state folder is denied to the session's reads`);
   return file;
 }
@@ -133,7 +137,7 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
     seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
   }
   const files = {};
-  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name);
+  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name, !name.startsWith('chat'));
   assert.equal(new Set(Object.values(files)).size, Object.keys(files).length, 'one state file per session and per turn');
   for (const [name, file] of Object.entries(files)) assert.equal(fs.existsSync(path.dirname(file)), false, `${name}: the state folder is removed when the session ends`);
   assert.ok('UserPromptSubmit' in settingsOf(seen.chat).hooks, 'the chat keeps its prompt hook');
@@ -154,11 +158,11 @@ test('CR1-10: the dry runs print the session command the run uses, the shape hoo
   const cli = require('../judged-eval.js');
   assert.equal(await cli.main(['run', '--cases', file], { out: (s) => out.push(s), err: () => {} }, {}), 4);
   const judged = out.find((l) => l.startsWith('system under test: claude '));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"', '"--ticket"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
   const lines = [];
   await desk.main(['--only', 'T7'], { HOME: tempDir(t, 'shape-wall-desk-') }, { out: (s) => lines.push(s), err: () => {} });
   const session = lines.join('').split('\n').find((l) => l.startsWith('Each session:'));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"']) assert.ok(session.includes(want), `desk preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"', '"--ticket"']) assert.ok(session.includes(want), `desk preview: ${want}`);
   assert.ok(!session.includes('--include-partial-messages'), 'the desk asks for no per-call usage');
 });
 
@@ -199,7 +203,7 @@ test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
   const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
   if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
-  assertShapeHook(args, 'stale TMPDIR');
+  assertShapeHook(args, 'stale TMPDIR', true, { fallback: true });
 });
 
 // The breaker's round 2 on F8. Wrong implementation this catches: only /tmp known as a link, so a state folder under
@@ -214,4 +218,15 @@ test('round 2: a state folder under /private/var is denied in its /var form too'
   assert.ok(forms.includes('/private/var/folders/zz/abc/T/aegis-shape-test01'), 'the form given');
   assert.ok(forms.includes('/var/folders/zz/abc/T/aegis-shape-test01'), 'the form through the /var link');
   return undefined;
+});
+
+// Code review 3, finding 12 (CR3-12). The folder check of assertShapeHook took the system temporary folder for every
+// entry point, so a state folder made outside the TMPDIR given passed it. Wrong implementation this catches: the fallback
+// form accepted where the run did not fall back to it (only the stale-TMPDIR test, CR1-7, makes it there).
+test('CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check', (t) => {
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  process.env.TMPDIR = tempDir(t, 'shape-wall-tmpdir-');
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: path.join(systemTempDir(), 'aegis-shape-elsewhere', 'state.json') });
+  assert.throws(() => assertShapeHook(args, 'elsewhere'), /elsewhere: under the system temporary folder/);
 });

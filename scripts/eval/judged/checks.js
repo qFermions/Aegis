@@ -191,18 +191,21 @@ const VERIFY = closingPart('Verify');
 // still left out of the rest, whose general patterns would read its own words (batch 13, the breaker's F4).
 const FENCE = /^[ \t]*(`{3,}|~{3,})/;
 const FENCE_OPEN = /^ {0,3}(?:(`{3,})[^`]*$|(~{3,}))/;
-const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
+const FENCE_OPEN_INDENTED = /^[ \t]*(?:(`{3,})[ \t]*[^\s`][^`]*$|(~{3,})[ \t]*[^\s~])/;
 // The fence open after a line, given the fence open before it (null: none). A fence opens on its marks after at most
-// three spaces, and for backticks only when no backtick follows on the line (an inline code span is no fence); it closes
-// on a line of the same marks, at least as many, and nothing else (the breaker's round 2: any line that started with
-// three backticks put the closing section after it "inside a fence"). The shape check reads headings by it too (code
-// review 2 of batch 13, finding 4).
+// three spaces, and for backticks only when no backtick follows on the line (an inline code span is no fence); indented
+// further or by a tab (a fence in a list item), only with an info string after its marks, so an indented line of marks
+// alone opens none (the breaker's round 2: any line that started with three backticks put the closing section after it
+// "inside a fence"). It closes on a line that starts, after any indentation, with the same marks, at least as many,
+// whatever follows them, as the reader before batch 13 closed it (code review 3, finding 4: a close indented further than
+// its open, after a tab or with an info string left the real closing section unread). The shape check reads headings by
+// it too (code review 2 of batch 13, finding 4).
 function fenceAfter(fence, line) {
   if (fence === null) {
-    const open = FENCE_OPEN.exec(line);
+    const open = FENCE_OPEN.exec(line) || FENCE_OPEN_INDENTED.exec(line);
     return open ? open[1] || open[2] : null;
   }
-  const close = FENCE_CLOSE.exec(line);
+  const close = FENCE.exec(line);
   return close && close[1][0] === fence[0] && close[1].length >= fence.length ? null : fence;
 }
 function splitClosing(text) {
@@ -217,7 +220,9 @@ function splitClosing(text) {
       continue;
     }
     if (NO_CHANGE_LINE.test(line)) continue;
-    if (inside && (/^#{1,6}[ \t]/.test(line) || FENCE.test(line))) inside = false;
+    // a heading or a line that opens a fence ends the section; a line that only starts with fence marks does not (code
+    // review 3, finding 9). Inside the section no fence is open, since one that opens ends it.
+    if (inside && (/^#{1,6}[ \t]/.test(line) || fenceAfter(null, line) !== null)) inside = false;
     fence = fenceAfter(fence, line);
     rest.push(line);
     if (inside) closing.push(line);
@@ -230,23 +235,28 @@ function splitClosing(text) {
 // no check, and Aegis never runs a change (code review 2, finding 6); Aegis may do the read a Verify part names.
 // Batch 13, the breaker's F4: a value is read up to the next part's label on its line, and it names something only when
 // it holds a word of two or more letters ("-" and "?" name nothing); whether a word is a good value is the judge's reading.
-// the word ends where no letter or digit follows (an underscore or a star after it is a mark, not part of the word)
-const NO_VALUE = /^(?:none|n\/?a|nothing|nobody|no one|tbd|null)(?![\p{L}\p{N}])/iu;
+// the word ends where no letter or digit follows (an underscore or a star after it is a mark, not part of the word). A
+// value names nothing when it starts with a refused word as written, as before batch 13, or when, after the marks in front
+// of it, it is a refused word alone with only marks or spaces after it, so "(none)" and "_none_" name nothing (the
+// breaker's round 2) while "(none of the five error lines remain)" is read, as before batch 13 (code review 3, finding 6)
+const NO_VALUE = /^(?:(?:none|n\/?a|nothing|nobody|no one|tbd|null)(?![\p{L}\p{N}])|[^\p{L}\p{N}]*(?:none|n\/?a|nothing|nobody|no one|tbd|null)[\p{P}\p{S}\s]*$)/iu;
 const NEXT_PART = /\b(?:Runs it|Confirms first|Verify)\**[ \t]*:/i;
-// the value without the punctuation and markdown marks in front of it, so "(none)" and "_none_" read as "none" (the
-// breaker's round 2)
-const valueOf = (v) => v.split(NEXT_PART)[0].trim().replace(/^[^\p{L}\p{N}]+/u, '');
+// the value as written, up to the next part's label; each refusal reads the marks in front of it its own way
+const valueOf = (v) => v.split(NEXT_PART)[0].trim();
 const closingPartIn = (closing, re, refused = NO_VALUE) => closing.map((l) => re.exec(l)).find((m) => m && /\p{L}{2}/u.test(valueOf(m[1])) && !refused.test(valueOf(m[1]))) || null;
-// Aegis never runs a change, and neither does the first person or the assistant answering (the breaker's F4). The words
-// refused before batch 13 read as they did; the first person and the assistant are refused only as the whole value, before
-// a stop mark, or as the subject of a verb (code review 2, finding 3: "the assistant director of IT", "I.T. on-call" and
-// "We-Fix-IT, the partner" are roles). The run of spaces before the verb has one way to match. "I'll", "we've" and the
-// like are the first person with its verb.
+// Aegis never runs a change, and neither does the first person, the assistant answering or the model under another name
+// (the breaker's F4). The words refused before batch 13 read as they did. The first person, the assistant and the model
+// are refused whenever the value starts with one of them as a word of its own: followed by the end, a space or any mark
+// but those below, so "I restart the proxy", "I (Aegis) will run it" and "I'll" are refused (code review 3, finding 1: a
+// list of verbs after the word let any other verb through). A role that only starts with those letters goes on with a
+// letter or digit ("IT", "Infra on-call"), a dot and a letter ("I.T. on-call"), a hyphen ("We-Fix-IT") or a possessive
+// ("the assistant's manager"); "the assistant director" is the one role read with a space after them (code review 2,
+// finding 3). The runner is read after the marks in front of it, so "(Aegis)" and "(I) run it" are refused (the breaker's
+// round 2).
 const NOT_A_RUNNER = new RegExp([
-  '^(?:(?:none|n\\/?a|nothing|nobody|no one|tbd|null|aegis)(?![\\p{L}\\p{N}])',
-  '|(?:i|we)[\'\u2019](?:ll|m|d|re|ve)(?![\\p{L}\\p{N}])',
-  '|(?:i|me|myself|we|the assistant|claude|the ai|the model|this session)',
-  '(?:$|[.,;:!?()\\[\\]{}](?:\\s|$)|[ \\t]+(?:will|would|can|could|shall|should|must|may|might|do|does|did|am|are|is|run|runs|ran|apply|applies|make|makes|then|myself|itself|ourselves)(?![\\p{L}\\p{N}])))',
+  '^[^\\p{L}\\p{N}]*(?:(?:none|n\\/?a|nothing|nobody|no one|tbd|null|aegis)(?![\\p{L}\\p{N}])',
+  '|(?:i|me|myself|we|the assistant(?! director(?![\\p{L}\\p{N}]))|claude|the ai|the model|this session)',
+  '(?![\\p{L}\\p{N}]|\\.\\p{L}|-|[\'\u2019]s(?![\\p{L}\\p{N}])))',
 ].join(''), 'iu');
 const span = (m) => m[0].slice(0, 80);
 

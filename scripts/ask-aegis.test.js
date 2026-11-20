@@ -115,7 +115,8 @@ test('the session argv is backends.sutArgs plus the budget, and nothing else', a
   // the isolation backends.js builds sits in the argv whole; since batch 12 it carries the read-only aegis-tools
   // server (sutArgs loads it by default), whose four tool names are allowed and never listed in --tools
   // the state folder in each of its forms (the breaker's F8)
-  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile) });
+  // since code review 3 of batch 13, finding 5, the hook is told the session answers a ticket (this test changed for that)
+  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile, { ticket: true }) });
   const at = call.args.indexOf('--setting-sources');
   assert.deepEqual(call.args.slice(at, at + iso.length), iso);
   for (const flag of ['--tools', '--allowedTools']) {

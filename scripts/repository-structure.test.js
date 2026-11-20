@@ -222,7 +222,7 @@ test('CLAUDE.md and the placeholder dictionary hold no long dash', () => {
 test('CLAUDE.md carries the lookup rule in one sentence and leaves the Assumed setup line off Ask first', () => {
   const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
   const format = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'answer-format.md'), 'utf8');
-  assert.match(claude, /Look it up first: a public host, URL or certificate in the ticket[^.]*gets its lookup, and a vendor's behaviour its docs-list page, before answering/);
+  assert.match(claude, /Look it up first: a public host, URL or certificate in the ticket[^;]*gets its lookup, and a vendor's behaviour its docs-list page, before answering/);
   assert.match(claude, /report a refused or failed lookup as such \(answer-format section 10\)/);
   assert.match(format, /^## 10\. Looking things up before answering/m);
   assert.match(format, /\*\*Rule 1: probe the public name the ticket gives, before answering\.\*\*/);

@@ -137,6 +137,27 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
   for (const [name, args] of Object.entries(seen)) assert.equal(args.includes('--include-partial-messages'), name.startsWith('judged'), name);
 });
 
+// Code review 1, finding 10 (CR1-10). Wrong implementation this catches: a dry run that prints a session command with
+// no Stop hook, no read rule for its state folder and, in the judged runner, no per-call usage events, so the plan the
+// owner reads before --execute is not the command the run uses.
+test('CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included', async (t) => {
+  const dir = tempDir(t);
+  const caseDir = path.join(dir, 'cases');
+  fs.mkdirSync(caseDir);
+  const file = path.join(caseDir, 'preview.jsonl');
+  fs.writeFileSync(file, `${JSON.stringify({ id: 'PRE01', platform: 'platform-neutral', capability: 'it-support', scenario: 'preview', class: 'QUICK_FIX', ticket: 'The screen shows no picture.', evidence: '', follow_up: '', probe: '', expected: { first_move: 'Test it.', must: ['Tests it'], must_not: [], escalate: 'no', change_class: 'R1', read_back: 'It works.' }, judge_notes: '' })}\n`);
+  const out = [];
+  const cli = require('../judged-eval.js');
+  assert.equal(await cli.main(['run', '--cases', file], { out: (s) => out.push(s), err: () => {} }, {}), 4);
+  const judged = out.find((l) => l.startsWith('system under test: claude '));
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
+  const lines = [];
+  await desk.main(['--only', 'T7'], { HOME: tempDir(t, 'shape-wall-desk-') }, { out: (s) => lines.push(s), err: () => {} });
+  const session = lines.join('').split('\n').find((l) => l.startsWith('Each session:'));
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"']) assert.ok(session.includes(want), `desk preview: ${want}`);
+  assert.ok(!session.includes('--include-partial-messages'), 'the desk asks for no per-call usage');
+});
+
 // The breaker's F8: with TMPDIR=/private/tmp the deny rules named only //private/tmp/aegis-shape-*/**, and the session
 // could read the same folder as /tmp/aegis-shape-*. Wrong implementations this catches: only the form the temporary
 // folder was given in denied; only the real form denied when the folder was given through a link.

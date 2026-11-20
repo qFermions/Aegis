@@ -38,7 +38,8 @@ const { shapeHooks } = require('./demo/shape-check.js');
 // shape (batch 13, so this helper changed): the state file of the shape check's Stop hook a chat started by main() carries,
 // with its folder denied to reads; chatArgs alone passes none
 const ISOLATED = (home, model = backends.PINNED_MODEL, audit = null, typed = null, shape = null) => ['--tools', ...backends.SUT_TOOLS, '--allowedTools', ...backends.SUT_TOOLS, ...TOOL_NAMES, '--disallowedTools', 'Bash', ...backends.WEB_TOOLS, ...backends.isolationArgs({ runRoot: path.join(home, 'aegis-asks'), ...(shape ? { caseDirs: [path.dirname(shape)] } : {}), mcpConfig: mcpConfig({ auditFile: audit, typedFile: typed }), ...(typed || shape ? { hooks: { ...(typed ? typedHooks(typed) : {}), ...(shape ? shapeHooks(shape) : {}) } } : {}) }), '--model', model];
-const shapeOf = (argv) => JSON.parse(argv[argv.indexOf('--settings') + 1]).hooks.Stop[0].hooks[0].args[1];
+// null in the chat in the asker's voice, which carries no shape hook (code review 1, finding 5)
+const shapeOf = (argv) => { const stop = JSON.parse(argv[argv.indexOf('--settings') + 1]).hooks.Stop; return stop ? stop[0].hooks[0].args[1] : null; };
 function auditOf(argv) {
   const server = JSON.parse(argv[argv.indexOf('--mcp-config') + 1]).mcpServers['aegis-tools'];
   const audit = server.args[server.args.indexOf('--audit') + 1];

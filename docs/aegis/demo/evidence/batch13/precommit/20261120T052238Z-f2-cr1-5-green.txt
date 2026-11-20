@@ -1,0 +1,25 @@
+staged for commit "f2-cr1-5-green" on worktree-agent-afa9f66b87844939d at parent e94854e5:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/breaker/f2-cr1-5-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-5-green.txt
+M	scripts/aegis-chat.js
+M	scripts/aegis-chat.test.js
+M	scripts/ask-aegis.test.js
+M	scripts/demo/customer-desk.test.js
+M	scripts/demo/shape-check.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/customer-desk.test.js
+    ⚠️  WARN  Line 211: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

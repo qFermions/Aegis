@@ -95,7 +95,9 @@ function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
   }
   // the shape check (batch 13): a faulty answer goes back to the session at most twice per message; after that the hook
   // shows the fault to the person under the answer (the chat's screen is claude's, not this launcher's)
-  const shapeFile = shapeCheck.newShapeFile();
+  // In the asker's voice (--reply-to asker) every answer is the reply to the person who asked, with no mode line by this
+  // chat's own instruction, and no shape fault fits a reply: that chat carries no shape hook (code review 1, finding 5).
+  const shapeFile = replyTo === 'asker' ? null : shapeCheck.newShapeFile();
   io.out(`${tools ? NOTICE_TOOLS : NOTICE}\n`);
   const backend = deps.backend || { command: 'claude', prefixArgs: [] };
   const spawn = deps.spawn || childProcess.spawn;

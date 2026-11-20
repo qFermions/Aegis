@@ -20,8 +20,12 @@ const { askFirstProblems } = require('./senior-rules.js');
 const { answerMode, BUDGETS, MODE_NAMES } = require('./expert-rules.js');
 const closing = require('../eval/judged/checks.js');
 
-const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions']);
+// mode-not-named and card-not-found (the breaker's F2): an answer whose mode or card the readers cannot read is sent back
+// too; the readers themselves are not loosened, so the desk's and the judged mode rows accept no more than before.
+const FAULT_IDS = Object.freeze(['card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions', 'mode-not-named', 'card-not-found']);
 const MAX_SENDS = 2;
+// The four first lines the format gives (docs/aegis/answer-format.md, section 9), exactly.
+const MODE_LINES = Object.freeze(['Mode: Fix card', 'Mode: Engineer answer', 'Mode: Incident answer', 'Mode: Ask first']);
 
 // '' when the closing section is whole; else what is missing. Whole: its heading, and either the no-change line inside it
 // or lines that name "Runs it:" (a person, not Aegis), "Confirms first:" and "Verify:", the parts the judged
@@ -39,28 +43,43 @@ function closingMissing(text) {
 }
 const splitLines = (lines) => closing.splitClosing(lines.join('\n')).closing;
 
+// The line without its trailing spaces and tabs, in one pass (the pattern /[ \t]+$/ is quadratic on a long run of spaces
+// with text after it).
+function trimSpacesTabs(s) {
+  let end = s.length;
+  while (end > 0 && (s[end - 1] === ' ' || s[end - 1] === '\t')) end -= 1;
+  return s.slice(0, end);
+}
+
 // The faults of an answer, in FAULT_IDS order: [{ id, detail }]. detail holds the measured number and the limit, never the
 // answer's own words.
 function shapeFaults(answer) {
   if (typeof answer !== 'string' || answer.trim() === '') return [];
+  // CR-only and CRLF line ends are read as lines (the breaker's F2)
+  const text = answer.replace(/\r\n?/g, '\n');
   const out = [];
-  const card = fixCard(answer);
+  const card = fixCard(text);
   if (card.present) {
     const limit = BUDGETS['fix-card'];
     if (card.words > limit) out.push({ id: 'card-over-150', detail: `the Fix card has ${card.words} words; the limit is ${limit}` });
     const over = slotsOver(card);
     if (over.length) out.push({ id: 'card-slot-over-budget', detail: over.join('; ') });
   }
-  const mode = answerMode(answer);
+  const mode = answerMode(text);
   const kind = [mode.named, mode.shown].find((m) => m === 'engineer' || m === 'incident');
-  const missing = kind ? closingMissing(answer) : '';
+  const missing = kind ? closingMissing(text) : '';
   if (missing) out.push({ id: 'closing-block-missing', detail: `this ${MODE_NAMES[kind]} ${missing}` });
-  if (mode.named === 'ask-first' || mode.shown === 'ask-first') {
+  // only when the mode line names Ask first: a reply or a prose follow-up that asks two things is not an Ask first
+  // answer (code review 1, finding 5)
+  if (mode.named === 'ask-first') {
     // askFirstProblems states the question marks as "<n> question marks, not one"
-    const marks = askFirstProblems(answer).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
+    const marks = askFirstProblems(text).map((p) => /^(\d+) question marks, not one$/.exec(p)).find(Boolean);
     if (marks && Number(marks[1]) > 1) out.push({ id: 'ask-first-several-questions', detail: `this Ask first answer has ${marks[1]} question marks; it must be one question` });
   }
-  return out;
+  const first = trimSpacesTabs(text.split('\n').find((l) => l.trim() !== '') || '');
+  if (!MODE_LINES.includes(first)) out.push({ id: 'mode-not-named', detail: 'its first line is not one of the four mode lines, exactly as the format writes them' });
+  else if (first === 'Mode: Fix card' && !card.present) out.push({ id: 'card-not-found', detail: 'its mode line names a Fix card, and no card is found under a heading line that is exactly "## Fix"' });
+  return out.sort((a, b) => FAULT_IDS.indexOf(a.id) - FAULT_IDS.indexOf(b.id));
 }
 
 // What each fault asks the session to do, in the format's own words.
@@ -70,6 +89,8 @@ const HOW = Object.freeze({
   'card-slot-over-budget': 'Cut each part named to its slot and move what does not fit to ## Details.',
   'closing-block-missing': 'Right after the mode\'s own section and before ## Details, add a section headed exactly "## Human-run and read-back" with one line per change you advise: "- **<the change>.** Runs it: <a role, never Aegis>. Confirms first: <what they check or get first>. Verify: <what shows it worked>." When you advise no change yet, its one line is "- No change is advised yet, so nothing is run and nothing is read back."',
   'ask-first-several-questions': 'Ask exactly one question (one question mark, at most 60 words) and nothing else.',
+  'mode-not-named': `Make the very first line exactly one of these, with nothing else on it and nothing before it: ${MODE_LINES.map((l) => `"${l}"`).join(', ')}.`,
+  'card-not-found': `Right after the mode line, put the card under a heading line that is exactly "## Fix", then its six parts in order, each on a line that starts with its label: ${PARTS.map((p) => `**${p.label}:**`).join(', ')}.`,
 });
 
 // The text sent back to the session: the rule ids, the measured numbers against the limits, the slot names, what to do.

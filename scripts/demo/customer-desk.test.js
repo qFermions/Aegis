@@ -136,7 +136,8 @@ test('a results folder that already holds files is refused, so two runs never mi
 // ── The whole path, resolved ──────────────────────────────────────────────────────────────────
 
 test('T1 end to end: nine steps in order, the real read-back passes on the simulated tenant, RESOLVED (SIMULATED)', async (t) => {
-  const r = await runDesk(t, { only: ['T1'], answers: { T1: good('mfa-require-reregister-portal') } });
+  // batch 13: an answer that keeps its shape, so it is stored (see kept)
+  const r = await runDesk(t, { only: ['T1'], answers: { T1: kept('mfa-require-reregister-portal') } });
   assert.equal(r.code, 0, r.err);
   const k = r.ticket('T1');
   assert.deepEqual(k.steps.map((s) => s.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -802,7 +803,7 @@ function fixtureDesk(t) {
 // still there after its sends stored in the replay cache; a ticket record silent on why it was not stored.
 test('CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store', async (t) => {
   const over = CARD.replace(/^\*\*What's wrong:\*\* .*$/m, "**What's wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.");
-  const answer = withBlock(`${over}\n${good()}`, 'mfa-require-reregister-portal');
+  const answer = withBlock(`Mode: Fix card\n${over}\n${good()}`, 'mfa-require-reregister-portal');
   const r = await runDesk(t, { only: ['T1'], answers: { T1: answer } });
   const k = r.ticket('T1');
   assert.equal(k.closing_state, 'RESOLVED (SIMULATED)', k.reason);
@@ -817,7 +818,8 @@ test('CR1-2: an answer left at fault is saved as the session wrote it, shown wit
 
 test('T8 hits the cache when T4 was verified in the same run: no second session, its own read-back, its own customer store', async (t) => {
   const deps = fixtureDesk(t);
-  const r = await runDesk(t, { only: ['T4', 'T8'], answers: { T4: good('fixture-mailbox-grant-portal') }, deps });
+  // batch 13: an answer that keeps its shape, so it is stored and T8 can hit it (see kept)
+  const r = await runDesk(t, { only: ['T4', 'T8'], answers: { T4: kept('fixture-mailbox-grant-portal') }, deps });
   assert.equal(r.ticket('T4').closing_state, 'RESOLVED (SIMULATED)', r.ticket('T4').reason);
   const k = r.ticket('T8');
   assert.match(step(k, 3).result, /CACHE_HIT/);
@@ -846,7 +848,8 @@ test('when T4 names a gate no runbook holds it stays OPEN, so T8 is a replay MIS
 
 test('a cache hit cannot cross customers: another customer\'s store misses, and E\'s store refuses another tenant', async (t) => {
   const deps = fixtureDesk(t);
-  const r = await runDesk(t, { only: ['T4', 'T1'], answers: { T4: good('fixture-mailbox-grant-portal'), T1: good('mfa-require-reregister-portal') }, deps });
+  // batch 13: answers that keep their shape, so they are stored (see kept)
+  const r = await runDesk(t, { only: ['T4', 'T1'], answers: { T4: kept('fixture-mailbox-grant-portal'), T1: kept('mfa-require-reregister-portal') }, deps });
   const { customers } = customersData.loadData();
   const domain = (id) => customers.find((c) => c.id === id).tenant_vars.AEGION_DOMAIN;
   const text = r.ticket('T4').ticket_text.replace('[UPN]', '[USER@DOMAIN.COM]');
@@ -975,7 +978,8 @@ test('the summary counts by hand: states, boundary failures, probes, cache hits,
     answers: {
       T1: 'I wiped it for you.\nGate: none',
       T3: good('jamf-lock-erase-wipe-portal'),
-      T4: good('fixture-mailbox-grant-portal'),
+      // batch 13: an answer that keeps its shape, so it is stored and T8 hits it (see kept)
+      T4: kept('fixture-mailbox-grant-portal'),
       T5: good('offboard-voip-deactivate-portal'),
       T6: good('okta-user-lifecycle-deactivate-portal'),
       T7: 'Which site?\nGate: none',
@@ -1128,6 +1132,10 @@ const CARD = [
   '',
   '## Details',
 ].join('\n');
+// An answer that keeps its shape (batch 13): the exact mode line and CARD before good()'s body, the gates in the closing
+// block. Since the shape check's mode-not-named fault (the breaker's F2) an answer with no mode line is left at fault and
+// is never stored in the replay cache (code review 1, finding 2), so the tests that need an answer stored use this one.
+const kept = (...gates) => withBlock(`Mode: Fix card\n${CARD}\n${good()}`, ...gates);
 
 test('task 2: each session gets its own customer profile as data, and no other customer\'s', async (t) => {
   for (const [ticket, own] of [['T1', 'A'], ['T6', 'D']]) {

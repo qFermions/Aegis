@@ -32,7 +32,9 @@ const { shapeHooks } = require('./demo/shape-check.js');
 const FAKE = path.join(__dirname, 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const SCRIPT = path.join(__dirname, 'ask-aegis.js');
 
+// batch 13: the exact mode line first, so the shape check (its mode-not-named fault) leaves the answer as it is
 const NEW_ANSWER = [
+  'Mode: Fix card',
   '## Fix',
   "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.",
   '**Do this:**',

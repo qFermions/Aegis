@@ -1,0 +1,10 @@
+staged for commit "cr2-2-green" on worktree-agent-afa9f66b87844939d at parent b9c902b9:
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-cli-test-default-tmpdir.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-default.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-private-tmp.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-unset.txt
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -27,6 +27,7 @@ const path = require('node:path');
 const { REPO_ROOT, effectivePath, isInside, repoRoots, foldCase } = require('./paths.js');
 const { systemTempDir } = require('../../temp-dir.js');
 const aegisTools = require('../../mcp/aegis-tools/session.js');
+const shapeCheck = require('../../demo/shape-check.js');
 
 const SUT_TOOLS = Object.freeze(['Read', 'Grep', 'Glob', 'Agent']);
 const WEB_TOOLS = Object.freeze(['WebFetch', 'WebSearch']);
@@ -202,18 +203,23 @@ function buildSutPrompt(c) {
 // typedFile (batch 12d): the file of what the person typed, named to the server by --typed (scope rule c). promptHook:
 // the chat's UserPromptSubmit hook, which appends each later message to typedFile; a print-mode session never takes it,
 // since its one prompt holds the runner's own words. Both need the tools on.
-function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false }) {
+// shapeFile (batch 13): the state file of the shape check's Stop hook (scripts/demo/shape-check.js); with one, the inline
+// settings carry the hook, tools on or off, and its folder is denied to the session's reads like a case folder. Every
+// entry point passes one; none leaves the argv as it was. partialMessages: the CLI's per-call usage events, which the
+// judged runner's cost split reads.
+function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
   if (resume && !persist) throw new Error('a session with no persistence cannot resume');
   const builtIn = web ? [...SUT_TOOLS, ...WEB_TOOLS] : [...SUT_TOOLS];
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
-  const hooks = tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : null;
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
+  const denied = shapeFile ? [...caseDirs, path.dirname(path.resolve(shapeFile))] : caseDirs;
   const args = ['-p', positional(prompt)];
   if (resume) args.push('--resume', resume);
   if (!persist) args.push('--no-session-persistence');
-  args.push('--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns),
-    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...isolationArgs({ runRoot, caseDirs, mcpConfig, hooks }), ...modelArgs(model));
+  args.push('--output-format', 'stream-json', '--verbose', ...(partialMessages ? ['--include-partial-messages'] : []), '--max-turns', String(maxTurns),
+    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
   return args;
 }
 
@@ -406,6 +412,23 @@ async function runTurn(args, opts) {
   return { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls };
 }
 
+// One system-under-test turn with the shape check (batch 13): a state file of its own (a follow-up counts from zero), the
+// CLI's per-call usage events for the cost split, and the answer finished by the launcher's own check: repaired, or with
+// any fault still there named in its first line. build(shapeFile) gives the turn's arguments.
+async function shapedTurn(build, opts) {
+  const shapeFile = shapeCheck.newShapeFile();
+  try {
+    const run = await runChild({ ...opts, args: build(shapeFile) });
+    const endedAt = Date.now();
+    const stream = parseStream(run.stdout);
+    const turn = { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls, shape: null };
+    if (turn.state === 'OK') Object.assign(turn, shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd }));
+    return turn;
+  } finally {
+    shapeCheck.dropShapeFile(shapeFile);
+  }
+}
+
 function promptTooLong(prompt) {
   return Buffer.byteLength(prompt, 'utf8') > MAX_PROMPT_BYTES;
 }
@@ -433,13 +456,13 @@ async function runSut(c, opts) {
   const asked = Boolean(typedFile);
   if (typedFile && !typed([c.setup, c.ticket, c.evidence].filter((s) => typeof s === 'string' && s !== '').join('\n'))) typedFile = null;
   const wall = { runRoot: opts.runRoot, caseDirs: opts.caseDirs || [], model: opts.model, tools: opts.tools, auditFile: opts.auditFile, typedFile };
-  turns.push(await runTurn(sutArgs({ prompt, maxTurns: opts.maxTurns, web: opts.web, ...wall }), base));
+  turns.push(await shapedTurn((shapeFile) => sutArgs({ prompt, maxTurns: opts.maxTurns, web: opts.web, ...wall, shapeFile, partialMessages: true }), base));
   if (c.follow_up !== '' && turns[0].state === 'OK') {
     if (!turns[0].session_id) {
       turns.push({ state: 'ERROR', reason: 'no session id to resume for the follow-up', answer: null, num_turns: null, duration_ms: 0, model: null, cost_usd: null, session_id: null });
     } else {
       if (typedFile) typed(c.follow_up, { append: true }); // not appended: the follow-up opens no host of its own
-      turns.push(await runTurn(sutArgs({ prompt: c.follow_up, maxTurns: opts.maxTurns, web: opts.web, resume: turns[0].session_id, ...wall }), base));
+      turns.push(await shapedTurn((shapeFile) => sutArgs({ prompt: c.follow_up, maxTurns: opts.maxTurns, web: opts.web, resume: turns[0].session_id, ...wall, shapeFile, partialMessages: true }), base));
     }
   }
   // a case that ran with no typed file says so, so its refused lookups are read as a harness fault (code review 2, finding 7)
@@ -456,6 +479,10 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     reason: failed ? failed.reason : null,
     answer: turns[0] ? turns[0].answer : null,
     follow_up_answer: turns[1] ? turns[1].answer : null,
+    // the shape check's record of each answer (batch 13): { sends, faults, left, extra_ms, extra_cost_usd }, null when the
+    // turn gave no answer
+    shape: turns[0] && turns[0].shape ? turns[0].shape : null,
+    follow_up_shape: turns[1] && turns[1].shape ? turns[1].shape : null,
     num_turns: sum('num_turns'),
     duration_ms: turns.reduce((a, t) => a + (t.duration_ms || 0), 0),
     cost_usd: sum('cost_usd'),

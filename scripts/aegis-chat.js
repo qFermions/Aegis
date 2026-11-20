@@ -27,6 +27,7 @@ const { REPO_ROOT, ASKS_DIR, homeOf, sessionEnv, setupBlock, protect } = require
 const fs = require('node:fs');
 const paths = require('./eval/judged/paths.js');
 const { writeTyped } = require('./mcp/aegis-tools/session.js');
+const shapeCheck = require('./demo/shape-check.js');
 
 const NOTICE = 'This Aegis chat reads only: Aegis can read its runbooks and answer your questions, and it cannot run commands, change files or change anything in your systems; a person does every change.';
 // With the read-only tool server on (batch 12, task 5), the chat can also make public lookups; the notice says so.
@@ -45,8 +46,10 @@ const ASKER_VOICE = [
 // tools and auditFile: the read-only tool server (batch 12, task 5), on by default
 // typedFile (batch 12d): what the person typed, for the server's scope: the setup, then each message the person sends,
 // appended by the UserPromptSubmit hook the session's inline --settings carries (promptHook)
-function chatArgs(setup, asksRoot, replyTo = null, model = null, { tools = true, auditFile = null, typedFile = null } = {}) {
-  const desk = backends.sutArgs({ prompt: '', persist: false, runRoot: asksRoot, model, tools, auditFile, typedFile, promptHook: true });
+// shapeFile (batch 13): the shape check's state file; its Stop hook counts the sends of each message apart (by the CLI's
+// prompt id), so each new message starts at zero
+function chatArgs(setup, asksRoot, replyTo = null, model = null, { tools = true, auditFile = null, typedFile = null, shapeFile = null } = {}) {
+  const desk = backends.sutArgs({ prompt: '', persist: false, runRoot: asksRoot, model, tools, auditFile, typedFile, promptHook: true, shapeFile });
   const args = desk.slice(desk.indexOf('--tools'));
   const appended = [...(setup && setup.trim() ? setupBlock(setup, 'session') : []), ...(replyTo === 'asker' ? [ASKER_VOICE] : [])];
   return appended.length ? [...args, '--append-system-prompt', appended.join('\n')] : args;
@@ -86,6 +89,9 @@ function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
       }
     }
   }
+  // the shape check (batch 13): a faulty answer goes back to the session at most twice per message; after that the hook
+  // shows the fault to the person under the answer (the chat's screen is claude's, not this launcher's)
+  const shapeFile = shapeCheck.newShapeFile();
   io.out(`${tools ? NOTICE_TOOLS : NOTICE}\n`);
   const backend = deps.backend || { command: 'claude', prefixArgs: [] };
   const spawn = deps.spawn || childProcess.spawn;
@@ -100,6 +106,7 @@ function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
     const dropTyped = () => { if (typedFile) try { fs.unlinkSync(typedFile); } catch { /* gone already */ } };
     const tidy = () => {
       dropTyped();
+      shapeCheck.dropShapeFile(shapeFile);
       if (!auditFile) return;
       let size = 0;
       try { size = fs.statSync(auditFile).size; } catch { /* never written */ }
@@ -139,7 +146,7 @@ function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
     process.on('SIGTERM', stop);
     const failed = (e) => { io.err(`aegis-chat: could not start claude (${e.code || 'error'}). Is Claude Code installed? Type claude once to install it and sign in.\n`); finish(2); };
     try {
-      child = spawn(backend.command, [...(backend.prefixArgs || []), ...chatArgs(setup, path.join(homeOf(env), ASKS_DIR), replyTo, model, { tools, auditFile, typedFile })], { cwd: REPO_ROOT, env: sessionEnv(env), stdio: 'inherit', shell: false });
+      child = spawn(backend.command, [...(backend.prefixArgs || []), ...chatArgs(setup, path.join(homeOf(env), ASKS_DIR), replyTo, model, { tools, auditFile, typedFile, shapeFile })], { cwd: REPO_ROOT, env: sessionEnv(env), stdio: 'inherit', shell: false });
     } catch (e) { failed(e); return; }
     child.on('error', failed);
     child.on('exit', (code) => finish(code === null ? 2 : code));

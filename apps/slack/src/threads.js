@@ -1,7 +1,7 @@
 'use strict';
 // threads.js: the thread records (batch 15, apps/slack/DESIGN.md). A thread is keyed by team id, channel and the
-// thread's root ts, and holds its messages in order: what the asker wrote (after protect()) and what a person posted
-// after review. One JSON file per thread under <state folder>/threads, mode 0600, the folder 0700.
+// thread's root ts, and holds its messages in order: what the asker and anyone else in the thread wrote (after protect(),
+// with the Slack user id) and what a person posted after review. One JSON file per thread under <state folder>/threads, mode 0600, the folder 0700.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -43,9 +43,9 @@ class ThreadStore {
 
   get(key) { return readJson(this.file(key)); }
 
-  append(key, kind, { ts = null, text = '' } = {}) {
+  append(key, kind, { ts = null, user = null, text = '' } = {}) {
     const record = this.get(key) || { key, messages: [] };
-    record.messages.push({ kind, ts, text: String(text), at: new Date().toISOString() });
+    record.messages.push({ kind, ts, user, text: String(text), at: new Date().toISOString() });
     writePrivate(this.file(key), record);
     return record;
   }

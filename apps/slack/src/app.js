@@ -5,7 +5,8 @@
 // customer is the one whose team id the event's envelope carries, the only tenant guard. Nothing at all happens (no lookup,
 // no session, no file) for a team no customer has, a channel that is not that customer's help channel, a bot message, an
 // edit or any other subtype (a file share is a message), a reply in a thread this app never started, an event seen
-// before, or an empty message.
+// before, or an empty message. A reply by someone other than the person who started the thread is kept in the thread
+// record as data and starts nothing else.
 // For each new message: protect() (a credential stops the turn, nothing is stored or sent; emails and phone numbers become
 // placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
 // fetched into a folder of this customer's own, one sealed session (session.js), and a draft in the outbox. Nothing is
@@ -61,14 +62,22 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const text = String(event.text || '').trim();
     if (!text && !files.length) return;
 
+    // a reply by anyone but the person who started the thread is kept as data and starts nothing: no lookup keyed to them,
+    // no session for a message that asked nothing of Aegis
+    const starter = thread && thread.messages.find((m) => m.kind === 'asker');
+    if (starter && starter.user && starter.user !== event.user) {
+      const kept = protect(text);
+      threads.appendAsker(key, { ts: event.ts, user: event.user, text: kept.blocked ? NOT_STORED : kept.text });
+      return;
+    }
     const base = { customerId: customer.id, threadKey: key, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts, messageTs: event.ts };
     const safe = protect(text);
     if (safe.blocked) {
-      threads.appendAsker(key, { ts: event.ts, text: NOT_STORED });
+      threads.appendAsker(key, { ts: event.ts, user: event.user, text: NOT_STORED });
       outbox.add({ ...base, askerReply: '', itNote: `The new message held a value Aegis never keeps (${safe.blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message held a value Aegis never keeps (${safe.blocked.join('; ')})`] });
       return;
     }
-    threads.appendAsker(key, { ts: event.ts, text: safe.text });
+    threads.appendAsker(key, { ts: event.ts, user: event.user, text: safe.text });
 
     const problems = [];
     const attempt = async (what, fn, fallback) => {

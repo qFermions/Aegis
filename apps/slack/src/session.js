@@ -61,7 +61,12 @@ const FRAMING = [
 // input: { customer, thread, message, lookups, guides, attachments }; the prompt names no customer.
 function buildTurnPrompt({ thread, message, lookups, guides = [], attachments = [] }) {
   const prior = thread && Array.isArray(thread.messages) ? thread.messages : [];
-  const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${m.kind === 'posted' ? 'posted in the thread by a person after review' : 'from the asker'}`, `earlier message ${i + 1}`, m.text));
+  const starter = (prior.find((m) => m.kind === 'asker') || {}).user;
+  const who = (m) => {
+    if (m.kind === 'posted') return 'posted in the thread by a person after review';
+    return starter && m.user && m.user !== starter ? 'from another person in the thread' : 'from the asker';
+  };
+  const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${who(m)}`, `earlier message ${i + 1}`, m.text));
   const tail = [
     block('The new message, from the asker', 'the new message', message),
     block('Lookups the app ran before this session', 'lookups', lookupsText(lookups)),

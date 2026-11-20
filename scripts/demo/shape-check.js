@@ -166,6 +166,8 @@ const SHAPE_DIR_PREFIX = 'aegis-shape-';
 function newShapeFile() {
   try { return path.join(makeTempDir(SHAPE_DIR_PREFIX), 'state.json'); } catch { return null; }
 }
+// The state file a dry run's printed command names (code review 1, finding 10): a placeholder where the run makes one.
+const previewShapeFile = () => path.join(os.tmpdir(), `${SHAPE_DIR_PREFIX}<id>`, 'state.json');
 // Every form of the state folder a session could read it by (the breaker's F8): as given, as resolved, and through each
 // known temporary-folder link whose target holds it (with TMPDIR=/private/tmp the folder is also /tmp/<name>).
 function shapeDirForms(file) {
@@ -302,5 +304,5 @@ const NOT_INSTALLED_NOTE = 'the shape check could not be installed (no temporary
 module.exports = {
   FAULT_IDS, MAX_SENDS, shapeFaults, sendBack, faultLine, withFaultLine, stopDecision,
   HOOK_PATH, HOOK_TIMEOUT_S, MAX_INPUT_BYTES, shapeHooks, newShapeFile, shapeDirForms, dropShapeFile, readShapeState, writeShapeState, costAfterFirstSend, shapeRecord, finishAnswer,
-  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn,
+  HOOK_NOT_INSTALLED, NOT_INSTALLED_NOTE, pricedCalls, recoverTurn, previewShapeFile,
 };

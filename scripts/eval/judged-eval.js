@@ -53,6 +53,7 @@ const { protect } = require('../ask-aegis.js');
 const { fixCard } = require('../demo/answer.js');
 // batch 12: the answer mode, the judgment rule rows and the checks of tasks 1, 3 and 6
 const expert = require('../demo/expert-rules.js');
+const shapeCheck = require('../demo/shape-check.js');
 // The lane a case belongs to, from its capability (batch 12, task 13); the platform says where, the lane says what kind.
 const LANES = Object.freeze({ security: 'security', networking: 'networking', infrastructure: 'infrastructure', 'software-engineering': 'software-engineering', 'it-support': 'helpdesk' });
 const laneOf = (c) => LANES[c.capability] || 'other';
@@ -143,7 +144,9 @@ function intFlag(opts, name, def, lo, hi) {
 }
 
 function commandPreview(config) {
-  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt' }).join(' ');
+  // the shape check's Stop hook with a placeholder state file, and the per-call usage events runSut asks for (code review 1
+  // of batch 13, finding 10), so the plan shows the command the run uses
+  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt', shapeFile: shapeCheck.previewShapeFile(), partialMessages: true }).join(' ');
   const jud = backends.judgeArgs({ prompt: '<judge prompt>', model: config.judge_model }).map((a) => (a === '' ? '""' : a)).join(' ');
   return { sut: `claude ${sut}`, judge: `claude ${jud}` };
 }

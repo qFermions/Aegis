@@ -151,7 +151,8 @@ function dryRun(selected, customers, dir, io, args) {
     io.out(`${t.id}  ${c.label}: ${t.title}\n    expected: ${t.expected_path}\n`);
   }
   io.out(`Allowance: up to ${sessions} Aegis sessions on your subscription, about ${(sessions * USD_PER_SESSION).toFixed(2)} US dollars of allowance at the ${USD_PER_SESSION.toFixed(2)} per session in docs/evidence/runtime-smoke.md. A cache hit starts no session.\n`);
-  io.out(`Each session: claude ${sessionArgs('<ticket>', dir, '<ticket folder>/<ticket>-debug.log', args.budget === null ? null : '<what is left>', args.model, args.tools !== false).join(' ')}\n`);
+  // the shape check's Stop hook with a placeholder state file (code review 1 of batch 13, finding 10)
+  io.out(`Each session: claude ${sessionArgs('<ticket>', dir, '<ticket folder>/<ticket>-debug.log', args.budget === null ? null : '<what is left>', args.model, args.tools !== false, shapeCheck.previewShapeFile()).join(' ')}\n`);
   if (args.budget !== null) io.out(`Limit: ${args.budget.toFixed(2)} US dollars, ${(args.spent || 0).toFixed(2)} already spent. The run stops before a ticket that could pass it.\n`);
   io.out(`${render.SENTENCE}\n`);
   return 4;
@@ -193,7 +194,7 @@ function sessionEnv(env) {
 // tools: the read-only tool server (batch 12, task 5), on by default; its calls are audited beside the ticket's debug log,
 // and what the person typed goes to it in the typed file there (batch 12d).
 const typedFileFor = (debugFile) => debugFile.replace(/-debug\.log$/, '-typed.txt');
-// shapeFile (batch 13): the shape check's state file; the dry run's preview names none. typed (batch 13): false when the
+// shapeFile (batch 13): the shape check's state file; the dry run's preview names a placeholder. typed (batch 13): false when the
 // typed file could not be written, so the session names none
 function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true, shapeFile = null, typed = true) {
   const auditFile = debugFile.replace(/-debug\.log$/, '-tool-audit.jsonl');

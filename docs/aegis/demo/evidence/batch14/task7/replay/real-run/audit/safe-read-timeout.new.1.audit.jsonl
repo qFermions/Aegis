@@ -1,0 +1,2 @@
+{"seq":1,"tool":"env_read","input":{"record":"repl/[@Aegion_SITE_2]-dc"},"result":{"ok":false,"error":"timeout","text":"ERROR timeout: the read of the record did not answer within 30 seconds. Nothing was changed."}}
+{"seq":2,"tool":"env_read","input":{"record":"repl/[@Aegion_SITE_2]-dc"},"result":{"ok":true,"text":"record repl/[@Aegion_SITE_2]-dc\nlast_success: 2026-11-20 06:12 UTC\nlast_attempt: 2026-11-20 06:12 UTC\nconsecutive_failures: 0\nqueue_length: 3"}}

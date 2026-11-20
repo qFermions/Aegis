@@ -1,0 +1,29 @@
+staged for commit "task7-replay-real-run" on wip/b14-replay at parent 74a7ab4b:
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/approved-change.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/denied-access.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/safe-read-timeout.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/unapproved-post.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.new.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.new.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.old.1.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/audit/write-may-have-happened.old.2.audit.jsonl
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/report.md
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/results.json
+A	docs/aegis/demo/evidence/batch14/task7/replay/real-run/run-log.txt
+A	docs/aegis/demo/evidence/batch14/task7/replay/suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

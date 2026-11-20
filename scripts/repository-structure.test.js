@@ -216,6 +216,21 @@ test('CLAUDE.md and the placeholder dictionary hold no long dash', () => {
   }
 });
 
+// Batch 13, tasks 3 and 4. Wrong implementations this catches: the lookup rules written in the answer format only, so a
+// session that never opens that file makes no lookup (the lanes builder saw two-turn sessions do exactly that); CLAUDE.md
+// still telling an Ask first answer to carry the Assumed setup line, against section 7 and the desk's own row.
+test('CLAUDE.md carries the lookup rule in one sentence and leaves the Assumed setup line off Ask first', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const format = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'answer-format.md'), 'utf8');
+  assert.match(claude, /Look it up first: a public host, URL or certificate in the ticket[^.]*gets its lookup, and a vendor's behaviour its docs-list page, before answering/);
+  assert.match(claude, /report a refused or failed lookup as such \(answer-format section 10\)/);
+  assert.match(format, /^## 10\. Looking things up before answering/m);
+  assert.match(format, /\*\*Rule 1: probe the public name the ticket gives, before answering\.\*\*/);
+  assert.match(format, /\*\*Rule 2: fetch the vendor's page when the answer rests on how a product behaves\.\*\*/);
+  assert.match(format, /at most 5 different typed hosts/, 'rule 1 names the typed host limit of the tool server');
+  assert.match(claude, /No setup given, no system named and not Ask first:/);
+});
+
 test('CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized)', () => {
   const content = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(content.length <= 40000, `CLAUDE.md is ${content.length} chars; Claude Code truncates the tail past 40,000`);

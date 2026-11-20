@@ -99,3 +99,30 @@ test('post: refused unless approved and a client is named; an approved draft is 
   assert.equal((await w.run(['post', w.draft.id], {}, { poster })).code, 1, 'never posted twice');
   assert.equal(poster.calls.length, 2);
 });
+
+// Breaker N2. Wrong implementation it catches: post with no lock between reading the draft and marking it posted, so two
+// runs at once both see it approved and both post it; and a lock that a failed post never releases, so a draft whose post
+// failed before anything went out can never be posted.
+test('two posts of one approved draft at once: one posts it, the other is refused and posts nothing', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const calls = [];
+  const poster = { postMessage: async (m) => { calls.push(m); await gate; return { ts: `1700000001.00000${calls.length}` }; } };
+  const runs = [w.run(['post', w.draft.id], {}, { poster }), w.run(['post', w.draft.id], {}, { poster })];
+  for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
+  open();
+  const [a, b] = await Promise.all(runs);
+  assert.equal(calls.filter((m) => m.thread_ts).length, 1, 'the reply went to the thread once');
+  assert.equal(calls.length, 2, 'one reply and one IT note');
+  assert.deepEqual([a.code, b.code].sort(), [0, 1], a.err + b.err);
+  assert.match((a.code ? a : b).err, /being posted by another run/);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+  assert.equal((await w.run(['post', w.draft.id], {}, { poster })).code, 1, 'and never again after');
+
+  const w2 = world();
+  await w2.run(['approve', w2.draft.id, '--by', 'tech-1']);
+  assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
+  assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: fakePoster() })).code, 0, 'a post that failed before anything went out can be tried again');
+});

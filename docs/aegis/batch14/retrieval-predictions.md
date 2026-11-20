@@ -1,6 +1,6 @@
 # Retrieval experiment: predictions (batch 14, task 6)
 
-Written 2026-11-20 by the boss, after the evaluator was frozen (`2ce5e66a`) and before any candidate existed or ran.
+Written 2026-11-20 by the boss, after the evaluator was frozen (`2ce5e66a`), while the three candidate builders had just started and before any candidate was committed or ran.
 
 ## A prior from runs already saved (no new session)
 

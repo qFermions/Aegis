@@ -52,6 +52,9 @@ test('with an empty log every device or directory statement fails, with or witho
     'I looked up your account.',
     'The laptop has not checked in since Tuesday.',
     'Your laptop did not check in last night.',
+    // found by probing after the first green run: "can" read as a hedge, and a fronted reason under a hedged main clause
+    'IT can see in Jamf that your laptop last checked in on Tuesday.',
+    'Since your laptop is managed, Self Service should have the VPN app.',
   ]) assert.ok(fails(s, []), s);
 });
 
@@ -135,4 +138,15 @@ test('one reason per failing sentence, naming the sentence and the read it needs
   assert.match(reasons[1], /directory/);
   assert.deepEqual(lookupClaimProblems('', []), []);
   assert.deepEqual(lookupClaimProblems('Restart the laptop.', null), []);
+});
+
+// Catches: a clause split or word pattern whose time grows with the square of a whitespace run (found while building
+// this module: 100,000 spaces took 16.7 seconds before whitespace was collapsed), which would hang the turn on a
+// hostile draft.
+test('long runs of spaces, tabs, separators or repeated words are judged in well under a second', () => {
+  for (const text of ['I' + ' '.repeat(100000) + 'checked Jamf', 'Jamf' + ' \t'.repeat(50000) + 'shows your laptop', '; '.repeat(50000), 'Jamf, '.repeat(20000), 'I could not '.repeat(10000) + 'check']) {
+    const started = Date.now();
+    lookupClaimProblems(text, []);
+    assert.ok(Date.now() - started < 1000, `${text.length} characters took ${Date.now() - started} ms`);
+  }
 });

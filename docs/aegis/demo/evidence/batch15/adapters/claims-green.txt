@@ -1,0 +1,17 @@
+$ env TMPDIR=<tmp> node --test apps/slack/src/claims.test.js
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (11.316458ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.355666ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.18325ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.285625ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.131708ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.207833ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (22.829125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.545542
+exit 0

@@ -24,7 +24,7 @@ const keep = (d) => { made.push(d); return d; };
 const TEAM_A = 'T0AAAA1';
 const TEAM_B = 'T0BBBB2';
 // Two placeholder customers and a running app; options: autoPost, repoRoot (a charter root), adapters, runClaude.
-function world({ autoPost = false, repoRoot = keep(charterRoot(false)), adapters = fakeAdapters(), runClaude = fakeRunClaude() } = {}) {
+function world({ autoPost = false, repoRoot = keep(charterRoot(false)), adapters = fakeAdapters(), runClaude = fakeRunClaude(), deps: extra = {} } = {}) {
   const root = keep(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-app-')));
   for (const d of ['state', 'guides-a', 'guides-b', 'att']) fs.mkdirSync(path.join(root, d));
   const customer = (id, teamId, x) => ({ id, teamId, helpChannels: [`C0HELP${x}`], itChannel: `C0IT${x}`, guidesDir: path.join(root, `guides-${x.toLowerCase()}`), directory: { kind: 'fake', file: 'x' }, devices: { jamf: null, fleet: null } });
@@ -32,7 +32,7 @@ function world({ autoPost = false, repoRoot = keep(charterRoot(false)), adapters
   const receiver = new InjectingReceiver();
   const poster = fakePoster();
   const logger = silentLogger();
-  const deps = { authorize: async () => ({ botId: 'B0AEGIS', botUserId: 'U0AEGIS' }), logger, poster, ...adapters, attachmentsRoot: path.join(root, 'att'), session: { runClaude, lookupClaimProblems: adapters.lookupClaimProblems } };
+  const deps = { authorize: async () => ({ botId: 'B0AEGIS', botUserId: 'U0AEGIS' }), logger, poster, ...adapters, attachmentsRoot: path.join(root, 'att'), session: { runClaude, lookupClaimProblems: adapters.lookupClaimProblems }, ...extra };
   const app = createApp({ config, repoRoot, receiver, deps });
   return { root, config, receiver, poster, logger, adapters, runClaude, app, outbox: new Outbox(config.stateDir), threads: new ThreadStore(config.stateDir), deps, repoRoot };
 }
@@ -206,4 +206,32 @@ test('attachments: fetched into the customer\'s own folder for the turn, passed 
   assert.ok(destDir.startsWith(path.join(w.root, 'att', 'cust-a') + path.sep), destDir);
   assert.ok(!fs.existsSync(destDir), 'removed after the turn');
   assert.ok(w.runClaude.calls[0].prompt.includes(`| 1. queue.png (image/png, 10 bytes), saved at ${path.join(destDir, 'queue.png')}`));
+});
+
+// Catches: an app whose Web API client always talks to the real Slack, so an end to end run against a fake Slack would
+// still call slack.com (auth.test, chat.postMessage) with whatever token it holds (batch 15, the e2e builder).
+test('createApp points Bolt\'s Web API client where deps.clientOptions says', () => {
+  const w = world({ deps: { clientOptions: { slackApiUrl: 'http://127.0.0.1:9/api/' } } });
+  assert.equal(w.app.client.slackApiUrl, 'http://127.0.0.1:9/api/');
+  assert.equal(world().app.client.slackApiUrl, 'https://slack.com/api/', 'the real Slack when nothing is given');
+});
+
+// Catches: Bolt's Web API client handed to fetchImages as the file client (it has no download method, so every image a
+// person attaches is skipped), the bot token sent to a host the event names, and an image that was not read left out of
+// the draft, so a person approving it would not know the screenshot was never looked at (batch 15, the e2e builder).
+test('an image is downloaded from Slack\'s file URL with the bot token; a file that was not read is named in the draft\'s problems', async () => {
+  const PNG = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'images', 'one-pixel.png.b64'), 'utf8'), 'base64');
+  const TOKEN = 'fake-bot-' + 'token';
+  const { fetchImages: _fake, ...adapters } = fakeAdapters();
+  const fetched = [];
+  const fetch = async (url, init) => { fetched.push({ url: String(url), auth: init.headers.Authorization }); return new Response(PNG); };
+  const w = world({ adapters, deps: { fetch, authorize: async () => ({ botToken: TOKEN, botId: 'B0AEGIS', botUserId: 'U0AEGIS' }) } });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700001000.000100', text: 'see the screenshot', subtype: 'file_share', files: [
+    { id: 'F0001', name: 'queue.png', mimetype: 'image/png', size: PNG.length, url_private_download: 'https://files.slack.com/files-pri/T0AAAA1-F0001/download/queue.png' },
+    { id: 'F0002', name: 'other.png', mimetype: 'image/png', size: PNG.length, url_private_download: 'https://example.invalid/other.png' },
+  ] }));
+  assert.deepEqual(fetched, [{ url: 'https://files.slack.com/files-pri/T0AAAA1-F0001/download/queue.png', auth: `Bearer ${TOKEN}` }]);
+  assert.match(w.runClaude.calls[0].prompt, /\| 1\. queue\.png \(image\/png, \d+ bytes\), saved at /);
+  const [d] = w.outbox.list();
+  assert.ok(d.problems.some((p) => /other\.png/.test(p) && /download failed/.test(p)), d.problems.join('; '));
 });

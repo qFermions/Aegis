@@ -1,0 +1,13 @@
+Hypothesis (batch 15, tasks 13 to 15; written 2026-11-20 before the first edit of this piece):
+- Expected: the core and adapters fit except at the Slack edge. app.js hands Bolt's WebClient to fetchImages, which calls
+  client.download(file), a method WebClient does not have, so every real image would be skipped; and createApp offers no
+  way to point Bolt's Web API client at a fake Slack, so an end to end run with a token would call slack.com for auth.test.
+  config.js passes devices.jamf / devices.fleet through as given, which fits devices.js. app.js passes fetchImages' array
+  on and drops its .skipped list, so a reviewer never learns an image was not read. A loopback fake of the Web API, events
+  injected through fakes.js's InjectingReceiver and review.js run as a child will then show zero posts before approval
+  and exactly the approved texts after; the committed charter will stop createApp before any call; the canary will be
+  in no file under ~/.claude/projects because sessions run with --no-session-persistence.
+- Verified means: each new unit test red before its code and green after (e2e/*-red.txt, *-green.txt); node
+  apps/slack/e2e/e2e.js exits 0 with every named assertion listed (e2e/e2e-run.txt) and exited non-zero before the fix
+  (e2e/e2e-red.txt); the canary search output (path masked) saved; the demo drafts and measures.md saved with
+  numerators, denominators and cost; the suite plain and under the socket tripwire plus the e2e saved as e2e/suite.txt.

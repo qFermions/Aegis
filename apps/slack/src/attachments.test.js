@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { makeTempDir } = require('../../../scripts/temp-dir.js');
-const { fetchImages, MAX_BYTES, MAX_IMAGES } = require('./attachments.js');
+const { fetchImages, slackFiles, MAX_BYTES, MAX_IMAGES } = require('./attachments.js');
 
 // a one-pixel PNG generated for this test, kept as base64 because the pre-commit scan refuses binary files
 const PNG = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'images', 'one-pixel.png.b64'), 'utf8'), 'base64');
@@ -110,3 +110,47 @@ test('a file that is not an image by its name and type is skipped without a down
   assert.match(out.skipped[0].reason, /not an image/);
   assert.match(out.skipped[1].reason, /download failed/);
 }));
+
+// slackFiles: Slack's file download, the client fetchImages takes in the app (batch 15, the e2e builder). A fake fetch
+// records each request and answers as it is told; nothing here opens a socket.
+const TOKEN = 'fake-bot-' + 'token';
+function fakeFetch(answer = () => new Response(PNG)) {
+  const calls = [];
+  const fn = async (url, init) => { calls.push({ url: String(url), init }); return answer(url, init); };
+  fn.calls = calls;
+  return fn;
+}
+
+// Catches: the bot token sent to whatever URL an event's file record names (another host would receive it), a redirect
+// followed with the token, a look-alike host or plain http accepted, and a download sent with no token (Slack answers a
+// login page, never the image).
+test('slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL', async () => {
+  const f = fakeFetch();
+  const files = slackFiles({ token: TOKEN, apiUrl: 'https://slack.com/api/', fetch: f });
+  const buf = await files.download({ url_private_download: 'https://files.slack.com/files-pri/T0A-F1/download/screen.png' });
+  assert.ok(buf.equals(PNG));
+  assert.equal(f.calls[0].url, 'https://files.slack.com/files-pri/T0A-F1/download/screen.png');
+  assert.deepEqual(f.calls[0].init.headers, { Authorization: `Bearer ${TOKEN}` });
+  assert.equal(f.calls[0].init.redirect, 'error');
+  for (const url of ['https://files.slack.com.example.invalid/x.png', 'http://files.slack.com/x.png', 'https://example.invalid/x.png', '', 'not a url']) {
+    await assert.rejects(files.download({ url_private_download: url }), undefined, url);
+  }
+  // a fake Slack on this machine: its own origin only
+  const local = slackFiles({ token: TOKEN, apiUrl: 'http://127.0.0.1:4567/api/', fetch: f });
+  await local.download({ url_private: 'http://127.0.0.1:4567/files/F1/screen.png' });
+  await assert.rejects(local.download({ url_private: 'http://127.0.0.1:9999/files/F1/screen.png' }));
+  await assert.rejects(slackFiles({ token: '', apiUrl: 'https://slack.com/api/', fetch: f }).download({ url_private: 'https://files.slack.com/x.png' }));
+  assert.equal(f.calls.length, 2, 'no request for a refused URL');
+});
+
+// Catches: a download read to its end before the size check (a huge file held in memory), and an error status (a 404, a
+// login page with an error code) read as the file.
+test('slackFiles stops reading just past 5 MB and refuses an error status', async () => {
+  let pulled = 0;
+  const MB = 1024 * 1024;
+  const endless = () => new Response(new ReadableStream({ pull(c) { pulled += 1; c.enqueue(new Uint8Array(MB)); if (pulled >= 50) c.close(); } }));
+  const big = await slackFiles({ token: TOKEN, apiUrl: 'https://slack.com/api/', fetch: fakeFetch(endless) }).download({ url_private: 'https://files.slack.com/big.png' });
+  assert.ok(big.length > MAX_BYTES && big.length <= MAX_BYTES + MB, String(big.length));
+  assert.ok(pulled <= 8, `read ${pulled} chunks of 1 MB`);
+  await assert.rejects(slackFiles({ token: TOKEN, apiUrl: 'https://slack.com/api/', fetch: fakeFetch(() => new Response('no', { status: 404 })) }).download({ url_private: 'https://files.slack.com/x.png' }), /404/);
+});

@@ -1,0 +1,14 @@
+staged for commit "e2e-red" on wip/b15-boss at parent a7f93ba9:
+A	apps/slack/e2e/e2e.js
+A	apps/slack/e2e/fake-slack.js
+A	apps/slack/e2e/loopback-only.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/attachments.test.js
+A	docs/aegis/demo/evidence/batch15/e2e/app-files-red.txt
+A	docs/aegis/demo/evidence/batch15/e2e/attachments-files-red.txt
+A	docs/aegis/demo/evidence/batch15/e2e/e2e-red.txt
+A	docs/aegis/demo/evidence/batch15/e2e/hypothesis.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

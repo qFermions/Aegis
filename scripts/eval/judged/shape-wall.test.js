@@ -136,3 +136,43 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
   // only the judged runner reads the per-call usage events
   for (const [name, args] of Object.entries(seen)) assert.equal(args.includes('--include-partial-messages'), name.startsWith('judged'), name);
 });
+
+// The breaker's F8: with TMPDIR=/private/tmp the deny rules named only //private/tmp/aegis-shape-*/**, and the session
+// could read the same folder as /tmp/aegis-shape-*. Wrong implementations this catches: only the form the temporary
+// folder was given in denied; only the real form denied when the folder was given through a link.
+test('F8: the state folder is denied in both forms, whichever form the temporary folder was given in', (t) => {
+  const real = fs.realpathSync(tempDir(t, 'shape-wall-real-'));
+  const link = path.join(fs.realpathSync(tempDir(t, 'shape-wall-link-')), 'tmp-link');
+  fs.symlinkSync(real, link);
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  for (const [name, tmp] of [['given through a link', link], ['the real form of /tmp', fs.realpathSync('/tmp')]]) {
+    process.env.TMPDIR = tmp;
+    const file = shape.newShapeFile();
+    t.after(() => shape.dropShapeFile(file));
+    const forms = shape.shapeDirForms(file);
+    const deny = settingsOf(backends.sutArgs({ prompt: 'P', shapeFile: file })).permissions.deny;
+    const realDir = fs.realpathSync(path.dirname(file));
+    const expected = name === 'given through a link' ? [path.dirname(file), realDir] : [path.join('/tmp', path.basename(realDir)), realDir];
+    for (const dir of expected) {
+      assert.ok(forms.includes(dir), `${name}: ${dir} is a form`);
+      assert.ok(deny.includes(abs(path.join(dir, '**'))), `${name}: ${dir} is denied`);
+    }
+  }
+});
+
+// Code review 1, finding 7 (CR1-7): with a TMPDIR that names a missing folder no Stop hook was installed and nothing said
+// so. Wrong implementation this catches: no fallback to the system's temporary folder (scripts/temp-dir.js).
+test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  process.env.TMPDIR = path.join(os.tmpdir(), 'no-such-folder-for-cr1-7', 'deeper');
+  const file = shape.newShapeFile();
+  t.after(() => shape.dropShapeFile(file));
+  assert.ok(file, 'a state file');
+  assert.ok(fs.existsSync(path.dirname(file)));
+  if (process.platform !== 'win32') assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
+  if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
+  assertShapeHook(args, 'stale TMPDIR');
+});

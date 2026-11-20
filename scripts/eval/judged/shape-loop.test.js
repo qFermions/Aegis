@@ -188,6 +188,35 @@ test('F6: the desk runs its rows on the session\'s own answer and shows the answ
   assert.match(k.steps.find((s) => s.n === 4).output.split('\n')[0], /^Shape check: /);
 });
 
+// Code review 1, finding 7 (CR1-7). When no state folder can be made at all, the session runs with no hook. Wrong
+// implementation this catches: a record that then reads sends 0 like a clean answer, and launchers that say nothing.
+test('CR1-7: with no state folder the record says the hook was not installed, and ask-aegis, the desk and the chat say so', async (t) => {
+  const shapeModule = require('../../demo/shape-check.js');
+  const made = shapeModule.newShapeFile;
+  shapeModule.newShapeFile = () => null;
+  t.after(() => { shapeModule.newShapeFile = made; });
+  const sut = await runSut(t, { answers_seq: [SLOT_OVER] });
+  assert.equal(sut.shape.hook, 'not installed');
+  assert.equal(sut.shape.sends, 0);
+  assert.match(sut.answer_returned.split('\n')[0], /^Shape check: .*card-slot-over-budget/, 'the launcher still names the fault');
+  const asked = await askRun(t, { answers_seq: [CARD_RIGHT] });
+  assert.equal(asked.shape.hook, 'not installed');
+  assert.match(asked.stderr, /shape check could not be installed/);
+  const home = tempDir(t, 'shape-loop-desk-');
+  const err = [];
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(home, 'run')], { PATH: process.env.PATH, HOME: home }, { out: () => {}, err: (s) => err.push(s), backend: fake(t, { answers_seq: [CARD_RIGHT], cost: 0.5 }) });
+  const k = JSON.parse(fs.readFileSync(path.join(home, 'run', 'run.json'), 'utf8')).tickets.find((x) => x.id === 'T7');
+  assert.equal(k.shape.hook, 'not installed');
+  assert.match(err.join(''), /shape check could not be installed/);
+  const chat = require('../../aegis-chat.js');
+  const chatErr = [];
+  const chatHome = tempDir(t, 'shape-loop-chat-');
+  const logger = path.join(chatHome, 'argv.js');
+  fs.writeFileSync(logger, '\n');
+  assert.equal(await chat.main([], { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { out: () => {}, err: (s) => chatErr.push(s), backend: { command: process.execPath, prefixArgs: [logger] } }), 0);
+  assert.match(chatErr.join(''), /shape check could not be installed/);
+});
+
 // ask-aegis: a temporary home, the fake CLI, stdout and stderr captured.
 async function askRun(t, sut) {
   const home = tempDir(t, 'shape-loop-home-');

@@ -113,6 +113,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
   that is not that customer's help channel, and an auto post of a draft with problems. It escapes `&`, `<` and `>`.
   `review.js edit` needs `--by`, so every change records who made it.
+- **Charter (breaker N1):** `decided_on` must also be a calendar date written YYYY-MM-DD (2026-02-30, "yesterday" or a
+  date and time refuse), not only a filled field.
 - **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack
   (`slackApiUrl`). Without it, a token start calls `auth.test` at slack.com.
 - **Tests and the fake Slack:** the `*.test.js` files run in process (they require the socket tripwire first, the

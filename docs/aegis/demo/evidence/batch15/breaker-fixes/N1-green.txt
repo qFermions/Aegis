@@ -1,0 +1,33 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/charter.test.js apps/slack/src/app.test.js apps/slack/src/post.test.js (at 16aeefb1 plus this commit's charter.js; app.test.js and post.test.js run too, the auto-post paths that read the charter)
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (82.334291ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (61.087958ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (41.304125ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (34.916541ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (48.58525ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.781542ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (31.649208ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (19.254209ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (15.735167ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.667167ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (20.062416ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.424791ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (18.069584ms)
+✔ the committed charter is an open owner decision: auto-posting is refused (0.801584ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (3.460083ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (2.481291ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.485333ms)
+✔ a draft that is not approved is never posted, and the poster is not called (1.844208ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (0.785542ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (2.537ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.306292ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.383833ms)
+✔ the texts are posted as text: Slack's control characters are escaped (0.247959ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 565.639
+exit 0

@@ -1,0 +1,23 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/claims.test.js apps/slack/src/lookups.test.js (at 6db92d86 plus the working tree)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (8.38375ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.146875ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.087833ms)
+✔ a lookup that found nothing backs no claim (0.056541ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.123083ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.058584ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.09725ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (11.477875ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (2.396834ms)
+✔ an unknown asker: one directory entry that says so, and no device read (3.679417ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.101542ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.351667ms)
+✔ nothing from the message text is read or logged (0.088542ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.475042
+exit 0

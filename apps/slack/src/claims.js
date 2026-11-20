@@ -5,7 +5,8 @@
 // or claims a directory or device read (Jamf, Fleet, enrolled, last checked in or seen, managed, inventory, a serial,
 // encryption or FileVault state, the directory, account status, a license) and the log holds no ok entry of the kind it
 // needs: a clause naming Jamf needs a jamf entry, one naming Fleet a fleet entry, a directory or account statement a
-// directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An empty log
+// directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An entry backs
+// a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
 // fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read).
 //
 // What is not a read, judged clause by clause so it never shields a claim made in the same sentence: the asker's own
@@ -90,7 +91,7 @@ function needsOf(raw, carry) {
 }
 
 function lookupClaimProblems(text, log) {
-  const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true).map((e) => e.kind));
+  const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
   const out = [];
   for (const sentence of sentencesOf(text)) {

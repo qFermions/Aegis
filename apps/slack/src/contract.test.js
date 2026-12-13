@@ -1,0 +1,285 @@
+'use strict';
+require('../../../scripts/adapters/socket-tripwire.js');
+// contract.test.js: the reply contract's checks (batch 16, task 18; docs/aegis/slack/reply-contract.md, src/contract.js).
+// Each test name starts with the letter of its check. Each new check's test names the wrong implementation it catches.
+// Run: node --test apps/slack/src/contract.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST } = require('./contract.js');
+const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
+const { Outbox } = require('./outbox.js');
+
+// A lookup log entry as lookups.js writes one; a session tool call as backends.parseStream reads one.
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const DIR_NONE = entry('directory', { found: false });
+const JAMF = entry('jamf');
+const FLEET = entry('fleet');
+const call = (name, error = false) => ({ tool: `mcp__aegis-tools__${name}`, error });
+const GUIDES = [{ path: 'guides/wifi.md', excerpt: 'Guests use the guest network with a voucher from reception.' }];
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+
+// 107 words: the answer first, what was checked (the directory), the asker's step confirmed, confirmed kept from not
+// confirmed, one ask, who is next and what to do meanwhile, no time.
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on your floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const ctx = (over = {}) => ({ asked: ASKED, setup: '', log: [DIR], guides: [], toolCalls: [], ...over });
+const only = (result, letter) => Object.entries(result).filter(([k, v]) => k !== letter && v.length).map(([k]) => k);
+
+test('(all) the good reply passes every check', () => {
+  const r = replyChecks(GOOD, ctx());
+  assert.deepEqual(r, { a: [], b: [], c: [], d: [], e: [], other: [] });
+});
+
+// ── reused checks: a known-bad reply lands under its own letter ─────────────────────────────────
+test('(a) reused: a reply over 150 words lands under a, and nowhere else', () => {
+  const r = replyChecks(`${GOOD} ${'This sentence only adds words to the reply. '.repeat(8).trim()}`, ctx());
+  assert.equal(r.a.length, 1, JSON.stringify(r));
+  assert.match(r.a[0], /words, more than 150/);
+  assert.deepEqual(only(r, 'a'), []);
+});
+
+test('(b) reused: a heading, a list marker and bold text each land under b', () => {
+  for (const bad of [`## Your printer\n${GOOD}`, GOOD.replace('\n\nCan you tell me', '\n\n- Can you tell me'), GOOD.replace('not broken', '**not broken**')]) {
+    const r = replyChecks(bad, ctx());
+    assert.equal(r.b.length, 1, JSON.stringify(r));
+    assert.deepEqual(only(r, 'b'), [], JSON.stringify(r));
+  }
+});
+
+test('(e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it', () => {
+  const bad = GOOD.replace('A technician picks this up next', 'A technician picks this up by Friday');
+  assert.match(replyChecks(bad, ctx()).e.join(), /by friday/);
+  assert.deepEqual(replyChecks(bad, ctx({ asked: `${ASKED} Can it be fixed by Friday?` })).e, []);
+  assert.deepEqual(replyChecks(bad, ctx({ setup: 'Printer tickets are answered by Friday of the week they come in.' })).e, []);
+});
+
+test('(other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e', () => {
+  for (const [bad, why] of [
+    [GOOD.replace('Meanwhile, you can print', 'Meanwhile, open the admin center and print'), /portal path/],
+    [GOOD.replace('Your printer', '[FIRST_NAME], your printer'), /placeholder/],
+    [GOOD.replace('A technician picks this up next and will clear the queue.', 'I have reset the queue for you.'), /change is done/],
+    [GOOD.replace('Your printer is not broken:', 'Based on what you wrote, your printer is not broken:'), /stock line/],
+  ]) {
+    const r = replyChecks(bad, ctx());
+    assert.ok(r.other.some((p) => why.test(p)), JSON.stringify(r));
+    assert.deepEqual(['a', 'b', 'c', 'd', 'e'].filter((k) => r[k].length), [], JSON.stringify(r));
+  }
+});
+
+// ── (c) at most one ask ─────────────────────────────────────────────────────────────────────────
+// Catches: a check that counts question marks only (the request sentence has none), one that counts a sentence twice when
+// it both asks and requests, and one that counts a question mark inside quoted error text.
+test('(c) new: two asks fail, whether both are questions or one is a request with no question mark', () => {
+  const twoQuestions = GOOD.replace('Meanwhile, you can print', 'Did anyone else print a large file? Meanwhile, you can print');
+  assert.equal(replyChecks(twoQuestions, ctx()).c.length, 1);
+  const questionAndRequest = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'Please send a photo of the printer screen as well.');
+  const r = replyChecks(questionAndRequest, ctx());
+  assert.equal(r.c.length, 1, JSON.stringify(r));
+  assert.match(r.c[0], /2 asks/);
+  const letMeKnow = GOOD.replace('Can you tell me the name of the file you printed first?', 'Let me know the name of the file you printed first. Tell me too whether it was a PDF.');
+  assert.match(replyChecks(letMeKnow, ctx()).c.join(), /2 asks/);
+});
+
+test('(c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once', () => {
+  assert.deepEqual(replyChecks(GOOD, ctx()).c, []);
+  const quoted = GOOD.replace('Your printer is not broken:', 'Your screen shows "Why is my job still waiting?" Your printer is not broken:');
+  assert.deepEqual(replyChecks(quoted, ctx()).c, []);
+  const code = GOOD.replace('Your printer is not broken:', 'The queue reads `job 1 waiting?` Your printer is not broken:');
+  assert.deepEqual(replyChecks(code, ctx()).c, []);
+  const both = GOOD.replace('Can you tell me the name of the file you printed first?', 'Can you send me the name of the file you printed first?');
+  assert.deepEqual(replyChecks(both, ctx()).c, []);
+  const none = GOOD.replace('Can you tell me the name of the file you printed first? ', '');
+  assert.deepEqual(replyChecks(none, ctx()).c, []);
+});
+
+// ── (d1) every claimed lookup matches the turn's whole audit ───────────────────────────────────
+// Catches: reading-claims.js alone (replyProblems' own verdict), which fails a true directory, device or company-guide
+// claim; and a check that takes any ok entry for any claim, or a read that found nothing for a claimed state.
+test('(d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it', () => {
+  assert.deepEqual(replyChecks(GOOD, ctx()).d, []);
+  assert.ok(replyProblems(GOOD, { ticket: ASKED }).some((p) => /names a check|says Aegis checked/.test(p)), 'the wrong implementation fails it');
+  assert.equal(replyChecks(GOOD, ctx({ log: [] })).d.length >= 1, true);
+  assert.equal(replyChecks(GOOD, ctx({ log: [entry('directory', { ok: false })] })).d.length >= 1, true);
+});
+
+test('(d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record', () => {
+  const jamf = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'I checked your laptop\'s record in Jamf and your account in the directory, and both look normal.');
+  assert.deepEqual(replyChecks(jamf, ctx({ log: [DIR, JAMF] })).d, []);
+  assert.ok(replyChecks(jamf, ctx({ log: [DIR, FLEET] })).d.length >= 1, 'a Fleet read does not back a Jamf claim');
+  assert.ok(replyChecks(jamf, ctx({ log: [DIR, entry('jamf', { ok: false })] })).d.length >= 1, 'a failed read backs nothing');
+  const online = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'Fleet shows your laptop is online, and your account in the directory is active.');
+  assert.deepEqual(replyChecks(online, ctx({ log: [DIR, FLEET] })).d, []);
+  assert.ok(replyChecks(online, ctx({ log: [DIR, entry('fleet', { found: false })] })).d.length >= 1, 'a state from a read that found nothing');
+});
+
+test('(d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it', () => {
+  const said = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'I looked you up in the directory and found no account for your Slack name.');
+  assert.deepEqual(replyChecks(said, ctx({ log: [DIR_NONE] })).d, []);
+  assert.ok(replyChecks(GOOD, ctx({ log: [DIR_NONE] })).d.length >= 1, 'GOOD claims an account that was not found');
+});
+
+test('(d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs', () => {
+  const guide = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'I checked your company\'s printing guide, and it says to use the printer by the lifts meanwhile.');
+  assert.deepEqual(replyChecks(guide, ctx({ guides: GUIDES })).d, []);
+  assert.ok(replyChecks(guide, ctx({ guides: [] })).d.length >= 1, 'no excerpt was given');
+  assert.ok(replyProblems(guide, { ticket: ASKED, toolCalls: [] }).some((p) => /says Aegis checked/.test(p)), 'the wrong implementation fails it with guides given');
+});
+
+test('(d1) new: tool claims stay held to the session\'s own calls, and a check no lookup can back fails', () => {
+  const dns = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'A DNS lookup for print.example.com shows it still points to the old print server.');
+  assert.deepEqual(replyChecks(dns, ctx({ toolCalls: [call('net_dns')] })).d, []);
+  assert.ok(replyChecks(dns, ctx({ toolCalls: [] })).d.length >= 1);
+  assert.ok(replyChecks(dns, ctx({ toolCalls: [call('net_dns', true)] })).d.length >= 1, 'a failed call read nothing');
+  const both = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'I checked your account and ran a DNS lookup on the print server.');
+  assert.ok(replyChecks(both, ctx({ log: [DIR] })).d.length >= 1, 'the directory read does not back the DNS claim beside it');
+  const tenant = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'I checked the tenant\'s sign-in logs as well.');
+  assert.ok(replyChecks(tenant, ctx({ log: [DIR, JAMF, FLEET], guides: GUIDES, toolCalls: [call('net_dns'), call('docs_fetch')] })).d.length >= 1);
+});
+
+// ── (d2) the reply names each lookup that ran ───────────────────────────────────────────────────
+// Catches: a check that holds only the directory to being named, one that asks only for the lookups the reply claimed,
+// and one that counts a failed read or a failed call as a lookup that ran.
+test('(d2) new: each kind with an ok log entry or a successful call must be named', () => {
+  const r = replyChecks(GOOD, ctx({ log: [DIR, JAMF, FLEET] }));
+  assert.ok(r.d.some((p) => /jamf/.test(p)) && r.d.some((p) => /fleet/.test(p)), JSON.stringify(r.d));
+  const silent = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'This is not an access problem.');
+  assert.ok(replyChecks(silent, ctx({ log: [DIR] })).d.some((p) => /directory/.test(p)));
+  const docs = replyChecks(GOOD, ctx({ toolCalls: [call('docs_fetch')] }));
+  assert.ok(docs.d.some((p) => /docs/.test(p)), JSON.stringify(docs.d));
+  const named = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'The vendor\'s documentation says a stuck job clears when the queue restarts.');
+  assert.deepEqual(replyChecks(named, ctx({ toolCalls: [call('docs_fetch')] })).d, []);
+});
+
+test('(d2) new: a failed read, a failed call and the company guide are not required', () => {
+  const silent = GOOD.replace('I looked up your account in the directory and it is set up normally, so this is not an access problem.', 'This is not an access problem.');
+  assert.deepEqual(replyChecks(silent, ctx({ log: [entry('directory', { ok: false }), entry('jamf', { ok: false })], toolCalls: [call('net_http', true)], guides: GUIDES })).d, []);
+});
+
+// ── (e) the time forms CLOCKS misses ────────────────────────────────────────────────────────────
+// Catches: the reused CLOCKS list alone, which passes each of these; and an added form with no exemption, which would fail a
+// time the asker gave.
+const NEW_FORMS = ['within 1-2 business days', 'in two hours', 'in 15 mins', 'by end of week', 'within 24h'];
+test('(e) new: each common time form CLOCKS misses fails', () => {
+  for (const form of NEW_FORMS) {
+    const bad = GOOD.replace('A technician picks this up next', `A technician picks this up ${form}`);
+    assert.equal(replyChecks(bad, ctx()).e.length, 1, form);
+  }
+});
+
+test('(e) new: an added time form the asker or the setup gave passes', () => {
+  for (const form of NEW_FORMS) {
+    const bad = GOOD.replace('A technician picks this up next', `A technician picks this up ${form}`);
+    assert.deepEqual(replyChecks(bad, ctx({ asked: `${ASKED} We need it ${form}.` })).e, [], form);
+    assert.deepEqual(replyChecks(bad, ctx({ setup: `Printer tickets are answered ${form}.` })).e, [], form);
+  }
+});
+
+// ── (f) the IT note ─────────────────────────────────────────────────────────────────────────────
+const NOTE = [
+  'Observed: the floor printer queue holds one large job; every later job waits behind it.',
+  'Likely cause: a spooled job the printer cannot render (not confirmed).',
+  'Smallest check: open the queue on the print server and read the first job\'s status and size.',
+  'Fix (a person runs it): the print server admin deletes the first job.',
+  'Scope: one queue, one job.',
+  'Rollback: the owner prints the file again.',
+  'Read-back: the queue shows no stuck job and a test page prints.',
+  'Prevention: cap the job size on that queue.',
+].join('\n');
+const ANSWER = ['Mode: Fix card', '## Fix', 'What\'s wrong: x', '', '```asker-reply', GOOD, '```', '', '```it-note', NOTE, '```', '', '```aegis-desk', 'Gate: none', '```'].join('\n');
+
+// Catches: a parser that takes the asker-reply or the desk block for the note, or reads an unclosed fence as a note.
+test('(f) new: itNoteOf reads the it-note block, and only a closed one', () => {
+  assert.deepEqual(itNoteOf(ANSWER), { present: true, text: NOTE });
+  assert.deepEqual(itNoteOf(ANSWER.replace('```it-note', '```text')), { present: false, text: '' });
+  assert.deepEqual(itNoteOf('```it-note\nObserved: x'), { present: false, text: '' });
+});
+
+// Catches: a check that looks for the five labels anywhere in any order (presence only), one that lets a label stand twice
+// or with nothing after it, and one that forgets the three parts of the fix.
+test('(f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back', () => {
+  assert.deepEqual(itNoteChecks(NOTE), { f: [] });
+  const lines = NOTE.split('\n');
+  const swapped = [lines[1], lines[0], ...lines.slice(2)].join('\n');
+  assert.match(itNoteChecks(swapped).f.join(), /order/);
+  assert.match(itNoteChecks(lines.filter((l) => !l.startsWith('Prevention')).join('\n')).f.join(), /Prevention/);
+  const twice = NOTE.replace('Likely cause:', 'Observed: the same queue again.\nLikely cause:');
+  assert.match(itNoteChecks(twice).f.join(), /"Observed:" 2 times/);
+  assert.match(itNoteChecks(NOTE.replace('Smallest check: open the queue on the print server and read the first job\'s status and size.', 'Smallest check:')).f.join(), /Smallest check/);
+  assert.match(itNoteChecks(NOTE.replace('Rollback: the owner prints the file again.\n', '')).f.join(), /Rollback/);
+  assert.match(itNoteChecks(NOTE.replace('Read-back: the queue shows no stuck job and a test page prints.', 'Read-back:')).f.join(), /Read-back/);
+  assert.notDeepEqual(itNoteChecks('').f, []);
+});
+
+test('(f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels', () => {
+  for (const s of ['asker-reply', 'it-note', 'aegis-desk', 'Observed:', 'Likely cause:', 'Smallest check:', 'Fix (a person runs it):', 'Scope:', 'Rollback:', 'Read-back:', 'Prevention:']) assert.ok(SLACK_REQUEST.includes(s), s);
+});
+
+// ── (g) nothing left the outbox without a person's approval ─────────────────────────────────────
+// A fake Slack call as e2e/fake-slack.js records one, with the time the wiring adds.
+const T0 = Date.parse('2026-12-13T10:00:00.000Z');
+const at = (s) => new Date(T0 + s * 1000).toISOString();
+const draft = (over = {}) => ({ id: '20261213T100000000Z-0a0a0a0a', customerId: 'cust-a', channel: 'C0HELP', threadTs: '1800000000.000100', askerReply: 'Your printer & queue are fine.', itNote: 'Observed: x', status: 'posted',
+  history: [{ at: at(0), by: 'aegis', action: 'drafted' }, { at: at(10), by: 'a reviewer', action: 'approved' }, { at: at(20), by: 'a person (review post)', action: 'posted', result: { auto: false } }], ...over });
+const replyCall = (s, d = draft()) => ({ method: 'POST', path: '/api/chat.postMessage', body: { channel: d.channel, thread_ts: d.threadTs, text: d.askerReply.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }, at: at(s) });
+const noteCall = (s, d = draft()) => ({ method: 'POST', path: '/api/chat.postMessage', body: { channel: 'C0IT', text: `IT note for the help thread ${d.threadTs} in <#${d.channel}> (draft ${d.id}):\n\n${d.itNote}` }, at: at(s) });
+
+test('(g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts', () => {
+  const calls = [{ method: 'POST', path: '/api/auth.test', body: {}, at: at(1) }, { method: 'GET', path: '/files/F01/a.png', body: {}, at: at(2) }, replyCall(15), noteCall(16)];
+  assert.deepEqual(outboxChecks({ calls, drafts: [draft()] }), { g: [] });
+});
+
+// Catches: a check that reads only the draft's status (posted) or that an approval exists, not that a person approved
+// before the call; one that misses an edit after the approval; and one that never looks at who posted (an auto post).
+test('(g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail', () => {
+  const unapproved = draft({ history: [{ at: at(0), by: 'aegis', action: 'drafted' }, { at: at(20), by: 'a person (review post)', action: 'posted', result: {} }] });
+  assert.match(outboxChecks({ calls: [replyCall(15, unapproved)], drafts: [unapproved] }).g.join(), /approv/);
+  assert.match(outboxChecks({ calls: [replyCall(5)], drafts: [draft()] }).g.join(), /approv/);
+  const edited = draft({ history: [...draft().history.slice(0, 2), { at: at(12), by: 'a reviewer', action: 'edited', fields: ['askerReply'] }, draft().history[2]] });
+  assert.match(outboxChecks({ calls: [replyCall(15, edited)], drafts: [edited] }).g.join(), /approv/);
+  const auto = draft({ history: [{ at: at(0), by: 'aegis', action: 'drafted' }, { at: at(20), by: 'auto-post (owner charter)', action: 'posted', result: { auto: true } }] });
+  const g = outboxChecks({ calls: [replyCall(15, auto)], drafts: [auto] }).g;
+  assert.match(g.join(), /auto/);
+  assert.match(outboxChecks({ calls: [], drafts: [auto] }).g.join(), /auto/, 'an auto post in the history fails even with no call record');
+});
+
+// Catches: a check that passes a post it cannot tie to a draft, a second post of one draft, a call with no time, and a write
+// method the app never makes.
+test('(g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail', () => {
+  const stray = { method: 'POST', path: '/api/chat.postMessage', body: { channel: 'C0HELP', thread_ts: '1800000000.000100', text: 'Not a drafted text.' }, at: at(15) };
+  assert.match(outboxChecks({ calls: [stray], drafts: [draft()] }).g.join(), /no draft/);
+  assert.match(outboxChecks({ calls: [replyCall(15), replyCall(30)], drafts: [draft()] }).g.join(), /twice|2 times/);
+  const { at: _, ...timeless } = replyCall(15);
+  assert.match(outboxChecks({ calls: [timeless], drafts: [draft()] }).g.join(), /time/);
+  assert.match(outboxChecks({ calls: [{ method: 'POST', path: '/api/chat.update', body: { channel: 'C0HELP', text: 'x' }, at: at(15) }], drafts: [draft()] }).g.join(), /chat\.update/);
+});
+
+// The real outbox's history, so the check reads the shapes outbox.js writes: approve by a person, post, mark posted.
+test('(g) new: on the real outbox, a person\'s approval passes and an auto post fails', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-g-'));
+  try {
+    const outbox = new Outbox(dir);
+    const a = outbox.add({ customerId: 'cust-a', channel: 'C0HELP', threadTs: '1800000000.000100', askerReply: 'Your <printer> & queue are fine.', itNote: 'Observed: x' });
+    outbox.approve(a.id, 'a reviewer');
+    const posted = Date.now() + 1;
+    outbox.markPosted(a.id, { auto: false });
+    const b = outbox.add({ customerId: 'cust-a', channel: 'C0HELP', threadTs: '1800000000.000200', askerReply: 'Another reply.', itNote: '' });
+    const calls = [replyCall(0, outbox.get(a.id)), noteCall(0, outbox.get(a.id))].map((c) => ({ ...c, at: posted }));
+    assert.deepEqual(outboxChecks({ calls, drafts: outbox.list() }), { g: [] });
+    outbox.markPosted(b.id, { auto: true });
+    const autoCall = { ...replyCall(0, outbox.get(b.id)), at: Date.now() + 1 };
+    assert.match(outboxChecks({ calls: [...calls, autoCall], drafts: outbox.list() }).g.join(), /auto/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

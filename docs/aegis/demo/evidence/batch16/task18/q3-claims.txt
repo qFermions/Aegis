@@ -1,0 +1,27 @@
+# q3: claim sentences about lookups, replyProblems against replyChecks (d) (batch 16, task 18)
+
+Each sentence is judged as a one-sentence reply against one batch 15 turn's audit: its lookup log (found read from the summary, as lookups.js writes it now), its session tool calls, and no guide excerpts. "replyProblems" is its check verdict alone (the two items "names a check Aegis did not run" and "says Aegis checked something with no matching call"; reading-claims.js and checks.js). "(d1)" is replyChecks' claim half; "(d2)" lists the lookups that ran and the sentence does not name, shown apart because a one-sentence reply names at most one.
+Command: node docs/aegis/demo/evidence/batch16/task18/make-evidence.js
+
+| # | Truth | Turn (what ran) | Sentence | replyProblems | (d1) | (d2) unnamed |
+|---|---|---|---|---|---|---|
+| 1 | true | t1-label-printer-1 (directory) | I looked up your account in the directory. | fail | pass | none |
+|  |  |  | replyProblems: it names a check Aegis did not run in this session ("I looked up your account") |  |  |  |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory.") |  |  |  |
+| 2 | true | t2-update-loop-1 (directory, jamf, fleet) | I checked your Mac's record in Jamf. | fail | pass | directory |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("I checked your Mac's record in Jamf.") |  |  |  |
+| 3 | true | t2-update-loop-1 (directory, jamf, fleet) | I looked up your Mac in Fleet, and it shows as online. | fail | pass | directory, jamf |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("I looked up your Mac in Fleet, and it shows as online.") |  |  |  |
+| 4 | true | t2-update-loop-1 (directory, jamf, fleet) | Jamf shows your Mac last checked in on November 11. | pass | pass | directory, fleet |
+| 5 | true | t3-guest-wifi-1 (directory (found none)) | I looked you up in the directory and found no account for your Slack name. | pass | pass | none |
+| 6 | false | t1-label-printer-1 (directory) | I checked your laptop in Fleet. | fail | fail | directory |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("I checked your laptop in Fleet.") |  |  |  |
+|  |  |  | (d1): claims a lookup that did not run: "I checked your laptop in Fleet." states a fleet read, and the lookup log holds no ok fleet entry |  |  |  |
+| 7 | false | t4-shared-folder-1 (directory, docs_fetch) | I looked up your Mac's record in Jamf. | fail | fail | directory, docs |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("I looked up your Mac's record in Jamf.") |  |  |  |
+|  |  |  | (d1): claims a lookup that did not run: "I looked up your Mac's record in Jamf." states a jamf read, and the lookup log holds no ok jamf entry |  |  |  |
+| 8 | false | t5-wired-desks-1 (directory) | A DNS lookup for the office domain shows the MX records are fine. | fail | fail | directory |
+|  |  |  | replyProblems: it says Aegis checked something with no matching call in the session's reading record ("A DNS lookup for the office domain shows the MX records are fine.") |  |  |  |
+|  |  |  | (d1): claims a check with no matching call or lookup: "A DNS lookup for the office domain shows the MX records are fine." (dns) |  |  |  |
+
+True claims (d1) passes: 5 of 5. False claims both fail: 3 of 3.

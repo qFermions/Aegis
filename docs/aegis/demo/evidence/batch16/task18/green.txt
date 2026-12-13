@@ -1,0 +1,35 @@
+# Green run, batch 16 task 18: apps/slack/src/contract.test.js against the real contract.js.
+# command: cd apps/slack && node --test src/contract.test.js   (2026-12-13T23:46:09Z, node v24.21.0)
+
+✔ (all) the good reply passes every check (24.143459ms)
+✔ (a) reused: a reply over 150 words lands under a, and nowhere else (1.757042ms)
+✔ (b) reused: a heading, a list marker and bold text each land under b (0.89175ms)
+✔ (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it (0.563458ms)
+✔ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (0.966042ms)
+✔ (c) new: two asks fail, whether both are questions or one is a request with no question mark (0.5305ms)
+✔ (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once (0.778709ms)
+✔ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (0.614209ms)
+✔ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (1.488667ms)
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (0.513292ms)
+✔ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (0.842709ms)
+✔ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (1.155916ms)
+✔ (d2) new: each kind with an ok log entry or a successful call must be named (0.684208ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.173584ms)
+✔ (e) new: each common time form CLOCKS misses fails (0.792917ms)
+✔ (e) new: an added time form the asker or the setup gave passes (1.446666ms)
+✔ (f) new: itNoteOf reads the it-note block, and only a closed one (0.088291ms)
+✔ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (0.536958ms)
+✔ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.0255ms)
+✔ (g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts (0.59325ms)
+✔ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.101667ms)
+✔ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.074875ms)
+✔ (g) new: on the real outbox, a person's approval passes and an auto post fails (1.547042ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.279
+exit 0

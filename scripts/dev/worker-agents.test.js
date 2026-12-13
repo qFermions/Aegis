@@ -126,6 +126,27 @@ test('batch 14, security r1: the breaker hook allows only the built-in --test-re
   assert.deepEqual(refused, [], 'a built-in reporter is refused');
 });
 
+// Code review round 1, F5: an absolute test path runs any .test.js on the machine. Wrong implementations caught: the
+// base TEST_FILE, a check on the text before quotes come off, a check on the first path only, a rule that refuses
+// every leading . (so ./ and globs fail), and a SAFE widened to ~ or : without a path rule (the ~ and C: cases).
+test('batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only', () => {
+  const leaks = [
+    'node --test /Users/x/other-project/test/a.test.js',
+    'node --test "/tmp/a.test.js"',
+    'node --test scripts/dev/claim.test.js /Users/x/a.test.js',
+    "node --test '/Users/**/*.test.js'",
+    'node --test ~/x/a.test.js',
+    'node --test C:/x/a.test.js',
+  ].filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these run a test file outside the repository');
+  const refused = [
+    'node --test ./scripts/dev/claim.test.js',
+    "node --test 'scripts/**/*.test.js'",
+    "node --test '*.test.js'",
+  ].filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a relative test path is refused');
+});
+
 test('batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input', () => {
   const script = path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js');
   const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8' });

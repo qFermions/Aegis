@@ -1,0 +1,29 @@
+staged for commit "merge-r3-claims" on wip/b15-boss at parent a3bf0e0b:
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C1-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C1-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C1-mutation.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C1-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C2-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C2-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C2-mutation.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C2-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-mutation.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/all-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/suites.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234204Z-r3-c1-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234301Z-r3-c1-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234452Z-r3-c2-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234557Z-r3-c2-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234722Z-r3-c3-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T234829Z-r3-c3-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T235051Z-r3-docs.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

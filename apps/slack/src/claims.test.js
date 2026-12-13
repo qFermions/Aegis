@@ -195,6 +195,41 @@ test('a device in a product, compliance, a password expiry and an account state 
   for (const s of ['Passwords expire every 90 days.', 'The VPN profile is in Jamf.', 'Make sure your laptop is compliant.', 'A disabled account cannot sign in.']) assert.ok(passes(s, []), s);
 });
 
+// Breaker round 2, R2-C1. Catches: an exemption that still covers a whole unsplit clause: an opening condition or time
+// with no comma skipping the sentence, a hedge after "until" or "as" shielding the claim before it, a read not made or
+// the asker's words shielding the claim before them, and an instruction shielding a "since" or "as" reason after it.
+// The sentences that must pass pass before the fix too; they catch an over-wide fix (an opener with no claim word, a
+// hedge before the claim, a read not made led by its own subject, the asker's words leading the clause).
+test('an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason', () => {
+  assert.deepEqual([
+    'If so your account is locked.',
+    'When you sign in your account shows as locked.',
+    'Your account is locked until IT can unlock it.',
+    'Your account is locked as the policy requires.',
+    'Your account is locked with no access.',
+    'Jamf shows your Mac as enrolled and nothing else was checked.',
+    'Jamf shows your Mac as enrolled, as you said.',
+    'Reset your password since your account is locked.',
+    // the breaker's probe variants of the same gaps
+    'Jamf shows your Mac as enrolled as you would expect.',
+    'I could not check Fleet since Jamf shows your Mac as enrolled.',
+    'Wait 30 minutes as your account is locked.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  for (const s of [
+    'If so restart the laptop.',
+    'When your laptop checks in it will get the profile.',
+    'Wait until Fleet shows the host online.',
+    'Your laptop may not have checked in since the update.',
+    'I have no access to Jamf, so I cannot say whether your Mac is enrolled.',
+    'You said your Mac shows as enrolled in Jamf.',
+    'Your laptop will get the profile as soon as it checks in.',
+  ]) assert.ok(passes(s, []), s);
+  // backed by the read each names, they pass
+  assert.ok(passes('Jamf shows your Mac as enrolled and nothing else was checked.', JAMF));
+  assert.ok(passes('Jamf shows your Mac as enrolled, as you said.', JAMF));
+  assert.ok(passes('I could not check Fleet since Jamf shows your Mac as enrolled.', JAMF));
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

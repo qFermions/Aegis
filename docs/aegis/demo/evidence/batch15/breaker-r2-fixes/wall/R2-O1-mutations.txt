@@ -1,0 +1,9 @@
+The R2-O1 test against two wrong versions of the fix (config.js mutated in place with sed, then restored; at 178230e4 plus the fix):
+mutation 1: the check made on the path as typed (path.resolve, no link resolved)
+1
+ℹ fail 1
+    actual: [ 'a directory file inside a guides folder through a link' ],
+mutation 2: the config file left out of the check
+0
+ℹ fail 1
+    actual: [ 'the config file inside a guides folder' ],

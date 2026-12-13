@@ -1,0 +1,8 @@
+staged for commit "r2-o1-fix" on wip/b15-r2-wall at parent 178230e4:
+M	apps/slack/src/config.js
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/R2-O1-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/R2-O1-mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

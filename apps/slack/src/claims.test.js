@@ -262,6 +262,15 @@ test('a found read backs only the states its summary holds: no account, password
   ]) assert.ok(passes(s, log), s);
 });
 
+// R2-C1 follow-up. Catches: the R2-C1 fix at 5df25708, which judges a sentence opening with "when" and no comma from its
+// first claim word even when the whole sentence is a question to the asker ("When did your Mac last check in?" is judged
+// as "Mac last check in?"). The two R2-C1 statements stay refused.
+test('a question that opens with when is still a question: the no-comma opener rule does not judge it', () => {
+  for (const s of ['When did your Mac last check in?', 'When was your laptop last seen online?', 'When did Jamf last see your Mac?']) assert.ok(passes(s, []), s);
+  assert.ok(fails('When you sign in your account shows as locked.', []));
+  assert.ok(fails('If so your account is locked.', []));
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

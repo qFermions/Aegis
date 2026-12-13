@@ -230,3 +230,61 @@ test('CR3-12: with a TMPDIR that names a folder, a state folder under the system
   const args = backends.sutArgs({ prompt: 'P', shapeFile: path.join(systemTempDir(), 'aegis-shape-elsewhere', 'state.json') });
   assert.throws(() => assertShapeHook(args, 'elsewhere'), /elsewhere: under the system temporary folder/);
 });
+
+// The batch 15 breaker's round 2, R2-W1. Another live session's state file (aegis-shape-*/state.json) holds that session's
+// last full answer, and only a session's own folder was denied, so two sealed sessions running at once could read each
+// other's answers. Every sealed session, whatever launched it and whether or not it has a state file of its own, is denied
+// every aegis-shape-* folder under each form of the temporary folders: os.tmpdir() as given and as resolved, /tmp and
+// /private/tmp. Wrong implementations this catches: only the session's own folder denied (the code the breaker read);
+// only os.tmpdir() as given, missing its resolved form (/var/folders against /private/var/folders on macOS); /tmp left out,
+// where makeTempDir puts the folder under a stale TMPDIR; the rule added only with a state file of the session's own, so
+// the chat in the asker's voice, or a session whose own folder could not be made, reads the others.
+test('R2-W1: every sealed session is denied every session\'s shape folder, in every form of the temporary folders', async (t) => {
+  // the other session's live state file, made and written the way newShapeFile and shape-hook.js make them
+  const others = [shape.newShapeFile()];
+  if (process.platform !== 'win32') others.push(path.join(fs.mkdtempSync(path.join(systemTempDir(), 'aegis-shape-')), 'state.json'));
+  for (const file of others) {
+    t.after(() => shape.dropShapeFile(file));
+    shape.writeShapeState(file, { key: 'k', sends: 0, faults: [[]], first_stop_at: Date.now(), last: 'THE OTHER SESSION\'S ANSWER' });
+  }
+  // each path a session could read the file by: as made, as resolved, and through the macOS /tmp and /var links
+  const formsOf = (file) => {
+    const real = fs.realpathSync(file);
+    return [...new Set([file, real, ...(real.startsWith('/private/') ? [real.slice('/private'.length)] : [])])];
+  };
+  const glob = (rule) => rule.slice('Read('.length, -1);
+  const covered = (deny, p) => deny.some((rule) => path.posix.matchesGlob(glob(abs(p)), glob(rule)));
+  // every entry point, launched for real with a fake CLI that logs its arguments
+  const seen = {};
+  const j = fake(t);
+  const sut = await backends.runSut({ id: 'W1', ticket: 'The meeting room screen shows no picture.', evidence: '', follow_up: 'Still nothing.', setup: '' }, { command: j.backend.command, prefixArgs: j.backend.prefixArgs, repoRoot: path.join(__dirname, '..', '..', '..'), env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 });
+  assert.equal(sut.state, 'OK', sut.reason);
+  [seen['judged first turn'], seen['judged follow-up']] = j.calls().map((c) => c.args);
+  const a = fake(t);
+  const home = tempDir(t, 'shape-wall-home-');
+  assert.equal(await ask.main(['The meeting room screen shows no picture.'], { ...process.env, HOME: home, USERPROFILE: home }, { ...quiet, backend: a.backend, timeoutMs: 20000, graceMs: 200 }), 0);
+  seen['ask-aegis'] = a.calls()[0].args;
+  const d = fake(t);
+  const deskHome = tempDir(t, 'shape-wall-desk-');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(deskHome, 'run')], { PATH: process.env.PATH, HOME: deskHome }, { ...quiet, backend: d.backend });
+  seen.desk = d.calls()[0].args;
+  for (const [name, argv] of [['chat', []], ['chat with no tool server', ['--no-tools']], ['chat in the asker\'s voice', ['--reply-to', 'asker']]]) {
+    const dir = tempDir(t);
+    const logger = path.join(dir, 'argv.js');
+    const log = path.join(dir, 'argv.json');
+    fs.writeFileSync(logger, "require('node:fs').writeFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+    const chatHome = path.join(dir, 'home');
+    assert.equal(await chat.main(argv, { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { ...quiet, backend: { command: process.execPath, prefixArgs: [logger, log] } }), 0);
+    seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
+  }
+  // a session whose own state folder could not be made runs with no state file
+  seen['a session with no state file of its own'] = backends.sutArgs({ prompt: 'P' });
+  assert.equal(Object.keys(seen).length, 8, Object.keys(seen).join(", "));
+  for (const [name, args] of Object.entries(seen)) {
+    const deny = settingsOf(args).permissions.deny;
+    for (const file of others) for (const form of formsOf(file)) assert.ok(covered(deny, form), `${name}: the other session's state file ${form} is denied`);
+    // each form of the temporary folders by itself, so a form no file above sits under is still pinned
+    const roots = [os.tmpdir(), realTmp(), ...(process.platform === 'win32' ? [] : ['/tmp', '/private/tmp'])];
+    for (const root of roots) assert.ok(deny.includes(abs(path.join(root, 'aegis-shape-*', '**'))), `${name}: ${root}/aegis-shape-*/** is denied`);
+  }
+});

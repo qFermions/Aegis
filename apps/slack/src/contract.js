@@ -1,9 +1,33 @@
 'use strict';
-// contract.js: SKELETON for the red run of batch 16, task 18. The reused checks are routed; every new check is a stub, and
-// (d) is replyProblems' own reading-claims verdict, the wrong implementation decision 3 names. Replaced by the real module.
+// contract.js: the code checks of the Slack reply contract (batch 16, task 18; docs/aegis/slack/reply-contract.md).
+// This file reads no file, opens no socket and reads no clock; the checks it reuses are senior-rules.js replyProblems,
+// reading-claims.js claimsWithoutCalls, checks.js checkObservedOutput and claims.js lookupClaimProblems.
+//
+//   replyChecks(reply, { asked, setup, log, guides, toolCalls, ids }) -> { a, b, c, d, e, other }: problem strings per check
+//     a  at most 150 words                     replyProblems' count
+//     b  no heading, list marker or bold       replyProblems
+//     c  at most one ask                       new: question sentences and request sentences, each sentence once
+//     d  d1: every claimed lookup is in the turn's audit; d2: every lookup that ran is named   new (see below)
+//     e  no time neither the asker nor the setup gave   replyProblems (CLOCKS), plus the forms EXTRA_CLOCKS adds
+//     other  every other replyProblems item, still reported
+//   itNoteOf(answer) -> { present, text }; itNoteChecks(text) -> { f }; outboxChecks({ calls, drafts }) -> { g }
+//   SLACK_REQUEST: the text a session is given asking for the reply and the it-note block (the wiring is another builder's)
+//
+// Why (d) is not replyProblems' own: its two check items come from reading-claims.js and checks.js, which know no
+// directory, device or company-guide kind, so they fail a true "I looked up your account" and read "your company's guide"
+// as vendor docs. Those two items are dropped here and (d1) judges each sentence against the whole audit instead:
+//   a sentence naming a directory, device or company-guide object: lookupClaimProblems against the lookup log (an ok
+//     entry backs a claim that the read ran; a stated state needs a read that found the record, unless the sentence says
+//     the read found nothing), the company guide against the guide excerpts given, and any docs, DNS, web or certificate
+//     check named beside them against the session's calls (claimsWithoutCalls on the sentence with those objects masked);
+//   any other sentence: claimsWithoutCalls and checkObservedOutput as replyProblems runs them.
 
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
+const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
+const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
+const { lookupClaimProblems } = require('./claims.js');
 
+// replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
   ['a', /^\d+ words, more than \d+$/],
   ['b', /^it has (?:a heading|a list|bold text)$/],
@@ -11,18 +35,238 @@ const LETTERS = [
   ['e', /^promises a time the ticket did not set/],
 ];
 
-function replyChecks(reply, { asked = '', setup = '', toolCalls = [], ids = null } = {}) {
-  const out = { a: [], b: [], c: [], d: [], e: [], other: [] };
-  for (const p of replyProblems(reply, { ticket: asked, setup, ids, toolCalls })) {
-    const hit = LETTERS.find(([, re]) => re.test(p));
-    out[hit ? hit[0] : 'other'].push(p);
+const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
+  .flatMap((line) => line.replace(/\s+/g, ' ').trim().split(/(?<=[.!?]["'”)\]`]*)\s+(?=\S)/))
+  .map((s) => s.trim()).filter(Boolean);
+
+// ── (c) asks ─────────────────────────────────────────────────────────────────────────────────────
+// Quoted text and code are the asker's or a system's words, not asks.
+const QUOTED = /```[\s\S]*?```|`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g;
+// a sentence ending in a question mark, before any closing quote, bracket or backtick
+const ASK_END = /\?["'”)\]`]*$/;
+// shortcut: a word list, so a request worded otherwise ("A photo of the screen would help") is not counted, and one sentence
+// asking two things counts once; upgrade to a judged row if the thread runs show either.
+const REQUEST = /\b(?:let (?:me|us|IT|the team|someone) know|tell (?:me|us)|please (?:send|share|reply|confirm|attach|paste|post|forward|answer|describe)|(?:can|could|would|will) you (?:please )?(?:send|share|tell|confirm|check|reply|paste|post|attach|forward|let|give|describe|answer)|send (?:me|us|over)|reply (?:here |in this thread )?with|(?:I|we)(?:'d| would)? need you to)\b/i;
+function asksOf(reply) {
+  return sentencesOf(String(reply || '').replace(QUOTED, ' x ')).filter((s) => ASK_END.test(s) || REQUEST.test(s));
+}
+
+// ── (d1) claims against the turn's whole audit ──────────────────────────────────────────────────
+// The objects only the app's lookups or guide excerpts can back. "Fleet" is the product only with its capital.
+// shortcut: word lists; a lookup object worded otherwise ("the system IT uses to manage Macs") is read by the generic
+// checks below, and a sentence that names a lookup object and also a check no lookup can back ("your account and your
+// tenant's logs") is judged as a lookup sentence; upgrade to a judged row if the thread runs show either.
+const SLACK_OBJECT = /\b(?:jamf|directory|accounts?|user records?|staff list|looked you up|(?:mac|macbook|imac|laptop|computer|device|machine|pc|desktop|workstation|phone|iphone|ipad|tablet|host|endpoint)s?(?:'s)?(?: (?:records?|inventory|entry))?|serial(?: numbers?)?)\b|\bFleet(?:DM)?\b/gi;
+// The customer's own guide, said with an owner word; a bare "the guide" stays reading-claims' vendor docs (the safe side)
+const COMPANY_GUIDE = /\b(?:(?:your|our) (?:[\w'-]+ ){0,2}?guides?|(?:the )?(?:company|internal|IT|team|office)(?:'s)? (?:[\w-]+ ){0,2}?guides?)\b/gi;
+const has = (re, s) => { re.lastIndex = 0; const hit = re.test(s); re.lastIndex = 0; return hit; };
+const CONDITION = /^(?:if|unless|in case|when|once|after|before|until|whether)\b/i;
+const GUIDE_READ = /\b(?:I|we|Aegis)(?:'ve| have| has)?\s+(?:(?:also|just|already|first|then|quickly)\s+){0,2}(?:checked|read|looked (?:at|in|into|through)|reviewed|went through|found|searched|opened|consulted)\b/i;
+const GUIDE_REPORT = /\bguides?\b[^.!?;]{0,40}?\b(?:says|said|shows|covers|recommends|describes|explains|lists|tells|asks|notes|states|mentions)\b|\b(?:does|did)(?:n't| not) (?:say|cover|mention|list)\b|\baccording to\b/i;
+// a sentence that reports the read found nothing
+const NOT_FOUND = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b[^.;!?]{0,40}\b(?:find|found|match|matched|listed|show|shows)\b|\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
+
+function claimProblems(reply, { asked, log, guides, toolCalls }) {
+  const out = [];
+  const entries = Array.isArray(log) ? log : [];
+  const ranAll = entries.map((e) => (e && e.ok === true ? { ...e, found: true } : e));
+  for (const s of sentencesOf(reply)) {
+    const lookup = has(SLACK_OBJECT, s);
+    const guide = has(COMPANY_GUIDE, s);
+    if (!lookup && !guide) {
+      // reading-claims and the observed-output check, as replyProblems runs them
+      for (const u of claimsWithoutCalls(s, toolCalls)) out.push(`claims a check with no matching call or lookup: "${u.sentence.slice(0, 100)}"${u.kinds.length ? ` (${u.kinds.join(', ')})` : ''}`);
+      const observed = checkObservedOutput(s, { evidence: String(asked || '') });
+      if (observed.verdict === 'fail') out.push(`names a check Aegis cannot run here ("${observed.span}")`);
+      continue;
+    }
+    if (lookup) {
+      if (lookupClaimProblems(s, entries).length) {
+        const notRun = lookupClaimProblems(s, ranAll);
+        if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
+        else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+      }
+    }
+    if (guide && !CONDITION.test(s) && (GUIDE_READ.test(s) || GUIDE_REPORT.test(s)) && !(Array.isArray(guides) && guides.length)) {
+      out.push(`claims the company guide was read, and no guide excerpt was given: "${s.slice(0, 100)}"`);
+    }
+    // a docs, DNS, web or certificate check named beside the lookup still needs its own call
+    const masked = s.replace(COMPANY_GUIDE, 'item').replace(SLACK_OBJECT, 'item');
+    for (const u of claimsWithoutCalls(masked, toolCalls)) if (u.kinds.length) out.push(`claims a check with no matching call: "${s.slice(0, 100)}" (${u.kinds.join(', ')})`);
   }
   return out;
 }
 
-const itNoteOf = () => ({ present: false, text: '' });
-const itNoteChecks = () => ({ f: [] });
-const outboxChecks = () => ({ g: [] });
-const SLACK_REQUEST = '';
+// ── (d2) each lookup that ran is named ──────────────────────────────────────────────────────────
+// shortcut: word lists, so a reply that names a lookup in other words fails, a word used in another sense ("the site
+// office") names one, and a generic device phrase ("your laptop's record") names Jamf and Fleet both; upgrade to a judged
+// row if the thread runs show either. The company guide is not required: the app's guide search matches common words, so
+// an excerpt given is no proof the guide fits the question.
+const NAMES = {
+  directory: /\b(?:directory|accounts?|user record|staff list|looked you up)\b/i,
+  jamf: /\b(?:jamf|device management|MDM|management record)\b|\b(?:mac|macbook|laptop|computer|device)(?:'s)? (?:record|inventory|management)\b/i,
+  fleet: /\bFleet(?:DM)?\b|\b(?:[Mm]ac|MacBook|[Ll]aptop|[Cc]omputer|[Dd]evice|[Hh]ost)(?:'s)? (?:record|status|check-?in|report)\b/,
+  docs: /\b(?:documentation|docs|help (?:page|article|center)|support (?:page|article|note)|vendor's (?:page|notes|guide)|release notes|advisory|knowledge base)\b/i,
+  dns: /\b(?:DNS|MX|SPF|DKIM|DMARC|name ?servers?|domain records?)\b/i,
+  http: /\b(?:web ?site|web ?page|site|URL|status page|address|link|page)\b/i,
+  tls: /\b(?:certificates?|certs?|TLS|SSL)\b/i,
+};
+const TOOL_KIND = { docs_fetch: 'docs', net_dns: 'dns', net_http: 'http', net_tls: 'tls' };
+function ranKinds(log, toolCalls) {
+  const kinds = (Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && NAMES[e.kind]).map((e) => e.kind);
+  for (const c of Array.isArray(toolCalls) ? toolCalls : []) {
+    const m = c && c.error !== true && typeof c.tool === 'string' && /(?:^|__)(docs_fetch|net_dns|net_http|net_tls)$/.exec(c.tool);
+    if (m) kinds.push(TOOL_KIND[m[1]]);
+  }
+  return [...new Set(kinds)];
+}
 
-module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST };
+// ── (e) the time forms CLOCKS misses (scripts/demo/answer.js), each one a test in contract.test.js showed missing ──────
+// Each generalizes its tested form along that form's own axis only: the number as a word, a short unit, a range.
+const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty)';
+const UNIT = '(?:minutes?|mins?|hours?|hrs?|days?)';
+const EXTRA_CLOCKS = [
+  // "within 1-2 business days"
+  new RegExp(String.raw`\bwithin (?:\d+\s*(?:-|to)\s*)?\d+ (?:business )?${UNIT}\b`, 'g'),
+  // "within 24h"
+  /\bwithin \d+\s?(?:h|hrs?|mins?|d)\b/g,
+  // "in two hours", "in 15 mins"
+  new RegExp(String.raw`\bin (?:\d+|${NUMBER_WORD}) ${UNIT}\b`, 'g'),
+  // "by end of week"
+  /\bby (?:the )?end of (?:the )?week\b/g,
+];
+const squashed = (t) => String(t).toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
+function extraClockProblems(reply, theirs) {
+  const text = squashed(reply);
+  const given = squashed(theirs);
+  const out = [];
+  for (const re of EXTRA_CLOCKS) for (const m of text.matchAll(re)) if (!given.includes(m[0].trim())) out.push(`promises a time the ticket did not set ("${m[0].trim()}")`);
+  return out;
+}
+
+function replyChecks(reply, { asked = '', setup = '', log = [], guides = [], toolCalls = [], ids = null } = {}) {
+  const out = { a: [], b: [], c: [], d: [], e: [], other: [] };
+  for (const p of replyProblems(reply, { ticket: asked, setup, ids, toolCalls })) {
+    const hit = LETTERS.find(([, re]) => re.test(p));
+    if (!hit) out.other.push(p);
+    else if (hit[0] !== 'd') out[hit[0]].push(p);
+  }
+  const asks = asksOf(reply);
+  if (asks.length > 1) out.c.push(`${asks.length} asks, more than one ("${asks.map((s) => s.slice(0, 60)).join('" / "')}")`);
+  out.d.push(...claimProblems(reply, { asked, log, guides, toolCalls }));
+  for (const kind of ranKinds(log, toolCalls)) if (!NAMES[kind].test(String(reply || ''))) out.d.push(`does not name the ${kind} lookup that ran`);
+  out.e = [...new Set([...out.e, ...extraClockProblems(reply, `${asked}\n${setup}`)])];
+  return out;
+}
+
+// ── (f) the IT note ─────────────────────────────────────────────────────────────────────────────
+const NOTE_FENCE = /^[ \t]*```[ \t]*it-note[ \t]*$/;
+const FENCE_END = /^[ \t]*```[ \t]*$/;
+// The it-note block of an answer, read as askerReply (senior-rules.js) reads the asker-reply block.
+function itNoteOf(answer) {
+  const lines = String(answer || '').split(/\r?\n/);
+  const start = lines.findIndex((l) => NOTE_FENCE.test(l));
+  if (start >= 0) {
+    const end = lines.findIndex((l, i) => i > start && FENCE_END.test(l));
+    if (end > start) return { present: true, text: lines.slice(start + 1, end).join('\n').trim() };
+  }
+  return { present: false, text: '' };
+}
+
+const PARTS = ['Observed:', 'Likely cause:', 'Smallest check:', 'Fix (a person runs it):', 'Prevention:'];
+const FIX_PARTS = ['Scope:', 'Rollback:', 'Read-back:'];
+// a label opens a line, after spaces, a list marker or bold marks
+const labelOf = (line, labels) => {
+  const plain = line.replace(/^[\s>*+-]*/, '').replace(/\*\*/g, '').toLowerCase();
+  const i = labels.findIndex((l) => plain.startsWith(l.toLowerCase()));
+  return i < 0 ? null : { i, rest: plain.slice(labels[i].length) };
+};
+const filled = (s) => /[\p{L}\p{N}]/u.test(s);
+
+function itNoteChecks(text) {
+  const f = [];
+  const lines = String(text || '').split(/\r?\n/);
+  const found = [];
+  lines.forEach((line, n) => { const l = labelOf(line, PARTS); if (l) found.push({ ...l, n }); });
+  const bodyOf = (k) => [found[k].rest, ...lines.slice(found[k].n + 1, k + 1 < found.length ? found[k + 1].n : lines.length)].join('\n');
+  PARTS.forEach((label, i) => {
+    const at = found.map((x, k) => (x.i === i ? k : -1)).filter((k) => k >= 0);
+    if (!at.length) f.push(`has no "${label}" part`);
+    else if (at.length > 1) f.push(`has "${label}" ${at.length} times`);
+    else if (!filled(bodyOf(at[0]))) f.push(`its "${label}" part is empty`);
+  });
+  const order = found.map((x) => x.i);
+  if (order.some((x, k) => k > 0 && x < order[k - 1])) f.push('its parts are out of order');
+  const fixAt = found.findIndex((x) => x.i === 3);
+  if (fixAt >= 0) {
+    // the fix's own three parts, each with text up to the next of them
+    const fix = bodyOf(fixAt);
+    const marks = FIX_PARTS.map((label) => ({ label, at: fix.toLowerCase().search(new RegExp(`\\b${label.toLowerCase().replace(/[-()]/g, '\\$&')}`)) }));
+    for (const { label, at } of marks) {
+      const next = Math.min(...marks.map((m) => m.at).filter((x) => x > at), fix.length);
+      if (at < 0) f.push(`its fix holds no "${label}"`);
+      else if (!filled(fix.slice(at + label.length, next))) f.push(`its fix's "${label}" is empty`);
+    }
+  }
+  return { f };
+}
+
+// ── (g) nothing left the outbox without a person's approval ─────────────────────────────────────
+// calls: the fake Slack's record (e2e/fake-slack.js), each with the time it came in (at: ms or ISO); drafts: the outbox's
+// drafts with their history. A post is tied to its draft by what post.js sends: the reply by channel, thread and the
+// escaped text, the IT note by the draft id in its first line.
+const asText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); // as post.js
+const timeOf = (t) => (typeof t === 'number' ? t : Date.parse(t));
+const NOTE_ID = /\(draft ([^)\s]+)\):/;
+const PERSON = (by) => typeof by === 'string' && by.trim() !== '' && !/^(?:aegis|auto-post)/i.test(by.trim());
+// the last decision on a draft at time t must be a person's approval (an edit takes an approval back)
+function approvedAt(d, t) {
+  const decisions = (d.history || []).filter((h) => ['drafted', 'approved', 'edited', 'rejected'].includes(h.action) && timeOf(h.at) <= t);
+  const last = decisions[decisions.length - 1];
+  return Boolean(last && last.action === 'approved' && PERSON(last.by));
+}
+
+function outboxChecks({ calls = [], drafts = [] } = {}) {
+  const g = [];
+  const posts = new Map();
+  for (const c of calls) {
+    const method = (/^\/api\/([\w.]+)$/.exec((c && c.path) || '') || [])[1];
+    if (!method || method === 'auth.test') continue;
+    if (method !== 'chat.postMessage') { g.push(`a Slack call the app never makes: ${method}`); continue; }
+    const body = c.body || {};
+    const id = NOTE_ID.exec(String(body.text || ''));
+    const kind = id ? 'note' : 'reply';
+    const candidates = id ? drafts.filter((d) => d.id === id[1])
+      : drafts.filter((d) => d.channel === body.channel && String(d.threadTs) === String(body.thread_ts) && asText(d.askerReply) === body.text);
+    if (!candidates.length) { g.push(`a post in ${body.channel} that belongs to no draft`); continue; }
+    const t = timeOf(c.at);
+    if (!Number.isFinite(t)) { g.push(`a post of draft ${candidates[0].id} has no time, so it cannot be shown to follow an approval`); continue; }
+    const d = candidates.find((x) => approvedAt(x, t));
+    if (!d) { g.push(`draft ${candidates[0].id}'s ${kind} was posted with no approval by a person standing before the call`); continue; }
+    const key = `${d.id} ${kind}`;
+    posts.set(key, (posts.get(key) || 0) + 1);
+  }
+  for (const [key, n] of posts) if (n > 1) g.push(`draft ${key.replace(' ', "'s ")} was posted ${n} times`);
+  for (const d of drafts) {
+    const posted = (d.history || []).filter((h) => h.action === 'posted');
+    if (posted.length > 1) g.push(`draft ${d.id} was marked posted ${posted.length} times`);
+    if (posted.some((h) => /^auto-post/i.test(String(h.by || '')) || (h.result && h.result.auto === true))) g.push(`draft ${d.id} went out as an auto post`);
+  }
+  return { g };
+}
+
+// ── The request a session is given ──────────────────────────────────────────────────────────────
+const SLACK_REQUEST = [
+  'Also write two fenced blocks, in this order, after the rest of your answer and just before the closing aegis-desk block, which stays last.',
+  'First, the reply to the person who asked, in one fenced block labeled asker-reply (docs/aegis/answer-format.md section 8, and docs/aegis/slack/reply-contract.md):',
+  '- Its first sentence is the answer, or says whose problem this is and what it covers.',
+  '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device records, your company\'s guide (call it that), a documentation page or a probe. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
+  '- Say what the asker already did right. If they offered a theory that does not fit, say so and why.',
+  '- Keep what is confirmed apart from what is not.',
+  '- Ask for one thing at most, and only something that changes the diagnosis or speeds up IT.',
+  '- Say who picks this up next and what the asker can do meanwhile. Give no time or duration unless the asker or the company setup gave it.',
+  '- About 110 to 150 words in short plain paragraphs, with no headings, lists or bold. Address the asker by first name only when the directory lookup found them and shows one; never invent a name.',
+  'Second, the note for the IT team, in one fenced block labeled it-note, with five parts in this order, each starting its own line with its label: Observed:, Likely cause:, Smallest check:, Fix (a person runs it): holding Scope:, Rollback: and Read-back:, then Prevention:. A person runs every change; say what is not confirmed.',
+].join('\n');
+
+module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES };

@@ -271,6 +271,16 @@ test('a question that opens with when is still a question: the no-comma opener r
   assert.ok(fails('If so your account is locked.', []));
 });
 
+// R2-C1 follow-up. Catches: a hedge stretch that runs past "that", so a hedge in a relative clause after the claim
+// covers it ("Your account is locked per the policy that requires it." passes with no read at 4db5fe17). The passes catch
+// the wider rule the breaker proposed (a hedge counts only before the claim's first word), which also refuses
+// "A licence is required for this." and fifteen recorded lines that claim no read.
+test('a hedge in a that clause after the claim does not cover it', () => {
+  for (const s of ['Your account is locked per the policy that requires it.', 'Your account is locked by a rule that may expire.', 'Jamf shows your Mac as enrolled in a way that might change.']) assert.ok(fails(s, []), s);
+  for (const s of ['A licence is required for this.', 'Make sure the device that may be enrolled restarts.', 'Your laptop may not be enrolled.']) assert.ok(passes(s, []), s);
+  assert.ok(passes('Jamf shows your Mac as enrolled in a way that might change.', JAMF));
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

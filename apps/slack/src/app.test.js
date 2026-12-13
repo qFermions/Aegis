@@ -284,3 +284,48 @@ test('an address in a file name is masked in the prompt, the saved name and the 
   assert.ok(d.problems.some((p) => p.includes('[USER@DOMAIN.COM] notes.txt')), d.problems.join('; '));
   assert.ok(!JSON.stringify(d).includes('person.one'), 'the address is in no field of the draft');
 });
+
+// Breaker R2-S2. Wrong implementation it catches: an auto post that takes no lock (a person's review post of the same draft
+// can run while it is in flight, or after it failed with the reply out), a failure that may have reached Slack treated as
+// nothing posted, and an auto post recorded in the next prompt as posted by a person after review. Also: a charter
+// withdrawn after the start (a refusal before anything is sent) that leaves the draft locked.
+test('auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person\'s', async () => {
+  const lockOf = (w, id) => path.join(w.config.stateDir, 'outbox', `${id}.posting`);
+  const held = [];
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: { postMessage: async () => {
+    held.push(fs.existsSync(lockOf(w, w.outbox.list().at(-1).id)));
+    return { ok: true, ts: `1800000000.00000${held.length}` };
+  } } } });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000900.000100', text: 'My printer will not print.' }));
+  const [d] = w.outbox.list();
+  assert.deepEqual(held, [true, true], 'the reply and the note went out under the lock');
+  assert.equal(d.status, 'posted');
+  assert.ok(!fs.existsSync(lockOf(w, d.id)), 'and the lock went after');
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000901.000100', thread_ts: '1700000900.000100', text: 'It still does not print.' }));
+  const prompt = w.runClaude.calls[1].prompt;
+  assert.ok(prompt.includes('--- Earlier message 2 of 2, posted in the thread by the auto-post switch, with no person review ---'), prompt);
+  assert.ok(!prompt.includes('by a person after review'));
+
+  const calls = [];
+  const u = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: { postMessage: async (m) => {
+    calls.push(m);
+    const e = new Error('socket hang up'); e.code = 'ECONNRESET'; throw e; // Slack took the reply; the answer was lost
+  } } } });
+  await u.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700001000.000100', text: 'My printer will not print.' }));
+  const [h] = u.outbox.list();
+  assert.equal(calls.length, 1);
+  assert.equal(h.status, 'draft');
+  assert.ok(h.postUnclear, 'marked for a person to look');
+  assert.ok(fs.existsSync(lockOf(u, h.id)), 'the lock stays');
+  assert.throws(() => u.outbox.lockPost(h.id), /being posted by another run/, 'a person\'s review post is refused');
+  assert.ok(u.logger.said.some(([level, text]) => level === 'warn' && /may have been auto-posted/.test(text) && /review clear/.test(text)), JSON.stringify(u.logger.said));
+
+  const withdrawn = keep(charterRoot(true));
+  const v = world({ autoPost: true, repoRoot: withdrawn });
+  fs.writeFileSync(path.join(withdrawn, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { owner_allowed: false, decided_by: null, decided_on: null } }));
+  await v.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700001100.000100', text: 'My printer will not print.' }));
+  const [r] = v.outbox.list();
+  assert.equal(v.poster.calls.length, 0);
+  assert.equal(r.postUnclear, undefined);
+  assert.ok(!fs.existsSync(lockOf(v, r.id)), 'a refusal before sending leaves no lock');
+});

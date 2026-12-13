@@ -1,0 +1,49 @@
+$ node --test apps/slack/src/app.test.js (at 823eb306 plus this commit's app.test.js)
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (81.237041ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (50.348375ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (37.924875ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (44.268291ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (52.706167ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.9335ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (35.439125ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (21.73325ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (17.358625ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.788875ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (23.061291ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.824375ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (18.943334ms)
+✖ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (18.671917ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 616.196292
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:292:1
+✖ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (18.671917ms)
+  AssertionError [ERR_ASSERTION]: the reply and the note went out under the lock
+  + actual - expected
+  
+    [
+  +   false,
+  +   false
+  -   true,
+  -   true
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:301:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ false, false ],
+    expected: [ true, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

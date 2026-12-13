@@ -13,7 +13,8 @@
 const SAFE = /^[\w./*@=,' "-]+$/;
 // --test-reporter takes only the built-in names: node imports any other value as a module and runs its top level.
 const FLAGS = /^--(test-name-pattern|test-skip-pattern|test-concurrency|test-timeout)=.+$|^--test-reporter=(spec|tap|dot|junit|lcov)$|^--test-only$/;
-const TEST_FILE = /^[\w./*@-]+\.test\.(c|m)?js$/;
+// A test path is relative to the repository: no leading / (SAFE already keeps out ~, : and \, so no C: or ~/).
+const TEST_FILE = /^[\w.*@-][\w./*@-]*\.test\.(c|m)?js$/;
 const ENV = /^TMPDIR=[\w./-]+$/;
 
 // Splits a command into words the way a shell would for these characters: whitespace separates, quotes group,

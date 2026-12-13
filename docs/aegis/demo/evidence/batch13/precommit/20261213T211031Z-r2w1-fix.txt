@@ -1,0 +1,7 @@
+staged for commit "r2w1-fix" on wip/b13-r2fix at parent 791d757d:
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/w1-green.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

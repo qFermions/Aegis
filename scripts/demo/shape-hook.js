@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// shape-hook.js <state file>: the Stop hook of every sealed Aegis session (batch 13, task 1). The CLI runs it when the
+// shape-hook.js <state file> [--ticket]: the Stop hook of every sealed Aegis session (batch 13, task 1). The CLI runs it when the
 // session's answer is finished, with the Stop event as JSON on stdin (code.claude.com/docs/en/hooks, Stop: session_id,
 // prompt_id, last_assistant_message). It reads the answer for the six shape faults (shape-check.js); a faulty answer
 // goes back to the same session with the exact fault ({"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":...}}
@@ -29,13 +29,16 @@ function decide(file, raw) {
     prev = readShapeState(file);
     if (!prev) return failOpen('state not readable');
   }
-  const { state, output } = stopDecision(input, prev);
+  const { state, output } = stopDecision(input, prev, Date.now(), { ticket });
   writeShapeState(file, state);
   if (output) process.stdout.write(JSON.stringify(output));
   return undefined;
 }
 
 const file = process.argv[2];
+// --ticket after the state file: every answer of the session answers a ticket (ask-aegis, the desk, the judged runner),
+// so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
+const ticket = process.argv[3] === '--ticket';
 if (!file || !path.isAbsolute(file)) failOpen('no state file');
 else {
   const chunks = [];

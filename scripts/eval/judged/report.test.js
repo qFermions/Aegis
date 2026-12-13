@@ -302,3 +302,15 @@ test('batch 13, task 5: report.md shows the new measures next to pass, and an em
   assert.ok(emd.includes('| Shape check extra time per answer, median / total (ms, over 0 answers) | n/a / n/a |'));
   assert.ok(!/NaN|undefined/.test(emd), 'no NaN or undefined on the page');
 });
+
+// Code review 3, finding 11 (CR3-11). Wrong implementation this catches: the turns costed from the stream counted over the
+// answered cases only, so a turn costed that way in a case that then did not finish (its follow-up failed) is left out of
+// the line that says the run's spend is a lower bound.
+test('CR3-11: a turn costed from the stream is counted even when its case did not finish', () => {
+  const recs = [
+    recJ('E1', 'INCONCLUSIVE', 'helpdesk', 'fix-card', [], { judge: null, reasons: ['sut ERROR'], sut: { state: 'ERROR', reason: 'the follow-up failed', duration_ms: 1, cost_usd: null, turns: [{ state: 'OK', cost_usd: 0.004, cost_from_calls: true }, { state: 'ERROR', cost_usd: null }] } }),
+    recJ('C1', 'PASS', 'helpdesk', 'fix-card', [true], { sut: { state: 'OK', duration_ms: 1, cost_usd: 0.1, answer: 'a', shape: null, turns: [{ state: 'OK', cost_usd: 0.1 }] } }),
+    recJ('E2', 'INCONCLUSIVE', 'helpdesk', 'fix-card', [], { judge: null, sut: { state: 'ERROR', duration_ms: 1, cost_usd: null } }),
+  ];
+  assert.deepEqual(report.summarize(recs).measures.shape_gaps.cost_from_calls, { count: 1, ids: ['E1'] });
+});

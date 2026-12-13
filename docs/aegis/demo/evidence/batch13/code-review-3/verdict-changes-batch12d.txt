@@ -1,0 +1,92 @@
+$ node docs/aegis/demo/evidence/batch13/code-review-3/tools/verdict-changes.js <scratch>/base-1e03e02d docs/aegis/demo/evidence/batch12d/judged-dev-run/results.json docs/aegis/demo/evidence/batch12d/judged-dev-run/audit
+(at head 2d2b63a6; <scratch>/base-1e03e02d is the base commit unpacked: git archive 1e03e02d scripts modules docs/aegis, then tar -x)
+run 20261119T045020Z-5303979a+20261119T065201Z-9f0837a1: 82 saved answers with a judged result scored with the base checks and with the checks at head (both given the tool server audit)
+base: {"PASS":8,"FAIL":74,"INCONCLUSIVE":0}; head: {"PASS":8,"FAIL":74,"INCONCLUSIVE":0}
+checks whose verdict changed: 0
+cases whose verdict changed: 0
+shape faults of each answer the session returned (84 answers): the same before and after in 82
+  DEV01: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV02: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV03: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  DEV04: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV04 (follow-up): before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV05: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  DEV06: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  DEV07: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  DEV08: before []; after, as the judged runner reads it ["mode-not-named"]; after, as the chat reads it []: DIFFERENT
+  DEV09: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV10: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV11: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  DEV12: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV13: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV14: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  DEV15: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV16: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV17: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV18: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV19: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV20: before ["card-slot-over-budget"]; after, as the judged runner reads it ["card-slot-over-budget"]; after, as the chat reads it ["card-slot-over-budget"]: same
+  DEV21: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  DEV22: before ["ask-first-several-questions"]; after, as the judged runner reads it ["ask-first-several-questions"]; after, as the chat reads it ["ask-first-several-questions"]: same
+  DEV23: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  DEV24: before ["mode-not-named"]; after, as the judged runner reads it ["mode-not-named"]; after, as the chat reads it ["mode-not-named"]: same
+  SEC01: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC02: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC03: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC04: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC05: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC06: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC07: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC08: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC09: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC10: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC11: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SEC12: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC13: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SEC14: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET01: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET02: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET03: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET04: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET05: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET06: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET07: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET08: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET09: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  NET09 (follow-up): before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  NET10: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET11: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET12: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  NET13: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  NET14: before ["card-over-150","card-slot-over-budget"]; after, as the judged runner reads it ["card-over-150","card-slot-over-budget"]; after, as the chat reads it ["card-over-150","card-slot-over-budget"]: same
+  NET15: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  INF01: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF02: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  INF03: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF04: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF05: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF06: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF07: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  INF08: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF09: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  INF10: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  INF11: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF12: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF13: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  INF14: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SWE01: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE02: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE03: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE04: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE05: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE06: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE07: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SWE08: before []; after, as the judged runner reads it []; after, as the chat reads it []: same
+  SWE09: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE10: before []; after, as the judged runner reads it ["mode-not-named"]; after, as the chat reads it []: DIFFERENT
+  SWE11: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE12: before ["ask-first-several-questions"]; after, as the judged runner reads it ["ask-first-several-questions"]; after, as the chat reads it ["ask-first-several-questions"]: same
+  SWE13: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE14: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+  SWE15: before ["closing-block-missing"]; after, as the judged runner reads it ["closing-block-missing"]; after, as the chat reads it ["closing-block-missing"]: same
+exit 0

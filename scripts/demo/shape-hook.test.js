@@ -36,8 +36,8 @@ function stateFile(t) {
   return file;
 }
 // Runs the hook as the CLI does; preload: a module given to node with --require, to make the hook crash.
-function hook(file, stdin, { preload = null } = {}) {
-  const args = [...(preload ? ['--require', preload] : []), shape.HOOK_PATH, ...(file === null ? [] : [file])];
+function hook(file, stdin, { preload = null, extra = [] } = {}) {
+  const args = [...(preload ? ['--require', preload] : []), shape.HOOK_PATH, ...(file === null ? [] : [file]), ...extra];
   const r = childProcess.spawnSync(process.execPath, args, { input: stdin, encoding: 'utf8', env: { PATH: process.env.PATH, AEGIS_SHAPE_TEST_SECRET: SECRET }, timeout: 20000 });
   let json = null;
   try { json = r.stdout.trim() ? JSON.parse(r.stdout) : null; } catch { json = 'not json'; }
@@ -84,6 +84,19 @@ test('no send on a right answer: the hook prints nothing and exits 0', (t) => {
   assert.equal(r.code, 0);
   assert.equal(r.stdout, '');
   assert.equal(shape.readShapeState(file).sends, 0);
+});
+
+// Code review 3, finding 5 (CR3-5). Wrong implementations this catches: a hook that ignores the flag its command carries
+// (an Ask first question with no mode line in a ticket entry point is then never sent back); a hook that reads every
+// answer as a ticket answer (the chat's plain replies are then sent back twice).
+test('CR3-5: the hook run with --ticket sends back an answer with no mode line; the chat\'s hook, run without it, does not', (t) => {
+  const answer = 'Which laptop is it, and since when does the screen stay black?';
+  const ticket = hook(stateFile(t), event(answer), { extra: ['--ticket'] });
+  assert.equal(ticket.code, 0, ticket.stderr);
+  assert.match(String(ticket.json && ticket.json.hookSpecificOutput && ticket.json.hookSpecificOutput.additionalContext), /mode-not-named/);
+  const chat = hook(stateFile(t), event(answer));
+  assert.equal(chat.code, 0, chat.stderr);
+  assert.equal(chat.stdout, '');
 });
 
 // Wrong implementations this catches: a hook that treats input it cannot read as a fault and blocks (fail closed: the

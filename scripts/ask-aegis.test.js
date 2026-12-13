@@ -115,7 +115,8 @@ test('the session argv is backends.sutArgs plus the budget, and nothing else', a
   // the isolation backends.js builds sits in the argv whole; since batch 12 it carries the read-only aegis-tools
   // server (sutArgs loads it by default), whose four tool names are allowed and never listed in --tools
   // the state folder in each of its forms (the breaker's F8)
-  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile) });
+  // since code review 3 of batch 13, finding 5, the hook is told the session answers a ticket (this test changed for that)
+  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile, { ticket: true }) });
   const at = call.args.indexOf('--setting-sources');
   assert.deepEqual(call.args.slice(at, at + iso.length), iso);
   for (const flag of ['--tools', '--allowedTools']) {
@@ -718,4 +719,37 @@ test('batch 13: a results folder named with --results-dir is denied to the sessi
   assert.ok(own.length >= 1 && own.every((r) => r.endsWith('/**)')), 'the folder has rules of its own, over its contents');
   for (const rule of own) assert.ok(deny.includes(rule), `the session is denied ${rule}`);
   assert.ok(deny.some((r) => r.endsWith('/elsewhere/one/**)')), 'a rule names the chosen folder');
+});
+
+// The batch 15 breaker's round 2, R2-O2. protect() split the text on brackets before it masked addresses, so an address
+// with a bracketed piece ("[jane.doe]" then "@example.com") was never one piece and reached the prompt as typed. Addresses
+// are now masked on the joined text, a bracketed local part or domain included. Wrong implementations this catches: the
+// split-then-mask as it stood; the plain address mask run again on the joined text (a "]" is not a local-part character,
+// so it finds nothing new); brackets read as part of the address everywhere, which rewrites the kept placeholder
+// for an administrator into the user one; a domain that takes the sentence's last period with it.
+test('R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay', async (t) => {
+  // built at run time, so the scanner does not read them as real addresses
+  const at = '@';
+  const masked = {
+    [`[jane.doe]${at}example.com`]: '[USER@DOMAIN.COM]',
+    [`mail me at [jane]${at}example.org`]: 'mail me at [USER@DOMAIN.COM]',
+    [`see shot-[jane]${at}example.org.png`]: 'see [USER@DOMAIN.COM]',
+    [`[jane].[doe]${at}example.com bounces`]: '[USER@DOMAIN.COM] bounces',
+    [`jane.doe${at}[example.com]`]: '[USER@DOMAIN.COM]',
+    [`jane${at}[192.0.2.10] cannot sign in`]: '[USER@DOMAIN.COM] cannot sign in',
+    [`write to [jane.doe]${at}example.com.`]: 'write to [USER@DOMAIN.COM].',
+  };
+  for (const [text, want] of Object.entries(masked)) assert.equal(ask.protect(text).text, want, text);
+  const kept = [`call [ADMIN${at}DOMAIN.COM] or [USER${at}DOMAIN.COM]`, `sign in as [UPN]${at}[${at}Aegion_DOMAIN]`, 'https://[2001:db8::1]/status and [DT-First.Name,Last]'];
+  for (const text of kept) assert.equal(ask.protect(text).text, text, text);
+  // a long run with no address in it stays quick: an unbounded local part read it again from every start (14 s here)
+  const started = Date.now();
+  ask.protect('a'.repeat(120000));
+  assert.ok(Date.now() - started < 2000, `a 120 000-character run took ${Date.now() - started} ms`);
+  // and the prompt the session is given
+  const s = setup(t, { answer: NEW_ANSWER });
+  assert.equal(await ask.main([`Mail from [jane.doe]${at}example.com bounces.`], s.env, s.deps), 0, s.stderr());
+  const { prompt } = s.calls()[0];
+  assert.ok(prompt.includes('Mail from [USER@DOMAIN.COM] bounces.'), 'the masked ticket is in the prompt');
+  assert.ok(!prompt.includes('jane.doe') && !prompt.includes(`${at}example.com`), 'no piece of the address reaches the prompt');
 });

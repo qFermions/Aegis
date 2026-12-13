@@ -57,7 +57,7 @@ test('a company folder becomes a customer entry, and its fake MDM answers its ow
   assert.deepEqual(transport.calls, [
     'POST jamf.simulated.invalid /api/oauth/token',
     `GET jamf.simulated.invalid /api/v1/computers-inventory?section=GENERAL&filter=${encodeURIComponent('hardware.serialNumber=="SIMA0001"')}`,
-    'GET fleet.simulated.invalid /api/v1/fleet/hosts/identifier/SIMA0001',
+    'GET fleet.simulated.invalid /api/v1/fleet/hosts/identifier/SIMA0001?exclude_software=true',
   ]);
 
   // serials in no MDM: each read runs and finds nothing (Jamf: an empty list, as Jamf answers; Fleet: 404)

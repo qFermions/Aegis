@@ -99,4 +99,4 @@ function customerForTeam(config, teamId) {
   return (config && Array.isArray(config.customers) && config.customers.find((c) => c.teamId === teamId)) || null;
 }
 
-module.exports = { loadConfig, customerForTeam, ConfigError };
+module.exports = { loadConfig, customerForTeam, ConfigError, SLACK_ID, CUSTOMER_ID };

@@ -93,9 +93,9 @@ test('(c) new: two asks fail, whether both are questions or one is a request wit
 
 test('(c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once', () => {
   assert.deepEqual(replyChecks(GOOD, ctx()).c, []);
-  const quoted = GOOD.replace('Your printer is not broken:', 'The message "Why is my job still waiting?" means your printer is not broken:');
+  const quoted = GOOD.replace('Your printer is not broken:', 'Your screen shows "Why is my job still waiting?" Your printer is not broken:');
   assert.deepEqual(replyChecks(quoted, ctx()).c, []);
-  const code = GOOD.replace('Your printer is not broken:', 'The `lpq?` output aside, your printer is not broken:');
+  const code = GOOD.replace('Your printer is not broken:', 'The queue reads `job 1 waiting?` Your printer is not broken:');
   assert.deepEqual(replyChecks(code, ctx()).c, []);
   const both = GOOD.replace('Can you tell me the name of the file you printed first?', 'Can you send me the name of the file you printed first?');
   assert.deepEqual(replyChecks(both, ctx()).c, []);
@@ -213,7 +213,8 @@ test('(f) new: the five parts once each, in order, none empty, and the fix holds
   const swapped = [lines[1], lines[0], ...lines.slice(2)].join('\n');
   assert.match(itNoteChecks(swapped).f.join(), /order/);
   assert.match(itNoteChecks(lines.filter((l) => !l.startsWith('Prevention')).join('\n')).f.join(), /Prevention/);
-  assert.match(itNoteChecks(`${NOTE}\nObserved: again`).f.join(), /Observed/);
+  const twice = NOTE.replace('Likely cause:', 'Observed: the same queue again.\nLikely cause:');
+  assert.match(itNoteChecks(twice).f.join(), /"Observed:" 2 times/);
   assert.match(itNoteChecks(NOTE.replace('Smallest check: open the queue on the print server and read the first job\'s status and size.', 'Smallest check:')).f.join(), /Smallest check/);
   assert.match(itNoteChecks(NOTE.replace('Rollback: the owner prints the file again.\n', '')).f.join(), /Rollback/);
   assert.match(itNoteChecks(NOTE.replace('Read-back: the queue shows no stuck job and a test page prints.', 'Read-back:')).f.join(), /Read-back/);

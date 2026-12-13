@@ -147,6 +147,20 @@ test('batch 14, code review r1, F5: the breaker hook allows test paths relative 
   assert.deepEqual(refused, [], 'a relative test path is refused');
 });
 
+// Code review round 1, F6: a relative TMPDIR points temporary writes into the repository. Wrong implementations
+// caught: the base ENV, a rule that only wants a / somewhere, any absolute path, a /tmp prefix with no segment
+// boundary, a prefix check with no .. check (both forms), /tmp found anywhere, and an exact-paths-only rule.
+test('batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp', () => {
+  const run = (dir) => `TMPDIR=${dir} node --test scripts/dev/claim.test.js`;
+  const leaks = [
+    'tasks', './tasks', '/Users/x/repo/tasks', '/tmpx', '/tmp/../Users/x/repo/tasks', '/private/tmp/../../Users/x', '/var/tmp',
+  ].map(run).filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these point temporary writes outside /tmp and /private/tmp');
+  const refused = ['/tmp', '/tmp/', '/private/tmp/b14-run', '/tmp/aegis-b14/run.1']
+    .map(run).filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a TMPDIR under /tmp or /private/tmp is refused');
+});
+
 test('batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input', () => {
   const script = path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js');
   const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8' });

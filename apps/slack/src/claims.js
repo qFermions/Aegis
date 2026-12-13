@@ -179,9 +179,9 @@ function lookupClaimProblems(text, log) {
   for (const sentence of sentencesOf(text)) {
     const head = sentence.replace(LABEL, '').replace(LEAD, '');
     // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
-    // states a read, and an opening time with none is also judged from there (R2-C1)
+    // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
     const condition = CONDITION_FIRST.exec(head);
-    const judged = [condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, BARE_OPENER.test(head) ? fromFirstClaim(head) : ''].filter(Boolean);
+    const judged = [condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : ''].filter(Boolean);
     const missing = new Set();
     for (const part of judged) {
       for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {

@@ -288,3 +288,35 @@ test('R2-W1: every sealed session is denied every session\'s shape folder, in ev
     for (const root of roots) assert.ok(deny.includes(abs(path.join(root, 'aegis-shape-*', '**'))), `${name}: ${root}/aegis-shape-*/** is denied`);
   }
 });
+
+// R2-W1b (reported by another builder, not shown by a real session): the prompt goes to the CLI as a -p argument, so on
+// Linux a sealed session could read a concurrent session's /proc/<pid>/cmdline, that asker's prompt, and its environ.
+// Simulated only: the settings each launcher builds are read, and no other process is. Every sealed session is denied
+// /proc itself and everything under it, in the CLI's absolute form. Wrong implementations this catches: no /proc rule
+// (the code as it stood); Read(/proc/**), which the CLI reads relative to the project and so names <repo>/proc; /proc/**
+// without /proc itself, which leaves the list of running process ids; the rule on the first turn only, or only with a
+// state file of the session's own.
+test('R2-W1b: every sealed session is denied /proc and everything under it', async (t) => {
+  const glob = (rule) => rule.slice('Read('.length, -1);
+  const covered = (deny, p) => deny.some((rule) => path.posix.matchesGlob(glob(abs(p)), glob(rule)));
+  const file = path.join(os.tmpdir(), 'aegis-shape-x', 'state.json');
+  const seen = {
+    'judged first turn': backends.sutArgs({ prompt: 'P', shapeFile: file, partialMessages: true }),
+    'judged follow-up': backends.sutArgs({ prompt: 'F', resume: 'sess-1', shapeFile: file, partialMessages: true }),
+    'ask-aegis': ask.askArgs('P', os.tmpdir(), '1', null, { shapeFile: file }),
+    chat: chat.chatArgs(null, os.tmpdir(), null, null, { typedFile: '/x/typed.txt', shapeFile: file }),
+    'chat with no tool server': chat.chatArgs(null, os.tmpdir(), null, null, { tools: false, shapeFile: file }),
+    'chat in the asker\'s voice': chat.chatArgs(null, os.tmpdir(), 'asker'),
+    'a session with no state file of its own': backends.sutArgs({ prompt: 'P' }),
+  };
+  // the desk builds its arguments inside main: launched for real with the fake CLI
+  const d = fake(t);
+  const deskHome = tempDir(t, 'shape-wall-desk-');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(deskHome, 'run')], { PATH: process.env.PATH, HOME: deskHome }, { ...quiet, backend: d.backend });
+  seen.desk = d.calls()[0].args;
+  for (const [name, args] of Object.entries(seen)) {
+    const deny = settingsOf(args).permissions.deny;
+    for (const rule of ['Read(//proc)', 'Read(//proc/**)']) assert.ok(deny.includes(rule), `${name}: ${rule}`);
+    for (const p of ['/proc', '/proc/4242/cmdline', '/proc/4242/environ', '/proc/self/cmdline', '/proc/4242/task/4243/cmdline']) assert.ok(covered(deny, p), `${name}: ${p} is denied`);
+  }
+});

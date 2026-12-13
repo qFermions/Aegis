@@ -111,6 +111,8 @@ function readDenyRules(runRoot = null, caseDirs = []) {
       if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  // /proc (R2-W1b): on Linux a concurrent session's command line there holds its prompt (-p), and its environ its settings
+  rules.push('Read(//proc)', 'Read(//proc/**)');
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {

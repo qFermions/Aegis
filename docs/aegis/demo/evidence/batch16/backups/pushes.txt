@@ -1,0 +1,13 @@
+feat/batch13-answer-shape 6fe77a6f87eb75bc5fc5eb0595f9b904a18b2035: scan exit 0, 0 BLOCK; pushed to backup/feat/batch13-answer-shape
+wip/batch14-boss 1c52e50def6400c0259b70e847940f114385e4ab: scan exit 0, 0 BLOCK; pushed to backup/wip/batch14-boss
+wip/b15-boss 4f63e8b322385ac854699079f57ad7c553db0a11: scan exit 0, 0 BLOCK; pushed to backup/wip/b15-boss
+wip/b14-keyword 57814673532c2727ffe4d7c3e446466a8d75a5ab: scan exit 0, 0 BLOCK; pushed to backup/wip/b14-keyword
+wip/b14-lane 29aa9866f951b49bbacfcff46afd8bf96beed6a6: scan exit 0, 0 BLOCK; pushed to backup/wip/b14-lane
+wip/b13-r2fix e676eb76807ddb3e2e279285a700ff614c63678b: scan exit 0, 0 BLOCK; pushed to backup/wip/b13-r2fix
+wip/b14-replay da38494f78e455498fd531a40e4ddcfa059bd621: scan exit 0, 0 BLOCK; pushed to backup/wip/b14-replay
+wip/b14-rules 6c932b883a655cbc05e6ca19f533e0ce59ee4e41: scan exit 0, 0 BLOCK; pushed to backup/wip/b14-rules
+wip/b14-runner ea7a2700fd3071fbe740df6216a1e0aa24cb2692: scan exit 0, 0 BLOCK; pushed to backup/wip/b14-runner
+wip/b15-adapters 8009474dffb484375b84ccbb50db005a72a86484: scan exit 0, 0 BLOCK; pushed to backup/wip/b15-adapters
+wip/b15-core 290607f943db1758aa5f931ce59fa45429f25080: scan exit 0, 0 BLOCK; pushed to backup/wip/b15-core
+wip/b15-fix1 712b302a4813681e40e7e1ce97894b22da6aba09: scan exit 0, 0 BLOCK; pushed to backup/wip/b15-fix1
+wip/b15-fix2 4f63e8b322385ac854699079f57ad7c553db0a11: scan exit 0, 0 BLOCK; pushed to backup/wip/b15-fix2

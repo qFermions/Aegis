@@ -50,7 +50,7 @@ test('(a) reused: a reply over 150 words lands under a, and nowhere else', () =>
 });
 
 test('(b) reused: a heading, a list marker and bold text each land under b', () => {
-  for (const bad of [`## Your printer\n${GOOD}`, GOOD.replace('Meanwhile, you can', '- Meanwhile, you can'), GOOD.replace('not broken', '**not broken**')]) {
+  for (const bad of [`## Your printer\n${GOOD}`, GOOD.replace('\n\nCan you tell me', '\n\n- Can you tell me'), GOOD.replace('not broken', '**not broken**')]) {
     const r = replyChecks(bad, ctx());
     assert.equal(r.b.length, 1, JSON.stringify(r));
     assert.deepEqual(only(r, 'b'), [], JSON.stringify(r));
@@ -68,7 +68,7 @@ test('(other) reused: a portal path, a placeholder, a done claim and a stock lin
   for (const [bad, why] of [
     [GOOD.replace('Meanwhile, you can print', 'Meanwhile, open the admin center and print'), /portal path/],
     [GOOD.replace('Your printer', '[FIRST_NAME], your printer'), /placeholder/],
-    [GOOD.replace('A technician picks this up next and will clear the queue.', 'I have cleared the queue.'), /change is done/],
+    [GOOD.replace('A technician picks this up next and will clear the queue.', 'I have reset the queue for you.'), /change is done/],
     [GOOD.replace('Your printer is not broken:', 'Based on what you wrote, your printer is not broken:'), /stock line/],
   ]) {
     const r = replyChecks(bad, ctx());

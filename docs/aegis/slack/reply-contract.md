@@ -1,0 +1,96 @@
+# The Slack reply contract
+
+What a draft for a Slack help thread holds, and which parts of it code decides. The checks are
+`apps/slack/src/contract.js`; their tests are `apps/slack/src/contract.test.js`. Batch 16, task 18.
+
+A session that answers a help thread writes the desk answer as `docs/aegis/answer-format.md` sets
+it, plus two fenced blocks just before the closing `aegis-desk` block, in this order:
+
+1. `asker-reply`: the reply posted in the thread (answer-format section 8).
+2. `it-note`: the note posted in the IT channel.
+
+The `aegis-desk` block stays last. An `it-note` block after it unseats it: `deskBlock` reads a
+desk block only when its fence closes the answer
+(`docs/aegis/demo/evidence/batch16/task18/q1-placement.txt`). Fenced text sits outside the Fix
+card's word budget whenever the card is followed by its `## Details` section, as section 1 requires.
+
+## The reply to the asker
+
+- The first sentence is the answer, or says whose problem this is and what it covers.
+- It says what Aegis checked, and only what ran: each lookup by a plain name (the directory, the
+  device records, your company's guide, a documentation page, a probe).
+- It confirms what the asker already did right, and rules out a wrong theory with a reason.
+- It keeps what is confirmed apart from what is not.
+- It asks for one thing at most, and only for something that changes the diagnosis or speeds up IT.
+- It says who picks this up next and what the asker can do meanwhile. It gives no time or duration
+  unless the asker or the company setup gave it.
+- About 110 to 150 words, in short plain paragraphs, with no headings, lists or bold.
+- It addresses the asker by first name only when the directory lookup found them and shows one.
+  It never invents a name.
+
+A pattern, with placeholders:
+
+```asker-reply
+[ANSWER IN ONE SENTENCE]. [WHAT THE ASKER DID RIGHT], and it rules out [WRONG THEORY], because [REASON].
+
+I looked up [LOOKUP THAT RAN] and [WHAT IT FOUND]. I have not confirmed [WHAT IS STILL OPEN].
+
+[ONE QUESTION, IF IT CHANGES THE DIAGNOSIS]? [WHO] picks this up next. Meanwhile, [WHAT THE ASKER CAN DO].
+```
+
+## The IT note
+
+Five parts, in this order, each opening its own line with its label:
+
+```it-note
+Observed: [WHAT THE THREAD AND THE LOOKUPS SHOW].
+Likely cause: [THE MOST LIKELY CAUSE], not confirmed.
+Smallest check: [THE ONE READ THAT TELLS THIS CAUSE FROM THE NEXT].
+Fix (a person runs it): [THE CHANGE, RUN BY THE SYSTEM'S OWNER].
+Scope: [WHO AND WHAT IT TOUCHES].
+Rollback: [HOW THE OWNER UNDOES IT].
+Read-back: [WHAT THE OWNER SEES ONCE IT WORKED].
+Prevention: [WHAT KEEPS IT FROM COMING BACK].
+```
+
+The fix part holds `Scope:`, `Rollback:` and `Read-back:`. Aegis never runs the fix.
+
+## What code decides
+
+| Check | Decides | Cannot see |
+|---|---|---|
+| a | the reply is 150 words or fewer (replyProblems) | a reply padded to look complete |
+| b | no heading, list marker or bold (replyProblems) | a wall of one paragraph |
+| c | at most one ask: sentences ending in a question mark, and request sentences ("let me know", "please send", "can you send", "tell me"), each sentence once, quotes and code left out | a request worded otherwise ("a photo would help"); whether the ask changes the diagnosis |
+| d1 | every claimed lookup is in the turn's audit: a directory, device or company-guide claim against the lookup log (an ok entry backs that it ran; a stated state needs a read that found the record, unless the sentence says the read found nothing) and the guide excerpts given; a docs, DNS, web or certificate check against the session's calls | a claim worded with none of its words; a sentence naming a lookup that ran and also a check no lookup backs; whether the stated state matches what the read found |
+| d2 | the reply names each lookup that ran: every kind with an ok log entry, every successful docs, DNS, web or certificate call | a lookup named in other words (it fails); a word used in another sense (it passes); "your laptop's record" names Jamf and Fleet both |
+| e | no time or duration the asker or the setup did not give: answer.js CLOCKS, plus "within 1-2 business days", "within 24h", "in two hours", "in 15 mins", "by end of week" | any other wording of a time ("next week", "shortly", "in a couple of days") |
+| other | every other replyProblems item (portal path, placeholder, done claim, stock line, more than 3 paragraphs) | as replyProblems |
+| f | the it-note block is present and closed; its five parts appear once each, in order, none empty; the fix holds Scope, Rollback and Read-back, none empty | whether any part is true, specific or safe |
+| g | every `chat.postMessage` belongs to a draft that a named person approved before the call (an edit after the approval takes it back); no draft posted twice; no auto post | a Slack call with no recorded time (it fails); a post sent outside the app |
+
+Each word list is a shortcut, marked in the code with where it can be wrong.
+
+The company guide is not required by d2: the app's guide search matches common words, so an
+excerpt given is no proof that the guide fits the question.
+
+## What only a judge or a person can decide
+
+- Whether the first sentence is the answer, and whether the answer is right.
+- Whether what the asker did right is named, and whether the wrong theory is ruled out with a real
+  reason.
+- Whether confirmed and not confirmed are kept apart.
+- Whether the one ask is worth asking.
+- Whether "who picks it up next" is true, and whether "meanwhile" is safe.
+- Whether the first name is the one the directory shows.
+- Whether the IT note's cause, check, fix, scope, rollback and read-back are correct, and whether
+  the fix is the smallest one.
+
+## Where the checks read from
+
+`replyChecks(reply, { asked, setup, log, guides, toolCalls, ids })` takes the asker's message, the
+customer's setup text, the app's lookup log (`{ kind, ok, found, summary }`), the guide excerpts
+given to the session, the session's tool calls (`{ tool, error }`) and the catalog ids.
+`outboxChecks({ calls, drafts })` takes the fake Slack's call record, each call with its time
+(`at`), and the outbox's drafts with their history. `SLACK_REQUEST` is the text a session is given
+to ask for both blocks.

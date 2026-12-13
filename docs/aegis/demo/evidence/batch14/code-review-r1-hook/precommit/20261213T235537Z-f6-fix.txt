@@ -1,0 +1,7 @@
+staged for commit "f6-fix" on wip/b14-hookfix at parent f97e0c4c:
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-green.txt
+M	scripts/dev/breaker-bash-hook.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -103,6 +103,64 @@ test('batch 14: the breaker hook refuses shell operators, other programs, plain 
   assert.equal(allowed('node --test ' + 'a.test.js '.repeat(300)), false, 'too long');
 });
 
+// Security review round 1: node imports a custom --test-reporter in the runner, so its top level runs. Wrong
+// implementations caught: refusing only ./ or / values, reusing TEST_FILE for the value, an unanchored built-in list,
+// checking the text before quotes come off, widening to --test-reporter-destination, and dropping the flag altogether.
+// Each list is filtered whole so a red run names every case that leaks, not just the first.
+test('batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path', () => {
+  const leaks = [
+    'node --test --test-reporter=./scripts/replay/replay-demo.js',
+    'TMPDIR=tasks node --test --test-reporter=./scripts/replay/replay-demo.js',
+    'node --test --test-reporter=/tmp/x.js',
+    'node --test --test-reporter=scripts/x.test.js',
+    'node --test --test-reporter="./a.js"',
+    'node --test --test-reporter=@scope/pkg',
+    'node --test --test-reporter=spec/../../x.js',
+    'node --test --test-reporter=specx',
+    'node --test --test-reporter=spec --test-reporter-destination=/tmp/out scripts/dev/claim.test.js',
+  ].filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these reach node with a reporter it would import');
+  const refused = ['spec', 'tap', 'dot', 'junit', 'lcov']
+    .map((r) => `node --test --test-reporter=${r} scripts/dev/claim.test.js`)
+    .filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a built-in reporter is refused');
+});
+
+// Code review round 1, F5: an absolute test path runs any .test.js on the machine. Wrong implementations caught: the
+// base TEST_FILE, a check on the text before quotes come off, a check on the first path only, a rule that refuses
+// every leading . (so ./ and globs fail), and a SAFE widened to ~ or : without a path rule (the ~ and C: cases).
+test('batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only', () => {
+  const leaks = [
+    'node --test /Users/x/other-project/test/a.test.js',
+    'node --test "/tmp/a.test.js"',
+    'node --test scripts/dev/claim.test.js /Users/x/a.test.js',
+    "node --test '/Users/**/*.test.js'",
+    'node --test ~/x/a.test.js',
+    'node --test C:/x/a.test.js',
+  ].filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these run a test file outside the repository');
+  const refused = [
+    'node --test ./scripts/dev/claim.test.js',
+    "node --test 'scripts/**/*.test.js'",
+    "node --test '*.test.js'",
+  ].filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a relative test path is refused');
+});
+
+// Code review round 1, F6: a relative TMPDIR points temporary writes into the repository. Wrong implementations
+// caught: the base ENV, a rule that only wants a / somewhere, any absolute path, a /tmp prefix with no segment
+// boundary, a prefix check with no .. check (both forms), /tmp found anywhere, and an exact-paths-only rule.
+test('batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp', () => {
+  const run = (dir) => `TMPDIR=${dir} node --test scripts/dev/claim.test.js`;
+  const leaks = [
+    'tasks', './tasks', '/Users/x/repo/tasks', '/tmpx', '/tmp/../Users/x/repo/tasks', '/private/tmp/../../Users/x', '/var/tmp',
+  ].map(run).filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these point temporary writes outside /tmp and /private/tmp');
+  const refused = ['/tmp', '/tmp/', '/private/tmp/b14-run', '/tmp/aegis-b14/run.1']
+    .map(run).filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a TMPDIR under /tmp or /private/tmp is refused');
+});
+
 test('batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input', () => {
   const script = path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js');
   const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8' });

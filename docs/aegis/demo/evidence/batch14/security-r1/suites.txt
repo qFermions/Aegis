@@ -1,0 +1,26 @@
+suites: at 9da6c20e (the fix), TMPDIR=<tmp>/: node --test scripts/dev/*.test.js (2 files) (claim.js prints a long dash in two refusal messages; written here as a hyphen, as commit.sh does)
+{"ok":false,"error":"SCOPE COLLISION - another active task owns overlapping files; wait or hand off explicitly, never overwrite","collisions":[{"task":"rework-tier-guard","owner":"session-A","theirs":"scripts/tier","mine":"scripts/tier/tier-guard.js"}]}
+{"ok":false,"error":"task \"same-id\" is already claimed - pick another id or coordinate with its owner"}
+✔ K: two sessions with non-overlapping scopes both claim, see each other, and complete (116.442083ms)
+✔ L: a second session claiming an overlapping scope is REFUSED and told who owns it (93.124166ms)
+✔ L2: duplicate task id is an atomic refusal (O_EXCL), never an overwrite (41.602125ms)
+✔ documentation files in tasks/active are never reported as claims (README regression) (53.453042ms)
+✔ check is report-only and directional overlap works both ways (54.93725ms)
+✔ bootstrap canon exists for fresh sessions (contract, state, team, dev roles) (0.597541ms)
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (1.364833ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.183792ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js (0.362416ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.815125ms)
+✔ batch 14: the breaker hook lets through node --test on test files only (0.27825ms)
+✔ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.064083ms)
+✔ batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path (0.067667ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (57.908208ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.533083
+exit 0

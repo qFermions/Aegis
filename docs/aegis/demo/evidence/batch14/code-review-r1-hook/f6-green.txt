@@ -1,0 +1,30 @@
+F6 green: at f97e0c4c plus the ENV change in scripts/dev/breaker-bash-hook.js: node --test scripts/dev/worker-agents.test.js
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (1.594083ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.491666ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js (0.213333ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.7405ms)
+✔ batch 14: the breaker hook lets through node --test on test files only (0.2985ms)
+✔ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.107875ms)
+✔ batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path (0.117625ms)
+✔ batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only (0.066458ms)
+✔ batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp (0.107875ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (71.88975ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.685708
+exit 0
+
+the hook as a process, input on stdin as Claude Code sends it:
+$ command: TMPDIR=tasks node --test scripts/dev/claim.test.js
+breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<a path under /tmp or /private/tmp>), with no shell operators; report the input instead, and the boss turns it into a test
+exit 2
+$ command: TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js
+breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<a path under /tmp or /private/tmp>), with no shell operators; report the input instead, and the boss turns it into a test
+exit 2
+$ command: TMPDIR=/private/tmp node --test scripts/dev/claim.test.js
+exit 0

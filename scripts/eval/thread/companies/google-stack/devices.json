@@ -1,0 +1,20 @@
+{
+  "jamf": {
+    "DEMOGWMAC0003": { "id": "403", "general": { "name": "placeholder-mac-03", "lastContactTime": "2026-12-12T15:02:00Z", "reportDate": "2026-12-12T15:00:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } },
+    "DEMOGWMAC0004": { "id": "404", "general": { "name": "placeholder-mac-04", "lastContactTime": "2026-11-19T10:25:00Z", "reportDate": "2026-11-19T10:22:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } },
+    "DEMOGWMAC0006": { "id": "406", "general": { "name": "placeholder-mac-06", "lastContactTime": "2026-12-11T13:40:00Z", "reportDate": "2026-12-11T13:38:00Z", "remoteManagement": { "managed": false }, "mdmCapable": { "capable": false } } },
+    "DEMOGWMAC0008": { "id": "408", "general": { "name": "placeholder-mac-08", "lastContactTime": "2026-12-12T11:15:00Z", "reportDate": "2026-12-12T11:12:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } }
+  },
+  "fleet": {
+    "DEMOGWCRB0001": { "id": 201, "hostname": "placeholder-crb-01", "platform": "chrome", "status": "online", "seen_time": "2026-12-12T16:20:00Z", "hardware_serial": "DEMOGWCRB0001", "disk_encryption_enabled": true, "mdm": { "enrollment_status": null } },
+    "DEMOGWCRB0002": { "id": 202, "hostname": "placeholder-crb-02", "platform": "chrome", "status": "offline", "seen_time": "2026-11-24T09:05:00Z", "hardware_serial": "DEMOGWCRB0002", "disk_encryption_enabled": true, "mdm": { "enrollment_status": null } },
+    "DEMOGWMAC0003": { "id": 203, "hostname": "placeholder-mac-03", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T15:10:00Z", "hardware_serial": "DEMOGWMAC0003", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOGWCRB0004": { "id": 204, "hostname": "placeholder-crb-04", "platform": "chrome", "status": "online", "seen_time": "2026-12-12T14:30:00Z", "hardware_serial": "DEMOGWCRB0004", "disk_encryption_enabled": true, "mdm": { "enrollment_status": null } },
+    "DEMOGWMAC0004": { "id": 205, "hostname": "placeholder-mac-04", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T09:45:00Z", "hardware_serial": "DEMOGWMAC0004", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOGWMAC0006": { "id": 206, "hostname": "placeholder-mac-06", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T13:55:00Z", "hardware_serial": "DEMOGWMAC0006", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "Off" } },
+    "DEMOGWCRB0007": { "id": 207, "hostname": "placeholder-crb-07", "platform": "chrome", "status": "online", "seen_time": "2026-12-12T16:02:00Z", "hardware_serial": "DEMOGWCRB0007", "disk_encryption_enabled": true, "mdm": { "enrollment_status": null } },
+    "DEMOGWMAC0008": { "id": 208, "hostname": "placeholder-mac-08", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T11:20:00Z", "hardware_serial": "DEMOGWMAC0008", "disk_encryption_enabled": false, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOGWMAC0009": { "id": 209, "hostname": "placeholder-mac-09", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T15:35:00Z", "hardware_serial": "DEMOGWMAC0009", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "Off" } },
+    "DEMOGWCRB0010": { "id": 210, "hostname": "placeholder-crb-10", "platform": "chrome", "status": "online", "seen_time": "2026-12-12T12:50:00Z", "hardware_serial": "DEMOGWCRB0010", "disk_encryption_enabled": true, "mdm": { "enrollment_status": null } }
+  }
+}

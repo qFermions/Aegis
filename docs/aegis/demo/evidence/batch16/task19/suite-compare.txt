@@ -1,0 +1,55 @@
+Whole-repository suite, before and after task 19 (both run as: git archive <commit> | tar -x, then node --test in that export, Node v24.21.0, 2026-12-13T23:54:52Z).
+An export has no .git folder and this machine has no pwsh, so some tests fail in both; the point is the difference.
+
+parent 4f63e8b3: ℹ tests 2251 ℹ pass 2206 ℹ fail 44 
+head   a8cd464b: ℹ tests 2268 ℹ pass 2223 ℹ fail 44 
+
+Failing test names at head but not at the parent (comm -13): 0
+Failing test names at the parent but not at head (comm -23): 0
+Head adds 17 tests (scripts/eval/thread/threads.test.js), all passing.
+
+The 44 failing test names, identical in both runs:
+  Git ignore drift before or after installation fails closed without a trackable report
+  Markdown fences are balanced
+  a concurrent create is preserved and causes rollback instead of clobber
+  a concurrently replaced target is preserved even when its content matches the report
+  a concurrently replaced temp is preserved when its filesystem identity changes
+  a filesystem without a stable nonzero inode fails closed and preserves the unresolved temp
+  a results folder inside the repository that git ignores runs, and the replay cache refuses to store there, with the reason
+  a target created after temp preparation wins the race and is never clobbered
+  an injected install failure rolls back installed targets and reports partial state
+  apps/slack/src/app.test.js
+  apps/slack/src/main.test.js
+  batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had
+  batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts
+  default execution computes a target-bound preview and writes nothing
+  default mode previews every target and performs no filesystem write
+  every [@Aegion_*] org token used in a tracked file is defined in the placeholder dictionary
+  every tracked case file is under a deny rule, the lane case files of batch 12 included
+  existing and partial memory remain read-only until a force plan is exactly authorized
+  force execution detects drift after backup and never installs over the changed target
+  force replacement requires its own exact plan and creates a verified checkpoint
+  fresh release staging includes the public Google password-reset runbook (G1) without weakening credential ignores
+  fresh release staging includes the public password-reset runbook without weakening credential ignores
+  install failure removes only the identity-bound invocation temp
+  legacy parallel tenant and operator placeholders are absent
+  missing, generic, wrong-case, and whitespace-modified confirmations cause zero writes
+  no file of this batch holds a long dash
+  no tracked file holds the local account name
+  post-install read-back failure rolls back the identity-bound target
+  relative Markdown file links resolve inside the repository
+  results go to ~/aegis-demo-runs/<run-id> by default, and a folder git tracks or does not ignore is refused
+  rollback unlink failure preserves the installed report and reports unresolved state
+  scripts/command-safety-gates.test.js
+  scripts/replay/replay.test.js
+  temp cleanup failure preserves the invocation temp and reports its exact unresolved state
+  the default folder is the gitignored .aegis-state/audit, AEGIS_AUDIT_DIR overrides it, and the README says what the chain cannot prove
+  the default results directory is under .aegis-state/evals and is ignored in this repository
+  the default run prints the preview, writes nothing and exits 0
+  the exact initial-create phrase installs the target set once
+  the search finds a tracked file in any case, and finds nothing for text no file holds
+  the temporary project holds only CLAUDE.md and the answer format, at the given revision
+  tracked tip contains no privileged host/path examples or fixed development path
+  working-tree JSON parses and every tracked or non-ignored file is strict UTF-8 text
+  working-tree text files end with a newline and have no UTF-8 BOM
+  write, fsync, and close failures clean ignored invocation-owned temps with exact partial state

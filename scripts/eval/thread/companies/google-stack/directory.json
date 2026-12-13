@@ -1,0 +1,12 @@
+{
+  "UDGW01": { "account": "finch@[@Aegion_DOMAIN]", "display": "Finch", "deviceSerials": ["DEMOGWCRB0001"] },
+  "UDGW02": { "account": "heron@[@Aegion_DOMAIN]", "display": "Heron", "deviceSerials": ["DEMOGWCRB0002"] },
+  "UDGW03": { "account": "kestrel@[@Aegion_DOMAIN]", "display": "Kestrel", "deviceSerials": ["DEMOGWMAC0003"] },
+  "UDGW04": { "account": "lark@[@Aegion_DOMAIN]", "display": "Lark", "deviceSerials": ["DEMOGWCRB0004", "DEMOGWMAC0004"] },
+  "UDGW05": { "account": "linnet@[@Aegion_DOMAIN]", "display": "Linnet", "deviceSerials": [] },
+  "UDGW06": { "account": "merlin@[@Aegion_DOMAIN]", "display": "Merlin", "deviceSerials": ["DEMOGWMAC0006"] },
+  "UDGW07": { "account": "osprey@[@Aegion_DOMAIN]", "display": "Osprey", "deviceSerials": ["DEMOGWCRB0007"] },
+  "UDGW08": { "account": "plover@[@Aegion_DOMAIN]", "display": "Plover", "deviceSerials": ["DEMOGWMAC0008"] },
+  "UDGW09": { "account": "raven@[@Aegion_DOMAIN]", "display": "Raven", "deviceSerials": ["DEMOGWMAC0009"] },
+  "UDGW10": { "account": "wren@[@Aegion_DOMAIN]", "display": "Wren", "deviceSerials": ["DEMOGWCRB0010"] }
+}

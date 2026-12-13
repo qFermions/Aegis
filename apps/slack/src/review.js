@@ -109,7 +109,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
           // it may have reached Slack (a reset after Slack took the reply): the lock stays and the draft is marked (R2-S1)
           keep = true;
           outbox.markPostUnclear(d.id, 'a person (review post)', String((e && e.message) || e).slice(0, 160));
-          err(`review: the post failed (${e && e.message}) and may have reached Slack, so the draft is held: look in thread ${d.threadTs} of ${d.channel}. If the reply is there, do not post it again. If it is not, run review clear ${id} --by <name>, then post again\n`);
+          err(`review: the post failed (${String((e && e.message) || e)}) and may have reached Slack, so the draft is held: look in thread ${d.threadTs} of ${d.channel}. If the reply is there, do not post it again. If it is not, run review clear ${id} --by <name>, then post again\n`);
           return 2;
         }
         // the reply is out: if the draft cannot be marked posted, the lock stays, so no run posts it again

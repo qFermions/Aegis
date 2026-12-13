@@ -1,0 +1,13 @@
+staged for commit "task19-threads" on wip/b16-threads at parent b812af12:
+A	scripts/eval/thread/dev-threads.jsonl
+A	scripts/eval/thread/images/chromebook-update-required.png.b64
+A	scripts/eval/thread/images/excel-macros-blocked.png.b64
+A	scripts/eval/thread/images/mac-virus-warning.png.b64
+A	scripts/eval/thread/images/nas-degraded.png.b64
+A	scripts/eval/thread/images/router-wan-status.png.b64
+A	scripts/eval/thread/images/server-service-status.png.b64
+A	scripts/eval/thread/tools/make-images.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

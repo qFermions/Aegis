@@ -7,7 +7,8 @@
 // median cost over its counted cases (run.js's counted), the files it adds. The rule (README.md): a candidate beats today
 // only when its mean right-file rate is above today's by more than the larger spread of the two, and each needs two runs.
 // Among the winners the higher mean wins; a tie on the rate goes to the cheaper median cost, then to fewer files added.
-// With none: "today stays". Runs over different cases, evaluators or models are refused.
+// With none: "today stays". Runs over different cases, evaluators or models are refused; runs that counted different
+// cases (a case that did not finish on the pinned model in one run and did in another) decide nothing ("none yet").
 // Exit 0, or 1 when a file is not a retrieval results.json or the runs do not match.
 
 const fs = require('node:fs');
@@ -52,7 +53,15 @@ function compare(runs) {
     '',
     '## Decision (the rule of scripts/eval/retrieval/README.md)',
     '',
+    ...rows.map(({ run, m }) => `- run ${run.run_id} (${run.candidate.name}): counted ${m.ran} of ${m.cases} cases`),
   ];
+  // each run's rates are over the cases it counted: the rule holds only when every run counted the same ones
+  const countedIds = (run) => run.cases.filter(counted).map((c) => c.id).sort().join('\n');
+  const unlike = runs.filter((r) => countedIds(r) !== countedIds(runs[0])).map((r) => r.run_id);
+  if (unlike.length) {
+    lines.push(`decision: none yet, the runs did not count the same cases (${unlike.join(', ')} counted other cases than ${runs[0].run_id}), so their rates are not over the same cases; today stays`);
+    return { decision: 'today', lines };
+  }
   const today = cands.find((c) => c.name === 'today');
   if (!today || today.runs < 2) {
     lines.push(`decision: none yet, today ${today ? 'has one run and needs two' : 'has no run'}; today stays`);

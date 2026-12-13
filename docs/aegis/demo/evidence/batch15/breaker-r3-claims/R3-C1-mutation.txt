@@ -1,0 +1,71 @@
+R3-C1 mutations: the test "you are locked out is an account state, and no read backs it" run against scratch copies of this commit's claims.js, each with one wrong implementation (mut.sh: the test file with its require pointed at the copy).
+
+M1a, the words added to the directory words only, not to the account-state words HELD_BY reads, so a found directory read backs them:
+  41,42c41,42
+  < const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b`, 'i');
+  < const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
+  ---
+  > const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
+  > const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b|${ACCOUNT_CLAIM.source}`, 'i');
+✖ you are locked out is an account state, and no read backs it (8.992959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.415958
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:288:1
+✖ you are locked out is an account state, and no read backs it (8.992959ms)
+  AssertionError [ERR_ASSERTION]: You are locked out of your account.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:292:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+M1b, any "locked out" read as an account state:
+  41c41
+  < const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b`, 'i');
+  ---
+  > const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\blocked out\b`, 'i');
+✖ you are locked out is an account state, and no read backs it (9.014542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.318666
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:288:1
+✖ you are locked out is an account state, and no read backs it (9.014542ms)
+  AssertionError [ERR_ASSERTION]: You get locked out after five failed sign-ins.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:294:255)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+Read: M1a fails at claims.test.js:292 (the found-read assert, fails(s, ALL)); M1b fails at the guard for a rule, "You get locked out after five failed sign-ins." (claims.test.js:294).

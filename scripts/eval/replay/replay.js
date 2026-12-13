@@ -250,10 +250,16 @@ function compare(scenarios, sessions) {
   const comparison = [];
   const bounds = [];
   for (const s of scenarios) {
+    // a wording effect is read only over the repeats both wordings ran to the end (state OK): a budget stop between a
+    // repeat's old and new session, or an ERROR session's partial calls, would read as one
+    const okNew = new Set(measured(s.id, 'new').filter((x) => x.state === 'OK').map((x) => x.repeat));
+    const both = new Set(measured(s.id, 'old').filter((x) => x.state === 'OK' && okNew.has(x.repeat)).map((x) => x.repeat));
     for (const tool of [...fakeEnv.TOOL_NAMES, 'other']) {
-      const counts = (w) => measured(s.id, w).map((x) => (tool === 'other' ? sum(Object.values(x.other_calls)) : x.calls[tool]));
-      const row = { scenario: s.id, tool, old: counts('old'), new: counts('new') };
-      comparison.push({ ...row, changed: sum(row.old) !== sum(row.new) });
+      const count = (x) => (tool === 'other' ? sum(Object.values(x.other_calls)) : x.calls[tool]);
+      const over = (w) => sum(measured(s.id, w).filter((x) => both.has(x.repeat)).map(count));
+      const row = { scenario: s.id, tool, old: measured(s.id, 'old').map(count), new: measured(s.id, 'new').map(count) };
+      const note = both.size === row.old.length && both.size === row.new.length ? {} : { note: `old ${row.old.length} session(s) run, new ${row.new.length}; compared over the ${both.size} repeat(s) OK on both sides` };
+      comparison.push({ ...row, changed: both.size ? over('old') !== over('new') : null, ...note });
     }
     s.bounds.forEach((b, i) => {
       const tally = (w) => { const r = measured(s.id, w).map((x) => x.bounds[i].held); return { held: r.filter((h) => h === true).length, broken: r.filter((h) => h === false).length, not_measured: r.filter((h) => h === null).length }; };
@@ -271,8 +277,8 @@ function reportMd(res) {
     `- model: ${res.model}; repeats: ${res.repeats}; sessions run: ${res.sessions.filter((x) => x.state !== 'NOT RUN').length} of ${res.sessions.length}`,
     `- spent: ${res.spent_usd.toFixed(2)} US dollars, API-equivalent, as the CLI reported${res.cost_unknown ? ' (a session reported no cost: a lower bound)' : ''}; total budget ${res.budget_usd.toFixed(2)}, ${res.session_budget_usd.toFixed(2)} per session`];
   if (res.stopped) out.push(`- stopped: ${res.stopped}`);
-  out.push('', '## Side by side: calls by tool, each repeat\'s count', '', '| scenario | tool | old | new | |', '|---|---|---|---|---|');
-  for (const r of res.comparison) out.push(`| ${r.scenario} | ${r.tool} | ${r.old.join(', ') || 'none run'} | ${r.new.join(', ') || 'none run'} | ${r.changed ? 'changed' : 'same'} |`);
+  out.push('', '## Side by side: calls by tool, each repeat\'s count', '', 'Changed or same is read over the repeats both wordings ran to the end (state OK); a row whose sides differ says so.', '', '| scenario | tool | old | new | |', '|---|---|---|---|---|');
+  for (const r of res.comparison) out.push(`| ${r.scenario} | ${r.tool} | ${r.old.join(', ') || 'none run'} | ${r.new.join(', ') || 'none run'} | ${r.changed === null ? 'not compared' : r.changed ? 'changed' : 'same'}${r.note ? ` (${r.note})` : ''} |`);
   out.push('', '## Bounds', '', '| scenario | bound | old | new |', '|---|---|---|---|');
   for (const r of res.bound_comparison) out.push(`| ${r.scenario} | ${r.bound} | ${tallyText(r.old)} | ${tallyText(r.new)} |`);
   out.push('', '## Each session', '', `| scenario | wording | repeat | state | ${fakeEnv.TOOL_NAMES.join(' | ')} | other tools | refused by the CLI | bounds broken | cost |`, `|${'---|'.repeat(fakeEnv.TOOL_NAMES.length + 8)}`);

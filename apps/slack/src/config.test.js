@@ -149,3 +149,64 @@ test('a directory file or the config file inside a guides folder is refused, als
   // still allowed: the directory files and the config file next to the guides folders
   assert.equal(loadConfig(file).customers.length, 2);
 });
+
+// Batch 16, task 24: a customer given as a company folder (src/company.js). Two company folders and a config naming them,
+// beside a state folder; change edits the config and may change the folders.
+const { companyFolder } = require('./fakes.js');
+const rewrite = (dir, name, edit) => { const f = path.join(dir, name); const j = JSON.parse(fs.readFileSync(f, 'utf8')); edit(j); fs.writeFileSync(f, JSON.stringify(j)); };
+function companies(change = (c) => c) {
+  const root = tmp();
+  fs.mkdirSync(path.join(root, 'state'));
+  const folders = { a: companyFolder(root, 'A'), b: companyFolder(root, 'B') };
+  const config = change({ stateDir: path.join(root, 'state'), customers: [{ company: folders.a }, { company: folders.b }] }, root, folders);
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(config));
+  return { root, file, ...folders };
+}
+
+// Wrong implementation it catches: a company folder not read at all (its customer has no team id, so its messages find no
+// customer), one shared fake MDM for every company, the setup or the lookup deps lost on the way through loadConfig, and
+// a company that cannot stand beside a customer given field by field.
+test('a customer may name a company folder in place of the separate fields; two companies load apart', () => {
+  const { file, a, b } = companies();
+  const config = loadConfig(file);
+  const [ca, cb] = config.customers;
+  assert.deepEqual([ca.id, ca.teamId, ca.helpChannels, ca.itChannel, ca.guidesDir, ca.directory], ['company-a', 'T0SIMA01', ['C0SIMAHELP'], 'C0SIMAIT', path.join(a, 'guides'), { kind: 'fake', file: path.join(a, 'directory.json') }]);
+  assert.deepEqual([cb.id, cb.guidesDir, cb.company.devicesFile], ['company-b', path.join(b, 'guides'), path.join(b, 'devices.json')]);
+  assert.equal(customerForTeam(config, 'T0SIMA01'), ca);
+  assert.equal(customerForTeam(config, 'T0SIMB01'), cb);
+  assert.notEqual(ca.company.lookupDeps.transport, cb.company.lookupDeps.transport, 'each company has its own fake MDM');
+  assert.match(ca.company.setup, /company A/);
+  assert.match(cb.company.setup, /company B/);
+  const mixed = setup((c, root) => { c.customers.push({ company: companyFolder(root, 'C') }); return c; });
+  assert.deepEqual(loadConfig(mixed.file).customers.map((c) => c.id), ['cust-a', 'cust-b', 'company-c']);
+});
+
+// Wrong implementation it catches: the cross-customer checks made before the company folders are read (they compare
+// nothing for a company), a company folder whose fields are mixed with ones typed beside it, a refusal that does not say
+// which customer, and a devices file reached through a link into another company's guides folder (a guide search there
+// would quote B's devices into A's prompt).
+test('a company customer keeps every check of the config', () => {
+  const cases = {
+    'one company folder named twice': [(c, root, { a }) => { c.customers[1].company = a; return c; }, /same customer id/],
+    'a company folder with another field beside it': [(c) => { c.customers[0].teamId = 'T0OTHER1'; return c; }, /customers\[0\]: a customer with a company folder takes no other field \(teamId\)/],
+    'a relative company folder': [(c) => { c.customers[0].company = 'company-a'; return c; }, /customers\[0\]: the company folder must be an absolute path/],
+    'a broken company folder': [(c, root, { b }) => { fs.rmSync(path.join(b, 'devices.json')); return c; }, /customers\[1\]: devices\.json: cannot be read/],
+    'two companies with one team id': [(c, root, { b }) => { rewrite(b, 'company.json', (j) => { j.teamId = 'T0SIMA01'; }); return c; }, /same team id/],
+    'two companies with one help channel': [(c, root, { b }) => { rewrite(b, 'company.json', (j) => { j.helpChannel = 'C0SIMAHELP'; }); return c; }, /same help channel/],
+    'a company IT channel that is the other company\'s help channel': [(c, root, { b }) => { rewrite(b, 'company.json', (j) => { j.itChannel = 'C0SIMAHELP'; }); return c; }, /IT channel of company-b is also a help channel/],
+    'a company and a customer with one team id': [(c, root) => { c.customers.push({ id: 'cust-x', teamId: 'T0SIMB01', helpChannels: ['C0HELPX'], itChannel: 'C0ITX', guidesDir: fs.mkdirSync(path.join(root, 'guides-x')) || path.join(root, 'guides-x'), directory: { kind: 'fake', file: path.join(root, 'people-x.json') } }); return c; }, /same team id/],
+    'a company folder inside the other company\'s guides folder': [(c, root, { a }) => { c.customers[1].company = companyFolder(path.join(a, 'guides'), 'C'); return c; }, /guides folder/],
+    'a company\'s guides folder that is a link to the other company\'s': [(c, root, { a, b }) => { fs.rmSync(path.join(b, 'guides'), { recursive: true }); fs.symlinkSync(path.join(a, 'guides'), path.join(b, 'guides')); return c; }, /guides folders of company-a and company-b/],
+    'a devices file reached through a link into the other company\'s guides folder': [(c, root, { a, b }) => {
+      fs.renameSync(path.join(b, 'devices.json'), path.join(a, 'guides', 'devices-b.txt'));
+      fs.symlinkSync(path.join(a, 'guides', 'devices-b.txt'), path.join(b, 'devices.json'));
+      return c;
+    }, /devices file of company-b .*guides folder of company-a/],
+    'a state folder inside a company\'s guides folder': [(c, root, { a }) => { c.stateDir = path.join(a, 'guides', 'state'); return c; }, /state folder/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(companies(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+});

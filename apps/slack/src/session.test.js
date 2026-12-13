@@ -218,3 +218,29 @@ test('the session errors or times out, or the prompt is too long: a result that 
   assert.match(long.problems[0], /too long/);
   assert.equal(fs.readdirSync(w.config.stateDir).filter((n) => n !== 'turns').length, 0);
 });
+
+// Batch 16, task 24 (items 1 and 2). Wrong implementation it catches: a company's devices file left out of the file rules
+// (directory.json denied, devices.json readable: every serial and MDM record of that company), the rules made for the
+// asker's own company only, or for the given form only; and company.json (another company's setup, team and channels)
+// left readable because only the files batch 15 knew are denied.
+test('the wall with company folders: every company\'s directory file, devices file and folder are denied', async () => {
+  const { loadCompany } = require('./company.js');
+  const { companyFolder } = require('./fakes.js');
+  const w = world();
+  const a = loadCompany(companyFolder(w.root, 'A')).customer;
+  const b = loadCompany(companyFolder(w.root, 'B')).customer;
+  const config = { ...w.config, customers: [a, b] };
+  const runClaude = fakeRunClaude();
+  await runTurn({ config, customer: a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] });
+  const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
+  const fileRule = (f) => `Read(//${f.replace(/^\/+/, '')})`;
+  const dirRule = (d) => `Read(//${d.replace(/^\/+/, '')}/**)`;
+  for (const c of [a, b]) {
+    for (const f of [c.directory.file, c.company.devicesFile]) {
+      assert.ok(deny.includes(fileRule(f)), `${path.basename(f)} of ${c.id} denied as given`);
+      assert.ok(deny.includes(fileRule(effectivePath(f))), `${path.basename(f)} of ${c.id} denied as resolved`);
+    }
+    assert.ok(deny.includes(dirRule(c.company.dir)), `the folder of ${c.id} denied as given`);
+    assert.ok(deny.includes(dirRule(effectivePath(c.company.dir))), `the folder of ${c.id} denied as resolved`);
+  }
+});

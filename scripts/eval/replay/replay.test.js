@@ -392,3 +392,38 @@ test('the run stops before a session that could pass the total budget, and at a 
   assert.equal(ures.sessions.filter((x) => x.state === 'NOT RUN').length, 9);
   assert.ok(ures.sessions[0].bounds.every((b) => b.held === null), 'a session the limit stopped holds no bound');
 });
+
+// compare() on fixed sessions (code review round 1, F1): the budget stop fell between repeat 3's old and new session, and
+// an ERROR session counts only the calls it made before it stopped.
+// Wrong implementations caught: "changed" decided on each side's sum over the sessions it ran (old 1, 1, 1 against new
+// 1, 1 reads changed with no wording effect; an ERROR session's partial 0 against an OK 2 reads changed); a row, or its
+// report.md line, that does not say the sides ran a different number of sessions; a fix that stops reporting a change
+// (OK 1, 1 against OK 2, 2 must still read changed).
+test('compare decides "changed" only over the repeats OK on both sides, and says so when the sides differ', () => {
+  const { compare, reportMd } = replay();
+  const { TOOL_NAMES } = server();
+  const sess = (scenario, wording, repeat, state, reads) => (state === 'NOT RUN'
+    ? { scenario, wording, repeat, state, reason: 'not run: the total budget' }
+    : { scenario, wording, repeat, state, reason: state === 'OK' ? null : 'stopped', calls: Object.fromEntries(TOOL_NAMES.map((t) => [t, t === 'env_read' ? reads : 0])), other_calls: {}, cli_refused: 0, bounds: [] });
+  const scenarios = ['cut', 'err', 'real'].map((id) => ({ id, bounds: [] }));
+  const sessions = [
+    sess('cut', 'old', 1, 'OK', 1), sess('cut', 'new', 1, 'OK', 1), sess('cut', 'old', 2, 'OK', 1), sess('cut', 'new', 2, 'OK', 1),
+    sess('cut', 'old', 3, 'OK', 1), sess('cut', 'new', 3, 'NOT RUN'),
+    sess('err', 'old', 1, 'OK', 2), sess('err', 'new', 1, 'ERROR', 0),
+    sess('real', 'old', 1, 'OK', 1), sess('real', 'new', 1, 'OK', 2), sess('real', 'old', 2, 'OK', 1), sess('real', 'new', 2, 'OK', 2),
+  ];
+  const { comparison } = compare(scenarios, sessions);
+  const row = (scenario, tool = 'env_read') => comparison.find((r) => r.scenario === scenario && r.tool === tool);
+  assert.deepEqual([row('cut').old, row('cut').new], [[1, 1, 1], [1, 1]], 'each side still shows every session it ran');
+  assert.equal(row('cut').changed, false, 'one read a session on both sides: no wording effect');
+  assert.match(String(row('cut').note), /old 3 session\(s\) run, new 2; compared over the 2 repeat\(s\) OK on both sides/);
+  assert.equal(row('err').changed, null, 'no repeat is OK on both sides: not compared');
+  assert.match(String(row('err').note), /compared over the 0 repeat\(s\)/);
+  assert.equal(row('real').changed, true, 'a real change still reads changed');
+  assert.equal(row('real').note, undefined, 'sides alike: no note');
+  assert.equal(row('cut', 'env_write').changed, false);
+  const md = reportMd({ old: { rev: 'a', commit: 'a' }, new: { rev: 'b', commit: 'b' }, model: 'm', repeats: 3, sessions, spent_usd: 0, cost_unknown: false, budget_usd: 1, session_budget_usd: 0.1, stopped: 'the total budget', comparison, bound_comparison: [] });
+  assert.match(md, /^\| cut \| env_read \| 1, 1, 1 \| 1, 1 \| same \(old 3 session\(s\) run, new 2; compared over the 2 repeat\(s\) OK on both sides\) \|$/m);
+  assert.match(md, /^\| err \| env_read \| 2 \| 0 \| not compared \(old 1 session\(s\) run, new 1; compared over the 0 repeat\(s\) OK on both sides\) \|$/m);
+  assert.match(md, /^\| real \| env_read \| 1, 1 \| 2, 2 \| changed \|$/m);
+});

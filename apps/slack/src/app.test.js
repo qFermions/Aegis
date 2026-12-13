@@ -329,3 +329,29 @@ test('auto-post takes the post lock, keeps it after a failure that may have reac
   assert.equal(r.postUnclear, undefined);
   assert.ok(!fs.existsSync(lockOf(v, r.id)), 'a refusal before sending leaves no lock');
 });
+
+// The post client must not retry a post (breaker round 2 follow-up). Wrong implementation it catches: the default client,
+// as Bolt builds it from client options with no retryConfig (Slack's own policy, ten retries in about thirty minutes), so
+// an auto post's chat.postMessage is sent again by the client after a reset; and a caller's client options that put a
+// retry back.
+test('the app\'s Web API clients, the one an auto post uses included, are built with no retry', async () => {
+  const listenerClient = async (w, ts) => {
+    const seen = [];
+    w.app.event('message', async ({ client }) => { seen.push(client); });
+    await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts, text: 'My printer will not print.' }));
+    assert.equal(seen.length, 1);
+    return seen[0];
+  };
+  const d = world();
+  assert.deepEqual((await listenerClient(d, '1700001100.000100')).retryConfig, { retries: 0 }, 'with no client options given (main.js gives none)');
+  const w = world({ deps: { clientOptions: { slackApiUrl: 'http://127.0.0.1:9/api/', retryConfig: { retries: 5 } } } });
+  const c = await listenerClient(w, '1700001200.000100');
+  assert.deepEqual(c.retryConfig, { retries: 0 });
+  assert.equal(c.slackApiUrl, 'http://127.0.0.1:9/api/');
+  assert.deepEqual(w.app.client.retryConfig, { retries: 0 });
+  // with a bot token (as main.js starts it) Bolt builds a client per team from the same options
+  const t = world({ deps: { authorize: async () => ({ botToken: 'not-a-real-token', botId: 'B0AEGIS', botUserId: 'U0AEGIS', teamId: TEAM_A }) } });
+  const tc = await listenerClient(t, '1700001300.000100');
+  assert.notEqual(tc, t.app.client);
+  assert.deepEqual(tc.retryConfig, { retries: 0 });
+});

@@ -4,7 +4,8 @@
 // the IT note) and a file download URL (an attached image). The app makes no other call (conversations.replies is not
 // used: the thread is kept in the app's own state folder). Every request is recorded with its method, path, Authorization
 // header and body, and answered from memory; any other method is recorded and answered { ok: false, error:
-// 'unknown_method' } so a check sees it. It never forwards anything: there is no client code in it.
+// 'unknown_method' } so a check sees it. It never forwards anything: there is no client code in it. With dropPosts, every
+// chat.postMessage is recorded and its connection dropped with no answer, as when Slack took a post and the answer was lost.
 // The driver that injects Slack events into the app is src/fakes.js: InjectingReceiver (a custom Bolt receiver) and
 // messageBody (an Events API envelope), used as they are by the in-process tests.
 
@@ -16,7 +17,7 @@ function parseBody(raw, type) {
 }
 
 // startFakeSlack({ teamId }) -> { base, apiUrl, calls, addFile(id, name, bytes) -> url, posts(), close() }
-async function startFakeSlack({ teamId = 'T0FAKE001' } = {}) {
+async function startFakeSlack({ teamId = 'T0FAKE001', dropPosts = false } = {}) {
   const calls = [];
   const files = new Map();
   let posted = 0;
@@ -31,6 +32,7 @@ async function startFakeSlack({ teamId = 'T0FAKE001' } = {}) {
       const method = (/^\/api\/([\w.]+)$/.exec(url.pathname) || [])[1];
       if (req.method === 'POST' && method === 'auth.test') return json(200, { ok: true, url: 'https://fake.example.invalid/', team: 'Fake', user: 'aegis', team_id: teamId, user_id: 'U0FAKEBOT', bot_id: 'B0FAKEBOT' });
       if (req.method === 'POST' && method === 'chat.postMessage') {
+        if (dropPosts) { req.socket.destroy(); return; }
         posted += 1;
         const ts = `1900000000.${String(posted).padStart(6, '0')}`;
         return json(200, { ok: true, channel: call.body.channel, ts, message: { text: call.body.text, ts } });

@@ -1,0 +1,11 @@
+staged for commit "post-client-retry-test" on wip/b15-fix2 at parent 683d64bc:
+M	apps/slack/e2e/e2e.js
+M	apps/slack/e2e/fake-slack.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-red-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-red-unit.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

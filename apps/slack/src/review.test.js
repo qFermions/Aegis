@@ -187,3 +187,34 @@ test('a post that may have reached Slack holds the draft until a person looked i
   assert.equal((await plain.run(['post', plain.draft.id], {}, { poster: fakePoster() })).code, 0);
   assert.equal((await plain.run(['clear', world().draft.id, '--by', 'tech-2'])).code, 1, 'a draft with no lock and no mark has nothing to clear');
 });
+
+// The post client must not retry a post (breaker round 2 follow-up). Wrong implementation it catches: the default client,
+// Slack's WebClient with its own retry policy (ten retries in about thirty minutes), which sends chat.postMessage again by
+// itself after a reset, before review.js sees any error; for the token client and the --fake-slack client alike.
+test('post builds its Slack client with no retry, from the token and for --fake-slack', async () => {
+  const bolt = require('@slack/bolt');
+  const real = bolt.webApi;
+  const built = [];
+  class Recording {
+    constructor(token, options) {
+      built.push({ token, options });
+      this.chat = { postMessage: async () => ({ ok: true, ts: `1700000003.00000${built.length}` }) };
+    }
+  }
+  bolt.webApi = { ...real, WebClient: Recording };
+  const codes = [];
+  try {
+    const a = world();
+    await a.run(['approve', a.draft.id, '--by', 'tech-1']);
+    codes.push((await a.run(['post', a.draft.id], { SLACK_BOT_TOKEN: 'not-a-real-token' })).code);
+    const b = world();
+    await b.run(['approve', b.draft.id, '--by', 'tech-1']);
+    codes.push((await b.run(['post', b.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' })).code);
+  } finally {
+    bolt.webApi = real;
+  }
+  assert.deepEqual(codes, [0, 0]);
+  assert.equal(built.length, 2);
+  assert.deepEqual(built.map((c) => c.options.retryConfig), [{ retries: 0 }, { retries: 0 }]);
+  assert.deepEqual([built[0].token, built[1].token, built[1].options.slackApiUrl], ['not-a-real-token', undefined, 'http://127.0.0.1:9/api/']);
+});

@@ -45,8 +45,8 @@ function check(name, ok, detail = '') {
   process.stdout.write(`${ok ? 'PASS' : 'FAIL'} ${name}${!ok && detail ? `\n     ${String(detail).slice(0, 600)}` : ''}\n`);
 }
 const asText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const run = (file, args, env) => new Promise((resolve) => {
-  execFile(process.execPath, ['--require', GUARD, file, ...args], { env, encoding: 'utf8' }, (error, stdout, stderr) => {
+const run = (file, args, env, timeout = 0) => new Promise((resolve) => {
+  execFile(process.execPath, ['--require', GUARD, file, ...args], { env, encoding: 'utf8', timeout }, (error, stdout, stderr) => {
     resolve({ code: error ? (typeof error.code === 'number' ? error.code : 1) : 0, stdout, stderr });
   });
 });
@@ -142,6 +142,23 @@ async function draftsAndApproval(slack, files, tmp) {
   return { drafts: after };
 }
 
+// A post that reached Slack and lost its answer (breaker round 2 follow-up): a fake Slack that records each
+// chat.postMessage and drops the connection unanswered. review.js's client must send it once, not again by itself, and the
+// draft is held as post unclear. The image draft, still waiting, is approved and posted to it; the child gets 20 seconds.
+async function droppedPost(files, drafts) {
+  const dropping = await startFakeSlack({ teamId: TEAM_A, dropPosts: true });
+  try {
+    const env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp' };
+    const d = drafts.find((x) => x.status === 'draft');
+    const approve = await run(REVIEW, ['approve', d.id, '--by', 'e2e-reviewer', '--config', files.config], env);
+    const post = await run(REVIEW, ['post', d.id, '--fake-slack', dropping.apiUrl, '--config', files.config], env, 20000);
+    const held = new Outbox(loadConfig(files.config).stateDir).get(d.id);
+    check('a post whose answer is lost reaches the fake Slack once; review.js exits 2 and holds the draft as post unclear', approve.code === 0 && dropping.posts().length === 1 && post.code === 2 && /may have reached Slack/.test(post.stderr) && held.status === 'approved' && Boolean(held.postUnclear), JSON.stringify({ posts: dropping.posts().length, code: post.code, stderr: post.stderr.slice(0, 300), status: held.status, postUnclear: held.postUnclear }));
+  } finally {
+    await dropping.close();
+  }
+}
+
 async function autoPostSwitch(slack, files, tmp) {
   const autoConfig = loadConfig(files.autoConfig);
   const committed = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'config', 'charter.json'), 'utf8')).slack_auto_post;
@@ -181,7 +198,9 @@ async function main() {
   try {
     const files = setup(tmp);
     process.stdout.write('-- drafts, approval and posting --\n');
-    await draftsAndApproval(slack, files, tmp);
+    const { drafts } = await draftsAndApproval(slack, files, tmp);
+    process.stdout.write('-- a post whose answer is lost --\n');
+    await droppedPost(files, drafts);
     process.stdout.write('-- the auto-post switch --\n');
     await autoPostSwitch(slack, files, tmp);
     process.stdout.write('-- what the fake Slack received, in order --\n');

@@ -91,6 +91,7 @@ test('post: refused unless approved and a client is named; an approved draft is 
   await w.run(['post', w.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' }, { makeClient });
   assert.deepEqual(made2, [{ token: undefined, options: { slackApiUrl: 'http://127.0.0.1:9/api/' } }], 'the token never goes to the fake');
   assert.equal(w.outbox.get(w.draft.id).status, 'approved', 'a failed post leaves the draft approved');
+  assert.equal((await w.run(['clear', w.draft.id, '--by', 'tech-1'])).code, 0, 'posted again only after a person looked and cleared it (breaker R2-S1)');
   const posted = await w.run(['post', w.draft.id], {}, { poster });
   assert.equal(posted.code, 0, posted.err);
   assert.equal(poster.calls.length, 2);
@@ -124,6 +125,7 @@ test('two posts of one approved draft at once: one posts it, the other is refuse
   const w2 = world();
   await w2.run(['approve', w2.draft.id, '--by', 'tech-1']);
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
+  assert.equal((await w2.run(['clear', w2.draft.id, '--by', 'tech-1'])).code, 0, 'posted again only after a person looked and cleared it (breaker R2-S1)');
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: fakePoster() })).code, 0, 'a post that failed before anything went out can be tried again');
 });
 

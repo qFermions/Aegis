@@ -136,6 +136,53 @@ test('the wall: persist false, no Bash, the tool server with a typed file, the s
   assert.ok(!fs.existsSync(runClaude.calls[0].typedFile), 'the typed file is removed after the session');
 });
 
+// Breaker R2-W2. Wrong implementation it catches: a deny rule for each sibling turn folder found when the session starts
+// (a turn that starts later is in no deny list); the folder closed only for a turn with images of its own (a session with
+// none still lists the folder another asker's turn is made in); or its mode given back when any session ends (the first
+// session's end opens the folder to the second, still running).
+const MODE_BITS_BIND = process.platform !== 'win32' && !(process.getuid && process.getuid() === 0);
+test('the wall within one customer: while a session runs, the customer\'s attachment folder cannot be listed; its own image can be read', { skip: MODE_BITS_BIND ? false : 'mode bits do not bind here (Windows, or root)' }, async () => {
+  const w = world();
+  const att = path.join(w.root, 'att');
+  const own = path.join(att, 'cust-a');
+  // one asker's turn with an image, as app.js makes it: the customer's folder, a fresh turn folder in it, the image
+  const turnWithImage = () => {
+    fs.mkdirSync(own, { recursive: true, mode: 0o700 });
+    const file = path.join(fs.mkdtempSync(path.join(own, 'turn-')), '1-screen.png');
+    fs.writeFileSync(file, 'png bytes');
+    return file;
+  };
+  const listing = () => { try { return fs.readdirSync(own); } catch (e) { return e.code; } };
+  const deps = (during) => { const fake = fakeRunClaude(); return { runClaude: async (opts) => { await during(); return fake(opts); }, lookupClaimProblems: () => [] }; };
+  const mine = turnWithImage();
+  const seen = {};
+  let firstRunning;
+  let secondRunning;
+  const firstStarted = new Promise((r) => { firstRunning = r; });
+  const secondStarted = new Promise((r) => { secondRunning = r; });
+  // session 1 has its own image; while it runs, another asker of the same customer starts a turn with an image
+  const first = runTurn(input(w, { attachmentsRoot: att, attachments: [{ name: 'screen.png', path: mine, mimetype: 'image/png', bytes: 9 }] }), deps(async () => {
+    turnWithImage();
+    seen.firstLists = listing();
+    seen.firstReadsOwn = fs.readFileSync(mine, 'utf8');
+    firstRunning();
+    await secondStarted;
+  }));
+  await firstStarted;
+  // session 2 has no image of its own; it starts while session 1 runs and runs on after session 1 ends
+  const second = runTurn(input(w, { attachmentsRoot: att }), deps(async () => {
+    secondRunning();
+    await first;
+    seen.secondLists = listing();
+  }));
+  await Promise.all([first, second]);
+  assert.equal(seen.firstReadsOwn, 'png bytes', 'a session reads its own image by the path in its prompt');
+  assert.equal(seen.firstLists, 'EACCES', 'a turn that started after the session cannot be found by listing the folder');
+  assert.equal(seen.secondLists, 'EACCES', 'a session with no image, still running after another ended, cannot list the folder');
+  assert.equal(fs.statSync(own).mode & 0o777, 0o700, 'the last session to end gives the folder back');
+  assert.equal(listing().length, 2, 'both turn folders are still there, for the app to remove');
+});
+
 // Wrong implementation it catches: the reply block left in the IT note (the asker's text shows twice), the checks' reasons
 // dropped instead of shown, or the lookup claim check run on an empty log.
 test('the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems', async () => {

@@ -32,9 +32,10 @@ Everything here runs against a fake Slack. No token, workspace or real post is p
   that injects events, with `tokenVerificationEnabled: false` and a fake poster object; the fake Slack Web API server
   over loopback runs in `e2e/` and `demo/`, outside `node --test`, as its own CI step.
 - **The thread is framed so an asker cannot forge it.** Each earlier message goes in its own block with its author
-  kind (asker, posted by a person after review) and the block markers escaped inside the text, as `setupBlock` escapes
-  the setup block (`scripts/ask-aegis.js`). The whole prompt stays under `MAX_PROMPT_BYTES` (120000): older messages are
-  dropped first, and the prompt says how many were dropped.
+  kind (asker, another person in the thread, posted by a person after review, or posted by the auto-post switch with
+  no person review, so an auto post is never passed off as a reviewed one) and the block markers escaped inside the
+  text, as `setupBlock` escapes the setup block (`scripts/ask-aegis.js`). The whole prompt stays under
+  `MAX_PROMPT_BYTES` (120000): older messages are dropped first, and the prompt says how many were dropped.
 
 ## Layout and interfaces
 
@@ -111,11 +112,21 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   images of a turn go under one attachments root, made when the app is created, so each session denies every other
   customer's folder under it, and the turn's folder is removed afterwards.
 - **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
-  that is not that customer's help channel, and an auto post of a draft with problems. It escapes `&`, `<` and `>`.
-  `review.js edit` needs `--by`, so every change records who made it. `review.js post` takes the draft's lock file
-  (`<id>.posting` beside it in the outbox, made only when none is there) before it reads the draft, and removes it once
-  the draft is marked posted or when nothing went out, so two posts of one draft at the same time post it once (breaker
-  N2). A lock left by a run cut after the reply went out stays, and blocks the next post until a person removes it.
+  that is not that customer's help channel, an auto post of a draft with problems, and a draft marked post unclear. It
+  escapes `&`, `<` and `>`. `review.js edit` needs `--by`, so every change records who made it. `review.js post` takes
+  the draft's lock file (`<id>.posting` beside it in the outbox, made only when none is there) before it reads the
+  draft, and the auto post takes the same lock before it posts (breaker round 2, R2-S2). Each removes it once the draft
+  is marked posted, or when the post was refused before anything was sent (`PostRefused` or `AutoPostRefused`:
+  `sentNothing` in `post.js`), so two posts of one draft at the same time post it once (breaker N2). Any other failure
+  may have reached Slack (a reset after Slack took the reply), so the lock stays and the draft is marked post unclear
+  (`outbox.markPostUnclear`, shown as "post unclear" by `review.js list`); `review.js post` exits 2 and names the
+  thread to look in (breaker round 2, R2-S1). A lock left by a run cut after the reply went out stays too. Either one
+  blocks the next post until a person has looked in the thread and, only if the reply is not there, runs
+  `review.js clear <id> --by <name>`, which removes the mark and the lock and records who cleared it; removing the lock
+  file by hand is not enough while the mark stands. The Slack clients that post are built with no retry (`NO_RETRY`
+  in `post.js`: `review.js`'s token and `--fake-slack` clients, and the Bolt client options `createApp` passes,
+  whatever the caller's options say), so a client never sends a `chat.postMessage` again by itself after a reset. A
+  rate-limited post (429) is then held as post unclear too, though Slack did not take it.
 - **Charter (breaker N1):** `decided_on` must also be a calendar date written YYYY-MM-DD (2026-02-30, "yesterday" or a
   date and time refuse), not only a filled field.
 - **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack

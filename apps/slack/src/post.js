@@ -6,7 +6,7 @@
 // Slack's chat.postMessage (a fake in tests). Aegis advises; this posts text a person approved, and changes nothing else.
 
 const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
-const { requireAutoPostAllowed } = require('./charter.js');
+const { requireAutoPostAllowed, AutoPostRefused } = require('./charter.js');
 
 // Slack reads <...> as a mention, a channel or a link, and & as the start of an escape: the drafted texts go out as plain
 // text, so "<!channel>" written into a reply shows as written and pings nobody (Slack's formatting rules: escape &, <, >).
@@ -20,6 +20,7 @@ async function postDraft(draft, poster, customer, { auto = false, repoRoot = REP
   const refuse = (why) => { throw new PostRefused(why); };
   if (!draft || !customer || draft.customerId !== customer.id) refuse('the draft belongs to another customer');
   if (!customer.helpChannels.includes(draft.channel)) refuse(`channel ${draft.channel} is not a help channel of ${customer.id}`);
+  if (draft.postUnclear) refuse('a post of it failed and may have reached Slack: a person looks in its thread and runs review clear first');
   const unapproved = draft.status !== 'approved';
   if (unapproved) {
     if (auto !== true || draft.status !== 'draft') refuse(`the draft is ${draft.status}, not approved`);
@@ -43,4 +44,12 @@ async function postDraft(draft, poster, customer, { auto = false, repoRoot = REP
   return result;
 }
 
-module.exports = { postDraft, PostRefused };
+// Whether a failed postDraft certainly sent nothing: only its own refusals, made before any call to Slack. Any other failure
+// may have reached Slack (a reset after Slack took the reply), so the caller keeps the draft's lock (breaker R2-S1).
+const sentNothing = (e) => e instanceof PostRefused || e instanceof AutoPostRefused;
+
+// The retry policy of every Slack client that posts: none. Slack's own (ten retries in about thirty minutes) would send a
+// chat.postMessage again after a reset, when Slack may already have taken it.
+const NO_RETRY = Object.freeze({ retries: 0 });
+
+module.exports = { postDraft, PostRefused, sentNothing, NO_RETRY };

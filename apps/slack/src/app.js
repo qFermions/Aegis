@@ -26,7 +26,7 @@ const { requireAutoPostAllowed } = require('./charter.js');
 const { threadKey, ThreadStore } = require('./threads.js');
 const { Outbox } = require('./outbox.js');
 const { runTurn } = require('./session.js');
-const { postDraft } = require('./post.js');
+const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
 const { slackFiles } = require('./attachments.js');
 
 const NOT_STORED = '[a message that held a value Aegis never keeps; it was not stored]';
@@ -47,7 +47,8 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const threads = new ThreadStore(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
   const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
-  const app = new App({ receiver, logger: deps.logger, clientOptions: deps.clientOptions, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
+  // every client Bolt builds from these options posts with no retry, whatever the caller's options say
+  const app = new App({ receiver, logger: deps.logger, clientOptions: { ...deps.clientOptions, retryConfig: NO_RETRY }, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
 
   app.event('message', async ({ event, body, client, context, logger }) => {
     if (!event || event.bot_id || (event.subtype !== undefined && event.subtype !== 'file_share') || typeof event.user !== 'string') return;
@@ -111,13 +112,27 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     }
 
     if (!config.autoPost) return;
+    // review post's lock (breaker R2-S2): a failure that may have reached Slack keeps it and marks the draft, as there; the
+    // thread records the reply with user 'auto-post', which session.js never labels a person's
+    let unlock = () => {};
+    let keep = false;
     try {
+      unlock = outbox.lockPost(draft.id);
       const poster = deps.poster || { postMessage: (m) => client.chat.postMessage(m) };
-      const posted = await postDraft(draft, poster, customer, { auto: true, repoRoot });
+      let posted;
+      try { posted = await postDraft(draft, poster, customer, { auto: true, repoRoot }); } catch (e) {
+        if (!sentNothing(e)) { keep = true; outbox.markPostUnclear(draft.id, 'auto-post (owner charter)', why(e)); }
+        throw e;
+      }
+      keep = true;
       outbox.markPosted(draft.id, posted);
-      threads.appendPosted(key, { ts: posted.reply.ts, text: draft.askerReply });
+      keep = false;
+      threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply });
     } catch (e) {
-      logger.warn(`draft ${draft.id} was not auto-posted: ${why(e)}; it waits in the outbox for a person`);
+      if (keep) logger.warn(`draft ${draft.id} may have been auto-posted (${why(e)}): look in thread ${draft.threadTs} of ${draft.channel}; it is held until a person runs review clear`);
+      else logger.warn(`draft ${draft.id} was not auto-posted: ${why(e)}; it waits in the outbox for a person`);
+    } finally {
+      if (!keep) unlock();
     }
   });
   return app;

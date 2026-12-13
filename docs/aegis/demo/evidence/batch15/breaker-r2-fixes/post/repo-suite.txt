@@ -1,0 +1,21 @@
+# full suite: TMPDIR=/private/tmp node --test (worktree root, v24.21.0, at d51b2b83), its failing test names compared with docs/aegis/demo/evidence/batch12/baseline/failing-names.txt by docs/aegis/demo/evidence/batch13/tools/compare-failing.js
+# the run's own output is not saved whole (it is long); the comparison and its summary lines are below
+failing in this run: 42; in the baseline list: 41
+failing now and not in the baseline: 1
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2821
+ℹ pass 2778
+ℹ fail 42
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+
+# the one extra name, 'no file of this batch holds a long dash' (scripts/demo/wiring.test.js:98), fails at the base too:
+#   its first hit is docs/aegis/demo/evidence/batch14/task7/register/suite.txt (added by 6c932b88), the only file the test scans that holds U+2014, now and at 4f63e8b3;
+#   run on 'git archive 4f63e8b3' in a scratch folder: TMPDIR=/private/tmp node --test --test-name-pattern="no file of this batch holds a long dash" scripts/demo/wiring.test.js -> fail 1
+#   none of this work's files holds U+2014.
+
+# the same run with the default TMPDIR (under /var/folders, a symlink) had 64 failing: the 41, that name, and 22 more (20 in scripts/security-audit.test.js, whose traces show its 'Unsafe symbolic-link ... /var' refusal, and two batch 12 runner tests whose cause was not read); all 22 pass with TMPDIR=/private/tmp, as earlier batches ran it

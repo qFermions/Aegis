@@ -70,7 +70,7 @@ function buildTurnPrompt({ thread, message, lookups, guides = [], attachments = 
   const prior = messagesOf(thread);
   const starter = starterOf(prior);
   const who = (m) => {
-    if (m.kind === 'posted') return 'posted in the thread by a person after review';
+    if (m.kind === 'posted') return m.user === 'auto-post' ? 'posted in the thread by the auto-post switch, with no person review' : 'posted in the thread by a person after review';
     return byOther(m, starter) ? 'from another person in the thread' : 'from the asker';
   };
   const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${who(m)}`, `earlier message ${i + 1}`, m.text));

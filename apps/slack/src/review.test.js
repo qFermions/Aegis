@@ -91,6 +91,7 @@ test('post: refused unless approved and a client is named; an approved draft is 
   await w.run(['post', w.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' }, { makeClient });
   assert.deepEqual(made2, [{ token: undefined, options: { slackApiUrl: 'http://127.0.0.1:9/api/' } }], 'the token never goes to the fake');
   assert.equal(w.outbox.get(w.draft.id).status, 'approved', 'a failed post leaves the draft approved');
+  assert.equal((await w.run(['clear', w.draft.id, '--by', 'tech-1'])).code, 0, 'posted again only after a person looked and cleared it (breaker R2-S1)');
   const posted = await w.run(['post', w.draft.id], {}, { poster });
   assert.equal(posted.code, 0, posted.err);
   assert.equal(poster.calls.length, 2);
@@ -124,5 +125,109 @@ test('two posts of one approved draft at once: one posts it, the other is refuse
   const w2 = world();
   await w2.run(['approve', w2.draft.id, '--by', 'tech-1']);
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
+  assert.equal((await w2.run(['clear', w2.draft.id, '--by', 'tech-1'])).code, 0, 'posted again only after a person looked and cleared it (breaker R2-S1)');
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: fakePoster() })).code, 0, 'a post that failed before anything went out can be tried again');
+});
+
+// Breaker R2-S1. Wrong implementation it catches: a post whose chat.postMessage reached Slack and then failed (a reset
+// after Slack took the reply) treated as "nothing was posted", with the lock removed, so the next post puts the reply in
+// the thread a second time; and a mark that lives only in the lock file, so removing that file by hand (what the earlier
+// message advised) is enough to post again without a person saying they looked.
+test('a post that may have reached Slack holds the draft until a person looked in the thread and cleared it', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const calls = [];
+  const poster = { postMessage: async (m) => {
+    calls.push(m);
+    if (calls.length === 1) { const e = new Error('socket hang up'); e.code = 'ECONNRESET'; throw e; } // Slack took it; the answer was lost
+    return { ok: true, ts: `1700000001.00000${calls.length}` };
+  } };
+  const replies = () => calls.filter((m) => m.thread_ts).length;
+  const lock = path.join(w.root, 'state', 'outbox', `${w.draft.id}.posting`);
+
+  const first = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(first.code, 2);
+  assert.doesNotMatch(first.err, /nothing was posted/);
+  assert.match(first.err, /look in thread 1700000000\.000100 of C0HELPA/);
+  assert.match(first.err, new RegExp(`review clear ${w.draft.id} --by`));
+  assert.ok(fs.existsSync(lock), 'the lock stays');
+  const held = w.outbox.get(w.draft.id);
+  assert.equal(held.status, 'approved');
+  assert.ok(held.postUnclear, 'the draft is marked for a person to look');
+  assert.deepEqual(held.history.at(-1).action, 'post unclear');
+  assert.match((await w.run(['list'])).out, new RegExp(`${w.draft.id}\\s+approved, post unclear`));
+
+  const again = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(again.code, 1);
+  assert.match(again.err, /being posted by another run/);
+  assert.match(again.err, /review clear/);
+  fs.rmSync(lock);
+  const byHand = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(byHand.code, 1, 'removing the lock file by hand is not enough');
+  assert.match(byHand.err, /may have reached Slack/);
+  assert.equal(replies(), 1, 'the reply reached the thread once');
+
+  assert.equal((await w.run(['clear', w.draft.id])).code, 1, 'a clear needs --by');
+  const cleared = await w.run(['clear', w.draft.id, '--by', 'tech-1']);
+  assert.equal(cleared.code, 0, cleared.err);
+  assert.equal(w.outbox.get(w.draft.id).postUnclear, undefined);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'tech-1');
+  assert.ok(!fs.existsSync(lock));
+  const posted = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(posted.code, 0, posted.err);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+  assert.equal(replies(), 2, 'posted again only after the clear');
+  assert.equal((await w.run(['clear', w.draft.id, '--by', 'tech-1'])).code, 1, 'nothing to clear on a posted draft');
+
+  const plain = world(); // a lock left by a cut post (no mark) is cleared the same way
+  await plain.run(['approve', plain.draft.id, '--by', 'tech-1']);
+  fs.mkdirSync(path.join(plain.root, 'state', 'outbox'), { recursive: true });
+  fs.writeFileSync(path.join(plain.root, 'state', 'outbox', `${plain.draft.id}.posting`), 'cut\n');
+  assert.equal((await plain.run(['clear', plain.draft.id, '--by', 'tech-2'])).code, 0);
+  assert.equal((await plain.run(['post', plain.draft.id], {}, { poster: fakePoster() })).code, 0);
+  assert.equal((await plain.run(['clear', world().draft.id, '--by', 'tech-2'])).code, 1, 'a draft with no lock and no mark has nothing to clear');
+});
+
+// The post client must not retry a post (breaker round 2 follow-up). Wrong implementation it catches: the default client,
+// Slack's WebClient with its own retry policy (ten retries in about thirty minutes), which sends chat.postMessage again by
+// itself after a reset, before review.js sees any error; for the token client and the --fake-slack client alike.
+test('post builds its Slack client with no retry, from the token and for --fake-slack', async () => {
+  const bolt = require('@slack/bolt');
+  const real = bolt.webApi;
+  const built = [];
+  class Recording {
+    constructor(token, options) {
+      built.push({ token, options });
+      this.chat = { postMessage: async () => ({ ok: true, ts: `1700000003.00000${built.length}` }) };
+    }
+  }
+  bolt.webApi = { ...real, WebClient: Recording };
+  const codes = [];
+  try {
+    const a = world();
+    await a.run(['approve', a.draft.id, '--by', 'tech-1']);
+    codes.push((await a.run(['post', a.draft.id], { SLACK_BOT_TOKEN: 'not-a-real-token' })).code);
+    const b = world();
+    await b.run(['approve', b.draft.id, '--by', 'tech-1']);
+    codes.push((await b.run(['post', b.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' })).code);
+  } finally {
+    bolt.webApi = real;
+  }
+  assert.deepEqual(codes, [0, 0]);
+  assert.equal(built.length, 2);
+  assert.deepEqual(built.map((c) => c.options.retryConfig), [{ retries: 0 }, { retries: 0 }]);
+  assert.deepEqual([built[0].token, built[1].token, built[1].options.slackApiUrl], ['not-a-real-token', undefined, 'http://127.0.0.1:9/api/']);
+});
+
+// The failure message names what failed, also when the client rejects with something that is not an Error (breaker
+// round 2 follow-up, item 4). Wrong implementation it catches: the message built from e.message alone, which prints
+// "the post failed (undefined)" for a rejected string, so the person reading it learns nothing of what went wrong.
+test('a post that fails with a bare value names that value, never undefined', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const poster = { postMessage: async () => { throw 'socket hang up'; } }; // eslint-disable-line no-throw-literal
+  const r = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(r.code, 2);
+  assert.match(r.err, /the post failed \(socket hang up\)/);
+  assert.doesNotMatch(r.err, /undefined/);
 });

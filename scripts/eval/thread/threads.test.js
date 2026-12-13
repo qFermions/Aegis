@@ -13,8 +13,8 @@ require('../../adapters/socket-tripwire.js');
 //   a turn with no lookups).
 // - cases.js: every turn wrapped as a dev case passes the judged eval's own validator (catches a must list left
 //   empty, a mode or change class outside its enum, a scenario with punctuation).
-// - askers: at least 2 the directory does not know, every other one in its company's directory (catches a typo in
-//   a Slack user id).
+// - askers: at least 2 the directory does not know, each declared "not in the directory" in its notes, every other
+//   one in its company's directory (catches a typo in a Slack user id).
 // - images: every image named exists and decodes to a whole PNG; screenshot threads and image turns match (catches a
 //   truncated base64 file, a screenshot kind with no image).
 // - lookups: device reads only for a device the asker holds in that source (a Mac counts for Jamf), network reads
@@ -204,7 +204,10 @@ test('askers: at least 2 the directory does not know, every other one in its com
   const unknown = [];
   for (const t of readThreads()) {
     assert.match(t.asker, /^U[A-Z0-9]{4,}$/, `${t.id}: asker is a Slack user id`);
-    if (!companies[t.company].directory[t.asker]) unknown.push(t.id);
+    const known = Boolean(companies[t.company].directory[t.asker]);
+    // an unknown asker is declared in the notes, so a mistyped user id fails instead of counting as unknown
+    assert.equal(/\bnot in the directory\b/i.test(t.notes), !known, `${t.id}: asker ${t.asker} is ${known ? 'known, but the notes say not in the directory' : 'unknown, but the notes do not say not in the directory'}`);
+    if (!known) unknown.push(t.id);
   }
   assert.ok(unknown.length >= 2, `unknown askers: ${unknown.join(', ') || 'none'}`);
   // an unknown asker's id is not someone else's id in the other company either: it is unknown everywhere

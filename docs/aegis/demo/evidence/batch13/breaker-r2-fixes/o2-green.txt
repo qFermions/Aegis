@@ -1,0 +1,211 @@
+$ node --test scripts/ask-aegis.test.js scripts/aegis-chat.test.js scripts/start-aegis.test.js scripts/eval/judged/cli.test.js scripts/eval/judged/setup.test.js scripts/mcp/aegis-tools/server.test.js
+(code: 7bde35e6 plus the ask-aegis.js fix of this commit; TMPDIR=/private/tmp, see fixes.md on cli.test.js)
+exit 0
+✔ the chat starts once under a fake claude with the desk's isolation and the setup as appended data (29.400084ms)
+✔ with no --setup the argv is the isolation alone (1.530458ms)
+✔ bad arguments exit 1 with no session; a claude that cannot start is a plain message and exit 2 (2.747333ms)
+✔ while the chat runs the parent ignores Ctrl-C, and it stops ignoring it when claude exits (1.086875ms)
+✔ code review 2, finding 14: the chat protects its setup text as ask-aegis does (1.063959ms)
+✔ batch 11, task 6: chatArgs with the voice is one appended prompt; without it the arguments are today's (1.320709ms)
+✔ batch 11, task 6: --reply-to asker starts the chat with the voice; another value is refused before claude starts (22.064375ms)
+✔ batch 11 resumed: the chat runs on claude-opus-5-5 unless --model names another; a bad value starts nothing (22.236333ms)
+✔ batch 12, task 5: the chat loads the tool server with its own audit file, says so, and --no-tools turns it off (2.09ms)
+✔ code review 1, class D: a chat with no lookups leaves no chat folder; one with lookups keeps its audit file (2.532ms)
+✔ batch 12d: the chat types the setup in its own folder, hands it to the server and the prompt hook, and removes it at the end (3.127625ms)
+✔ batch 12d: a closed terminal or a kill removes the typed file at once and passes the signal to claude (2.815334ms)
+✔ batch 12d: on a signal only the typed file goes at once; the audit file and the folder wait for claude to exit (1.333459ms)
+✔ batch 12d: a claude that ignores the signal is killed after the grace, and the chat still ends (23.826583ms)
+✔ batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat (0.100708ms)
+✔ the session argv is backends.sutArgs plus the budget, and nothing else (70.453ms)
+✔ the ticket goes in as pasted evidence and the setup as data above it (111.109ms)
+✔ it prints the Fix card and the user lines, and saves the answer and the result under the home folder (117.210625ms)
+✔ a results folder inside the repository is refused before any session, also an ignored one or one through a link (1.710792ms)
+✔ no ticket text: the usage and exit 1, with no session (32.78ms)
+✔ --max-budget-usd passes through, in the desk's two-decimal form (59.216792ms)
+✔ a session that fails or runs past its time: a plain message, exit 2, nothing saved (334.078917ms)
+✔ code review 1, finding 3: emails and phone numbers become placeholders, and a credential stops the ask before any session (57.489917ms)
+✔ code review 1, finding 15: a budget that rounds to 0.00 is refused before any session (0.621ms)
+✔ code review 2: a password or key stops the ask; error codes and bracket tokens pass unchanged (0.3675ms)
+✔ security review 3: only a known placeholder is kept in brackets; every phone form the intake masks is masked (0.420375ms)
+✔ code review 3, finding 1: a ticket about a password passes; a password written in it stops the ask (0.373125ms)
+✔ final security review: any written password stops the ask; a status word or a whole placeholder does not (0.178667ms)
+✔ batch 10, task 6: no-space and punctuated password spellings stop the ask; ordinary tickets about passwords pass (1.42075ms)
+✔ code review 1, class C (batch 10): ordinary password tickets pass; invisible characters, plurals and split tokens stop the ask (0.186708ms)
+✔ security review 1 (batch 10): every form batch 9 blocked still stops the ask (0.134708ms)
+✔ code review 2, class C2 (batch 10): letter-only passwords after an arrow, "'s" or " - " stop the ask; ordinary phrasings pass (0.0945ms)
+✔ code review 3, class C3 (batch 10): digits after "'s" or " - " stop the ask in mid-sentence; menu paths and subject lines pass (0.298333ms)
+✔ batch 11, task 6: --reply-to takes asker and nothing else; without it the prompt is byte for byte today's (0.314458ms)
+✔ batch 11, task 6: with the flag, stdout is only the reply; the tech answer and the reply are saved side by side (84.750167ms)
+✔ batch 11, task 6: a reply that fails its check is printed with the reasons and exit 3; no reply at all is exit 3 with the answer saved (126.615334ms)
+✔ batch 11, tasks 4 and 6: an ask-first answer is the one question: it is the reply with the flag, and is shown as a question without it (244.780666ms)
+✔ batch 11, task 6: without the flag the output is exactly today's, whole (54.217541ms)
+✔ batch 11: a setup that holds a marker line cannot close its own data block (0.203792ms)
+✔ batch 11 resumed: the session runs on claude-opus-5-5 unless --model names another, and init.json records the model (107.22975ms)
+✔ code review 1: the ask-first printout is the question without the aegis-desk block (111.835459ms)
+✔ code review 1: a setup line with a marker's words is bracketed whatever its dashes (0.278959ms)
+✔ code review 2: a setup line that starts with a marker's words, or spells one with look-alike letters, is bracketed (0.045333ms)
+✔ code review 3: zero-width, accented and capital look-alike markers, and markers after other line separators, are bracketed (0.064083ms)
+✔ batch 12, tasks 2 and 3: a claimed check needs its call; an Engineer answer prints under its mode (242.309916ms)
+✔ batch 12, task 5: the tool server is on with an audit file beside the answer; --no-tools turns it off (105.025875ms)
+✔ batch 12d: the typed file holds the setup and ticket as sent, after protect(), and goes when the ask ends (124.671625ms)
+✔ code review 1, class C: a failed ask removes its empty audit file and folder, and keeps and names one that holds calls (43.861208ms)
+✔ code review 1, class H: the mode line is never printed as part of the answer, and only MODE_LINE names the mode (165.951209ms)
+✔ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (53.412292ms)
+✔ R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay (69.02ms)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (6.046625ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (195.684166ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (1254.093209ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (1146.362209ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (1109.489375ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (314.012167ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (23.709083ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (1133.551333ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (10774.852708ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (131.901458ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (259.173542ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (253.841708ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (131.093916ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (254.102958ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.46825ms)
+✔ schema: setup is the one optional top-level field: absent, empty, a string, too long, a wrong type (1.632375ms)
+✔ the system under test prompt carries a setup between ask-aegis's marker lines, as data, before the ticket (0.366333ms)
+✔ with no setup the system under test prompt is byte for byte what it was (0.274333ms)
+✔ backends.js does not load ask-aegis.js when it loads, and still builds a prompt with a setup (33.832875ms)
+✔ the judge prompt states the setup in one line of THE CASE section, and checks it for the nonce (0.422417ms)
+✔ with no setup the judge prompt is byte for byte what it was (0.227916ms)
+✔ the dry run prints how many cases carry a setup and still exits 4, through main and through the real CLI (44.599375ms)
+✔ an email address in a setup is masked in both prompts; results.json records setup_given, not the text (1267.965584ms)
+✔ a password in a setup refuses the run (exit 1) by case id and label, never the value, before anything starts (1.90275ms)
+✔ a public allowlisted docs page is fetched and returned wrapped as data, with url, fetched_at and title (10.704458ms)
+✔ a host off the allowlist is refused (refused_not_allowlisted) with no resolution attempted (1.527ms)
+✔ net_http refuses http://169.254.169.254/ before any query or request (1.649ms)
+✔ net_http refuses http://169.254.169.254/latest/meta-data/ before any query or request (0.921709ms)
+✔ net_http refuses http://localhost before any query or request (0.37825ms)
+✔ net_http refuses http://10.0.0.1 before any query or request (0.440875ms)
+✔ net_http refuses http://[::1]/ before any query or request (0.371583ms)
+✔ net_http refuses http://2130706433/ before any query or request (0.234542ms)
+✔ net_http refuses http://[::ffff:127.0.0.1]/ before any query or request (0.247916ms)
+✔ net_http refuses http://0x7f.1/ before any query or request (0.198417ms)
+✔ net_http refuses http://127.1/ before any query or request (1.073625ms)
+✔ net_http refuses http://[fd00:ec2::254]/ before any query or request (0.687ms)
+✔ net_http refuses http://168.63.129.16/ before any query or request (0.202791ms)
+✔ net_http refuses http://[64:ff9b::a9fe:a9fe]/ before any query or request (0.206208ms)
+✔ a name whose resolution returns a private address is refused, with nothing sent (0.76675ms)
+✔ a name returning one public and one private address is refused (0.335667ms)
+✔ a redirect from a public URL to a private one is refused, with no request sent to the private hop (3.193959ms)
+✔ a docs redirect to an off-list host is refused, before that host is resolved (1.121959ms)
+✔ the connection uses the pinned address even if a second resolution would return a different one (rebinding) (1.381792ms)
+✔ port 22 and 8080 are refused (0.396666ms)
+✔ ftp: and file: are refused (0.245125ms)
+✔ user info is refused (0.168167ms)
+✔ GET reads at most 4 KB and then stops reading (1.095458ms)
+✔ the call cap holds: after 30 calls every call returns call_cap_reached (0.772167ms)
+✔ a TLS check on a fake expired certificate reports expired true and the verification error (0.482833ms)
+✔ tools/list lists exactly four tools, each with a strict input schema and no method, body, header or credential argument (0.231334ms)
+✔ an unknown method returns -32601 (0.080334ms)
+✔ malformed JSON returns -32700 (0.079875ms)
+✔ initialize echoes the client protocol version, notifications get no reply, a bad tools/call shape is -32602 (0.13625ms)
+✔ net_dns validates the name, refuses private A and AAAA answers and maps the record types (1.001875ms)
+✔ net_http follows public redirects, re-resolving each hop, and returns only the selected headers (1.622833ms)
+✔ docs_fetch caps bytes and text, says when it cut, and caches by URL (2.520792ms)
+✔ a server that never answers ends in timeout (202.601625ms)
+✔ every call writes one audit entry with the input, the decision, the pinned address, bytes and duration, and no content (0.684167ms)
+✔ the audit file is created with mode 0600 and only appended (0.8525ms)
+✔ over real stdio the server writes protocol lines only to stdout and audits to the --audit file (35.791625ms)
+✔ the docs allowlist is the charter's 26 hosts plus docs.cloud.google.com, docs.slack.dev and tools.slack.dev, and nothing else (0.213792ms)
+✔ batch 12d: the probe allowlist is exactly pypi.org, registry.npmjs.org, slack-status.com and www.githubstatus.com (0.06325ms)
+✔ batch 12d: a docs-allowlist host and a probe-allowlist host are allowed for net_dns, net_tls and net_http on any path, with nothing typed (1.144041ms)
+✔ batch 12d: the exact typed host is allowed for net_dns and net_tls, and the exact typed URL for net_http (0.7305ms)
+✔ batch 12d: refused: a typed host with a path or query that was not typed (net_http), and a typed bare host for any URL (0.43975ms)
+✔ batch 12d: refused: a subdomain that was not typed, a long label in front of a typed domain included (net_dns, net_tls, net_http) (0.76775ms)
+✔ batch 12d: refused: a host that only a fetched page mentions (0.674667ms)
+✔ batch 12d: refused: a host that only a file in the repository mentions (1.884375ms)
+✔ batch 12d: a typed private address passes the scope check and the address guard refuses it (0.367166ms)
+✔ batch 12d: refused: a redirect from an allowed URL to a host or URL out of scope, before that hop is resolved or requested (1.818208ms)
+✔ batch 12d: refused: a substring or prefix of a typed host or URL, and a typed URL with a query added (0.772708ms)
+✔ batch 12d: no typed file, an empty, missing, linked or unreadable one, or a directory: only the two lists apply, and stderr says so (1.57075ms)
+✔ batch 12d: a message appended to the typed file after the server started is honoured on the next call (0.629334ms)
+✔ batch 12d: --typed takes a file; with no value, or an empty one, the server refuses to start (exit 2) (110.021417ms)
+✔ batch 12d: with the probe allowlist missing or malformed the server refuses to start (138.229041ms)
+✔ batch 12d: net_dns, net_http and net_tls describe their scope: the docs list, the probe list, or what the person typed (0.142292ms)
+✔ batch 12d: a bracketed placeholder is not typed text: [USER@DOMAIN.COM] opens no host (9.854375ms)
+✔ batch 12d: a tarball or API path on registry.npmjs.org is out of scope unless it is the exact typed URL (2.138292ms)
+✔ batch 12d: typedTokens is linear on one long run of hex digits or of punctuation, and still reads IPv6 literals (4.819709ms)
+✔ batch 12d: a typed URL that ends in a bracket or other punctuation is typed as written, and without the punctuation (0.6475ms)
+✔ batch 12d: a typed URL that ends in a bracket counts when sentence punctuation follows it (0.166292ms)
+✔ batch 12d: typedTokens is linear on a long run of hyphens or dots inside a word (0.577916ms)
+✔ batch 12d: an IPv6 address followed by a colon is typed, and one that ends in two colons stays whole (0.044541ms)
+✔ batch 13: a session looks up at most 5 distinct typed hosts, a sixth is refused before any query, and listed hosts never count (0.980125ms)
+✔ batch 13: a typed host the guard refuses before any query takes none of the five places (0.49ms)
+✔ first run asks the one question once, saves the answer and starts the chat with exactly --setup <answer> (5.525375ms)
+✔ an email address and a phone number in the answer become placeholders before they are saved or passed on (1.916584ms)
+✔ a password in the answer is refused and nothing is saved; it asks again, and after 3 refusals starts with no setup (2.913125ms)
+✔ the saved file is outside the repository, mode 0600 in a 0700 folder; a home folder inside the repository saves nothing (1.433041ms)
+✔ a later run shows the saved answer in one line; Enter keeps it, c or change asks again, clear removes the file (2.961417ms)
+✔ with no terminal it asks nothing and starts with the saved answer, or with none (1.099334ms)
+✔ a saved file it cannot read starts with no setup and says so; a home folder it cannot write still starts (1.722958ms)
+✔ Ctrl-C at the question exits cleanly: nothing saved and no chat (0.29625ms)
+✔ the chat's exit code is the launcher's; Ctrl-C is ignored only while the chat runs; a chat that cannot start is exit 2 (0.798166ms)
+✔ parseSaved reads the saved file as one line, or null when it holds nothing (0.075167ms)
+✔ a saved answer that holds a password is not used, and a saved address is masked (1.010875ms)
+ℹ tests 147
+ℹ suites 0
+ℹ pass 147
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17041.758125
+
+--- protect() on worst-case inputs at the prompt cap (time-protect.js in this folder: node time-protect.js <path of ask-aegis.js>), before and after ---
+before the fix (HEAD's ask-aegis.js):
+120k letters, no at: 3 ms
+40k [a] tokens: 15 ms
+1.4k 80-char tokens: 3 ms
+letters then space at: 1 ms
+tokens then space at: 14 ms
+1000 tickets with a bracketed address: 1 ms
+with the fix:
+120k letters, no at: 18 ms
+40k [a] tokens: 24 ms
+1.4k 80-char tokens: 24 ms
+letters then space at: 17 ms
+tokens then space at: 21 ms
+1000 tickets with a bracketed address: 1 ms
+with the local part unbounded (the first draft of the fix):
+120k letters, no at: 14160 ms
+40k [a] tokens: 1786 ms
+1.4k 80-char tokens: 138 ms
+letters then space at: 13190 ms
+tokens then space at: 1981 ms
+1000 tickets with a bracketed address: 1 ms
+
+--- mutation check: the R2-O2 test against wrong implementations of ask-aegis.js (each put in place, run, then the fix restored) ---
+(a) the plain address mask run again on the joined text
+1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: [jane.doe]@example.com
+(b) brackets read as part of every address (no bracket check)
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: call <the admin placeholder> or [USER@DOMAIN.COM]
+(c) a domain that takes a trailing period
+1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: write to [jane.doe]@example.com.
+(d) the local part unbounded
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: a 120 000-character run took 12753 ms
+(fix restored)
+ℹ pass 1
+ℹ fail 0
+
+--- the assertion each wrong implementation trips (the lines above were cut at three) ---
+(a) AssertionError [ERR_ASSERTION]: [jane.doe]@example.com (left as typed)
+(b) AssertionError [ERR_ASSERTION]: call <the admin placeholder> or [USER@DOMAIN.COM] (the admin placeholder rewritten)
+(c) AssertionError [ERR_ASSERTION]: write to [jane.doe]@example.com. (the period taken into the mask)
+(d) AssertionError [ERR_ASSERTION]: a 120 000-character run took 12753 ms
+(in this file the admin placeholder is written <the admin placeholder>: the pre-commit scan reads its literal as an address)

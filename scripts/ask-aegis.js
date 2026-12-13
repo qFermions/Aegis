@@ -133,6 +133,10 @@ const EXTRA_SECRETS = [
 // intake masks (PHONE_LITERAL) except a bare run of ten digits with no sign before it, which in a ticket is an error
 // code or a time far more often (code review round 2, finding 8). shortcut: a bare ten-digit phone number stays.
 const BRACKET_TOKEN = /(\[[^\]\n]{1,80}\])/;
+// a local part and a domain whose pieces may each be a bracket token; dotted labels, so a sentence's last period stays.
+// The local part is at most 64 pieces (an address's own limit is 64 characters): unbounded, a long run with no "@" is
+// read again from every start, which took 14 s on a 120 000-character run (19 ms with the bound)
+const BRACKETED_ADDRESS = /((?:[A-Za-z0-9._%+#-]|\[[^\]\n]{1,80}\]){1,64})@((?:[A-Za-z0-9-]|\[[^\]\n]{1,80}\])+(?:\.(?:[A-Za-z0-9-]|\[[^\]\n]{1,80}\])+)*)/g;
 const PHONE = new RegExp(PHONE_LITERAL.source, 'g');
 const phoneOrCode = (m) => (/^\d{10}$/.test(m) ? m : '[PHONE_NUMBER]');
 function protect(text) {
@@ -152,7 +156,10 @@ function protect(text) {
   // never a real address
   const kept = (piece) => isCanonicalPlaceholder(piece) || /^\[[A-Za-z_]+@domain\.com\]$/i.test(piece);
   const out = t.split(BRACKET_TOKEN).map((piece, i) => (i % 2 && kept(piece) ? piece : mask(piece))).join('');
-  return { text: out };
+  // then on the joined text, an address with a bracketed piece ("[name]" before "@example.com", or a domain in brackets),
+  // which the split above never saw whole (the batch 15 breaker's R2-O2); an address with no bracket is one of the kept
+  // placeholders by now, and one with no dot in its domain ([UPN]@[@Aegion_DOMAIN]) is no address
+  return { text: out.replace(BRACKETED_ADDRESS, (m, local, domain) => (m.includes('[') && domain.includes('.') ? '[USER@DOMAIN.COM]' : m)) };
 }
 
 // The one line that asks a session for the reply to the person who asked (batch 11, task 6). It is this command's

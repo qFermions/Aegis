@@ -443,3 +443,25 @@ test('the IT note starts with the app\'s line: when the lookups ran and against 
   assert.equal(firstLine(held), 'Lookups did not run 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
   assert.match(held.itNote.split('\n')[1], /held a value Aegis never keeps/);
 });
+
+// Batch 16, task 24, item 5: each draft records seconds per phase. The clock moves one second at each reading: message
+// received, lookups start (the IT note's time), lookups done, session answered, checks done, draft stored.
+const stepping = (start = AT, step = 1000) => { let t = start - step; return () => (t += step); };
+
+// Wrong implementation it catches: running totals from the message instead of one span per phase (2, 3, 4, 5), the store
+// phase measured before the draft is written or left out, a checks phase given for a session that never answered, the
+// timings written into the reply or the IT note instead of the draft record, and no timings on a held-back draft.
+test('each draft records seconds per phase in its record, not in the reply or the note', async () => {
+  const w = twoCompanies({ deps: { now: stepping() } });
+  await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
+  await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000100.000100', text: 'my password is Hunter22! and it fails' }));
+  const [d, held] = w.outbox.list();
+  assert.deepEqual(d.timings, { receivedAt: '2026-12-13T10:00:00.000Z', lookupsRanAt: '2026-12-13T10:00:01.000Z', seconds: { messageToLookups: 2, lookupsToAnswer: 1, checks: 1, store: 1, total: 5 } });
+  assert.equal(firstLine(d), 'Lookups ran 2026-12-13T10:00:01.000Z against Test company A (simulated: demo company, fake directory and MDM).');
+  for (const text of [d.askerReply, d.itNote]) assert.ok(!/seconds|timings|10:00:0[02-5]/.test(text), text);
+  assert.deepEqual(held.timings, { receivedAt: '2026-12-13T10:00:06.000Z', lookupsRanAt: null, seconds: { messageToLookups: null, lookupsToAnswer: null, checks: null, store: 2, total: 2 } });
+
+  const late = twoCompanies({ deps: { now: stepping(), session: { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] } } });
+  await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
+  assert.deepEqual(late.outbox.list()[0].timings.seconds, { messageToLookups: 2, lookupsToAnswer: 1, checks: null, store: 1, total: 4 });
+});

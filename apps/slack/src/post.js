@@ -48,4 +48,8 @@ async function postDraft(draft, poster, customer, { auto = false, repoRoot = REP
 // may have reached Slack (a reset after Slack took the reply), so the caller keeps the draft's lock (breaker R2-S1).
 const sentNothing = (e) => e instanceof PostRefused || e instanceof AutoPostRefused;
 
-module.exports = { postDraft, PostRefused, sentNothing };
+// The retry policy of every Slack client that posts: none. Slack's own (ten retries in about thirty minutes) would send a
+// chat.postMessage again after a reset, when Slack may already have taken it.
+const NO_RETRY = Object.freeze({ retries: 0 });
+
+module.exports = { postDraft, PostRefused, sentNothing, NO_RETRY };

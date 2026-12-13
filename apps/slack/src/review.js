@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const { loadConfig } = require('./config.js');
 const { Outbox } = require('./outbox.js');
 const { ThreadStore } = require('./threads.js');
-const { postDraft, sentNothing } = require('./post.js');
+const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
 
 const USAGE = [
   'Usage: node apps/slack/src/review.js <command> --config <file>',
@@ -94,7 +94,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
         if (d.status !== 'approved') throw new Error(`not posted: the draft is ${d.status}, not approved`);
         let poster = deps.poster;
         if (!poster) {
-          const make = deps.makeClient || ((token, options) => new (require('@slack/bolt').webApi.WebClient)(token, options));
+          const make = deps.makeClient || ((token, options) => new (require('@slack/bolt').webApi.WebClient)(token, { ...options, retryConfig: NO_RETRY }));
           let client;
           if (opts['fake-slack']) {
             if (!LOOPBACK.test(opts['fake-slack'])) throw new Error('--fake-slack takes a URL on this machine (http://127.0.0.1:<port>/...)');

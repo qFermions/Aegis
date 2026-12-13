@@ -218,3 +218,16 @@ test('post builds its Slack client with no retry, from the token and for --fake-
   assert.deepEqual(built.map((c) => c.options.retryConfig), [{ retries: 0 }, { retries: 0 }]);
   assert.deepEqual([built[0].token, built[1].token, built[1].options.slackApiUrl], ['not-a-real-token', undefined, 'http://127.0.0.1:9/api/']);
 });
+
+// The failure message names what failed, also when the client rejects with something that is not an Error (breaker
+// round 2 follow-up, item 4). Wrong implementation it catches: the message built from e.message alone, which prints
+// "the post failed (undefined)" for a rejected string, so the person reading it learns nothing of what went wrong.
+test('a post that fails with a bare value names that value, never undefined', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const poster = { postMessage: async () => { throw 'socket hang up'; } }; // eslint-disable-line no-throw-literal
+  const r = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(r.code, 2);
+  assert.match(r.err, /the post failed \(socket hang up\)/);
+  assert.doesNotMatch(r.err, /undefined/);
+});

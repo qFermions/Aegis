@@ -1,0 +1,30 @@
+$ mutate.sh (scratch mutations of the fixed code at 2915910e plus the R2-S2 fix; each file restored after)
+R2-S1 M0: postDraft does not refuse a draft marked post unclear (the mark lives only in the lock file)
+$ node --test --test-name-pattern="may have reached Slack holds" apps/slack/src/review.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: removing the lock file by hand is not enough
+R2-S1 M1: review post releases the lock on every failure (the code at 4f63e8b3 in effect)
+$ node --test --test-name-pattern="may have reached Slack holds" apps/slack/src/review.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+R2-S2 M1: every posted reply labelled a person's
+$ node --test --test-name-pattern="never labelled a person" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: A person asked for IT help in a Slack help channel. Below are the thread so far, the new message, the lookups this app ran bef
+R2-S2 M2: only PostRefused counts as sent nothing (a withdrawn charter leaves the draft locked)
+$ node --test --test-name-pattern="never labelled a person" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+R2-S2 M3: the auto path neither marks nor keeps the lock on a failure that may have reached Slack
+$ node --test --test-name-pattern="never labelled a person" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: marked for a person to look
+after restore:
+ M apps/slack/src/app.js
+ M apps/slack/src/session.js
+exit 0

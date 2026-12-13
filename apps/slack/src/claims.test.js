@@ -294,6 +294,16 @@ test('you are locked out is an account state, and no read backs it', () => {
   for (const s of ['You get locked out after five failed sign-ins.', 'If you are locked out, call IT.', 'Are you locked out of your account?', 'You said you are locked out of your account.', 'Locked out after a phone change, Authenticator gone']) assert.ok(passes(s, []), s);
 });
 
+// Claims round 3, R3-C2. Catches: a hedge after an account state, joined by a word no split and no stretch end knows,
+// covering it ("Your account is locked per the policy we must follow." passes with no read at c73e28c9). The passes catch
+// the wider rules measured first: round 2's (for any account claim word, a hedge counts only before it) refuses "A
+// licence is required for this."; the same rule in a comma-less opener's part refuses "If your account is locked you need
+// to call IT."; and a rule that lets no hedge cover an account state refuses "IT may find that your account is locked.".
+test('a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does', () => {
+  for (const s of ['Your account is locked per the policy we must follow.', 'You are locked out of your account per the policy we must follow.', 'Your account is locked: you must reset your password first.', 'Your account status is disabled per the rule we must follow.']) assert.ok(fails(s, []), s);
+  for (const s of ['A licence is required for this.', 'If your account is locked you need to call IT.', 'If you are locked out you need to call IT.', 'When your account is locked you will need to call IT.', 'You need to call IT if your account is locked.', 'Your account status may show as disabled until the sync runs.', 'IT may find that your account is locked.']) assert.ok(passes(s, []), s);
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

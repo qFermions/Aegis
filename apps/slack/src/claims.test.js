@@ -281,6 +281,19 @@ test('a hedge in a that clause after the claim does not cover it', () => {
   assert.ok(passes('Jamf shows your Mac as enrolled in a way that might change.', JAMF));
 });
 
+// Claims round 3, R3-C1. Catches: account-state words that do not know "locked out" after "you are", so "You are locked
+// out of your account." passes with no read (as at c73e28c9); the words added to the directory words only, so a found
+// directory read backs them (no read holds an account state, R2-C2); and an over-wide fix that reads any "locked out" as
+// a claim, so a rule ("You get locked out ...") or a recorded ticket title fails.
+test('you are locked out is an account state, and no read backs it', () => {
+  const ALL = [...DIRECTORY, ...JAMF, ...FLEET];
+  for (const s of ['You are locked out of your account.', 'You\'re locked out of Okta.', 'You were locked out after five failed sign-ins.', 'You are still locked out.']) {
+    assert.ok(fails(s, []), s);
+    assert.ok(fails(s, ALL), s);
+  }
+  for (const s of ['You get locked out after five failed sign-ins.', 'If you are locked out, call IT.', 'Are you locked out of your account?', 'You said you are locked out of your account.', 'Locked out after a phone change, Authenticator gone']) assert.ok(passes(s, []), s);
+});
+
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a
 // reason that does not say what kind of read is missing.
 test('one reason per failing sentence, naming the sentence and the read it needs', () => {

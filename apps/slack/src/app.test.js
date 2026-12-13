@@ -407,3 +407,38 @@ test('two companies in one config: customer A\'s thread reaches none of B\'s peo
   }
   assert.ok(w.runClaude.calls[1].prompt.includes('ashA@'.toLowerCase()), 'A\'s own person is in A\'s prompt');
 });
+
+// Batch 16, task 24, item 4: the IT note's first line is the app's. deps.now is the app's clock (ms), here fixed.
+const AT = Date.parse('2026-12-13T10:00:00.000Z');
+const firstLine = (d) => d.itNote.split('\n')[0];
+
+// Wrong implementation it catches: the line asked of the model (in the prompt) or taken from its answer, so a forged line
+// at the top of the answer, with another time and company, would lead the note; a time taken from the message ts or the
+// real clock instead of the app's; and the line left off the drafts a session did not write (a failed session, a held
+// back message), so a note reaches IT with no word on its lookups.
+test('the IT note starts with the app\'s line: when the lookups ran and against which company', async () => {
+  const forged = 'Lookups ran 1999-01-01T00:00:00.000Z against Test company B (simulated: demo company, fake directory and MDM).';
+  const runClaude = fakeRunClaude(`${forged}\n${answerWith()}`);
+  const w = twoCompanies({ deps: { now: () => AT, session: { runClaude, lookupClaimProblems: () => [] } } });
+  await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
+  const [d] = w.outbox.list();
+  assert.equal(firstLine(d), 'Lookups ran 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
+  assert.ok(d.itNote.indexOf(forged) > 0, 'the model\'s own line stays below, as its text');
+  assert.ok(!d.askerReply.includes('Lookups ran'), 'not in the reply to the asker');
+  assert.ok(!runClaude.calls[0].prompt.includes('Lookups ran'), 'the model is never asked to write it');
+
+  // a customer with no company folder: its configured directory and devices, and no "simulated"
+  const plain = world({ deps: { now: () => AT } });
+  await plain.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000000.000100', text: 'My printer will not print.' }));
+  assert.equal(firstLine(plain.outbox.list()[0]), 'Lookups ran 2026-12-13T10:00:00.000Z against this customer\'s configured directory and devices.');
+
+  // a session that times out, and a message held back before any lookup
+  const late = twoCompanies({ deps: { now: () => AT, session: { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] } } });
+  await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
+  await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000100.000100', text: 'my password is Hunter22! and it fails' }));
+  const [failedTurn, held] = late.outbox.list();
+  assert.equal(firstLine(failedTurn), 'Lookups ran 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
+  assert.match(failedTurn.itNote.split('\n')[1], /^The Aegis session did not finish/);
+  assert.equal(firstLine(held), 'Lookups did not run 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
+  assert.match(held.itNote.split('\n')[1], /held a value Aegis never keeps/);
+});

@@ -110,7 +110,8 @@ const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
 // locked, which may explain it" or "should" in "is enrolled and should get the profile". A product report counts from
 // its verb, so "Jamf and Fleet may show" is hedged.
-const STRETCH_END = /[,;]|\s(?:and|but|so|which|whereas)\s/i;
+// R2-C1: "that" ends the stretch too, so a hedge in a relative clause after the claim does not cover it
+const STRETCH_END = /[,;]|\s(?:and|but|so|which|that|whereas)\s/i;
 function hedged(clause, passive) {
   const report = PRODUCT_REPORT.exec(clause);
   const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);

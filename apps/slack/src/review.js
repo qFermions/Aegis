@@ -4,15 +4,17 @@
 // approves or rejects it, and posts an approved one; every change goes into the draft's history with who and when.
 // Posting needs an approved draft and a Slack client: the real one from SLACK_BOT_TOKEN in the environment, or a fake
 // Slack on this machine with --fake-slack <url> (the token is never sent there). A post holds the draft's lock file from
-// before it reads the draft until the draft is marked posted, so a second post of it at the same time is refused. Exit
-// codes: 0 done; 1 usage, a refusal or a missing draft; 2 the post failed, or the reply was posted and the IT note was not.
+// before it reads the draft until the draft is marked posted, so a second post of it at the same time is refused. A post
+// that failed after it may have reached Slack keeps the lock and marks the draft; it is posted again only after a person
+// looked in the thread and ran clear (breaker R2-S1). Exit codes: 0 done; 1 usage, a refusal or a missing draft; 2 the post
+// failed, or the reply was posted and the IT note was not.
 
 const fs = require('node:fs');
 
 const { loadConfig } = require('./config.js');
 const { Outbox } = require('./outbox.js');
 const { ThreadStore } = require('./threads.js');
-const { postDraft } = require('./post.js');
+const { postDraft, sentNothing } = require('./post.js');
 
 const USAGE = [
   'Usage: node apps/slack/src/review.js <command> --config <file>',
@@ -22,6 +24,7 @@ const USAGE = [
   '  approve <id> --by <name>',
   '  reject <id> --by <name>',
   '  post <id> [--fake-slack <url on this machine>]   (else SLACK_BOT_TOKEN from the environment)',
+  '  clear <id> --by <name>   (after a failed post: only once you looked in the thread and the reply is not there)',
   '',
 ].join('\n');
 const LOOPBACK = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\//;
@@ -63,7 +66,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
       return d;
     };
     if (command === 'list') {
-      for (const d of outbox.list({ status: opts.status })) out(`${d.id}  ${d.status}  ${d.customerId}  ${d.channel}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${(d.askerReply.split('\n')[0] || '(no reply)').slice(0, 60)}\n`);
+      for (const d of outbox.list({ status: opts.status })) out(`${d.id}  ${d.status}${d.postUnclear ? ', post unclear' : ''}  ${d.customerId}  ${d.channel}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${(d.askerReply.split('\n')[0] || '(no reply)').slice(0, 60)}\n`);
       return 0;
     }
     if (command === 'show') { out(lines(draft())); return 0; }
@@ -79,6 +82,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
       return 0;
     }
     if (command === 'reject') { outbox.reject(draft().id, opts.by); out(`rejected ${id}\n`); return 0; }
+    if (command === 'clear') { outbox.clearPost(draft().id, opts.by); out(`cleared ${id}; post it again only if its reply is not in the thread\n`); return 0; }
     if (command === 'post') {
       // the lock first, then the draft read under it, so a run that posted it a moment ago is seen (breaker N2)
       const unlock = outbox.lockPost(draft().id);
@@ -101,8 +105,11 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
         }
         let result;
         try { result = await postDraft(d, poster, customer); } catch (e) {
-          if (e.name === 'PostRefused') throw e;
-          err(`review: the post failed (${e.message}); nothing was posted and the draft is still approved\n`);
+          if (sentNothing(e)) throw e;
+          // it may have reached Slack (a reset after Slack took the reply): the lock stays and the draft is marked (R2-S1)
+          keep = true;
+          outbox.markPostUnclear(d.id, 'a person (review post)', String((e && e.message) || e).slice(0, 160));
+          err(`review: the post failed (${e && e.message}) and may have reached Slack, so the draft is held: look in thread ${d.threadTs} of ${d.channel}. If the reply is there, do not post it again. If it is not, run review clear ${id} --by <name>, then post again\n`);
           return 2;
         }
         // the reply is out: if the draft cannot be marked posted, the lock stays, so no run posts it again

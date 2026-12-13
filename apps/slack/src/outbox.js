@@ -80,15 +80,34 @@ class Outbox {
     return this.change(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
   }
 
+  lockFile(id) { return path.join(this.dir, `${id}.posting`); }
+
   // One post of a draft at a time: a lock file beside it, made only when none is there (O_EXCL, so two processes cannot
   // both make it). Returns the function that removes it.
   lockPost(id) {
-    const lock = path.join(this.dir, `${id}.posting`);
+    const lock = this.lockFile(id);
     try { fs.writeFileSync(lock, `${new Date().toISOString()} pid ${process.pid}\n`, { flag: 'wx', mode: 0o600 }); } catch (e) {
-      if (e.code === 'EEXIST') throw new OutboxError(`draft ${id} is being posted by another run, or a post of it was cut before it was recorded: look in the thread, and only if the reply is not there remove ${lock} and post again`);
+      if (e.code === 'EEXIST') throw new OutboxError(`draft ${id} is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if the reply is not there, run review clear ${id} --by <name> and post again`);
       throw e;
     }
     return () => fs.rmSync(lock, { force: true });
+  }
+
+  // A post that failed after it may have reached Slack: the draft is marked until a person looked in its thread and
+  // cleared it; the caller leaves the lock file in place (breaker R2-S1).
+  markPostUnclear(id, by, why) {
+    return this.change(id, ['draft', 'approved'], (d) => { d.postUnclear = why || 'unknown error'; return { by, action: 'post unclear', why: d.postUnclear }; });
+  }
+
+  // A person looked in the thread after a failed or cut post and the reply is not there: the mark and the lock file go, so
+  // the draft can be posted again.
+  clearPost(id, by) {
+    const name = who(by);
+    const d = this.get(id);
+    if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
+    const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: 'cleared after a look in the thread' }; });
+    fs.rmSync(this.lockFile(id), { force: true });
+    return cleared;
   }
 
   // result: what postDraft returned. A draft no person approved is marked posted only after an auto post.

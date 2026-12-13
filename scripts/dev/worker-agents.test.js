@@ -103,6 +103,29 @@ test('batch 14: the breaker hook refuses shell operators, other programs, plain 
   assert.equal(allowed('node --test ' + 'a.test.js '.repeat(300)), false, 'too long');
 });
 
+// Security review round 1: node imports a custom --test-reporter in the runner, so its top level runs. Wrong
+// implementations caught: refusing only ./ or / values, reusing TEST_FILE for the value, an unanchored built-in list,
+// checking the text before quotes come off, widening to --test-reporter-destination, and dropping the flag altogether.
+// Each list is filtered whole so a red run names every case that leaks, not just the first.
+test('batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path', () => {
+  const leaks = [
+    'node --test --test-reporter=./scripts/replay/replay-demo.js',
+    'TMPDIR=tasks node --test --test-reporter=./scripts/replay/replay-demo.js',
+    'node --test --test-reporter=/tmp/x.js',
+    'node --test --test-reporter=scripts/x.test.js',
+    'node --test --test-reporter="./a.js"',
+    'node --test --test-reporter=@scope/pkg',
+    'node --test --test-reporter=spec/../../x.js',
+    'node --test --test-reporter=specx',
+    'node --test --test-reporter=spec --test-reporter-destination=/tmp/out scripts/dev/claim.test.js',
+  ].filter((c) => allowed(c) !== false);
+  assert.deepEqual(leaks, [], 'these reach node with a reporter it would import');
+  const refused = ['spec', 'tap', 'dot', 'junit', 'lcov']
+    .map((r) => `node --test --test-reporter=${r} scripts/dev/claim.test.js`)
+    .filter((c) => allowed(c) !== true);
+  assert.deepEqual(refused, [], 'a built-in reporter is refused');
+});
+
 test('batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input', () => {
   const script = path.join(ROOT, 'scripts', 'dev', 'breaker-bash-hook.js');
   const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8' });

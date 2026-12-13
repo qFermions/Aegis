@@ -120,3 +120,32 @@ test('a config where two customers share a place is refused: case-folded ids, st
   // still allowed: one customer naming its own help channel twice
   assert.equal(loadConfig(setup((c) => { c.customers[0].helpChannels = ['C0HELPA', 'C0HELPA']; return c; }).file).customers.length, 2);
 });
+
+// Breaker R2-O1. Wrong implementation it catches: directory files compared only with each other (the W4 check), so one
+// kept as a text page inside a guides folder loads and that customer's guide search quotes the people in it into the
+// prompt; or the check made on the path as typed, so the file reached through a link to a guides folder loads; or the
+// config file (every customer's folders and files) left out of the check.
+test('a directory file or the config file inside a guides folder is refused, also through a link', () => {
+  const page = (root, dir, name) => { const f = path.join(root, dir, name); fs.writeFileSync(f, '{}'); return f; };
+  const cases = {
+    'customer B\'s directory file inside customer A\'s guides folder': [(c, root) => { c.customers[1].directory.file = page(root, 'guides-a', 'people-b.txt'); return c; }, /directory file of cust-b .*guides folder of cust-a/],
+    'a customer\'s directory file inside its own guides folder': [(c, root) => { c.customers[0].directory.file = page(root, 'guides-a', 'people-a.txt'); return c; }, /directory file of cust-a .*guides folder of cust-a/],
+    'a directory file inside a guides folder through a link': [(c, root) => {
+      fs.symlinkSync(path.join(root, 'guides-a'), path.join(root, 'link-to-a'));
+      page(root, 'guides-a', 'people-b.txt');
+      c.customers[1].directory.file = path.join(root, 'link-to-a', 'people-b.txt');
+      return c;
+    }, /directory file of cust-b .*guides folder of cust-a/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // the config file itself kept in a guides folder
+  const { root, file } = setup();
+  const inGuides = path.join(root, 'guides-b', 'aegis-slack.json');
+  fs.copyFileSync(file, inGuides);
+  try { loadConfig(inGuides); notRefused.push('the config file inside a guides folder'); } catch (e) { if (!(e instanceof ConfigError && /config file .*guides folder of cust-b/.test(e.message))) notRefused.push('the config file inside a guides folder'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: the directory files and the config file next to the guides folders
+  assert.equal(loadConfig(file).customers.length, 2);
+});

@@ -9,7 +9,8 @@
 // a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
 // fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read). A claimed
 // state also needs a found read whose summary holds it (R2-C2, HELD_BY): no read holds an account, password or licence
-// state; encryption, MDM and online or offline need Fleet; managed needs Jamf.
+// state, or a device's compliance or supervision (R3-C3); encryption, MDM and online or offline need Fleet; managed needs
+// Jamf.
 //
 // What is not a read, judged clause by clause so it never shields a claim made in the same sentence: the asker's own
 // words ("you said ..."), a read that was not made ("I could not check ..."), an instruction ("Check that ..."), a
@@ -141,13 +142,20 @@ function fromFirstClaim(text) {
 // R2-C2: a claimed state needs a found read whose summary holds it. The directory read holds an account, a display name
 // and how many serials it has (lookups.js); Jamf's last contact and managed; Fleet's status, last seen, MDM enrollment
 // and disk encryption (devices.js). No lookup logs a 'directory account-state' entry, so an account, password or licence
-// state is backed by nothing until a read that holds one is added. Enrolled, last contact, compliance and a record stay
-// with either device read: a found Jamf record is the Mac's Jamf enrollment and holds its last contact, Fleet its last seen.
+// state is backed by nothing until a read that holds one is added. Enrolled, last contact and a record stay with either
+// device read: a found Jamf record is the Mac's Jamf enrollment and holds its last contact, Fleet its last seen. R3-C3:
+// neither device summary holds compliance or supervision, so those are backed by nothing too, as an account state is.
 const HELD_BY = [
   [ACCOUNT_CLAIM, 'directory account-state'],
   [/\b(?:encrypted|unencrypted|encryption|FileVault|BitLocker|MDM|online|offline)\b/i, 'fleet'],
   [/\b(?:managed(?!\s+to\b)|unmanaged)\b/i, 'jamf'],
+  [/\b(?:non-?)?compliant\b/i, 'device compliance'],
+  [/\bsupervised\b/i, 'device supervision'],
 ];
+// R3-C3: a check to come in bold ("**Done when:** ... the VPN shows compliant."), which the line filter misses, is held
+// to the needs it had before, not to these: it claims no read, and freeing it would pass a line that fails at c73e28c9.
+// shortcut: by sentence, so a second sentence on such a line is held to them; read FUTURE per line if a draft shows it.
+const NOT_IN_A_CHECK = new Set(['device compliance', 'device supervision']);
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a
@@ -193,13 +201,14 @@ function lookupClaimProblems(text, log) {
     const condition = CONDITION_FIRST.exec(head);
     const judged = [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]].filter(([part]) => part);
     const missing = new Set();
+    const check = FUTURE.test(sentence);
     for (const [part, opener] of judged) {
       for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
         let carry = false;
         for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
           const { needs, actor } = needsOf(clause, carry, opener);
           carry = actor;
-          for (const need of needs) if (!backed(need)) missing.add(need);
+          for (const need of needs) if (!backed(need) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
         }
       }
     }

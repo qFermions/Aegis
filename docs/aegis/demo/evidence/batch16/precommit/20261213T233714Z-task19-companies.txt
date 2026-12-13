@@ -1,0 +1,22 @@
+staged for commit "task19-companies" on wip/b16-threads at parent 8de81bb7:
+A	config/demo-company/company.json
+A	config/demo-company/devices.json
+A	config/demo-company/directory.json
+A	config/demo-company/guides/meeting-rooms.md
+A	config/demo-company/guides/new-laptop.md
+A	config/demo-company/guides/printers.md
+A	config/demo-company/guides/shared-files.md
+A	config/demo-company/guides/vpn.md
+A	scripts/eval/thread/companies/google-stack/company.json
+A	scripts/eval/thread/companies/google-stack/devices.json
+A	scripts/eval/thread/companies/google-stack/directory.json
+A	scripts/eval/thread/companies/google-stack/guides/chromebooks.md
+A	scripts/eval/thread/companies/google-stack/guides/new-starter.md
+A	scripts/eval/thread/companies/google-stack/guides/office-network.md
+A	scripts/eval/thread/companies/google-stack/guides/printing.md
+A	scripts/eval/thread/companies/google-stack/guides/shared-drives.md
+A	scripts/eval/thread/companies/google-stack/guides/two-step-verification.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

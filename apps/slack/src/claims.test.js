@@ -188,7 +188,7 @@ test('a device in a product, compliance, a password expiry and an account state 
   ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
   assert.ok(passes('Your Mac is in Jamf.', JAMF));
   assert.ok(fails('Your Mac is in Jamf.', FLEET));
-  assert.ok(passes('Your laptop is compliant.', FLEET));
+  assert.ok(fails('Your laptop is compliant.', FLEET)); // R3-C3: was passes; neither device read holds compliance
   assert.ok(fails('Your password expired.', DIRECTORY)); // R2-C2: was passes; the directory read holds no password state
   assert.ok(fails('You have an active account.', DIRECTORY)); // R2-C2: was passes; the directory read holds no account state
   assert.ok(fails('You have an active account.', JAMF));
@@ -302,6 +302,20 @@ test('you are locked out is an account state, and no read backs it', () => {
 test('a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does', () => {
   for (const s of ['Your account is locked per the policy we must follow.', 'You are locked out of your account per the policy we must follow.', 'Your account is locked: you must reset your password first.', 'Your account status is disabled per the rule we must follow.']) assert.ok(fails(s, []), s);
   for (const s of ['A licence is required for this.', 'If your account is locked you need to call IT.', 'If you are locked out you need to call IT.', 'When your account is locked you will need to call IT.', 'You need to call IT if your account is locked.', 'Your account status may show as disabled until the sync runs.', 'IT may find that your account is locked.']) assert.ok(passes(s, []), s);
+});
+
+// Claims round 3, R3-C3. What each found device read holds (devices.js): Jamf last contact and managed; Fleet status, last
+// seen, MDM enrollment and disk encryption; neither holds compliance or supervision. Catches: either found device read
+// backing "compliant" or "supervised" (as at c73e28c9), or one of them mapped to a read that does not hold it; an
+// over-wide fix that refuses what the reads hold or an instruction; and one that holds a check to come in bold to the new
+// needs (the line filter misses "**Done when:**", so it is judged: with the reads that back it at c73e28c9 it would newly
+// fail) or frees it (with no read it fails at c73e28c9 and must still fail).
+test('compliance and supervision are backed by no read; a check to come in bold keeps the needs it had', () => {
+  const ALL = [...DIRECTORY, ...JAMF, ...FLEET];
+  const check = '**Done when:** Jamf\'s check-in is after the push; the VPN shows compliant.';
+  for (const s of ['Your laptop is compliant.', 'Your Mac is non-compliant.', 'Jamf shows your iPad as supervised.', 'Fleet shows your Mac as compliant.', 'Your Mac is enrolled and compliant.', 'The VPN reports the Mac as non-compliant after a macOS update.']) assert.ok(fails(s, ALL), s);
+  for (const [s, log] of [['Jamf shows your Mac as enrolled.', JAMF], ['Your laptop last checked in on Tuesday.', FLEET], ['Make sure your laptop is compliant.', []], [check, ALL]]) assert.ok(passes(s, log), s);
+  assert.ok(fails(check, []), 'with no read the check to come fails, as at c73e28c9');
 });
 
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a

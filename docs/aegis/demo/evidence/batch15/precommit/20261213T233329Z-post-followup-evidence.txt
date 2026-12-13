@@ -1,0 +1,9 @@
+staged for commit "post-followup-evidence" on wip/b15-fix2 at parent 921e7f6f:
+M	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/head-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/head-unit.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/mutations-retry.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -42,3 +42,24 @@ The no-rewrite rule and R2-S1 clash. A plain error cannot be told apart from a r
 an error with no code, which fails open. The change only refuses more. N2's point still holds through the clear: a failed
 post is not stuck for good. Run `R2-S1-fix-run.txt` shows those two assertions failing on `1dba59c2` alone (92 tests, 90
 pass). To drop the change, revert `823eb306`.
+
+## Follow-up: no retry on the clients that post, the message, DESIGN.md
+
+| Item | Test commit (red) | Fix commit (green) | Red run | Green run |
+|---|---|---|---|---|
+| Client retries could send a post twice | 6427a6a5 | 8a9d83b0 | retry-red-unit.txt (95, 2 fail), retry-red-e2e.txt (26, 1 fail: 4 chat.postMessage calls in 20 s) | retry-green-unit.txt (95 of 95), retry-green-e2e.txt (26 of 26) |
+| "the post failed (undefined)" | d843de59 | 45c8d1d9 | item4-red.txt (7, 1 fail) | item4-green.txt (96 of 96) |
+| DESIGN.md Posting note and thread sentence | | 921e7f6f (docs only) | | |
+
+- Wrong implementation the retry tests catch: the default client (Slack's WebClient policy, retries 10, factor 1.96821,
+  randomize). Mutations: mutations-retry.txt, four, each fails its test (M1 review.js default client as before; M2
+  createApp passes the caller's options as they are; M3 no retry only as a default the caller can override; M4 one
+  retry).
+- e2e: the loopback fake Slack gets dropPosts (records a chat.postMessage and drops the connection unanswered). Before
+  the fix the review.js child sent it 4 times in 20 seconds and was cut with no mark; after it, one call, exit 2, the
+  draft held as post unclear.
+- The older review.test.js check of the --fake-slack options (deepEqual on what makeClient receives) is unchanged and
+  passes: NO_RETRY is added in the default client only, after the options are recorded.
+- Side effect: a 429 is no longer retried by the client, so it is held as post unclear although Slack did not take it,
+  and Bolt's auth.test at start is not retried either.
+- At the head (921e7f6f): head-unit.txt (96 of 96), head-e2e.txt (26 of 26).

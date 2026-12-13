@@ -1,0 +1,8 @@
+staged for commit "test-reporter-fix" on wip/b14-hookfix at parent 607c882f:
+A	docs/aegis/demo/evidence/batch14/security-r1/green.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/mutation.txt
+M	scripts/dev/breaker-bash-hook.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

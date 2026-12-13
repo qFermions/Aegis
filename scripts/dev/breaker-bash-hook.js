@@ -11,7 +11,8 @@
 // read is refused (fail closed).
 
 const SAFE = /^[\w./*@=,' "-]+$/;
-const FLAGS = /^--(test-name-pattern|test-skip-pattern|test-reporter|test-concurrency|test-timeout)=.+$|^--test-only$/;
+// --test-reporter takes only the built-in names: node imports any other value as a module and runs its top level.
+const FLAGS = /^--(test-name-pattern|test-skip-pattern|test-concurrency|test-timeout)=.+$|^--test-reporter=(spec|tap|dot|junit|lcov)$|^--test-only$/;
 const TEST_FILE = /^[\w./*@-]+\.test\.(c|m)?js$/;
 const ENV = /^TMPDIR=[\w./-]+$/;
 

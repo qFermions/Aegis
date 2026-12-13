@@ -1,0 +1,11 @@
+✔ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (113.5175ms)
+✔ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (39.261208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.920708
+exit 0

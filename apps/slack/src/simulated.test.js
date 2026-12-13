@@ -23,8 +23,7 @@ function setup(t, change = {}) {
 
 // Wrong implementation it catches: one ts for every send (the app drops the second as a message it already has, so no
 // draft), the MDM calls of every earlier turn returned with each turn, the second turn sent outside the thread (the
-// first message is then not in its prompt), a company's turn sent with the other company's team or channel, and a draft
-// looked up as "the newest in the outbox" (the other company's turn, sent in between, would be returned).
+// first message is then not in its prompt), and a company's turn sent with the other company's team or channel.
 test('startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls', async (t) => {
   const { companyDirs, stateDir } = setup(t);
   const runClaude = fakeRunClaude();
@@ -56,8 +55,8 @@ test('startSimulated runs one turn per send against a company folder and returns
 });
 
 // Wrong implementation it catches: an unknown company sent to the first customer instead of refused, a send with no
-// draft (a reply by someone else in the thread) read as an error or given the last draft, and a broken company folder
-// loaded anyway.
+// draft (a reply by someone else in the thread) read as an error or given the newest draft in the outbox, and a broken
+// company folder loaded anyway.
 test('the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory', async (t) => {
   const { companyDirs, stateDir, root } = setup(t);
   const sim = startSimulated({ companyDirs, stateDir, deps: { session: { runClaude: fakeRunClaude(), lookupClaimProblems: () => [] } } });

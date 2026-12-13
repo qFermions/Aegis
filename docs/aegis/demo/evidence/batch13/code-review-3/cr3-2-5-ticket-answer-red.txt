@@ -1,0 +1,266 @@
+$ node --test --test-name-pattern CR3-2|CR3-5|every entry point|CR1-10|sutArgs: a state|CR1-7: a stale scripts/demo/shape-check.test.js scripts/demo/shape-hook.test.js scripts/eval/judged/shape-wall.test.js scripts/eval/judged/shape-loop.test.js
+✖ CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is (1.974833ms)
+✖ CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply (0.961041ms)
+✖ CR3-5: the hook run with --ticket sends back an answer with no mode line; the chat's hook, run without it, does not (36.509125ms)
+✖ CR3-5: the judged runner, ask-aegis and the desk send back an answer with no mode line as mode-not-named (56.045167ms)
+✖ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (1.184458ms)
+✖ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (347.669167ms)
+✖ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (1.881875ms)
+✖ CR1-7: a stale TMPDIR still gets a state folder and a hook (0.561333ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 402.397875
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:439:1
+✖ CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is (1.974833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      '**Mode:** Extend gives each screen its own picture.': {
+  +     ids: [
+  +       'mode-not-named'
+  +     ],
+  +     sent: true
+  -     ids: [],
+  -     sent: false
+      },
+      'Mode 2 of the dock is the one with two screens.': {
+  +     ids: [
+  +       'mode-not-named'
+  +     ],
+  +     sent: true
+  -     ids: [],
+  -     sent: false
+      },
+      'Mode: Duplicate means the laptop shows the same picture on both screens.': {
+  +     ids: [
+  +       'mode-not-named'
+  +     ],
+  +     sent: true
+  -     ids: [],
+  -     sent: false
+      },
+      'mode switching happens when the dock restarts.': {
+  +     ids: [
+  +       'mode-not-named'
+  +     ],
+  +     sent: true
+  -     ids: [],
+  -     sent: false
+      }
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:441:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'Mode: Duplicate means the laptop shows the same picture on both screens.': { ids: [Array], sent: true }, 'Mode 2 of the dock is the one with two screens.': { ids: [Array], sent: true }, 'mode switching happens when the dock restarts.': { ids: [Array], sent: true }, '**Mode:** Extend gives each screen its own picture.': { ids: [Array], sent: true } },
+    expected: { 'Mode: Duplicate means the laptop shows the same picture on both screens.': { ids: [], sent: false }, 'Mode 2 of the dock is the one with two screens.': { ids: [], sent: false }, 'mode switching happens when the dock restarts.': { ids: [], sent: false }, '**Mode:** Extend gives each screen its own picture.': { ids: [], sent: false } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:456:1
+✖ CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply (0.961041ms)
+  AssertionError [ERR_ASSERTION]: where every answer answers a ticket
+  + actual - expected
+  
+    {
+      'a thank-you': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      },
+      'an Ask first question with no mode line': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      },
+      'an Engineer answer with a bold section heading': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      },
+      'an explanation of a step': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      },
+      'the configuration line': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      },
+      'the out-of-scope refusal': {
+  +     ids: [],
+  +     sent: false
+  -     ids: [
+  -       'mode-not-named'
+  -     ],
+  -     sent: true
+      }
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:459:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'an Ask first question with no mode line': { ids: [], sent: false }, 'an Engineer answer with a bold section heading': { ids: [], sent: false }, 'an explanation of a step': { ids: [], sent: false }, 'a thank-you': { ids: [], sent: false }, 'the out-of-scope refusal': { ids: [], sent: false }, 'the configuration line': { ids: [], sent: false } },
+    expected: { 'an Ask first question with no mode line': { ids: [Array], sent: true }, 'an Engineer answer with a bold section heading': { ids: [Array], sent: true }, 'an explanation of a step': { ids: [Array], sent: true }, 'a thank-you': { ids: [Array], sent: true }, 'the out-of-scope refusal': { ids: [Array], sent: true }, 'the configuration line': { ids: [Array], sent: true } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-hook.test.js:92:1
+✖ CR3-5: the hook run with --ticket sends back an answer with no mode line; the chat's hook, run without it, does not (36.509125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /mode-not-named/. Input:
+  
+  'null'
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:96:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'null',
+    expected: /mode-not-named/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:369:1
+✖ CR3-5: the judged runner, ask-aegis and the desk send back an answer with no mode line as mode-not-named (56.045167ms)
+  AssertionError [ERR_ASSERTION]: the judged runner: repaired after one send
+  + actual - expected
+  
+  + 'Which laptop is it, and since when does the screen stay black?'
+  - 'Mode: Ask first\n' +
+  -   'What exactly happens when you open the shared drive, who is affected, and since when?\n' +
+  -   '\n' +
+  -   '```aegis-desk\n' +
+  -   'Gate: none\n' +
+  -   '```\n'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:372:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Which laptop is it, and since when does the screen stay black?',
+    expected: 'Mode: Ask first\nWhat exactly happens when you open the shared drive, who is affected, and since when?\n\n```aegis-desk\nGate: none\n```\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:72:1
+✖ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (1.184458ms)
+  AssertionError [ERR_ASSERTION]: judged: the hook is told every answer answers a ticket
+  
+  false !== true
+  
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:58:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:75:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:107:1
+✖ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (347.669167ms)
+  AssertionError [ERR_ASSERTION]: judged first turn: the hook is told every answer answers a ticket
+  
+  false !== true
+  
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:58:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:138:66)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:149:1
+✖ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (1.881875ms)
+  AssertionError [ERR_ASSERTION]: judged preview: "--ticket"
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:159:122)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:193:1
+✖ CR1-7: a stale TMPDIR still gets a state folder and a hook (0.561333ms)
+  AssertionError [ERR_ASSERTION]: stale TMPDIR: the hook is told every answer answers a ticket
+  
+  false !== true
+  
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:58:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:204:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

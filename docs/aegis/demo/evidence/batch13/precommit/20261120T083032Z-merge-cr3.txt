@@ -1,0 +1,50 @@
+staged for commit "merge-cr3" on feat/batch13-answer-shape at parent d7338596:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-1-10-runner-words-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-1-10-runner-words-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-11-report-costed-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-11-report-costed-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-12-tmp-folder-check-green-tmpdir-default.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-12-tmp-folder-check-green-tmpdir-unset.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-12-tmp-folder-check-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-12-tmp-folder-check-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-2-5-ticket-answer-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-2-5-ticket-answer-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-3-4-7-8-9-fences-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-3-4-7-8-9-fences-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-6-closing-values-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-6-closing-values-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/test-run.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/tools/verdict-changes.js
+A	docs/aegis/demo/evidence/batch13/code-review-3/verdict-changes-batch12d.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/verdict-changes-run1-part1.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T081242Z-cr3-fences-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T081344Z-cr3-fences-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T081440Z-cr3-1-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T081536Z-cr3-1-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T081756Z-cr3-2-5-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082135Z-cr3-2-5-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082235Z-cr3-6-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082325Z-cr3-6-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082400Z-cr3-11-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082410Z-cr3-11-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082447Z-cr3-12-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082512Z-cr3-12-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082518Z-cr3-13-comment.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T082821Z-cr3-checks.txt
+M	scripts/ask-aegis.test.js
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-check.test.js
+M	scripts/demo/shape-hook.js
+M	scripts/demo/shape-hook.test.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/checks.js
+M	scripts/eval/judged/closing-reader.test.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/judged/report.test.js
+M	scripts/eval/judged/shape-loop.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

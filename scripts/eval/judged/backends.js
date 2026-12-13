@@ -101,6 +101,18 @@ function readDenyRules(runRoot = null, caseDirs = []) {
       for (const rule of [absoluteReadRule(form), absoluteReadRule(path.join(form, '**'))]) if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  // every session's shape state folder, not only this session's own (the batch 15 breaker's R2-W1): another sealed session
+  // running at the same time keeps its last full answer there. Under each temporary folder a state folder is made in
+  // (os.tmpdir(), makeTempDir's fallback, macOS's /tmp and /private/tmp), in every form shapeDirForms gives a folder; the
+  // hook is a process of its own, outside these rules, and still reads and writes its file
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp', '/private/tmp']) {
+    for (const form of shapeCheck.shapeDirForms(path.join(root, 'state.json'))) {
+      const rule = absoluteReadRule(path.join(form, 'aegis-shape-*', '**'));
+      if (!rules.includes(rule)) rules.push(rule);
+    }
+  }
+  // /proc (R2-W1b): on Linux a concurrent session's command line there holds its prompt (-p), and its environ its settings
+  rules.push('Read(//proc)', 'Read(//proc/**)');
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {
@@ -213,7 +225,9 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
-  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
+  // every session but the chat (the one that takes the prompt hook) answers one ticket, so its shape hook is told so and
+  // an answer there with no mode line is sent back (code review 3, finding 5); the chat keeps the plain reply
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook }) : {}) };
   // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
   const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];

@@ -1,0 +1,6 @@
+staged for commit "join-retrieval" on wip/batch14-boss at parent 9fc3c08e:
+A	docs/aegis/demo/evidence/batch14/tools/join-retrieval.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

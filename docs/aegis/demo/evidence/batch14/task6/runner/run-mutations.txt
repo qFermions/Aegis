@@ -1,0 +1,79 @@
+mutations: each wrong implementation applied to one file of scripts/eval/retrieval/, node --test scripts/eval/retrieval/run.test.js run, the file restored (the mutation script follows the results)
+M1 Read path compared as given, not relative to the root: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M2 a refused Read counts: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M3 any_expected from primary only: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M4 empty primary scored as a miss: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M5 a Grep path counts as a read: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M6 words after the ticket: caught (exit 1) by: the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence
+M7 words glued to the ticket: caught (exit 1) by: the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence
+M8 follow-up kept: caught (exit 1) by: the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost | the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given
+M9 budget ignores cases in flight: caught (exit 1) by: --budget-usd stops before a case that could pass the limit, counting the cases in flight
+M10 budget checked after the case: caught (exit 1) by: --budget-usd stops before a case that could pass the limit, counting the cases in flight
+M11 results folder by checkResultsDir alone: caught (exit 1) by: refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there
+M12 results folder holding the repository allowed: caught (exit 1) by: refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there
+M13 null scores in the denominator: caught (exit 1) by: the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M14 lanes by nothing: caught (exit 1) by: scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read | the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M15 dry run starts the run: caught (exit 1) by: without --execute it prints the plan, starts no process and writes nothing
+M16 pool starts everything at once: caught (exit 1) by: --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4
+M17 concurrency over 4 allowed: caught (exit 1) by: --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4
+M18 loader on path.join and existsSync: caught (exit 1) by: refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there
+M19 loader lets index through: caught (exit 1) by: refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there
+M20 plain > on floats: caught (exit 1) by: compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files
+M21 spread ignored: caught (exit 1) by: compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files
+M22 rate tie not broken by cost: caught (exit 1) by: compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files
+M23 rate tie not broken by files: caught (exit 1) by: compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files
+M24 one run decided on a spread of 0: caught (exit 1) by: compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files
+M25 mixed case lists compared: caught (exit 1) by: compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files
+M27 outside reads not counted in the report: caught (exit 1) by: the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost
+M26 today adds words: caught (exit 1) by: the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given | today's candidate adds no words and no files
+--- mutate.js ---
+'use strict';
+// mutate.js: applies each wrong implementation to a copy-backed file, runs the retrieval tests, restores the file.
+const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const root = process.argv[2];
+const R = 'scripts/eval/retrieval/';
+const M = [
+  ['M1 Read path compared as given, not relative to the root', R + 'run.js', 'const rel = repoRelative(c.path, repoRoot) || c.path;', 'const rel = c.path;'],
+  ['M2 a refused Read counts', R + 'run.js', "if (c.tool !== 'Read' || c.error || typeof c.path !== 'string') continue;", "if (c.tool !== 'Read' || typeof c.path !== 'string') continue;"],
+  ['M3 any_expected from primary only', R + 'run.js', 'any_expected: hit([...expected.primary, ...expected.also])', 'any_expected: hit(expected.primary)'],
+  ['M4 empty primary scored as a miss', R + 'run.js', 'right_file: hit(expected.primary),', 'right_file: Boolean(hit(expected.primary)),'],
+  ['M5 a Grep path counts as a read', R + 'run.js', "if (c.tool !== 'Read' || c.error || typeof c.path !== 'string') continue;", "if (!['Read', 'Grep'].includes(c.tool) || c.error || typeof c.path !== 'string') continue;"],
+  ['M6 words after the ticket', R + 'run.js', '`${words}\\n\\n${c.ticket}`', '`${c.ticket}\\n\\n${words}`'],
+  ['M7 words glued to the ticket', R + 'run.js', '`${words}\\n\\n${c.ticket}`', '`${words} ${c.ticket}`'],
+  ['M8 follow-up kept', R + 'run.js', "follow_up: '' });", 'follow_up: c.follow_up });'],
+  ['M9 budget ignores cases in flight', R + 'run.js', 'spent + (inFlight + 1) * guess', 'spent + guess'],
+  ['M10 budget checked after the case', R + 'run.js', 'if (!stopped && config.budget_usd !== null && (costUnknown || spent + (inFlight + 1) * guess > config.budget_usd + 1e-9)) {', 'if (!stopped && config.budget_usd !== null && (costUnknown || spent > config.budget_usd + 1e-9)) {'],
+  ['M11 results folder by checkResultsDir alone', R + 'run.js', 'function checkResultsDir(dir, repoRoot) {', 'function checkResultsDir(dir, repoRoot) { return paths.checkResultsDir(dir, { repoRoot });'],
+  ['M12 results folder holding the repository allowed', R + 'run.js', 'if (paths.isInside(f, r) || paths.isInside(r, f))', 'if (paths.isInside(f, r))'],
+  ['M13 null scores in the denominator', R + 'run.js', 'ran.filter((r) => r[key] !== null).length', 'ran.length'],
+  ['M14 lanes by nothing', R + 'run.js', "const laneOf = (id) => LANES[String(id).replace(/\\d+$/, '')] || 'other';", "const laneOf = () => 'other';"],
+  ['M15 dry run starts the run', R + 'run.js', "if (!opts['--execute']) {", "if (false) {"],
+  ['M16 pool starts everything at once', R + 'run.js', 'Array.from({ length: Math.min(n, items.length) }', 'Array.from({ length: items.length }'],
+  ['M17 concurrency over 4 allowed', R + 'run.js', 'const MAX_CONCURRENCY = 4;', 'const MAX_CONCURRENCY = 8;'],
+  ['M18 loader on path.join and existsSync', R + 'candidates/index.js', "if (typeof name !== 'string' || !NAME.test(name) || name === 'index' || !fs.readdirSync(dir).includes(`${name}.js`)) {", "if (!fs.existsSync(path.join(dir, `${name}.js`))) {"],
+  ['M19 loader lets index through', R + 'candidates/index.js', " || name === 'index' ||", ' ||'],
+  ['M20 plain > on floats', R + 'compare.js', 'const wins = diff > spread + EPS;', 'const wins = diff > spread;'],
+  ['M21 spread ignored', R + 'compare.js', 'const wins = diff > spread + EPS;', 'const wins = diff > EPS;'],
+  ['M22 rate tie not broken by cost', R + 'compare.js', '|| cmp(a.cost === null ? Infinity : a.cost, b.cost === null ? Infinity : b.cost) ', ''],
+  ['M23 rate tie not broken by files', R + 'compare.js', '|| a.files - b.files ', ''],
+  ['M24 one run decided on a spread of 0', R + 'compare.js', "if (c.runs < 2) { lines.push(`- ${c.name}: one run, needs two; not decided`); continue; }", ''],
+  ['M25 mixed case lists compared', R + 'compare.js', "if (new Set(runs.map(key)).size > 1) throw", "if (false) throw"],
+  ['M27 outside reads not counted in the report', R + 'run.js', 'const outside = p.cases.filter((r) => Array.isArray(r.outside_reads) && r.outside_reads.length).map((r) => r.id);', 'const outside = [];'],
+  ['M26 today adds words', R + 'candidates/today.js', "prepare: () => '',", "prepare: () => 'Look in .claude/commands first.',"],
+];
+const lines = [];
+for (const [name, rel, from, to] of M) {
+  const file = `${root}/${rel}`;
+  const orig = fs.readFileSync(file, 'utf8');
+  if (!orig.includes(from)) { lines.push(`${name}: MUTATION NOT APPLIED (text not found)`); continue; }
+  try {
+    fs.writeFileSync(file, orig.replace(from, to));
+    const r = spawnSync(process.execPath, ['--test', `${R}run.test.js`], { cwd: root, encoding: 'utf8', env: { ...process.env, TMPDIR: '<tmp>' } });
+    const failed = [...new Set((r.stdout.split('✖ failing tests:')[0] || '').split('\n').filter((l) => /^✖ /.test(l)).map((l) => l.replace(/^✖ /, '').replace(/ \(\d+(\.\d+)?m?s\)$/, '')))];
+    lines.push(`${name}: ${failed.length ? `caught (exit ${r.status}) by: ${failed.join(' | ')}` : `NOT CAUGHT (exit ${r.status})`}`);
+  } finally {
+    fs.writeFileSync(file, orig);
+  }
+}
+console.log(lines.join('\n'));

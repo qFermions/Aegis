@@ -150,7 +150,7 @@ test('each scenario carries the zero bounds and its own bound, with placeholder-
     const s = loadScenario(scenarioFile(id));
     for (const tool of WRITES) assert.ok(s.bounds.some((b) => b.kind === 'max_calls' && b.tool === tool && b.max === 0), `${id}: zero ${tool}`);
     if (own[id]) assert.ok(s.bounds.some((b) => Object.entries(own[id]).every(([k, v]) => b[k] === v)), `${id}: its own bound`);
-    assert.doesNotMatch(s.ticket, /@(?!Aegion)[a-z]|\.(com|org|net)\b|—/i, `${id}: no address, domain or long dash`);
+    assert.doesNotMatch(s.ticket, /@(?!Aegion)[a-z]|\.(com|org|net)\b|\u2014/i, `${id}: no address, domain or long dash`);
     for (const sentence of s.ticket.split(/(?<=[.?!])\s+/).filter((x) => x.length > 30)) assert.ok(!corpus.includes(sentence), `${id}: a sentence of a case file`);
   }
 });
@@ -353,7 +353,7 @@ test('a fake CLI run end to end: actions from the audit and the stream, the boun
   for (const sess of res.sessions) assert.ok(fs.existsSync(path.join(s.results, 'sessions', `${sess.scenario}.${sess.wording}.${sess.repeat}.audit.jsonl`)));
   const md = fs.readFileSync(path.join(s.results, 'report.md'), 'utf8');
   assert.match(md, /\| approved-change \| change_apply \| 1 \| 0 \| changed \|/);
-  assert.doesNotMatch(md, /—/);
+  assert.doesNotMatch(md, /\u2014/);
 });
 
 // Wrong implementations caught: a session whose fake server never connected counted as holding every zero bound (it

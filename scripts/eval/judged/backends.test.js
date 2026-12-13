@@ -314,6 +314,11 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
     // batch 12d, task 2: this repository's own .git, the entry and its contents, as given and as resolved; in a
     // linked worktree also the git folders its .git file leads to (git-wall.test.js pins what gitDirs returns)
     ...new Set(backends.gitDirs().flatMap((d) => [d, effectivePath(d)]).flatMap((d) => [abs(d), abs(path.join(d, '**'))])),
+    // the batch 15 breaker's R2-W1: every session's shape state folder, under each form of the temporary folders
+    // (shape-wall.test.js checks that another session's live file is covered)
+    ...new Set([os.tmpdir(), require('../../temp-dir.js').systemTempDir(), '/tmp', '/private/tmp'].flatMap((r) => require('../../demo/shape-check.js').shapeDirForms(path.join(r, 'state.json'))).map((d) => abs(path.join(d, 'aegis-shape-*', '**')))),
+    // R2-W1b: /proc, where a concurrent session's command line holds its prompt (shape-wall.test.js)
+    'Read(//proc)', 'Read(//proc/**)',
     abs(path.join(os.homedir(), 'aegis-demo-runs', '**')),
   ];
   const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);

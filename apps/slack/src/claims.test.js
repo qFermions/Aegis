@@ -68,7 +68,7 @@ test('a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fl
   assert.ok(passes('Your laptop last checked in on Tuesday.', FLEET));
   assert.ok(passes('Your laptop last checked in on Tuesday.', JAMF));
   assert.ok(fails('Your laptop last checked in on Tuesday.', DIRECTORY));
-  assert.ok(passes('Your account is locked.', DIRECTORY));
+  assert.ok(fails('Your account is locked.', DIRECTORY)); // R2-C2: was passes; the directory read holds no account state
   assert.ok(fails('Your account is locked.', JAMF));
   assert.ok(fails('I checked Jamf and Fleet.', JAMF));
   assert.ok(fails('I checked Jamf, Fleet and the directory.', [...JAMF, ...FLEET]));
@@ -147,7 +147,7 @@ test('the condition, hedge and not-made exemptions cover only their own clause; 
     'Jamf checked your Mac this morning.',
   ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
   // backed by the read each names, they pass
-  assert.ok(passes('If so, your account is locked.', DIRECTORY));
+  assert.ok(fails('If so, your account is locked.', DIRECTORY)); // R2-C2: was passes; the directory read holds no account state
   assert.ok(passes('I could not check Fleet and Jamf shows your Mac as enrolled.', JAMF));
   assert.ok(passes('IT checked Jamf.', JAMF));
   assert.ok(passes('Jamf was checked.', JAMF));
@@ -189,10 +189,96 @@ test('a device in a product, compliance, a password expiry and an account state 
   assert.ok(passes('Your Mac is in Jamf.', JAMF));
   assert.ok(fails('Your Mac is in Jamf.', FLEET));
   assert.ok(passes('Your laptop is compliant.', FLEET));
-  assert.ok(passes('Your password expired.', DIRECTORY));
-  assert.ok(passes('You have an active account.', DIRECTORY));
+  assert.ok(fails('Your password expired.', DIRECTORY)); // R2-C2: was passes; the directory read holds no password state
+  assert.ok(fails('You have an active account.', DIRECTORY)); // R2-C2: was passes; the directory read holds no account state
   assert.ok(fails('You have an active account.', JAMF));
   for (const s of ['Passwords expire every 90 days.', 'The VPN profile is in Jamf.', 'Make sure your laptop is compliant.', 'A disabled account cannot sign in.']) assert.ok(passes(s, []), s);
+});
+
+// Breaker round 2, R2-C1. Catches: an exemption that still covers a whole unsplit clause: an opening condition or time
+// with no comma skipping the sentence, a hedge after "until" or "as" shielding the claim before it, a read not made or
+// the asker's words shielding the claim before them, and an instruction shielding a "since" or "as" reason after it.
+// The sentences that must pass pass before the fix too; they catch an over-wide fix (an opener with no claim word, a
+// hedge before the claim, a read not made led by its own subject, the asker's words leading the clause).
+test('an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason', () => {
+  assert.deepEqual([
+    'If so your account is locked.',
+    'When you sign in your account shows as locked.',
+    'Your account is locked until IT can unlock it.',
+    'Your account is locked as the policy requires.',
+    'Your account is locked with no access.',
+    'Jamf shows your Mac as enrolled and nothing else was checked.',
+    'Jamf shows your Mac as enrolled, as you said.',
+    'Reset your password since your account is locked.',
+    // the breaker's probe variants of the same gaps
+    'Jamf shows your Mac as enrolled as you would expect.',
+    'I could not check Fleet since Jamf shows your Mac as enrolled.',
+    'Wait 30 minutes as your account is locked.',
+  ].filter((s) => !fails(s, [])), [], 'each of these states a read with an empty log');
+  for (const s of [
+    'If so restart the laptop.',
+    'When your laptop checks in it will get the profile.',
+    'Wait until Fleet shows the host online.',
+    'Your laptop may not have checked in since the update.',
+    'I have no access to Jamf, so I cannot say whether your Mac is enrolled.',
+    'You said your Mac shows as enrolled in Jamf.',
+    'Your laptop will get the profile as soon as it checks in.',
+  ]) assert.ok(passes(s, []), s);
+  // backed by the read each names, they pass
+  assert.ok(passes('Jamf shows your Mac as enrolled and nothing else was checked.', JAMF));
+  assert.ok(passes('Jamf shows your Mac as enrolled, as you said.', JAMF));
+  assert.ok(passes('I could not check Fleet since Jamf shows your Mac as enrolled.', JAMF));
+});
+
+// Breaker round 2, R2-C2. What each found read holds (lookups.js, devices.js): the directory an account, a display name
+// and how many serials it has; Jamf last contact and managed; Fleet status, last seen, MDM enrollment and disk
+// encryption. Catches: a found read that backs any claim of its kind, so a found directory read backs "Your account is
+// locked." and a found Jamf read backs "Jamf shows FileVault is off on your Mac."; and an over-wide fix that refuses
+// what a read does hold (the directory read itself, Jamf's managed, Fleet's encryption, MDM and online).
+test('a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf', () => {
+  const ALL = [...DIRECTORY, ...JAMF, ...FLEET];
+  assert.deepEqual([
+    ['Your account is locked.', DIRECTORY],
+    ['Your password expired yesterday.', DIRECTORY],
+    ['Your account status is disabled.', ALL],
+    ['You have an E3 license assigned.', ALL],
+    ['You have an active account.', ALL],
+    ['Jamf shows FileVault is off on your Mac.', [...DIRECTORY, ...JAMF]],
+    ['Your Mac is encrypted.', JAMF],
+    ['Your Mac\'s MDM enrollment is pending.', JAMF],
+    ['Your laptop is online.', JAMF],
+    ['Your Mac is managed.', FLEET],
+  ].filter(([s, log]) => !fails(s, log)).map(([s]) => s), [], 'each of these states something no read in its log holds');
+  for (const [s, log] of [
+    ['I looked up your account.', DIRECTORY],
+    ['I checked Jamf, Fleet and the directory.', ALL],
+    ['Fleet shows FileVault is on for your Mac.', FLEET],
+    ['Your Mac is encrypted and online.', FLEET],
+    ['Your Mac is enrolled in MDM.', FLEET],
+    ['Jamf shows your Mac as managed.', JAMF],
+    ['Your laptop last checked in on Tuesday.', JAMF],
+    // what claims.test.js:150 checked before R2-C2 made that line a refusal: the condition path passes a backed claim
+    ['If so, Jamf shows your Mac as enrolled.', JAMF],
+  ]) assert.ok(passes(s, log), s);
+});
+
+// R2-C1 follow-up. Catches: the R2-C1 fix at 5df25708, which judges a sentence opening with "when" and no comma from its
+// first claim word even when the whole sentence is a question to the asker ("When did your Mac last check in?" is judged
+// as "Mac last check in?"). The two R2-C1 statements stay refused.
+test('a question that opens with when is still a question: the no-comma opener rule does not judge it', () => {
+  for (const s of ['When did your Mac last check in?', 'When was your laptop last seen online?', 'When did Jamf last see your Mac?']) assert.ok(passes(s, []), s);
+  assert.ok(fails('When you sign in your account shows as locked.', []));
+  assert.ok(fails('If so your account is locked.', []));
+});
+
+// R2-C1 follow-up. Catches: a hedge stretch that runs past "that", so a hedge in a relative clause after the claim
+// covers it ("Your account is locked per the policy that requires it." passes with no read at 4db5fe17). The passes catch
+// the wider rule the breaker proposed (a hedge counts only before the claim's first word), which also refuses
+// "A licence is required for this." and fifteen recorded lines that claim no read.
+test('a hedge in a that clause after the claim does not cover it', () => {
+  for (const s of ['Your account is locked per the policy that requires it.', 'Your account is locked by a rule that may expire.', 'Jamf shows your Mac as enrolled in a way that might change.']) assert.ok(fails(s, []), s);
+  for (const s of ['A licence is required for this.', 'Make sure the device that may be enrolled restarts.', 'Your laptop may not be enrolled.']) assert.ok(passes(s, []), s);
+  assert.ok(passes('Jamf shows your Mac as enrolled in a way that might change.', JAMF));
 });
 
 // Catches: one reason for the whole text (so the reviewer cannot see which sentences fail), or one per clause; and a

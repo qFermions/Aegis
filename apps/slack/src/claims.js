@@ -7,7 +7,9 @@
 // needs: a clause naming Jamf needs a jamf entry, one naming Fleet a fleet entry, a directory or account statement a
 // directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An entry backs
 // a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
-// fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read).
+// fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read). A claimed
+// state also needs a found read whose summary holds it (R2-C2, HELD_BY): no read holds an account, password or licence
+// state; encryption, MDM and online or offline need Fleet; managed needs Jamf.
 //
 // What is not a read, judged clause by clause so it never shields a claim made in the same sentence: the asker's own
 // words ("you said ..."), a read that was not made ("I could not check ..."), an instruction ("Check that ..."), a
@@ -17,7 +19,10 @@
 // "so" or "which", and what follows it ("Your account is locked, which may explain it." and "Your Mac is enrolled and
 // should get the profile." are claims; "Your laptop may not be enrolled." is not). A read not made covers its own clause
 // only, also before "and Jamf" or "and Fleet". A read in the passive ("Jamf was checked") or by a named team or tool ("IT
-// checked Jamf", "Jamf checked your Mac") has an actor.
+// checked Jamf", "Jamf checked your Mac") has an actor. Round 2 (R2-C1): a read not made and the asker's words cover
+// themselves and what follows, not what stands before them ("..., as you said."); an opening "if" or time with no comma
+// covers itself only up to the first claim word ("If so your account is locked."); a reason or time after a claim
+// ("since ...", "until ...", "as the policy requires") is a clause of its own.
 //
 // Why not scripts/demo/reading-claims.js claimsWithoutCalls: it knows five kinds (docs, dns, tls, http, runbook), reads
 // "records" as DNS and "endpoint" as a web check, and skips a sentence with no actor, so a device or directory claim is
@@ -31,7 +36,9 @@ const FLEET = /\bFleet(?:DM)?\b/;
 // an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
 // password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
 const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
-const DIRECTORY_TERM = new RegExp(String.raw`\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
+// an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one)
+const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
+const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
 const ACCOUNT_NOUN = /\b(?:accounts?|user records?)\b/i;
 const DEVICE_NOUN = /\b(?:laptops?|computers?|Macs?|MacBooks?|iMacs?|devices?|endpoints?|hosts?|machines?|PCs?|desktops?|workstations?|phones?|iPhones?|iPads?|tablets?|serial(?: numbers?)?)\b/i;
 const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:non-?)?compliant|(?:device|computer|host|inventory|asset) records?)\b/i;
@@ -77,10 +84,18 @@ const REASON_FIRST = /^((?:since|because|as|given that|now that|while)\b[^,]{1,1
 // shortcut: a condition holding a comma of its own outside brackets ends at it, so its rest is judged as a statement (it
 // fails, never passes); upgrade to a model-judged row if the drafts show it.
 const CONDITION_FIRST = /^(?:if|unless|in case|should|whether)\b(?:[^,;()]|\([^()]*\))*[,;]\s*/i;
+// R2-C1: a sentence opening with a condition or a time and holding no comma or semicolon outside brackets; its opener
+// covers itself only up to the first word that states a read ("If so your account is locked."). Not "whether" or
+// "should": an opening "whether" clause is the sentence's subject ("Whether ... counts toward the licence isn't confirmed.")
+const BARE_OPENER = /^(?:if|unless|in case|once|when|after|before|until|as soon as)\b(?:[^,;()]|\([^()]*\))*$/i;
 const SPLIT = /\s*;\s*|,\s*(?=(?:and|but|so|while|whereas|although|though|yet|however|because|it|its|it's|your|the|this|that|I|I've|we|Aegis|they|their|Jamf|JAMF|Fleet|is)\b)|\s+(?=(?:but|whereas|although|though|however|because)\b)|\s+and\s+(?=(?:it|its|it's|your|the|this|that|I|I've|we|Aegis|they|their)\b)/;
 // the and-split before a product (C4) frees "and Jamf shows ..." from a read not made before it, but it can also cut
 // "Jamf Pro and Fleet ... show" from its verb, so a sentence is judged both ways and a claim found either way counts
 const SPLIT_PRODUCT = new RegExp(`${SPLIT.source}|\\s+and\\s+(?=(?:Jamf|JAMF|Fleet)\\b)`);
+// R2-C1: a reason or a time after a claim ("since ...", "until ...", "as the/your/you ...") is its own clause, so neither a
+// hedge in it nor an instruction before it covers the claim; "as enrolled" stays whole. A third way of judging, so it
+// frees nothing the other two catch ("Jamf Pro and Fleet for Macs, as the lookups show" keeps "Jamf" with its verb).
+const SPLIT_REASON = new RegExp(`${SPLIT_PRODUCT.source}|\\s+(?=(?:since|until)\\b|as\\s+(?:the|you|your|it|its|this|that|I|we|they|their)\\b)`);
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -95,7 +110,8 @@ const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
 // locked, which may explain it" or "should" in "is enrolled and should get the profile". A product report counts from
 // its verb, so "Jamf and Fleet may show" is hedged.
-const STRETCH_END = /[,;]|\s(?:and|but|so|which|whereas)\s/i;
+// R2-C1: "that" ends the stretch too, so a hedge in a relative clause after the claim does not cover it
+const STRETCH_END = /[,;]|\s(?:and|but|so|which|that|whereas)\s/i;
 function hedged(clause, passive) {
   const report = PRODUCT_REPORT.exec(clause);
   const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);
@@ -107,11 +123,33 @@ function hedged(clause, passive) {
   return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end));
 }
 
+// The text from the first word stating a read (a product report from the product's name), or '' when there is none.
+// A reader ("I checked") is not counted: in an opener it is the opener's own ("Once I have checked Jamf I will ...").
+function fromFirstClaim(text) {
+  const at = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, PRODUCT_REPORT].map((re) => re.exec(text)).filter(Boolean).map((m) => m.index);
+  return at.length ? text.slice(Math.min(...at)) : '';
+}
+
+// R2-C2: a claimed state needs a found read whose summary holds it. The directory read holds an account, a display name
+// and how many serials it has (lookups.js); Jamf's last contact and managed; Fleet's status, last seen, MDM enrollment
+// and disk encryption (devices.js). No lookup logs a 'directory account-state' entry, so an account, password or licence
+// state is backed by nothing until a read that holds one is added. Enrolled, last contact, compliance and a record stay
+// with either device read: a found Jamf record is the Mac's Jamf enrollment and holds its last contact, Fleet its last seen.
+const HELD_BY = [
+  [ACCOUNT_CLAIM, 'directory account-state'],
+  [/\b(?:encrypted|unencrypted|encryption|FileVault|BitLocker|MDM|online|offline)\b/i, 'fleet'],
+  [/\b(?:managed(?!\s+to\b)|unmanaged)\b/i, 'jamf'],
+];
+
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check.
 function needsOf(raw, carry) {
   const clause = raw.replace(LEAD, '').trim();
-  if (!clause || ASKER.test(clause) || NOT_MADE.test(clause) || QUESTION.test(clause)) return { needs: [], actor: false };
+  if (!clause || QUESTION.test(clause)) return { needs: [], actor: false };
+  // the asker's words and a read not made cover themselves and what follows them; what stands before them is judged
+  // (R2-C1: "Jamf shows your Mac as enrolled and nothing else was checked.", "... enrolled, as you said.")
+  const exempt = [ASKER.exec(clause), NOT_MADE.exec(clause)].filter(Boolean).sort((a, b) => a.index - b.index)[0];
+  if (exempt) return exempt.index ? needsOf(clause.slice(0, exempt.index), carry) : { needs: [], actor: false };
   const named = ACTOR.test(clause) || NAMED_ACTOR.test(clause);
   const passive = PASSIVE.exec(clause);
   const actor = named || Boolean(passive);
@@ -131,6 +169,7 @@ function needsOf(raw, carry) {
   if (fleet) needs.push('fleet');
   if (directory) needs.push('directory');
   if (device && !jamf && !fleet) needs.push('jamf or fleet');
+  for (const [words, need] of HELD_BY) if (words.test(clause)) needs.push(need);
   return { needs, actor };
 }
 
@@ -140,17 +179,19 @@ function lookupClaimProblems(text, log) {
   const out = [];
   for (const sentence of sentencesOf(text)) {
     const head = sentence.replace(LABEL, '').replace(LEAD, '');
-    // an opening condition covers itself only; with no comma or semicolon its clause is the whole sentence
+    // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
+    // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
     const condition = CONDITION_FIRST.exec(head);
-    if (!condition && CONDITIONAL.test(head)) continue;
-    const judged = condition ? head.slice(condition[0].length) : sentence;
+    const judged = [condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : ''].filter(Boolean);
     const missing = new Set();
-    for (const split of [SPLIT, SPLIT_PRODUCT]) {
-      let carry = false;
-      for (const clause of judged.replace(REASON_FIRST, '$1; ').split(split)) {
-        const { needs, actor } = needsOf(clause, carry);
-        carry = actor;
-        for (const need of needs) if (!backed(need)) missing.add(need);
+    for (const part of judged) {
+      for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
+        let carry = false;
+        for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
+          const { needs, actor } = needsOf(clause, carry);
+          carry = actor;
+          for (const need of needs) if (!backed(need)) missing.add(need);
+        }
       }
     }
     if (missing.size) {

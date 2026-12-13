@@ -1,0 +1,8 @@
+Task 24 first half (app wiring), written before the first edit, 2026-12-13.
+Expected approach: one loader (src/company.js) turns a company folder into loadConfig's customer shape plus a
+customer.company record (label, setup, devices file, a data-driven fake Jamf and Fleet transport); config.js takes
+{ "company": "<folder>" } in place of the separate fields and keeps every check; app.js takes each customer's own lookup
+deps, writes the IT note's first line and the phase timings; session.js puts the setup in the prompt as a data block and
+passes it to replyProblems; one function (src/simulated.js) runs one turn against company folders for the runner.
+Verified means: each new test red before its code and green after (saved runs here), then apps/slack
+`node --test src/*.test.js` and `npm run e2e` both all green at the head, saved as suite.txt.

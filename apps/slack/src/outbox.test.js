@@ -78,3 +78,25 @@ test('refusals: no name, wrong status, empty reply, a path as an id', () => {
   assert.throws(() => box.approve('../secret', 'tech-1'), /no draft/);
   assert.equal(box.get('20261120T000000000Z-00000000'), null);
 });
+
+// Batch 16, task 24, item 5. Wrong implementation it catches: timings written as a history entry (a reviewer would read
+// a change no person made) or through change(), which refuses a draft that is no longer a draft; and a draft that loses
+// its text or status when its timings are set.
+test('setTimings writes the draft\'s phase timings once it is stored, with no history entry', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-outbox-timings-'));
+  try {
+    const box = new Outbox(dir);
+    const { id } = box.add(DRAFT);
+    box.approve(id, 'tech-1');
+    const timings = { receivedAt: '2026-12-13T10:00:00.000Z', lookupsRanAt: null, seconds: { messageToLookups: null, lookupsToAnswer: null, checks: null, store: 0.004, total: 0.004 } };
+    box.setTimings(id, timings);
+    const d = box.get(id);
+    assert.deepEqual(d.timings, timings);
+    assert.equal(d.status, 'approved');
+    assert.equal(d.askerReply, DRAFT.askerReply);
+    assert.deepEqual(d.history.map((h) => h.action), ['drafted', 'approved']);
+    assert.throws(() => box.setTimings('20260101T000000000Z-00000000', timings), /no draft/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

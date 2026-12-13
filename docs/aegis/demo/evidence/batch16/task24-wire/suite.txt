@@ -1,0 +1,176 @@
+head: b057c864 plus the DESIGN.md rows (not code)
+$ node --test src/*.test.js
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (73.087208ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (55.213042ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (38.818709ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (33.245375ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (48.711291ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.877542ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (33.095917ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (25.9795ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (20.54075ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (1.308959ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (27.18325ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (2.224375ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (23.023917ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (73.884417ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (52.407417ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (44.593667ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (41.801959ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (23.541542ms)
+✔ an image reaches the turn's folder, and its record names it, its path, its checked type and its size (2.594333ms)
+✔ each of the four kinds is known by its first bytes, whatever the name says (1.9415ms)
+✔ a file named .png that is not an image by its first bytes is skipped, and nothing is written (0.48875ms)
+✔ a file over 5 MB is skipped: before the download when its reported size says so, after it when the bytes do (1.146459ms)
+✔ a file name holding ../ or other separators is made safe and stays in the turn's folder (1.094125ms)
+✔ at most 4 images are saved per message; the rest are skipped with the reason (5.57125ms)
+✔ a file that is not an image by its name and type is skipped without a download; a failed download is skipped and the rest go on (0.508375ms)
+✔ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (21.952833ms)
+✔ slackFiles stops reading just past 5 MB and refuses an error status (2.6165ms)
+✔ the committed charter is an open owner decision: auto-posting is refused (1.820084ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (15.895875ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (14.073833ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.677292ms)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (17.903959ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.652166ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.933291ms)
+✔ a lookup that found nothing backs no claim (0.103959ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (1.459834ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.255583ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.265875ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.163ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.264833ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.366792ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.295166ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.083583ms)
+✔ a hedge in a that clause after the claim does not cover it (0.11775ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.187ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (77.408792ms)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (10.807292ms)
+✔ a folder that breaks the format is refused, naming the file and the field (24.728958ms)
+✔ a company with no guides loads, and its guide search finds nothing (1.50075ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (3.082875ms)
+✔ two customers with one team id, or one customer id, are refused (3.05ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (10.564416ms)
+✔ a state folder inside the repository is refused, also through a link (2.291625ms)
+✔ an IT channel that is a help channel is refused (1.095333ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (6.800209ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (8.917167ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (3.311666ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (8.823333ms)
+✔ a company customer keeps every check of the config (26.417958ms)
+✔ each serial is read by the customer's own Jamf and Fleet, by serial, with GET only (and Jamf's token exchange) (8.568458ms)
+✔ a summary holds only checked fields: times, yes or no, status words; never the vendor's free text (1.3595ms)
+✔ a customer's reads go only to its own hosts with its own credentials, never another customer's or the bare environment's (0.6795ms)
+✔ a customer with no Jamf or no Fleet settings makes no call of that kind (0.271791ms)
+✔ a failed read is an entry with ok false and its reason, and the next serial is still read (5.002333ms)
+✔ a serial that is not letters and digits is refused before any request (0.153125ms)
+✔ with no injected transport the read goes to the contract's own transport, which the tripwire stops (0.453042ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (3.771083ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (11.607625ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (9.245209ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (3.632666ms)
+✔ a known Slack user id gives the account, the display name and the serials the directory assigns (2.529583ms)
+✔ an unknown Slack user id gives null (0.194209ms)
+✔ a user id of customer B is not found in customer A's directory, and is in B's (3.509125ms)
+✔ a name, an address or a prototype key is refused as a lookup key, even when the file holds it (1.580125ms)
+✔ an unknown or missing directory kind is refused (0.505792ms)
+✔ changing a returned person does not change the directory (0.088ms)
+✔ fields of the wrong type come back empty, never as they are (4.103292ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (5.254333ms)
+✔ an unknown asker: one directory entry that says so, and no device read (14.216791ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.407083ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (1.05275ms)
+✔ nothing from the message text is read or logged (0.387375ms)
+✔ refuses to start with either token missing, before any receiver exists (3.197209ms)
+✔ checks the charter first: with autoPost on and the charter refusing, AutoPostRefused whatever the tokens (2.267708ms)
+✔ a missing --config or a missing config file stops the start (0.141417ms)
+✔ add makes a draft with its first history entry; get and list read it back (3.894583ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (6.083791ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (5.684042ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (2.806333ms)
+✔ a draft that is not approved is never posted, and the poster is not called (2.02575ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (0.683375ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (2.393959ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.876833ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.769125ms)
+✔ the texts are posted as text: Slack's control characters are escaped (0.94975ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.709167ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (4.280416ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (6.112792ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (7.600833ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (7.905667ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (79.07975ms)
+✔ a post that fails with a bare value names that value, never undefined (1.441583ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.809709ms)
+✔ a forged block marker in a message does not break the framing (0.869291ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.523583ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (62.494958ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (42.4145ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (21.561625ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (3.374791ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (22.231208ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (1.058584ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (54.989875ms)
+✔ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (103.2185ms)
+✔ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (43.206334ms)
+✔ threadKey takes Slack ids and a ts only (0.558375ms)
+✔ a thread starts, continues in order, holds posted replies apart, and two teams never share one (3.541583ms)
+ℹ tests 116
+ℹ suites 0
+ℹ pass 116
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 901.954792
+exit 0
+
+$ npm run e2e
+
+> aegis-slack@0.1.0 e2e
+> node e2e/e2e.js
+
+-- drafts, approval and posting --
+PASS auth.test reached the fake Slack once (the app started with a token, as main.js starts it)
+PASS zero chat.postMessage calls before any approval
+PASS the image was downloaded once from the fake Slack, with the bot token
+PASS four sessions: the first message, the image, the follow-up and customer B (none for the other person or the unknown team)
+PASS the image session was given the image as data
+PASS the follow-up session saw the thread so far, the other person's reply marked as theirs
+PASS customer B's session holds nothing of customer A's thread
+PASS the outbox holds three drafts for customer A and one for customer B, all waiting
+PASS each draft's lookups were keyed by the envelope's user (the asker, never the other person)
+PASS nothing for the unknown team: no draft, no thread record
+PASS the turn's image folder was removed after the turn
+PASS review.js approve exits 0 for the three drafts and posts nothing
+PASS review.js post refuses the unapproved image draft (exit 1) and reaches nothing
+PASS review.js post --fake-slack exits 0 for each approved draft
+PASS the fake Slack received exactly the approved texts: each reply in its thread, each IT note once
+PASS each IT note went only to its customer's IT channel, never to a help channel or a thread
+PASS nothing of customer A reached customer B's channels, and nothing of B reached A's
+PASS nothing was posted for the unknown team's message or the other person's reply
+PASS review.js sent no token to the fake Slack
+PASS the outbox: the three approved drafts posted, the image draft still a draft
+-- a post whose answer is lost --
+PASS a post whose answer is lost reaches the fake Slack once; review.js exits 2 and holds the draft as post unclear
+-- the auto-post switch --
+PASS switch, refused: autoPost true with the committed charter (owner_allowed false) throws AutoPostRefused from createApp
+PASS switch, refused: no call reached the fake Slack and no receiver was started
+PASS switch, refused: main.js with the same config exits 1 before it opens any socket
+PASS switch, allowed: with a charter that allows it, the draft was auto-posted to the fake Slack: the reply in the thread, the IT note in the IT channel
+PASS switch, allowed: the draft is recorded as posted by the owner's charter
+-- what the fake Slack received, in order --
+POST /api/auth.test (with a token)
+GET /files/<id>/<name> (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000100.000100: Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA: IT note for the help thread 1800000100.000100 in <#C0E2EHELPA> (draft 
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000100.000100: Your printer is not broken: its queue is stuck on job 3.
+POST /api/chat.postMessage channel C0E2EITA: IT note for the help thread 1800000100.000100 in <#C0E2EHELPA> (draft 
+POST /api/chat.postMessage channel C0E2EHELPB thread 1800000200.000100: Your printer is not broken: its queue is stuck on job 4.
+POST /api/chat.postMessage channel C0E2EITB: IT note for the help thread 1800000200.000100 in <#C0E2EHELPB> (draft 
+POST /api/auth.test (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+26 checks, 26 passed, 0 failed
+exit 0

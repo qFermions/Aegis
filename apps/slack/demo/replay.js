@@ -152,7 +152,8 @@ async function main() {
   const rows = [];
   for (const s of sent) {
     const d = drafts.find((x) => x.messageTs === s.ts);
-    const mode = d ? (d.itNote.split('\n')[0] || '') : '';
+    // the note's first line is the app's lookups line (batch 16); the mode line comes next
+    const mode = d ? (d.itNote.split('\n')[1] || '') : '';
     const log = d ? d.lookups : [];
     const reply = d ? d.askerReply : '';
     const checkProblems = reply ? replyProblems(reply, { ticket: s.text }).filter((p) => /names a check|says Aegis checked/.test(p)) : [];

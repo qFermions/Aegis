@@ -1,0 +1,46 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (81.957209ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (50.271125ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (33.905416ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (33.694542ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (48.161708ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (1.083208ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (31.649542ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (18.944542ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (14.681875ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.735875ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (19.845458ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.601459ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (18.2385ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (63.282ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (43.941542ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (33.334125ms)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (3.785375ms)
+✔ a folder that breaks the format is refused, naming the file and the field (10.244333ms)
+✔ a company with no guides loads, and its guide search finds nothing (0.555792ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.649542ms)
+✔ two customers with one team id, or one customer id, are refused (0.9395ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (2.2675ms)
+✔ a state folder inside the repository is refused, also through a link (0.900375ms)
+✔ an IT channel that is a help channel is refused (0.488958ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (2.602875ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (5.189916ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (2.796917ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (5.648042ms)
+✔ a company customer keeps every check of the config (21.455208ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.475583ms)
+✔ a forged block marker in a message does not break the framing (0.612083ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.236709ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (48.113834ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (63.021291ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (22.374958ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (5.501ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (30.635958ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 667.968375
+exit 0

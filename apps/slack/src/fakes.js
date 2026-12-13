@@ -115,4 +115,30 @@ function fakeAdapters({ lookups = LOOKUPS, lookupsFail = false } = {}) {
   };
 }
 
-module.exports = { fakePoster, charterRoot, answerWith, streamOf, fakeRunClaude, REPLY, InjectingReceiver, messageBody, silentLogger, fakeAdapters, LOOKUPS };
+// A small invented company folder in the batch 16 format (company.json, directory.json, devices.json, guides/), written
+// under parent as company-<x>; x is one capital letter. change(files) may edit the parsed files first; a file set to
+// undefined is left out, and a string is written as it is. Person U0SIM<x>01 has serial SIM<x>0001, in both MDMs;
+// U0SIM<x>02 has none. Returns the folder.
+function companyFolder(parent, x, change = (f) => f) {
+  const dir = path.join(parent, `company-${x.toLowerCase()}`);
+  const serial = `SIM${x}0001`;
+  const files = change({
+    'company.json': { id: `company-${x.toLowerCase()}`, label: `Test company ${x}`, stack: 'microsoft', teamId: `T0SIM${x}01`, helpChannel: `C0SIM${x}HELP`, itChannel: `C0SIM${x}IT`, setup: `An invented company ${x} on [@Aegion_DOMAIN]. It runs Microsoft 365; Macs are in Jamf Pro and every computer reports to Fleet.`, note: 'Invented for a test.' },
+    'directory.json': { [`U0SIM${x}01`]: { account: `ash${x.toLowerCase()}@[@Aegion_DOMAIN]`, display: 'Ash', deviceSerials: [serial] }, [`U0SIM${x}02`]: { account: `birch${x.toLowerCase()}@[@Aegion_DOMAIN]`, display: 'Birch', deviceSerials: [] } },
+    'devices.json': {
+      jamf: { [serial]: { id: '1', general: { name: 'placeholder-mac', lastContactTime: '2026-12-01T09:00:00Z', remoteManagement: { managed: true } } } },
+      fleet: { [serial]: { id: 1, hostname: 'placeholder-mac', platform: 'darwin', status: 'online', seen_time: '2026-12-12T09:00:00Z', hardware_serial: serial, disk_encryption_enabled: true, mdm: { enrollment_status: 'On (automatic)' } } },
+    },
+    guides: { 'printers.md': `# Printers at company ${x}\n\nA stuck print queue is cleared on the print server first.\n` },
+  });
+  fs.mkdirSync(dir);
+  for (const [name, value] of Object.entries(files)) {
+    if (value === undefined) continue;
+    if (name !== 'guides') { fs.writeFileSync(path.join(dir, name), typeof value === 'string' ? value : JSON.stringify(value, null, 2)); continue; }
+    fs.mkdirSync(path.join(dir, 'guides'));
+    for (const [page, text] of Object.entries(value)) fs.writeFileSync(path.join(dir, 'guides', page), text);
+  }
+  return dir;
+}
+
+module.exports = { fakePoster, charterRoot, answerWith, streamOf, fakeRunClaude, REPLY, InjectingReceiver, messageBody, silentLogger, fakeAdapters, LOOKUPS, companyFolder };

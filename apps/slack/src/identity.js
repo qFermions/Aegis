@@ -37,4 +37,4 @@ function makeDirectory(customer, deps = {}) {
   return FakeDirectory(customer.directory.file);
 }
 
-module.exports = { makeDirectory, FakeDirectory };
+module.exports = { makeDirectory, FakeDirectory, USER_ID };

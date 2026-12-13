@@ -8,7 +8,8 @@
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
 // or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
 // link, an IT channel that is a help channel (the internal note would land where the asker reads it), one IT channel, one
-// help channel or one directory file (by its resolved path) for two customers, a state folder inside the repository, and a
+// help channel or one directory file (by its resolved path) for two customers, a directory file or the config file inside
+// a guides folder (by resolved path; a guide search would quote its people), a state folder inside the repository, and a
 // state folder inside or holding a guides folder (a guide search would read the thread records and typed files).
 
 const fs = require('node:fs');
@@ -80,6 +81,12 @@ function loadConfig(file) {
   reals.forEach((a, i) => reals.forEach((b, j) => {
     if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
+  // breaker R2-O1: a file every session is denied is no guides page, or a guide search would quote it into the prompt
+  const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ['the config file', file]];
+  for (const [what, f] of denied) {
+    const at = foldCase(effectivePath(f));
+    reals.forEach((g, i) => { if (isInside(at, g)) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });
+  }
   const state = foldCase(effectivePath(raw.stateDir));
   reals.forEach((g, i) => {
     if (isInside(state, g) || isInside(g, state)) fail(`the state folder (stateDir) and the guides folder of ${customers[i].id} are the same folder or one is inside the other; a guide search would read the thread records`);

@@ -1,0 +1,13 @@
+staged for commit "task19-evidence" on wip/b16-threads at parent a8cd464b:
+A	docs/aegis/demo/evidence/batch16/task19/counts.md
+A	docs/aegis/demo/evidence/batch16/task19/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task19/overlap.txt
+A	docs/aegis/demo/evidence/batch16/task19/suite-compare.txt
+A	docs/aegis/demo/evidence/batch16/task19/test-green.txt
+A	docs/aegis/demo/evidence/batch16/task19/test-red.txt
+A	scripts/eval/thread/tools/mutate.js
+A	scripts/eval/thread/tools/report.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

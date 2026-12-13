@@ -331,3 +331,30 @@ test('compare.js refuses runs over different cases, decides nothing on one run, 
   assert.match(out.join('\n'), /b beats today/);
   assert.equal(compare.main([path.join(dir, 'missing.json')], { out: () => {}, err: () => {} }), 1);
 });
+
+// compare.js over runs that did not count the same cases (code review round 1, F2): each run's right-file rate is over the
+// cases that run counted, so a run with three of its ten cases stopped (ERROR) averages 7/7 beside full runs' 8/10.
+// Wrong implementations it catches: the runs' case ids compared but not the cases each run counted (b, at 8/10 and 7/7,
+// would beat today at 5/10 and 6/10); a check of how many cases each run counted only (every run below counts nine, but
+// not the same nine, and b would beat today); decision lines that do not say how many cases each run counted.
+test('compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run', () => {
+  const todayRuns = [fakeRun('today', hits(5), { id: 'today-1' }), fakeRun('today', hits(6), { id: 'today-2' })];
+  const cut = fakeRun('b', hits(10), { id: 'b-cut' });
+  for (const c of cut.cases.slice(7)) c.state = 'ERROR';
+  const r = compare.compare([...todayRuns, fakeRun('b', hits(8), { id: 'b-full' }), cut]);
+  assert.equal(r.decision, 'today');
+  const text = r.lines.join('\n');
+  assert.match(text, /^decision: none yet, the runs did not count the same cases/m);
+  assert.match(text, /^- run today-1 \(today\): counted 10 of 10 cases$/m);
+  assert.match(text, /^- run b-cut \(b\): counted 7 of 10 cases$/m);
+  assert.doesNotMatch(text, /beats today/);
+  // nine counted in every run, not the same nine: today-2 lost DEV01, the others DEV10
+  const nine = (name, rights, id, lost) => { const x = fakeRun(name, rights, { id }); x.cases[lost].state = 'ERROR'; return x; };
+  const same = compare.compare([nine('today', hits(5), 'today-1', 9), nine('today', hits(6), 'today-2', 0), nine('b', hits(9), 'b-1', 9), nine('b', hits(9), 'b-2', 9)]);
+  assert.equal(same.decision, 'today');
+  assert.match(same.lines.join('\n'), /^decision: none yet, the runs did not count the same cases/m);
+  // runs that counted the same cases still decide
+  const full = compare.compare([...todayRuns, fakeRun('b', hits(8), { id: 'b-1' }), fakeRun('b', hits(8), { id: 'b-2' })]);
+  assert.equal(full.decision, 'b');
+  assert.match(full.lines.join('\n'), /^- run b-2 \(b\): counted 10 of 10 cases$/m);
+});

@@ -1,0 +1,45 @@
+$ node --test scripts/eval/retrieval/run.test.js (F2 red: the new test on the code as it stands, at 13086600 plus the working copy)
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (556.139291ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (545.939416ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (121.467ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (118.385875ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.277708ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (1.226416ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (319.637916ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (47.762208ms)
+✔ today's candidate adds no words and no files (0.104167ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (0.745583ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (0.630916ms)
+✖ compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run (0.398292ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1763.980792
+
+✖ failing tests:
+
+test at scripts/eval/retrieval/run.test.js:340:1
+✖ compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run (0.398292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'b' !== 'today'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/retrieval/run.test.js:345:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'b',
+    expected: 'today',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

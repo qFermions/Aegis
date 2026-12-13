@@ -397,8 +397,8 @@ test('two companies in one config: customer A\'s thread reaches none of B\'s peo
   assert.deepEqual(drafts[1].lookups.map((e) => [e.kind, e.query, e.found]), [
     ['directory', 'U0SIMA01', true], ['jamf', 'SIMA0001', true], ['jamf', 'SIMB0001', false], ['fleet', 'SIMA0001', true], ['fleet', 'SIMB0001', false],
   ], 'B\'s serial is in no MDM of A');
-  assert.equal(w.b.company.transport.calls.length, 0, 'B\'s MDM was never called');
-  assert.ok(w.a.company.transport.calls.length > 0, 'A\'s MDM was');
+  assert.equal(w.b.company.lookupDeps.transport.calls.length, 0, 'B\'s MDM was never called');
+  assert.ok(w.a.company.lookupDeps.transport.calls.length > 0, 'A\'s MDM was');
   assert.equal(w.runClaude.calls.length, 2);
   for (const call of w.runClaude.calls) {
     assert.ok(!call.prompt.includes('zebrawood badge reader resets'), 'no guide of B in A\'s prompt');

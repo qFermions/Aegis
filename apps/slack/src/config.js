@@ -4,6 +4,8 @@
 // { "stateDir": "<absolute folder outside the repository>", "autoPost": false,
 //   "customers": [{ "id", "teamId", "helpChannels": [ids], "itChannel", "guidesDir": "<absolute folder>",
 //                   "directory": { "kind": "fake", "file" }, "devices": { "jamf": settings or null, "fleet": settings or null } }] }
+// A customer may instead be { "company": "<absolute folder>" } (batch 16): src/company.js reads it, and every check below
+// applies to it as to any customer.
 //
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
 // or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
@@ -41,6 +43,13 @@ function realDir(dir, what) {
 function checkCustomer(c, i) {
   const at = `customers[${i}]`;
   if (!c || typeof c !== 'object') fail(`${at} must be an object`);
+  // batch 16: a company folder in place of the separate fields (src/company.js), with no field beside it to mix in
+  if (c.company !== undefined) {
+    const beside = Object.keys(c).filter((k) => k !== 'company');
+    if (beside.length) fail(`${at}: a customer with a company folder takes no other field (${beside.join(', ')})`);
+    // required here, not at the top: company.js requires this file's checks
+    try { return require('./company.js').loadCompany(c.company).customer; } catch (e) { if (e instanceof ConfigError) fail(`${at}: ${e.message}`); throw e; }
+  }
   if (typeof c.id !== 'string' || !CUSTOMER_ID.test(c.id)) fail(`${at}: the customer id must be letters, digits, - or _`);
   if (typeof c.teamId !== 'string' || !SLACK_ID.test(c.teamId)) fail(`${at}: the team id must be a Slack id (capital letters and digits)`);
   if (!Array.isArray(c.helpChannels) || !c.helpChannels.length || !c.helpChannels.every((ch) => typeof ch === 'string' && SLACK_ID.test(ch))) fail(`${at}: helpChannels must be a list of Slack channel ids`);
@@ -82,7 +91,7 @@ function loadConfig(file) {
     if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
   // breaker R2-O1: a file every session is denied is no guides page, or a guide search would quote it into the prompt
-  const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ['the config file', file]];
+  const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ...customers.filter((c) => c.company).map((c) => [`the devices file of ${c.id}`, c.company.devicesFile]), ['the config file', file]];
   for (const [what, f] of denied) {
     const at = foldCase(effectivePath(f));
     reals.forEach((g, i) => { if (isInside(at, g)) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });

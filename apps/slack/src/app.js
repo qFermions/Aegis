@@ -91,7 +91,9 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const attempt = async (what, fn, fallback) => {
       try { return await fn(); } catch (e) { problems.push(`${what} failed (${why(e)})`); return fallback; }
     };
-    const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, deps.lookupDeps || {}), { log: [], identity: null, devices: [] });
+    // a company folder's customer reads only its own fake directory and MDM, whatever the app's deps say (batch 16)
+    const lookupDeps = customer.company ? customer.company.lookupDeps : (deps.lookupDeps || {});
+    const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, lookupDeps), { log: [], identity: null, devices: [] });
     const guides = await attempt('the guide search', () => guidesFor(customer).find(words(safe.text), { max: 3 }), []);
     let turnDir = null;
     const attachments = files.length ? await attempt('the attachments', () => {

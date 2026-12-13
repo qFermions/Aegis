@@ -7,7 +7,7 @@
 // draft and typed file), every customer's guides folder, and, when attachments are kept under one root, every other
 // customer's attachment folder; the customer's own is closed to listing while any of its sessions runs (closeToListing
 // below, breaker R2-W2). Added as files: every customer's directory file, the asker's own too (people, accounts
-// and serials), and the config file. A thread is continued by replay, never by resume: the thread so far goes into the prompt
+// and serials), every company's devices file, and the config file; and every company's folder (batch 16). A thread is continued by replay, never by resume: the thread so far goes into the prompt
 // as data, and no CLI transcript is kept.
 //
 // The framing: each block opens with "--- <name> ---" and closes with "--- End of <name> ---", and every line of data
@@ -158,8 +158,10 @@ async function runTurn(input, deps = {}) {
       ownAttachments = dir;
     }
     const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
-    const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...others];
-    const files = [...config.customers.map((c) => c.directory && c.directory.file), config.configFile].filter((f) => typeof f === 'string' && f);
+    // a company folder (batch 16) holds that company's people, devices, setup and guides: the folder and both data files
+    const companies = config.customers.filter((c) => c.company);
+    const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];
+    const files = [...config.customers.map((c) => c.directory && c.directory.file), ...companies.map((c) => c.company.devicesFile), config.configFile].filter((f) => typeof f === 'string' && f);
     const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || TIMEOUT_MS });
     const endedAt = Date.now();

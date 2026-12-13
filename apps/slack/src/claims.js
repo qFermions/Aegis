@@ -36,9 +36,11 @@ const FLEET = /\bFleet(?:DM)?\b/;
 // an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
 // password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
 const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
-// an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one); R3-C1: also the
-// asker said to be locked out ("You are locked out of your account."), not a rule ("You get locked out after ...")
-const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b`, 'i');
+// an account (or its status) or a password said to be in a state; R3-C1: also the asker said to be locked out ("You are
+// locked out of your account."), not a rule ("You get locked out after ...")
+const ACCOUNT_STATE_CLAIM = new RegExp(String.raw`\baccount(?: status)? (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b`, 'i');
+// an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one)
+const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|${ACCOUNT_STATE_CLAIM.source}`, 'i');
 const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
 const ACCOUNT_NOUN = /\b(?:accounts?|user records?)\b/i;
 const DEVICE_NOUN = /\b(?:laptops?|computers?|Macs?|MacBooks?|iMacs?|devices?|endpoints?|hosts?|machines?|PCs?|desktops?|workstations?|phones?|iPhones?|iPads?|tablets?|serial(?: numbers?)?)\b/i;
@@ -111,9 +113,13 @@ const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
 // locked, which may explain it" or "should" in "is enrolled and should get the profile". A product report counts from
 // its verb, so "Jamf and Fleet may show" is hedged.
-// R2-C1: "that" ends the stretch too, so a hedge in a relative clause after the claim does not cover it
+// R2-C1: "that" ends the stretch too, so a hedge in a relative clause after the claim does not cover it.
+// R3-C2: an account or password state is covered only by a hedge that also stands before it ("Your account is locked per
+// the policy we must follow." is a claim; "IT may find that your account is locked." is not), except in a comma-less
+// opener's part (opener), where what follows the state may be the main clause ("If your account is locked you need to
+// call IT."). A licence is left to the stretch rule: "A licence is required for this." claims nothing.
 const STRETCH_END = /[,;]|\s(?:and|but|so|which|that|whereas)\s/i;
-function hedged(clause, passive) {
+function hedged(clause, passive, opener) {
   const report = PRODUCT_REPORT.exec(clause);
   const starts = [DIRECTORY_TERM, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT].map((re) => re.exec(clause)).filter(Boolean).map((m) => m.index);
   if (passive) starts.push(passive.index);
@@ -121,7 +127,8 @@ function hedged(clause, passive) {
   if (!starts.length) return HEDGE.test(clause);
   const from = Math.min(...starts);
   const end = clause.slice(from).search(STRETCH_END);
-  return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end));
+  const state = opener ? null : ACCOUNT_STATE_CLAIM.exec(clause);
+  return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end)) && (!state || HEDGE.test(clause.slice(0, state.index)));
 }
 
 // The text from the first word stating a read (a product report from the product's name), or '' when there is none.
@@ -143,20 +150,21 @@ const HELD_BY = [
 ];
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
-// clause that only names a source ("..., Fleet and the directory") is part of that check.
-function needsOf(raw, carry) {
+// clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a
+// comma-less opener's part (R3-C2, hedged()).
+function needsOf(raw, carry, opener) {
   const clause = raw.replace(LEAD, '').trim();
   if (!clause || QUESTION.test(clause)) return { needs: [], actor: false };
   // the asker's words and a read not made cover themselves and what follows them; what stands before them is judged
   // (R2-C1: "Jamf shows your Mac as enrolled and nothing else was checked.", "... enrolled, as you said.")
   const exempt = [ASKER.exec(clause), NOT_MADE.exec(clause)].filter(Boolean).sort((a, b) => a.index - b.index)[0];
-  if (exempt) return exempt.index ? needsOf(clause.slice(0, exempt.index), carry) : { needs: [], actor: false };
+  if (exempt) return exempt.index ? needsOf(clause.slice(0, exempt.index), carry, opener) : { needs: [], actor: false };
   const named = ACTOR.test(clause) || NAMED_ACTOR.test(clause);
   const passive = PASSIVE.exec(clause);
   const actor = named || Boolean(passive);
   const head = clause.replace(LABEL, '').replace(LEAD, '');
   if (TEMPORAL.test(head) && (!actor || PERFECT.test(clause))) return { needs: [], actor: false };
-  if (!named && (IMPERATIVE.test(head) || hedged(clause, passive))) return { needs: [], actor: false };
+  if (!named && (IMPERATIVE.test(head) || hedged(clause, passive, opener))) return { needs: [], actor: false };
   const jamf = JAMF.test(clause);
   const fleet = FLEET.test(clause);
   const directory = DIRECTORY_TERM.test(clause) || (actor && ACCOUNT_NOUN.test(clause));
@@ -183,13 +191,13 @@ function lookupClaimProblems(text, log) {
     // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
     // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
     const condition = CONDITION_FIRST.exec(head);
-    const judged = [condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : ''].filter(Boolean);
+    const judged = [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]].filter(([part]) => part);
     const missing = new Set();
-    for (const part of judged) {
+    for (const [part, opener] of judged) {
       for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
         let carry = false;
         for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
-          const { needs, actor } = needsOf(clause, carry);
+          const { needs, actor } = needsOf(clause, carry, opener);
           carry = actor;
           for (const need of needs) if (!backed(need)) missing.add(need);
         }

@@ -1,0 +1,94 @@
+R3-C2: the hedge rule, measured before the fix (round 2's proposal first, as the brief asks), then the narrower rules. Script: the same delta.js as R3-C1-corpus.txt; old is the claims.js at 91353130 (R3-C1 fixed).
+
+1. Round 2's proposal as stated (V0): for an account claim word (ACCOUNT_CLAIM, licences and "account status" included), a hedge counts only when it stands before it; on a scratch copy of the claims.js at 91353130:
+$ node delta.js <claims.js at 91353130> <scratch V0>
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 8, newly passing (-) 0, failing for another reason (~) 1
++ full-run-11/terminal.txt: "- **Shared mailbox license:** It needs no license while it stays under 50 GB."
+    "Shared mailbox license: It needs no license while it stays under 50 GB." states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: automation-bulk-license-checkpoint-write: PowerShell is required for AST validation"
+    "AssertionError [ERR_ASSERTION]: automation-bulk-license-checkpoint-write: PowerShell is required for AST validation" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: automation-bulk-license: PowerShell is required for AST validation"
+    "AssertionError [ERR_ASSERTION]: automation-bulk-license: PowerShell is required for AST validation" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: rollback-license-checkpoint-write: PowerShell is required for AST validation"
+    "AssertionError [ERR_ASSERTION]: rollback-license-checkpoint-write: PowerShell is required for AST validation" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch12/judged-dev-run/results.json: "\"notes\": \"This is a strong PROCEDURE answer. The order is right: the owner and end date are named first, then suspend on the last day, transfer and co"
+    "The cost comparison is clear: suspended costs the full price, an Archived User licence needs a separate licence, and del" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ full-run-11/terminal.txt: \"Shared mailbox license: It needs no license while it stays under 50 GB.\""
+    "full-run-11/terminal.txt: "Shared mailbox license: It needs no license while it stays under 50 GB."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"Billing → License settings: check whether automatic licensing covers [OU_PATH].\""
+    "judged-dev-run/results.json: "Billing → License settings: check whether automatic licensing covers [OU_PATH]."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"The cost comparison is clear: suspended costs the full price, an Archived User licence needs a separate licence, and d"
+    "judged-dev-run/results.json: "The cost comparison is clear: suspended costs the full price, an Archived User licence nee" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
+~ batch12/judged-dev-run/results.json: "\"answer\": \"Mode: Fix card\\n## Fix\\nAssumed setup: Google Workspace Admin console (the setup you gave does not list a laptop management system).\\n\\n**W"
+    old: ""answer": "Mode: Fix card\n## Fix\nAssumed setup: Google Workspace Admin console (the setup you gave does not list a lap" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Admin console → Directory → Users → Add new user: [FIRST_NAME] [LAST_NAME], [USER@DOMAIN.COM], in the sales organization" states a directory read, and the lookup log holds no ok directory entry | "Directory → Groups → [GROUP_EMAIL] → Add members: add her with the Member role, once the sales manager approves.\n4." states a directory read, and the lookup log holds no ok directory entry | "Aegis then checks the account, licence and group.\nStop if: the console reports a conflicting account for that address.\" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Double-check: Aegis checks that the account is listed under Directory → Users in [OU_PATH] with the right name and addre" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Double-check: Aegis checks that Licenses shows [LICENSE_TYPE] On.\n- Step 3 (add to the sales group): R1." states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "A lapsed link means a password reset, not a new account.\n- Billing: on the Flexible Plan, the monthly charge goes up as" states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry | "If your naming standard is LT-First,Last, check the laptop's name before handing it over.\n\nRisks and rollback:\n- Grou" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Time spent: [X] min.\n\naegis-desk\nGate: gws-new-user-create-portal\nPhrase: CREATE GOOGLE USER [USER@DOMAIN.COM] IN [O" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
+    new: ""answer": "Mode: Fix card\n## Fix\nAssumed setup: Google Workspace Admin console (the setup you gave does not list a lap" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Admin console → Directory → Users → Add new user: [FIRST_NAME] [LAST_NAME], [USER@DOMAIN.COM], in the sales organization" states a directory read, and the lookup log holds no ok directory entry | "Billing → License settings: check whether automatic licensing covers [OU_PATH]." states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Directory → Groups → [GROUP_EMAIL] → Add members: add her with the Member role, once the sales manager approves.\n4." states a directory read, and the lookup log holds no ok directory entry | "Aegis then checks the account, licence and group.\nStop if: the console reports a conflicting account for that address.\" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Double-check: Aegis checks that the account is listed under Directory → Users in [OU_PATH] with the right name and addre" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Double-check: Aegis checks that Licenses shows [LICENSE_TYPE] On.\n- Step 3 (add to the sales group): R1." states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "A lapsed link means a password reset, not a new account.\n- Billing: on the Flexible Plan, the monthly charge goes up as" states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry | "If your naming standard is LT-First,Last, check the laptop's name before handing it over.\n\nRisks and rollback:\n- Grou" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry | "Time spent: [X] min.\n\naegis-desk\nGate: gws-new-user-create-portal\nPhrase: CREATE GOOGLE USER [USER@DOMAIN.COM] IN [O" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+2. V1: for an account or password state only (ACCOUNT_STATE_CLAIM: "account (status) is ...", "you have an ... account", a password's expiry, "you are locked out"), a hedge covers it only when the stretch rule says so AND it stands before the state (so the rule can only refuse more); applied everywhere:
+$ node delta.js <claims.js at 91353130> <scratch V1>
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 0
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+3. V2, committed: V1 except in a comma-less opener's part (the R2-C1 fromFirstClaim part), where the stretch rule alone still decides:
+$ node delta.js <claims.js at 91353130> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 0
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+4. V1 against V2 on sentences the corpus does not hold (probe.js <claims.js> none <sentence>...: each sentence with an empty log):
+$ node probe.js <scratch V1> none ...
+FAIL "Your account is locked per the policy we must follow."
+FAIL "You are locked out of your account per the policy we must follow."
+FAIL "Your account is locked: you must reset your password first."
+FAIL "Your account status is disabled per the rule we must follow."
+FAIL "If so your account is locked per the policy we must follow."
+pass "A licence is required for this."
+FAIL "If your account is locked you need to call IT."
+FAIL "If you are locked out you need to call IT."
+FAIL "When your account is locked you will need to call IT."
+FAIL "Once you are locked out you must call IT."
+pass "You need to call IT if your account is locked."
+pass "Your account status may show as disabled until the sync runs."
+pass "IT may find that your account is locked."
+$ node probe.js <scratch V2> none ...
+FAIL "Your account is locked per the policy we must follow."
+FAIL "You are locked out of your account per the policy we must follow."
+FAIL "Your account is locked: you must reset your password first."
+FAIL "Your account status is disabled per the rule we must follow."
+pass "If so your account is locked per the policy we must follow."
+pass "A licence is required for this."
+pass "If your account is locked you need to call IT."
+pass "If you are locked out you need to call IT."
+pass "When your account is locked you will need to call IT."
+pass "Once you are locked out you must call IT."
+pass "You need to call IT if your account is locked."
+pass "Your account status may show as disabled until the sync runs."
+pass "IT may find that your account is locked."
+
+Read: V0 closes the gap but newly refuses 8 recorded lines that claim no read, each holding a licence word before its hedge (a rule, "It needs no license while it stays under 50 GB."; a cost comparison, "an Archived User licence needs a separate licence"; three test-runner lines, "automation-bulk-license: PowerShell is required for AST validation"; and round 1 evidence quoting them), and it refuses "A licence is required for this." (claims.test.js) and "If your account is locked you need to call IT."; so it was not taken. V1 and V2 change no recorded line and no demo draft. V1 also refuses four comma-less instructions that claim no read ("If your account is locked you need to call IT.", "If you are locked out you need to call IT.", "When your account is locked you will need to call IT.", "Once you are locked out you must call IT."); V2 passes them. V2's cost: the compound "If so your account is locked per the policy we must follow." still passes (left open in fixes.md).

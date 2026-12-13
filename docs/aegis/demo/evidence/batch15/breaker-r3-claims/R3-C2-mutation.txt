@@ -1,0 +1,104 @@
+R3-C2 mutations: the test "a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does" run against scratch copies of this commit's claims.js, each with one wrong implementation (mut.sh as in R3-C1-mutation.txt).
+
+V0, round 2's proposal as stated: for any account claim word (licences and account status too), a hedge counts only before it:
+  130,131c130,132
+  <   const state = opener ? null : ACCOUNT_STATE_CLAIM.exec(clause);
+  <   return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end)) && (!state || HEDGE.test(clause.slice(0, state.index)));
+  ---
+  >   const account = ACCOUNT_CLAIM.exec(clause);
+  >   if (account) return HEDGE.test(clause.slice(0, account.index));
+  >   return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end));
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (8.977041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.45475
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:302:1
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (8.977041ms)
+  AssertionError [ERR_ASSERTION]: A licence is required for this.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:304:375)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+V1, the R3-C2 rule applied in a comma-less opener's part too:
+  130c130
+  <   const state = opener ? null : ACCOUNT_STATE_CLAIM.exec(clause);
+  ---
+  >   const state = ACCOUNT_STATE_CLAIM.exec(clause);
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (9.775542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.021125
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:302:1
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (9.775542ms)
+  AssertionError [ERR_ASSERTION]: If your account is locked you need to call IT.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:304:375)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+V3, no hedge covers an account state:
+  131c131
+  <   return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end)) && (!state || HEDGE.test(clause.slice(0, state.index)));
+  ---
+  >   return HEDGE.test(end < 0 ? clause : clause.slice(0, from + end)) && !state;
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (9.810542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.777583
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:302:1
+✖ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (9.810542ms)
+  AssertionError [ERR_ASSERTION]: You need to call IT if your account is locked.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:304:375)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+Read: each wrong rule fails the test at one of its passes: V0 at "A licence is required for this.", V1 at "If your account is locked you need to call IT.", V3 at "You need to call IT if your account is locked." (V3 also refuses "IT may find that your account is locked.", the pass the test's comment names; the test stops at the first failing assert).

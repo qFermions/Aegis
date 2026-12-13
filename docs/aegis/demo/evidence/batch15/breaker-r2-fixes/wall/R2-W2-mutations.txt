@@ -1,0 +1,13 @@
+The R2-W2 test against two wrong versions of the fix (session.js mutated in place with sed, then restored; at 6fb33c9a plus the fix):
+mutation 1: the mode given back when any session ends (no count)
+1
+✖ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (31.943459ms)
+ℹ fail 1
+✖ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (31.943459ms)
+    actual: [ 'turn-76ts0R', 'turn-PHQgIX' ],
+mutation 2: the folder closed only for a turn with images of its own
+1
+✖ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (31.952583ms)
+ℹ fail 1
+✖ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (31.952583ms)
+    actual: [ 'turn-0R64Yp', 'turn-qGgkOf' ],

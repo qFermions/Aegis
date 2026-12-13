@@ -5,7 +5,8 @@
 // server with a typed file, the shape hook), the desk's 40 turns and ask-aegis's budget, the session environment scrubbed
 // by ask-aegis's sessionEnv, run from the repository root. Added to the denied folders: the state folder (every thread,
 // draft and typed file), every customer's guides folder, and, when attachments are kept under one root, every other
-// customer's attachment folder. Added as files: every customer's directory file, the asker's own too (people, accounts
+// customer's attachment folder; the customer's own is closed to listing while any of its sessions runs (closeToListing
+// below, breaker R2-W2). Added as files: every customer's directory file, the asker's own too (people, accounts
 // and serials), and the config file. A thread is continued by replay, never by resume: the thread so far goes into the prompt
 // as data, and no CLI transcript is kept.
 //
@@ -104,6 +105,24 @@ function denyFiles(args, files) {
   return args;
 }
 
+// Breaker R2-W2: a customer's attachment folder holds every live turn's folder (app.js names each with mkdtemp), and a
+// deny rule can neither cover a turn that starts after the session nor deny the folder and allow the session's own turn
+// in it (deny wins). So while any session of the customer runs here, the folder is write and search only (0300): a
+// session reads its own images by the paths in its prompt and cannot list the folder to find another asker's. The last of
+// them to end gives the folder back its 0700, so it can be removed. Mode bits bind neither on Windows nor for root.
+const running = new Map();
+function closeToListing(dir) {
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  fs.chmodSync(dir, 0o300);
+  running.set(dir, (running.get(dir) || 0) + 1);
+}
+function giveBack(dir) {
+  const left = running.get(dir) - 1;
+  if (left > 0) { running.set(dir, left); return; }
+  running.delete(dir);
+  try { fs.chmodSync(dir, 0o700); } catch { /* removed meanwhile */ }
+}
+
 // One turn
 const REPLY_BLOCK = /^[ \t]*```[ \t]*asker-reply[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
 const withoutReply = (answer) => answer.replace(REPLY_BLOCK, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -129,9 +148,15 @@ async function runTurn(input, deps = {}) {
   const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
+  let ownAttachments = null;
   try {
     fs.mkdirSync(turnDir, { recursive: true, mode: 0o700 });
     try { writeTyped(typedFile, asked); } catch (e) { return failed(`was not started: the typed file could not be written (${e.code || 'error'})`); }
+    if (input.attachmentsRoot) {
+      const dir = path.resolve(input.attachmentsRoot, customer.id);
+      try { closeToListing(dir); } catch (e) { return failed(`was not started: the customer's attachment folder could not be closed to listing (${e.code || 'error'})`); }
+      ownAttachments = dir;
+    }
     const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
     const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...others];
     const files = [...config.customers.map((c) => c.directory && c.directory.file), config.configFile].filter((f) => typeof f === 'string' && f);
@@ -162,6 +187,7 @@ async function runTurn(input, deps = {}) {
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
     return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: withoutReply(shaped.answer), costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems };
   } finally {
+    if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);
     fs.rmSync(turnDir, { recursive: true, force: true });
   }

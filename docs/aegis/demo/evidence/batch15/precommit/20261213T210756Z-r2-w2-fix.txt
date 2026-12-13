@@ -1,0 +1,8 @@
+staged for commit "r2-w2-fix" on wip/b15-r2-wall at parent 6fb33c9a:
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/R2-W2-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/R2-W2-mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

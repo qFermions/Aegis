@@ -133,7 +133,8 @@ test('draft only by default: every result waits in the outbox and the poster get
   assert.deepEqual(w.outbox.list().map((d) => d.status), ['draft', 'draft', 'draft']);
   const d = w.outbox.list()[0];
   assert.equal(d.askerReply, REPLY);
-  assert.match(d.itNote, /^Mode: Fix card/);
+  // batch 16: the app's lookups line first, then the session's note from its mode line
+  assert.match(d.itNote, /^Lookups ran \S+ against this customer's configured directory and devices\.\nMode: Fix card/);
   assert.deepEqual(d.lookups, LOOKUPS.log, 'the lookup log is kept on the draft');
   assert.ok(Array.isArray(d.problems));
 });

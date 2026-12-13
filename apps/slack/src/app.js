@@ -32,11 +32,17 @@ const { slackFiles } = require('./attachments.js');
 const NOT_STORED = '[a message that held a value Aegis never keeps; it was not stored]';
 const words = (text) => [...new Set(String(text).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])];
 const why = (e) => (e && e.message ? e.message.slice(0, 160) : 'error');
+// The IT note's first line, the app's own and never the model's (batch 16): when the lookups ran, by the app's clock, and
+// against which company's directory and devices.
+const where = (customer) => (customer.company ? `${customer.company.label} (simulated: demo company, fake directory and MDM)` : 'this customer\'s configured directory and devices');
+const lookupLine = (customer, at, ran) => `Lookups ${ran ? 'ran' : 'did not run'} ${new Date(at).toISOString()} against ${where(customer)}.`;
 
 // deps: Bolt's auth (token, or authorize), clientOptions (Bolt's Web API client: the e2e points it at a fake Slack),
 // logger, poster (Slack's chat.postMessage, else the event's client), the adapters (runLookups, guidesFor, fetchImages,
-// lookupDeps), fetch (the image download's, else the global one), attachmentsRoot, and session (runTurn's deps).
+// lookupDeps), fetch (the image download's, else the global one), attachmentsRoot, session (runTurn's deps), and now (the
+// clock, in ms, of the IT note's first line).
 function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
+  const now = deps.now || Date.now;
   // the switch first: no App, receiver or folder exists when it refuses
   if (config.autoPost) requireAutoPostAllowed(repoRoot);
   const adapter = (name, file) => deps[name] || require(file)[name];
@@ -81,7 +87,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const blocked = [...new Set([...(safe.blocked || []), ...names.flatMap((n) => n.blocked || [])])];
     if (blocked.length) {
       threads.appendAsker(key, { ts: event.ts, user: event.user, text: NOT_STORED });
-      outbox.add({ ...base, askerReply: '', itNote: `The new message, or the name of a file attached to it, held a value Aegis never keeps (${blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message or an attached file's name held a value Aegis never keeps (${blocked.join('; ')})`] });
+      outbox.add({ ...base, askerReply: '', itNote: `${lookupLine(customer, now(), false)}\nThe new message, or the name of a file attached to it, held a value Aegis never keeps (${blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message or an attached file's name held a value Aegis never keeps (${blocked.join('; ')})`] });
       return;
     }
     const shown = files.map((f, i) => (f && typeof f === 'object' && typeof f.name === 'string' ? { ...f, name: names[i].text } : f));
@@ -93,6 +99,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     };
     // a company folder's customer reads only its own fake directory and MDM, whatever the app's deps say (batch 16)
     const lookupDeps = customer.company ? customer.company.lookupDeps : (deps.lookupDeps || {});
+    const lookupsAt = now();
     const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, lookupDeps), { log: [], identity: null, devices: [] });
     const guides = await attempt('the guide search', () => guidesFor(customer).find(words(safe.text), { max: 3 }), []);
     let turnDir = null;
@@ -108,7 +115,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     try {
       const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, deps.session || {}), null);
       const turn = result || { askerReply: '', itNote: 'The turn failed before a session answered; read the thread and answer it by hand.', problems: [], costUsd: null, toolCalls: [] };
-      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: turn.itNote, lookups: lookups.log || [], problems: [...problems, ...turn.problems], costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord) });
+      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord) });
     } finally {
       if (turnDir) fs.rmSync(turnDir, { recursive: true, force: true });
     }

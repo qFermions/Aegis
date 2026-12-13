@@ -15,7 +15,8 @@ const SAFE = /^[\w./*@=,' "-]+$/;
 const FLAGS = /^--(test-name-pattern|test-skip-pattern|test-concurrency|test-timeout)=.+$|^--test-reporter=(spec|tap|dot|junit|lcov)$|^--test-only$/;
 // A test path is relative to the repository: no leading / (SAFE already keeps out ~, : and \, so no C: or ~/).
 const TEST_FILE = /^[\w.*@-][\w./*@-]*\.test\.(c|m)?js$/;
-const ENV = /^TMPDIR=[\w./-]+$/;
+// TMPDIR is /tmp or /private/tmp or a path under them (with no .. segment, checked in allowed), never the repository.
+const ENV = /^TMPDIR=\/(private\/)?tmp(\/[\w./-]*)?$/;
 
 // Splits a command into words the way a shell would for these characters: whitespace separates, quotes group,
 // nothing expands. Null when a character falls outside SAFE or a quote is left open.
@@ -38,7 +39,7 @@ function allowed(command) {
   const w = words(command);
   if (!w) return false;
   let i = 0;
-  if (w[i] !== undefined && ENV.test(w[i])) i += 1;
+  if (w[i] !== undefined && ENV.test(w[i]) && !w[i].split('/').includes('..')) i += 1;
   if (w[i] !== 'node' || w[i + 1] !== '--test') return false;
   for (const a of w.slice(i + 2)) {
     if (FLAGS.test(a)) continue;
@@ -52,7 +53,7 @@ function decide(input) {
   try { data = JSON.parse(input); } catch { return { code: 2, message: 'breaker-bash-hook: the hook input is not JSON, so the call is refused' }; }
   if (!data || data.tool_name !== 'Bash') return { code: 0, message: '' };
   if (allowed(data.tool_input && data.tool_input.command)) return { code: 0, message: '' };
-  return { code: 2, message: 'breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<path>), with no shell operators; report the input instead, and the boss turns it into a test' };
+  return { code: 2, message: 'breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<a path under /tmp or /private/tmp>), with no shell operators; report the input instead, and the boss turns it into a test' };
 }
 
 if (require.main === module) {

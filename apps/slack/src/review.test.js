@@ -126,3 +126,62 @@ test('two posts of one approved draft at once: one posts it, the other is refuse
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: fakePoster() })).code, 0, 'a post that failed before anything went out can be tried again');
 });
+
+// Breaker R2-S1. Wrong implementation it catches: a post whose chat.postMessage reached Slack and then failed (a reset
+// after Slack took the reply) treated as "nothing was posted", with the lock removed, so the next post puts the reply in
+// the thread a second time; and a mark that lives only in the lock file, so removing that file by hand (what the earlier
+// message advised) is enough to post again without a person saying they looked.
+test('a post that may have reached Slack holds the draft until a person looked in the thread and cleared it', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const calls = [];
+  const poster = { postMessage: async (m) => {
+    calls.push(m);
+    if (calls.length === 1) { const e = new Error('socket hang up'); e.code = 'ECONNRESET'; throw e; } // Slack took it; the answer was lost
+    return { ok: true, ts: `1700000001.00000${calls.length}` };
+  } };
+  const replies = () => calls.filter((m) => m.thread_ts).length;
+  const lock = path.join(w.root, 'state', 'outbox', `${w.draft.id}.posting`);
+
+  const first = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(first.code, 2);
+  assert.doesNotMatch(first.err, /nothing was posted/);
+  assert.match(first.err, /look in thread 1700000000\.000100 of C0HELPA/);
+  assert.match(first.err, new RegExp(`review clear ${w.draft.id} --by`));
+  assert.ok(fs.existsSync(lock), 'the lock stays');
+  const held = w.outbox.get(w.draft.id);
+  assert.equal(held.status, 'approved');
+  assert.ok(held.postUnclear, 'the draft is marked for a person to look');
+  assert.deepEqual(held.history.at(-1).action, 'post unclear');
+  assert.match((await w.run(['list'])).out, new RegExp(`${w.draft.id}\\s+approved, post unclear`));
+
+  const again = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(again.code, 1);
+  assert.match(again.err, /being posted by another run/);
+  assert.match(again.err, /review clear/);
+  fs.rmSync(lock);
+  const byHand = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(byHand.code, 1, 'removing the lock file by hand is not enough');
+  assert.match(byHand.err, /may have reached Slack/);
+  assert.equal(replies(), 1, 'the reply reached the thread once');
+
+  assert.equal((await w.run(['clear', w.draft.id])).code, 1, 'a clear needs --by');
+  const cleared = await w.run(['clear', w.draft.id, '--by', 'tech-1']);
+  assert.equal(cleared.code, 0, cleared.err);
+  assert.equal(w.outbox.get(w.draft.id).postUnclear, undefined);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'tech-1');
+  assert.ok(!fs.existsSync(lock));
+  const posted = await w.run(['post', w.draft.id], {}, { poster });
+  assert.equal(posted.code, 0, posted.err);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+  assert.equal(replies(), 2, 'posted again only after the clear');
+  assert.equal((await w.run(['clear', w.draft.id, '--by', 'tech-1'])).code, 1, 'nothing to clear on a posted draft');
+
+  const plain = world(); // a lock left by a cut post (no mark) is cleared the same way
+  await plain.run(['approve', plain.draft.id, '--by', 'tech-1']);
+  fs.mkdirSync(path.join(plain.root, 'state', 'outbox'), { recursive: true });
+  fs.writeFileSync(path.join(plain.root, 'state', 'outbox', `${plain.draft.id}.posting`), 'cut\n');
+  assert.equal((await plain.run(['clear', plain.draft.id, '--by', 'tech-2'])).code, 0);
+  assert.equal((await plain.run(['post', plain.draft.id], {}, { poster: fakePoster() })).code, 0);
+  assert.equal((await plain.run(['clear', world().draft.id, '--by', 'tech-2'])).code, 1, 'a draft with no lock and no mark has nothing to clear');
+});

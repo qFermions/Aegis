@@ -1,0 +1,34 @@
+$ node --test apps/slack/src/review.test.js (at 4f63e8b3 plus this commit's review.test.js)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (2.394417ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (2.345083ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (2.625792ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (3.9ms)
+✖ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (1.064958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.685709
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:134:1
+✖ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (1.064958ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /nothing was posted/. Input:
+  
+  'review: the post failed (socket hang up); nothing was posted and the draft is still approved\n'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:148:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: the post failed (socket hang up); nothing was posted and the draft is still approved\n',
+    expected: /nothing was posted/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+exit 1

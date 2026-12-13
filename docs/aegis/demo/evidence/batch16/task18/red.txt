@@ -1,0 +1,445 @@
+# Red run, batch 16 task 18: apps/slack/src/contract.test.js against the skeleton contract.js (reused checks routed; c, d2, the added e forms, f, g stubbed empty; d = replyProblems' own reading-claims verdict, the wrong implementation decision 3 names).
+# Hypothesis written before the first edit: replyProblems' two check items fail true Slack lookup claims; all five named time forms are missing from CLOCKS; an it-note before the desk block adds no shape fault, after it unseats the desk block.
+# Verified means: this file red, green.txt green, q1 with no new fault ids, q3 showing the two verdicts apart on true claims and both failing on false ones, apps/slack unit and e2e passing.
+# The reused tests (a), (b), (other) are red here only because the skeleton's (d) fails the good reply on its true directory claim; their own letter is routed.
+# command: cd apps/slack && node --test src/contract.test.js   (2026-12-13T23:40:07Z, node v24.21.0)
+
+✖ (all) the good reply passes every check (13.324375ms)
+✖ (a) reused: a reply over 150 words lands under a, and nowhere else (4.155375ms)
+✖ (b) reused: a heading, a list marker and bold text each land under b (0.215083ms)
+✔ (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it (0.352084ms)
+✖ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (0.473292ms)
+✖ (c) new: two asks fail, whether both are questions or one is a request with no question mark (0.275584ms)
+✔ (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once (0.531292ms)
+✖ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (0.161917ms)
+✖ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (0.460167ms)
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (0.249083ms)
+✖ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (0.138875ms)
+✖ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (0.17675ms)
+✖ (d2) new: each kind with an ok log entry or a successful call must be named (0.322917ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.093083ms)
+✖ (e) new: each common time form CLOCKS misses fails (0.111916ms)
+✔ (e) new: an added time form the asker or the setup gave passes (0.637417ms)
+✖ (f) new: itNoteOf reads the it-note block, and only a closed one (0.117875ms)
+✖ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (0.0735ms)
+✖ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.040459ms)
+✔ (g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts (0.603833ms)
+✖ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.0695ms)
+✖ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.050625ms)
+✖ (g) new: on the real outbox, a person's approval passes and an auto post fails (2.276375ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 6
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.690375
+
+✖ failing tests:
+
+test at src/contract.test.js:39:1
+✖ (all) the good reply passes every check (13.324375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+  +   d: [
+  +     'it names a check Aegis did not run in this session ("I looked up your account")',
+  +     `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")`
+  +   ],
+  -   d: [],
+      e: [],
+      other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [ 'it names a check Aegis did not run in this session ("I looked up your account")', `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")` ], e: [], other: [] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:45:1
+✖ (a) reused: a reply over 150 words lands under a, and nowhere else (4.155375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'd'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'd' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:52:1
+✖ (b) reused: a heading, a list marker and bold text each land under b (0.215083ms)
+  AssertionError [ERR_ASSERTION]: {"a":[],"b":["it has a heading"],"c":[],"d":["it names a check Aegis did not run in this session (\"I looked up your account\")","it says Aegis checked something with no matching call in the session's reading record (\"I looked up your account in the directory and it is set up normally, so this is \")"],"e":[],"other":[]}
+  + actual - expected
+  
+  + [
+  +   'd'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:56:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'd' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:67:1
+✖ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (0.473292ms)
+  AssertionError [ERR_ASSERTION]: {"a":[],"b":[],"c":[],"d":["it names a check Aegis did not run in this session (\"I looked up your account\")","it says Aegis checked something with no matching call in the session's reading record (\"I looked up your account in the directory and it is set up normally, so this is \")"],"e":[],"other":["it has a portal path"]}
+  + actual - expected
+  
+  + [
+  +   'd'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:76:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'd' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:83:1
+✖ (c) new: two asks fail, whether both are questions or one is a request with no question mark (0.275584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:85:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:109:1
+✖ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (0.161917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'it names a check Aegis did not run in this session ("I looked up your account")',
+  +   `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:110:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'it names a check Aegis did not run in this session ("I looked up your account")', `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:116:1
+✖ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (0.460167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   `it says Aegis checked something with no matching call in the session's reading record ("I checked your laptop's record in Jamf and your account in the directory, and bo")`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `it says Aegis checked something with no matching call in the session's reading record ("I checked your laptop's record in Jamf and your account in the directory, and bo")` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:132:1
+✖ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (0.138875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'it names a check Aegis did not run in this session ("I looked up your account")',
+  +   `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:134:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'it names a check Aegis did not run in this session ("I looked up your account")', `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:139:1
+✖ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (0.17675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'it names a check Aegis did not run in this session ("I looked up your account")',
+  +   `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:141:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'it names a check Aegis did not run in this session ("I looked up your account")', `it says Aegis checked something with no matching call in the session's reading record ("I looked up your account in the directory and it is set up normally, so this is ")` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:153:1
+✖ (d2) new: each kind with an ok log entry or a successful call must be named (0.322917ms)
+  AssertionError [ERR_ASSERTION]: ["it names a check Aegis did not run in this session (\"I looked up your account\")","it says Aegis checked something with no matching call in the session's reading record (\"I looked up your account in the directory and it is set up normally, so this is \")"]
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:155:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:173:1
+✖ (e) new: each common time form CLOCKS misses fails (0.111916ms)
+  AssertionError [ERR_ASSERTION]: within 1-2 business days
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:176:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:202:1
+✖ (f) new: itNoteOf reads the it-note block, and only a closed one (0.117875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   present: false,
+  +   text: ''
+  -   present: true,
+  -   text: 'Observed: the floor printer queue holds one large job; every later job waits behind it.\n' +
+  -     'Likely cause: a spooled job the printer cannot render (not confirmed).\n' +
+  -     "Smallest check: open the queue on the print server and read the first job's status and size.\n" +
+  -     'Fix (a person runs it): the print server admin deletes the first job.\n' +
+  -     'Scope: one queue, one job.\n' +
+  -     'Rollback: the owner prints the file again.\n' +
+  -     'Read-back: the queue shows no stuck job and a test page prints.\n' +
+  -     'Prevention: cap the job size on that queue.'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:203:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { present: false, text: '' },
+    expected: { present: true, text: "Observed: the floor printer queue holds one large job; every later job waits behind it.\nLikely cause: a spooled job the printer cannot render (not confirmed).\nSmallest check: open the queue on the print server and read the first job's status and size.\nFix (a person runs it): the print server admin deletes the first job.\nScope: one queue, one job.\nRollback: the owner prints the file again.\nRead-back: the queue shows no stuck job and a test page prints.\nPrevention: cap the job size on that queue." },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:210:1
+✖ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (0.0735ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /order/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:214:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /order/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:223:1
+✖ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.040459ms)
+  AssertionError [ERR_ASSERTION]: asker-reply
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:224:196)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:243:1
+✖ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.0695ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /approv/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:245:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /approv/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:257:1
+✖ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.050625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no draft/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:259:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /no draft/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:267:1
+✖ (g) new: on the real outbox, a person's approval passes and an auto post fails (2.276375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /auto/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:280:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /auto/,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit 1

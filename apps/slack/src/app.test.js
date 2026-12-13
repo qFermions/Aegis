@@ -376,6 +376,8 @@ function twoCompanies({ change = {}, deps: extra = {} } = {}) {
   createApp({ config, repoRoot: keep(charterRoot(false)), receiver, deps });
   return { root, config, a: config.customers[0], b: config.customers[1], runClaude, receiver, outbox: new Outbox(config.stateDir) };
 }
+// drafts in the order their messages were sent: list() sorts by id, and two ids made in one millisecond sort at random
+const inOrder = (outbox) => outbox.list().sort((x, y) => x.messageTs.localeCompare(y.messageTs));
 
 // Wrong implementation it catches: the lookup deps taken from the app's deps for every customer (here they are B's, so
 // A's directory naming B's serial would find B's Mac), one fake MDM over every company's devices, a guide search over
@@ -392,7 +394,7 @@ test('two companies in one config: customer A\'s thread reaches none of B\'s peo
   bDeps = w.b.company.lookupDeps;
   await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMB01', ts: '1800000000.000100', text: 'The zebrawood badge reader will not let me in.' }));
   await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000100.000100', text: 'My zebrawood badge and my Mac both fail.' }));
-  const drafts = w.outbox.list();
+  const drafts = inOrder(w.outbox);
   assert.deepEqual(drafts.map((d) => d.customerId), ['company-a', 'company-a']);
   assert.deepEqual(drafts[0].lookups.map((e) => [e.kind, e.query, e.found]), [['directory', 'U0SIMB01', false]], 'B\'s person is nobody in A\'s directory');
   assert.deepEqual(drafts[1].lookups.map((e) => [e.kind, e.query, e.found]), [
@@ -437,7 +439,7 @@ test('the IT note starts with the app\'s line: when the lookups ran and against 
   const late = twoCompanies({ deps: { now: () => AT, session: { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] } } });
   await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
   await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000100.000100', text: 'my password is Hunter22! and it fails' }));
-  const [failedTurn, held] = late.outbox.list();
+  const [failedTurn, held] = inOrder(late.outbox);
   assert.equal(firstLine(failedTurn), 'Lookups ran 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
   assert.match(failedTurn.itNote.split('\n')[1], /^The Aegis session did not finish/);
   assert.equal(firstLine(held), 'Lookups did not run 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).');
@@ -455,7 +457,7 @@ test('each draft records seconds per phase in its record, not in the reply or th
   const w = twoCompanies({ deps: { now: stepping() } });
   await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
   await w.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000100.000100', text: 'my password is Hunter22! and it fails' }));
-  const [d, held] = w.outbox.list();
+  const [d, held] = inOrder(w.outbox);
   assert.deepEqual(d.timings, { receivedAt: '2026-12-13T10:00:00.000Z', lookupsRanAt: '2026-12-13T10:00:01.000Z', seconds: { messageToLookups: 2, lookupsToAnswer: 1, checks: 1, store: 1, total: 5 } });
   assert.equal(firstLine(d), 'Lookups ran 2026-12-13T10:00:01.000Z against Test company A (simulated: demo company, fake directory and MDM).');
   for (const text of [d.askerReply, d.itNote]) assert.ok(!/seconds|timings|10:00:0[02-5]/.test(text), text);

@@ -110,6 +110,16 @@ class Outbox {
     return cleared;
   }
 
+  // The phase timings of a draft (batch 16), set once it is stored: the store phase is known only after the write. Not a
+  // change a person made, so no history entry, and any status.
+  setTimings(id, timings) {
+    const d = this.get(id);
+    if (!d) throw new OutboxError(`no draft with id ${String(id).slice(0, 40)}`);
+    d.timings = timings;
+    writePrivate(this.file(id), d);
+    return d;
+  }
+
   // result: what postDraft returned. A draft no person approved is marked posted only after an auto post.
   markPosted(id, result = {}) {
     const auto = result.auto === true;

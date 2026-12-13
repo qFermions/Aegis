@@ -143,8 +143,11 @@ function failed(reason, extra = {}) {
 
 // input: { config, customer, thread, message, lookups, guides, attachments, attachmentsRoot }. deps: { runClaude, env,
 // timeoutMs, lookupClaimProblems }; runClaude({ args, cwd, env, timeoutMs }) resolves as backends.runChild does.
+// deps.now (ms, Date.now by default) marks when the session answered and when the draft checks were done (batch 16):
+// returned as marks { answered, checked }, null for a phase that did not run.
 async function runTurn(input, deps = {}) {
   const { config, customer, thread, message } = input;
+  const now = deps.now || Date.now;
   const runClaude = deps.runClaude || ((opts) => backends.runChild({ command: 'claude', prefixArgs: [], ...opts }));
   const lookupClaimProblems = deps.lookupClaimProblems || require('./claims.js').lookupClaimProblems;
   const prompt = buildTurnPrompt(input);
@@ -175,6 +178,7 @@ async function runTurn(input, deps = {}) {
     const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || TIMEOUT_MS });
     const endedAt = Date.now();
+    const answered = now();
     const stream = backends.parseStream(run.stdout);
     const turn = backends.summarizeTurn(stream, run);
     let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
@@ -184,7 +188,7 @@ async function runTurn(input, deps = {}) {
       turn.answer = recovered.answer;
       shaped = { answer: recovered.answer_returned, shape: recovered.shape };
     }
-    if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: stream.toolCalls });
+    if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: stream.toolCalls, marks: { answered, checked: null } });
 
     const reply = askerReply(turn.answer, asked);
     const problems = [];
@@ -197,7 +201,7 @@ async function runTurn(input, deps = {}) {
     problems.push(...lookupClaimProblems(turn.answer, (input.lookups && input.lookups.log) || []).map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
-    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: withoutReply(shaped.answer), costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems };
+    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: withoutReply(shaped.answer), costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

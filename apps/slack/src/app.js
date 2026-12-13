@@ -36,11 +36,22 @@ const why = (e) => (e && e.message ? e.message.slice(0, 160) : 'error');
 // against which company's directory and devices.
 const where = (customer) => (customer.company ? `${customer.company.label} (simulated: demo company, fake directory and MDM)` : 'this customer\'s configured directory and devices');
 const lookupLine = (customer, at, ran) => `Lookups ${ran ? 'ran' : 'did not run'} ${new Date(at).toISOString()} against ${where(customer)}.`;
+// A draft's phase timings (batch 16), in its record only: seconds from the message to the lookups done, from there to the
+// session's answer, the draft checks, and the store (from the last phase that ran); null for a phase that did not run.
+const span = (a, b) => (a == null || b == null ? null : (b - a) / 1000);
+function timingsOf({ received, lookupsAt = null, lookupsDone = null, answered = null, checked = null, stored }) {
+  const last = [checked, answered, lookupsDone, received].find((t) => t != null);
+  return {
+    receivedAt: new Date(received).toISOString(),
+    lookupsRanAt: lookupsAt == null ? null : new Date(lookupsAt).toISOString(),
+    seconds: { messageToLookups: span(received, lookupsDone), lookupsToAnswer: span(lookupsDone, answered), checks: span(answered, checked), store: span(last, stored), total: span(received, stored) },
+  };
+}
 
 // deps: Bolt's auth (token, or authorize), clientOptions (Bolt's Web API client: the e2e points it at a fake Slack),
 // logger, poster (Slack's chat.postMessage, else the event's client), the adapters (runLookups, guidesFor, fetchImages,
 // lookupDeps), fetch (the image download's, else the global one), attachmentsRoot, session (runTurn's deps), and now (the
-// clock, in ms, of the IT note's first line).
+// clock, in ms, of the IT note's first line and the draft's phase timings).
 function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const now = deps.now || Date.now;
   // the switch first: no App, receiver or folder exists when it refuses
@@ -57,6 +68,11 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const app = new App({ receiver, logger: deps.logger, clientOptions: { ...deps.clientOptions, retryConfig: NO_RETRY }, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
 
   app.event('message', async ({ event, body, client, context, logger }) => {
+    const received = now();
+    // the timings are a record of the turn: a failure to write them is logged and stops nothing
+    const timed = (id, marks) => {
+      try { outbox.setTimings(id, timingsOf({ received, ...marks, stored: now() })); } catch (e) { logger.warn(`the timings of draft ${id} were not written (${why(e)})`); }
+    };
     if (!event || event.bot_id || (event.subtype !== undefined && event.subtype !== 'file_share') || typeof event.user !== 'string') return;
     const teamId = body && body.team_id;
     const customer = customerForTeam(config, teamId);
@@ -87,7 +103,8 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const blocked = [...new Set([...(safe.blocked || []), ...names.flatMap((n) => n.blocked || [])])];
     if (blocked.length) {
       threads.appendAsker(key, { ts: event.ts, user: event.user, text: NOT_STORED });
-      outbox.add({ ...base, askerReply: '', itNote: `${lookupLine(customer, now(), false)}\nThe new message, or the name of a file attached to it, held a value Aegis never keeps (${blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message or an attached file's name held a value Aegis never keeps (${blocked.join('; ')})`] });
+      const held = outbox.add({ ...base, askerReply: '', itNote: `${lookupLine(customer, now(), false)}\nThe new message, or the name of a file attached to it, held a value Aegis never keeps (${blocked.join('; ')}). It was not stored and no session was run. Ask the person to delete it from Slack and to ask again without it.`, lookups: [], problems: [`no session: the message or an attached file's name held a value Aegis never keeps (${blocked.join('; ')})`] });
+      timed(held.id, {});
       return;
     }
     const shown = files.map((f, i) => (f && typeof f === 'object' && typeof f.name === 'string' ? { ...f, name: names[i].text } : f));
@@ -101,6 +118,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const lookupDeps = customer.company ? customer.company.lookupDeps : (deps.lookupDeps || {});
     const lookupsAt = now();
     const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, lookupDeps), { log: [], identity: null, devices: [] });
+    const lookupsDone = now();
     const guides = await attempt('the guide search', () => guidesFor(customer).find(words(safe.text), { max: 3 }), []);
     let turnDir = null;
     const attachments = files.length ? await attempt('the attachments', () => {
@@ -113,9 +131,10 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
 
     let draft;
     try {
-      const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, deps.session || {}), null);
+      const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, { now, ...(deps.session || {}) }), null);
       const turn = result || { askerReply: '', itNote: 'The turn failed before a session answered; read the thread and answer it by hand.', problems: [], costUsd: null, toolCalls: [] };
       draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord) });
+      timed(draft.id, { lookupsAt, lookupsDone, ...(turn.marks || {}) });
     } finally {
       if (turnDir) fs.rmSync(turnDir, { recursive: true, force: true });
     }

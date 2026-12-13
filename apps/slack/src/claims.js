@@ -7,7 +7,9 @@
 // needs: a clause naming Jamf needs a jamf entry, one naming Fleet a fleet entry, a directory or account statement a
 // directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An entry backs
 // a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
-// fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read).
+// fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read). A claimed
+// state also needs a found read whose summary holds it (R2-C2, HELD_BY): no read holds an account, password or licence
+// state; encryption, MDM and online or offline need Fleet; managed needs Jamf.
 //
 // What is not a read, judged clause by clause so it never shields a claim made in the same sentence: the asker's own
 // words ("you said ..."), a read that was not made ("I could not check ..."), an instruction ("Check that ..."), a
@@ -34,7 +36,9 @@ const FLEET = /\bFleet(?:DM)?\b/;
 // an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
 // password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
 const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
-const DIRECTORY_TERM = new RegExp(String.raw`\b(?:directory|account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
+// an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one)
+const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|\baccount (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b`, 'i');
+const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
 const ACCOUNT_NOUN = /\b(?:accounts?|user records?)\b/i;
 const DEVICE_NOUN = /\b(?:laptops?|computers?|Macs?|MacBooks?|iMacs?|devices?|endpoints?|hosts?|machines?|PCs?|desktops?|workstations?|phones?|iPhones?|iPads?|tablets?|serial(?: numbers?)?)\b/i;
 const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced)|checked[- ]in|check[- ]ins?|managed(?!\s+to\b)|unmanaged|supervised|inventory|encrypted|unencrypted|encryption|FileVault|BitLocker|(?:non-?)?compliant|(?:device|computer|host|inventory|asset) records?)\b/i;
@@ -125,6 +129,17 @@ function fromFirstClaim(text) {
   return at.length ? text.slice(Math.min(...at)) : '';
 }
 
+// R2-C2: a claimed state needs a found read whose summary holds it. The directory read holds an account, a display name
+// and how many serials it has (lookups.js); Jamf's last contact and managed; Fleet's status, last seen, MDM enrollment
+// and disk encryption (devices.js). No lookup logs a 'directory account-state' entry, so an account, password or licence
+// state is backed by nothing until a read that holds one is added. Enrolled, last contact, compliance and a record stay
+// with either device read: a found Jamf record is the Mac's Jamf enrollment and holds its last contact, Fleet its last seen.
+const HELD_BY = [
+  [ACCOUNT_CLAIM, 'directory account-state'],
+  [/\b(?:encrypted|unencrypted|encryption|FileVault|BitLocker|MDM|online|offline)\b/i, 'fleet'],
+  [/\b(?:managed(?!\s+to\b)|unmanaged)\b/i, 'jamf'],
+];
+
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check.
 function needsOf(raw, carry) {
@@ -153,6 +168,7 @@ function needsOf(raw, carry) {
   if (fleet) needs.push('fleet');
   if (directory) needs.push('directory');
   if (device && !jamf && !fleet) needs.push('jamf or fleet');
+  for (const [words, need] of HELD_BY) if (words.test(clause)) needs.push(need);
   return { needs, actor };
 }
 

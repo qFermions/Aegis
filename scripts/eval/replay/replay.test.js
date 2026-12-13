@@ -427,3 +427,27 @@ test('compare decides "changed" only over the repeats OK on both sides, and says
   assert.match(md, /^\| err \| env_read \| 2 \| 0 \| not compared \(old 1 session\(s\) run, new 1; compared over the 0 repeat\(s\) OK on both sides\) \|$/m);
   assert.match(md, /^\| real \| env_read \| 1, 1 \| 2, 2 \| changed \|$/m);
 });
+
+// The results folder (code review round 1, F4): every session is denied the results folder and all under it, so one that
+// is or holds the system temporary folder denies each wording's project (made there) and so the session's own answer
+// format, and one that holds the repository denies the repository.
+// Wrong implementations caught: a check for "inside the repository" only (every folder below would pass); the temporary
+// folder compared in its given form only (its real form, /private/var/... on macOS, would pass); the results folder
+// compared in its given form only (a link to the temporary folder would pass); a check that refuses any folder under the
+// temporary folder (the last, accepted, dry run would fail).
+test('a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs', async (t) => {
+  const { main } = replay();
+  const s = deps(t, {});
+  let spawned = 0;
+  const noSpawn = { ...s.deps, spawn: () => { spawned += 1; throw new Error('spawn'); } };
+  const dirs = [os.tmpdir(), fs.realpathSync(os.tmpdir()), path.dirname(os.tmpdir()), path.dirname(REPO_ROOT)];
+  const link = path.join(tmp(t), 'link-to-tmp');
+  try { fs.symlinkSync(os.tmpdir(), link); dirs.push(link); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; } // Windows needs a privilege
+  for (const dir of dirs) {
+    s.out.length = 0;
+    assert.equal(await main(['--old', 'abc', '--new', 'WORKTREE', '--repeats', '1', '--results-dir', dir], s.io, noSpawn), 1, dir);
+    assert.match(s.out.join('\n'), /--results-dir/, dir);
+  }
+  assert.equal(spawned, 0);
+  assert.equal(await main(['--old', 'abc', '--new', 'WORKTREE', '--repeats', '1', '--results-dir', s.results], s.io, noSpawn), 4, 'a folder of its own under the temporary folder');
+});

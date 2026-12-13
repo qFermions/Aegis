@@ -4,8 +4,8 @@
 // tools plus the test runner, and a subagent's `tools` list cannot narrow Bash to one command
 // (code.claude.com/docs/en/sub-agents.md: a specifier in disallowedTools still removes the whole tool), so this hook
 // lets through only `node --test` on test files and refuses everything else with exit 2, which blocks the call.
-// Allowed: an optional `TMPDIR=<path>` first, then `node --test`, then flags from a short list and paths ending in
-// .test.js (a glob is fine). Refused: any character a shell gives meaning to beyond words and quotes (operators,
+// Allowed: an optional `TMPDIR=<path under /tmp or /private/tmp>` first, then `node --test`, then flags from a short list
+// and relative paths ending in .test.js (a glob is fine). Refused: any character a shell gives meaning to beyond words and quotes (operators,
 // expansion, redirection), any other program, and a path that is not a test file (node --test runs a plain script
 // as a program, which could start a session). Reads the hook input from stdin; writes nothing; an input it cannot
 // read is refused (fail closed).

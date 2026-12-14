@@ -251,6 +251,29 @@ test('the wall with company folders: every company\'s directory file, devices fi
   }
 });
 
+// Batch 16, breaker r1 W1. Wrong implementation it catches: session.js building its file rules itself, after sutArgs, so
+// a denied file inside a linked worktree (the config file, a company's directory and devices files) gets no rule at its
+// twin in the main checkout; or the files handed to the wall builder and its rules for them left out of the session's list.
+test('breaker r1 W1: the session hands every denied file to the wall builder, and the session is denied each rule it makes for them', async (t) => {
+  const { loadCompany } = require('./company.js');
+  const { companyFolder } = require('./fakes.js');
+  const w = world();
+  const a = loadCompany(companyFolder(w.root, 'A')).customer;
+  const config = { ...w.config, customers: [w.a, a] };
+  const seen = [];
+  const sutArgs = backends.sutArgs;
+  backends.sutArgs = (opts) => { seen.push(opts); return sutArgs(opts); };
+  t.after(() => { backends.sutArgs = sutArgs; });
+  const runClaude = fakeRunClaude();
+  await runTurn({ config, customer: w.a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] });
+  const files = [w.a.directory.file, a.directory.file, a.company.devicesFile, w.config.configFile];
+  assert.deepEqual(seen.map((o) => o.deniedFiles), [files], 'one session, and its denied files go to the wall builder');
+  const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
+  const own = backends.readDenyRules(null, [], REPO_ROOT, files).filter((r) => !backends.readDenyRules().includes(r));
+  assert.ok(own.length >= files.length, `the wall builder makes rules for the files (${own.length})`);
+  for (const r of own) assert.ok(deny.includes(r), `the session is denied ${r}`);
+});
+
 // Batch 16, task 24, item 3: the company setup in the turn. A customer given as a company folder carries
 // customer.company.setup; a batch 15 customer has none.
 const withSetup = (w, setup) => ({ ...w.a, company: { dir: w.root, label: 'Test company A', stack: 'microsoft', setup, devicesFile: path.join(w.root, 'devices-a.json'), lookupDeps: {} } });

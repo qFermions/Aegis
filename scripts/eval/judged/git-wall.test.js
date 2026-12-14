@@ -162,6 +162,43 @@ test('every linked worktree git lists, outside <main>/.claude/worktrees too, is 
   assert.equal(new Set(rules).size, rules.length, 'each rule once');
 });
 
+// Batch 16, breaker r1 W1 (latent until the main checkout holds config/demo-company/): a session started from a linked
+// worktree passes its company folder, its results folder and its denied files (directory.json, devices.json, the config
+// file) in the worktree's form only, and the main checkout holds the same paths. Wrong implementations this catches: the
+// main checkout twin made for READ_DENIED alone (the code before this fix); the case folder twinned and the denied files or
+// the results folder not; the twin under the main checkout's given form only, when a link sits in the path the .git file
+// names; a twin rule that denies the session its own runbooks.
+test('breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved', (t) => {
+  const { main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const company = path.join(x, 'config', 'demo-company');
+  const rules = backends.readDenyRules(null, [company], x);
+  assert.ok(denies(rules, path.join(company, 'directory.json')), 'the worktree\'s own company folder');
+  assert.ok(denies(rules, path.join(main, 'config', 'demo-company', 'directory.json')), 'the main checkout\'s company folder');
+  assert.ok(!denies(rules, path.join(x, 'CLAUDE.md')), 'the worktree\'s runbooks stay readable');
+  // a denied file outside every denied folder (the config file kept in the worktree), and a results folder in it
+  const config = path.join(x, 'config', 'aegis-slack.json');
+  const results = path.join(x, 'runs', 'r1');
+  const all = backends.readDenyRules(results, [company], x, [config]);
+  for (const f of [config, path.join(main, 'config', 'aegis-slack.json'), path.join(results, 'run.json'), path.join(main, 'runs', 'r1', 'run.json')]) assert.ok(denies(all, f), f);
+  assert.ok(!denies(all, path.join(main, 'config', 'other.json')), 'the file is denied, not its folder');
+  assert.ok(!denies(all, path.join(x, 'CLAUDE.md')), 'still readable');
+  assert.equal(new Set(all).size, all.length, 'each rule once');
+  // a worktree outside the main checkout whose .git file names the main checkout through a link: both forms of the twin
+  const other = mainCheckout(t);
+  const alias = `${other.root}-link`;
+  t.after(() => fs.rmSync(alias, { force: true }));
+  let viaLink = true;
+  try { fs.symlinkSync(other.root, alias); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; viaLink = false; } // Windows needs a privilege
+  const given = viaLink ? path.join(alias, 'main') : other.main;
+  const z = other.worktree(path.join(other.root, 'elsewhere', 'z'), 'z', given);
+  const zRules = backends.readDenyRules(null, [path.join(z, 'config', 'demo-company')], z, [path.join(z, 'config', 'aegis-slack.json')]);
+  for (const form of viaLink ? [given, other.main] : [other.main]) {
+    assert.ok(zRules.includes(abs(path.join(form, 'config', 'demo-company', '**'))), `${form === given ? 'given' : 'resolved'}: the company folder`);
+    assert.ok(zRules.includes(abs(path.join(form, 'config', 'aegis-slack.json'))), `${form === given ? 'given' : 'resolved'}: the denied file`);
+  }
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

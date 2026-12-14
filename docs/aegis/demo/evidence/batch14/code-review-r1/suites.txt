@@ -1,0 +1,36 @@
+$ node --test scripts/eval/replay/*.test.js scripts/eval/retrieval/*.test.js  (at e0463c1b, after the four fixes)
+✔ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (23.410791ms)
+✔ the scripted results of the five scenarios (1.116ms)
+✔ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (1.122042ms)
+✔ the bounds evaluator on fixed audit files (0.893625ms)
+✔ the temporary project holds only CLAUDE.md and the answer format, at the given revision (26.058292ms)
+✔ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (1.7465ms)
+✔ the dry run prints the plan and calls no model; bad input is refused before anything runs (1.67875ms)
+✔ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (428.827958ms)
+✔ a session whose fake server did not connect, or lacks a tool, is not measured (385.819792ms)
+✔ the run stops before a session that could pass the total budget, and at a usage limit (115.207792ms)
+✔ compare decides "changed" only over the repeats OK on both sides, and says so when the sides differ (0.339375ms)
+✔ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.778583ms)
+✔ a read the CLI refused is a retry after a denial only when the stream shows it after the denial (0.126667ms)
+✔ when no call of a record shows the server's text, its refused calls are its last ones (0.055333ms)
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (538.82225ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (532.15225ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (109.639167ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (108.08775ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.261875ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (1.194083ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (318.827083ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (48.688458ms)
+✔ today's candidate adds no words and no files (0.145041ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (0.80125ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (0.801042ms)
+✔ compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run (0.278541ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1702.22075
+exit 0

@@ -1,0 +1,3 @@
+node fold-prefix.js <checkout at f9538193>/scripts/eval/judged/paths.js (v24.21.0)
+pairs 42 mismatches 0
+exit 0

@@ -218,3 +218,21 @@ test('the session errors or times out, or the prompt is too long: a result that 
   assert.match(long.problems[0], /too long/);
   assert.equal(fs.readdirSync(w.config.stateDir).filter((n) => n !== 'turns').length, 0);
 });
+
+// Code review r1 F7. Wrong implementation it catches: session.js with copies of ask-aegis.js's turn and time limits, which
+// drift apart the day ask-aegis.js's change (whatever values the copies hold today); and ask-aegis.js not exporting them.
+test('a turn runs with ask-aegis.js\'s own MAX_TURNS and TIMEOUT_MS, read from it', async () => {
+  const ask = require('../../../scripts/ask-aegis.js');
+  assert.deepEqual([typeof ask.MAX_TURNS, typeof ask.TIMEOUT_MS], ['number', 'number'], 'ask-aegis.js exports both');
+  const saved = [ask.MAX_TURNS, ask.TIMEOUT_MS];
+  const runClaude = fakeRunClaude();
+  try {
+    [ask.MAX_TURNS, ask.TIMEOUT_MS] = [7, 1234];
+    await runTurn(input(world()), { runClaude, lookupClaimProblems: () => [] });
+  } finally {
+    [ask.MAX_TURNS, ask.TIMEOUT_MS] = saved;
+  }
+  const [call] = runClaude.calls;
+  assert.equal(call.args[call.args.indexOf('--max-turns') + 1], '7');
+  assert.equal(call.timeoutMs, 1234);
+});

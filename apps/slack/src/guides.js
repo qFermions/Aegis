@@ -35,7 +35,9 @@ function realFolder(dir) {
 
 // Every page under root as { rel, real }. Only real folders are walked (a linked folder is not one); a page that is a
 // link counts only when its real path sits inside root, and real files come before links so a page keeps its own path.
-function pagesUnder(root) {
+// breaker r4 F3: refuse maps a folder's identity to what it is (another customer's guides or company folder, the state
+// folder); one moved into the guides after load is refused when walked, naming the customer
+function pagesUnder(root, refuse = new Map(), who = 'this customer') {
   const out = [];
   const seen = new Set();
   const walk = (dir, rel, depth) => {
@@ -46,7 +48,12 @@ function pagesUnder(root) {
       if (out.length >= MAX_PAGES) return;
       const relPath = rel ? `${rel}/${e.name}` : e.name;
       const full = path.join(dir, e.name);
-      if (e.isDirectory()) { if (depth < MAX_DEPTH) walk(full, relPath, depth + 1); continue; }
+      if (e.isDirectory()) {
+        const what = refuse.get(idOf(full));
+        if (what) throw new Error(`the guides folder of ${who} holds ${what}, moved in after load; restart the app to check it again`);
+        if (depth < MAX_DEPTH) walk(full, relPath, depth + 1);
+        continue;
+      }
       if (!TEXT.test(e.name) || !(e.isFile() || e.isSymbolicLink())) continue;
       let real;
       try { real = fs.realpathSync(full); } catch { continue; }
@@ -79,11 +86,15 @@ function guidesFor(customer) {
       // shortcut: checked once, before the walk; a link swapped in during one search is still caught (each page's real path
       // must sit under root), a folder moved into place during one search is not; check each folder walked if that matters.
       if (customer.guidesId && idOf(root) !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
+      // breaker r4 F3: the identities loadConfig recorded: pages never quoted (every directory, devices and config file)
+      // and folders refused (another customer's guides or company folder, the state folder)
+      const skip = new Set(customer.guidesSkip || []);
       const scored = [];
-      for (const page of pagesUnder(root)) {
+      for (const page of pagesUnder(root, new Map(customer.guidesRefuse || []), customer.id)) {
         let text;
         try {
-          const stat = fs.statSync(page.real);
+          const stat = fs.statSync(page.real, { bigint: true });
+          if (skip.has(`${stat.dev}:${stat.ino}`)) continue;
           // breaker r2 A4: a page with a second name (a hard link) may be another customer's page or a file every session
           // is denied, and its real path is the name it was reached by; skipped here, where it is read, so a link made
           // after load is caught too

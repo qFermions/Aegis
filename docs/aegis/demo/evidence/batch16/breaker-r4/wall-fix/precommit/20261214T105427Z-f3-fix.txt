@@ -1,0 +1,10 @@
+staged for commit "f3-fix" on wip/b16-r4-wall at parent 90c8a7d9:
+M	apps/slack/src/config.js
+M	apps/slack/src/guides.js
+M	apps/slack/src/identity.js
+M	apps/slack/src/lookups.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

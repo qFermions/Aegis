@@ -22,6 +22,7 @@ const { createApp } = require('../src/app.js');
 const { loadConfig } = require('../src/config.js');
 const { AutoPostRefused } = require('../src/charter.js');
 const { Outbox } = require('../src/outbox.js');
+const { outboxChecks } = require('../src/contract.js');
 const { ThreadStore, threadKey } = require('../src/threads.js');
 const { InjectingReceiver, messageBody, silentLogger, fakeRunClaude, answerWith, charterRoot } = require('../src/fakes.js');
 const { startFakeSlack } = require('./fake-slack.js');
@@ -142,6 +143,11 @@ async function draftsAndApproval(slack, files, tmp) {
   check('review.js sent no token to the fake Slack', slack.posts().every((c) => c.authorization === null));
   const after = new Outbox(config.stateDir).list();
   check('the outbox: the three approved drafts posted, the image draft still a draft', after.filter((d) => d.status === 'posted').length === 3 && after.find((d) => d.id === waiting.id).status === 'draft', JSON.stringify(after.map((d) => [d.id, d.status])));
+  // batch 16, reply contract (g): the fake Slack's calls, each with its time, against the outbox's approvals. With the
+  // approvals taken out of the same history, each of the six posts must fail, so a check that reads nothing cannot pass.
+  const { g } = outboxChecks({ calls: slack.calls, drafts: after });
+  const unapproved = outboxChecks({ calls: slack.calls, drafts: after.map((d) => ({ ...d, history: d.history.filter((h) => h.action !== 'approved') })) }).g;
+  check('contract (g): each of the six posts belongs to a draft a person approved before the call; none twice, no auto post', slack.posts().length === 6 && g.length === 0 && unapproved.length === 6, JSON.stringify({ posts: slack.posts().length, g, unapproved: unapproved.length }));
   return { drafts: after };
 }
 

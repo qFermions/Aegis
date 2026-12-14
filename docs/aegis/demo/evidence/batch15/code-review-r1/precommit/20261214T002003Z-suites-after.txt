@@ -1,0 +1,9 @@
+staged for commit "suites-after" on wip/b15-cr1 at parent 9e9a10e6:
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/ask-judged.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/e2e.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/other-ask-aegis-users.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/slack-unit.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

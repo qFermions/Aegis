@@ -129,8 +129,8 @@ function mdmDown(customer) {
 }
 
 // (b) Wrong implementation it catches: a failed read left out of the prompt or shown as checked; a reply that names the
-// failed lookup as checked let through (d1); and an honest reply failed for saying it could not check (d3 or d1 reading
-// "could not check" as a claim).
+// failed lookup as checked let through (d1); an honest reply failed for saying it could not check (d3 or d1 reading
+// "could not check" as a claim); and a reply silent about the failed reads let through (no d3, or d3 not given the kinds).
 test('task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it', async (t) => {
   const claimed = 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and checked your Mac\'s record in Jamf and Fleet.';
   const bad = await demoTurn(t, claimed, { off: mdmDown });
@@ -144,6 +144,9 @@ test('task 21 (b): the MDM transport failing: the log says so, the prompt says J
   const honest = 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and found your account, but I could not check your Mac\'s record in Jamf or Fleet, because the device system did not answer.';
   const good = await demoTurn(t, honest, { off: mdmDown });
   assert.deepEqual(good.turn.draft.checks.d, [], 'd1, d2 and d3 pass');
+  // d3: a reply that names the directory and says nothing of Jamf and Fleet
+  const silent = await demoTurn(t, 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and found your account.', { off: mdmDown });
+  assert.deepEqual(silent.turn.draft.checks.d, ['does not say it could not check the jamf lookup, which did not run', 'does not say it could not check the fleet lookup, which did not run']);
 });
 
 // (b) Wrong implementation it catches: a directory that cannot be read taken as no person (found false) or left out of the

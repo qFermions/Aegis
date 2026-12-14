@@ -1,0 +1,25 @@
+staged for commit "merge-b13-81e1" on wip/batch14-boss at parent 0efdcdeb:
+M	checks.md
+A	docs/aegis/demo/evidence/batch13/battery-9c7f4efa/precommit/20261214T001541Z-checks.txt
+A	docs/aegis/demo/evidence/batch13/records/diffstat-16bc70f6-9c7f4efa.txt
+A	docs/aegis/demo/evidence/batch13/records/model-sessions.md
+A	docs/aegis/demo/evidence/batch13/records/pr22-ci.txt
+A	docs/aegis/demo/evidence/batch13/records/pr22.json
+A	docs/aegis/demo/evidence/batch13/records/precommit/20261214T015558Z-report.txt
+A	docs/aegis/demo/evidence/batch13/records/predictions-at-0543a60c.txt
+A	docs/aegis/demo/evidence/batch13/report.md
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/HEAD.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/ladder.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/node-test-tripwire-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/node-test-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/node-test.txt
+A	docs/aegis/demo/evidence/batch14/battery-0efdcdeb/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch14/records/pr23-ci-0efdcdeb.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261214T001530Z-progress.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

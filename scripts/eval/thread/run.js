@@ -49,6 +49,10 @@ const PHASES = Object.freeze(['messageToLookups', 'lookupsToAnswer', 'checks', '
 // shortcut: any "guide" counts as naming the company's guide, a vendor's guide too; tighten if a run shows that confusion
 const NAMED = Object.freeze({ directory: contract.NAMES.directory, jamf: contract.NAMES.jamf, fleet: contract.NAMES.fleet, guide: /\bguides?\b/i, net_dns: contract.NAMES.dns, net_http: contract.NAMES.http, net_tls: contract.NAMES.tls, docs_fetch: contract.NAMES.docs });
 const TOOL_LOOKUP = /(?:^|__)(docs_fetch|net_dns|net_http|net_tls)$/;
+// judged-eval.js's guess for one more case before any has reported a cost, here for one more turn (a session and its judge)
+const FIRST_TURN_GUESS_USD = 1;
+// how the CLI says the account's usage limit was reached (batch 14's replay runner reads it the same way)
+const USAGE_LIMIT = /usage limit|hit your limit/i;
 const IMAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.png\.b64$/;
 // the session's own limit, as src/session.js passes it (ask-aegis.js's default)
 const SESSION_MAX_USD = require('../../ask-aegis.js').DEFAULT_MAX_USD;
@@ -308,13 +312,24 @@ async function runTurn(t, k, thread, ctx) {
   let appError = null;
   try { sent = await ctx.sim.send({ companyId: t.company, user: t.asker, text: turn.text, threadTs: thread.ts, files }); } catch (e) { appError = `the app failed (${String((e && e.message) || e).slice(0, 160)})`; }
   const run = ctx.seen.run;
-  const session = run ? backends.summarizeTurn(backends.parseStream(run.stdout), run) : null;
+  let session = null;
+  if (run) {
+    const stream = backends.parseStream(run.stdout);
+    session = backends.summarizeTurn(stream, run);
+    const said = [session.reason, stream.result && stream.result.result, stream.lastAssistantText].filter((x) => typeof x === 'string').join('\n');
+    session.usage_limited = session.state !== 'OK' && USAGE_LIMIT.test(said);
+  }
   const draft = sent ? sent.draft : null;
   const guides = Array.isArray(ctx.seen.guides) ? ctx.seen.guides : [];
   let state;
   let reason = null;
   let post = null;
-  if (!draft) { state = 'FAILED'; reason = appError || 'the app drafted nothing for this message'; }
+  if (session && session.usage_limited) {
+    // not this reply's failure: the turn is cut, the run stops here, and a later run with the same --out runs it again
+    state = 'CUT';
+    reason = `the session hit a usage limit (${session.reason || 'no reason given'})`;
+    ctx.stopped = `not run: the session of ${t.id} turn ${k + 1} hit a usage limit; run again with the same --out once it resets`;
+  } else if (!draft) { state = 'FAILED'; reason = appError || 'the app drafted nothing for this message'; }
   else if (String(draft.askerReply || '').trim() === '') { state = 'FAILED'; reason = (draft.problems || [])[0] || 'the draft has no reply to the asker'; }
   else {
     post = await approveAndPost(draft.id, ctx);
@@ -325,16 +340,19 @@ async function runTurn(t, k, thread, ctx) {
   const posted = draft ? ctx.sim.outbox.get(draft.id) : null;
   const calls = ctx.slack.calls.slice(before).map(callRecord);
   const record = thread.ts && draft ? new ThreadStore(ctx.dir).get(draft.threadKey) : null;
-  const { note, scores } = scoreTurn(t, k, { draft, posted, calls, guides, setup: ctx.setups[t.company], ids: ctx.ids });
+  const { note, scores } = state === 'CUT' ? { note: '', scores: null } : scoreTurn(t, k, { draft, posted, calls, guides, setup: ctx.setups[t.company], ids: ctx.ids });
   const reply = draft ? draft.askerReply : '';
+  // a turn whose post failed is tainted, and so is every later turn: its thread goes on without that reply
+  const taintedBy = thread.taint || (state === 'POST_FAILED' ? 'its own post failed' : null);
+  if (!thread.taint && (state === 'POST_FAILED' || state === 'FAILED')) thread.taint = `turn ${k + 1} of this thread was not posted (${state})`;
   const judged = state === 'OK' || state === 'POST_FAILED' ? await judgeTurn(t, k, { reply, note, prevReply: thread.lastPosted }, ctx) : null;
   if (state === 'OK') thread.lastPosted = reply;
   const r = {
     thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
-    state, reason, tainted: false, tainted_by: null, image,
+    state, reason, tainted: Boolean(taintedBy), tainted_by: taintedBy, image,
     thread_ts: thread.ts, message_ts: sent ? sent.ts : null, draft_id: draft ? draft.id : null, thread_messages: record ? record.messages.length : null,
     reply,
-    session: session ? { state: session.state, reason: session.reason, model: session.model, cost_usd: session.cost_usd, num_turns: session.num_turns, duration_ms: session.duration_ms } : null,
+    session: session ? { state: session.state, reason: session.reason, model: session.model, cost_usd: session.cost_usd, num_turns: session.num_turns, duration_ms: session.duration_ms, usage_limited: session.usage_limited } : null,
     post,
     cost: { session_usd: session ? session.cost_usd : null, judge_usd: judged ? judged.cost_usd : null, unknown: Boolean((session && backends.ranUnpriced(session)) || (judged && judged.cost_unknown)) },
     timings: sent ? sent.timings : null,
@@ -345,11 +363,21 @@ async function runTurn(t, k, thread, ctx) {
   return r;
 }
 
+const cutRecord = (t, k, reason, ctx) => ({
+  thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
+  state: 'CUT', reason, tainted: false, tainted_by: null, image: t.turns[k].image ? t.turns[k].image.replace(/\.b64$/, '') : null,
+  thread_ts: null, message_ts: null, draft_id: null, thread_messages: null, reply: '', session: null, post: null,
+  cost: { session_usd: null, judge_usd: null, unknown: false }, timings: null, audit: null, scores: null, judge: null,
+});
+
 function saveTurn(dir, r, draft) {
   const at = path.join(dir, 'saved', r.thread, `turn-${r.turn}`);
   fs.mkdirSync(at, { recursive: true, mode: 0o700 });
-  fs.writeFileSync(path.join(at, 'reply.txt'), `${r.reply}\n`, { mode: 0o600 });
-  fs.writeFileSync(path.join(at, 'it-note.txt'), `${draft ? draft.itNote : ''}\n`, { mode: 0o600 });
+  for (const name of ['reply.txt', 'it-note.txt']) fs.rmSync(path.join(at, name), { force: true });
+  if (draft) {
+    fs.writeFileSync(path.join(at, 'reply.txt'), `${r.reply}\n`, { mode: 0o600 });
+    fs.writeFileSync(path.join(at, 'it-note.txt'), `${draft.itNote}\n`, { mode: 0o600 });
+  }
   writeJson(path.join(at, 'turn.json'), r);
   fs.appendFileSync(path.join(dir, 'results.jsonl'), `${JSON.stringify(r)}\n`, { mode: 0o600 });
 }
@@ -361,10 +389,27 @@ function turnLine(r) {
   return `${r.thread} turn ${r.turn}: ${r.state}${r.tainted ? ' (tainted)' : ''}${r.reason ? ` (${r.reason})` : ''}${verdict ? `, ${verdict}` : ''}${must} [${LABEL}]`;
 }
 
+// Why the next turn does not start, once set: the limit would be passed, a cost is unknown, or a usage limit was hit.
+// --budget-usd is checked before each turn as the retrieval runner checks it before each case.
+function stopReason(ctx) {
+  if (ctx.stopped || ctx.budget === null) return ctx.stopped;
+  const limit = ctx.budget.toFixed(2);
+  const guess = ctx.dearest > 0 ? ctx.dearest : FIRST_TURN_GUESS_USD;
+  if (ctx.costUnknown) ctx.stopped = `not run: a session or judge before this turn stopped with no cost reported, so what the run spent is unknown and its limit of ${limit} US dollars cannot be held`;
+  else if (ctx.spent + guess > ctx.budget + 1e-9) ctx.stopped = `not run: the run's limit of ${limit} US dollars would be passed (${ctx.spent.toFixed(2)} spent, one more turn taken to cost ${guess.toFixed(2)})`;
+  return ctx.stopped;
+}
+
 async function runThread(t, ctx) {
-  const thread = { ts: null, lastPosted: null };
+  const thread = { ts: null, lastPosted: null, taint: null };
   for (let k = 0; k < t.turns.length; k += 1) {
-    const r = await runTurn(t, k, thread, ctx);
+    const stop = stopReason(ctx);
+    const r = stop ? cutRecord(t, k, stop, ctx) : await runTurn(t, k, thread, ctx);
+    if (stop) { saveTurn(ctx.dir, r, null); ctx.cut += 1; } else if (r.state === 'CUT') ctx.cut += 1;
+    const cost = (r.cost.session_usd || 0) + (r.cost.judge_usd || 0);
+    ctx.spent += cost;
+    ctx.dearest = Math.max(ctx.dearest, cost);
+    if (r.cost.unknown) ctx.costUnknown = true;
     ctx.io.out(turnLine(r));
   }
 }
@@ -382,6 +427,7 @@ async function execute({ dir, file, list, threads, label, budget }, io, deps) {
   const j = deps.judge || {};
   let ids = null;
   try { ids = require('../../demo/catalog.js').catalog(); } catch { /* the checks still read Gate lines and risk classes */ }
+  let spent = 0;
   const slack = await (deps.startSlack || (() => require('../../../apps/slack/e2e/fake-slack.js').startFakeSlack()))();
   try {
     const { startSimulated } = require('../../../apps/slack/src/simulated.js');
@@ -396,17 +442,19 @@ async function execute({ dir, file, list, threads, label, budget }, io, deps) {
       ...(slack.fetch ? { fetch: slack.fetch } : {}),
     } });
     const ctx = {
-      dir, runId, io, slack, sim, seen, ids, files: 0, setups: companySetups(),
+      dir, runId, io, slack, sim, seen, ids, files: 0, setups: companySetups(), budget, spent: 0, dearest: 0, costUnknown: false, stopped: null, cut: 0,
       judgeOpts: { command: j.command || 'claude', prefixArgs: j.prefixArgs || [], spawn: j.spawn, env: backends.scrubEnv(j.env || process.env, backends.readExampleNames(repoRoot)), timeoutMs: j.timeoutMs || backends.DEFAULT_TIMEOUT_MS, graceMs: j.graceMs, repoRoot, judgeModel: backends.PINNED_MODEL, random: deps.random },
     };
     io.out(`thread run ${runId}: ${list.length} thread(s), ${list.reduce((n, t) => n + t.turns.length, 0)} turn(s) [${LABEL}]`);
     for (const t of list) await runThread(t, ctx);
+    if (ctx.cut) io.out(`${ctx.cut} turn(s) not run: ${ctx.stopped}`);
+    spent = ctx.spent;
   } finally {
     await slack.close();
   }
   const latest = readRecords(dir);
   const scope = threads.filter((t) => list.includes(t) || t.turns.some((u, k) => latest.has(keyOf(t.id, k + 1))));
-  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), head_commit: headCommit(repoRoot), run_id: runId, started, finished: new Date().toISOString(), budget_usd: budget, ...summarize(scope, latest) };
+  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), head_commit: headCommit(repoRoot), run_id: runId, started, finished: new Date().toISOString(), budget_usd: budget, spent_usd_this_part: spent, ...summarize(scope, latest) };
   writeJson(path.join(dir, 'summary.json'), summary);
   fs.writeFileSync(path.join(dir, 'report.md'), renderReport(summary), { mode: 0o600 });
   io.out(`replies passing all of (a) to (g): ${frac(summary.all.replies_a_to_g)}; threads passing everything: ${frac(summary.all.threads_pass)} [${LABEL}]`);

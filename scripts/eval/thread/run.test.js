@@ -295,21 +295,24 @@ test('a failed post taints that turn and every later turn of its thread, which s
 });
 
 test('--budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so', async (t) => {
-  // catches: a runner that never stops, that leaves the judge's cost out of what it spent (it would run a third turn),
-  // or that checks once per thread rather than before each turn
+  // catches: a runner that never stops, that leaves the judge's cost out of what it spent (0.45 a turn would let a second
+  // turn start under 1.00), or that checks once per thread rather than before each turn (the second turn would start)
   const s = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)], { cost: 0.1 });
   const session = scriptedClaude(({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.45 }));
   const o = io();
-  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'budget', '--budget-usd', '1.6', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
-  assert.equal(session.calls.length, 2, '0.55 a turn: a third would pass 1.60 (1.10 spent, 0.55 guessed)');
-  const cut = turnRecord(s.out, 'th-two-b', 1);
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'budget', '--budget-usd', '1.0', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  assert.equal(session.calls.length, 1, '0.55 a turn: a second would pass 1.00 (0.55 spent, 0.55 guessed)');
+  assert.equal(turnRecord(s.out, 'th-two', 1).state, 'OK');
+  const cut = turnRecord(s.out, 'th-two', 2);
   assert.equal(cut.state, 'CUT');
-  assert.match(cut.reason, /limit of 1\.60 US dollars would be passed \(1\.10 spent/);
-  assert.equal(turnRecord(s.out, 'th-two-b', 2).state, 'CUT');
-  assert.match(o.text(), /2 turn\(s\) not run: .*limit of 1\.60/);
+  assert.match(cut.reason, /limit of 1\.00 US dollars would be passed \(0\.55 spent/);
+  for (const k of [1, 2]) assert.equal(turnRecord(s.out, 'th-two-b', k).state, 'CUT');
+  assert.match(o.text(), /3 turn\(s\) not run: .*limit of 1\.00/);
   const sum = summaryOf(s.out);
-  assert.equal(sum.not_run.length, 2);
-  assert.deepEqual(sum.all.threads_pass.denominator, 1, 'a thread with a turn not run is not counted as run');
+  assert.equal(sum.not_run.length, 3);
+  assert.equal(sum.all.turns, 1);
+  assert.deepEqual(sum.all.threads_pass.denominator, 0, 'a thread with a turn not run is not counted as run');
+  assert.match(fs.readFileSync(path.join(s.out, 'report.md'), 'utf8'), /th-two turn 2: not run: the run's limit of 1\.00/);
 });
 
 test('a session that reports no cost stops the run under a limit, and a usage limit stops it and says so', async (t) => {

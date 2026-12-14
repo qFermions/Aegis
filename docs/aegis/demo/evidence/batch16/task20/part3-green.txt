@@ -1,0 +1,20 @@
+$ node --test scripts/eval/thread/run.test.js   (part 3 green; 2026-12-14T00:21:38Z); the one test change since the red run: the limit test now runs under 1.00 (one turn, then cut) so that a runner checking once per thread, or leaving out the judge's cost, starts a second turn and fails it (part3-mutations.txt)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (4.659667ms)
+✔ --only picks threads, and an id the file does not hold is refused (2.20075ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (2.534834ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.271458ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (205.661875ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (131.725708ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (86.291917ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (75.022542ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (338.715084ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (64.749459ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (128.376625ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1087.493375

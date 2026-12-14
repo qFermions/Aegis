@@ -45,3 +45,7 @@ The first fix also added a reason to an honest line in batch15/demo/measures.md,
 the staff list": "Slack" was no record word. A name (a capitalized word) now counts as the record; the K7 test holds a
 control for it ("Jamf says it couldn't match your Okta account to any Mac."), and K7-wrong.txt shows that control fail
 without the name rule. dnew.js on measures.md now prints nothing.
+
+K8 (K8-corpus.txt, K8-corpus-extra.txt, K8-corpus-only.txt): round 1's delta, nothing beyond K1's and K6's lines; the
+extra delta from 293eb306, the same counts as after K7; from K7 (99908b19) to K8, 0 in every section: no line or whole
+answer in the corpus gains or loses a reason.

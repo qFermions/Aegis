@@ -129,7 +129,12 @@ const softJoined = (text) => String(text || '').replace(/([^\s.!?:;])[ \t]*\r?\n
 // neither reading frees one that failed before
 const APOSTROPHES = /[\u2018\u2019\u201b\u2032\u2035\u02b9\u02bb\u02bc\u02bd\u00b4\uff07]/g;
 const IT_STATE = /\b(account|sign-?in|log-?in|logon)(s?\b[^.;!?,]{0,40}),\s*it(?=(?:\s+(?:is|was|has|had|isn't|wasn't|hasn't|hadn't)|'s)\b)/gi;
-const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); return [...new Set([sentence, plain, plain.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; };
+// K8: a question that takes its complement as known ("Did you know Jamf shows ...?", "Were you aware ...?") states it;
+// only at the start of a sentence or clause ("Where did you see that ...?" asks what the asker saw); "whether", "if" and
+// the wh-words after it ask, so they are left as questions
+const FACTIVE = /(?<=^[^A-Za-z]*|[:;,(]\s*)(?:(?:did|do|does|have|has|had)\s+(?:you|they|we)\s+(?:(?:already|ever|also|even|just)\s+)?(?:know|notice|noticed|see|seen|saw|reali[sz]e|reali[sz]ed|hear|heard|spot|spotted|learn|learned|learnt|find out|found out|catch|caught)|(?:were|are)\s+(?:you|they)\s+(?:already\s+)?aware(?:\s+of)?)\s+(?:that\s+)?(?!(?:whether|if|how|why|what|when|where|who|whom|which)\b)/gi;
+const statedIn = (s) => { const t = s.replace(FACTIVE, ''); return t === s ? s : t.replace(/\?(\s*)$/, '.$1'); };
+const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, plain, plain.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)

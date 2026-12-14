@@ -72,16 +72,18 @@ function refuseInsideRepo(file, label, { repoRoot = REPO_ROOT } = {}) {
 const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC') : p);
 
 // For a decision that allows (code review r2 of batch 16): child is parent or below it, joining no more paths than the
-// file system does. Spelled alike (compared as strings, since path.win32 folds case), or one of child's folders, walking
-// up, is parent's own entry by device and inode (lstat: a link is an entry of its own, as a spelled compare does not
-// follow it either). So a name the volume opens in another case or Unicode form joins, and one it keeps apart (a dotless
-// i on APFS, any case on a case-sensitive volume, an NTFS name its upcase table keeps apart) does not; a path that does
-// not exist joins only as spelled. An inode of 0 (some network and FAT volumes give every file one) names no entry.
+// file system does and no more than foldCase did. Spelled alike (compared as strings, since path.win32 folds case), or
+// joined by foldCase and by the volume too: one of child's folders, walking up, is parent's own entry by device and
+// inode (lstat: a link is an entry of its own, as a spelled compare does not follow it either). So a name the volume
+// opens in another case or Unicode form joins, one it keeps apart (a dotless i on APFS, any case on a case-sensitive
+// volume, an NTFS name its upcase table keeps apart) does not, and neither does a spelling the fold never joined (the
+// Mac's /System/Volumes/Data path of a firmlinked folder, a bind mount); a path that does not exist joins only as
+// spelled. An inode of 0 (some network and FAT volumes give every file one) names no entry.
 const entryId = (p) => { try { const s = fs.lstatSync(p, { bigint: true }); return s.ino ? `${s.dev}:${s.ino}` : null; } catch { return null; } };
 function insideOnDisk(child, parent) {
   const [c, p] = [path.resolve(child), path.resolve(parent)];
   if (c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep)) return true;
-  const id = entryId(p);
+  const id = isInside(foldCase(c), foldCase(p)) && entryId(p);
   for (let a = c; id; a = path.dirname(a)) {
     if (entryId(a) === id) return true;
     if (a === path.dirname(a)) break;

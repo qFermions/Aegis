@@ -1,0 +1,139 @@
+## wrong implementation (a) a not-found frees the whole sentence: the clause split is built but not used (K7c as is)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11|read that ran and found nothing' apps/slack/src/contract.test.js
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (300.274084ms)
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (7.461833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558.1955
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (7.461833ms)
+  AssertionError [ERR_ASSERTION]: Jamf shows your Mac as enrolled, and there is no record of a second Mac.
+  []
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (b) clauses split only where claims.js splits (SPLIT_REASON), with no split at "and" before a no-word
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11|read that ran and found nothing' apps/slack/src/contract.test.js
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (303.857666ms)
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (16.473833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 560.305875
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (16.473833ms)
+  AssertionError [ERR_ASSERTION]: Jamf lists your Mac as enrolled and did not show it under Lost Mode.
+  []
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (c) every clause beside the not-found is held, a clause that only says a read was made too
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11|read that ran and found nothing' apps/slack/src/contract.test.js
+✖ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (323.434291ms)
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (53.343041ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 655.0495
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:126:1
+✖ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (323.434291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "I looked you up in the directory and found no account for your Slack name."'
+  + ]
+  - []
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "I looked you up in the directory and found no account for your Slack name."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (53.343041ms)
+  AssertionError [ERR_ASSERTION]: I checked Jamf and did not find your Mac.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "I checked Jamf and did not find your Mac."'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "I checked Jamf and did not find your Mac."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+## wrong implementation (d) no room for a not-found's consequence: a "so" clause after the not-found is held
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11|read that ran and found nothing' apps/slack/src/contract.test.js
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (348.7385ms)
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (23.473334ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 655.002291
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (23.473334ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your Mac, so it is not managed yet.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is not managed yet."'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is not managed yet."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+restored: cmp-identical to the fixed copy

@@ -1,0 +1,11 @@
+# node <repo>/docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/delta-extra.js <tmp>/a445root <repo> <tmp>/base   (old root a445ecb4, new root after the K7c fix)
+corpus: 2533 files, 445 distinct answers, 12120 distinct lines, 15 asker replies
+=== claims.js lookupClaimProblems, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found nothing: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks (all letters), asker replies, log: every read found nothing: 15 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0

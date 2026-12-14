@@ -351,6 +351,25 @@ test('long runs of spaces, tabs, separators or repeated words are judged in well
   }
 });
 
+// Catches: a not-found check that copies the rest of the sentence once per no-word and builds every match before it
+// stops (K7b as merged); one that reads the matches lazily but each object to the sentence's end, which stays quadratic
+// when no match is of a record (the not-found rows); and the joined-lines pass checking membership with Array.includes
+// (the lines row, run first, as the rows after it leave it faster). CPU time, so a sleep cannot stop the clock, but it
+// still grows on a busy machine: see K7c-timing.txt for the margins measured idle and busy. The includes check in
+// contract.js has no row: its time does not grow steadily (0.6 to 1.7 s against 0.2 to 0.8 s with a Set, 10k to 40k lines).
+test('breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square', () => {
+  const { replyChecks } = require('./contract.js');
+  const jamfNothing = [{ kind: 'jamf', ok: true, found: false, summary: 'no computer matched' }];
+  const lines = Array.from({ length: 100000 }, (_, i) => `Line ${i} is here.`).join('\n');
+  const rows = [
+    ['100,000 distinct lines', 6000, () => lookupClaimProblems(lines, [])],
+    ["' could not find it' x15000", 3000, () => replyChecks('Jamf shows your Mac' + ' could not find it'.repeat(15000) + '.', { log: jamfNothing })],
+    ["' not found' x30000", 3000, () => replyChecks('Jamf shows your Mac' + ' not found'.repeat(30000) + '.', { log: jamfNothing })],
+  ];
+  const times = rows.map(([name, limit, run]) => { const start = process.cpuUsage(); run(); const u = process.cpuUsage(start); return [name, limit, (u.user + u.system) / 1000]; });
+  assert.ok(times.every(([, limit, ms]) => ms < limit), times.map(([name, limit, ms]) => `${name}: ${Math.round(ms)} ms of CPU (limit ${limit})`).join('; '));
+});
+
 // ── batch 16, breaker round 1: phrasings that passed every check ────────────────────────────────
 // Catches: the contractions and "never" read for anyone's account, so a check to come on another person's account fails
 // ("Stop if there is a hold, the manager's account isn't Active, ...", as a recorded answer has it; a bare "Stop if the

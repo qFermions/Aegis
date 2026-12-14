@@ -1,0 +1,42 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js   (red: the test before the fix, on a792f23e)
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (335.963375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 638.754167
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (335.963375ms)
+  AssertionError [ERR_ASSERTION]: We`ve reset your password. passes other
+      at refused (<repo>/apps/slack/src/contract.test.js:597:41)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:598:214)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# the same test with its first three lines taken out (a792f23e exported to a scratch folder, with this test file), so only the lines refused now and the controls run: they hold on the old source
+✔ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (310.927667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 563.774083
+exit 0

@@ -1,0 +1,29 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11b' apps/slack/src/contract.test.js   (red: the test before the fix, on 7ffdb776)
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (2154.530584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3333.909375
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:607:1
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (2154.530584ms)
+  AssertionError [ERR_ASSERTION]: []
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:610:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

@@ -128,13 +128,15 @@ const softJoined = (text) => String(text || '').replace(/([^\s.!?:;])[ \t]*\r?\n
 // noun ("As for your account, it is locked"; the clause split cuts at ", it"); a sentence is judged as written too, so
 // neither reading frees one that failed before
 const APOSTROPHES = /[\u2018\u2019\u201b\u2032\u2035\u02b9\u02bb\u02bc\u02bd\u00b4\uff07]/g;
+// breaker round 4, K12: a backtick between two letters ("We\x60ve") is also read as an apostrophe, beside the text as written
+const TICK = /(?<=\p{L})\x60(?=\p{L})/gu;
 const IT_STATE = /\b(account|sign-?in|log-?in|logon)(s?\b[^.;!?,]{0,40}),\s*it(?=(?:\s+(?:is|was|has|had|isn't|wasn't|hasn't|hadn't)|'s)\b)/gi;
 // K8: a question that takes its complement as known ("Did you know Jamf shows ...?", "Were you aware ...?") states it;
 // only at the start of a sentence or clause ("Where did you see that ...?" asks what the asker saw); "whether", "if" and
 // the wh-words after it ask, so they are left as questions
 const FACTIVE = /(?<=^[^A-Za-z]*|[:;,(]\s*)(?:(?:did|do|does|have|has|had)\s+(?:you|they|we)\s+(?:(?:already|ever|also|even|just)\s+)?(?:know|notice|noticed|see|seen|saw|reali[sz]e|reali[sz]ed|hear|heard|spot|spotted|learn|learned|learnt|find out|found out|catch|caught)|(?:were|are)\s+(?:you|they)\s+(?:already\s+)?aware(?:\s+of)?)\s+(?:that\s+)?(?!(?:whether|if|how|why|what|when|where|who|whom|which)\b)/gi;
 const statedIn = (s) => { const t = s.replace(FACTIVE, ''); return t === s ? s : t.replace(/\?(\s*)$/, '.$1'); };
-const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, plain, plain.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
+const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, ...[plain, plain.replace(TICK, "'")].flatMap((p) => [p, p.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -144,7 +146,13 @@ const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r
   .flatMap((line) => line.split(/(?<=[.!?])\s+(?=\S)/))
   .map((s) => s.trim())
   .filter(Boolean);
-const sentencesOf = (text) => { const lines = linesOf(text); return [...lines, ...linesOf(softJoined(text)).filter((s) => !lines.includes(s))]; };
+const sentencesOf = (text) => {
+  const lines = linesOf(text), seen = new Set(lines), joined = linesOf(softJoined(text)).filter((s) => !seen.has(s));
+  const t = String(text || ''), mapped = t.replace(TICK, "'");
+  if (mapped === t) return [...lines, ...joined];
+  for (const s of joined) seen.add(s);
+  return [...lines, ...joined, ...[...linesOf(mapped), ...linesOf(softJoined(mapped))].filter((s) => !seen.has(s) && seen.add(s))];
+};
 
 // A hedge shields a clause only when it stands before the end of the stretch that holds the first word stating a read:
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
@@ -192,6 +200,11 @@ const HELD_BY = [
 // to the needs it had before, not to these: it claims no read, and freeing it would pass a line that fails at c73e28c9.
 // shortcut: by sentence, so a second sentence on such a line is held to them; read FUTURE per line if a draft shows it.
 const NOT_IN_A_CHECK = new Set(['device compliance', 'device supervision']);
+
+// breaker round 4, K11: a clause that only says a read was made ("I looked you up in the directory"), in every form,
+// stating nothing it found; contract.js does not hold it to a found entry when a clause beside it says the read found nothing
+const readOnly = (clause) => formsOf(clause).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
+  && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM].some((said) => said.test(c)); });
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a
@@ -258,4 +271,4 @@ function lookupClaimProblems(text, log) {
   return out;
 }
 
-module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf };
+module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly };

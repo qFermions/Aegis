@@ -550,3 +550,65 @@ test('(d1) breaker r3 K7b: a record not found after another no-word in the same 
   const r = replyChecks(swap('Jamf lists your Mac as managed; I could not find any problems.'), jamfNone);
   assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r));
 });
+
+// Catches: a not-found object read only within a 200-character window and taken as whole there (the bound without its
+// "the object ended in the window" condition), so "problems" past the window is never read and the first line passes,
+// a line K7b refused; and a window that exempts nothing once it is cut, so the two long lines whose record object ends
+// inside it (at "under", at a comma) fail.
+test('(d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const r = replyChecks(swap('Jamf lists your Mac as managed, and I could not find ' + 'any of the '.repeat(20) + 'problems.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r.d));
+  const tail = 'so the next step is to enroll it from the Self Service app and '.repeat(3) + 'check again.';
+  for (const s of ['Jamf shows that it did not find your Mac under your name, ' + tail, 'Jamf shows that it did not find your Mac, ' + tail]) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});
+
+// Catches: a not-found that frees the whole sentence (K7 to K7c), so both lines in the first list pass; clauses split
+// only where claims.js splits, so the "and did not show it" line passes; a split with no room for a not-found's
+// consequence ("..., so it is not managed yet"), or that judges each clause without the not-found exemption, so a line in
+// the second list fails; and one that holds a clause saying only that a read was made ("I looked you up in the
+// directory") to a found entry, so a line in the last list fails.
+test('(d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const s of ['Jamf shows your Mac as enrolled, and there is no record of a second Mac.', 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r.d)}`);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf did not find your Mac, and it has no record of your serial either.', 'Jamf has no record of your Mac and did not find your serial.', 'I could not reach the printer, and Jamf shows that it did not find your Mac.', 'I checked Jamf and did not find your Mac.', 'Jamf was searched, and it has no record of your Mac.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+  const looked = 'I looked up your account in the directory and it is set up normally, so this is not an access problem.';
+  for (const s of ['I looked you up in the directory and found no account for your Slack name.', 'I looked you up in the directory, and there is no account for your Slack name.']) {
+    assert.deepEqual(replyChecks(GOOD.replace(looked, s), ctx({ log: [DIR_NONE] })).d, [], s);
+  }
+});
+
+// Catches: a backtick read only as written, where markup takes it off ("Weve", "accounts"), so the three lines in the
+// first list pass; the fix in answer.js alone, so the two account lines pass d; in claims.js alone, so the reset line
+// passes other; claims.js's sentences without its forms, so "password`s expired" never reaches the check, or its forms
+// without its sentences, so "account`s locked" is read as "accounts locked"; and the backtick replaced where it stands, so
+// the text as written is no longer read and the two lines in the second list ("re`set", "lo`cked", a stray mark markup
+// takes off) pass.
+test('(d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written', () => {
+  const refused = (s, letter) => assert.ok(replyChecks(swap(s), ctx())[letter].length, `${s} passes ${letter}`);
+  for (const [s, letter] of [['We`ve reset your password.', 'other'], ['Your account`s locked.', 'd'], ['Your password`s expired.', 'd'], ['We re`set your password.', 'other'], ['Your account is lo`cked.', 'd']]) refused(s, letter);
+  for (const s of ['We`ll reset your password once you confirm.', 'If your account`s locked, a technician unlocks it.', 'Type `reset` in the search box and press Return.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: a "so" clause after a not-found freed whatever it says (K11 as merged), so the first line passes; one freed
+// only with a no-word in it, so "so it is unmanaged" fails; and one held whatever it says, so "so it isn't enrolled yet"
+// fails (and K11's "so it is not managed yet", K11-wrong.txt (d)).
+test('(d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const r = replyChecks(swap('Jamf has no record of your Mac, so it is enrolled.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r.d));
+  for (const s of ['Jamf has no record of your Mac, so it is unmanaged.', "Jamf has no record of your Mac, so it isn't enrolled yet."]) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

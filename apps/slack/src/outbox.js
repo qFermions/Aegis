@@ -20,9 +20,11 @@ const ID = /^[0-9]{8}T[0-9]{9}Z-[0-9a-f]{8}$/;
 const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.randomBytes(4).toString('hex')}`;
 // A person's name has a letter or digit that shows (breaker r2): trim() keeps format characters such as U+200B, U+2060 and
 // U+00AD, and the Hangul fillers (U+3164 and three more) are letters that show nothing, so default-ignorables do not count.
-const named = (v) => typeof v === 'string' && /(?!\p{DI})[\p{L}\p{N}]/u.test(v);
+// Nor do modifier letters (breaker r3 N1, general category Lm): U+0640, U+02D0 or U+30FC alone reads as a mark; beside
+// other letters, as an okina or a katakana long-vowel mark, they are part of a name and the other letters count.
+const named = (v) => typeof v === 'string' && /(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v);
 const who = (by) => {
-  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit');
+  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one');
   return by.trim();
 };
 

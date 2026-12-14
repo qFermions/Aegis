@@ -627,3 +627,21 @@ test('(d1) breaker r5 A: a clause that says what a read found or saw is no read 
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
   }
 });
+
+// Catches: the "so" clause freed when a no-word appears anywhere in it (K11b as merged), so the first line passes; one that
+// takes out everything from the no-word on, so "not retired and is enrolled" passes; one that drops only the no-word, so
+// "not enrolled yet" fails; one that skips "or" after a no-word or the un- forms, so "isn't enrolled or managed" or
+// "unmanaged" fails.
+test('(d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const tail of ['enrolled, not retired', 'managed, not retired', 'not retired and is enrolled', 'enrolled, not unmanaged']) {
+    const s = `Jamf has no record of your Mac, so it is ${tail}.`;
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const tail of ['it is not enrolled yet', "it isn't enrolled or managed yet", 'it is unmanaged', 'it has not been enrolled yet', 'it was never enrolled', 'nothing is enrolled for you yet']) {
+    const s = `Jamf has no record of your Mac, so ${tail}.`;
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

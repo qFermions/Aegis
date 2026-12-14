@@ -272,17 +272,25 @@ function defaultFactsIn(text, profile) {
 // shortcut: phrase lists, so a claim worded otherwise passes; the page shows the message for a person to read.
 // A phrase in a clause that opens with "once", "when", "after", "until", "if" or "as soon as" is a plan, not
 // a claim ("once it has been approved"). An unconfirmed cause is in the rule but not in this check.
+// breaker round 3 of batch 16, K1: an adverb slot takes any run of adverbs (also, now, any -ly word), but not a hedge or
+// a habit, which makes a guess or a rule of the claim ("has probably been reset", "we usually reset")
+const ADVERBS = String.raw`(?:(?:also|just|now|already|all|since|then|finally|(?!(?:probab|possib|(?:un)?like|apparent|supposed|presumab|seeming|reported|alleged|usual|normal|typical|general|rare|occasional|regular|routine|on|hard|bare|scarce|near|dai|week|month|year|hour)ly\b)[a-z]+ly) )*`;
+const TEAM = String.raw`\b(?:the|our)(?: [\w-]+)? team`;
+const DONE_VERBS = String.raw`locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up`;
 const DONE_CLAIMS = [
   /\byou now have\b/i,
-  /\byou(?:'re| are) (?:now |all )?back (?:in|on)\b/i,
-  /\b(?:is|are|'s|'re) (?:now |all )?(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b/i,
+  new RegExp(String.raw`\byou(?:'re| are) ${ADVERBS}back (?:in|on)\b`, 'i'),
+  new RegExp(String.raw`\b(?:is|are|'s|'re) ${ADVERBS}(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b`, 'i'),
   // breaker round 1 of batch 16, C2: "the team", "our team" or "the <name> team" as the actor (not the asker's team or a
-  // vendor's), and "gone ahead and"
-  /(?:\b(?:we|I|IT|Aegis)|\b(?:the|our)(?: [\w-]+)? team)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
+  // vendor's), and "gone ahead and"; K1: "had" too
+  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b`, 'i'),
+  // IT, which the lowercased text reads as "it": the old slot, or any adverbs when "you" or "your" follows the verb
+  // ("It also changed other tables" names what a migration did)
+  new RegExp(String.raw`\bIT(?:(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b|(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS}) (?=(?:you|your)\b))`, 'i'),
   // C2: three more verbs, with no IT in the actor list: the text is lowercased, so IT would read "it cleared on its own"
-  /(?:\b(?:we|I|Aegis)|\b(?:the|our)(?: [\w-]+)? team)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b/i,
+  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b`, 'i'),
   // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
-  /\b(?:access|account|permissions?) (?:is|are|'s|'re) (?:now |all )?back\b/i,
+  new RegExp(String.raw`\b(?:access|account|permissions?) (?:is|are|'s|'re) ${ADVERBS}back\b`, 'i'),
 ];
 const DECIDED_ACTION = /\b(?:we|I|IT)(?:'ll| will| are going to| is going to|'re going to|'m going to) (?:now |then |also |first |just )?(?:lock|wipe|erase|reset|disable|delete|remove|suspend|block|revoke|re-?register|sign you out)\b/i;
 const CLOCKS = [
@@ -308,7 +316,10 @@ function doneParticiple() {
     // as often as a fix in the recorded answers ("before the record was added"), and "the connection was reset" or
     // "service was restored" is an error or an outage report
     const REMEDY = ['reset', 'unlocked', 'unblocked', 'unsuspended', 'restored', 'reactivated', 'reenabled', 're-enabled'];
-    participle = new RegExp(`(?:\\b(?:has|have)|'s|'ve) (?:now |already |just )?been (?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b(?:passwords?|passcodes?|pins?|accounts?|mfa|authenticators?|access|permissions?|sign-ins?) (?:was|were)(?: now| already| just)? (?:${alt(REMEDY)})\\b`, 'i');
+    const SUBJECT = '(?:passwords?|passcodes?|pins?|accounts?|mfa|authenticators?|access|permissions?|sign-ins?)';
+    // breaker round 3 of batch 16, K1: "had been" and "'d been", "got" beside "was", "is" or "are" said of the asker's own
+    // ("Your password is reset now"; "Passwords are reset every 90 days" is a rule), and any run of adverbs (ADVERBS)
+    participle = new RegExp(`(?:\\b(?:has|have|had)|'s|'ve|'d) ${ADVERBS}been ${ADVERBS}(?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\byour (?:[\\w-]+ )?${SUBJECT} (?:is|are) ${ADVERBS}(?:${alt(REMEDY)})\\b`, 'i');
   }
   return participle;
 }

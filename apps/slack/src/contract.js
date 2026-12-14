@@ -147,7 +147,7 @@ function ranKinds(log, toolCalls) {
 // sentence, so a sentence that says one lookup could not be checked and names another as looked at counts for both;
 // backward is judged per clause, so "I could not check your account's groups" fails when the directory read ran. Upgrade
 // to a judged row if the thread runs show either. Its own names, beside d2's: plural "device records" and "devices" name
-// Jamf and Fleet here, as SLACK_REQUEST's own wording.
+// Jamf and Fleet here, as replies say them (SLACK_REQUEST asks for the singular, which d2 takes; breaker r3 K9).
 const DEVICE_RECORDS = /\b(?:mac|macbook|laptop|computer|device|machine|host)(?:'s|s'|s)? (?:records?|inventory|management|status|check-?ins?|reports?)\b|\bdevices\b/i;
 const UNCHECKED_NAMES = {
   directory: [/\b(?:directory|accounts?|user records?|staff list|look(?:ed)? (?:you|them) up)\b/i],
@@ -316,7 +316,7 @@ const SLACK_REQUEST = [
   'Also write two fenced blocks, in this order, after the rest of your answer and just before the closing aegis-desk block, which stays last.',
   'First, the reply to the person who asked, in one fenced block labeled asker-reply (docs/aegis/answer-format.md section 8, and docs/aegis/slack/reply-contract.md):',
   '- Its first sentence is the answer, or says whose problem this is and what it covers.',
-  '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device records, your company\'s guide (call it that), a documentation page or a probe. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
+  '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device record, your company\'s guide (call it that), a documentation page, the DNS records, the web page or the certificate. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
   // batch 16, task 21
   '- The lookups block ends with one line for each lookup the company has set up. Say plainly that you could not check each one it marks could not be checked (it failed, was refused or never ran), and why in a few plain words. Never say you could not check a lookup that ran.',
   '- Say what the asker already did right. If they offered a theory that does not fit, say so and why.',

@@ -49,3 +49,6 @@ without the name rule. dnew.js on measures.md now prints nothing.
 K8 (K8-corpus.txt, K8-corpus-extra.txt, K8-corpus-only.txt): round 1's delta, nothing beyond K1's and K6's lines; the
 extra delta from 293eb306, the same counts as after K7; from K7 (99908b19) to K8, 0 in every section: no line or whole
 answer in the corpus gains or loses a reason.
+
+K9 (K9-corpus.txt): the fix changes the request's words and a comment, no check; round 1's delta gives K8's counts,
+nothing beyond K1's and K6's lines. K9-e2e.txt: the e2e, whose sessions are given the new request, 29 of 29.

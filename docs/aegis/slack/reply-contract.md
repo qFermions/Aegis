@@ -18,7 +18,7 @@ card's word budget whenever the card is followed by its `## Details` section, as
 
 - The first sentence is the answer, or says whose problem this is and what it covers.
 - It says what Aegis checked, and only what ran: each lookup by a plain name (the directory, the
-  device records, your company's guide, a documentation page, a probe).
+  device record, your company's guide, a documentation page, the DNS records, the web page, the certificate).
 - It says plainly which lookups it could not check, and why in a few words: each lookup the company
   has set up that the lookups block marks could not be checked (it failed, was refused or never
   ran). It never says it could not check a lookup that ran.

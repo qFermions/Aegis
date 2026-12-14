@@ -84,7 +84,7 @@ channel. The app asks Slack for the permissions in "What the app asks Slack for"
     `--config ~/aegis-slack/config.json`): `node apps/slack/src/review.js list`, then `show <draft id>`, then
     `approve <draft id> --by "<your name>"` or `reject <draft id> --by "<your name>"`. To change a text, write your
     version into a file and run `edit <draft id> --by "<your name>" --reply <file>` (or `--note <file>`); an edited
-    draft is approved again. To post an approved draft, give `review.js post <draft id>` the bot token the same way as
+    draft goes back to waiting and needs approving again. To post an approved draft, give `review.js post <draft id>` the bot token the same way as
     in step 14 (`SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)"` before
     the command). Exit 0 means both texts were posted; exit 2 means the post failed, or the reply went out and the IT
     note did not (post the note by hand).

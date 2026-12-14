@@ -1,0 +1,10 @@
+staged for commit "a2a3-red" on wip/b16-br2-wall at parent c61f2ea7:
+M	apps/slack/src/config.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a2a3-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/baseline-suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/plan.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

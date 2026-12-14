@@ -1,0 +1,21 @@
+Batch 16, breaker round 2, wall fixes (A2, A3, A4, A5, B1, B2, B4): hypothesis and what verified means, written before the first edit.
+
+Hypothesis:
+- A2, A3: config.js compares directory and devices files by folded path only; adding a device-and-inode compare of the files
+  that exist (fs.statSync with { bigint: true }) next to it refuses a hard link and changes nothing for a file not made yet.
+- A4: guides.js already stats every page before reading it; skipping a page with more than one name (nlink > 1) at that
+  point keeps another customer's page or people out of the prompt, also for a link made after load.
+- A5: paths.js foldCase lowercases only; folding Unicode form first (NFC) makes the NFC and NFD spellings one path to every
+  check that uses it (config.js, backends.js, the eval runners); backends.js adds the NFC and NFD form of each deny rule.
+  Measured on this Mac before the edit: APFS also treats strasse and the sharp-s spelling, a long s and s, the fi ligature
+  and fi as one name (full case folding), and keeps the dotless i apart from i.
+- B1: inWorktree in backends.js compares without folding case; folding it as holdsRepo does, and keeping the part below the
+  worktree as spelled, gives the main checkout twin in the canonical spelling.
+- B2: the listed-worktree denial runs only from a linked worktree; the same loop run from the main checkout (its .git a
+  folder), skipping a worktree inside a folder the checkout's rules deny whole, closes it.
+- B4: excludedMemoryFiles builds paths without ruleUnsafe; the same check absoluteReadRule makes, at each folder, refuses.
+
+Verified means: for each item, a new test that fails at the parent commit (saved run, red), passes after the fix (saved run,
+green), and fails on a named wrong implementation applied to a scratch copy (saved run); then every declared suite and the
+end-to-end run pass at the end (suites.txt), against the baseline here (baseline-suites.txt 821 of 821, baseline-e2e.txt
+29 of 29). What this cannot prove: how the real claude CLI matches a deny rule's letter case or Unicode form (B6b).

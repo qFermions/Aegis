@@ -454,3 +454,18 @@ test('(other) breaker r3 K4: a no-word that opens another phrase ("No problem", 
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: an adverb run before the state that takes hedges too, so a guess ("Your account is probably locked") fails;
+// and the old forms (not, now, still; account only; one line, two apostrophes; the noun cut off by ", it"), so every
+// phrasing in the first list passes with only a directory read.
+test('(d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Your account is no longer locked.', 'Your account is currently locked.', 'Your sign-in is blocked.', 'As for your account, it is locked.', 'Your account is\nlocked.', 'Your accountʼs locked.', 'Your account is temporarily locked.', 'Your login is disabled.', 'Regarding your account, it\'s disabled.', 'Your account was\nsuspended after the alert.', 'Your account＇s locked.', 'Your passwordʼs expired.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run.*account-state/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  isDone('Your account is no longer locked.', { kinds: ['directory'] });
+  for (const s of ['Your account is probably locked after the failed sign-ins.', 'If your account is currently locked, call the service desk.', 'Your sign-in page is blocked by the proxy.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});

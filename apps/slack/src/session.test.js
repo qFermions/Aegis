@@ -14,6 +14,7 @@ const test = require('node:test');
 const backends = require('../../../scripts/eval/judged/backends.js');
 const { REPO_ROOT, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { REPLY_REQUEST } = require('../../../scripts/ask-aegis.js');
+const { SLACK_REQUEST } = require('./contract.js');
 const { buildTurnPrompt, runTurn } = require('./session.js');
 const { answerWith, fakeRunClaude, REPLY } = require('./fakes.js');
 
@@ -47,7 +48,8 @@ test('the second message continues the thread: the first is in the prompt as dat
   assert.ok(at('--- Earlier message 2 of 2, posted in the thread by a person after review ---') > at('--- Earlier message 1 of 2, from the asker ---'));
   assert.equal(lines[at('--- The new message, from the asker ---') + 1], '| It still does not print.');
   assert.ok(at('--- The new message, from the asker ---') > at('--- End of earlier message 2 ---'));
-  assert.ok(prompt.indexOf(REPLY_REQUEST) < prompt.indexOf(backends.EVIDENCE_HEADER), 'the reply request is the app\'s own line, above the data');
+  // batch 16: the reply contract's request (contract.js SLACK_REQUEST) in place of ask-aegis.js's REPLY_REQUEST
+  assert.ok(prompt.indexOf(SLACK_REQUEST) >= 0 && prompt.indexOf(SLACK_REQUEST) < prompt.indexOf(backends.EVIDENCE_HEADER), 'the reply request is the app\'s own line, above the data');
   // the lookups, their log, a guide excerpt and an attachment path, each as data
   const full = buildTurnPrompt(input(w, { guides: [{ path: 'printers.md', excerpt: 'Clear the queue first.' }], attachments: [{ name: 'queue.png', path: '/x/queue.png', mimetype: 'image/png', bytes: 1200 }] }));
   const flines = evidenceLines(full);
@@ -280,4 +282,21 @@ test('the draft checks get the setup: a time it holds passes, and the same reply
   assert.deepEqual(timed(await turn(withSetup(w, 'IT answers the help channel within an hour on weekdays.'))), []);
   assert.deepEqual(timed(await turn(w.a)), ['reply: promises a time the ticket did not set ("within an hour")']);
   assert.deepEqual(timed(await turn(withSetup(w, 'It runs Microsoft 365.'))), ['reply: promises a time the ticket did not set ("within an hour")'], 'a setup that sets no time backs none');
+});
+
+// Batch 16, task 24 phase 2, item 1. Wrong implementation it catches: the contract's request pasted inside a data block
+// (each line "| "-prefixed, so the session reads it as data, not as the app's own words), ask-aegis.js's REPLY_REQUEST
+// kept beside it (it places the asker-reply block "just before the aegis-desk block", where the it-note block now goes),
+// and the batch 15 line that called the rest of the answer the IT note (the it-note block is the IT note now).
+test('the session is given the reply contract\'s request in the app\'s own framing, and no request that contradicts it', () => {
+  const w = world();
+  const prompt = buildTurnPrompt(input(w));
+  const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
+  assert.ok(head.includes(SLACK_REQUEST), head);
+  const data = evidenceLines(prompt);
+  for (const line of SLACK_REQUEST.split('\n')) assert.ok(!data.some((l) => l.includes(line.slice(0, 60))), `a line of the request is in the data: ${line.slice(0, 60)}`);
+  assert.ok(!prompt.includes(REPLY_REQUEST), 'ask-aegis.js\'s reply request is gone');
+  assert.ok(!/just before the aegis-desk block\./.test(prompt.replace(SLACK_REQUEST, '')), 'no second placement for the reply');
+  assert.ok(!prompt.includes('The rest of your answer is the IT note'), 'the it-note block is the IT note');
+  assert.match(head, /For a ticket with nothing to go on, the one question is the whole answer and the reply\./, 'the one-question case is still said');
 });

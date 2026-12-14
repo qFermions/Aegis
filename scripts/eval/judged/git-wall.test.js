@@ -243,6 +243,23 @@ test('breaker r2 A5: a deny rule whose path changes under NFC or NFD is written 
   assert.equal(new Set(rules).size, rules.length, 'each rule once');
 });
 
+// Batch 16, breaker r2 B1: on a volume that ignores case, a company folder inside a linked worktree can be given with the
+// main checkout's name in another case (".../MAIN/.claude/worktrees/x/..."); the twin check compared without folding case,
+// so the main checkout's copy got no rule. Wrong implementation this catches: the part below the worktree taken from the
+// folded paths, so the twin names "config/demo-company" in lower case and a read of "config/Demo-Company" is not denied.
+test('breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses', (t) => {
+  const { main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const company = path.join(x, 'config', 'Demo-Company');
+  fs.mkdirSync(company, { recursive: true });
+  const variant = company.replace(`${path.sep}main${path.sep}`, `${path.sep}MAIN${path.sep}`);
+  if (!fs.existsSync(variant)) { t.skip('this volume keeps letter case apart: the variant is another folder'); return; }
+  const rules = backends.readDenyRules(null, [variant], x, [path.join(variant, 'directory.json'), path.join(x, 'config', 'aegis-slack.json').replace(`${path.sep}main${path.sep}`, `${path.sep}MAIN${path.sep}`)]);
+  for (const f of [path.join(main, 'config', 'Demo-Company', 'directory.json'), path.join(main, 'config', 'Demo-Company', 'devices.json'), path.join(main, 'config', 'aegis-slack.json')]) assert.ok(denies(rules, f), f);
+  assert.ok(!denies(rules, path.join(x, 'CLAUDE.md')), 'the worktree\'s runbooks stay readable');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

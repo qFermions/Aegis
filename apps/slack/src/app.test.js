@@ -393,3 +393,24 @@ test('an auto post whose IT note failed is marked posted and logged with the dra
   const warned = w.logger.said.filter(([level]) => level === 'warn').map(([, text]) => text);
   assert.ok(warned.some((t) => t.includes(d.id) && t.includes('C0ITA') && /IT note/.test(t)), JSON.stringify(w.logger.said));
 });
+
+// Code review r1 F8. Wrong implementation it catches: a failure after the draft was posted and marked posted (the thread
+// record's write) logged as "was not auto-posted ... waits in the outbox for a person", so a person reading the log posts
+// the reply again by hand; and that failure leaving the draft unmarked or its lock in place.
+test('an auto post whose thread record fails after the post is logged as posted, with only the record failed', async () => {
+  const real = ThreadStore.prototype.appendPosted;
+  ThreadStore.prototype.appendPosted = () => { throw new Error('fake disk full'); };
+  try {
+    const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)) });
+    await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700006000.000100', text: 'My printer will not print.' }));
+    const [d] = w.outbox.list();
+    assert.equal(w.poster.calls.length, 2, 'the reply and the IT note went out');
+    assert.equal(d.status, 'posted');
+    assert.ok(!fs.existsSync(path.join(w.config.stateDir, 'outbox', `${d.id}.posting`)), 'the lock went');
+    const warned = w.logger.said.filter(([level]) => level === 'warn').map(([, text]) => text);
+    assert.ok(!warned.some((t) => /not auto-posted|waits in the outbox/.test(t)), JSON.stringify(warned));
+    assert.ok(warned.some((t) => t.includes(d.id) && /auto-posted/.test(t) && /thread record/.test(t) && /fake disk full/.test(t)), JSON.stringify(warned));
+  } finally {
+    ThreadStore.prototype.appendPosted = real;
+  }
+});

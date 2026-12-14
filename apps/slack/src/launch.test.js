@@ -281,3 +281,41 @@ test('the launcher\'s options, its state folder and the browser it opens', { ski
   assert.deepEqual(openCommand('win32', url), { command: 'cmd', args: ['/c', 'start', '""', url], options: { windowsVerbatimArguments: true } });
   assert.equal(openCommand('linux', url), null);
 });
+
+// Breaker r1 G1. Wrong implementation it catches: a page that reads a draft file copied under another id as the draft it
+// names (no check, or one in review.js post only), so posting the copy sends its reply to the fake Slack and marks the
+// original posted, and rejecting it changes a file; and a page that leaves the copy out without a word, so the owner never
+// learns which file to move.
+test('a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  let s = await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' });
+  const [d] = s.drafts;
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER })).status, 303);
+  const dir = path.join(s.stateDir, 'outbox');
+  const original = path.join(dir, `${d.id}.json`);
+  const copyId = `${d.id.slice(0, -8)}${d.id.endsWith('ffffffff') ? '00000000' : 'ffffffff'}`;
+  const copy = path.join(dir, `${copyId}.json`);
+  fs.copyFileSync(original, copy);
+  const before = fs.readFileSync(original, 'utf8');
+  const refusal = new RegExp(`${copyId}\\.json is not draft ${copyId}: it holds draft &quot;${d.id}&quot;`);
+
+  for (const action of ['post', 'reject', 'approve']) {
+    const r = await post(base, `/drafts/${copyId}/${action}`, { csrf, by: OWNER });
+    assert.equal(r.status, 409, `${action}: ${r.body.slice(0, 400)}`);
+    assert.match(r.body, refusal, action);
+  }
+  const page = await request(base, '/');
+  assert.equal(page.status, 409, 'the page lists the drafts, so it is refused while the copy is there');
+  assert.match(page.body, refusal);
+  assert.match(page.body, /move it out of the outbox folder/);
+  assert.equal(running.slack.calls.length, 0, 'nothing reached the fake Slack');
+  assert.equal(fs.readFileSync(original, 'utf8'), before, 'the original draft is unchanged');
+  assert.equal(fs.readFileSync(copy, 'utf8'), before, 'nothing was written through the copy');
+
+  fs.renameSync(copy, path.join(path.dirname(s.stateDir), 'moved-out.json'));
+  assert.equal((await request(base, '/')).status, 200, 'the page reads again once the copy is moved out');
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 303);
+  s = await stateOf(base);
+  assert.equal(s.drafts.find((x) => x.id === d.id).status, 'posted');
+  assert.deepEqual(s.slack.map((c) => [c.path, c.body.thread_ts || null]), [['/api/chat.postMessage', d.threadTs], ['/api/chat.postMessage', null]], 'the reply and the IT note, once');
+});

@@ -305,3 +305,56 @@ test('edit, approve and reject are refused while a post holds the draft\'s lock,
   unlock();
   assert.equal((await a.run(['approve', a.draft.id, '--by', 'tech-1'])).code, 0, 'approved once the lock is gone');
 });
+
+// Breaker r1 G1. Wrong implementation it catches: an outbox that trusts the id written inside a draft file over the file's
+// own name, so `review post <copy>` posts the copy's text, marks the original posted and leaves the copy approved and
+// unlocked for a second post; and the check put in review.js post only, so show and list still read the copy as the
+// original, and edit, reject and approve through the copy still change the original.
+test('a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it', async () => {
+  const w = world();
+  const dir = path.join(w.root, 'state', 'outbox');
+  const original = path.join(dir, `${w.draft.id}.json`);
+  const copyId = `${w.draft.id.slice(0, -8)}${w.draft.id.endsWith('ffffffff') ? '00000000' : 'ffffffff'}`;
+  const copy = path.join(dir, `${copyId}.json`);
+  const refusal = new RegExp(`${copyId}\\.json is not draft ${copyId}: it holds draft "${w.draft.id}"`);
+  const poster = fakePoster();
+
+  // the breaker's steps: approve the draft, copy its file under another id, post the copy
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  fs.copyFileSync(original, copy);
+  const before = fs.readFileSync(original, 'utf8');
+  const post = await w.run(['post', copyId], {}, { poster });
+  assert.equal(post.code, 1, post.err);
+  assert.equal(poster.calls.length, 0, 'nothing was posted');
+  assert.equal(w.outbox.get(w.draft.id).status, 'approved', 'the original is not marked posted');
+  assert.match(post.err, refusal);
+
+  // a second post, and every other command through the copy: refused with a message that says what to do
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  for (const args of [['post', copyId], ['show', copyId], ['edit', copyId, '--reply', replyFile, '--by', 'tech-2'], ['reject', copyId, '--by', 'tech-2'], ['clear', copyId, '--by', 'tech-2'], ['list']]) {
+    const r = await w.run(args, {}, { poster });
+    assert.equal(r.code, 1, `${args[0]}: ${r.out}${r.err}`);
+    assert.match(r.err, refusal, args[0]);
+    assert.match(r.err, /move it out of the outbox folder/, args[0]);
+  }
+  assert.equal(poster.calls.length, 0, 'still nothing posted');
+  assert.equal(fs.readFileSync(original, 'utf8'), before, 'the original draft is unchanged');
+  assert.deepEqual(fs.readdirSync(dir).filter((n) => n.endsWith('.posting')), [], 'no lock was taken');
+
+  // the copy moved out: the list reads again, and the original is posted once
+  fs.renameSync(copy, path.join(w.root, 'moved-out.json'));
+  assert.match((await w.run(['list'])).out, new RegExp(`${w.draft.id}\\s+approved`));
+  assert.equal((await w.run(['post', w.draft.id], {}, { poster })).code, 0);
+  assert.equal(poster.calls.filter((m) => m.thread_ts).length, 1, 'the reply went to the thread once');
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+
+  // a copy of a draft no person approved yet: approving it approves nothing
+  const v = world();
+  const vCopy = `${v.draft.id.slice(0, -8)}${v.draft.id.endsWith('ffffffff') ? '00000000' : 'ffffffff'}`;
+  fs.copyFileSync(path.join(v.root, 'state', 'outbox', `${v.draft.id}.json`), path.join(v.root, 'state', 'outbox', `${vCopy}.json`));
+  const approve = await v.run(['approve', vCopy, '--by', 'tech-1']);
+  assert.equal(approve.code, 1, approve.out);
+  assert.match(approve.err, new RegExp(`${vCopy}\\.json is not draft ${vCopy}: it holds draft "${v.draft.id}"`));
+  assert.equal(v.outbox.get(v.draft.id).status, 'draft');
+});

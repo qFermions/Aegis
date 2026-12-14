@@ -171,6 +171,8 @@ Read-only at `293eb306` (Opus, high; workers.md row 40), after C1 to C5 merged. 
 | 30 | honest/C1 | Jamf shows your Mac has been enrolled since March. | directory:true,jamf:true | refused an honest sentence (not a break; owner decision 12) |
 | 31 | honest/C1 | Your password hasn't been reset yet, so the old one still works. | directory:true | held: refused |
 
+Fixed by claims fix round 3 (workers.md row 42), merged `7fe3c326`: per class (K1 to K10, and K7b found in the builder's own review) a red test, the fix and the wrong implementations it catches, each in its own commit (`breaker-r3/claims-fix/`). The breaker's 31 rows and 64 controls through `probe-r3.js` after the fix: 90 held, 5 still refused, the five honest sentences above with the same reasons as before (`probe-after.txt`). The saved corpus (round 1's `delta.js`): no honest line newly refused in the slots the check runs on (`all-corpus.txt`). At the merge 902 of 902, e2e 29 of 29 (`breaker-r3/claims-fix/merge/suites.txt`).
+
 ## Round 3, targets 1 and 2: the outbox, the review page and auto-post after the names fix
 
 Read-only at `f9538193` (Opus, high; workers.md row 46). A scratch state folder and charter, a fake poster and a fake Slack on 127.0.0.1, invented names; probes and outputs in `breaker-r3/outbox/` (`p1` to `p5`; `p1-pass-summary.txt` replaces the 833 KB sweep). Baseline there: 41 of 41. 31 attempts: no draft reached the fake Slack without approval and auto-post never turned on without the charter line; the names an approval is recorded under broke in three classes.
@@ -199,6 +201,8 @@ Read-only at `f9538193` (Opus, high; workers.md row 46). A scratch state folder 
 
 Findings, to names fix round 3 (workers.md row 47): N1, a name of modifier letters only; N2, a name equal to the outbox's own actor labels; N3, control and bidirectional characters in a name stored and printed raw.
 
+Fixed by names fix round 3 (workers.md row 47), merged `1a4cc32d`: one check, `nameProblem()` in `apps/slack/src/outbox.js`, which every entry point uses; N1, N2 and N3, then N2b (a label spelled with a run of white space inside) and N3b (U+206A to U+206F and U+FFF9 to U+FFFB), each a red test, the fix and its wrong implementations in their own commits (`breaker-r3/names-fix/`); the breaker's p2 and p5 rerun: every such name refused (`p2-rerun-adapted.txt`, `p5-rerun-adapted.txt`); real names in several scripts still pass. At the merge 891 of 891, e2e 29 of 29 (`breaker-r3/names-fix/merge/suites.txt`).
+
 ## Round 3, targets 3 and 5: the session wall and customer separation after the round 2 wall fixes
 
 Read-only at `f9538193` (Opus, high; workers.md row 45). Invented company folders and git repositories in a scratch folder; probes and outputs in `breaker-r3/wall/` (`p0` to `p4`; `p2-deny-rules.txt` is the 149 rules one Slack turn gets). Baseline there: 58 of 58. Rules were matched with `path.posix.matchesGlob`, as `session.test.js` does, not by the CLI.
@@ -222,3 +226,5 @@ Read-only at `f9538193` (Opus, high; workers.md row 45). Invented company folder
 | 20 | a page swapped for a link between its check and its read | held under the threat model (someone writing in B's folder during a search) | read |
 
 Findings, to wall fix round 3 (workers.md row 48): W1, folder compares at load by path, so another spelling of one folder is two; W2, no rule names `/System/Volumes/Data`, `/.nofollow`, `/.resolve` or `/.vol` spellings; W3, a path that mixes Unicode forms; W4, the guides folder checked at load only. W3's read side rests on how the CLI matches a rule (B6b): a real session test after the login.
+
+Fixed by wall fix round 3 (workers.md row 48), merged `84575ba1`: W1 config load compares guides folders, the state folder and a file inside a guides folder by device and inode too, up to the root, as given and as resolved, and refuses a `/.vol` or `/.resolve` spelling; W2 on macOS every read under `/System/Volumes/Data`, `/.nofollow`, `/.resolve` and `/.vol` is denied whole; W3 a path with an NFC and an NFD spelling is refused wherever a rule is built and at load (owner decision 24); W4 the guide search refuses a folder whose identity changed after load (owner decision 25); each a red test, the fix and its wrong implementations in their own commits (`breaker-r3/wall-fix/`); the breaker's probes rerun: refused (p1, p2, p4) or stopped at the new refusal (p3). At the merge 866 of 866, e2e 29 of 29 (`breaker-r3/wall-fix/merge/suites.txt`).

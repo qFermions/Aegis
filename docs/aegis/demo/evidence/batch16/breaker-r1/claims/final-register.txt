@@ -1,0 +1,73 @@
+$ node --test scripts/lint/rules-register.test.js
+(at e4403832 on wip/b16-br1-claims; source files changed since that commit: 0)
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (18.868791ms)
+✔ task 7: every id is unique (6.885416ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (7.027083ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (12.213916ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (7.833125ms)
+✔ task 7: every numbered answer-format section has a row (6.95325ms)
+✔ task 7: the register holds no long dash (6.040708ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (557.707375ms)
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (12.455917ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (0.234792ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668.618708
+
+✖ failing tests:
+
+test at scripts/lint/rules-register.test.js:160:1
+✖ task 7: every row names a line that exists and holds its quoted key words (12.213916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'SL-1: apps/slack/src/contract.js:301 does not hold "Say plainly that you could not check"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:162:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'SL-1: apps/slack/src/contract.js:301 does not hold "Say plainly that you could not check"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/lint/rules-register.test.js:206:1
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (12.455917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'SL-1: apps/slack/src/contract.js:301 does not hold "Say plainly that you could not check"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:210:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'SL-1: apps/slack/src/contract.js:301 does not hold "Say plainly that you could not check"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

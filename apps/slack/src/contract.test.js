@@ -645,3 +645,12 @@ test('(d1) breaker r5 B: after a not-found, a "so" clause is freed only when eve
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
   }
 });
+
+// Catches: a result-verb list with "found" and "saw" but not "confirmed" or "verified", so those lines lose the d1 problem
+// (they keep the DNS one from another check either way, so the found log is not asserted clean here).
+test('(d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf has no record of your serial, but I confirmed your Mac in Jamf.', 'Jamf has no record of your serial, but I verified your Mac in Jamf.']) {
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+  }
+});

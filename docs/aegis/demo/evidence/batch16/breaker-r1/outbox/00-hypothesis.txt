@@ -1,0 +1,9 @@
+Breaker r1 G1, written before the first edit (2026-12-13, at c7598ed5):
+Hypothesis: G1 reproduces. Outbox.get(id) returns whatever JSON sits in <id>.json, and review.js locks and marks by the
+id inside it, so `review post <copy>` posts the copy's text, marks the original posted and leaves the copy approved and
+unlocked (a second post goes out). The smallest fix is one check in Outbox.get: a file whose own id is not its file name
+is refused with an OutboxError naming the file to move; every reader (list, every review.js command, page.js, app.js's
+marks) goes through get, so all refuse it with no change of their own.
+Verified means: the red test (review.test.js, the breaker's) fails on c7598ed5 with a poster call; it passes after the
+fix; a wrong implementation (the check in review.js post only) fails the new tests; apps/slack/src/*.test.js,
+scripts/eval/thread/*.test.js and node apps/slack/e2e/e2e.js pass after, with the same counts plus the new tests.

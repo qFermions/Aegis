@@ -100,3 +100,38 @@ test('setTimings writes the draft\'s phase timings once it is stored, with no hi
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Breaker r1 G1. Wrong implementation it catches: the id check made in review.js only (or in change() only), so the
+// review page and the app, which call the outbox with the URL's id or the stored one, still read a copied, renamed or
+// hand-written file as a draft and approve, reject, mark posted, mark post unclear or time a draft through it.
+test('a file whose draft id is not its own name is refused by every read and change, and no file is written through it', () => {
+  const { dir, box } = outbox();
+  const a = box.add(DRAFT);
+  const folder = path.join(dir, 'outbox');
+  const original = path.join(folder, `${a.id}.json`);
+  const copyId = `${a.id.slice(0, -8)}${a.id.endsWith('ffffffff') ? '00000000' : 'ffffffff'}`;
+  const copy = path.join(folder, `${copyId}.json`);
+  fs.copyFileSync(original, copy);
+  const before = fs.readFileSync(original, 'utf8');
+  const calls = {
+    get: () => box.get(copyId),
+    list: () => box.list(),
+    edit: () => box.edit(copyId, { askerReply: 'x' }, 'tech-1'),
+    approve: () => box.approve(copyId, 'tech-1'),
+    reject: () => box.reject(copyId, 'tech-1'),
+    markPosted: () => box.markPosted(copyId, { auto: true }),
+    markPostUnclear: () => box.markPostUnclear(copyId, 'tech-1', 'reset'),
+    clearPost: () => box.clearPost(copyId, 'tech-1'),
+    setTimings: () => box.setTimings(copyId, {}),
+  };
+  const refused = (what) => (e) => e instanceof OutboxError && e.message.includes(`${copyId}.json is not draft ${copyId}: it holds ${what}`) && e.message.includes(`move it out of the outbox folder (${folder})`);
+  for (const [name, call] of Object.entries(calls)) assert.throws(call, refused(`draft "${a.id}"`), name);
+  assert.equal(fs.readFileSync(original, 'utf8'), before, 'the draft it names is unchanged');
+  assert.equal(fs.readFileSync(copy, 'utf8'), before, 'nothing was written through the copy');
+  assert.deepEqual(fs.readdirSync(folder).sort(), [`${a.id}.json`, `${copyId}.json`].sort(), 'no lock and no other file');
+
+  fs.writeFileSync(copy, '{"status":"approved"}'); // written by hand, with no id at all
+  assert.throws(() => box.get(copyId), refused('no draft id'));
+  fs.rmSync(copy);
+  assert.deepEqual(box.list().map((d) => d.id), [a.id], 'the list reads again once the file is gone');
+});

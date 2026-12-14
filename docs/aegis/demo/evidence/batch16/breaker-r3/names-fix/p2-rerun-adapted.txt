@@ -1,0 +1,47 @@
+p2 rerun, adapted only so it runs past the direct outbox.approve that now throws: the same copy as p2-rerun-as-written.txt with the change below, run at a5c8116e, node v24.21.0, TMPDIR=/private/tmp
+--- the adaptation ---
+54c54
+<   { const d = fresh(); outbox.approve(d.id, NAMES['a forged history line']); const r = review(['show', d.id]); console.log(r.stdout.split('History:')[1].replace(/^/gm, '    | ')); }
+---
+>   { const d = fresh(); try { outbox.approve(d.id, NAMES['a forged history line']); } catch (e) { console.log(`    (adapted) outbox.approve refused: ${e.message}`); } const r = review(['show', d.id]); console.log(r.stdout.split('History:')[1].replace(/^/gm, '    | ')); }
+--- output ---
+(A) review approve <id> --by <name>, run as a command
+  tatweel U+0640 [U+0640]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  nko lajanyalan U+07FA [U+07FA]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  modifier letter triangular colon U+02D0 [U+02D0]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  katakana prolonged mark U+30FC [U+30FC]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the outbox actor aegis [U+0061 U+0065 U+0067 U+0069 U+0073]: exit 1; "review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the auto-post actor [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]: exit 1; "review: say who you are with --by <name>: \"auto-post (owner charter)\" is the outbox's own label for a change no person made, not a person's "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the review post actor [U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U+0070 U+006F U+0073 U+0074 U+0029]: exit 1; "review: say who you are with --by <name>: \"a person (review post)\" is the outbox's own label for a change no person made, not a person's nam"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the word null [U+006E U+0075 U+006C U+006C]: exit 0; "approved 20261214T065114993Z-1cdd71fb by null"; status approved; last history by [U+006E U+0075 U+006C U+006C]
+  N/A [U+004E U+002F U+0041]: exit 0; "approved 20261214T065115303Z-612629d1 by N/A"; status approved; last history by [U+004E U+002F U+0041]
+  a forged history line [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  RLO + nimda [U+202E U+006E U+0069 U+006D U+0064 U+0061]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  control: tech-1 BEL ESC[2K [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+0007 U+001B U+005B U+0032 U+004B]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  a person: tech-1 [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]: exit 0; "approved 20261214T065116490Z-e2537d21 by tech-1"; status approved; last history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]
+(B) review reject, edit and clear with --by aegis (the outbox's own actor)
+  reject: exit 1; history [["aegis","drafted"]]
+  edit: exit 1; history [["aegis","drafted"]]
+  clear: exit 1; history [["aegis","drafted"],["tech-1","approved"],["a person (review post)","post unclear"]]
+(C) review show of a draft approved by the forged-line name: what a reader of the history sees
+    (adapted) outbox.approve refused: say who you are with --by <name>: a name holds no control character, line break or bidirectional control
+    | 
+    | 2026-12-14T06:51:17.759Z aegis drafted
+    | 
+(C2) the same draft: the history really holds
+    [["aegis","drafted"]]
+(D) autoPostAllowed, owner_allowed true, decided_on 2026-11-20, workspace T0AAAA1, asked about T0AAAA1
+  decided_by tatweel U+0640: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by nko lajanyalan U+07FA: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by modifier letter triangular colon U+02D0: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by katakana prolonged mark U+30FC: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by the outbox actor aegis: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by the auto-post actor: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by the review post actor: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by the word null: allowed true; reason "the owner allowed auto-posting (null, 2026-11-20)"
+  decided_by N/A: allowed true; reason "the owner allowed auto-posting (N/A, 2026-11-20)"
+  decided_by a forged history line: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by RLO + nimda: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by control: tech-1 BEL ESC[2K: allowed false; reason "owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"
+  decided_by a person: tech-1: allowed true; reason "the owner allowed auto-posting (tech-1, 2026-11-20)"
+exit 0

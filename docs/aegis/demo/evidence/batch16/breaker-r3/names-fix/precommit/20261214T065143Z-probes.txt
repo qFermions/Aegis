@@ -1,0 +1,9 @@
+staged for commit "probes" on wip/b16-r3-names at parent a5c8116e:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/p2-rerun-adapted.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/p2-rerun-as-written.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/p5-rerun-adapted.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/p5-rerun-as-written.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

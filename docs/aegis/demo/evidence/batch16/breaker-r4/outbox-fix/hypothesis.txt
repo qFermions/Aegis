@@ -1,0 +1,49 @@
+Hypothesis, written before the first edit (branch wip/b16-r4-outbox at b4820277). Not rewritten afterward.
+
+What I expect each fix to be:
+- F (fields printed raw): one function that writes a character visibly as <U+XXXX> (every Cc but tab, so U+0085 too;
+  U+2028, U+2029; the bidirectional controls, \p{Bidi_Control}; U+206A to U+206F; U+FFF9 to U+FFFB), in outbox.js beside
+  the name rules so the name marker can use it too. review.js show splits each multi-line field at its line breaks (\n,
+  with a \r just before it taken as part of the break) and prints every line of the reply and the IT note under a fixed
+  indent of four spaces; a lookup's or a problem's later lines go under the same indent after its "1. " or "- " line;
+  every line goes through the visible writer. review.js list cuts each field at its first line break and writes the rest
+  visibly. review approve's one-line echo of the problems goes through the visible writer too (it printed them raw).
+  The page: a test that the forged History block in a reply, a file name problem and a lookup summary stays inside its
+  escaped <pre> or <li>, and the page's History list holds only the real entries; I expect it to pass with no change.
+- R (read, change, write with the lock checked, not taken): personChange takes the draft's lock file (the same
+  <id>.posting, O_EXCL) before it reads, and removes it in a finally after the write, so a change and a post, or two
+  changes, never overlap; a lock already there refuses, as today. The change's lock names its process the way the post
+  lock does ("<time> pid <n>") with " change" after it. A change cut before its finally ran leaves that lock: the next
+  change and a post say so and point to review clear, which (as for a cut post) removes a lock whose process no longer
+  runs (postingProcess). No automatic take-over of a lock whose process is gone: two changes that both find it gone
+  could each remove the other's new lock. markPosted, markPostUnclear and clearPost stay lock-free (the post holds the
+  lock while it marks; clear is what removes a lock). The documented shortcut comment goes.
+- L and W (typed names): every history entry gets kind: 'person' (written from who()) or kind: 'outbox' (written with a
+  LABELS value); change() refuses an entry with any other kind, so no entry is written without one. One function prints
+  who made an entry: an entry with kind outbox, or with no kind, whose by is exactly a label prints as the label; every
+  other entry prints as person "<name>", quoted (a " or \ inside written \" or \\), each run of white space one space,
+  controls visible. review show's History, the page's History and its "Approved by" / "Rejected by", and the charter's
+  allowed reason use it (review list prints no name). page.js nameOf refuses a name longer than 80 UTF-16 units (the
+  field's maxlength counts the same units). nameProblem is not changed.
+  W by class: the marker and the 80-unit cap alone do not stop a wrap: a name of 46 visible characters (or of U+2800,
+  which is not white space) and then "2026-12-13T09:00:00.000Z owner" still wraps into a row that starts with that time
+  in an 80-column terminal. So review show also breaks each History row itself at 79 columns, counting every character
+  from U+00A0 up as two (wide in East Asian terminals, an over-count elsewhere, which only breaks earlier), and puts every
+  later row under the indent: no row of the History section starts at column 0 except a real entry. Fields are not
+  broken that way (an IT note's command split with an indent would paste as two commands); a long field line still
+  wraps in the terminal, which I will list as not fixed.
+
+What "verified" means:
+- Per class: the new tests saved failing at the commit before the fix (F-red.txt, R-red.txt, LW-red.txt) and passing at
+  the fix commit (F-green.txt, R-green.txt, LW-green.txt).
+- Per class at least one named wrong implementation, applied by hand on top of the fix, the run saved showing a new test
+  fail (<class>-wrong-<name>.txt), the file restored from git and git diff --quiet run after.
+- R: a real crash: a child process killed (SIGKILL) while it holds a change's lock; the next change is refused and says
+  review clear; clear removes the lock; the change then goes through.
+- The breaker's p1 to p5, copied with only the repository root changed, rerun on the fix: no forged History row in show
+  (raw or 80-column wrapped), no forged approved row in list, R1 to R3 refused instead of lost, the label lookalikes
+  printed as person "...", honest names in several scripts approve. p4 holds on fs.existsSync of the lock file, which the
+  fixed change no longer calls, so I expect it to wait forever: I will run it under a time limit, say so, and run an
+  adapted copy that holds at the same point of a change (after its read and checks, before its write) on both b4820277
+  and the fix.
+- The suites the brief names pass at the end as at the baseline, plus the new tests; the e2e 29 of 29.

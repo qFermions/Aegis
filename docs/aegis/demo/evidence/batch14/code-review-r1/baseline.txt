@@ -1,0 +1,31 @@
+$ node --test scripts/eval/replay/*.test.js scripts/eval/retrieval/*.test.js  (baseline at 5a45bcca, before any change)
+✔ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (23.695833ms)
+✔ the scripted results of the five scenarios (1.730083ms)
+✔ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (2.030333ms)
+✔ the bounds evaluator on fixed audit files (1.027917ms)
+✔ the temporary project holds only CLAUDE.md and the answer format, at the given revision (29.453916ms)
+✔ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (1.939667ms)
+✔ the dry run prints the plan and calls no model; bad input is refused before anything runs (1.612959ms)
+✔ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (448.170792ms)
+✔ a session whose fake server did not connect, or lacks a tool, is not measured (400.925208ms)
+✔ the run stops before a session that could pass the total budget, and at a usage limit (125.098291ms)
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (569.749375ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (615.376917ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (137.3545ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (130.113375ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.789ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (1.578459ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (352.348125ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (47.83975ms)
+✔ today's candidate adds no words and no files (0.124708ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (0.648333ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (0.800084ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1903.204084
+exit 0

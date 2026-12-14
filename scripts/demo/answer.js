@@ -299,6 +299,8 @@ const DONE_CLAIMS = [
   // IT, which the lowercased text reads as "it": the old slot, or any adverbs when "you" or "your" follows the verb
   // ("It also changed other tables" names what a migration did)
   new RegExp(String.raw`\bIT(?:(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b|(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS}) (?=(?:you|your)\b))`, 'i'),
+  // breaker round 3 of batch 16, K5: a state said to have ended ("Your account is no longer locked") is a change
+  new RegExp(String.raw`\b(?:is|are|was|were|'s|'re) ${ADVERBS}no longer (?:locked(?: out)?|blocked|suspended|disabled|deactivated|expired)\b`, 'i'),
   // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
   new RegExp(String.raw`\b(?:access|account|permissions?) (?:is|are|'s|'re) ${ADVERBS}back\b`, 'i'),
 ];

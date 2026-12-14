@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -71,16 +71,20 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
   const ranAll = entries.map((e) => (e && e.ok === true ? { ...e, found: true } : e));
-  for (const s of sentencesOf(reply)) {
+  // breaker round 1 of batch 16, C3: an account state with no lookup word ("Your password hasn't expired.") is held to
+  // the log too, and a sentence with no lookup word still gets the checks below; breaker round 3, K5: in any of the
+  // forms claims.js reads (any apostrophe, "it" after an account noun)
+  const lookupProblems = (s) => {
+    if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
+    const notRun = lookupClaimProblems(s, ranAll);
+    if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
+    else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+  };
+  const said = sentencesOf(reply);
+  for (const s of said) {
     const lookup = has(SLACK_OBJECT, s);
     const guide = has(COMPANY_GUIDE, s);
-    // breaker round 1 of batch 16, C3: an account state with no lookup word ("Your password hasn't expired.") is held to
-    // the log too, and a sentence with no lookup word still gets the checks below
-    if ((lookup || ACCOUNT_STATE_CLAIM.test(s)) && lookupClaimProblems(s, entries).length) {
-      const notRun = lookupClaimProblems(s, ranAll);
-      if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-      else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
-    }
+    lookupProblems(s);
     if (!lookup && !guide) {
       // reading-claims and the observed-output check, as replyProblems runs them
       for (const u of claimsWithoutCalls(s, toolCalls)) out.push(`claims a check with no matching call or lookup: "${u.sentence.slice(0, 100)}"${u.kinds.length ? ` (${u.kinds.join(', ')})` : ''}`);
@@ -95,6 +99,8 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     const masked = s.replace(COMPANY_GUIDE, 'item').replace(SLACK_OBJECT, 'item');
     for (const u of claimsWithoutCalls(masked, toolCalls)) if (u.kinds.length) out.push(`claims a check with no matching call: "${s.slice(0, 100)}" (${u.kinds.join(', ')})`);
   }
+  // K5: a sentence broken across lines ("Your account is" + "locked.") is read joined too, for the lookup claims only
+  for (const s of sentencesOf(softJoined(reply))) if (!said.includes(s)) lookupProblems(s);
   return out;
 }
 

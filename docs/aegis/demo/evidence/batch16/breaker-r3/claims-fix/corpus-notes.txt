@@ -15,3 +15,9 @@ the corpus newly refuses two honest lines, "the lockfile's `resolved` line" and 
 (K3-wrong-corpus.txt), which is why the exception is there.
 
 K4 (K4-corpus.txt): no line beyond K1's; the slots the check runs on: 0.
+
+K5 (K5-corpus.txt, K5-corpus-extra.txt): round 1's delta, nothing beyond K1's line. The extra delta (delta-extra.js:
+claims.js on whole answers, contract d with logs whose reads found everything or nothing) newly refuses nothing (+ 0)
+and newly passes nothing (- 0) in every section. Its "~" rows are answers refused both before and after, where the line
+join adds reasons; K5-corpus-tilde.txt lists every added reason (tilde.js): each is a joined line in an answer or an
+evidence file the check already refused for the same words on their own lines (code and YAML lines, quoted corpus rows).

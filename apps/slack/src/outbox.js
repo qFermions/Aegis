@@ -34,8 +34,10 @@ const LABEL_OF = new Map(Object.values(LABELS).map((l) => [fold(l), l]));
 const nameProblem = (v) => {
   if (typeof v !== 'string' || !/(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v)) return 'a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one';
   // breaker r3 N3: a line break would print a second history line in review show, a right-to-left override shows the name
-  // reversed; the zero-width joiner and non-joiner are not in this set, as some scripts spell names with them
-  if (/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/u.test(v)) return 'a name holds no control character, line break or bidirectional control';
+  // reversed; N3b: the deprecated format characters U+206A to U+206F and the interlinear annotation characters U+FFF9
+  // to U+FFFB are refused with them. The zero-width joiner and non-joiner are not in this set: some scripts spell names
+  // with them
+  if (/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069\u206A-\u206F\uFFF9-\uFFFB]/u.test(v)) return 'a name holds no control character, line break or bidirectional control';
   const label = LABEL_OF.get(fold(v));
   return label ? `"${label}" is the outbox's own label for a change no person made, not a person's name` : '';
 };

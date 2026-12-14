@@ -257,6 +257,31 @@ test('breaker r2 A3: two customers whose directory files are one file through a 
   assert.equal(loadConfig(setup((c, root) => { for (const id of ['cust-a', 'cust-b']) fs.writeFileSync(path.join(root, `people-${id}.json`), '{}'); return c; }).file).customers.length, 2);
 });
 
+// Batch 16, breaker r2 A5: the Mac opens a folder made as "cafe" with an accent in NFC under its NFD spelling too, and
+// every check folded letter case alone, so two customers shared a guides folder and a directory file. Catches: Unicode
+// form folded where directory files are compared and not where guides folders are (the guides case loads).
+test('breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config', (t) => {
+  const nfc = 'café';
+  const nfd = 'café';
+  const probe = tmp();
+  fs.mkdirSync(path.join(probe, nfc));
+  // on a volume that keeps the two spellings apart (Linux, Windows) they are two folders, and this case does not arise
+  if (!fs.existsSync(path.join(probe, nfd))) { t.skip('this volume keeps the two spellings apart'); return; }
+  const withGuides = (c, root) => { fs.mkdirSync(path.join(root, nfc)); c.customers[0].guidesDir = path.join(root, nfc); return c; };
+  const cases = {
+    'one guides folder spelled two ways': [(c, root) => { withGuides(c, root); c.customers[1].guidesDir = path.join(root, nfd); return c; }, /guides folders of cust-a and cust-b/],
+    'one directory file, not made yet, spelled two ways': [(c, root) => { c.customers[0].directory.file = path.join(root, `${nfc}.json`); c.customers[1].directory.file = path.join(root, `${nfd}.json`); return c; }, /same directory file/],
+    'a directory file inside a guides folder spelled the other way': [(c, root) => { withGuides(c, root); c.customers[1].directory.file = path.join(root, nfd, 'people.txt'); return c; }, /directory file of cust-b .*guides folder of cust-a/],
+    'a state folder inside a guides folder spelled the other way': [(c, root) => { withGuides(c, root); c.stateDir = path.join(root, nfd, 'state'); return c; }, /state folder/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: a guides folder with an accent, spelled one way, beside the other customer's
+  assert.equal(loadConfig(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file).customers.length, 2);
+});
+
 // Batch 16, breaker r1 W3: every folder and file the config names goes into a session's deny rules as given and as
 // resolved, and a path holding a character the CLI's matcher reads specially gets a rule for another path. Wrong
 // implementation it catches: no check at load (the config loads and every turn fails at its session's start); the check

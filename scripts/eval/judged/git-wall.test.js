@@ -228,6 +228,21 @@ test('breaker r1 W3: a path holding a character the matcher or the rule syntax r
   assert.ok(rules.some((r) => r.endsWith('/aegis-shape-*/**)')) && rules.some((r) => r.endsWith('/docs/aegis/**/evidence/**)')), 'the rules\' own globs');
 });
 
+// Batch 16, breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so
+// a rule built from one spelling did not name the other. Wrong implementation this catches: only the NFC form added, so
+// a path given in NFC (the company folder, the config file below) gets no NFD rule.
+test('breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-form-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const nfc = path.join(root, 'café');
+  const nfd = path.join(root, 'café');
+  const rules = backends.readDenyRules(path.join(nfd, 'runs'), [path.join(nfc, 'company')], REPO_ROOT, [path.join(nfd, 'directory.json'), path.join(nfc, 'aegis-slack.json')]);
+  for (const base of [nfc, nfd]) {
+    for (const f of [path.join(base, 'runs', 'r1', 'run.json'), path.join(base, 'company', 'devices.json'), path.join(base, 'directory.json'), path.join(base, 'aegis-slack.json')]) assert.ok(denies(rules, f), f);
+  }
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

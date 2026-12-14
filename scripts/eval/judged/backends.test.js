@@ -347,11 +347,13 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
       if (tree && !holdsThis(tree)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
     }
   }
-  const mainOnly = new Set(mainRules.filter((r) => !pinned.includes(r)));
+  // breaker r2 A5: after every rule, the NFC and NFD form of each rule that has another (none where the paths are ASCII)
+  const forms = (list) => [...new Set([...list, ...list.flatMap((r) => [r.normalize('NFC'), r.normalize('NFD')])])];
+  const mainOnly = new Set(forms(mainRules).filter((r) => !forms(pinned).includes(r)));
   // the old list, whole and in its order, plus exactly the main checkout's rules, each once: an old rule gone, a rule
   // neither part accounts for, a main checkout rule missing or listed twice, each fails
   const assertPinned = (actual, old) => {
-    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), old);
+    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), forms(old));
     assert.deepEqual(actual.filter((r) => mainOnly.has(r)).sort(), [...mainOnly].sort());
   };
   const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);

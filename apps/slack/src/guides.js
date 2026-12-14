@@ -19,6 +19,10 @@ const MAX_DEPTH = 8;
 const MAX_BYTES = 256 * 1024;
 const EXCERPT = 240;
 
+// a file's or folder's identity, its device and inode, following links (breaker r3 W1); null when it cannot be read, or
+// on a volume that gives no inode (0), where it would name every file alike
+const idOf = (p) => { try { const s = fs.statSync(p, { bigint: true }); return s.ino ? `${s.dev}:${s.ino}` : null; } catch { return null; } };
+
 function realFolder(dir) {
   if (typeof dir !== 'string' || !dir) return null;
   try {
@@ -91,4 +95,4 @@ function guidesFor(customer) {
   });
 }
 
-module.exports = { guidesFor };
+module.exports = { guidesFor, idOf };

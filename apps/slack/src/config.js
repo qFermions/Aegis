@@ -15,6 +15,8 @@
 // people), a state folder inside the repository, and a
 // state folder inside or holding a guides folder (a guide search would read the thread records and typed files), and
 // one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use.
+// The guides folder, state folder and "inside a guides folder" compares hold by path and by device and inode (breaker r3
+// W1: idsUp below), so another spelling macOS gives one folder counts as that folder.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,6 +25,7 @@ const { insideRepo } = require('../../../scripts/ask-aegis.js');
 const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { PREFIX } = require('./devices.js');
 const { ruleUnsafe } = require('../../../scripts/eval/judged/backends.js');
+const { idOf } = require('./guides.js');
 
 class ConfigError extends Error {
   constructor(message) { super(message); this.name = 'ConfigError'; }
@@ -42,6 +45,27 @@ function realDir(dir, what) {
     if (e instanceof ConfigError) throw e;
     return fail(`${what} does not exist: ${dir}`);
   }
+}
+
+// breaker r3 W1: macOS opens one folder under spellings no path compare joins, which realpath keeps as given
+// (/System/Volumes/Data<path>, /.nofollow<path>), so a folder is also known by its device and inode: this is the set of
+// them for a path and every folder on its way up to the root, along the path as given and as resolved, and a path is
+// inside a folder when the set holds that folder's. A path whose nearest existing part has no real path (the
+// /.vol/<dev>/<ino> and /.resolve spellings) has no folders to walk, so it is refused.
+function idsUp(p, what) {
+  let at = path.resolve(p);
+  while (!idOf(at) && path.dirname(at) !== at) at = path.dirname(at);
+  let real;
+  try { real = fs.realpathSync(at); } catch { return fail(`${what} has no real path, so the folders it sits in cannot be checked (a /.vol or /.resolve spelling): ${p}`); }
+  const ids = new Set();
+  for (const start of [path.resolve(p), real]) {
+    for (let d = start; ; d = path.dirname(d)) {
+      const id = idOf(d);
+      if (id) ids.add(id);
+      if (path.dirname(d) === d) break;
+    }
+  }
+  return ids;
 }
 
 function checkCustomer(c, i) {
@@ -114,14 +138,18 @@ function loadConfig(file) {
   for (const c of customers) if (help.has(c.itChannel)) fail(`the IT channel of ${c.id} is also a help channel; the IT note would be posted where the asker reads it`);
   // compared by real path, so a link to another customer's folder counts as that folder
   const reals = customers.map((c) => foldCase(realDir(c.guidesDir, `the guides folder of ${c.id}`)));
+  // and by device and inode (breaker r3 W1), so another spelling of one folder counts as that folder
+  const guideIds = customers.map((c) => idOf(c.guidesDir));
+  const guidesUp = customers.map((c) => idsUp(c.guidesDir, `the guides folder of ${c.id}`));
   reals.forEach((a, i) => reals.forEach((b, j) => {
-    if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
+    if (i < j && (isInside(a, b) || isInside(b, a) || guidesUp[i].has(guideIds[j]) || guidesUp[j].has(guideIds[i]))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
   // breaker R2-O1: a file every session is denied is no guides page, or a guide search would quote it into the prompt
   const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ...customers.filter((c) => c.company).map((c) => [`the devices file of ${c.id}`, c.company.devicesFile]), ['the config file', file]];
   for (const [what, f] of denied) {
     const at = foldCase(effectivePath(f));
-    reals.forEach((g, i) => { if (isInside(at, g)) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });
+    const up = idsUp(f, what);
+    reals.forEach((g, i) => { if (isInside(at, g) || up.has(guideIds[i])) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });
   }
   // breaker r1 W3: each of these goes into every session's deny rules, as given and as resolved, and the rule builder
   // refuses a path a rule cannot hold, which would stop every turn; so it is refused here, by name
@@ -132,8 +160,10 @@ function loadConfig(file) {
     if ([path.resolve(p), effectivePath(p)].some(ruleUnsafe)) fail(`${what} has a path a deny rule cannot hold (* ? [ ] { } ( ), a backslash, a control character or a space at the end, as given or as resolved): ${p}`);
   }
   const state = foldCase(effectivePath(raw.stateDir));
+  const stateId = idOf(raw.stateDir);
+  const stateUp = idsUp(raw.stateDir, 'the state folder (stateDir)');
   reals.forEach((g, i) => {
-    if (isInside(state, g) || isInside(g, state)) fail(`the state folder (stateDir) and the guides folder of ${customers[i].id} are the same folder or one is inside the other; a guide search would read the thread records`);
+    if (isInside(state, g) || isInside(g, state) || stateUp.has(guideIds[i]) || guidesUp[i].has(stateId)) fail(`the state folder (stateDir) and the guides folder of ${customers[i].id} are the same folder or one is inside the other; a guide search would read the thread records`);
   });
   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };

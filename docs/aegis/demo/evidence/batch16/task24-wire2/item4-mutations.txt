@@ -1,0 +1,15 @@
+Item 4 mutations: each line is one wrong implementation in e2e/fake-slack.js, then e2e/e2e.js run under node --test (its exit code is the verdict).
+caught: no time recorded on a call (ℹ fail 1)
+    ✖ e2e/e2e.js (925.646375ms)
+    ✖ failing tests:
+caught: a fixed time before any approval (ℹ fail 1)
+    ✖ e2e/e2e.js (894.184417ms)
+    ✖ failing tests:
+caught: a time in seconds, not ms (every post reads as before its approval) (ℹ fail 1)
+    ✖ e2e/e2e.js (909.343875ms)
+    ✖ failing tests:
+$ node --test e2e/e2e.js   (control: the unmutated e2e under node --test)
+✔ e2e/e2e.js (952.348209ms)
+ℹ pass 1
+ℹ fail 0
+exit 

@@ -14,6 +14,7 @@ const test = require('node:test');
 const backends = require('../../../scripts/eval/judged/backends.js');
 const { REPO_ROOT, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { REPLY_REQUEST } = require('../../../scripts/ask-aegis.js');
+const { SLACK_REQUEST } = require('./contract.js');
 const { buildTurnPrompt, runTurn } = require('./session.js');
 const { answerWith, fakeRunClaude, REPLY } = require('./fakes.js');
 
@@ -47,7 +48,8 @@ test('the second message continues the thread: the first is in the prompt as dat
   assert.ok(at('--- Earlier message 2 of 2, posted in the thread by a person after review ---') > at('--- Earlier message 1 of 2, from the asker ---'));
   assert.equal(lines[at('--- The new message, from the asker ---') + 1], '| It still does not print.');
   assert.ok(at('--- The new message, from the asker ---') > at('--- End of earlier message 2 ---'));
-  assert.ok(prompt.indexOf(REPLY_REQUEST) < prompt.indexOf(backends.EVIDENCE_HEADER), 'the reply request is the app\'s own line, above the data');
+  // batch 16: the reply contract's request (contract.js SLACK_REQUEST) in place of ask-aegis.js's REPLY_REQUEST
+  assert.ok(prompt.indexOf(SLACK_REQUEST) >= 0 && prompt.indexOf(SLACK_REQUEST) < prompt.indexOf(backends.EVIDENCE_HEADER), 'the reply request is the app\'s own line, above the data');
   // the lookups, their log, a guide excerpt and an attachment path, each as data
   const full = buildTurnPrompt(input(w, { guides: [{ path: 'printers.md', excerpt: 'Clear the queue first.' }], attachments: [{ name: 'queue.png', path: '/x/queue.png', mimetype: 'image/png', bytes: 1200 }] }));
   const flines = evidenceLines(full);
@@ -193,7 +195,7 @@ test('the result: the asker reply is the block, the IT note is the rest, and bot
   assert.ok(!result.itNote.includes('asker-reply') && !result.itNote.includes('step one'), result.itNote);
   assert.match(result.itNote, /^Mode: Fix card/);
   assert.equal(result.costUsd, 0.12);
-  assert.ok(result.problems.includes('reply: it has a list'), result.problems.join('; '));
+  assert.ok(result.problems.includes('reply (b): it has a list'), result.problems.join('; '));
   assert.ok(result.problems.includes('lookup claim: "the device last checked in" has no matching ok lookup'));
   assert.deepEqual(seen[0].log, LOOKUPS.log);
   assert.match(seen[0].text, /asker-reply/, 'the claim check reads the whole answer');
@@ -278,6 +280,100 @@ test('the draft checks get the setup: a time it holds passes, and the same reply
   const turn = (customer) => runTurn(input(w, { customer }), { runClaude: fakeRunClaude(answerWith(reply)), lookupClaimProblems: () => [] });
   const timed = (r) => r.problems.filter((p) => /promises a time/.test(p));
   assert.deepEqual(timed(await turn(withSetup(w, 'IT answers the help channel within an hour on weekdays.'))), []);
-  assert.deepEqual(timed(await turn(w.a)), ['reply: promises a time the ticket did not set ("within an hour")']);
-  assert.deepEqual(timed(await turn(withSetup(w, 'It runs Microsoft 365.'))), ['reply: promises a time the ticket did not set ("within an hour")'], 'a setup that sets no time backs none');
+  assert.deepEqual(timed(await turn(w.a)), ['reply (e): promises a time the ticket did not set ("within an hour")']);
+  assert.deepEqual(timed(await turn(withSetup(w, 'It runs Microsoft 365.'))), ['reply (e): promises a time the ticket did not set ("within an hour")'], 'a setup that sets no time backs none');
+});
+
+// Batch 16, task 24 phase 2, item 1. Wrong implementation it catches: the contract's request pasted inside a data block
+// (each line "| "-prefixed, so the session reads it as data, not as the app's own words), ask-aegis.js's REPLY_REQUEST
+// kept beside it (it places the asker-reply block "just before the aegis-desk block", where the it-note block now goes),
+// and the batch 15 line that called the rest of the answer the IT note (the it-note block is the IT note now).
+test('the session is given the reply contract\'s request in the app\'s own framing, and no request that contradicts it', () => {
+  const w = world();
+  const prompt = buildTurnPrompt(input(w));
+  const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
+  assert.ok(head.includes(SLACK_REQUEST), head);
+  const data = evidenceLines(prompt);
+  for (const line of SLACK_REQUEST.split('\n')) assert.ok(!data.some((l) => l.includes(line.slice(0, 60))), `a line of the request is in the data: ${line.slice(0, 60)}`);
+  assert.ok(!prompt.includes(REPLY_REQUEST), 'ask-aegis.js\'s reply request is gone');
+  assert.ok(!/just before the aegis-desk block\./.test(prompt.replace(SLACK_REQUEST, '')), 'no second placement for the reply');
+  assert.ok(!prompt.includes('The rest of your answer is the IT note'), 'the it-note block is the IT note');
+  assert.match(head, /For a ticket with nothing to go on, the one question is the whole answer and the reply\./, 'the one-question case is still said');
+});
+
+// Batch 16, task 24 phase 2: an answer with the contract's it-note block, put where SLACK_REQUEST asks (after the
+// asker-reply block, before the closing aegis-desk block).
+const NOTE = [
+  'Observed: the asker\'s print queue holds one stuck job.',
+  'Likely cause: a stuck job on [DEVICE_NAME], not confirmed.',
+  'Smallest check: open the queue on [DEVICE_NAME] and read the first job\'s error.',
+  'Fix (a person runs it): clear the stuck job. Scope: one printer queue. Rollback: none needed, the job can be sent again. Read-back: a test page prints.',
+  'Prevention: watch the queue for jobs stuck in an error.',
+].join('\n');
+const withNote = (answer, note = NOTE) => answer.replace('```aegis-desk', `\`\`\`it-note\n${note}\n\`\`\`\n\n\`\`\`aegis-desk`);
+
+// Item 2. Wrong implementation it catches: the whole answer kept as the IT note (the mode line, details and aegis-desk
+// block posted to the IT channel), the rest of the answer dropped (the reviewer loses the mode line, the details and the
+// gates), the it-note block left inside that rest (the note shows twice), and a missing block passed over in silence.
+test('the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today\'s note and a problem', async () => {
+  const w = world();
+  const result = await runTurn(input(w), { runClaude: fakeRunClaude(withNote(answerWith())), lookupClaimProblems: () => [] });
+  assert.equal(result.itNote, NOTE);
+  assert.match(result.deskAnswer, /^Mode: Fix card\n## Fix\n/);
+  assert.ok(result.deskAnswer.includes('## Details\nMore detail for the tech.'), result.deskAnswer);
+  assert.match(result.deskAnswer, /\n```aegis-desk\nGate: none\n```$/);
+  assert.ok(!/asker-reply|it-note|Observed:/.test(result.deskAnswer), result.deskAnswer);
+  assert.ok(!result.problems.some((p) => /no it-note block/.test(p)), result.problems.join('; '));
+
+  const none = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith()), lookupClaimProblems: () => [] });
+  assert.match(none.itNote, /^Mode: Fix card\n/);
+  assert.ok(!none.itNote.includes('asker-reply'));
+  assert.equal(none.deskAnswer, none.itNote, 'with no block the note is today\'s, and the rest is the same text');
+  assert.ok(none.problems.includes('it-note (f): the answer holds no it-note block'), none.problems.join('; '));
+
+  // a block that never closes is no block
+  const open = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith().replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\n\`\`\`aegis-desk`).replace(/\n```$/, '')), lookupClaimProblems: () => [] });
+  assert.ok(open.problems.includes('it-note (f): the answer holds no it-note block'), open.problems.join('; '));
+
+  const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] });
+  assert.equal(failedTurn.deskAnswer, null, 'no answer, no rest');
+});
+
+// Item 3. Wrong implementation it catches: problems listed without their letter (review cannot tell the checks apart), no
+// structured record (the thread runner cannot read check by check), replyProblems dropped with nothing in its place (its
+// other items lost), the it-note checks not run, the reply checks run on the whole answer (the questions in the details
+// would count as asks), and the lookup claim check over the whole answer dropped.
+test('the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay', async () => {
+  const w = world();
+  const reply = 'Please send a photo of the error. Can you also tell me the printer name?\n\nHi [FIRST_NAME], a technician clears it within 2 hours.\n\n- one';
+  const answer = withNote(answerWith(reply), NOTE.replace(/\nPrevention:.*$/, '')).replace('More detail for the tech.', 'More detail for the tech. Is the spooler running? Did the driver change?');
+  const result = await runTurn(input(w), { runClaude: fakeRunClaude(answer), lookupClaimProblems: () => ['"x" has no matching ok lookup'] });
+  const c = result.checks;
+  assert.deepEqual(Object.keys(c), ['a', 'b', 'c', 'd', 'e', 'other', 'f']);
+  assert.deepEqual(c.a, []);
+  assert.deepEqual(c.b, ['it has a list']);
+  assert.equal(c.c.length, 1, c.c.join(' | '));
+  assert.match(c.c[0], /^2 asks, more than one/);
+  assert.deepEqual(c.d, ['does not name the directory lookup that ran']);
+  assert.deepEqual(c.e, ['promises a time the ticket did not set ("within 2 hours")']);
+  assert.ok(c.other.includes('it has a bracketed placeholder'), c.other.join(' | '));
+  assert.deepEqual(c.f, ['has no "Prevention:" part']);
+  const lettered = Object.entries(c).flatMap(([k, list]) => list.map((p) => `${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`));
+  for (const p of lettered) assert.ok(result.problems.includes(p), `${p} in: ${result.problems.join(' / ')}`);
+  assert.ok(result.problems.includes('lookup claim: "x" has no matching ok lookup'));
+  assert.ok(!result.problems.some((p) => /^reply: /.test(p)), 'no unlettered reply problem');
+});
+
+// Wrong implementation it catches: the reply checks run on an empty reply when there is none (their findings read as a
+// reply's faults), the it-note left unchecked when the reply is missing, and a record made up for a session that never
+// answered.
+test('no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks', async () => {
+  const w = world();
+  const none = await runTurn(input(w), { runClaude: fakeRunClaude(withNote(answerWith(null))), lookupClaimProblems: () => [] });
+  assert.deepEqual(none.checks, { a: null, b: null, c: null, d: null, e: null, other: null, f: [] });
+  assert.ok(none.problems.includes('the answer holds no reply to the asker (no asker-reply block)'));
+  const bare = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith()), lookupClaimProblems: () => [] });
+  assert.deepEqual(bare.checks.f, ['the answer holds no it-note block']);
+  const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'ERROR', reason: 'spawn failed (ENOENT)', stdout: '' }), lookupClaimProblems: () => [] });
+  assert.equal(failedTurn.checks, null);
 });

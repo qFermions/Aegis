@@ -152,8 +152,8 @@ async function main() {
   const rows = [];
   for (const s of sent) {
     const d = drafts.find((x) => x.messageTs === s.ts);
-    // the note's first line is the app's lookups line (batch 16); the mode line comes next
-    const mode = d ? (d.itNote.split('\n')[1] || '') : '';
+    // batch 16: the mode line opens the rest of the answer (deskAnswer); the IT note is the app's line and the it-note block
+    const mode = d ? (String(d.deskAnswer || '').split('\n')[0] || '') : '';
     const log = d ? d.lookups : [];
     const reply = d ? d.askerReply : '';
     const checkProblems = reply ? replyProblems(reply, { ticket: s.text }).filter((p) => /names a check|says Aegis checked/.test(p)) : [];
@@ -168,6 +168,7 @@ async function main() {
       '## The asker\'s message', '', ...s.text.split('\n').map((l) => `> ${l}`), '',
       '## Reply to the asker (draft)', '', reply || '(none)', '',
       '## IT note (draft)', '', d ? d.itNote : '(none)', '',
+      '## The rest of the answer (kept for the reviewer, not posted)', '', (d && d.deskAnswer) || '(none)', '',
       '## Lookup log (the record this draft\'s claims are held to)', '', ...(log.length ? log.map((e, i) => `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`) : ['none ran']), '',
       '## Problems the app found', '', ...(row.problems.length ? row.problems.map((p) => `- ${p}`) : ['none']), '',
       '## The session\'s tool calls', '', ...(row.toolCalls.length ? row.toolCalls.map((c) => `- ${c}`) : ['none']), '',

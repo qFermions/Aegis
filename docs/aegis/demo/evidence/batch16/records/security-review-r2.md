@@ -52,3 +52,31 @@ Finder: a `/security-review` sub-task (Opus, high; workers.md row 49), read-only
 Below the bar (confidence): a future caller passing a person's name to `markPostUnclear` would throw, the lock still kept (1); a spelling that both `idsUp` walks miss would fall back to the path compares, none found (2); hard-linked folders could match an ancestor by inode, still inside the old fold (1); an NFD name in a listed worktree, the home folder or a temp root stops every session, a denial of service and owner decision 24 (1); the guide search's error names the customer id in that customer's own IT note (1).
 
 Not checked by the finder: whether the real CLI honours the alias rules (B6b); customers loaded through a company folder; Windows and Linux; `guides.test.js`, `session.test.js`, `launch.test.js` and the e2e (run at each merge instead: `breaker-r3/*/merge/suites.txt`).
+
+## Part 4: `7012e030..c2b02fa4`, apps and scripts (claims fix round 3, wall fix round 4)
+
+Finder: a `/security-review` sub-task (Opus, high; workers.md row 56), read-only on `.claude/worktrees/b16-break` at `c2b02fa4`, told what is known (B6b, decision 26, the fail-closed names, the claims word lists' limit and the known false refusals). Read: the full non-test diff (529 lines) and part of `config.test.js`'s; `claims.js` 1 to 36 and 80 to 261, `contract.js` 30 to 64 and 84 to 140, `answer.js` 255 to 420, `backends.js` 130 to 262, `config.js` 50 to 70 and 136 to 186, `guides.js` 1 to 114, `lookups.js` 1 to 45, `app.js` 115 to 150; parts 1 to 3 of this record, REVIEW.md at `16bc70f6`, the round 3 and 4 claims probes. It compared the old and the new code side by side, each a `git archive` in its scratch folder (`records/security-r2-part4/`, masked):
+- the saved corpus through round 1's `delta.js` (496 answers in 248 files): newly passed 0 in every section; newly refused 1 and 3 lines, the known "Jamf still holds" K6 line (`delta-out.txt`);
+- every round 3 and round 4 claims breaker input, old against new, through `replyChecks`, `lookupClaimProblems`, `userMessageProblems` and `NOT_FOUND`: "76 inputs; 32 changed; 0 where new refuses less" (`breaker-inputs-out.txt`);
+- 3,657 generated sentences under five logs: new refuses less on 2, both hand-built cases aimed at a suspected spot, and more on 1,526 (`fuzz-out.txt`);
+- `readDenyRules` with the same invented arguments: old 160 rules, new 166, none missing; with a simulated volumes folder only the link to `/` is denied (`rules-out.txt`);
+- the claims, contract, config, guides, identity, lookups, app, answer, backends, git-wall and exam-wall suites at `c2b02fa4`: 204 of 204 (`suites-out.txt`).
+
+**No finding above the bar.** Per change, why it refuses no less than before:
+1. The adverb runs in the account-state patterns and the sign-in branch only match more; an earlier match leaves a hedge less room.
+2. PRODUCT_REPORT, NOUN_READ, ACTOR, STAFF_READER and NAMED_ACTOR only add alternatives; a reader found removes exemptions and adds needs (one exception below the bar, item 1).
+3. The joined lines, apostrophe forms, "it" read as the account, questions that state a fact and `formsOf`: the sentence as written is always one of the forms, and missing reads are added up across all of them.
+4. `NOT_FOUND` passes a sentence only when the old pattern did too and `ofRecord` agrees, so fewer pass.
+5. The lookup check also runs on an account state in any form, and joined lines get a second pass: only more checks.
+6. The request wording controls nothing.
+7. Each new done-claim pattern matches more than the old, and the only way out, a plan word before the match, was before the old match too.
+8. The done participles match more; "Nothing had been changed before but your password has been reset now." is still refused.
+9. The no-word exemption is stricter.
+10. Markup removal reads the unmarked text only (item 2 below the bar).
+11. F1 only adds rules; a name no rule can hold fails closed (known).
+12. F2 (i) refuses all the old check refused and more; no caller catches it to go on with fewer rules.
+13. F3 adds refusals before the old read (`readOwn` opens with O_NOFOLLOW and reads through that handle); `lookups.js` passes the refusal up and `app.js` makes it a problem on the draft; the identities are measured at load as bigint `dev:ino` on both sides, never read from the config file.
+
+Below the bar (confidence): in a comma-less "If" or "Once" opener a "could not check" phrase can cover a claim after it, which the same sentence without the opener already passed (owner decision 14) (2); removing markup can make a plan word ("on`ce` we reset your password."), whose plain form already passed (1); on a volume with inode 0 the directory file is always refused, a denial of service (1).
+
+Not checked by the finder: whether the real CLI applies the new rules (B6b); Linux and Windows; `session.test.js`, `launch.test.js` and the e2e (run at each merge: `breaker-r4/*/merge/suites.txt`). Its note that the devices file is read again at each lookup is wrong: `company.js` `loadCompany` reads `devices.json` once and `fakeMdm` keeps it in memory, as breaker round 5 found too (row 29); a customer not from a company folder has no devices file.

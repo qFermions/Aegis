@@ -22,6 +22,7 @@ const path = require('node:path');
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
 const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { PREFIX } = require('./devices.js');
+const { ruleUnsafe } = require('../../../scripts/eval/judged/backends.js');
 
 class ConfigError extends Error {
   constructor(message) { super(message); this.name = 'ConfigError'; }
@@ -111,6 +112,14 @@ function loadConfig(file) {
   for (const [what, f] of denied) {
     const at = foldCase(effectivePath(f));
     reals.forEach((g, i) => { if (isInside(at, g)) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });
+  }
+  // breaker r1 W3: each of these goes into every session's deny rules, as given and as resolved, and the rule builder
+  // refuses a path a rule cannot hold, which would stop every turn; so it is refused here, by name
+  const named = [['the state folder (stateDir)', raw.stateDir], ['the config file', file], ...customers.flatMap((c) => [
+    ...(c.company ? [[`the company folder of ${c.id}`, c.company.dir], [`the devices file of ${c.id}`, c.company.devicesFile]] : []),
+    [`the directory file of ${c.id}`, c.directory.file], [`the guides folder of ${c.id}`, c.guidesDir]])];
+  for (const [what, p] of named) {
+    if ([path.resolve(p), effectivePath(p)].some(ruleUnsafe)) fail(`${what} has a path a deny rule cannot hold (* ? [ ] { } ( ), a backslash, a control character or a space at the end, as given or as resolved): ${p}`);
   }
   const state = foldCase(effectivePath(raw.stateDir));
   reals.forEach((g, i) => {

@@ -1,0 +1,19 @@
+staged for commit "f6-fix" on wip/b15-cr1 at parent 7cb6845a:
+M	apps/slack/demo/replay.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F6/green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/demo/replay.js
+    ⚠️  WARN  Line 108: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

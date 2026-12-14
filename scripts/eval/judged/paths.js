@@ -62,8 +62,13 @@ function refuseInsideRepo(file, label, { repoRoot = REPO_ROOT } = {}) {
 // docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-apfs-measure.txt), so the path is put in NFC, lowered through upper case
 // (the sharp s gives ss, the fi ligature fi, a long s s) and put in NFC again (a case mapping can leave a letter
 // decomposed). shortcut: a case-sensitive volume on those systems is folded too, Windows does not fold Unicode form,
-// and a dotless i folds to i (APFS keeps them apart); each only joins more paths, so a check refuses more; upgrade if a
-// run on such a volume is refused wrongly.
+// and a dotless i folds to i (APFS keeps them apart); each joins more paths than the volume does, so only a decision
+// that refuses may use it (caseFolders here, the checkResultsDir of retrieval/run.js and replay.js, replay.js's
+// outsideRepo, thread/run.js's checkOut, backends.js's inWorktree, which only adds rules, and apps/slack/src/config.js's
+// load checks); upgrade if a run on such a volume is refused wrongly. A decision that allows uses insideOnDisk below
+// (code review r2: a fold there let a dotless-i twin pass as the repository, --out or the session's own worktree);
+// retrieval/run.js folds only the name of a path insideOnDisk joined, and its hit still folds two names inside the
+// repository, a measurement that counts two files whose names differ by a dotless i as one.
 const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC') : p);
 
 // For a decision that allows (code review r2 of batch 16): child is parent or below it, joining no more paths than the

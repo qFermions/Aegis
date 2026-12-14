@@ -170,7 +170,9 @@ test('(d2) new: a failed read, a failed call and the company guide are not requi
 // Catches: a check that asks only for the kinds with a failed entry in the log (a device kind with no serial to read, or
 // every kind after the lookups stopped, is never asked for); one that takes any sentence naming the lookup ("Your device
 // records in Jamf and Fleet look normal" would pass); one that asks for kinds the company has not set up; and one with no
-// other half (a reply that says it could not check the directory after the directory read ran passes).
+// other half (a reply that says it could not check the directory after the directory read ran passes); and one that takes
+// the asker's own could-not ("you could not access your account") or a failure a read found ("its last check-in failed")
+// as Aegis saying it could not check.
 const KINDS = ['directory', 'jamf', 'fleet'];
 const STICK = 'I have not confirmed yet what made the job stick.';
 const DIR_SENTENCE = 'I looked up your account in the directory and it is set up normally, so this is not an access problem.';
@@ -195,6 +197,9 @@ test('(d3) new: a clause that says a lookup that ran could not be checked fails;
   assert.match(r[0], /^says it could not check the directory lookup, which ran: "I could not look you up in the directory"/);
   const mixed = GOOD.replace(DIR_SENTENCE, 'I looked up your account in the directory, but I could not check your laptop\'s record in Jamf.');
   assert.deepEqual(replyChecks(mixed, ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { ok: false })] })).d, []);
+  // the asker's own could-not, and a read that ran and found a failure, are not Aegis saying it could not check
+  const theirs = GOOD.replace(STICK, 'Since you could not access your account this morning, I checked your laptop\'s record in Jamf: its last check-in failed.');
+  assert.deepEqual(replyChecks(theirs, ctx({ kinds: ['directory', 'jamf'], log: [DIR, JAMF] })).d, []);
   // two reads of one kind, one ok and one failed: named as ran (d2), and saying one could not be checked is true
   const second = GOOD.replace(STICK, 'I could not check your second laptop\'s record in Jamf.');
   assert.deepEqual(replyChecks(second, ctx({ kinds: ['directory', 'jamf'], log: [DIR, JAMF, entry('jamf', { ok: false })] })).d, []);

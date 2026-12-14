@@ -1,0 +1,9 @@
+staged for commit "d3" on wip/b16-rule at parent a83e5ab4:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/task21/green-d3.txt
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

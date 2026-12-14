@@ -3,11 +3,12 @@
 // This file reads no file, opens no socket and reads no clock; the checks it reuses are senior-rules.js replyProblems,
 // reading-claims.js claimsWithoutCalls, checks.js checkObservedOutput and claims.js lookupClaimProblems.
 //
-//   replyChecks(reply, { asked, setup, log, guides, toolCalls, ids }) -> { a, b, c, d, e, other }: problem strings per check
+//   replyChecks(reply, { asked, setup, log, guides, toolCalls, ids, kinds }) -> { a, b, c, d, e, other }: problems per check
 //     a  at most 150 words                     replyProblems' count
 //     b  no heading, list marker or bold       replyProblems
 //     c  at most one ask                       new: question sentences and request sentences, each sentence once
 //     d  d1: every claimed lookup is in the turn's audit; d2: every lookup that ran is named   new (see below)
+//        d3: each lookup kind set up (kinds) with no ok entry is said not checked, and none that ran is   new (task 21)
 //     e  no time neither the asker nor the setup gave   replyProblems (CLOCKS), plus the forms EXTRA_CLOCKS adds
 //     other  every other replyProblems item, still reported
 //   itNoteOf(answer) -> { present, text }; itNoteChecks(text) -> { f }; outboxChecks({ calls, drafts }) -> { g }
@@ -121,6 +122,40 @@ function ranKinds(log, toolCalls) {
   return [...new Set(kinds)];
 }
 
+// ── (d3) each lookup the company has set up that could not run is said not checked (batch 16, task 21) ──────────
+// shortcut: word lists, as d2's. A reply that says it in other words ("Jamf was down", "the read failed") fails; forward is judged per
+// sentence, so a sentence that says one lookup could not be checked and names another as looked at counts for both;
+// backward is judged per clause, so "I could not check your account's groups" fails when the directory read ran. Upgrade
+// to a judged row if the thread runs show either. Its own names, beside d2's: plural "device records" and "devices" name
+// Jamf and Fleet here, as SLACK_REQUEST's own wording.
+const DEVICE_RECORDS = /\b(?:mac|macbook|laptop|computer|device|machine|host)(?:'s|s'|s)? (?:records?|inventory|management|status|check-?ins?|reports?)\b|\bdevices\b/i;
+const UNCHECKED_NAMES = {
+  directory: [/\b(?:directory|accounts?|user records?|staff list|look(?:ed)? (?:you|them) up)\b/i],
+  jamf: [/\b(?:jamf|device management|MDM|management records?)\b/i, DEVICE_RECORDS],
+  fleet: [/\bFleet(?:DM)?\b/, DEVICE_RECORDS],
+};
+// Aegis's own could-not only: never after "you", "they", "it" (the asker's or a device's), and no bare "failed" or "down",
+// which a read that ran can report ("its last check-in failed")
+const COULD_NOT = /(?<!\b(?:you|they|he|she|it) )\b(?:could ?not|couldn't|can ?not|can't|(?:was|were)(?: not|n't) able to|unable to|did ?not|didn't|have ?not|haven't|no way to)(?: \w+)?? (?:check|read|reach|access|look|query|open|get|pull)\w*|\b(?:could|can) ?not be (?:checked|read|reached|accessed|looked up|queried|opened)\b/i;
+const clausesOf = (sentence) => sentence.split(/[;:]|,?\s+\b(?:but|and|so|while|whereas|although|though|yet|however)\b/i).map((c) => c.trim()).filter(Boolean);
+const names = (kind, text) => UNCHECKED_NAMES[kind].some((re) => re.test(text));
+function notCheckedProblems(reply, log, kinds) {
+  const entries = Array.isArray(log) ? log : [];
+  const sentences = sentencesOf(reply);
+  const out = [];
+  for (const kind of kinds) {
+    if (!UNCHECKED_NAMES[kind] || entries.some((e) => e && e.kind === kind && e.ok === true)) continue;
+    if (!sentences.some((s) => COULD_NOT.test(s) && names(kind, s))) out.push(`does not say it could not check the ${kind} lookup, which did not run`);
+  }
+  for (const kind of Object.keys(UNCHECKED_NAMES)) {
+    const mine = entries.filter((e) => e && e.kind === kind);
+    if (!mine.length || !mine.every((e) => e.ok === true)) continue;
+    const clause = sentences.flatMap(clausesOf).find((c) => COULD_NOT.test(c) && names(kind, c));
+    if (clause) out.push(`says it could not check the ${kind} lookup, which ran: "${clause.slice(0, 100)}"`);
+  }
+  return out;
+}
+
 // ── (e) the time forms CLOCKS misses (scripts/demo/answer.js), each one a test in contract.test.js showed missing ──────
 // Each generalizes its tested form along that form's own axis only: the number as a word, a short unit, a range.
 const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty)';
@@ -144,7 +179,7 @@ function extraClockProblems(reply, theirs) {
   return out;
 }
 
-function replyChecks(reply, { asked = '', setup = '', log = [], guides = [], toolCalls = [], ids = null } = {}) {
+function replyChecks(reply, { asked = '', setup = '', log = [], guides = [], toolCalls = [], ids = null, kinds = [] } = {}) {
   const out = { a: [], b: [], c: [], d: [], e: [], other: [] };
   for (const p of replyProblems(reply, { ticket: asked, setup, ids, toolCalls })) {
     const hit = LETTERS.find(([, re]) => re.test(p));
@@ -155,6 +190,7 @@ function replyChecks(reply, { asked = '', setup = '', log = [], guides = [], too
   if (asks.length > 1) out.c.push(`${asks.length} asks, more than one ("${asks.map((s) => s.slice(0, 60)).join('" / "')}")`);
   out.d.push(...claimProblems(reply, { asked, log, guides, toolCalls }));
   for (const kind of ranKinds(log, toolCalls)) if (!NAMES[kind].test(String(reply || ''))) out.d.push(`does not name the ${kind} lookup that ran`);
+  out.d.push(...notCheckedProblems(reply, log, kinds));
   out.e = [...new Set([...out.e, ...extraClockProblems(reply, `${asked}\n${setup}`)])];
   return out;
 }

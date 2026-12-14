@@ -223,6 +223,39 @@ test('breaker r1 W2: two companies with one devices file, reached through a link
   assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && /same devices file/.test(e.message));
 });
 
+// Batch 16, breaker r1 W3: every folder and file the config names goes into a session's deny rules as given and as
+// resolved, and a path holding a character the CLI's matcher reads specially gets a rule for another path. Wrong
+// implementation it catches: no check at load (the config loads and every turn fails at its session's start); the check
+// made on the path as typed only, so a folder reached through a plain-named link loads; a check of the state folder alone,
+// so a guides folder, a directory file, a company folder or the config file with such a name loads. Only characters
+// Windows allows in a name are made here; the rule builder's own test covers * ? and the backslash.
+test('breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link', () => {
+  const cases = {
+    'a state folder': [(c, root) => { c.stateDir = path.join(root, 'state [1]'); return c; }, /state folder \(stateDir\) has a path a deny rule cannot hold/],
+    'a state folder through a plain-named link': [(c, root) => {
+      fs.mkdirSync(path.join(root, 'state (old)'));
+      fs.symlinkSync(path.join(root, 'state (old)'), path.join(root, 'state-link'));
+      c.stateDir = path.join(root, 'state-link');
+      return c;
+    }, /state folder \(stateDir\) has a path a deny rule cannot hold/],
+    'a guides folder': [(c, root) => { fs.mkdirSync(path.join(root, 'guides {a}')); c.customers[0].guidesDir = path.join(root, 'guides {a}'); return c; }, /guides folder of cust-a has a path a deny rule cannot hold/],
+    'a directory file': [(c, root) => { c.customers[1].directory.file = path.join(root, 'people[b].json'); return c; }, /directory file of cust-b has a path a deny rule cannot hold/],
+    'a company folder': [(c, root) => { fs.mkdirSync(path.join(root, 'acme [1]')); c.customers.push({ company: companyFolder(path.join(root, 'acme [1]'), 'C') }); return c; }, /company folder of company-c has a path a deny rule cannot hold/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // the config file itself kept in such a folder
+  const { root, file } = setup();
+  fs.mkdirSync(path.join(root, 'conf (1)'));
+  const moved = path.join(root, 'conf (1)', 'config.json');
+  fs.copyFileSync(file, moved);
+  try { loadConfig(moved); notRefused.push('the config file'); } catch (e) { if (!(e instanceof ConfigError && /config file has a path a deny rule cannot hold/.test(e.message))) notRefused.push('the config file'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: a plain name with a space and signs
+  assert.equal(loadConfig(setup((c, r) => { c.stateDir = path.join(r, 'state 2 a.b-c_d'); return c; }).file).customers.length, 2);
+});
+
 // Code review r1 F1. Wrong implementation it catches: devices settings never compared across customers, so customer B set
 // up with customer A's envPrefix reads A's Jamf or Fleet credentials, or with A's host in other letter case reaches A's
 // tenant; and an envPrefix whose shape is checked only at lookup time, so a config that can read no device loads silently.

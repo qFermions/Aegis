@@ -199,6 +199,35 @@ test('breaker r1 W1: a case folder, a results folder and a denied file inside a 
   }
 });
 
+// Batch 16, breaker r1 W3. Claude Code reads a Read(...) rule with gitignore-style matching, so a path pasted into one
+// unescaped names another path ("acme [1]" gives a rule that matches "acme1"). The CLI's escape syntax cannot be checked
+// from here, so the rule builder refuses such a path (decision: refuse, not escape). Wrong implementations this catches:
+// the path pasted as it is (the code before this fix); a check that misses a character (braces and parentheses are read
+// by the matcher too; a backslash left on a POSIX path escapes the next character); a check of the case folders only, so
+// a results folder, a denied file or the repository's own path goes into a rule unchecked; a check that also refuses the
+// rules' own globs or plain names with spaces and signs (then every session would refuse).
+test('breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-glob-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // none of these needs to exist: the rules are built from the paths alone (Windows cannot name a file with * or ?)
+  const chars = ['*', '?', '[', ']', '{', '}', '(', ')', ...(path.sep === '/' ? ['\\'] : [])];
+  const refused = (fn, what) => assert.throws(fn, /deny rule cannot hold this path/, what);
+  for (const ch of chars) {
+    const p = path.join(root, `acme ${ch}1`);
+    refused(() => backends.readDenyRules(null, [p]), `a case folder with ${ch}`);
+    refused(() => backends.readDenyRules(p), `a results folder with ${ch}`);
+    refused(() => backends.readDenyRules(null, [], REPO_ROOT, [path.join(p, 'directory.json')]), `a denied file with ${ch}`);
+    refused(() => backends.readDenyRules(null, [], p), `a repository root with ${ch}`);
+  }
+  refused(() => backends.readDenyRules(null, [], REPO_ROOT, [path.join(root, 'a\u0007b.json')]), 'a control character');
+  refused(() => backends.readDenyRules(null, [], REPO_ROOT, [path.join(root, 'people.json ')]), 'a space at the end');
+  // the rules' own globs, and plain names with spaces, dots, dashes and other signs, still build
+  const plain = path.join(root, 'acme 1', 'a.b-c_d@e+f,g');
+  const rules = backends.readDenyRules(path.join(root, 'runs'), [plain], REPO_ROOT, [path.join(plain, 'people.json')]);
+  for (const r of [abs(path.join(plain, '**')), abs(path.join(plain, 'people.json')), abs(path.join(root, 'runs', '**'))]) assert.ok(rules.includes(r), r);
+  assert.ok(rules.some((r) => r.endsWith('/aegis-shape-*/**)')) && rules.some((r) => r.endsWith('/docs/aegis/**/evidence/**)')), 'the rules\' own globs');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

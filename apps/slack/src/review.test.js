@@ -358,3 +358,27 @@ test('a draft file copied under another id is refused by every command: nothing 
   assert.match(approve.err, new RegExp(`${vCopy}\\.json is not draft ${vCopy}: it holds draft "${v.draft.id}"`));
   assert.equal(v.outbox.get(v.draft.id).status, 'draft');
 });
+
+// Breaker r3, names: every command that records who, run with a name; refused means exit 1, the name rule's message, and
+// nothing written. A code point list for a reader of a failure.
+const cps = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+async function refusedEverywhere(w, by, rule) {
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  for (const args of [['approve', w.draft.id, '--by', by], ['edit', w.draft.id, '--reply', replyFile, '--by', by], ['clear', w.draft.id, '--by', by], ['reject', w.draft.id, '--by', by]]) {
+    const r = await w.run(args);
+    assert.equal(r.code, 1, `${args[0]} --by [${cps(by)}]: ${r.out}${r.err}`);
+    assert.match(r.err, rule, `${args[0]} --by [${cps(by)}]`);
+  }
+  assert.deepEqual(w.outbox.get(w.draft.id).history.map((h) => `${h.by} ${h.action}`), ['aegis drafted'], `[${cps(by)}]: nothing written`);
+}
+
+// Breaker r3 N1. Wrong implementation it catches: the rule added to the review page and the charter only, each entry point
+// fixed by hand, so review approve --by U+0640 run as a command still approves. A katakana name with U+30FC approves.
+test('review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing', async () => {
+  const w = world();
+  for (const by of ['\u0640', '\u07FA', '\u02D0', '\u30FC', '\u{16F93}']) await refusedEverywhere(w, by, /--by <name>: a name needs at least one letter or digit/);
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u30EB\u30FC\u30B7\u30FC']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u30EB\u30FC\u30B7\u30FC');
+});

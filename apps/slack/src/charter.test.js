@@ -179,3 +179,25 @@ test('allowed: a real name in any script, with an accent or a combining mark, tr
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N1: modifier letters alone, repeated or beside a default-ignorable (U+0640, U+07FA, U+02D0, U+30FC, U+02B0,
+// U+3005, U+A015, U+FF70, U+16F93); and invented names holding one beside other letters (an okina, a katakana long-vowel
+// mark, the repetition mark U+3005, a tatweel), which stay names. The same lists as outbox.test.js.
+const MODIFIER_ONLY = ['\u0640', '\u07FA', '\u02D0', '\u30FC', '\u02B0', '\u3005', '\uA015', '\uFF70', '\u{16F93}', '\u02D0\u02D0\u02D0', ' \u0640\u200B ', '\u30FC\u3164'];
+const WITH_MODIFIER = ['\u02BBIolana Kai', 'Le\u02BBa', '\u30EB\u30FC\u30B7\u30FC', '\u4F50\u3005\u6728 \u30E6\u30A6', '\u0645\u062D\u0640\u0645\u062F'];
+
+// Breaker r3 N1. Wrong implementation it catches: the modifier-letter rule put in who() only (review and the outbox),
+// so named(), which the charter reads decided_by with, still takes U+0640 alone and auto-posting is allowed with no one
+// named. The honest names are still allowed.
+test('refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters', () => {
+  for (const by of MODIFIER_ONLY) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    const result = autoPostAllowed(dir, TEAM);
+    assert.equal(result.allowed, false, shown(by));
+    assert.match(result.reason, /decided_by needs a name with at least one letter or digit/, shown(by));
+  }
+  for (const by of WITH_MODIFIER) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});

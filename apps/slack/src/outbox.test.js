@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { Outbox, OutboxError } = require('./outbox.js');
+const { Outbox, OutboxError, named } = require('./outbox.js');
 
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
@@ -169,5 +169,41 @@ test('a real name in any script approves, and the history keeps it trimmed', () 
   for (const by of NAMES) {
     const { id } = box.add(DRAFT);
     assert.equal(box.approve(id, ` ${by}  `).history.at(-1).by, by, shown(by));
+  }
+});
+
+// Breaker r3 N1: modifier letters (general category Lm) are letters by category that a reader takes for marks: U+0640 the
+// Arabic tatweel, U+07FA the NKo lajanyalan, U+02D0 the length mark, U+30FC the katakana long-vowel mark, and U+02B0,
+// U+3005, U+A015, U+FF70 and U+16F93 (outside the basic plane), alone, repeated, or beside a default-ignorable.
+const MODIFIER_ONLY = ['\u0640', '\u07FA', '\u02D0', '\u30FC', '\u02B0', '\u3005', '\uA015', '\uFF70', '\u{16F93}', '\u02D0\u02D0\u02D0', ' \u0640\u200B ', '\u30FC\u3164'];
+// Names that hold a modifier letter beside other letters (invented): an okina U+02BB before Latin letters, a katakana name
+// with U+30FC, the repetition mark U+3005 in a Japanese family name, a tatweel inside an Arabic name.
+const WITH_MODIFIER = ['\u02BBIolana Kai', 'Le\u02BBa', '\u30EB\u30FC\u30B7\u30FC', '\u4F50\u3005\u6728 \u30E6\u30A6', '\u0645\u062D\u0640\u0645\u062F'];
+
+// Breaker r3 N1. Wrong implementation it catches: a list of the four code points the breaker named (U+0640, U+07FA,
+// U+02D0, U+30FC), so U+02B0, U+3005 or U+16F93 alone still approves and the history names no one.
+test('refused: a name made only of modifier letters, for every change a person makes, and by named()', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && e.message.includes('--by <name>: a name needs at least one letter or digit');
+  for (const by of MODIFIER_ONLY) {
+    assert.equal(named(by), false, `named(${shown(by)})`);
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});
+
+// Breaker r3 N1, the honest control. Wrong implementation it catches: refusing any name that holds a modifier letter, so a
+// person whose name has an okina, a katakana long-vowel mark, the repetition mark U+3005 or a tatweel is refused.
+test('a name holding a modifier letter beside other letters approves, in several scripts', () => {
+  const { box } = outbox();
+  for (const by of WITH_MODIFIER) {
+    assert.equal(named(by), true, `named(${shown(by)})`);
+    const { id } = box.add(DRAFT);
+    assert.equal(box.approve(id, ` ${by} `).history.at(-1).by, by, shown(by));
   }
 });

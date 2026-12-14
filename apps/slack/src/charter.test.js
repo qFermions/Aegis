@@ -220,3 +220,23 @@ test('refused: decided_by that reads as one of the outbox\'s own labels; allowed
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N3: a decided_by holding a control character, a line or paragraph separator or a bidirectional control (the
+// start log prints it in the reason); and invented names spelled with a zero-width non-joiner or joiner, which stay names.
+// The same lists as outbox.test.js, shortened.
+const CONTROL = ['tech-1\n2026-12-13T09:00:00.000Z owner', 'x\u001b[2K\rowner', '\u0000a', 'tech-1\u0085owner', 'tech-1\u2028owner', '\u202Enimda', '\u2066tech-1\u2069'];
+const JOINERS = ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF', '\u0D05\u0D28\u0D4D\u200D\u0D35\u0D30\u0D4D\u200D', '\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2'];
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule put in who() only, so the charter takes a decided_by with
+// a line break and the start log prints a second line under the owner's name. The joiner names stay allowed.
+test('refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner', () => {
+  for (const by of CONTROL) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of JOINERS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});

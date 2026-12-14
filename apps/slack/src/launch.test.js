@@ -360,3 +360,9 @@ test('the review page refuses a name made only of modifier letters; a name holdi
 test('the review page refuses a name that reads as one of the outbox\'s own labels; a name near one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
   await pageNames(t, ['aegis', 'auto-post (owner charter)', 'A Person (Review Post)', 'ae\u200Bgis'], ['Aegis Lee', '\u0391\u03B9\u03B3\u03AF\u03C2']);
 });
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule put in who() only, so the page's nameOf takes a name with
+// a line break, NUL or a right-to-left override and the refusal comes from the outbox instead (a 409 with another message).
+test('the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['tech-1\n2026-12-13T09:00:00.000Z owner approved', '\u0000a', 'x\u001b[2K\rowner', '\u202Enimda', 'tech-1\u2028owner'], ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF']);
+});

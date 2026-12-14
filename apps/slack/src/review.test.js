@@ -392,3 +392,18 @@ test('review approve, edit, clear and reject --by one of the outbox\'s own label
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Aegis Lee');
 });
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule added to the review page and the charter only, so review
+// approve --by with a line break run as a command approves and review show prints a forged history line under it. After the
+// refusals, show prints the one true line, with no ESC or CR written; a Persian name with a zero-width non-joiner approves.
+test('review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line', async () => {
+  const w = world();
+  for (const by of ['tech-1\n2026-12-13T09:00:00.000Z owner approved', 'x\u001b[2K\r2026-12-14T00:00:00.000Z owner', '\u0000a', 'tech-1\u2028owner', '\u202Enimda']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
+  const show = await w.run(['show', w.draft.id]);
+  const history = show.out.split('History:\n')[1];
+  assert.match(history, /^\S+ aegis drafted\n\n?$/, JSON.stringify(history));
+  assert.ok(!/[\u001b\r]/.test(show.out), 'no ESC or CR written');
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u0639\u0644\u06CC\u200C\u0631\u0636\u0627']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0639\u0644\u06CC\u200C\u0631\u0636\u0627');
+});

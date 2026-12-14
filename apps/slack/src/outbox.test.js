@@ -269,3 +269,41 @@ test('a name near one of the outbox\'s labels but not one approves, in several s
     assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
   }
 });
+
+// Breaker r3 N3: control characters (general category Cc: C0, DEL and C1, so a line feed, a carriage return, ESC, NUL,
+// BEL, TAB, NEL), the line and paragraph separators U+2028 and U+2029, and the bidirectional controls U+202A to U+202E
+// and U+2066 to U+2069. A line break in a name prints a second history line in review show; a right-to-left override
+// shows a name reversed.
+const CONTROL = ['tech-1\n2026-12-13T09:00:00.000Z owner approved', 'tech-1\r2026-12-13T09:00:00.000Z owner', 'x\u001b[2K\r2026-12-14T00:00:00.000Z owner', '\u0000a', 'tech-1\u0007', 'tech\t1', 'tech-1\u007F', 'tech-1\u0085owner', 'tech-1\u009B2K', 'tech-1\u2028owner', 'tech-1\u2029owner', '\u202Enimda', 'tech\u202A1', '\u202Btech-1', 'tech\u202C1', '\u202Dtech-1', '\u2066tech-1\u2069', '\u2067tech-1', '\u2068tech-1'];
+// Invented names that hold a zero-width non-joiner (U+200C) or joiner (U+200D), as Persian, Sinhala, Malayalam and Bengali
+// spelling does: format characters, but not controls, and part of the name.
+const JOINERS = ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF', '\u0D05\u0D28\u0D4D\u200D\u0D35\u0D30\u0D4D\u200D', '\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2'];
+const isControl = /--by <name>: a name holds no control character, line break or bidirectional control/;
+
+// Breaker r3 N3. Wrong implementation it catches: refusing line breaks only (LF, CR, U+2028, U+2029), so ESC, NUL, a C1
+// control or a right-to-left override still goes into the history as it is.
+test('refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named()', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && isControl.test(e.message);
+  for (const by of CONTROL) {
+    assert.equal(named(by), false, `named(${shown(by)})`);
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});
+
+// Breaker r3 N3, the honest control. Wrong implementation it catches: refusing every format character (general category
+// Cf), so a name spelled with a zero-width non-joiner or joiner is refused.
+test('a name holding a zero-width joiner or non-joiner approves, in several scripts', () => {
+  const { box } = outbox();
+  for (const by of JOINERS) {
+    assert.equal(named(by), true, `named(${shown(by)})`);
+    const { id } = box.add(DRAFT);
+    assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
+  }
+});

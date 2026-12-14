@@ -21,3 +21,14 @@ claims.js on whole answers, contract d with logs whose reads found everything or
 and newly passes nothing (- 0) in every section. Its "~" rows are answers refused both before and after, where the line
 join adds reasons; K5-corpus-tilde.txt lists every added reason (tilde.js): each is a joined line in an answer or an
 evidence file the check already refused for the same words on their own lines (code and YAML lines, quoted corpus rows).
+
+K6 (K6-corpus.txt, K6-corpus-extra.txt): 1 line beyond K1's, in the per-line sections with an empty log (claims.js and
+contract d); the slots and asker replies: 0; the extra delta: + 0 and - 0 in every section.
++ batch15/demo/t2-update-loop-2.txt: "Jamf still holds the old macOS version and the old update state."
+  A real claim of what a Jamf read found ("holds the old macOS version"). Against its own draft's log, which holds a
+  found Jamf read, it is backed: the batch 15 drafts section shows t2-update-loop-2 at 1 problem before and after.
+  With a log whose reads found nothing it is now "states what a lookup found, and that read found nothing" (the one "~"
+  line in K6-corpus-extra.txt), which is true of that sentence.
+  The first fix let "holds" and "confirmed" stand up to 200 characters after the product, as the old verbs do, and newly
+  refused two honest lines whose verb had another subject ("the log holds a jamf read", "a Jamf ... command the Mac never
+  confirmed back"); the new verbs now count only right after the product or its record (K6-corpus.txt is that run).

@@ -63,13 +63,20 @@ const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
 // breaker round 1 of batch 16, C5: "turned up" (not "turned up nothing" or "no ...") and "agrees" report a read too
-const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
-const ACTOR = /\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged)\b/i;
+// breaker round 3 of batch 16, K6: "holds", "contains", "displays", "indicates", "confirms" and "has your" report a read
+// too, right after the product or its record ("Jamf still holds the old version"); further off, their subject is often
+// another ("the log holds a jamf read", "a Jamf command the Mac never confirmed")
+const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?(?:\s+(?:still|also|now|already|currently|only|records?|inventory|entry))*\s+(?:holds|held|contains|contained|displays|displayed|indicates|indicated|confirms|confirmed|ha[sd] (?:your|you))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
+// K6: a read said as a noun ("had a look", "took a quick look", "gave it a check"), in the past only, after its reader
+const NOUN_READ = String.raw`(?:had|took|gave(?: it| them)?|did|made)\s+(?:(?:a|an|another|one more|some)\s+)?(?:(?:quick|brief|closer|fresh|second|first|proper)\s+)?(?:look|peek|glance|check|search|lookup|query|scan|review|read)`;
+const ACTOR = new RegExp(String.raw`\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged|${NOUN_READ})\b`, 'i');
 // a read in the passive, or by a named team or tool; the names are case-sensitive, so "it checked in" is not IT
 const READ_VERB = String.raw`(?:checked(?![- ]in\b)|looked(?: up| at| into)?|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled(?: up)?|found|searched|ran|tested|scanned|pinged)`;
 const PASSIVE = new RegExp(String.raw`\b(?:was|were|has been|have been|had been)\s+(?:(?:also|just|already|now|first|then)\s+)?${READ_VERB}\b`, 'i');
-// breaker round 1 of batch 16, C4: a bare team too ("The team checked Fleet", "Our team checked Jamf"), not the asker's own
-const NAMED_ACTOR = new RegExp(String.raw`(?:\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?|(?<!\b[Yy]our )\b[Tt]eam)\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw)\b`);
+// breaker round 1 of batch 16, C4: a bare team too ("The team checked Fleet", "Our team checked Jamf"), not the asker's own;
+// round 3, K6: IT staff with "the", "our", "a" or "one of" ("The IT folks", "A technician"), and someone or somebody
+const STAFF_READER = String.raw`\b(?:[Tt]he|[Oo]ur|[Aa]n?|[Oo]ne of (?:the|our))\s+(?:IT\s+)?(?:folks|people|crew|guys|technicians?|techs?|admins?|administrators?|engineers?|staff|colleagues?)|\bIT\s+(?:folks|people|crew|guys)|\b[Ss]ome(?:one|body)`;
+const NAMED_ACTOR = new RegExp(String.raw`(?:\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?|(?<!\b[Yy]our )\b[Tt]eam|${STAFF_READER})\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw|${NOUN_READ})\b`);
 
 const NEG = String.raw`(?:could not|couldn't|cannot|can't|can not|did not|didn't|do not|don't|does not|doesn't|have not|haven't|has not|hasn't|had not|hadn't|was not able to|wasn't able to|were not able to|weren't able to|am not able to|am unable to|was unable to|were unable to|unable to|not able to|never|have no way to|had no way to)`;
 const NOT_MADE_VERB = String.raw`(?:check(?:ed)?(?![- ]in\b)|look(?:ed)?|read|access(?:ed)?|reach(?:ed)?|quer(?:y|ied)|confirm(?:ed)?|verif(?:y|ied)|run|ran|pull(?:ed)?|open(?:ed)?|search(?:ed)?|say|tell|know)`;

@@ -1,0 +1,13 @@
+$ git log -1 --format=%B 91afa3cc; git log -1 --format=%B 41813d01   (the Co-Authored-By trailer lines left out: the pre-commit scan reads their address as personal data)
+== 91afa3cc
+merge(batch 15): code review round 1 fixes from wip/b15-cr1: F1 (one Jamf or Fleet envPrefix or host for two customers refused at load), F2 (a thread_broadcast reply continues its thread), F3 (clear keeps the lock of a post still running), F4 (a failed IT note on an auto post is logged), F5 (edit, approve and reject refused while a post holds the lock), F6 (the demo refuses a --max-usd that is not a number above 0), F7 (turn limits read from ask-aegis.js), F8 (a failed thread record after an auto post is logged as that), each with a red test first
+
+Suites at the merge: Slack unit 112 of 112, e2e 28 of 28, ask-aegis and judged 232 of 232 (docs/aegis/demo/evidence/batch15/code-review-r1/merge/suites.txt).
+
+
+== 41813d01
+merge(batch 15): batch 14's pushed head 9f8de1d2 into the batch 15 boss branch, so batch 15's pull request stacks on batch 14's; checks.md keeps both sections in batch order (14, then 15)
+
+Suites at the merge: Slack unit, ask-aegis, judged, scripts/dev, replay, retrieval, rules register and demo wiring 406 of 406; e2e 28 of 28 (docs/aegis/demo/evidence/batch15/merge-b14-9f8d/suites.txt).
+
+

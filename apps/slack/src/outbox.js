@@ -42,6 +42,10 @@ const nameProblem = (v) => {
   return label ? `"${label}" is the outbox's own label for a change no person made, not a person's name` : '';
 };
 const named = (v) => !nameProblem(v);
+// breaker r4 F: text from an asker, a model or a directory, written for a terminal with each character it would act on
+// shown as <U+XXXX>: every control but tab (line breaks too), the line and paragraph separators, the bidirectional
+// controls, U+206A to U+206F and U+FFF9 to U+FFFB
+const visible = (s) => String(s).replace(/(?!\t)[\p{Cc}\u{2028}\u{2029}\p{Bidi_Control}\u{206A}-\u{206F}\u{FFF9}-\u{FFFB}]/gu, (c) => `<U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}>`);
 const who = (by) => {
   const why = nameProblem(by);
   if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
@@ -195,4 +199,4 @@ class Outbox {
   }
 }
 
-module.exports = { Outbox, OutboxError, named };
+module.exports = { Outbox, OutboxError, named, visible };

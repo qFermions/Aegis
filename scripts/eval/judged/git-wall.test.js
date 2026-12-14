@@ -228,19 +228,33 @@ test('breaker r1 W3: a path holding a character the matcher or the rule syntax r
   assert.ok(rules.some((r) => r.endsWith('/aegis-shape-*/**)')) && rules.some((r) => r.endsWith('/docs/aegis/**/evidence/**)')), 'the rules\' own globs');
 });
 
-// Batch 16, breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so
-// a rule built from one spelling did not name the other. Wrong implementation this catches: only the NFC form added, so
-// a path given in NFC (the company folder, the config file below) gets no NFD rule.
-test('breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms', (t) => {
+// Batch 16, breaker r2 A5, then breaker r3 W3: the Mac opens a path under its NFC and its NFD spelling alike, and a rule
+// names characters. A5 wrote each rule in both forms, but a name with two such letters opens under every mix of the two
+// (one letter composed, the other not), and no list of rules names them all; so a path whose NFC and NFD forms differ gets
+// no rule at all: readDenyRules refuses it, naming the path, as it refuses a glob character (breaker r1 W3). Wrong
+// implementation this catches: a path refused only when it is not already NFC (p !== p.normalize('NFC')), so a name given
+// in NFC, as most tools write it, still builds its two rules and the mixed spellings stay open.
+test('breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it', (t) => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-form-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const nfc = path.join(root, 'café');
-  const nfd = path.join(root, 'café');
-  const rules = backends.readDenyRules(path.join(nfd, 'runs'), [path.join(nfc, 'company')], REPO_ROOT, [path.join(nfd, 'directory.json'), path.join(nfc, 'aegis-slack.json')]);
-  for (const base of [nfc, nfd]) {
-    for (const f of [path.join(base, 'runs', 'r1', 'run.json'), path.join(base, 'company', 'devices.json'), path.join(base, 'directory.json'), path.join(base, 'aegis-slack.json')]) assert.ok(denies(rules, f), f);
+  const nfc = path.join(root, 'r\u00e9sum\u00e9');
+  const nfd = path.join(root, 're\u0301sume\u0301');
+  const cases = {
+    'a run folder in NFD': () => backends.readDenyRules(path.join(nfd, 'runs')),
+    'a run folder in NFC': () => backends.readDenyRules(path.join(nfc, 'runs')),
+    'a case folder in NFC': () => backends.readDenyRules(null, [path.join(nfc, 'company')]),
+    'a denied file in NFD': () => backends.readDenyRules(null, [], REPO_ROOT, [path.join(nfd, 'directory.json')]),
+    'a denied file in NFC': () => backends.readDenyRules(null, [], REPO_ROOT, [path.join(nfc, 'aegis-slack.json')]),
+  };
+  const notRefused = Object.entries(cases).filter(([, build]) => {
+    try { build(); return true; } catch (e) { return !/a deny rule cannot hold this path \(its letters have more than one Unicode spelling.*r(e\u0301|\u00e9)sum/.test(e.message); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these built its rules, or was refused for another reason');
+  // still built: letters with one spelling only (no composed form), beside the ASCII control in the test above
+  for (const one of ['Stra\u00dfe', '\u6587\u6863']) {
+    const rules = backends.readDenyRules(null, [path.join(root, one)]);
+    assert.ok(rules.includes(abs(path.join(root, one, '**'))), one);
   }
-  assert.equal(new Set(rules).size, rules.length, 'each rule once');
 });
 
 // Batch 16, breaker r2 B1: on a volume that ignores case, a company folder inside a linked worktree can be given with the

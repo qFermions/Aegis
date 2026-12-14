@@ -278,8 +278,9 @@ test('breaker r2 A5: one folder or file spelled in NFC and in NFD is one place t
     try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
   }).map(([name]) => name);
   assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
-  // still allowed: a guides folder with an accent, spelled one way, beside the other customer's
-  assert.equal(loadConfig(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file).customers.length, 2);
+  // a guides folder with an accent, spelled one way, beside the other customer's: allowed by A5, refused since breaker r3
+  // W3, since its name opens under spellings no deny rule names (the W3 test below)
+  refused(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file, /guides folder of cust-a has letters with more than one Unicode spelling/);
 });
 
 // Batch 16, breaker r1 W3: every folder and file the config names goes into a session's deny rules as given and as
@@ -387,4 +388,39 @@ test('breaker r3 W1: a folder or file given under another spelling of a guides f
   fs.mkdirSync(path.join(own, 'state'));
   fs.writeFileSync(path.join(own, 'config.json'), JSON.stringify({ stateDir: path.join(own, 'state'), customers: [{ company: path.join(REPO_ROOT, 'config', 'demo-company') }] }));
   assert.equal(loadConfig(path.join(own, 'config.json')).customers.length, 1);
+});
+
+// Batch 16, breaker r3 W3: a name with two composed letters opens on the Mac under every mix of their NFC and NFD forms,
+// and every folder and file the config names becomes a deny rule, which cannot name them all; so such a path is refused at
+// load, by name, as given and as resolved, as breaker r1 W3 refuses a glob character. Wrong implementation it catches: the
+// check made on the path as typed only, so a state folder reached through a plain-named link loads; and a check for a path
+// not already in NFC only, so a name typed in NFC (most tools write that form) loads.
+test('breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link', () => {
+  const nfc = (s) => s.normalize('NFC');
+  const nfd = (s) => s.normalize('NFD');
+  const cases = {
+    'a state folder in NFC': [(c, root) => { c.stateDir = path.join(root, nfc('\u00e9tat')); return c; }, /state folder \(stateDir\) has letters with more than one Unicode spelling/],
+    'a state folder through a plain-named link': [(c, root) => {
+      fs.mkdirSync(path.join(root, nfc('\u00e9tat-old')));
+      fs.symlinkSync(path.join(root, nfc('\u00e9tat-old')), path.join(root, 'state-link'));
+      c.stateDir = path.join(root, 'state-link');
+      return c;
+    }, /state folder \(stateDir\) has letters with more than one Unicode spelling/],
+    'a guides folder in NFD': [(c, root) => { fs.mkdirSync(path.join(root, nfd('guides-\u00e9'))); c.customers[0].guidesDir = path.join(root, nfd('guides-\u00e9')); return c; }, /guides folder of cust-a has letters with more than one Unicode spelling/],
+    'a directory file in NFC': [(c, root) => { c.customers[1].directory.file = path.join(root, nfc('people-\u00fc.json')); return c; }, /directory file of cust-b has letters with more than one Unicode spelling/],
+    'a company folder in NFC': [(c, root) => { fs.mkdirSync(path.join(root, nfc('soci\u00e9t\u00e9'))); c.customers.push({ company: companyFolder(path.join(root, nfc('soci\u00e9t\u00e9')), 'C') }); return c; }, /company folder of company-c has letters with more than one Unicode spelling/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // the config file itself kept in such a folder
+  const { root, file } = setup();
+  fs.mkdirSync(path.join(root, nfc('r\u00e9glages')));
+  const moved = path.join(root, nfc('r\u00e9glages'), 'config.json');
+  fs.copyFileSync(file, moved);
+  try { loadConfig(moved); notRefused.push('the config file'); } catch (e) { if (!(e instanceof ConfigError && /config file has letters with more than one Unicode spelling/.test(e.message))) notRefused.push('the config file'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: plain names, and names whose letters have one spelling only (no composed form)
+  assert.equal(loadConfig(setup().file).customers.length, 2);
+  assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, 'Stra\u00dfe')); c.customers[0].guidesDir = path.join(r, 'Stra\u00dfe'); c.stateDir = path.join(r, '\u6587\u6863'); return c; }).file).customers.length, 2);
 });

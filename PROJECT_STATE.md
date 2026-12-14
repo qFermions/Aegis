@@ -1,6 +1,6 @@
 # Aegis project state
 
-## Now (2026-12-13; batches 13 to 16 as stacked draft pull requests; every model and thread number simulated)
+## Now (2026-12-14; batches 13 to 16 as stacked draft pull requests; every model and thread number simulated)
 
 Aegis advises; humans execute (`PRODUCT_CONTRACT.md`). `main` is at `16bc70f6` (batch 12d, PR #21, merged 2026-11-19); nothing from batches 13 to 16 is merged.
 
@@ -18,6 +18,7 @@ The 41 failures are the same names at every head and in batch 12's baseline (`do
 - Development-plane worker cards with pinned models; the breaker's Bash runs only `node --test` (141); the rules register (143); the wording replay test (144).
 - The Slack front door in simulation: every reply and IT note is a draft in a local outbox until a person approves it; the auto-post switch is off and refuses to turn on without a charter line in `config/charter.json` naming one test workspace (145, 153); read-only lookups run before the answer; guides and attachments stay with their customer; the Google stack through the same path with scripted sessions (146).
 - The reply contract, checks (a) to (g), on every draft (147); 30 invented threads and the thread runner (148); the demo company and the review page drafted through the launcher's entry point (151, partial: the `.cmd` file was never double-clicked on Windows).
+- Five breaker rounds on the front door: no draft left the outbox without approval and auto-post never turned on without the charter line; every other break was fixed with a red test first or is an owner decision (154, partial).
 
 **Not verified, waiting on the owner's `claude auth login`** (the CLI login ended on 2026-12-13, so every model session fails):
 - Batch 13's judged dev runs, part 2: run 1 stands at 10 PASS of 36 judged, run 2 at 6 of 35, of 82 cases (140).
@@ -26,7 +27,7 @@ The 41 failures are the same names at every head and in batch 12's baseline (`do
 
 **Never done by this repository:** any connection to a real Slack workspace (no token, no install; `docs/aegis/slack/owner-setup.md` lists the owner's 15 steps), any write to a tenant, any message to a person.
 
-**Open risks:** the senior specialist (Fable) is at its usage limit until 2026-12-15 11:00 Pacific; the session wall does not catch hard links and does not check `claudeMdExcludes` paths; a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
+**Open risks:** the senior specialist (Fable) is at its usage limit until 2026-12-15 11:00 Pacific; the session wall's spellings and links rest on how the CLI matches a deny rule, untested until a real session (batch 16 report, decisions 23 and 26), and it does not check `claudeMdExcludes` paths; the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
 
 **Map and decisions:** `docs/aegis/capability-map.md`, 154 rows: 88 verified now, 20 partial, 46 implemented but unverified, none missing. Open owner decisions: each batch report's list, combined in `docs/aegis/demo/evidence/batch16/report.md`. Live task claims: `node scripts/dev/claim.js list`.
 

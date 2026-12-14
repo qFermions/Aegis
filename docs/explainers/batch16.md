@@ -34,8 +34,11 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 
 ## Attacks tried (task 23)
 
-- Three breakers tried 50 inputs after the main merge. 40 held. Of the 10 that broke, the outbox one (a copied draft file could be posted twice) and the four gaps in the session's read wall are fixed, each with a failing test first; the five ways to phrase a claimed lookup or change past the claim checks are with their builder.
-- None got a draft out of the outbox without approval or turned auto-post on.
+- Five rounds of breakers, one after each fix round, on the six targets. Each attack was a small test on invented inputs; none touched a real system.
+- Held in every round: no draft left the outbox without a person's approval, and auto-post never turned on without the charter line.
+- Fixed, each with a failing test first: a copied draft posted twice; a name that hid itself or read as the outbox's own label; a reply or file name that drew a fake "approved" row on the review screen; two changes at once losing one; another customer's files read through a hard link, another spelling of a path, or a file moved in after start; many ways to word a check that never ran or a change that was made.
+- Round 5, the last: one flaw in the wall fix and two in the claims fix's own logic were fixed; the rest it found are new variations, left for you.
+- Left for you (report decisions 12, 14, 23, 26 to 28): the claim checks are word lists, and each round found the next word; some spellings the Mac accepts for a path depend on how the CLI matches its rules, which one real session can test; a page moved into a customer's guides folder after start is still read; two people clearing the same stuck post at the same moment can post it twice.
 
 ## What is still open
 

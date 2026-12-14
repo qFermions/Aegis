@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -95,8 +95,8 @@ const NOT_FOUND = { test: (s) => {
 // clause that claims a read is still held to the log
 const CLAUSE = new RegExp(`${SPLIT_REASON.source}|\\s+and\\s+(?=(?:\\w+\\s+)?(?:no|not|never)\\b|\\w+n't\\b)`);
 
-// breaker round 4, K11b: that "so" clause is freed only when it states no found state either ("not managed yet",
-// "unmanaged"); "..., so it is enrolled" states what the read found
+// breaker round 4, K11b: that "so" clause is freed only when it negates a state ("not managed yet", "unmanaged");
+// breaker round 5, B: and only when every state it names is negated (claims.js negatedOnly): "enrolled, not retired"
 const NEGATED = /\b(?:no|not|never|nothing|none)\b|n't\b|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b/i;
 
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
@@ -110,7 +110,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
     const notRun = lookupClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {

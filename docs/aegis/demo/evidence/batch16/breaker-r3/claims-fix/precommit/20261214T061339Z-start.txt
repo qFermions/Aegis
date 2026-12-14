@@ -1,0 +1,11 @@
+staged for commit "start" on wip/b16-br3-claims at parent 293eb306:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/delta-control.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/probe-before.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/probe-r3.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/rows.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

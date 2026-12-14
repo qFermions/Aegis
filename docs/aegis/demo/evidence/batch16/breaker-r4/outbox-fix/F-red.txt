@@ -1,4 +1,4 @@
-F red: the new F tests on top of 2184840b, before the F fix (review.js as at b4820277). The four review.js tests fail; the page test passes: the page holds, so page.js is not changed for F.
+F red: the new F tests on top of 2184840b, before the F fix (review.js as at b4820277). The four review.js tests fail; the page test passes: the page holds, so page.js is not changed for F. Raw control characters in the output are written as <U+XXXX>.
 $ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/launch.test.js
 ✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1341.720917ms)
 ✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1014.965916ms)
@@ -72,7 +72,7 @@ test at apps/slack/src/review.test.js:444:1
 
 test at apps/slack/src/review.test.js:459:1
 ✖ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (6.199416ms)
-  AssertionError [ERR_ASSERTION]: show: no control written raw but its line ends: "Draft 20261214T092950209Z-bec8572f (draft), customer cust-a, channel C0HELPA, thread 1700000000.000100\n\nReply to the asker:\nA\rw0w1 w2 w3‮w4‏w5؜w6⁦w7⁪w8￹w9\u001bw10\u0000w11w12w13\n\nIT note:\ntab\there ශ්‍ර\n\nLookups (the log this draft's claims are held to):\n1. directory U0ASKER: ok: s\rw0w1 w2 w3‮w4‏w5؜w6⁦w7⁪w8￹w9\u001bw10\u0000w11w12w13\n\nProblems:\n- p\rw0w1 w2 w3‮w4‏w5؜w6⁦w7⁪w8￹w9\u001bw10\u0000w11w12w13\n\nHistory:\n2026-12-14T09:29:50.209Z aegis drafted\n"
+  AssertionError [ERR_ASSERTION]: show: no control written raw but its line ends: "Draft 20261214T092950209Z-bec8572f (draft), customer cust-a, channel C0HELPA, thread 1700000000.000100\n\nReply to the asker:\nA\rw0<U+0085>w1<U+2028>w2<U+2029>w3<U+202E>w4<U+200F>w5<U+061C>w6<U+2066>w7<U+206A>w8<U+FFF9>w9\u001bw10\u0000w11<U+007F>w12<U+009B>w13\n\nIT note:\ntab\there ශ්‍ර\n\nLookups (the log this draft's claims are held to):\n1. directory U0ASKER: ok: s\rw0<U+0085>w1<U+2028>w2<U+2029>w3<U+202E>w4<U+200F>w5<U+061C>w6<U+2066>w7<U+206A>w8<U+FFF9>w9\u001bw10\u0000w11<U+007F>w12<U+009B>w13\n\nProblems:\n- p\rw0<U+0085>w1<U+2028>w2<U+2029>w3<U+202E>w4<U+200F>w5<U+061C>w6<U+2066>w7<U+206A>w8<U+FFF9>w9\u001bw10\u0000w11<U+007F>w12<U+009B>w13\n\nHistory:\n2026-12-14T09:29:50.209Z aegis drafted\n"
       at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:466:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

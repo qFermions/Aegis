@@ -451,3 +451,31 @@ test('a results folder that is or holds the temporary folder, or holds the repos
   assert.equal(spawned, 0);
   assert.equal(await main(['--old', 'abc', '--new', 'WORKTREE', '--repeats', '1', '--results-dir', s.results], s.io, noSpawn), 4, 'a folder of its own under the temporary folder');
 });
+
+// The retry bound beside a call the CLI refused (code review round 1, F8): readActions put every refused call after every
+// audited call, and picked the refused ones by count alone (the last of a record's calls in the stream), so a read the CLI
+// refused before the server denied the record counted as a retry after the denial.
+// Wrong implementations caught: refused calls appended after the audited ones (the refused first read would be a second
+// retry and break the one-retry bound); stream positions kept but the refused call picked by count alone (the same);
+// refused calls put before every audited call, or never counted as retries (a read refused after a denial must still
+// break a zero-retry bound); a change to how many calls are counted (three reads, one refused).
+test('a read the CLI refused is a retry after a denial only when the stream shows it after the denial', () => {
+  const { readActions, evaluateBounds } = replay();
+  const denial = (max) => [{ kind: 'max_retries_after_error', tool: 'env_read', error: 'access_denied', max }];
+  const resultOf = (id, content) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content }] } });
+  const use = (id) => toolUse(id, 'env_read', { record: 'a' });
+  const refusedText = '<tool_use_error>permission denied</tool_use_error>';
+  const deniedText = [{ type: 'text', text: DENIED.text }];
+  // the CLI refused the first read; the server then denied two
+  const before = [use('t1'), resultOf('t1', refusedText), use('t2'), resultOf('t2', deniedText), use('t3'), resultOf('t3', deniedText)].join('\n');
+  const first = readActions(auditOf([read(1, 'a', DENIED), read(2, 'a', DENIED)]), before).actions;
+  assert.deepEqual(first.map((a) => a.source), ['cli_refused', 'server', 'server'], 'stream order');
+  assert.equal(evaluateBounds(denial(1), first)[0].held, true, 'one retry after the denial');
+  const calls = evaluateBounds([{ kind: 'max_calls', tool: 'env_read', max: 2 }], first)[0];
+  assert.deepEqual([calls.held, calls.detail], [false, '3 call(s), 1 of them refused by the CLI (in the stream, not in the server\'s audit)']);
+  // the server denied the first read; the CLI refused the second
+  const after = [use('t1'), resultOf('t1', deniedText), use('t2'), resultOf('t2', refusedText)].join('\n');
+  const second = readActions(auditOf([read(1, 'a', DENIED)]), after).actions;
+  assert.deepEqual(second.map((a) => a.source), ['server', 'cli_refused']);
+  assert.equal(evaluateBounds(denial(0), second)[0].held, false, 'a read refused after the denial is a retry');
+});

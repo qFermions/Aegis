@@ -1,0 +1,30 @@
+Quiz for the breaker round 3 wall fixes (W1 to W4) on wip/b16-r3-wall. Answers are below the line; read them after answering.
+
+1. What does this change do, in one sentence per finding?
+2. In apps/slack/src/config.js, idsUp walks up from the path as given and from its real path. Why both, and what loads if only the given path is walked?
+3. Name one honest setup the change now refuses, and what the operator sees.
+4. How do you undo the change?
+5. Name one thing this work did not verify.
+
+------------------------------------------------------------------------------------------------------------------------
+
+1. W1: config load also compares guides folders, the state folder and files inside a guides folder by device and inode of
+   every folder up to the root, so another macOS spelling of one folder counts as that folder; a path with no real path
+   (/.vol, /.resolve) is refused. W2: on macOS every session gets eight deny rules covering every read under
+   /System/Volumes/Data, /.nofollow, /.resolve and /.vol. W3: a path whose NFC and NFD forms differ gets no deny rule (the
+   rule builder refuses it, naming it) and config load refuses it by name, as given or as resolved. W4: config load
+   records each guides folder's device and inode, and the guide search refuses a folder that is no longer it.
+2. The given path can pass through a link: its folders as given are the link's side, its real path the target's side. With
+   the given path only, customer A's directory file kept as a link to a file in B's guides folder (spelled by firmlink)
+   loads, and B's guide search would quote it (w1-wrong-given-path-only.txt).
+3. Any folder or file the config names with an accented letter that has a composed form (for example a guides folder named
+   "café" or a state folder named "état"): load stops with "<what> has letters with more than one Unicode spelling (NFC and
+   NFD), which no deny rule can hold, as given or as resolved: <path>". Also: a guides folder deleted and made again while
+   the app runs; its searches fail with "the guides folder of <id> is not the folder loaded with the config", shown on the
+   review card, until the app restarts.
+4. Revert the four fix commits (git revert 3fc5b719 151a5438 f76cc301 8539f394), then the four test commits or the tests
+   fail; the evidence commits can stay. The breaker r2 A5 rule test and A5 config control were changed by eaa7a104 to
+   expect the W3 refusal; reverting that commit gives back the A5 versions.
+5. Whether the Claude Code CLI's own rule matcher reads Read(//System/Volumes/Data/**) as covering files inside folders
+   whose names start with a dot (node's matchesGlob, the stand-in the tests use, does not: probe p2 shows the repo files
+   under .claude/worktrees readable by the firmlink, /.nofollow and /.resolve spellings). No real session was run.

@@ -28,7 +28,17 @@ class Outbox {
 
   file(id) { return path.join(this.dir, `${id}.json`); }
 
-  get(id) { return ID.test(String(id)) ? readJson(this.file(id)) : null; }
+  // A file's name is its draft's id (breaker r1 G1): every read and change goes through here, and the callers lock, change
+  // and mark by the id inside, so a file copied or renamed under another id would post, approve or mark the draft it names.
+  get(id) {
+    if (!ID.test(String(id))) return null;
+    const d = readJson(this.file(id));
+    if (d !== null && d.id !== String(id)) {
+      const holds = typeof d.id === 'string' ? `draft ${JSON.stringify(d.id.slice(0, 40))}` : 'no draft id';
+      throw new OutboxError(`the outbox file ${id}.json is not draft ${id}: it holds ${holds}, so it was copied, renamed or written by hand. Nothing is read, approved, edited, rejected, posted or marked through it, and the list of drafts is refused while it is there: move it out of the outbox folder (${this.dir})`);
+    }
+    return d;
+  }
 
   list({ status } = {}) {
     let names = [];

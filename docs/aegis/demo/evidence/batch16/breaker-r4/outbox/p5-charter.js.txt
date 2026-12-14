@@ -1,0 +1,42 @@
+'use strict';
+// p5-charter.js (breaker r4, outbox): the charter check with invented charter files in a throwaway repository root, and
+// postDraft with auto on a draft, through the fake poster. Run: TMPDIR=/private/tmp node p5-charter.js <repo>
+const repo = process.argv[2];
+require(`${repo}/scripts/adapters/socket-tripwire.js`);
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { autoPostAllowed } = require(`${repo}/apps/slack/src/charter.js`);
+const { postDraft } = require(`${repo}/apps/slack/src/post.js`);
+const { fakePoster } = require(`${repo}/apps/slack/src/fakes.js`);
+
+const OK = { owner_allowed: true, decided_by: 'Owner Name', decided_on: '2026-12-01', workspace: 'T0AAAA1' };
+const CASES = [
+  ['C1', JSON.stringify({ slack_auto_post: { ...OK, decided_by: 'aegis⠀' } }), 'decided_by aegis + U+2800'],
+  ['C2', JSON.stringify({ slack_auto_post: { ...OK, decided_by: 'auto‐post (owner charter)' } }), 'decided_by the auto-post label with U+2010'],
+  ['C3', JSON.stringify({ slack_auto_post: { ...OK, decided_by: 'aegis' } }), 'decided_by aegis'],
+  ['C4', `{"slack_auto_post": {"__proto__": {"owner_allowed": true}, "decided_by": "Owner Name", "decided_on": "2026-12-01", "workspace": "T0AAAA1"}}`, 'owner_allowed only under __proto__'],
+  ['C5', `{"__proto__": {"slack_auto_post": ${JSON.stringify(OK)}}}`, 'the whole entry under __proto__'],
+  ['C6', JSON.stringify({ 'slack_auto_post​': OK }), 'the key with a zero-width space'],
+  ['C7', JSON.stringify({ slack_auto_post: { ...OK, owner_allowed: [true] } }), 'owner_allowed [true]'],
+  ['C8', JSON.stringify({ slack_auto_post: { ...OK, workspace: 'T0AAAA1​' } }), 'workspace with a zero-width space'],
+  ['C9', JSON.stringify({ slack_auto_post: { ...OK, decided_on: '٢٠٢٦-12-01' } }), 'decided_on with Arabic-Indic digits'],
+  ['C10', JSON.stringify({ slack_auto_post: { ...OK, owner_allowed: false } }), 'control: owner_allowed false'],
+  ['C11', JSON.stringify({ slack_auto_post: OK }), 'control: a full line'],
+];
+
+(async () => {
+  for (const [tag, text, what] of CASES) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br4-p5-'));
+    fs.mkdirSync(path.join(root, 'config'));
+    fs.writeFileSync(path.join(root, 'config', 'charter.json'), text);
+    const r = autoPostAllowed(root, 'T0AAAA1');
+    // postDraft auto on a fresh draft with no problems, through the fake poster: posted only when the charter allows
+    const poster = fakePoster();
+    const draft = { id: 'x', customerId: 'cust-a', channel: 'C0HELPA', threadTs: '1700000000.000100', status: 'draft', askerReply: 'ok', itNote: '', problems: [] };
+    let posted;
+    try { await postDraft(draft, poster, { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA' }, { auto: true, repoRoot: root }); posted = `posted (${poster.calls.length} call)`; } catch (e) { posted = `refused (${poster.calls.length} calls): ${e.message.slice(0, 90)}`; }
+    console.log(JSON.stringify({ tag, what, allowed: r.allowed, reason: r.reason.slice(0, 120), postDraftAuto: posted }));
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+})();

@@ -1,0 +1,11 @@
+config with folders "Kilo", "\u2126\u2126" and stateDir "st;te": LOADED
+boot volume link: "/Volumes/Macintosh HD" -> /; fixtures given as /private/...
+acme's turn: 170 deny rules
+kilo guide page: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens) | kelvin NOT DENIED (opens)
+kilo directory file: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens) | kelvin NOT DENIED (opens)
+ohm directory file: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens) | ohmmix NOT DENIED (opens)
+a kilo thread record: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens) | greekq NOT DENIED (opens)
+a kilo attachment: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens)
+the config file: plain DENIED (opens) | tmplink NOT DENIED (opens) | bootvol NOT DENIED (opens)
+the repo grading cases: plain DENIED (opens) | bootvol NOT DENIED (opens)
+the repo progress.md: plain DENIED (opens) | bootvol NOT DENIED (opens)

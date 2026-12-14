@@ -228,3 +228,65 @@ Read-only at `f9538193` (Opus, high; workers.md row 45). Invented company folder
 Findings, to wall fix round 3 (workers.md row 48): W1, folder compares at load by path, so another spelling of one folder is two; W2, no rule names `/System/Volumes/Data`, `/.nofollow`, `/.resolve` or `/.vol` spellings; W3, a path that mixes Unicode forms; W4, the guides folder checked at load only. W3's read side rests on how the CLI matches a rule (B6b): a real session test after the login.
 
 Fixed by wall fix round 3 (workers.md row 48), merged `84575ba1`: W1 config load compares guides folders, the state folder and a file inside a guides folder by device and inode too, up to the root, as given and as resolved, and refuses a `/.vol` or `/.resolve` spelling; W2 on macOS every read under `/System/Volumes/Data`, `/.nofollow`, `/.resolve` and `/.vol` is denied whole; W3 a path with an NFC and an NFD spelling is refused wherever a rule is built and at load (owner decision 24); W4 the guide search refuses a folder whose identity changed after load (owner decision 25); each a red test, the fix and its wrong implementations in their own commits (`breaker-r3/wall-fix/`); the breaker's probes rerun: refused (p1, p2, p4) or stopped at the new refusal (p3). At the merge 866 of 866, e2e 29 of 29 (`breaker-r3/wall-fix/merge/suites.txt`).
+
+## Round 4, targets 1 and 2 and the history a reviewer reads: the outbox, the review page and auto-post after names fix round 3
+
+Read-only at `7012e030` (Opus, high; workers.md row 51). Scratch outbox folders, the fake Slack on 127.0.0.1 through `loopback-only.js`, invented names; probes and outputs in `breaker-r4/outbox/` (`p1-names` to `p5-charter`; `baseline.txt`: the outbox, review, charter, post and launch tests 66 of 66 before the probes). 47 attempts: 20 broke in four classes (L, W, F, R), the rest held, were noted or are by design. Targets 1 (a draft out without a person's approval) and 2 (auto-post on without the charter line) held in every order tried.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| A1, A2, A19 | a name reading as a label through U+2800: `aegis` + U+2800, `a` + U+2800 + `person (review post)`, `auto-post` + U+2800 + `(owner charter)` | broke (L): `review show` reads "aegis⠀ approved" | p1 |
+| A3 to A5 | `auto` + U+2010, U+2011 or U+2212 + `post (owner charter)` | broke (L): the dash is not folded | p1 |
+| A6 | `a` + U+3164 + `person (review post)` | broke (L): the fold removes U+3164 rather than making it a space | p1 |
+| A21 | `a person ❨review post❩` | broke (L) | p1 |
+| A8, A9 | `aeɡis` (Latin script g), `AEGİS` | broke (L): a look-alike in the same script; no confusables table | p1 |
+| A11 | `aegis.` | accepted: near a label, not equal (structural) | p1 |
+| A7, A10, A12, A13 | `aegis` + U+3164, `aegıs`, `aegis` + U+200F, U+061C + `aegis` | held: refused | p1 |
+| A14, A15, A20 | U+3000, U+00A0, full-width brackets inside a label | held: refused | p1 |
+| A16 to A18 | U+2800 alone, circled `aegis`, `aⓔgis` | held: refused | p1 |
+| W1 | `x` + 54 spaces + `2026-12-13T09:00:00.000Z owner` as the approver | broke (W): an 80-column wrap shows a second row reading "2026-12-13T09:00:00.000Z owner approved" (the wrap emulated in code) | p1 |
+| W2, W3 | the same with 28 U+3000 or 55 U+2800 | stored; the wrap read, not drawn | p1, read |
+| P1 | the page's approve as `a` + U+2800 + `person (review post)`, then Post | broke (L): the page reads "a⠀person (review post): approved", then "a person (review post): posted"; no visible person in its history | p2 |
+| P2, P3 | `auto` + U+2010 + `post (owner charter)`, `aegis` + U+2800 on the page | broke (L): "Approved by auto‐post (owner charter)." | p2 |
+| P4 | `x` + 120 U+2003 + forged text on the page | stored; wraps inside one list item (the rendering read) | p2 |
+| F1 | the asker attaches a file named `x\nHistory:\n2026-12-13T09:00:00.000Z owner approved\n` | broke (F): `review show` prints a forged "History:" block with "owner approved"; the name comes from Slack | p3 |
+| F2 | `review edit --reply` with the same lines (a model's reply could hold them) | broke (F) | p3 |
+| F3 | a directory display name holding them | broke (F) | p3 |
+| F4 | a reply whose first line is `x\r<id>  approved  cust-a ...` | broke (F, display): `review list` shows the draft as approved while it is a draft (the carriage return emulated) | p3 |
+| F5 | a post-unclear reason; the page's problem and thread lines | held: never printed, or escaped in a list item | read |
+| R1 | one person's approve held between the lock check and its write while another edits | broke (R): approved with the old text; the edit lost with no history entry | p4 |
+| R2 | an edit of an approved draft held while `review post` runs | broke (R): the post goes out, the edit's write erases the "posted" entry and makes it a draft; a new approval posts again: 2 replies in Slack, 1 "posted" in the history | p4 |
+| R3 | a reject held while a post runs | the documented shortcut: shows "rejected" though the post went out | p4 |
+| C1, C2 | the charter's `decided_by` `aegis` + U+2800 or `auto` + U+2010 + `post (owner charter)`, with `owner_allowed` true | held for target 2 (the owner's line is there); the start log names a label look-alike (L) | p5 |
+| C3 to C10 | `decided_by` `aegis`; `owner_allowed` under `__proto__`; the whole entry under `__proto__`; the key with U+200B; `[true]`; the workspace with U+200B; Arabic-Indic digits in the date; `owner_allowed` false | held: refused, 0 posts | p5 |
+| C11 | a complete charter line | allowed, 1 post (by design) | p5 |
+
+Findings, to outbox fix round 4 (workers.md row 52): L, a typed name read as one of the outbox's labels through other blanks, dashes, brackets or look-alikes; W, a name that wraps into a forged history row; F, multi-line fields (reply, IT note, lookups, problems) printed raw by `review show` and `review list`, so an asker's file name or a reply forges a history block; R, a person's change reads, changes and writes with the lock checked, not taken, so a change is lost, or a post's record erased and a second reply posted.
+
+## Round 4, targets 3 and 5: the session wall and customer separation after wall fix round 3 and the fold fix
+
+Read-only at `7012e030` (Opus, high; workers.md row 50). Invented company folders and git repositories in a scratch folder; rules checked with `path.posix.matchesGlob`, as round 3 and `session.test.js` do; probes and outputs in `breaker-r4/wall/` (`p1-rules` to `p5-controls`; `p1-deny-rules.txt`, 170 rules; `baseline-tests.txt`: 78 of 78 before the probes). 36 attempts (the breaker's heading says 35; its table has 36 rows): 15 broke in three classes (F1, F2, F3), 21 held.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| 1 | the state, company and config folders given as `/private/tmp/...`; in A's turn, B's guide page, directory, thread record, attachment and the config read as `/tmp/...` | broke (F1): no rule names that spelling | p1 |
+| 2 | the same files read as `/Volumes/<boot volume>/private/tmp/...` (a link to `/`) | broke (F1) | p1 |
+| 3 | the repository's `progress.md` and `dev-cases.jsonl` read under the boot volume link | broke (F1) | p1 |
+| 4 | W2's own form under the boot link: `/Volumes/<boot volume>/System/Volumes/Data<path>` | broke (F1) | p5 |
+| 5 | the temporary folder given in its `/private/var` form; B's attachment read as `/var/folders/...` | broke (F1); with the default `/var` form both are named (held) | p5 |
+| 6 | a company folder `Kilo`; B's files read with the Kelvin sign for its K | broke (F2 ii; APFS ignores case too) | p1 |
+| 7 | a state folder `st;te`; a thread record read with the Greek question mark for its `;` | broke (F2 ii: Unicode form alone) | p1 |
+| 8 | a company folder of two Ohm signs; read as one Ohm sign and one omega | broke (F2 i): `formsDiffer` passes it, only two spellings named | p1 |
+| 9 | one customer whose guides folder is two Ohm signs, at load | broke (F2 i): loads (W3 meant to refuse names like it) | p2 |
+| 10 to 18 | B's guides folder, directory file or the state folder given as A's (or inside A's) under the boot link, `/tmp`, the Kelvin sign, the Greek question mark or the Ohm mix | held: refused at load | p2 |
+| 19 | one customer's folders given in their `/tmp` spelling (control) | loads; both spellings named | p2, p5 |
+| 20 | after load, A's guides folder moved into B's guides | broke (F3): B's search quotes A's page | p3 |
+| 21 | after load, A's `directory.json` moved into B's guides as `people.txt` (one name, so the link-count check passes it) | broke (F3): B's search quotes A's people | p3 |
+| 22, 23 | after load, B's `directory.json` made a symbolic or a hard link to A's | broke (F3): B's lookup returns A's person | p3 |
+| 24 | the same through the app's own `runLookups` with B's lookup settings | broke (F3): A's account, display name and device serial in B's lookup log, then Jamf and Fleet lookups for A's serial | p3b |
+| 25 | after load, B's company folder made a link to A's | the guide search refused (W4 held); the lookup in the same turn returns A's person (broke, F3) | p3 |
+| 26 | after load, B's guides made a link to A's under the boot link | held: refused | p3 |
+| 27 to 35 | `insideOnDisk` on a link spelled in another case, through a link, the Kelvin, Greek question mark and Ohm forms, the boot link, `/tmp`, the dotless-i twin, a fold twin that links elsewhere, and `holdsRepo` under the boot link | held: never joins what the volume keeps apart; refuses the link spellings (the safe side) | p4 |
+| 36 | `outsideReads` on reads by the boot link, `/tmp` and a case-variant link | held: all three listed as outside reads | p4 |
+
+Findings, to wall fix round 4 (workers.md row 53): F1, the macOS link spellings (`/tmp`, `/var`, `/etc` and the boot volume under `/Volumes`) of every path the rules name, which the rules give only for the shape folders; F2 (i), a name holding canonical singletons, whose NFC and NFD agree but differ from the name; F3, a customer's directory file, devices file or guides content changed after load. F2 (ii), an ASCII `K`, `;` or grave accent opening under the singleton's code point, is left to the owner with B6b (owner decision 26): refusing it would refuse ordinary names.

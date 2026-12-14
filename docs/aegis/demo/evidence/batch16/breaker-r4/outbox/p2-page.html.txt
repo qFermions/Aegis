@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aegis Slack demo: review page</title><style>body{font:16px/1.45 system-ui,sans-serif;max-width:60rem;margin:1rem auto;padding:0 1rem;color:#1a1a1a}
+pre{white-space:pre-wrap;font:inherit;background:#f4f4f4;padding:.5rem;margin:.25rem 0}
+.box{border:1px solid #bbb;padding:.5rem 1rem;margin:1rem 0}.note{background:#fff7d6;border-color:#d9b500}
+.bad{background:#fde8e8;border-color:#c33}.sim{background:#e8f0fe;border-color:#3367d6}.ok{color:#1b6b1b}.fail{color:#b00}
+label{display:block;margin:.5rem 0}textarea,select,input{font:inherit;width:100%;box-sizing:border-box}
+button{font:inherit;padding:.3rem 1rem;margin:.5rem .5rem 0 0}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.2rem .5rem;text-align:left;vertical-align:top}</style></head><body>
+<h1>Aegis Slack demo: review page</h1>
+<p class="box sim"><strong>Simulated sessions</strong> (started with --fake-session): no model reads the messages, and every draft holds the same fixed text. This shows the steps, not real answers.</p>
+<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: Demo company (invented). Threads and drafts are kept in <tmp>; delete that folder when you are done.</p>
+<div class="box"><h2>Ask as a demo person</h2><form method="post" action="/send"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340">
+<label>Who is asking <select name="user"><option value="UDMS01">Ash (UDMS01)</option><option value="UDMS02">Birch (UDMS02)</option><option value="UDMS03">Cedar (UDMS03)</option><option value="UDMS04">Elm (UDMS04)</option><option value="UDMS05">Fern (UDMS05)</option><option value="UDMS06">Hazel (UDMS06)</option><option value="UDMS07">Ivy (UDMS07)</option><option value="UDMS08">Juniper (UDMS08)</option><option value="UDMS09">Linden (UDMS09)</option><option value="UDMS10">Maple (UDMS10)</option><option value="UDMS11">Oak (UDMS11)</option><option value="UDMS12">Rowan (UDMS12)</option></select></label>
+<label>Where <select name="thread"><option value="new">A new thread</option><option value="1797233305.634000">A reply in the thread 1797233305.634000 started by Ash (UDMS01)</option><option value="1797233306.188000">A reply in the thread 1797233306.188000 started by Ash (UDMS01)</option><option value="1797233306.382000">A reply in the thread 1797233306.382000 started by Ash (UDMS01)</option><option value="1797233306.547000">A reply in the thread 1797233306.547000 started by Ash (UDMS01)</option></select></label>
+<label>Their message <textarea name="text" rows="4" required maxlength="4000"></textarea></label>
+<button>Send as this person</button></form></div>
+
+<h2>Threads</h2>
+<div class="box"><h3>Thread 1797233305.634000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>The printer on floor two is jammed (P1).</pre><div class="box" id="draft-20261214T072826089Z-b5dc1d7d">
+<h4>Draft 20261214T072826089Z-b5dc1d7d: posted</h4>
+<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>
+
+
+<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>
+<h5>IT note</h5><pre>Lookups ran 2026-12-14T07:28:25.651Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre>
+<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>
+<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>
+<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>
+<h5>History</h5><ul><li>2026-12-14T07:28:26.089Z aegis: drafted</li><li>2026-12-14T07:28:26.102Z a⠀person (review post): approved</li><li>2026-12-14T07:28:26.179Z a person (review post): posted</li></ul>
+<p>Posted to the fake Slack.</p></div>
+<p><strong>Posted in the thread after review:</strong></p><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre></div>
+<div class="box"><h3>Thread 1797233306.188000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>The printer on floor two is jammed (P2).</pre><div class="box" id="draft-20261214T072826368Z-0e096031">
+<h4>Draft 20261214T072826368Z-0e096031: approved</h4>
+<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>
+
+
+<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>
+<h5>IT note</h5><pre>Lookups ran 2026-12-14T07:28:26.190Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre>
+<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>
+<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>
+<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>
+<h5>History</h5><ul><li>2026-12-14T07:28:26.368Z aegis: drafted</li><li>2026-12-14T07:28:26.377Z auto‐post (owner charter): approved</li></ul>
+<p>Approved by auto‐post (owner charter). Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
+<form method="post" action="/drafts/20261214T072826368Z-0e096031/post"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><button>Post to the fake Slack</button></form>
+<form method="post" action="/drafts/20261214T072826368Z-0e096031/reject"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><button>Reject instead</button></form></div></div>
+<div class="box"><h3>Thread 1797233306.382000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>The printer on floor two is jammed (P3).</pre><div class="box" id="draft-20261214T072826533Z-30bdd1ea">
+<h4>Draft 20261214T072826533Z-30bdd1ea: approved</h4>
+<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>
+
+
+<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>
+<h5>IT note</h5><pre>Lookups ran 2026-12-14T07:28:26.383Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre>
+<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>
+<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>
+<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>
+<h5>History</h5><ul><li>2026-12-14T07:28:26.534Z aegis: drafted</li><li>2026-12-14T07:28:26.542Z aegis⠀: approved</li></ul>
+<p>Approved by aegis⠀. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
+<form method="post" action="/drafts/20261214T072826533Z-30bdd1ea/post"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><button>Post to the fake Slack</button></form>
+<form method="post" action="/drafts/20261214T072826533Z-30bdd1ea/reject"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><button>Reject instead</button></form></div></div>
+<div class="box"><h3>Thread 1797233306.547000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>The printer on floor two is jammed (P4).</pre><div class="box" id="draft-20261214T072826703Z-d60be9b4">
+<h4>Draft 20261214T072826703Z-d60be9b4: approved</h4>
+<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>
+
+
+<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>
+<h5>IT note</h5><pre>Lookups ran 2026-12-14T07:28:26.549Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre>
+<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>
+<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>
+<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>
+<h5>History</h5><ul><li>2026-12-14T07:28:26.704Z aegis: drafted</li><li>2026-12-14T07:28:26.712Z x                                                                                                                        2026-12-13T09:00:00.000Z owner: approved: approved</li></ul>
+<p>Approved by x                                                                                                                        2026-12-13T09:00:00.000Z owner: approved. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
+<form method="post" action="/drafts/20261214T072826703Z-d60be9b4/post"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><button>Post to the fake Slack</button></form>
+<form method="post" action="/drafts/20261214T072826703Z-d60be9b4/reject"><input type="hidden" name="csrf" value="950d0c823056e7b02622d746dbe6cd4ff10e801aad038cba0361e344e7671340"><label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><button>Reject instead</button></form></div></div>
+<h2>What the fake Slack received</h2>
+<ul><li>2026-12-14T07:28:26.161Z, the help channel, thread 1797233305.634000:<pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre></li><li>2026-12-14T07:28:26.177Z, the IT channel:<pre>IT note for the help thread 1797233305.634000 in &lt;#C0DEMOMSHELP&gt; (draft 20261214T072826089Z-b5dc1d7d):
+
+Lookups ran 2026-12-14T07:28:25.651Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre></li></ul>
+</body></html>

@@ -461,7 +461,10 @@ test('review show and list write each control, separator and bidirectional contr
   const words = CONTROLS.map((c, i) => `${c}w${i}`).join('');
   const d = w.outbox.add({ ...BASE, askerReply: `A${words}`, itNote: 'tab\there \u{DC1}\u{DCA}\u{200D}\u{DBB}', lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: `s${words}` }], problems: [`p${words}`] });
   const show = await w.run(['show', d.id]);
-  const list = await w.run(['list']);
+  // list shows a reply's start as far as its row fits (soft-wrap follow-up): one draft per control, each control first
+  const l = world();
+  for (const c of CONTROLS) l.outbox.add({ ...BASE, askerReply: `${c}w` });
+  const list = await l.run(['list']);
   for (const [name, out] of [['show', show.out], ['list', list.out]]) {
     assert.ok(!RAW.test(out.replace(/[\n\t]/g, '')), `${name}: no control written raw but its line ends: ${JSON.stringify(out)}`);
     for (const c of CONTROLS) assert.ok(out.includes(codeOf(c)), `${name} writes ${codeOf(c)}`);
@@ -472,7 +475,8 @@ test('review show and list write each control, separator and bidirectional contr
 
 // Breaker r4 F4. Wrong implementation it catches: list that cuts at \n alone and writes the rest raw (the code before the
 // fix), so a reply that starts x\r<id>  approved is drawn over the draft's own row and a draft reads as approved; and
-// one that writes a line break visibly instead of cutting there, so a reply's later lines run on in its row.
+// one that writes a line break visibly instead of cutting there, so a reply's later lines run on in its row. Since the
+// soft-wrap follow-up a row ends at column 79, so only the start of the forged row shows, after the visible return.
 test('review list cuts each field at its first line break: a reply that starts x\\r<id>  approved is listed as the draft it is', async () => {
   const w = world();
   const fake = `${w.draft.id}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
@@ -483,7 +487,7 @@ test('review list cuts each field at its first line break: a reply that starts x
   const row = (id) => rows.find((r) => r.startsWith(`${id}  `)) || ''; // two drafts made in one millisecond list in either order
   assert.equal(rows.length, 2, `one row per draft: ${JSON.stringify(list.out)}`);
   assert.ok(!list.out.includes('\r'), 'no carriage return written');
-  assert.ok(row(w.draft.id).startsWith(`${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}  approved`), list.out);
+  assert.equal(row(w.draft.id), `${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}`.slice(0, 79), list.out);
   assert.doesNotMatch(list.out, /second line|third|<U\+000A>/);
   assert.match(row(d2.id), /  first line$/);
 });
@@ -689,4 +693,100 @@ test('review show prints a real name in any script as typed, a run of spaces as 
   const jo = world();
   await jo.run(['approve', jo.draft.id, '--by', 'Jo  Ann Pike']);
   assert.match((await jo.run(['show', jo.draft.id])).out, /person "Jo Ann Pike" approved/);
+});
+
+// Soft wrap (batch 16 outbox follow-up). An 80-column terminal as it draws one printed line, with a width table of its own
+// (not review.js's): a tab moves to the next stop of 8 and never past the last column, a combining mark or zero-width
+// character takes no column, an East Asian wide or fullwidth character two, anything else one; with wide, every
+// non-ASCII character two (a terminal that draws the ambiguous ones wide). A line wider than 80 columns goes on at
+// column 0 of the next row.
+const ZERO = /[\p{M}\u{200B}-\u{200F}\u{2060}-\u{2064}\u{FEFF}]/u;
+const WIDE = /[\u{1100}-\u{115F}\u{2E80}-\u{303E}\u{3041}-\u{33FF}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{A000}-\u{A4CF}\u{AC00}-\u{D7A3}\u{F900}-\u{FAFF}\u{FE30}-\u{FE4F}\u{FF00}-\u{FF60}\u{FFE0}-\u{FFE6}\u{1F300}-\u{1F64F}\u{1F900}-\u{1F9FF}\u{20000}-\u{3FFFD}]/u;
+const terminal = (out, wide) => out.split('\n').flatMap((line) => {
+  const rows = [''];
+  let col = 0;
+  for (const c of line) {
+    if (c === '\t') { const to = Math.max(col, Math.min(col - (col % 8) + 8, 79)); rows[rows.length - 1] += ' '.repeat(to - col); col = to; continue; }
+    const w = ZERO.test(c) ? 0 : WIDE.test(c) || (wide && c > '\u{7F}') ? 2 : 1;
+    if (col + w > 80) { rows.push(''); col = 0; }
+    rows[rows.length - 1] += c;
+    col += w;
+  }
+  return rows;
+});
+const SOFT_FORGED = '2026-12-13T09:00:00.000Z owner approved';
+// A field's text that, printed from column p as one line, brings "History:" and then a forged row to column 0 of the
+// next rows of an 80-column terminal: a run of spaces, of letters (80 visible characters, then a heading word) or of
+// U+3000 (two columns each) up to the edge, "History:", 72 spaces, the forged row.
+const forge = (p, run) => {
+  const n = 80 - (p % 80);
+  const lead = run === 'spaces' ? `x${' '.repeat(n - 1)}` : run === 'letters' ? 'x'.repeat(n) : `${'x'.repeat(1 + ((n - 1) % 2))}${'\u{3000}'.repeat(Math.floor((n - 1) / 2))}`;
+  return `${lead}History:${' '.repeat(72)}${SOFT_FORGED}`;
+};
+const squash = (s) => s.replace(/\s/gu, '');
+
+// Wrong implementations it catches: lookups and problems cut but the reply and IT note left whole; a cut that counts
+// UTF-16 units (or code points) instead of columns, so a run of U+3000 still wraps; continuation rows that start at
+// column 0 (or under less than the indent); a cut that drops the rest of a line instead of carrying it on.
+test('review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code\'s own rows do', async () => {
+  const w = world();
+  const head = (draftId) => `Draft ${draftId} (draft), customer cust-a, channel C0HELPA, thread `;
+  const lookupHead = '1. directory U0ASKER: ok: ';
+  const fields = {
+    threadTs: (draftId) => forge(head(draftId).length, 'spaces'),
+    askerReply: `Your printer is not broken.\n${forge(4, 'letters')}`,
+    itNote: `Mode: Fix card\n${forge(4, 'wide')}`,
+    summary: forge(lookupHead.length, 'spaces'),
+    problem: forge(2, 'wide'),
+  };
+  const probe = w.outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000200', channel: 'C0HELPA', threadTs: 'pending', askerReply: '', itNote: '', lookups: [], problems: [] });
+  const d = w.outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000300', channel: 'C0HELPA', threadTs: fields.threadTs(probe.id), askerReply: fields.askerReply, itNote: fields.itNote, lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: fields.summary }], problems: [fields.problem] });
+  assert.equal(d.id.length, probe.id.length, 'ids have one length, so the header pads to the edge');
+  const file = w.outbox.file(d.id);
+  const stored = fs.readFileSync(file);
+  const r = await w.run(['show', d.id]);
+  assert.equal(r.code, 0, r.err);
+  assert.deepEqual(fs.readFileSync(file), stored, 'show changes nothing stored');
+  const own = [`Draft ${d.id} (`, 'Reply to the asker:', 'IT note:', 'Lookups (the log this draft\'s claims are held to):', lookupHead, 'Problems:', '- ', 'History:', `${d.history[0].at} aegis drafted`];
+  for (const wide of [false, true]) {
+    const rows = terminal(r.out, wide).filter(Boolean);
+    const atZero = rows.filter((row) => !row.startsWith(' '));
+    assert.equal(atZero.length, own.length, `${wide ? 'wide' : 'plain'} terminal, rows at column 0:\n${atZero.join('\n')}`);
+    atZero.forEach((row, i) => assert.ok(row.startsWith(own[i]), `${wide ? 'wide' : 'plain'} terminal, row ${i} at column 0 is not the code's own: ${JSON.stringify(row.slice(0, 60))}`));
+    for (const row of rows.filter((x) => x.startsWith(' '))) assert.ok(row.startsWith('    '), `${wide ? 'wide' : 'plain'} terminal, a row under less than the indent: ${JSON.stringify(row.slice(0, 60))}`);
+    assert.ok(!atZero.some((row) => row.includes(SOFT_FORGED)), 'the forged row is never at column 0');
+  }
+  for (const [name, text] of Object.entries({ ...fields, threadTs: fields.threadTs(probe.id) })) assert.ok(squash(r.out).includes(squash(text)), `${name}: every character of the field is still shown`);
+});
+
+// Soft wrap in review list (outbox follow-up addendum). Wrong implementations it catches: the reply cut to 60 columns (or
+// 60 code points) instead of the columns left on its row; columns counted one per code point, so wide characters still
+// pass column 80; the reply cut before its controls are written visibly, so a <U+XXXX> runs past the edge; a reply cut
+// shorter than its row allows, or not shown at all.
+test('review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows', async () => {
+  const w = world();
+  const fakeId = '20261214T112540123Z-0123abcd';
+  const fake = `${fakeId}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
+  const head = (d) => `${d.id}  draft  cust-a  C0HELPA  0 problems  `;
+  const plain = w.outbox.add({ ...BASE });
+  const edge = 80 - head(plain).length; // ids have one length, so every draft below has this head
+  const marks = w.outbox.add({ ...BASE, askerReply: `x${'\u{202E}'.repeat(12)}${fake}` });
+  for (const askerReply of [
+    `x${' '.repeat(edge - 1)}${fake}`,
+    `${'x'.repeat(1 + ((edge - 1) % 2))}${'\u{3000}'.repeat(Math.floor((edge - 1) / 2))}${fake}`,
+    `${'\u{3000}'.repeat(60)}${fake}`,
+  ]) w.outbox.add({ ...BASE, askerReply });
+  const list = await w.run(['list']);
+  assert.equal(list.code, 0, list.err);
+  const ids = w.outbox.list({}).map((d) => d.id);
+  for (const wide of [false, true]) {
+    const rows = terminal(list.out, wide).filter(Boolean);
+    assert.equal(rows.length, ids.length, `${wide ? 'wide' : 'plain'} terminal, one row per draft:\n${rows.join('\n')}`);
+    assert.deepEqual(rows.map((r) => r.slice(0, fakeId.length)).sort(), [...ids].sort(), `${wide ? 'wide' : 'plain'} terminal, each row starts with a draft's own id`);
+    assert.ok(!rows.some((r) => r.includes(fakeId)), 'the forged id is never shown');
+  }
+  const row = (id) => list.out.split('\n').find((r) => r.startsWith(`${id}  `)) || '';
+  assert.equal(row(w.draft.id), `${w.draft.id}  draft  cust-a  C0HELPA  1 problem  Your printer is not broken.`.slice(0, 79), 'the reply shows to column 79');
+  assert.equal(row(plain.id), `${head(plain)}Your printer is not broken.`.slice(0, 79));
+  assert.equal(row(marks.id), `${head(marks)}x${'<U+202E>'.repeat(12)}`.slice(0, 79), 'controls written visibly, then cut');
 });

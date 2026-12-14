@@ -1,0 +1,30 @@
+staged for commit "merge-softwrap" on wip/b16-boss at parent dd6439af:
+M	apps/slack/src/review.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/list-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/list-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T112157Z-softwrap-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T112803Z-softwrap-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T112837Z-softwrap-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T113621Z-softwrap-list-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T114222Z-softwrap-list-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T114347Z-softwrap-list-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/precommit/20261214T120217Z-softwrap-suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-F-list-no-cut-again.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-F-list-raw-again.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-drops-rest.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-60-columns.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-code-points.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-cut-before-visible.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-no-indent.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-utf16.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-whole-reply-note.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

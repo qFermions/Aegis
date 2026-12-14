@@ -175,9 +175,9 @@ function loadConfig(file) {
   customers.forEach((c, i) => { c.guidesId = guideIds[i]; });
   // breaker r4 F3: and each directory and devices file's: a lookup refuses a directory file that is no longer it, and a
   // guide search skips a page that is any of them or this config file, and refuses a folder that is another customer's
-  // guides or company folder or the state folder, moved in after load
+  // guides or company folder or the state folder, moved in after load. breaker r5: a company's company.json is skipped too
   customers.forEach((c) => { c.directoryId = idOf(c.directory.file); if (c.company) c.company.devicesId = idOf(c.company.devicesFile); });
-  const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, c.company ? c.company.devicesId : null])].filter(Boolean);
+  const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, ...(c.company ? [c.company.devicesId, idOf(path.join(c.company.dir, 'company.json'))] : [])])].filter(Boolean);
   customers.forEach((c, i) => {
     c.guidesSkip = pages;
     c.guidesRefuse = [[stateId, 'the state folder'], ...customers.flatMap((o, j) => (j === i ? [] : [[guideIds[j], 'another customer\'s guides folder'], [o.company ? idOf(o.company.dir) : null, 'another customer\'s company folder']]))].filter(([id]) => id);

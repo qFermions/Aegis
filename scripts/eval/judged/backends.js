@@ -188,6 +188,9 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
     }
   }
   for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
+  // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
+  // rule whose path changes under either form is written in both (rules only grow)
+  for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));
   return rules;
 }
 

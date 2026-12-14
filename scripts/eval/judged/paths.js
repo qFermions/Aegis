@@ -58,9 +58,13 @@ function refuseInsideRepo(file, label, { repoRoot = REPO_ROOT } = {}) {
 }
 
 // The default macOS and Windows file systems ignore case, so there a path spelled in another case is the
-// same folder. shortcut: a case-sensitive volume on those systems is folded too, which can only refuse or
-// flag more, never less; upgrade if a run on such a volume is refused wrongly.
-const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.toLowerCase() : p);
+// same folder. The Mac's also ignores Unicode form and folds full case (breaker r2 A5, measured on APFS:
+// evidence/batch16/breaker-r2/wall-fix/a5-apfs-measure.txt), so the path is put in NFC, lowered through upper case
+// (the sharp s gives ss, the fi ligature fi, a long s s) and put in NFC again (a case mapping can leave a letter
+// decomposed). shortcut: a case-sensitive volume on those systems is folded too, Windows does not fold Unicode form,
+// and a dotless i folds to i (APFS keeps them apart); each only joins more paths, so a check refuses more; upgrade if a
+// run on such a volume is refused wrongly.
+const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC') : p);
 
 // The folders a case file is read from, which the system under test is denied (batch 11, task 7): the folder
 // of the path as given and the folder the file really sits in (they differ when the file is a link). Throws

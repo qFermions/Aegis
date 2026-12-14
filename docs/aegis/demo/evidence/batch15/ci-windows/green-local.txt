@@ -1,0 +1,7 @@
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (78.992375ms)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0

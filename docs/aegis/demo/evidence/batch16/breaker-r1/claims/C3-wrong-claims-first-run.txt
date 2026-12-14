@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/claims.test.js
+(at c1cf79cb on wip/b16-br1-claims; source files changed since that commit: 1)
+# wrong implementation run as a temporary edit, restored after: the contractions and "never" read for anyone's account (apps/slack/src/claims.js, YOUR_STATE_CLAIM: \baccount in place of (?<=\byour\s+)account)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (11.849583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.302583
+exit 0

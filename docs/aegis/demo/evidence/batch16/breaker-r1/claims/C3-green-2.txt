@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+(at c1cf79cb on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (12.431125ms)
+✔ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (33.256916ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.103708
+exit 0

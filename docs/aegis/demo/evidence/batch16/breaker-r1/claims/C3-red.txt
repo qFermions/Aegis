@@ -1,0 +1,51 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+(at 179d394d on wip/b16-br1-claims; source files changed since that commit: 2)
+✖ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (8.4495ms)
+✖ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (32.703083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.78425
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:358:1
+✖ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (8.4495ms)
+  AssertionError [ERR_ASSERTION]: Your account isn't locked.: 
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:360:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/contract.test.js:365:1
+✖ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (32.703083ms)
+  AssertionError [ERR_ASSERTION]: Your account isn't locked.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:369:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

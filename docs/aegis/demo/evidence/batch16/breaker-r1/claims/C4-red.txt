@@ -1,0 +1,33 @@
+$ node --test --test-name-pattern=breaker r1 C4 apps/slack/src/claims.test.js
+(at e6ece904 on wip/b16-br1-claims; source files changed since that commit: 1)
+✖ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (12.5365ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.455583
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:371:1
+✖ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (12.5365ms)
+  AssertionError [ERR_ASSERTION]: The team checked Fleet and your laptop is fine.: 
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:374:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

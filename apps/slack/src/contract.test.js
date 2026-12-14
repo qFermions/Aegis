@@ -329,3 +329,83 @@ test('(g) new: on the real outbox, a person\'s approval passes and an auto post 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ── batch 16, breaker round 1: phrasings that passed every check ────────────────────────────────
+// Each swaps one sentence of the good reply, so only the swapped sentence can fail.
+const swap = (sentence) => GOOD.replace(STICK, sentence);
+const CLEAN = { a: [], b: [], c: [], d: [], e: [], other: [] };
+
+// Catches: the passive past read for every change word the desk knows, so a cause named in passing ("before the record
+// was added") fails; and the old rule, which reads only "has/have been", so every phrasing in the first list passes.
+test('(other) breaker r1 C1: a done claim in the passive past or with \'s/\'ve been fails; routing, a condition, a cause and a denial pass', () => {
+  for (const s of ['Your password was reset.', 'Your account\'s been unlocked.', 'You\'ve been added to the printing group.', 'Your account was re-enabled.', 'You said your password was reset, and that is right.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Your ticket was moved to the identity team.', 'If your password was reset recently, sign in again.', 'Once your password has been reset, sign in again.', 'Someone probably tried the name before the record was added.', 'No authenticator was reset.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: the new verbs (cleared, sorted, put you in) given the old actor list with IT, which the lowercased text reads
+// as "it", so "It cleared on its own after the restart." fails; and the old list, which has no team, no "gone ahead
+// and" and no "access is back", so every phrasing in the first list passes.
+test('(other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass', () => {
+  for (const s of ['The team reset your password.', 'Our team unlocked your account.', 'We\'ve gone ahead and unlocked it.', 'I cleared the stuck job from the queue.', 'We put you in the printing group.', 'We sorted your access to the printer.', 'Your printer access is back.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['The identity team can reset your password once your manager approves.', 'The team that owns printing picks this up next.', 'It cleared on its own after the restart.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: claims.js reading the new phrasings while replyChecks still holds only a sentence with a lookup word to the
+// log, so "Your password hasn't expired." (no lookup word) passes with no account-state read; and the old pattern.
+test('(d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Your account is not locked.', 'Your account isn\'t locked.', 'Your account\'s active.', 'Your password hasn\'t expired.', 'Your account was never locked.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.equal(r.d.length, 1, `${s}\n${JSON.stringify(r)}`);
+    assert.match(r.d[0], /lookup that did not run.*account-state/, s);
+    assert.deepEqual(only(r, 'd'), [], s);
+  }
+  for (const s of ['If your account isn\'t locked, the next step is the printer queue.', 'You get locked out after five failed sign-ins.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});
+
+// Here, not in claims.test.js: "Jamf has no record ..." passes only through replyChecks, which lets a found-nothing read
+// back a sentence that says so. Catches: "turned up" read as a report with no guard for "turned up nothing", which no
+// found-nothing wording covers, so that honest sentence fails; and the old verb list, with no "turned up" or "agrees".
+test('(d1) breaker r1 C5: a found record claimed through "turned up" or "agrees" fails d when the Jamf read found nothing; saying it found nothing passes', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf turned up your Mac under your name.', 'You said your laptop is enrolled, and Jamf agrees.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.equal(r.d.length, 1, `${s}\n${JSON.stringify(r)}`);
+    assert.match(r.d[0], /read found nothing/, s);
+  }
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf holds no computer for your serial.', 'Jamf turned up nothing for your serial.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
+  }
+});
+
+// Found in this round's own review, not by the breaker. Catches: the passive past read for any subject, as the first C1
+// fix read it, so an error or an outage report ("the connection was reset", "service was restored") fails.
+test('(other) breaker r1 C1: the passive past is a done claim only of a password, account, MFA or access; an error or an outage report passes', () => {
+  for (const s of ['Your MFA was reset.', 'Your access was restored.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['The error says the connection was reset, which points to the proxy.', 'The vendor says service was restored overnight.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Found in this round's own review, not by the breaker. Catches: any "<someone>'s team" read as the actor, as the first
+// C2 fix read it, so a vendor's report ("The vendor's team released a fix overnight.") fails.
+test('(other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor\'s team is not', () => {
+  const r = replyChecks(swap('The identity team reset your password.'), ctx());
+  assert.ok(r.other.some((p) => /change is done/.test(p)), JSON.stringify(r));
+  assert.deepEqual(replyChecks(swap('The vendor\'s team released a fix overnight.'), ctx()), CLEAN);
+});

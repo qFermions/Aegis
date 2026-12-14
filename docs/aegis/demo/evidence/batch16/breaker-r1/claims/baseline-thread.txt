@@ -1,0 +1,43 @@
+$ node --test scripts/eval/thread/run.test.js scripts/eval/thread/threads.test.js
+(at c7598ed5 on wip/b16-br1-claims)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (30.118166ms)
+✔ --only picks threads, and an id the file does not hold is refused (39.577125ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (43.630375ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.3175ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (303.166417ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (152.464708ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (79.412833ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (84.196375ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (410.5465ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (79.3985ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (167.825166ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (284.632375ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (264.395583ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (224.142875ms)
+✔ running again after the thread file changed is refused (135.755083ms)
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (1.394417ms)
+✔ every kind is from the list and appears in at least 2 threads (0.234417ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.424292ms)
+✔ every turn wrapped as a dev case passes cases.js (1.361417ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (2.808ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (2.183209ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (0.722375ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.20975ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (0.946ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.58275ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.224708ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.374458ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.857417ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.592125ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.287917ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.367292ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.305125ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2352.851875
+exit 0

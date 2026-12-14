@@ -37,9 +37,16 @@ const FLEET = /\bFleet(?:DM)?\b/;
 // an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
 // password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
 const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
+// breaker round 1 of batch 16, C3: the asker's own account or password in a contraction or with "never" ("Your account
+// isn't locked.", "Your account's active.", "Your password hasn't expired.", "Your account was never locked."), and "you
+// aren't locked out"; after "your" only, as R3-C1, so a check to come on another's account ("the manager's account
+// isn't Active") stays as it was
+// "account's" before a bare state only where the state ends the clause ("Your account's active sessions" is a
+// possessive), and "has" or "had" only before "been" ("Your account has active sessions" names no state)
+const YOUR_STATE_CLAIM = String.raw`(?<=\byour\s+)account(?:\s+(?:is|was)n't|\s+(?:is|was)\s+never|(?:'s|\s+(?:has|had)(?:n't)?)(?:\s+(?:not|never))?\s+been)(?:\s+(?:now|still|already|just))?\s+${ACCOUNT_STATE}\b|(?<=\byour\s+)account's(?:\s+(?:not|now|still|already|just))?\s+${ACCOUNT_STATE}(?=\s*(?:[.,;:!?)]|$)|\s+(?:and|but|so|again|since|until|because|in|on|for|after|at|from|by)\b)|(?<=\byour\s+)password(?:'s|\s+(?:has|had|is|was)(?:n't)?)?(?:\s+(?:not|now|already|just|never|been)){0,3}\s+(?:expired|expires|expiring)\b|\byou(?: are| were)n't\s+(?:now\s+|still\s+)?locked out\b|\byou(?: are|'re| were| have been|'ve been| haven't been)\s+never\s+locked out\b`;
 // an account (or its status) or a password said to be in a state; R3-C1: also the asker said to be locked out ("You are
 // locked out of your account."), not a rule ("You get locked out after ...")
-const ACCOUNT_STATE_CLAIM = new RegExp(String.raw`\baccount(?: status)? (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b`, 'i');
+const ACCOUNT_STATE_CLAIM = new RegExp(String.raw`\baccount(?: status)? (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b|${YOUR_STATE_CLAIM}`, 'i');
 // an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one)
 const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|${ACCOUNT_STATE_CLAIM.source}`, 'i');
 const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
@@ -51,12 +58,14 @@ const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:c
 const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s+|still\s+|now\s+|already\s+)?(?:(?:listed|registered|known)\s+)?in\s+(?:[Jj]amf|JAMF|Fleet)\b/;
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
-const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw)\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
+// breaker round 1 of batch 16, C5: "turned up" (not "turned up nothing" or "no ...") and "agrees" report a read too
+const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
 const ACTOR = /\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged)\b/i;
 // a read in the passive, or by a named team or tool; the names are case-sensitive, so "it checked in" is not IT
 const READ_VERB = String.raw`(?:checked(?![- ]in\b)|looked(?: up| at| into)?|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled(?: up)?|found|searched|ran|tested|scanned|pinged)`;
 const PASSIVE = new RegExp(String.raw`\b(?:was|were|has been|have been|had been)\s+(?:(?:also|just|already|now|first|then)\s+)?${READ_VERB}\b`, 'i');
-const NAMED_ACTOR = new RegExp(String.raw`\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw)\b`);
+// breaker round 1 of batch 16, C4: a bare team too ("The team checked Fleet", "Our team checked Jamf"), not the asker's own
+const NAMED_ACTOR = new RegExp(String.raw`(?:\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?|(?<!\b[Yy]our )\b[Tt]eam)\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw)\b`);
 
 const NEG = String.raw`(?:could not|couldn't|cannot|can't|can not|did not|didn't|do not|don't|does not|doesn't|have not|haven't|has not|hasn't|had not|hadn't|was not able to|wasn't able to|were not able to|weren't able to|am not able to|am unable to|was unable to|were unable to|unable to|not able to|never|have no way to|had no way to)`;
 const NOT_MADE_VERB = String.raw`(?:check(?:ed)?(?![- ]in\b)|look(?:ed)?|read|access(?:ed)?|reach(?:ed)?|quer(?:y|ied)|confirm(?:ed)?|verif(?:y|ied)|run|ran|pull(?:ed)?|open(?:ed)?|search(?:ed)?|say|tell|know)`;
@@ -220,4 +229,4 @@ function lookupClaimProblems(text, log) {
   return out;
 }
 
-module.exports = { lookupClaimProblems };
+module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM };

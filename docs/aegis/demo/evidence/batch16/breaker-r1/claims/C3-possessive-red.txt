@@ -1,0 +1,35 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/claims.test.js
+(at c879d74f on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (12.555083ms)
+✖ breaker r1 C3: a possessive "account's", or "has" before an adjective, names no state and passes; "account's" ending in a state and "hasn't been" fail (0.251916ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.096416
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:385:1
+✖ breaker r1 C3: a possessive "account's", or "has" before an adjective, names no state and passes; "account's" ending in a state and "hasn't been" fail (0.251916ms)
+  AssertionError [ERR_ASSERTION]: Your account's active sessions can be signed out from the My Sign-ins page.: "Your account's active sessions can be signed out from the My Sign-ins page." states a directory account-state read, and the lookup log holds no ok directory account-state entry
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:387:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

@@ -355,3 +355,28 @@ test('the app\'s Web API clients, the one an auto post uses included, are built 
   assert.notEqual(tc, t.app.client);
   assert.deepEqual(tc.retryConfig, { retries: 0 });
 });
+
+// Code review r1 F2. Wrong implementation it catches: a thread reply posted with "Also send to channel" (subtype
+// thread_broadcast) dropped as any other subtype, so the asker's follow-up gets no draft; one taken as a top-level message,
+// so a reply opens a new thread; and one by another person run as the asker's.
+test('a reply also sent to the channel (thread_broadcast) continues its thread as any reply does', async () => {
+  const w = world();
+  const root = '1700004000.000100';
+  const key = threadKey({ teamId: TEAM_A, channel: 'C0HELPA', threadTs: root });
+  const broadcast = (fields) => messageBody(TEAM_A, { channel: 'C0HELPA', subtype: 'thread_broadcast', root: { ts: root, thread_ts: root, user: 'U0ASKER' }, ...fields });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'My printer will not print.' }));
+  await w.receiver.send(broadcast({ ts: '1700004010.000100', thread_ts: root, text: 'It still does not print.' }));
+  assert.equal(w.runClaude.calls.length, 2, 'the broadcast reply ran a session');
+  assert.ok(w.runClaude.calls[1].prompt.includes('--- Earlier message 1 of 1, from the asker ---\n| My printer will not print.'), w.runClaude.calls[1].prompt);
+  // with no thread_ts of its own, its root's (@slack/types marks the event's optional and the root's required)
+  await w.receiver.send(broadcast({ ts: '1700004020.000100', text: 'Nothing prints at all.' }));
+  assert.equal(w.runClaude.calls.length, 3);
+  assert.deepEqual(w.outbox.list().map((d) => d.threadKey), [key, key, key]);
+  // by another person: kept as data, no session; with no thread at all: nothing
+  await w.receiver.send(broadcast({ ts: '1700004030.000100', thread_ts: root, text: 'I restarted the spooler.', user: 'U0TECH' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', subtype: 'thread_broadcast', ts: '1700004040.000100', text: 'a broadcast with no thread' }));
+  assert.equal(w.runClaude.calls.length, 3);
+  assert.equal(w.outbox.list().length, 3);
+  assert.deepEqual(w.threads.get(key).messages.map((m) => [m.user, m.text]), [['U0ASKER', 'My printer will not print.'], ['U0ASKER', 'It still does not print.'], ['U0ASKER', 'Nothing prints at all.'], ['U0TECH', 'I restarted the spooler.']]);
+  assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER', 'U0ASKER']);
+});

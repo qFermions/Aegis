@@ -27,7 +27,7 @@ The 41 failures are the same names at every head and in batch 12's baseline (`do
 
 **Never done by this repository:** any connection to a real Slack workspace (no token, no install; `docs/aegis/slack/owner-setup.md` lists the owner's 15 steps), any write to a tenant, any message to a person.
 
-**Open risks:** the senior specialist (Fable) is at its usage limit until 2026-12-15 11:00 Pacific; the session wall's spellings and links rest on how the CLI matches a deny rule, untested until a real session (batch 16 report, decisions 23 and 26), and it does not check `claudeMdExcludes` paths; the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
+**Open risks:** the senior specialist (Fable) is at its usage limit until 2026-12-15 11:00 Pacific; the session wall's spellings and links rest on how the CLI matches a deny rule, untested until a real session (batch 16 report, decisions 23 and 26); the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
 
 **Map and decisions:** `docs/aegis/capability-map.md`, 154 rows: 88 verified now, 20 partial, 46 implemented but unverified, none missing. Open owner decisions: each batch report's list, combined in `docs/aegis/demo/evidence/batch16/report.md`. Live task claims: `node scripts/dev/claim.js list`.
 

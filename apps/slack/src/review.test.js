@@ -382,3 +382,13 @@ test('review approve, edit, clear and reject --by a name made only of modifier l
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u30EB\u30FC\u30B7\u30FC');
 });
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule added to the review page and the charter only, so review
+// approve --by aegis run as a command still records the outbox as the one who approved. The invented Aegis Lee approves.
+test('review approve, edit, clear and reject --by one of the outbox\'s own labels, in any spelling, exit 1 and write nothing', async () => {
+  const w = world();
+  for (const by of ['aegis', 'AEGIS', 'auto-post (owner charter)', 'a person (review post)', '\uFF41\uFF45\uFF47\uFF49\uFF53']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
+  const ok = await w.run(['approve', w.draft.id, '--by', 'Aegis Lee']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Aegis Lee');
+});

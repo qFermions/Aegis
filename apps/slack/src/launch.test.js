@@ -354,3 +354,9 @@ async function pageNames(t, refused, honest) {
 test('the review page refuses a name made only of modifier letters; a name holding one beside other letters approves', { skip: SKIP, timeout: 60000 }, async (t) => {
   await pageNames(t, ['\u0640', '\u02D0', '\u30FC', ' \u0640\u200B '], ['\u02BBIolana Kai', '\u30EB\u30FC\u30B7\u30FC']);
 });
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule put in who() only, so the page's nameOf takes aegis and
+// the refusal comes from the outbox instead (a 409 with another message); before the fix the page showed "Approved by aegis".
+test('the review page refuses a name that reads as one of the outbox\'s own labels; a name near one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['aegis', 'auto-post (owner charter)', 'A Person (Review Post)', 'ae\u200Bgis'], ['Aegis Lee', '\u0391\u03B9\u03B3\u03AF\u03C2']);
+});

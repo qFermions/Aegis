@@ -207,3 +207,65 @@ test('a name holding a modifier letter beside other letters approves, in several
     assert.equal(box.approve(id, ` ${by} `).history.at(-1).by, by, shown(by));
   }
 });
+
+// Breaker r3 N2: the labels the outbox writes as who made a change no person made, and spellings that read as one of them
+// once default-ignorables are removed, compatibility forms mapped (NFKC), spaces trimmed and case folded: upper case,
+// padded, U+200B or U+2060 inside, full-width letters or brackets, a no-break space U+00A0.
+const LABEL_SPELLINGS = ['aegis', 'auto-post (owner charter)', 'a person (review post)', 'AEGIS', 'Aegis', '  aegis ', 'ae\u200Bgis', 'aegis\u2060', '\uFF41\uFF45\uFF47\uFF49\uFF53', 'AUTO-POST (OWNER CHARTER)', 'auto-post \uFF08owner charter\uFF09', 'A Person (Review Post)', 'a\u00A0person (review post)'];
+// Invented names near a label that are not one: a label's word with more, the Greek and katakana spellings of the word.
+const NEAR_LABELS = ['Aegis Lee', 'Agis', 'A. Person', 'Pat (review lead)', '\u0391\u03B9\u03B3\u03AF\u03C2', '\u30A4\u30FC\u30B8\u30B9'];
+const isLabel = /--by <name>: .*the outbox's own label/;
+
+// Breaker r3 N2. Wrong implementation it catches: the labels compared exactly as typed, so AEGIS, aegis with U+200B inside
+// or in full-width letters still records the outbox as the one who approved, edited, rejected or cleared.
+test('refused: a name that reads as one of the outbox\'s own labels, for every change a person makes, and by named()', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && isLabel.test(e.message);
+  for (const by of LABEL_SPELLINGS) {
+    assert.equal(named(by), false, `named(${shown(by)})`);
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});
+
+// Breaker r3 N2, the list kept with the code. Wrong implementations it catches: a list typed apart from the code that
+// writes the labels, which drifts (add() writing a label the list does not hold), so the label a history really shows is
+// taken as a person's name; and markPostUnclear() taking any name, so a label app.js or review.js passes that the list
+// does not hold is written unseen.
+test('every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels', () => {
+  const { box } = outbox();
+  const machine = [];
+  for (const [label, auto] of [['a person (review post)', false], ['auto-post (owner charter)', true]]) {
+    const { id } = box.add(DRAFT);
+    if (!auto) box.approve(id, 'tech-1');
+    box.markPostUnclear(id, label, 'reset');
+    box.clearPost(id, 'tech-1');
+    const d = box.markPosted(id, { auto, reply: { channel: 'C0HELPA', ts: '1.2' } });
+    machine.push(...d.history.filter((h) => h.by !== 'tech-1').map((h) => h.by));
+  }
+  assert.equal(machine.length, 6, 'drafted, post unclear and posted, for each post');
+  for (const by of new Set(machine)) {
+    assert.equal(named(by), false, `named(${by})`);
+    const { id } = box.add(DRAFT);
+    assert.throws(() => box.approve(id, by), isLabel, by);
+  }
+  const { id } = box.add(DRAFT);
+  assert.throws(() => box.markPostUnclear(id, 'tech-1', 'reset'), OutboxError);
+  assert.deepEqual(box.get(id).history.map((h) => h.action), ['drafted'], 'nothing written');
+});
+
+// Breaker r3 N2, the honest control. Wrong implementation it catches: refusing a name that holds a label (a substring
+// match), so the invented Aegis Lee is refused.
+test('a name near one of the outbox\'s labels but not one approves, in several scripts', () => {
+  const { box } = outbox();
+  for (const by of NEAR_LABELS) {
+    assert.equal(named(by), true, `named(${shown(by)})`);
+    const { id } = box.add(DRAFT);
+    assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
+  }
+});

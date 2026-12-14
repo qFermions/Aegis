@@ -201,3 +201,22 @@ test('refused: decided_by made only of modifier letters; allowed: a name holding
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N2: the outbox's own labels and spellings that read as one (upper case, U+200B inside, full-width letters, a
+// no-break space); and invented names near a label that are not one. The same lists as outbox.test.js, shortened.
+const LABEL_SPELLINGS = ['aegis', 'auto-post (owner charter)', 'a person (review post)', 'AEGIS', 'ae\u200Bgis', '\uFF41\uFF45\uFF47\uFF49\uFF53', 'a\u00A0person (review post)'];
+const NEAR_LABELS = ['Aegis Lee', 'A. Person', '\u0391\u03B9\u03B3\u03AF\u03C2'];
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule put in who() only, so the charter takes aegis as the
+// owner who allowed auto-posting. Invented names near a label stay allowed.
+test('refused: decided_by that reads as one of the outbox\'s own labels; allowed: a name near one', () => {
+  for (const by of LABEL_SPELLINGS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of NEAR_LABELS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});

@@ -51,6 +51,8 @@ function excludedMemoryFiles(repoRoot = REPO_ROOT, home = os.homedir(), { judge 
   }
   if (judge) dirs.add(repoRoot);
   else dirs.delete(repoRoot);
+  // breaker r2 B4: an exclusion is a pattern too, so a folder a deny rule cannot hold is refused here as well (W3)
+  for (const d of dirs) if (ruleUnsafe(d)) throw new Error(`a CLAUDE.md exclusion cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${d}`);
   return [...dirs].flatMap((d) => [path.join(d, 'CLAUDE.md'), path.join(d, 'CLAUDE.local.md'), path.join(d, '.claude', 'CLAUDE.md'), path.join(d, '.claude', 'rules', '**')]);
 }
 

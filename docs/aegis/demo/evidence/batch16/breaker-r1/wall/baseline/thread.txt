@@ -1,0 +1,41 @@
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (98.581292ms)
+✔ --only picks threads, and an id the file does not hold is refused (56.77625ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (123.2925ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (236.2425ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (1327.0835ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (570.790167ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (528.900833ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (144.605666ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (992.009167ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (122.86925ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (231.251083ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (355.816375ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (321.287292ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (284.01875ms)
+✔ running again after the thread file changed is refused (176.122417ms)
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (13.822125ms)
+✔ every kind is from the list and appears in at least 2 threads (0.752792ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (3.652833ms)
+✔ every turn wrapped as a dev case passes cases.js (15.842875ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (17.316584ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (3.805667ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (3.387834ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.251375ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (3.5485ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (4.494042ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (1.815083ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (3.097208ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.56625ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (5.720959ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.484333ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (4.272833ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.628959ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5799.345
+exit 0

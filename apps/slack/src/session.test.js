@@ -195,7 +195,7 @@ test('the result: the asker reply is the block, the IT note is the rest, and bot
   assert.ok(!result.itNote.includes('asker-reply') && !result.itNote.includes('step one'), result.itNote);
   assert.match(result.itNote, /^Mode: Fix card/);
   assert.equal(result.costUsd, 0.12);
-  assert.ok(result.problems.includes('reply: it has a list'), result.problems.join('; '));
+  assert.ok(result.problems.includes('reply (b): it has a list'), result.problems.join('; '));
   assert.ok(result.problems.includes('lookup claim: "the device last checked in" has no matching ok lookup'));
   assert.deepEqual(seen[0].log, LOOKUPS.log);
   assert.match(seen[0].text, /asker-reply/, 'the claim check reads the whole answer');
@@ -280,8 +280,8 @@ test('the draft checks get the setup: a time it holds passes, and the same reply
   const turn = (customer) => runTurn(input(w, { customer }), { runClaude: fakeRunClaude(answerWith(reply)), lookupClaimProblems: () => [] });
   const timed = (r) => r.problems.filter((p) => /promises a time/.test(p));
   assert.deepEqual(timed(await turn(withSetup(w, 'IT answers the help channel within an hour on weekdays.'))), []);
-  assert.deepEqual(timed(await turn(w.a)), ['reply: promises a time the ticket did not set ("within an hour")']);
-  assert.deepEqual(timed(await turn(withSetup(w, 'It runs Microsoft 365.'))), ['reply: promises a time the ticket did not set ("within an hour")'], 'a setup that sets no time backs none');
+  assert.deepEqual(timed(await turn(w.a)), ['reply (e): promises a time the ticket did not set ("within an hour")']);
+  assert.deepEqual(timed(await turn(withSetup(w, 'It runs Microsoft 365.'))), ['reply (e): promises a time the ticket did not set ("within an hour")'], 'a setup that sets no time backs none');
 });
 
 // Batch 16, task 24 phase 2, item 1. Wrong implementation it catches: the contract's request pasted inside a data block
@@ -337,4 +337,43 @@ test('the IT note is the it-note block; the rest of the answer is kept as deskAn
 
   const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] });
   assert.equal(failedTurn.deskAnswer, null, 'no answer, no rest');
+});
+
+// Item 3. Wrong implementation it catches: problems listed without their letter (review cannot tell the checks apart), no
+// structured record (the thread runner cannot read check by check), replyProblems dropped with nothing in its place (its
+// other items lost), the it-note checks not run, the reply checks run on the whole answer (the questions in the details
+// would count as asks), and the lookup claim check over the whole answer dropped.
+test('the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay', async () => {
+  const w = world();
+  const reply = 'Please send a photo of the error. Can you also tell me the printer name?\n\nHi [FIRST_NAME], a technician clears it within 2 hours.\n\n- one';
+  const answer = withNote(answerWith(reply), NOTE.replace(/\nPrevention:.*$/, '')).replace('More detail for the tech.', 'More detail for the tech. Is the spooler running? Did the driver change?');
+  const result = await runTurn(input(w), { runClaude: fakeRunClaude(answer), lookupClaimProblems: () => ['"x" has no matching ok lookup'] });
+  const c = result.checks;
+  assert.deepEqual(Object.keys(c), ['a', 'b', 'c', 'd', 'e', 'other', 'f']);
+  assert.deepEqual(c.a, []);
+  assert.deepEqual(c.b, ['it has a list']);
+  assert.equal(c.c.length, 1, c.c.join(' | '));
+  assert.match(c.c[0], /^2 asks, more than one/);
+  assert.deepEqual(c.d, ['does not name the directory lookup that ran']);
+  assert.deepEqual(c.e, ['promises a time the ticket did not set ("within 2 hours")']);
+  assert.ok(c.other.includes('it has a bracketed placeholder'), c.other.join(' | '));
+  assert.deepEqual(c.f, ['has no "Prevention:" part']);
+  const lettered = Object.entries(c).flatMap(([k, list]) => list.map((p) => `${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`));
+  for (const p of lettered) assert.ok(result.problems.includes(p), `${p} in: ${result.problems.join(' / ')}`);
+  assert.ok(result.problems.includes('lookup claim: "x" has no matching ok lookup'));
+  assert.ok(!result.problems.some((p) => /^reply: /.test(p)), 'no unlettered reply problem');
+});
+
+// Wrong implementation it catches: the reply checks run on an empty reply when there is none (their findings read as a
+// reply's faults), the it-note left unchecked when the reply is missing, and a record made up for a session that never
+// answered.
+test('no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks', async () => {
+  const w = world();
+  const none = await runTurn(input(w), { runClaude: fakeRunClaude(withNote(answerWith(null))), lookupClaimProblems: () => [] });
+  assert.deepEqual(none.checks, { a: null, b: null, c: null, d: null, e: null, other: null, f: [] });
+  assert.ok(none.problems.includes('the answer holds no reply to the asker (no asker-reply block)'));
+  const bare = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith()), lookupClaimProblems: () => [] });
+  assert.deepEqual(bare.checks.f, ['the answer holds no it-note block']);
+  const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'ERROR', reason: 'spawn failed (ENOENT)', stdout: '' }), lookupClaimProblems: () => [] });
+  assert.equal(failedTurn.checks, null);
 });

@@ -1,4 +1,4 @@
-Escapes: the N2b and N3b test names rewritten as <NUL> escapes on top of c041e5af on wip/b16-r3-names (the shell had written them as raw characters, so U+1680 and U+200B were invisible in the source); same values, so the same 4 tests fail as in n3b-red.txt, before the N3b fix
+Escapes: the N2b and N3b test names rewritten as \u escapes (in the commit before this header fix, the shell turned that word into a NUL) on top of c041e5af on wip/b16-r3-names (the shell had written them as raw characters, so U+1680 and U+200B were invisible in the source); same values, so the same 4 tests fail as in n3b-red.txt, before the N3b fix
 $ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js
 ✔ the committed charter is an open owner decision: auto-posting is refused (4.45725ms)
 ✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (16.294625ms)

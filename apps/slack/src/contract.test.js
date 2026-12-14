@@ -586,3 +586,17 @@ test('(d1) breaker r4 K11: a not-found frees only its own clause; another clause
     assert.deepEqual(replyChecks(GOOD.replace(looked, s), ctx({ log: [DIR_NONE] })).d, [], s);
   }
 });
+
+// Catches: a backtick read only as written, where markup takes it off ("Weve", "accounts"), so the three lines in the
+// first list pass; the fix in answer.js alone, so the two account lines pass d; in claims.js alone, so the reset line
+// passes other; claims.js's sentences without its forms, so "password`s expired" never reaches the check, or its forms
+// without its sentences, so "account`s locked" is read as "accounts locked"; and the backtick replaced where it stands, so
+// the text as written is no longer read and the two lines in the second list ("re`set", "lo`cked", a stray mark markup
+// takes off) pass.
+test('(d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written', () => {
+  const refused = (s, letter) => assert.ok(replyChecks(swap(s), ctx())[letter].length, `${s} passes ${letter}`);
+  for (const [s, letter] of [['We`ve reset your password.', 'other'], ['Your account`s locked.', 'd'], ['Your password`s expired.', 'd'], ['We re`set your password.', 'other'], ['Your account is lo`cked.', 'd']]) refused(s, letter);
+  for (const s of ['We`ll reset your password once you confirm.', 'If your account`s locked, a technician unlocks it.', 'Type `reset` in the search box and press Return.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

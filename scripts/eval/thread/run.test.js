@@ -339,3 +339,74 @@ test('a session that reports no cost stops the run under a limit, and a usage li
   assert.match(o2.text(), /usage limit/);
   assert.equal(summaryOf(b.out).all.turns, 1, 'the cut turns are not counted as failed replies');
 });
+
+// ── Part 4: running again with the same --out ───────────────────────────────────────────────────────────────────────
+const countOf = (text, piece) => text.split(piece).length - 1;
+
+test('a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts', async (t) => {
+  // catches: a runner that runs the kept turns again, that starts the resumed turn in a new Slack thread (its session
+  // would not see the reply posted in the first part), or that summarizes the last part alone
+  const s = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)], { cost: 0.1 });
+  const script = ({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.45 });
+  const first = scriptedClaude(script);
+  const o1 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part a', '--budget-usd', '1.0', '--execute'], o1, { session: { runClaude: first }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge, newRunId: () => 'part-a' }), 0, o1.errText());
+  assert.equal(first.calls.length, 1);
+  const plan = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part b'], plan, inert().deps), 4);
+  assert.match(plan.text(), /kept from earlier parts: 1 turn\(s\); to run: 3 turn\(s\) in 2 thread\(s\)/);
+  const second = scriptedClaude(script);
+  const slack = memorySlack({ stampTimes: true });
+  const o2 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part b', '--execute'], o2, { session: { runClaude: second }, startSlack: async () => slack, judge: s.judge, newRunId: () => 'part-b' }), 0, o2.errText());
+  assert.equal(second.calls.length, 3, 'th-two turn 2 and both turns of th-two-b');
+  assert.equal(countOf(second.calls[0].prompt, 'Your OneDrive files are not syncing yet'), 1, 'the resumed turn sees the reply posted in the first part, once');
+  assert.equal(slack.posts().filter((p) => p.body.channel === 'C0DEMOMSHELP').length, 3);
+  const [t1, t2] = [1, 2].map((k) => turnRecord(s.out, 'th-two', k));
+  assert.equal(t1.part, 'part-a');
+  assert.equal(t2.part, 'part-b');
+  assert.equal(t2.state, 'OK');
+  assert.equal(t2.thread_ts, t1.thread_ts, 'one Slack thread across the two parts');
+  const sum = summaryOf(s.out);
+  assert.equal(sum.all.turns, 4);
+  assert.equal(sum.not_run.length, 0);
+  assert.deepEqual(sum.all.replies_a_to_g, { numerator: 4, denominator: 4, rate: 1 });
+  assert.deepEqual(sum.all.threads_pass, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.parts.map((p) => p.run_id), ['part-a', 'part-b']);
+  assert.equal(fs.readFileSync(path.join(s.out, 'results.jsonl'), 'utf8').trim().split('\n').length, 7);
+});
+
+test('a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn', async (t) => {
+  // catches: a runner that runs only the failed turn again and keeps the tainted turn after it, or that continues the
+  // thread record as the first part left it (the re-run session would see the failed attempt and the later turn)
+  const s = setup(t, [THREE('th-three', 'since monday')], {});
+  const first = scriptedClaude(({ prompt, n }) => (n === 2 ? { state: 'TIMEOUT', reason: 'timed out after 600000 ms', answer: null, cost: null } : { answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.1 }));
+  const o1 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part a', '--execute'], o1, { session: { runClaude: first }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge, newRunId: () => 'part-a' }), 0, o1.errText());
+  assert.deepEqual([1, 2, 3].map((k) => [turnRecord(s.out, 'th-three', k).state, turnRecord(s.out, 'th-three', k).tainted]), [['OK', false], ['FAILED', false], ['OK', true]]);
+  const second = scriptedClaude(({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.1 }));
+  const o2 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part b', '--execute'], o2, { session: { runClaude: second }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge, newRunId: () => 'part-b' }), 0, o2.errText());
+  assert.equal(second.calls.length, 2, 'turns 2 and 3');
+  const p = second.calls[0].prompt;
+  assert.equal(countOf(p, 'the cloud icon says the disk is full'), 1, 'turn 2 once: not the failed attempt as well');
+  assert.equal(countOf(p, 'i emptied the downloads folder'), 0, 'not the turn after it from the first part');
+  assert.equal(countOf(p, 'Your OneDrive files are not syncing yet'), 1);
+  assert.deepEqual([1, 2, 3].map((k) => [turnRecord(s.out, 'th-three', k).part, turnRecord(s.out, 'th-three', k).state, turnRecord(s.out, 'th-three', k).tainted]), [['part-a', 'OK', false], ['part-b', 'OK', false], ['part-b', 'OK', false]]);
+  const sum = summaryOf(s.out);
+  assert.equal(sum.all.turns, 3);
+  assert.equal(sum.tainted.turns, 0);
+});
+
+test('running again after the thread file changed is refused', async (t) => {
+  // catches: a runner that joins turns graded against one thread file with turns graded against another
+  const s = setup(t, [TWO()]);
+  const o1 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'a', '--execute'], o1, { session: { runClaude: replySession([R1, R2]) }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o1.errText());
+  const changed = TWO();
+  changed.turns[1].expected.must = ['The reply says how to free disk space.'];
+  fs.writeFileSync(s.file, `${JSON.stringify(changed)}\n`);
+  const o2 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'b', '--execute'], o2, inert().deps), 1);
+  assert.match(o2.errText(), /the thread file changed since the first part of this run/);
+});

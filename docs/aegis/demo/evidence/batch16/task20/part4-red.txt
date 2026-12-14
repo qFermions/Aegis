@@ -1,0 +1,30 @@
+$ node --test scripts/eval/thread/run.test.js   (part 4 red: resume and join; at the part 3 code; 2026-12-14T00:22:22Z, at 14960a74)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (6.516334ms)
+✔ --only picks threads, and an id the file does not hold is refused (2.939167ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (3.464541ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.326792ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (316.909375ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (130.117375ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (70.24775ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (70.263541ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (334.815542ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (64.227542ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (125.939792ms)
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (63.082375ms)
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (259.999667ms)
+✖ running again after the thread file changed is refused (137.922625ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1649.586291
+✖ failing tests:
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (63.082375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /kept from earlier parts: 1 turn\(s\); to run: 3 turn\(s\) in 2 thread\(s\)/. Input:
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (259.999667ms)
+  AssertionError [ERR_ASSERTION]: turns 2 and 3
+✖ running again after the thread file changed is refused (137.922625ms)
+  Error: a fake Slack started

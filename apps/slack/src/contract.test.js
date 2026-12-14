@@ -490,15 +490,15 @@ test('(d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a l
 });
 
 // Catches: a not-found that checks only the words before its verb, so "I could not find any problems" still reads as
-// "the read found nothing" and passes; and the old exemption (any no-word before find, found, match or show), so every
-// phrasing in the first list passes.
+// "the read found nothing" and passes; the old exemption (any no-word before find, found, match or show), so every
+// phrasing in the first list passes; and one that takes no name as a record, so the Okta line fails (found by the corpus).
 test('(d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does', () => {
   const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
   for (const s of ['Jamf shows your Mac as enrolled, with no problems found.', 'Jamf lists your Mac as managed; I could not find any problems.', 'Jamf shows your laptop as enrolled, and no errors were found.']) {
     const r = replyChecks(swap(s), jamfNone);
     assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r)}`);
   }
-  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf holds no computer for your serial.', 'Jamf did not find your Mac under your serial.', 'Jamf did not find a Mac with your serial.', 'No Mac with your serial is listed in Jamf.']) {
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf holds no computer for your serial.', 'Jamf did not find your Mac under your serial.', 'Jamf did not find a Mac with your serial.', 'No Mac with your serial is listed in Jamf.', "Jamf says it couldn't match your Okta account to any Mac."]) {
     assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
   }
 });

@@ -1,0 +1,79 @@
+# wrong implementation 1, applied for this run only and then restored: only the words before the verb are checked, not its object
+#   return ofRecord(m[1].split(/[\s,:()"]+/).filter(Boolean));
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7' apps/slack/src/contract.test.js
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+✖ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (338.191625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 624.12175
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:495:1
+✖ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (338.191625ms)
+  AssertionError [ERR_ASSERTION]: Jamf lists your Mac as managed; I could not find any problems.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:499:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# wrong implementation 2, applied for this run only and then restored: no name counts as a record
+#   const ofRecord = (words) => words.every((w) => RECORD_WORD.test(w));
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7' apps/slack/src/contract.test.js
+✖ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (347.433416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 618.694959
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:495:1
+✖ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (347.433416ms)
+  AssertionError [ERR_ASSERTION]: Jamf says it couldn't match your Okta account to any Mac.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+  +   d: [
+  +     `states what a lookup found, and that read found nothing: "Jamf says it couldn't match your Okta account to any Mac."`
+  +   ],
+  -   d: [],
+      e: [],
+      other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:502:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [ `states what a lookup found, and that read found nothing: "Jamf says it couldn't match your Okta account to any Mac."` ], e: [], other: [] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

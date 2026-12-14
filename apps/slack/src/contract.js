@@ -65,7 +65,21 @@ const CONDITION = /^(?:if|unless|in case|when|once|after|before|until|whether)\b
 const GUIDE_READ = /\b(?:I|we|Aegis)(?:'ve| have| has)?\s+(?:(?:also|just|already|first|then|quickly)\s+){0,2}(?:checked|read|looked (?:at|in|into|through)|reviewed|went through|found|searched|opened|consulted)\b/i;
 const GUIDE_REPORT = /\bguides?\b[^.!?;]{0,40}?\b(?:says|said|shows|covers|recommends|describes|explains|lists|tells|asks|notes|states|mentions)\b|\b(?:does|did)(?:n't| not) (?:say|cover|mention|list)\b|\baccording to\b/i;
 // a sentence that reports the read found nothing
-const NOT_FOUND = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b[^.;!?]{0,40}\b(?:find|found|match|matched|listed|show|shows)\b|\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
+const NOT_FOUND_RECORD = /\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
+// breaker round 3 of batch 16, K7: "not ... found" says the read found nothing only when it is said of a record: the
+// words between the no-word and the verb, and the verb's object up to a preposition, are record, product, pronoun, name or
+// function words ("Jamf did not find your Mac", "No Mac with your serial is listed"); "with no problems found", "no
+// errors were found" and "could not find any problems" say nothing of the record. Each match is one the old pattern
+// made, so this exempts no sentence the old one did not.
+const NOT_FOUND_AT = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]*)/gi;
+const RECORD_WORD = /^(?:records?|accounts?|entr(?:y|ies)|match(?:es)?|persons?|people|users?|devices?|hosts?|computers?|macs?|macbooks?|imacs?|laptops?|machines?|pcs?|desktops?|workstations?|phones?|iphones?|ipads?|tablets?|endpoints?|serials?|numbers?|names?|jamf|fleet(?:dm)?|directory|staff|list|a|an|the|any|anything|anyone|anybody|one|single|such|matching|this|that|these|those|your|you|my|our|their|his|her|its|it|them|him|i|we|aegis|they|of|for|under|in|on|with|by|from|at|to|was|were|is|are|be|been|being|could|can|did|do|does|has|have|had|able|still|yet|ever|even|there)$/i;
+const STOP = /^(?:in|on|for|under|with|by|from|at|to|that|matching|so|and|but|because|which|when|after|since|yet|or)$/i;
+const ofRecord = (words) => words.every((w) => RECORD_WORD.test(w) || /^[A-Z]/.test(w));
+const NOT_FOUND = { test: (s) => NOT_FOUND_RECORD.test(s) || [...s.matchAll(NOT_FOUND_AT)].some((m) => {
+  const object = [];
+  for (const w of m[2].split(/[,:()]/)[0].split(/[\s"]+/).filter(Boolean)) { if (STOP.test(w)) break; object.push(w); }
+  return ofRecord(m[1].split(/[\s,:()"]+/).filter(Boolean)) && ofRecord(object);
+}) };
 
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];

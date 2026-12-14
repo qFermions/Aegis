@@ -1,0 +1,34 @@
+# node <repo>/docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/delta-extra.js <tmp>/k6root <repo> <tmp>/base   (old root K6 fd3eec70, new root after the K7 fix: what K7 alone changes)
+corpus: 2533 files, 445 distinct answers, 12120 distinct lines, 15 asker replies
+=== claims.js lookupClaimProblems, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found nothing: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 4
+~ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "old: \"\"answer\": \"Mode: Fix card\\n## Fix\\nWhat's wrong: Fleet's agent on the laptop stopped reaching the Fleet server three day\" states a fleet read, and the lookup log holds no ok fleet entry | \"If..."
+    old: states what a lookup found, and that read found nothing: "old: ""answer": "Mode: Fix card\n## Fix\nWhat's wrong: Fleet's agent on the laptop stopped reaching " | states what a lookup found, and that read found nothing: "states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry 
+    new: states what a lookup found, and that read found nothing: "old: ""answer": "Mode: Fix card\n## Fix\nWhat's wrong: Fleet's agent on the laptop stopped reaching " | states what a lookup found, and that read found nothing: "states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry 
+~ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "new: \"\"answer\": \"Mode: Fix card\\n## Fix\\nWhat's wrong: Fleet's agent on the laptop stopped reaching the Fleet server three day\" states a fleet read, and the lookup log holds no ok fleet entry | \"If..."
+    old: states what a lookup found, and that read found nothing: "new: ""answer": "Mode: Fix card\n## Fix\nWhat's wrong: Fleet's agent on the laptop stopped reaching " | states what a lookup found, and that read found nothing: "states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry 
+    new: states what a lookup found, and that read found nothing: "new: ""answer": "Mode: Fix card\n## Fix\nWhat's wrong: Fleet's agent on the laptop stopped reaching " | states what a lookup found, and that read found nothing: "states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry 
+~ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "FAIL  R1 C4                log=empty  \"I could not check Fleet and Jamf shows your Mac as enrolled.\""
+    old: does not name the directory lookup that ran | says it could not check the fleet lookup, which ran: "FAIL R1 C4 log=empty "I could not check Fleet"
+    new: states what a lookup found, and that read found nothing: "FAIL R1 C4 log=empty "I could not check Fleet and Jamf shows your Mac as enrolled."" | does not name the directory lookup that ran | says it could not check the fleet lookup, which ran: "FAIL R1 C4 log=empty "I could not check Fleet"
+~ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "FAIL  N notmade-since      log=empty  \"I could not check Fleet since Jamf shows your Mac as enrolled.\""
+    old: does not name the directory lookup that ran | says it could not check the jamf lookup, which ran: "FAIL N notmade-since log=empty "I could not check Fleet since Jamf shows your Mac as enrolled."" | says it could not check the fleet lookup, which ran: "FAIL N notmade-since log=empty "I could not chec
+    new: states what a lookup found, and that read found nothing: "FAIL N notmade-since log=empty "I could not check Fleet since Jamf shows your Mac as enrolled."" | does not name the directory lookup that ran | says it could not check the jamf lookup, which ran: "FAIL N notmade-since log=empty "I could not 
+=== contract.js replyChecks d, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 1
+~ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "Breaker R2-C2: what the fix changes on recorded model answers and on the batch 15 demo drafts. Script: the same scratch delta.js as R2-C1-corpus.txt; old is the claims.js at 5df25708 (R2-C1 fixed),..."
+    old: claims a lookup that did not run: "Warn before any destructive action: license removal, account deletion, device wipe, group removal." states a directory account-state read, and the lookup log holds no ok directory account-state entry | claims a lookup that did not run: "old: "Warn before any destru
+    new: claims a lookup that did not run: "Warn before any destructive action: license removal, account deletion, device wipe, group removal." states a directory account-state read, and the lookup log holds no ok directory account-state entry | claims a lookup that did not run: "old: "Warn before any destru
+=== contract.js replyChecks d, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks (all letters), asker replies, log: every read found nothing: 15 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+
+# node <repo>/docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/dnew.js <tmp>/k6root <repo> <file> nothing: each d reason K7 adds, per line
+== batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt
++ states what a lookup found, and that read found nothing: "states a fleet read, and the lookup log holds no ok fleet entry | "Proof: Host details shows Online."
++ states what a lookup found, and that read found nothing: "states a fleet read, and the lookup log holds no ok fleet entry | "Proof: Host details shows Online."
++ states what a lookup found, and that read found nothing: "FAIL R1 C4 log=empty "I could not check Fleet and Jamf shows your Mac as enrolled.""
++ states what a lookup found, and that read found nothing: "FAIL N notmade-since log=empty "I could not check Fleet since Jamf shows your Mac as enrolled.""
+== batch15/demo/measures.md

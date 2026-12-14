@@ -32,3 +32,16 @@ contract d); the slots and asker replies: 0; the extra delta: + 0 and - 0 in eve
   The first fix let "holds" and "confirmed" stand up to 200 characters after the product, as the old verbs do, and newly
   refused two honest lines whose verb had another subject ("the log holds a jamf read", "a Jamf ... command the Mac never
   confirmed back"); the new verbs now count only right after the product or its record (K6-corpus.txt is that run).
+
+K7 (K7-corpus.txt, K7-corpus-extra.txt, K7-corpus-only.txt): round 1's delta, nothing beyond K1's and K6's lines; the
+extra delta, + 0 and - 0 in every section. K7-corpus-only.txt runs the extra delta from K6 (fd3eec70) to K7, so it shows
+what K7 alone adds: 4 lines and 1 whole answer, all with a log whose reads found nothing, all refused before for other
+reasons, and dnew.js names each added reason:
+- R2-C2-corpus.txt (twice): "... | "Proof: Host details shows Online." A Fleet host page said to show Online is a found
+  record; the old not-found matched "no ok fleet entry ... shows". A real claim.
+- R2-C2-corpus.txt: "I could not check Fleet and Jamf shows your Mac as enrolled." and "I could not check Fleet since
+  Jamf shows your Mac as enrolled." Breaker round 1's own C4 rows: the old not-found matched "not check ... shows". Real.
+The first fix also added a reason to an honest line in batch15/demo/measures.md, "We couldn't match your Slack account to
+the staff list": "Slack" was no record word. A name (a capitalized word) now counts as the record; the K7 test holds a
+control for it ("Jamf says it couldn't match your Okta account to any Mac."), and K7-wrong.txt shows that control fail
+without the name rule. dnew.js on measures.md now prints nothing.

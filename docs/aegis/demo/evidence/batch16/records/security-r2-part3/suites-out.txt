@@ -1,0 +1,12 @@
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (5308.244167ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (4882.325958ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (3830.148875ms)
+✔ running again after the thread file changed is refused (2843.08ms)
+ℹ tests 152
+ℹ suites 0
+ℹ pass 152
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72883.053625

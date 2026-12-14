@@ -31,3 +31,24 @@ Finder: a `/security-review` sub-task (Opus, high; workers.md row 44), read-only
 Below the bar (confidence): `sameFile` on a volume with unstable inode numbers could refuse a good config or miss a link, the path compare still applies (2); a hard link made between `statSync` and `readFileSync` in the guide search (2); B2 builds its whole-folder list from the given repository path only, which can only deny more (1); the A5 forms skip a second `ruleUnsafe`, no mapping yields an unsafe character (1); B2 and B4 stop a run whose path holds an unsafe character (1); `retrieval/run.js:138` uses the wide fold for scoring only (1).
 
 Not checked by the finder: whether the CLI matches deny rules by code points (B6b); Windows (`path.relative` folds case there, NTFS does not fold Unicode form); whether `company.js` stats the same path the lookups read.
+
+## Part 3: `f9538193..7012e030`, apps and scripts (the fold fix, wall fix round 3, names fix round 3)
+
+Finder: a `/security-review` sub-task (Opus, high; workers.md row 49), read-only on `.claude/worktrees/b16-break` at `7012e030`, told what is known (B6b; the names, wall and outbox items left as owner decisions). Read: the full non-test diff, `paths.js` 1 to 95, `backends.js` 80 to 232 and 400 to 410, `config.js` 28 to 178, `guides.js` 13 to 26 and 60 to 103, `outbox.js` 20 to 200, `thread/run.js` 90 to 125, `retrieval/run.js` 125 to 160, `app.js` 95 to 162, `review.js` 100 to 118, and every caller of the changed functions. Probes (read-only, invented names, saved under `security-r2-part3/`):
+- the fold fix against the old folded compare on 273 path pairs (case twins, dotless i, NFC and NFD, a link, missing paths, `..`, the root, the data-volume spelling): "pairs 273 widened 0 narrowed 8" (`fold-subset-out.txt`);
+- the real `loadConfig` and `guidesFor` with two invented customers: a plain config loads; a guides folder given under `/System/Volumes/Data` or `/.nofollow` as, or inside, the other's, the state folder and a guides folder inside each other through an alias, a `/.vol` spelling and an NFD name are each refused; a guides folder swapped for a link to the other's after load is refused at the search (`config-alias-out.txt`);
+- the names check old against new on 40 strings: "widened 0" (`names-out.txt`);
+- `readDenyRules()` on this Mac: 148 rules, the 8 alias rules among them (`deny-rules-out.txt`);
+- the paths, backends, git-wall, exam-wall, thread run, retrieval run, config, outbox, charter and review suites: 152 of 152 (`suites-out.txt`).
+
+**No finding above the bar.** Per change, why it refuses no less than before:
+1. `insideOnDisk` allows a pair only when it is spelled alike (which the old fold joins too) or the old fold joins it and the device and inode agree; so `holdsRepo` skips less, `outsideReads` counts fewer reads inside, `insideAny` allows fewer places, and retrieval's scoring gains an AND.
+2. `idsUp` and the identity compares add OR conditions to refusals and can only refuse; a null identity leaves the path compare in place; `guidesId` is measured at load, never read from the config file.
+3. The guide search's identity check adds a throw before the walk; `app.js` 129 catches it and goes on with no guides.
+4. `formsDiffer` adds a throw that no caller catches to go on with fewer rules (`isolationArgs`, `sutArgs`, `replay.js` 132, `judged-eval.js` 167, `thread/run.js` 118).
+5. The macOS alias rules only add rules.
+6. `nameProblem` is strictly tighter than the old `named()`; `markPostUnclear` throws on anything but a label, and both callers pass the exact label and keep the lock first.
+
+Below the bar (confidence): a future caller passing a person's name to `markPostUnclear` would throw, the lock still kept (1); a spelling that both `idsUp` walks miss would fall back to the path compares, none found (2); hard-linked folders could match an ancestor by inode, still inside the old fold (1); an NFD name in a listed worktree, the home folder or a temp root stops every session, a denial of service and owner decision 24 (1); the guide search's error names the customer id in that customer's own IT note (1).
+
+Not checked by the finder: whether the real CLI honours the alias rules (B6b); customers loaded through a company folder; Windows and Linux; `guides.test.js`, `session.test.js`, `launch.test.js` and the e2e (run at each merge instead: `breaker-r3/*/merge/suites.txt`).

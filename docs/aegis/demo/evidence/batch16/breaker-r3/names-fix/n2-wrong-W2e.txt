@@ -1,0 +1,339 @@
+wrong implementation W2e: a list that drifted from the code: add() writes a new label (aegis-desk) that the list does not hold
+the test it is named in: outbox.test.js "every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels"
+applied by hand on top of 661919d7, never committed; restored afterward
+before: sha256 1c3ae884b46249ce9f32a289318d978472952f604c426e780c69e3f41c29680f apps/slack/src/outbox.js (git HEAD blob a13a7a5835e23459b7075488c41f4f73fad7a716)
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index a13a7a58..da6e1948 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -67,7 +67,7 @@ class Outbox {
+ 
+   add(draft) {
+     const { status, history, id, ...fields } = draft; // a caller never sets these
+-    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: LABELS.drafted, action: 'drafted' }] };
++    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: 'aegis-desk', action: 'drafted' }] };
+     writePrivate(this.file(d.id), d);
+     return d;
+   }
+
+--- $ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js ---
+✔ the committed charter is an open owner decision: auto-posting is refused (4.832708ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (18.440167ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (23.20225ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (4.822958ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (7.3235ms)
+✔ refused: a workspace that is not one Slack team id (25.604458ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (4.00375ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (3.148542ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (29.370291ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (10.356041ms)
+✔ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (28.981791ms)
+✔ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (16.158958ms)
+✖ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1622.136791ms)
+✖ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1092.87825ms)
+✖ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (228.430459ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (97.290625ms)
+✔ the launcher's options, its state folder and the browser it opens (22.446291ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (272.587625ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (568.515542ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (537.0425ms)
+✖ add makes a draft with its first history entry; get and list read it back (16.315625ms)
+✖ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (45.651333ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (12.399083ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (5.462917ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (9.196875ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (6.359708ms)
+✔ a real name in any script approves, and the history keeps it trimmed (33.603667ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (4.264667ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (24.239792ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (7.512792ms)
+✖ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (18.115833ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (25.4125ms)
+✖ list and show: the draft with its reply, note, lookup log, problems and history (36.20675ms)
+✖ edit, approve and reject need --by; each change is in the history; approve names the problems (33.401666ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (38.61025ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (83.020208ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (77.800958ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (529.417583ms)
+✔ a post that fails with a bare value names that value, never undefined (8.741792ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (202.035459ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (27.39875ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (32.333625ms)
+✖ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (13.629625ms)
+✖ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (9.225333ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 34
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4701.186375
+
+✖ failing tests:
+
+test at apps/slack/src/launch.test.js:102:1
+✖ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1622.136791ms)
+  AssertionError [ERR_ASSERTION]: an unchanged text is approved with no edit
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+  +     'aegis-desk'
+  -     'aegis'
+      ],
+      [
+        'approved',
+        'Owner on a test'
+      ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:143:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis-desk' ], [ 'approved', 'Owner on a test' ] ],
+    expected: [ [ 'drafted', 'aegis' ], [ 'approved', 'Owner on a test' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:163:1
+✖ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1092.87825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+  +     'aegis-desk'
+  -     'aegis'
+      ],
+      [
+        'rejected',
+        'Owner on a test'
+      ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:214:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis-desk' ], [ 'rejected', 'Owner on a test' ] ],
+    expected: [ [ 'drafted', 'aegis' ], [ 'rejected', 'Owner on a test' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:221:1
+✖ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (228.430459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+  +     'aegis-desk',
+  -     'aegis',
+        null
+      ],
+      [
+        'edited',
+        'Owner on a test',
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:236:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis-desk', null ], [ 'edited', 'Owner on a test', [Array] ], [ 'approved', 'Owner on a test', null ] ],
+    expected: [ [ 'drafted', 'aegis', null ], [ 'edited', 'Owner on a test', [Array] ], [ 'approved', 'Owner on a test', null ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:26:1
+✖ add makes a draft with its first history entry; get and list read it back (16.315625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+  +     'aegis-desk'
+  -     'aegis'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:31:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis-desk' ] ],
+    expected: [ [ 'drafted', 'aegis' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:40:1
+✖ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (45.651333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+  +     'aegis-desk'
+  -     'aegis'
+      ],
+      [
+        'edited',
+        'tech-1'
+      ],
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis-desk' ], [ 'edited', 'tech-1' ], [ 'approved', 'tech-1' ], [ 'edited', 'tech-2' ], [ 'approved', 'tech-2' ], [ 'posted', 'a person (review post)' ] ],
+    expected: [ [ 'drafted', 'aegis' ], [ 'edited', 'tech-1' ], [ 'approved', 'tech-1' ], [ 'edited', 'tech-2' ], [ 'approved', 'tech-2' ], [ 'posted', 'a person (review post)' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:240:1
+✖ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (18.115833ms)
+  AssertionError [ERR_ASSERTION]: named(aegis-desk)
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:253:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:43:1
+✖ list and show: the draft with its reply, note, lookup log, problems and history (36.20675ms)
+  AssertionError [ERR_ASSERTION]: aegis drafted in:
+  Draft 20261214T064705566Z-63dee19f (draft), customer cust-a, channel C0HELPA, thread 1700000000.000100
+  
+  Reply to the asker:
+  Your printer is not broken.
+  
+  IT note:
+  Mode: Fix card
+  
+  Lookups (the log this draft's claims are held to):
+  1. directory U0ASKER: ok: account found
+  
+  Problems:
+  - reply: it has a list
+  
+  History:
+  2026-12-14T06:47:05.574Z aegis-desk drafted
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:51:166)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:57:1
+✖ edit, approve and reject need --by; each change is in the history; approve names the problems (33.401666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'aegis-desk drafted',
+  -   'aegis drafted',
+      'tech-1 approved',
+      'tech-2 edited',
+      'tech-2 rejected'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:71:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'aegis-desk drafted', 'tech-1 approved', 'tech-2 edited', 'tech-2 rejected' ],
+    expected: [ 'aegis drafted', 'tech-1 approved', 'tech-2 edited', 'tech-2 rejected' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:378:1
+✖ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (13.629625ms)
+  AssertionError [ERR_ASSERTION]: [U+0640]: nothing written
+  + actual - expected
+  
+    [
+  +   'aegis-desk drafted'
+  -   'aegis drafted'
+    ]
+  
+      at refusedEverywhere (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:373:10)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:380:75)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'aegis-desk drafted' ],
+    expected: [ 'aegis drafted' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:388:1
+✖ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (9.225333ms)
+  AssertionError [ERR_ASSERTION]: [U+0061 U+0065 U+0067 U+0069 U+0073]: nothing written
+  + actual - expected
+  
+    [
+  +   'aegis-desk drafted'
+  -   'aegis drafted'
+    ]
+  
+      at refusedEverywhere (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:373:10)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:390:129)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'aegis-desk drafted' ],
+    expected: [ 'aegis drafted' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+exit 1
+after:  sha256 1c3ae884b46249ce9f32a289318d978472952f604c426e780c69e3f41c29680f apps/slack/src/outbox.js
+git diff --quiet on the files after restore: exit 0 (0 means byte for byte the committed files)

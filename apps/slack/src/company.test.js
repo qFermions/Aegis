@@ -38,7 +38,7 @@ test('a company folder becomes a customer entry, and its fake MDM answers its ow
   assert.deepEqual({ ...customer, company: undefined }, {
     id: 'company-a', teamId: 'T0SIMA01', helpChannels: ['C0SIMAHELP'], itChannel: 'C0SIMAIT', guidesDir: path.join(dir, 'guides'),
     directory: { kind: 'fake', file: path.join(dir, 'directory.json') },
-    devices: { jamf: { host: 'jamf.simulated.invalid', envPrefix: 'SIMULATED_' }, fleet: { host: 'fleet.simulated.invalid', envPrefix: 'SIMULATED_' } },
+    devices: { jamf: { host: 'jamf.company-a.simulated.invalid', envPrefix: 'SIMULATED_COMPANY_A_' }, fleet: { host: 'fleet.company-a.simulated.invalid', envPrefix: 'SIMULATED_COMPANY_A_' } },
     company: undefined,
   });
   assert.equal(customer.company.label, 'Test company A');
@@ -55,9 +55,9 @@ test('a company folder becomes a customer entry, and its fake MDM answers its ow
   assert.match(one.log[1].summary, /last contact 2026-12-01T09:00:00Z; managed: yes/);
   assert.match(one.log[2].summary, /status online; last seen 2026-12-12T09:00:00Z; MDM enrollment On \(automatic\); disk encryption on/);
   assert.deepEqual(transport.calls, [
-    'POST jamf.simulated.invalid /api/oauth/token',
-    `GET jamf.simulated.invalid /api/v1/computers-inventory?section=GENERAL&filter=${encodeURIComponent('hardware.serialNumber=="SIMA0001"')}`,
-    'GET fleet.simulated.invalid /api/v1/fleet/hosts/identifier/SIMA0001?exclude_software=true',
+    'POST jamf.company-a.simulated.invalid /api/oauth/token',
+    `GET jamf.company-a.simulated.invalid /api/v1/computers-inventory?section=GENERAL&filter=${encodeURIComponent('hardware.serialNumber=="SIMA0001"')}`,
+    'GET fleet.company-a.simulated.invalid /api/v1/fleet/hosts/identifier/SIMA0001?exclude_software=true',
   ]);
 
   // serials in no MDM: each read runs and finds nothing (Jamf: an empty list, as Jamf answers; Fleet: 404)
@@ -71,11 +71,11 @@ test('a company folder becomes a customer entry, and its fake MDM answers its ow
 
   // anything else: 404, and kept
   for (const req of [
-    { method: 'GET', hostname: 'jamf.simulated.invalid', path: '/api/v1/computers-inventory-detail/1' },
+    { method: 'GET', hostname: 'jamf.company-a.simulated.invalid', path: '/api/v1/computers-inventory-detail/1' },
     { method: 'GET', hostname: 'other.example.invalid', path: '/api/v1/fleet/hosts/identifier/SIMA0001' },
-    { method: 'GET', hostname: 'jamf.simulated.invalid', path: '/api/v1/fleet/hosts/identifier/SIMA0001' },
-    { method: 'POST', hostname: 'fleet.simulated.invalid', path: '/api/v1/fleet/hosts/identifier/SIMA0001' },
-    { method: 'GET', hostname: 'jamf.simulated.invalid', path: '/api/v1/computers-inventory?filter=general.name%3D%3D%22placeholder-mac%22' },
+    { method: 'GET', hostname: 'jamf.company-a.simulated.invalid', path: '/api/v1/fleet/hosts/identifier/SIMA0001' },
+    { method: 'POST', hostname: 'fleet.company-a.simulated.invalid', path: '/api/v1/fleet/hosts/identifier/SIMA0001' },
+    { method: 'GET', hostname: 'jamf.company-a.simulated.invalid', path: '/api/v1/computers-inventory?filter=general.name%3D%3D%22placeholder-mac%22' },
   ]) {
     const before = transport.calls.length;
     assert.equal((await transport(req)).status, 404, `${req.method} ${req.hostname} ${req.path}`);

@@ -560,7 +560,8 @@ test('a reply also sent to the channel (thread_broadcast) continues its thread a
 // posted with nothing said, so no person learns the IT team never got the note; or a warning that names neither the
 // draft nor the channel the note was for.
 test('an auto post whose IT note failed is marked posted and logged with the draft and the IT channel', async () => {
-  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: fakePoster({ failOn: 2 }) } });
+  // a draft with no problem under batch 16's contract checks (found lookups, the clean answer), so the auto path posts it
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), adapters: found(), runClaude: fakeRunClaude(CLEAN), deps: { poster: fakePoster({ failOn: 2 }) } });
   await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700005000.000100', text: 'My printer will not print.' }));
   const [d] = w.outbox.list();
   assert.equal(d.status, 'posted', 'the reply went out');
@@ -576,7 +577,8 @@ test('an auto post whose thread record fails after the post is logged as posted,
   const real = ThreadStore.prototype.appendPosted;
   ThreadStore.prototype.appendPosted = () => { throw new Error('fake disk full'); };
   try {
-    const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)) });
+    // a draft with no problem under batch 16's contract checks, as in the F4 test above
+    const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), adapters: found(), runClaude: fakeRunClaude(CLEAN) });
     await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700006000.000100', text: 'My printer will not print.' }));
     const [d] = w.outbox.list();
     assert.equal(w.poster.calls.length, 2, 'the reply and the IT note went out');

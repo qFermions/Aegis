@@ -20,9 +20,12 @@ const { SERIAL } = require('./devices.js');
 const jamf = require('../../../scripts/adapters/jamf-client.js');
 const fleet = require('../../../scripts/adapters/fleet-client.js');
 
-const JAMF_HOST = 'jamf.simulated.invalid';
-const FLEET_HOST = 'fleet.simulated.invalid';
-const PREFIX = 'SIMULATED_';
+// one envPrefix and one pair of fake hosts per company, from its id: loadConfig refuses one envPrefix or host for two
+// customers (batch 15 code review r1 F1). shortcut: the id is cut to 30 characters, so two ids alike that far collide and
+// are refused at load; give them a longer distinct start if that is ever seen.
+const idPart = (id) => String(id).slice(0, 30);
+const hostsOf = (id) => { const s = idPart(id).toLowerCase().replace(/_/g, '-'); return { jamf: `jamf.${s}.simulated.invalid`, fleet: `fleet.${s}.simulated.invalid` }; };
+const prefixOf = (id) => `SIMULATED_${idPart(id).toUpperCase().replace(/-/g, '_')}_`;
 const ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}@\[@Aegion_DOMAIN\]$/;
 const STACK = /^(?:microsoft|google)$/;
 const JAMF_FILTER = /^hardware\.serialNumber=="([A-Za-z0-9]{4,40})"$/;
@@ -35,21 +38,21 @@ const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
 
 // The fake Jamf and Fleet: the token exchange, Jamf's inventory by its serial filter (an empty list when no record, as
 // Jamf answers), Fleet's host by identifier (404 when none, as Fleet answers), and 404 for anything else.
-function fakeMdm(devices) {
+function fakeMdm(devices, hosts) {
   const calls = [];
   const reply = (status, body) => ({ status, headers: {}, body: JSON.stringify(body) });
   const transport = async (req) => {
     calls.push(`${req.method} ${req.hostname} ${req.path}`);
     const [route, query = ''] = String(req.path).split('?');
-    if (req.hostname === JAMF_HOST && req.method === 'POST' && route === '/api/oauth/token') return reply(200, { access_token: 'simulated-' + 'access', token_type: 'Bearer', expires_in: 1200 });
-    if (req.hostname === JAMF_HOST && req.method === 'GET' && route === '/api/v1/computers-inventory') {
+    if (req.hostname === hosts.jamf && req.method === 'POST' && route === '/api/oauth/token') return reply(200, { access_token: 'simulated-' + 'access', token_type: 'Bearer', expires_in: 1200 });
+    if (req.hostname === hosts.jamf && req.method === 'GET' && route === '/api/v1/computers-inventory') {
       const m = JAMF_FILTER.exec(new URLSearchParams(query).get('filter') || '');
       const record = m && own(devices.jamf, m[1]);
       if (m) return reply(200, { totalCount: record ? 1 : 0, results: record ? [record] : [] });
     }
     const f = FLEET_ROUTE.exec(route);
     const host = f && own(devices.fleet, f[1]);
-    if (req.hostname === FLEET_HOST && req.method === 'GET' && host) return reply(200, { host });
+    if (req.hostname === hosts.fleet && req.method === 'GET' && host) return reply(200, { host });
     return reply(404, { message: 'not found' });
   };
   transport.calls = calls;
@@ -109,12 +112,14 @@ function loadCompany(dir) {
   try { folder = fs.statSync(guidesDir).isDirectory(); } catch { /* missing */ }
   if (!folder) fail('guides/ is missing or not a folder');
 
-  const transport = fakeMdm(devices);
-  const env = Object.fromEntries([...jamf.SPEC.credentials, ...fleet.SPEC.credentials].map((name) => [PREFIX + name, 'simulated']));
+  const hosts = hostsOf(c.id);
+  const prefix = prefixOf(c.id);
+  const transport = fakeMdm(devices, hosts);
+  const env = Object.fromEntries([...jamf.SPEC.credentials, ...fleet.SPEC.credentials].map((name) => [prefix + name, 'simulated']));
   const customer = {
     id: c.id, teamId: c.teamId, helpChannels: [c.helpChannel], itChannel: c.itChannel, guidesDir,
     directory: { kind: 'fake', file: path.join(at, 'directory.json') },
-    devices: { jamf: { host: JAMF_HOST, envPrefix: PREFIX }, fleet: { host: FLEET_HOST, envPrefix: PREFIX } },
+    devices: { jamf: { host: hosts.jamf, envPrefix: prefix }, fleet: { host: hosts.fleet, envPrefix: prefix } },
     company: { dir: at, label: c.label, stack: c.stack, setup: c.setup, devicesFile: path.join(at, 'devices.json'), lookupDeps: { transport, env, sleep: async () => {} } },
   };
   return { customer, transport, setup: c.setup };

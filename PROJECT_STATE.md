@@ -1,5 +1,39 @@
 # Aegis project state
 
+## Now (2026-12-13; batches 13 to 16 as stacked draft pull requests; every model and thread number simulated)
+
+Aegis advises; humans execute (`PRODUCT_CONTRACT.md`). `main` is at `16bc70f6` (batch 12d, PR #21, merged 2026-11-19); nothing from batches 13 to 16 is merged.
+
+| Batch | Branch and pull request | Head | Battery on this Mac | CI |
+|---|---|---|---|---|
+| 13, answer shape and honest checkers | `feat/batch13-answer-shape`, #22 to `main` | `81e197a3` | 2721 tests, 41 fail | green, ubuntu and windows |
+| 14, worker cards, retrieval, rules register | `feat/batch14-team-and-retrieval`, #23 to batch 13 | `aec8bd8a` | 2766 tests, 41 fail | green, ubuntu and windows |
+| 15, Slack front door | `feat/batch15-slack-front-door`, #24 to batch 14 | `25039410` | 2879 tests, 41 fail | see #24 |
+| 16, Slack help threads | `feat/batch16-thread-ready`, to batch 15 | see its pull request | see its pull request | see its pull request |
+
+The 41 failures are the same names at every head and in batch 12's baseline (`docs/aegis/demo/evidence/batch12/baseline/failing-names.txt`): each needs PowerShell 7, which this Mac lacks (38 say "PowerShell is required", 3 fail in `runPowerShell` with no path). CI installs PowerShell and runs them.
+
+**Verified now** (deterministic tests, a fake Slack on 127.0.0.1, fake directory, Jamf and Fleet adapters; capability-map rows in brackets):
+- The shape check sends a faulty answer back to its session at most twice and names a fault still there (137); the checkers count claims against the tool server's audit (138).
+- Development-plane worker cards with pinned models; the breaker's Bash runs only `node --test` (141); the rules register (143); the wording replay test (144).
+- The Slack front door in simulation: every reply and IT note is a draft in a local outbox until a person approves it; the auto-post switch is off and refuses to turn on without a charter line in `config/charter.json` naming one test workspace (145, 153); read-only lookups run before the answer; guides and attachments stay with their customer; the Google stack through the same path with scripted sessions (146).
+- The reply contract, checks (a) to (g), on every draft (147); 30 invented threads and the thread runner (148); the demo company and the review page drafted through the launcher's entry point (151, partial: the `.cmd` file was never double-clicked on Windows).
+
+**Not verified, waiting on the owner's `claude auth login`** (the CLI login ended on 2026-12-13, so every model session fails):
+- Batch 13's judged dev runs, part 2: run 1 stands at 10 PASS of 36 judged, run 2 at 6 of 35, of 82 cases (140).
+- Batch 14's retrieval run 1 part 2 and run 2, so no candidate is chosen (142).
+- Batch 16's two thread runs, fix rounds and speed table; the check-first rule on real replies, adapters on and off (149, 150).
+
+**Never done by this repository:** any connection to a real Slack workspace (no token, no install; `docs/aegis/slack/owner-setup.md` lists the owner's 15 steps), any write to a tenant, any message to a person.
+
+**Open risks:** the senior specialist (Fable) is at its usage limit until 2026-12-15 11:00 Pacific; the session wall does not catch hard links and does not check `claudeMdExcludes` paths; a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
+
+**Map and decisions:** `docs/aegis/capability-map.md`, 154 rows: 88 verified now, 20 partial, 46 implemented but unverified, none missing. Open owner decisions: each batch report's list, combined in `docs/aegis/demo/evidence/batch16/report.md`. Live task claims: `node scripts/dev/claim.js list`.
+
+The sections below are history, each as its batch left it; "Partial", "Missing", "Open risks", "Current work" and "Roadmap skeleton" date from batches 1 to 12d and are superseded by this section and the capability map.
+
+## History (batch 1 to batch 12d)
+
 > Dev-facing state file, rewritten by batch 1 on 2026-10-27 to match the repo as it is, and
 > updated by batch G2 and batch G3 on 2026-10-28 (sections "Changed by batch G2" and "Changed by
 > batch G3") and by the batch G3 close-out on 2026-10-30 ("Changed by the batch G3 close-out"), and by

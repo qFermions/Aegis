@@ -1,0 +1,10 @@
+✔ breaker r1 W4: a simulated session can read its own asker's image, and not the state folder, the other company's images or its own customer's folder listing (53.980333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.341625
+exit 0

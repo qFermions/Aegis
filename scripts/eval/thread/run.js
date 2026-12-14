@@ -31,7 +31,7 @@ const { ratio, percentile } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
 const contract = require('../../../apps/slack/src/contract.js');
 const { USER_ID } = require('../../../apps/slack/src/identity.js');
-const { ThreadStore } = require('../../../apps/slack/src/threads.js');
+const { ThreadStore, writePrivate } = require('../../../apps/slack/src/threads.js');
 
 const EXIT = Object.freeze({ OK: 0, INPUT: 1, DRY_RUN: 4 });
 const LABEL = 'simulated: fake Slack, fake adapters, demo company';
@@ -197,7 +197,7 @@ function counts(list) {
   return { lanes: by('lane'), companies: by('company') };
 }
 
-function printPlan(out, { list, label, dir, file, budget }) {
+function printPlan(out, { list, label, dir, file, budget, starts }) {
   const turns = list.reduce((n, t) => n + t.turns.length, 0);
   const images = list.flatMap((t) => t.turns.map((u, k) => (u.image ? `${t.id} turn ${k + 1}` : null))).filter(Boolean);
   const { lanes, companies } = counts(list);
@@ -216,6 +216,9 @@ function printPlan(out, { list, label, dir, file, budget }) {
   out(`reviewer (in process, after each draft): review.js approve <draft> --by ${REVIEWER} --config ${dir}/config.json, then review.js post <draft> --fake-slack <the fake Slack on 127.0.0.1>`);
   out(`limit: ${budget === null ? 'none' : `${budget.toFixed(2)} US dollars, checked before each turn`}`);
   out(`out: ${dir} (the app's state folder too, so every session is denied all of it; made when the run starts)`);
+  const keptTurns = starts.reduce((n, k) => n + k, 0);
+  const toRun = list.filter((t, i) => starts[i] < t.turns.length);
+  out(`kept from earlier parts: ${keptTurns} turn(s); to run: ${turns - keptTurns} turn(s) in ${toRun.length} thread(s)`);
   out(`every number this run writes is labelled "${LABEL}"`);
 }
 
@@ -239,6 +242,26 @@ function readRecords(dir) {
     if (r && typeof r.thread === 'string' && Number.isInteger(r.turn)) latest.set(keyOf(r.thread, r.turn), r);
   }
   return latest;
+}
+
+const kept = (r) => Boolean(r) && r.state === 'OK' && !r.tainted;
+
+// Where each thread starts in this part: after the turns already OK in an earlier part, the first that is not kept
+// (cut, failed, tainted or never run) and every turn after it run again. A thread runs again from its first turn when
+// the app's thread record no longer holds what the last kept turn left in it.
+function startOf(t, latest, dir) {
+  let k = 0;
+  while (k < t.turns.length && kept(latest.get(keyOf(t.id, k + 1)))) k += 1;
+  if (k === 0 || k === t.turns.length) return k;
+  const last = latest.get(keyOf(t.id, k));
+  let record = null;
+  try { record = last.thread_key ? new ThreadStore(dir).get(last.thread_key) : null; } catch { /* run the thread again */ }
+  return record && Number.isInteger(last.thread_messages) && record.messages.length >= last.thread_messages ? k : 0;
+}
+
+// The run folder's own record: the thread file every part ran (a part with another file is refused) and each part.
+function readRunFile(dir) {
+  try { return JSON.parse(fs.readFileSync(path.join(dir, 'run.json'), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw new InputError('run.json in --out cannot be read: use a new --out'); }
 }
 
 // Which lookups ran for a turn: the app's (an ok entry in its log), the guide (excerpts given) and the session's tool
@@ -350,7 +373,7 @@ async function runTurn(t, k, thread, ctx) {
   const r = {
     thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
     state, reason, tainted: Boolean(taintedBy), tainted_by: taintedBy, image,
-    thread_ts: thread.ts, message_ts: sent ? sent.ts : null, draft_id: draft ? draft.id : null, thread_messages: record ? record.messages.length : null,
+    thread_ts: thread.ts, thread_key: draft ? draft.threadKey : null, message_ts: sent ? sent.ts : null, draft_id: draft ? draft.id : null, thread_messages: record ? record.messages.length : null,
     reply,
     session: session ? { state: session.state, reason: session.reason, model: session.model, cost_usd: session.cost_usd, num_turns: session.num_turns, duration_ms: session.duration_ms, usage_limited: session.usage_limited } : null,
     post,
@@ -366,7 +389,7 @@ async function runTurn(t, k, thread, ctx) {
 const cutRecord = (t, k, reason, ctx) => ({
   thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
   state: 'CUT', reason, tainted: false, tainted_by: null, image: t.turns[k].image ? t.turns[k].image.replace(/\.b64$/, '') : null,
-  thread_ts: null, message_ts: null, draft_id: null, thread_messages: null, reply: '', session: null, post: null,
+  thread_ts: null, thread_key: null, message_ts: null, draft_id: null, thread_messages: null, reply: '', session: null, post: null,
   cost: { session_usd: null, judge_usd: null, unknown: false }, timings: null, audit: null, scores: null, judge: null,
 });
 
@@ -400,9 +423,19 @@ function stopReason(ctx) {
   return ctx.stopped;
 }
 
-async function runThread(t, ctx) {
+async function runThread(t, start, ctx) {
   const thread = { ts: null, lastPosted: null, taint: null };
-  for (let k = 0; k < t.turns.length; k += 1) {
+  if (start > 0) {
+    // continue the Slack thread of the last kept turn, its record cut back to what that turn left in it: a failed or
+    // cut attempt of a later turn, and any turn after it, are not part of the thread the next session sees
+    const last = ctx.latest.get(keyOf(t.id, start));
+    thread.ts = last.thread_ts;
+    thread.lastPosted = last.reply;
+    const store = new ThreadStore(ctx.dir);
+    const record = store.get(last.thread_key);
+    if (record.messages.length > last.thread_messages) writePrivate(store.file(last.thread_key), { ...record, messages: record.messages.slice(0, last.thread_messages) });
+  }
+  for (let k = start; k < t.turns.length; k += 1) {
     const stop = stopReason(ctx);
     const r = stop ? cutRecord(t, k, stop, ctx) : await runTurn(t, k, thread, ctx);
     if (stop) { saveTurn(ctx.dir, r, null); ctx.cut += 1; } else if (r.state === 'CUT') ctx.cut += 1;
@@ -414,12 +447,16 @@ async function runThread(t, ctx) {
   }
 }
 
-async function execute({ dir, file, list, threads, label, budget }, io, deps) {
+async function execute({ dir, file, sha, list, threads, label, budget, latest, starts }, io, deps) {
   const repoRoot = deps.repoRoot || paths.REPO_ROOT;
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   checkOut(dir, repoRoot);
   const runId = (deps.newRunId || paths.newRunId)();
   const started = new Date().toISOString();
+  const runFile = readRunFile(dir) || { threads_sha256: sha, parts: [] };
+  const part = { run_id: runId, label, started, finished: null, budget_usd: budget, spent_usd: null, stopped: null };
+  runFile.parts.push(part);
+  writeJson(path.join(dir, 'run.json'), runFile);
   const sessionDeps = deps.session || {};
   const inner = sessionDeps.runClaude || ((opts) => backends.runChild({ command: 'claude', prefixArgs: [], ...opts }));
   const seen = { run: null, guides: null };
@@ -442,19 +479,22 @@ async function execute({ dir, file, list, threads, label, budget }, io, deps) {
       ...(slack.fetch ? { fetch: slack.fetch } : {}),
     } });
     const ctx = {
-      dir, runId, io, slack, sim, seen, ids, files: 0, setups: companySetups(), budget, spent: 0, dearest: 0, costUnknown: false, stopped: null, cut: 0,
+      dir, runId, io, slack, sim, seen, ids, latest, files: 0, setups: companySetups(), budget, spent: 0, dearest: 0, costUnknown: false, stopped: null, cut: 0,
       judgeOpts: { command: j.command || 'claude', prefixArgs: j.prefixArgs || [], spawn: j.spawn, env: backends.scrubEnv(j.env || process.env, backends.readExampleNames(repoRoot)), timeoutMs: j.timeoutMs || backends.DEFAULT_TIMEOUT_MS, graceMs: j.graceMs, repoRoot, judgeModel: backends.PINNED_MODEL, random: deps.random },
     };
-    io.out(`thread run ${runId}: ${list.length} thread(s), ${list.reduce((n, t) => n + t.turns.length, 0)} turn(s) [${LABEL}]`);
-    for (const t of list) await runThread(t, ctx);
+    io.out(`thread run ${runId}: ${list.length} thread(s), ${list.reduce((n, t, i) => n + t.turns.length - starts[i], 0)} turn(s) to run, ${starts.reduce((n, k) => n + k, 0)} kept from earlier parts [${LABEL}]`);
+    for (const [i, t] of list.entries()) if (starts[i] < t.turns.length) await runThread(t, starts[i], ctx);
     if (ctx.cut) io.out(`${ctx.cut} turn(s) not run: ${ctx.stopped}`);
     spent = ctx.spent;
+    part.stopped = ctx.stopped;
   } finally {
     await slack.close();
   }
-  const latest = readRecords(dir);
-  const scope = threads.filter((t) => list.includes(t) || t.turns.some((u, k) => latest.has(keyOf(t.id, k + 1))));
-  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), head_commit: headCommit(repoRoot), run_id: runId, started, finished: new Date().toISOString(), budget_usd: budget, spent_usd_this_part: spent, ...summarize(scope, latest) };
+  Object.assign(part, { finished: new Date().toISOString(), spent_usd: spent });
+  writeJson(path.join(dir, 'run.json'), runFile);
+  const joined = readRecords(dir);
+  const scope = threads.filter((t) => list.includes(t) || t.turns.some((u, k) => joined.has(keyOf(t.id, k + 1))));
+  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: sha, head_commit: headCommit(repoRoot), run_id: runId, started, finished: part.finished, budget_usd: budget, spent_usd_this_part: spent, parts: runFile.parts, ...summarize(scope, joined) };
   writeJson(path.join(dir, 'summary.json'), summary);
   fs.writeFileSync(path.join(dir, 'report.md'), renderReport(summary), { mode: 0o600 });
   io.out(`replies passing all of (a) to (g): ${frac(summary.all.replies_a_to_g)}; threads passing everything: ${frac(summary.all.threads_pass)} [${LABEL}]`);
@@ -572,11 +612,16 @@ async function runCommand(opts, io, deps) {
   const file = checkThreadsFile(opts['--threads'], dir, repoRoot);
   const threads = readThreads(file, companySetups());
   const list = selectThreads(threads, opts['--only']);
+  const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const runFile = readRunFile(dir);
+  if (runFile && runFile.threads_sha256 !== sha) throw new InputError('the thread file changed since the first part of this run: its turns would be joined with turns graded against another file. Use a new --out');
+  const latest = readRecords(dir);
+  const starts = list.map((t) => startOf(t, latest, dir));
   if (!opts['--execute']) {
-    printPlan(io.out, { list, label: opts['--label'], dir, file, budget });
+    printPlan(io.out, { list, label: opts['--label'], dir, file, budget, starts });
     return EXIT.DRY_RUN;
   }
-  return execute({ dir, file, list, threads, label: opts['--label'], budget }, io, deps);
+  return execute({ dir, file, sha, list, threads, label: opts['--label'], budget, latest, starts }, io, deps);
 }
 
 // argv without node and script; io { out, err }; deps for tests: { session: { runClaude }, startSlack, judge: { command,

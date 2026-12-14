@@ -345,7 +345,8 @@ const countOf = (text, piece) => text.split(piece).length - 1;
 
 test('a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts', async (t) => {
   // catches: a runner that runs the kept turns again, that starts the resumed turn in a new Slack thread (its session
-  // would not see the reply posted in the first part), or that summarizes the last part alone
+  // would not see the reply posted in the first part), whose judge of the resumed turn is not shown that reply, or that
+  // summarizes the last part alone
   const s = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)], { cost: 0.1 });
   const script = ({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.45 });
   const first = scriptedClaude(script);
@@ -367,6 +368,7 @@ test('a cut run resumed: the turns already OK are kept, the cut ones run and con
   assert.equal(t2.part, 'part-b');
   assert.equal(t2.state, 'OK');
   assert.equal(t2.thread_ts, t1.thread_ts, 'one Slack thread across the two parts');
+  assert.match(s.judgePrompts()[1], /\[ASSISTANT ANSWER, TURN 1\]\nReply posted to the asker:\nYour OneDrive files are not syncing yet/, 'the judge of the resumed turn is shown the reply posted in the first part');
   const sum = summaryOf(s.out);
   assert.equal(sum.all.turns, 4);
   assert.equal(sum.not_run.length, 0);
@@ -396,6 +398,26 @@ test('a thread whose earlier turn is run again has its later turns run again too
   const sum = summaryOf(s.out);
   assert.equal(sum.all.turns, 3);
   assert.equal(sum.tainted.turns, 0);
+});
+
+test('a thread whose Slack record is gone from --out is run again from its first turn', async (t) => {
+  // catches: a runner that continues a thread the app no longer holds, so the session sees no earlier turn while the
+  // turn is graded as a follow-up (or the run stops on the missing record)
+  const s = setup(t, [TWO()], { cost: 0.1 });
+  const script = ({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.45 });
+  const o1 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part a', '--budget-usd', '1.0', '--execute'], o1, { session: { runClaude: scriptedClaude(script) }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge, newRunId: () => 'part-a' }), 0, o1.errText());
+  assert.equal(turnRecord(s.out, 'th-two', 2).state, 'CUT');
+  fs.rmSync(path.join(s.out, 'threads'), { recursive: true });
+  const plan = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part b'], plan, inert().deps), 4);
+  assert.match(plan.text(), /kept from earlier parts: 0 turn\(s\); to run: 2 turn\(s\) in 1 thread\(s\)/);
+  const second = scriptedClaude(script);
+  const o2 = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'part b', '--execute'], o2, { session: { runClaude: second }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge, newRunId: () => 'part-b' }), 0, o2.errText());
+  assert.equal(second.calls.length, 2, 'both turns');
+  assert.deepEqual([1, 2].map((k) => [turnRecord(s.out, 'th-two', k).part, turnRecord(s.out, 'th-two', k).state]), [['part-b', 'OK'], ['part-b', 'OK']]);
+  assert.equal(countOf(second.calls[1].prompt, 'Your OneDrive files are not syncing yet'), 1, 'turn 2 sees the reply posted to turn 1 in this part');
 });
 
 test('running again after the thread file changed is refused', async (t) => {

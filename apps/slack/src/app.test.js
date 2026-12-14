@@ -37,7 +37,8 @@ function world({ autoPost = false, repoRoot = keep(charterRoot(false)), adapters
   const root = keep(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-app-')));
   for (const d of ['state', 'guides-a', 'guides-b', 'att']) fs.mkdirSync(path.join(root, d));
   const customer = (id, teamId, x) => ({ id, teamId, helpChannels: [`C0HELP${x}`], itChannel: `C0IT${x}`, guidesDir: path.join(root, `guides-${x.toLowerCase()}`), directory: { kind: 'fake', file: 'x' }, devices: { jamf: null, fleet: null } });
-  const config = { stateDir: path.join(root, 'state'), autoPost, customers: [customer('cust-a', TEAM_A, 'A'), customer('cust-b', TEAM_B, 'B')] };
+  // with autoPost on, every customer must be in the charter's one workspace (batch 16, task 26), so an auto world has A only
+  const config = { stateDir: path.join(root, 'state'), autoPost, customers: autoPost ? [customer('cust-a', TEAM_A, 'A')] : [customer('cust-a', TEAM_A, 'A'), customer('cust-b', TEAM_B, 'B')] };
   const receiver = new InjectingReceiver();
   const poster = fakePoster();
   const logger = silentLogger();
@@ -163,6 +164,29 @@ test('the auto-post switch: createApp throws AutoPostRefused first, with the cha
     assert.equal(receiver.inits, 0, 'no App was built');
     assert.equal(poster.calls.length, 0);
   }
+});
+
+// Batch 16, task 26. Wrong implementation it catches: a start check that reads the charter but not the teams (the batch 15
+// check), one that checks the first customer only, or one satisfied when any customer is the workspace; each starts an
+// app that would auto-post a second customer's drafts in a workspace the owner did not name. Also: no customer at all
+// taken as nothing to refuse.
+test('the auto-post switch: createApp refuses to start when any customer\'s team is not the charter\'s workspace', () => {
+  const repoRoot = keep(charterRoot(true, TEAM_A));
+  const customer = (id, teamId, x) => ({ id, teamId, helpChannels: [`C0HELP${x}`], itChannel: `C0IT${x}` });
+  const A = customer('cust-a', TEAM_A, 'A');
+  const B = customer('cust-b', TEAM_B, 'B');
+  const start = (customers, receiver, poster) => createApp({ config: { stateDir: keep(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-app-'))), autoPost: true, customers }, repoRoot, receiver, deps: { authorize: async () => ({}), poster } });
+  for (const customers of [[A, B], [B, A], [B], []]) {
+    const receiver = new InjectingReceiver();
+    const poster = fakePoster();
+    const names = customers.map((c) => c.id).join(', ') || 'no customer';
+    assert.throws(() => start(customers, receiver, poster), (e) => e instanceof AutoPostRefused && (!customers.length || e.message.includes(TEAM_B)), names);
+    assert.equal(receiver.inits, 0, `${names}: no App was built`);
+    assert.equal(poster.calls.length, 0, names);
+  }
+  const receiver = new InjectingReceiver();
+  assert.doesNotThrow(() => start([A], receiver, fakePoster()), 'the workspace\'s own customer starts');
+  assert.equal(receiver.inits, 1);
 });
 
 // Wrong implementation it catches: an auto post that skips postDraft (no charter check at post time, no record), or one

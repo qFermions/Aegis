@@ -25,12 +25,13 @@ function fakePoster({ failOn = 0 } = {}) {
 }
 
 // A temporary repository root whose config/charter.json allows auto-posting (true), refuses it (false), or is missing
-// (undefined). The caller removes the folder.
-function charterRoot(allowed) {
+// (undefined). An allowing charter names one workspace (batch 16, task 26): by default the fakes' team A, T0AAAA1. The
+// caller removes the folder.
+function charterRoot(allowed, workspace = 'T0AAAA1') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-charter-'));
   fs.mkdirSync(path.join(dir, 'config'));
   if (allowed !== undefined) {
-    const entry = allowed ? { owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' } : { owner_allowed: false, decided_by: null, decided_on: null };
+    const entry = allowed ? { owner_allowed: true, workspace, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' } : { owner_allowed: false, decided_by: null, decided_on: null };
     fs.writeFileSync(path.join(dir, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { ...entry, note: 'test charter' } }));
   }
   return dir;

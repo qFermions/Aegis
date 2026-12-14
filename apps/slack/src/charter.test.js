@@ -12,6 +12,8 @@ const test = require('node:test');
 
 const { autoPostAllowed, requireAutoPostAllowed, AutoPostRefused } = require('./charter.js');
 const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
+const { postDraft } = require('./post.js');
+const { fakePoster } = require('./fakes.js');
 
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
@@ -25,6 +27,10 @@ function root(charter) {
   return d;
 }
 const entry = (fields) => ({ slack_auto_post: { owner_allowed: false, decided_by: null, decided_on: null, note: 'test', ...fields } });
+// batch 16, task 26: an allowing charter names one workspace, and a team is asked about
+const TEAM = 'T0AAAA1';
+const OTHER = 'T0BBBB2';
+const decided = { owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' };
 
 // Wrong implementation it catches: a committed charter that allows auto-posting, or a reader that treats the committed
 // open decision as allowed.
@@ -73,12 +79,72 @@ test('refused: decided_on that is not a calendar date written YYYY-MM-DD', () =>
     assert.equal(result.allowed, false, when);
     assert.match(result.reason, /decided_on/, when);
   }
-  assert.equal(autoPostAllowed(root(entry({ owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2024-02-29' }))).allowed, true, 'a leap day is a date');
+  assert.equal(autoPostAllowed(root(entry({ owner_allowed: true, workspace: TEAM, decided_by: '[ADMIN_NAME]', decided_on: '2024-02-29' })), TEAM).allowed, true, 'a leap day is a date');
 });
 
 // Wrong implementation it catches: a reader that never allows (the switch could never be turned on by the owner).
 test('allowed: owner_allowed exactly true with decided_by and decided_on filled', () => {
-  const dir = root(entry({ owner_allowed: true, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' }));
-  assert.deepEqual(autoPostAllowed(dir), { allowed: true, reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)' });
-  assert.doesNotThrow(() => requireAutoPostAllowed(dir));
+  const dir = root(entry({ owner_allowed: true, workspace: TEAM, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' }));
+  assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)' });
+  assert.doesNotThrow(() => requireAutoPostAllowed(dir, TEAM));
+});
+
+// Batch 16, task 26. Wrong implementation it catches: workspace read as optional, so a charter without it allows every
+// team in the config (the batch 15 reader); or a team check written entry.workspace !== teamId alone, which lets an absent
+// workspace through when the team asked about is absent too (undefined === undefined).
+test('refused: owner_allowed true and decided, but no workspace field, whatever team is asked about', () => {
+  const dir = root(entry(decided));
+  for (const teamId of [TEAM, OTHER, undefined, null, '']) {
+    const result = autoPostAllowed(dir, teamId);
+    assert.equal(result.allowed, false, String(teamId));
+    assert.match(result.reason, /workspace/, String(teamId));
+    assert.throws(() => requireAutoPostAllowed(dir, teamId), (e) => e instanceof AutoPostRefused && e.message.includes(result.reason), String(teamId));
+  }
+});
+
+// Batch 16, task 26. Wrong implementation it catches: workspace checked only for being filled, so a wildcard, a list, two
+// ids in one string, or a lower-case or padded id passes and the scope is not one named workspace; each is asked about
+// with the field's own value too, so a bare equality with no shape check is caught.
+test('refused: a workspace that is not one Slack team id', () => {
+  for (const workspace of [null, '', '   ', '*', 'all', 't0aaaa1', ' T0AAAA1', 'T0AAAA1 ', 'T0AAAA1,T0BBBB2', 'T0AAAA1 T0BBBB2', 'T', [TEAM], { id: TEAM }, 1, true]) {
+    const dir = root(entry({ ...decided, workspace }));
+    for (const teamId of [TEAM, workspace]) {
+      const result = autoPostAllowed(dir, teamId);
+      assert.equal(result.allowed, false, `${JSON.stringify(workspace)} asked about ${JSON.stringify(teamId)}`);
+      assert.match(result.reason, /workspace/, JSON.stringify(workspace));
+      assert.throws(() => requireAutoPostAllowed(dir, teamId), AutoPostRefused, JSON.stringify(workspace));
+    }
+  }
+});
+
+// Batch 16, task 26. Wrong implementation it catches: a reader that ignores the team asked about (the batch 15 reader
+// allows every team once owner_allowed is true), or one that matches by prefix, by case folding or after trimming; and a
+// requireAutoPostAllowed with no team that allows.
+test('scoped: allowed only for the team the charter names; another team, or no team, is refused', () => {
+  const dir = root(entry({ ...decided, workspace: TEAM }));
+  assert.equal(autoPostAllowed(dir, TEAM).allowed, true);
+  assert.doesNotThrow(() => requireAutoPostAllowed(dir, TEAM));
+  for (const teamId of [OTHER, 'T0AAAA', 'T0AAAA12', 't0aaaa1', ' T0AAAA1', undefined, null, '']) {
+    const result = autoPostAllowed(dir, teamId);
+    assert.equal(result.allowed, false, JSON.stringify(teamId));
+    assert.match(result.reason, new RegExp(`only in workspace ${TEAM}`), JSON.stringify(teamId));
+    assert.throws(() => requireAutoPostAllowed(dir, teamId), AutoPostRefused, JSON.stringify(teamId));
+  }
+  assert.throws(() => requireAutoPostAllowed(dir), AutoPostRefused, 'no team asked about');
+});
+
+// Batch 16, task 26. Wrong implementation it catches: a reader that decides by the team first (a team equal to the
+// charter's workspace allowed before owner_allowed is read), so the committed charter, which names no workspace, allows a
+// caller that names no team; or a committed charter that carries the owner's line. Every team id the tests, the e2e and
+// charter-decision.md use is asked about, and postDraft with its default root (the committed file) sends nothing.
+test('the committed charter refuses every team asked about, and postDraft with its default root posts nothing', async () => {
+  for (const teamId of [TEAM, OTHER, 'T0E2EA001', 'T0E2EB002', 'T0TESTWS1', undefined, null, '']) {
+    assert.equal(autoPostAllowed(REPO_ROOT, teamId).allowed, false, JSON.stringify(teamId));
+    assert.throws(() => requireAutoPostAllowed(REPO_ROOT, teamId), AutoPostRefused, JSON.stringify(teamId));
+  }
+  const poster = fakePoster();
+  const customer = { id: 'cust-a', teamId: TEAM, helpChannels: ['C0HELPA'], itChannel: 'C0ITA' };
+  const draft = { id: '20261120T000000000Z-0000abcd', customerId: 'cust-a', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your mailbox is fine.', itNote: 'Mode: Fix card', problems: [], status: 'draft' };
+  await assert.rejects(postDraft(draft, poster, customer, { auto: true }), AutoPostRefused);
+  assert.equal(poster.calls.length, 0);
 });

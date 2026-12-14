@@ -409,3 +409,19 @@ test('(other) breaker r1 C2: "the team", "our team" and "the <name> team" are th
   assert.ok(r.other.some((p) => /change is done/.test(p)), JSON.stringify(r));
   assert.deepEqual(replyChecks(swap('The vendor\'s team released a fix overnight.'), ctx()), CLEAN);
 });
+
+// ── batch 16, breaker round 3: phrasings that passed every check after round 1's fixes ──────────
+const isDone = (s, over = {}) => {
+  const r = replyChecks(swap(s), ctx(over));
+  assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+};
+
+// Catches: an adverb slot that takes every -ly word, hedges and habits too, so a guess ("has probably been reset") or a
+// habit ("We usually reset passwords") fails; and the old slots (just, now, already; has or have; was or were), so
+// every phrasing in the first list passes.
+test('(other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass', () => {
+  for (const s of ['Your password got reset.', 'Your password had been reset.', 'Your password has been successfully reset.', 'Your password is reset now.', 'I\'ve also unlocked your account.', 'Your account had already been re-enabled.', 'Your MFA got re-enabled.', 'Your password is now reset.', 'I also unlocked your account.', 'We have also quietly removed the old device.', 'IT also reset your password.']) isDone(s);
+  for (const s of ['If your password got reset, sign in again with the new one.', 'Once your password is reset, sign in again.', 'Your password has probably been reset by the sync, so try the new one.', 'We usually reset passwords from the portal after a call.', 'No password had been reset when you called.', 'It also changed the order of the jobs in the queue.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

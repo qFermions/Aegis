@@ -92,8 +92,10 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   Windows), one IT channel, one help channel or one directory file (by resolved path) for two customers, and a state
   folder that is inside or holds any guides folder (resolved paths, so a link counts).
 - **Session wall (breaker W1):** besides the folders, every session is denied, as files, every customer's directory file
-  (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The rules go
-  into the inline settings `sutArgs` builds, whose own rules are for folders only.
+  (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The files go to
+  `backends.sutArgs` as `deniedFiles` (batch 16, breaker r1 W1), so the one wall builder (`readDenyRules`) makes their
+  rules; from a linked worktree it also denies every case folder, results folder and denied file inside the worktree at
+  the same place in the main checkout, as given and as resolved.
 - **Lookups (breaker C1):** each log entry also carries `found`: true when the read found the person or record, false
   when it ran and found none (no person, no record, another serial, several records), null when the read failed. Only
   an entry with `ok` and `found` both true backs a claim.

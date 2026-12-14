@@ -93,8 +93,9 @@ function gitDirs(repoRoot = REPO_ROOT) {
 
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
 // folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
-// the session starts in; every caller passes none (git-wall.test.js passes a simulated one).
-function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
+// the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
+// W1): files denied one by one, as given and as resolved (the Slack session's directory, devices and config files).
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = []) {
   const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(repoRoot, p)));
   const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
@@ -113,10 +114,15 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
   if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
     const main = path.dirname(dirs[2]);
     const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+    // breaker r1 W1 (batch 16): the results folder, a case folder or a denied file inside this worktree (a company folder at
+    // config/demo-company, its directory and devices files) sits at the same place in the main checkout, denied there too
+    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(f, r)).map((r) => path.relative(r, f)));
+    const twins = [...[runRoot, ...caseDirs].filter(Boolean).flatMap((d) => inWorktree(d).map((rel) => [rel, '**'])), ...files.flatMap((f) => inWorktree(f).map((rel) => [rel, '']))];
     for (const form of [main, effectivePath(main)]) {
-      for (const p of READ_DENIED) {
-        const area = path.join(form, p.split('*')[0]);
-        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, p))); continue; }
+      // [a path under the main checkout, the glob after it]
+      for (const [rel, glob] of [...READ_DENIED.map((p) => ['', p]), ...twins]) {
+        const area = path.join(form, rel, glob.split('*')[0]);
+        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, rel, glob))); continue; }
         let names = [];
         try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
         for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
@@ -167,6 +173,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
       if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
   return rules;
 }
 
@@ -177,9 +184,9 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
 // includeGitInstructions false (batch 12d, task 2): Claude Code gives a session a git status snapshot when it starts (the
 // current branch, the main branch, the status, the recent commits), so denying .git to the tools alone left this
 // repository's branch and commits in every session's context; scrubEnv sets the environment variable that does the same.
-function isolationArgs({ judge = false, runRoot = null, caseDirs = [], mcpConfig = null, hooks = null } = {}) {
+function isolationArgs({ judge = false, runRoot = null, caseDirs = [], deniedFiles = [], mcpConfig = null, hooks = null } = {}) {
   if (judge && (mcpConfig || hooks)) throw new Error('the judge session takes no MCP server and no hook');
-  return ['--setting-sources', 'project', '--strict-mcp-config', ...(mcpConfig ? ['--mcp-config', mcpConfig] : []), '--settings', JSON.stringify({ claudeMdExcludes: excludedMemoryFiles(REPO_ROOT, os.homedir(), { judge }), autoMemoryEnabled: false, includeGitInstructions: false, permissions: { deny: readDenyRules(runRoot, caseDirs) }, ...(hooks ? { hooks } : {}) })];
+  return ['--setting-sources', 'project', '--strict-mcp-config', ...(mcpConfig ? ['--mcp-config', mcpConfig] : []), '--settings', JSON.stringify({ claudeMdExcludes: excludedMemoryFiles(REPO_ROOT, os.homedir(), { judge }), autoMemoryEnabled: false, includeGitInstructions: false, permissions: { deny: readDenyRules(runRoot, caseDirs, REPO_ROOT, deniedFiles) }, ...(hooks ? { hooks } : {}) })];
 }
 // The model every session names (batch 11 resumed): the one the commander's correctness run was measured on. With no
 // --model the CLI takes the settings file's default model, which can change from one day to the next, so a run
@@ -258,8 +265,8 @@ function buildSutPrompt(c) {
 // shapeFile (batch 13): the state file of the shape check's Stop hook (scripts/demo/shape-check.js); with one, the inline
 // settings carry the hook, tools on or off, and its folder is denied to the session's reads like a case folder. Every
 // entry point passes one; none leaves the argv as it was. partialMessages: the CLI's per-call usage events, which the
-// judged runner's cost split reads.
-function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
+// judged runner's cost split reads. deniedFiles (batch 16, breaker r1 W1): files the session is denied one by one.
+function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], deniedFiles = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
   if (resume && !persist) throw new Error('a session with no persistence cannot resume');
   const builtIn = web ? [...SUT_TOOLS, ...WEB_TOOLS] : [...SUT_TOOLS];
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
@@ -276,7 +283,7 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   // the per-call usage flag sits after the tool lists and before the isolation, so the command's start and its last flag
   // (the model) read as before
   args.push('--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns),
-    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
+    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, deniedFiles, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
   return args;
 }
 

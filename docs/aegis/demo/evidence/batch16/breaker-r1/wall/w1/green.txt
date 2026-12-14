@@ -1,0 +1,11 @@
+✔ breaker r1 W1: the session hands every denied file to the wall builder, and the session is denied each rule it makes for them (607.036833ms)
+✔ breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved (16.154667ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 658.200625
+exit 0

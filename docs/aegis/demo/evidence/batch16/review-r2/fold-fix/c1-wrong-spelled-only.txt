@@ -1,0 +1,43 @@
+$ bash -c git diff scripts/eval/judged/backends.js; node --test --test-name-pattern="code review r2" scripts/eval/judged/git-wall.test.js
+(at b4291223 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index 7564b7d0..2c053214 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -128,7 +128,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+   // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
+   // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
+   // code review r2: a skip joins no more paths than the volume does (insideOnDisk), so a dotless-i twin is no skip
+-  const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => insideOnDisk(r, f)));
++  const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(r, f)));
+   // every linked worktree git lists in <gitDir>/worktrees but those skip() names, whole, wherever it sits, as given and as
+   // resolved: <gitDir>/worktrees/<name>/gitdir names the worktree's .git file
+   const denyListed = (gitDir, skip) => {
+✖ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (11.973125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.902625
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:295:1
+✖ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (11.973125ms)
+  AssertionError [ERR_ASSERTION]: the session's own worktree gets no rule (x)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/judged/git-wall.test.js:309:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

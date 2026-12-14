@@ -1,0 +1,54 @@
+$ bash -c git diff scripts/eval/retrieval/run.js; node --test --test-name-pattern="code review r2" scripts/eval/retrieval/run.test.js
+(at fe70704a on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+diff --git a/scripts/eval/retrieval/run.js b/scripts/eval/retrieval/run.js
+index 62eeceda..6b0a83ab 100644
+--- a/scripts/eval/retrieval/run.js
++++ b/scripts/eval/retrieval/run.js
+@@ -135,7 +135,7 @@ function repoRelative(p, repoRoot) {
+   for (const form of [given, paths.effectivePath(given)]) {
+     for (const root of [roots.given, roots.real]) {
+       if (paths.isInside(form, root)) return slash(path.relative(root, form));
+-      if (paths.insideOnDisk(form, root) && paths.isInside(paths.foldCase(form), paths.foldCase(root))) return slash(path.relative(paths.foldCase(root), paths.foldCase(form)));
++      if (paths.insideOnDisk(form, root)) return slash(path.relative(root, form));
+     }
+   }
+   return null;
+✖ code review r2: a Read in a dotless-i twin of the repository is no repository file and no hit; one spelled in another letter case is (2.327333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.219459
+
+✖ failing tests:
+
+test at scripts/eval/retrieval/run.test.js:123:1
+✖ code review r2: a Read in a dotless-i twin of the repository is no repository file and no hit; one spelled in another letter case is (2.327333ms)
+  AssertionError [ERR_ASSERTION]: a Read of the repository spelled in upper case
+  + actual - expected
+  
+    [
+      [
+  +     '../AEGIS/docs/x.md'
+  -     'docs/x.md'
+      ],
+  +   false
+  -   true
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/retrieval/run.test.js:139:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '../AEGIS/docs/x.md' ], false ],
+    expected: [ [ 'docs/x.md' ], true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -293,6 +293,20 @@ test('under a stale TMPDIR the exclusions cover the system temporary folder the 
   }
 });
 
+// Batch 16, breaker r2 B4: the CLAUDE.md exclusions are glob patterns too, and a home folder holding "[1]" gave an
+// exclusion that names another file, so its CLAUDE.md would load. Refused, as a deny rule's path is (breaker r1 W3). Wrong
+// implementation this catches: the folders above the checkout and the temporary folders checked, and the home folder not.
+test('breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build', () => {
+  const refused = (fn, what) => assert.throws(fn, /cannot hold this path/, what);
+  const base = path.join(path.parse(process.cwd()).root, 'aegis-invented');
+  refused(() => backends.excludedMemoryFiles(REPO_ROOT, path.join(base, 'a[1]')), 'a home folder with [ ]');
+  refused(() => backends.excludedMemoryFiles(REPO_ROOT, path.join(base, 'h*')), 'a home folder with *');
+  refused(() => backends.excludedMemoryFiles(path.join(base, 'acme (1)', 'repo'), path.join(base, 'h')), 'a folder above the checkout with ( )');
+  refused(() => backends.excludedMemoryFiles(path.join(base, 'acme (1)', 'repo'), path.join(base, 'h'), { judge: true }), 'the judge, the same');
+  const plain = backends.excludedMemoryFiles(path.join(base, 'acme 1', 'repo'), path.join(base, 'my home'));
+  assert.ok(plain.includes(path.join(base, 'my home', 'CLAUDE.md')) && plain.includes(path.join(base, 'acme 1', 'CLAUDE.md')), 'a space inside a name is held');
+});
+
 test('the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4)', () => {
   const os = require('node:os');
   const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;

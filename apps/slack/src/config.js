@@ -24,7 +24,7 @@ const path = require('node:path');
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
 const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { PREFIX } = require('./devices.js');
-const { ruleUnsafe } = require('../../../scripts/eval/judged/backends.js');
+const { ruleUnsafe, formsDiffer } = require('../../../scripts/eval/judged/backends.js');
 const { idOf } = require('./guides.js');
 
 class ConfigError extends Error {
@@ -165,6 +165,12 @@ function loadConfig(file) {
   reals.forEach((g, i) => {
     if (isInside(state, g) || isInside(g, state) || stateUp.has(guideIds[i]) || guidesUp[i].has(stateId)) fail(`the state folder (stateDir) and the guides folder of ${customers[i].id} are the same folder or one is inside the other; a guide search would read the thread records`);
   });
+  // breaker r3 W3: a name whose letters have an NFC and an NFD spelling opens under every mix of them, which no deny rule
+  // names, so the rule builder refuses it and every turn would stop; it is refused here, by name. Checked last, so a config
+  // the checks above refuse keeps their message.
+  for (const [what, p] of named) {
+    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+  }
   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
 }

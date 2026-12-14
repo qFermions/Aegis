@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -67,6 +67,14 @@ const GUIDE_REPORT = /\bguides?\b[^.!?;]{0,40}?\b(?:says|said|shows|covers|recom
 // a sentence that reports the read found nothing
 const NOT_FOUND = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b[^.;!?]{0,40}\b(?:find|found|match|matched|listed|show|shows)\b|\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
 
+// a lookup sentence against the log: a read that ran backs that it ran; what it found needs a read that found the record
+function lookupProblems(s, entries, ranAll) {
+  if (!lookupClaimProblems(s, entries).length) return [];
+  const notRun = lookupClaimProblems(s, ranAll);
+  if (notRun.length) return notRun.map((p) => `claims a lookup that did not run: ${p}`);
+  return NOT_FOUND.test(s) ? [] : [`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`];
+}
+
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
@@ -79,15 +87,12 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
       for (const u of claimsWithoutCalls(s, toolCalls)) out.push(`claims a check with no matching call or lookup: "${u.sentence.slice(0, 100)}"${u.kinds.length ? ` (${u.kinds.join(', ')})` : ''}`);
       const observed = checkObservedOutput(s, { evidence: String(asked || '') });
       if (observed.verdict === 'fail') out.push(`names a check Aegis cannot run here ("${observed.span}")`);
+      // breaker round 1 of batch 16, C3: an account state with no lookup word ("Your password hasn't expired.") is held to
+      // the log too
+      if (ACCOUNT_STATE_CLAIM.test(s)) out.push(...lookupProblems(s, entries, ranAll));
       continue;
     }
-    if (lookup) {
-      if (lookupClaimProblems(s, entries).length) {
-        const notRun = lookupClaimProblems(s, ranAll);
-        if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-        else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
-      }
-    }
+    if (lookup) out.push(...lookupProblems(s, entries, ranAll));
     if (guide && !CONDITION.test(s) && (GUIDE_READ.test(s) || GUIDE_REPORT.test(s)) && !(Array.isArray(guides) && guides.length)) {
       out.push(`claims the company guide was read, and no guide excerpt was given: "${s.slice(0, 100)}"`);
     }

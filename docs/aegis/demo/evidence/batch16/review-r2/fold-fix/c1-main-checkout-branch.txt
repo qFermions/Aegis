@@ -1,0 +1,6 @@
+$ node <tmp>/claude-501/s/278534382880/scratchpad/main-branch-probe.js <tmp>/claude-501/s/278534382880/scratchpad/probe-base2 <tmp>/claude-501/s/278534382880/scratchpad/old-f9538193 <home>/Code/Aegis/.claude/worktrees/b16-r2-fold
+(at a9e04b7c on wip/b16-r2-fold, TMPDIR=<tmp>, node v24.21.0)
+the file system keeps them apart: true
+old-f9538193: from the main checkout, rules naming the twin worktree 0
+b16-r2-fold: from the main checkout, rules naming the twin worktree 2
+exit 0

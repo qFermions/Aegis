@@ -38,19 +38,23 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST, itNoteOf, itNoteChecks, replyChecks } = require('./contract.js');
+const { setUpKinds, kindLines } = require('./lookups.js');
 
 // The prompt
 const LINE_SEPARATORS = /\r\n|[\r\n\u2028\u2029\u0085\u000b\u000c]/;
 const asData = (text) => String(text === undefined || text === null ? '' : text).split(LINE_SEPARATORS).map((l) => `| ${l}`).join('\n');
 const block = (title, name, text) => `--- ${title} ---\n${asData(text)}\n--- End of ${name} ---`;
 
-function lookupsText(lookups) {
+// batch 16, task 21: after the log, one line per lookup kind the customer has set up (lookups.js kindLines)
+function lookupsText(lookups, customer) {
   const log = (lookups && Array.isArray(lookups.log)) ? lookups.log : [];
   return [
     'The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):',
     ...(log.length ? log.map((e, i) => `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`) : ['No lookup ran.']),
     `Identity: ${JSON.stringify((lookups && lookups.identity) || null)}`,
     `Devices: ${JSON.stringify((lookups && lookups.devices) || [])}`,
+    'Each lookup this company has set up, and whether it could be checked:',
+    ...kindLines(customer, log),
   ].join('\n');
 }
 
@@ -87,7 +91,7 @@ function buildTurnPrompt({ customer, thread, message, lookups, guides = [], atta
   const earlier = prior.map((m, i) => block(`Earlier message ${i + 1} of ${prior.length}, ${who(m)}`, `earlier message ${i + 1}`, m.text));
   const tail = [
     block('The new message, from the asker', 'the new message', message),
-    block('Lookups the app ran before this session', 'lookups', lookupsText(lookups)),
+    block('Lookups the app ran before this session', 'lookups', lookupsText(lookups, customer)),
     ...guides.map((g, i) => block(`Guide excerpt ${i + 1}`, `guide excerpt ${i + 1}`, `From: ${g.path}\n${g.excerpt}`)),
     ...(attachments.length ? [block('Images attached to the new message (you may read these files)', 'images', attachments.map((a, i) => `${i + 1}. ${a.name} (${a.mimetype}, ${a.bytes} bytes), saved at ${a.path}`).join('\n'))] : []),
   ];
@@ -204,7 +208,7 @@ async function runTurn(input, deps = {}) {
     else {
       let ids = null;
       try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
-      checks = replyChecks(reply.text, { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], toolCalls: stream.toolCalls, ids });
+      checks = replyChecks(reply.text, { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], toolCalls: stream.toolCalls, ids, kinds: setUpKinds(customer) });
     }
     const note = itNoteOf(shaped.answer);
     checks.f = note.present ? itNoteChecks(note.text).f : ['the answer holds no it-note block'];

@@ -1,0 +1,10 @@
+Final suites at 313c8c52 (baseline at c4817c09: 174 of 174 and 27 of 27):
+$ TMPDIR=/private/tmp node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js
+ℹ tests 184
+ℹ suites 0
+ℹ pass 184
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+exit 0

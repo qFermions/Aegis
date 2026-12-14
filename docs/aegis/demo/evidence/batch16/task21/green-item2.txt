@@ -1,0 +1,26 @@
+Green run for item 2 (the per-kind lines in the lookups block, the request and contract doc text) at cd544739 plus the item 2 code; the d3 tests stay red until d3's code:
+$ TMPDIR=/private/tmp node --test --test-name-pattern="task 21|d3|SLACK_REQUEST|request" apps/slack/src/lookups.test.js apps/slack/src/session.test.js apps/slack/src/contract.test.js apps/slack/src/simulated.test.js
+✔ (c) new: two asks fail, whether both are questions or one is a request with no question mark (51.513625ms)
+✖ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (2.179792ms)
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (1.15475ms)
+✔ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.155292ms)
+✔ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.057542ms)
+✔ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.940167ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (1.427833ms)
+✔ task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why (0.618584ms)
+✖ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (101.893666ms)
+✔ task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt (138.885833ms)
+✔ task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it (67.054375ms)
+✔ task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it (66.441083ms)
+ℹ tests 12
+ℹ pass 9
+ℹ fail 3
+✖ failing tests:
+✖ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (2.179792ms)
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (1.15475ms)
+✖ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (101.893666ms)
+
+$ TMPDIR=/private/tmp node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js (counts)
+ℹ tests 183
+ℹ pass 180
+ℹ fail 3

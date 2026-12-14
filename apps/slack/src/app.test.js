@@ -467,3 +467,20 @@ test('each draft records seconds per phase in its record, not in the reply or th
   await late.receiver.send(messageBody('T0SIMA01', { channel: 'C0SIMAHELP', user: 'U0SIMA01', ts: '1800000000.000100', text: 'My printer will not print.' }));
   assert.deepEqual(late.outbox.list()[0].timings.seconds, { messageToLookups: 2, lookupsToAnswer: 1, checks: null, store: 1, total: 4 });
 });
+
+// Batch 16, task 24 phase 2, item 2.
+const NOTE = ['Observed: one stuck job.', 'Likely cause: a stuck job, not confirmed.', 'Smallest check: read the first job\'s error.', 'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
+const withNote = (answer, note = NOTE) => answer.replace('```aegis-desk', `\`\`\`it-note\n${note}\n\`\`\`\n\n\`\`\`aegis-desk`);
+
+// Wrong implementation it catches: the session's it-note dropped on the way to the outbox (the IT channel gets the whole
+// answer), the app's first line left off it, and the rest of the answer not stored on the draft.
+test('the draft\'s IT note is the app\'s line then the it-note block, and the rest of the answer is on the draft', async () => {
+  const w = world({ runClaude: fakeRunClaude(withNote(answerWith())) });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000000.000100', text: 'My printer will not print.' }));
+  const [d] = w.outbox.list();
+  const [line, ...rest] = d.itNote.split('\n');
+  assert.match(line, /^Lookups ran \S+ against this customer's configured directory and devices\.$/);
+  assert.equal(rest.join('\n'), NOTE);
+  assert.match(d.deskAnswer, /^Mode: Fix card\n/);
+  assert.match(d.deskAnswer, /```aegis-desk\nGate: none\n```$/);
+});

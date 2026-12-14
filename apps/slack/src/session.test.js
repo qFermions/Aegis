@@ -300,3 +300,41 @@ test('the session is given the reply contract\'s request in the app\'s own frami
   assert.ok(!prompt.includes('The rest of your answer is the IT note'), 'the it-note block is the IT note');
   assert.match(head, /For a ticket with nothing to go on, the one question is the whole answer and the reply\./, 'the one-question case is still said');
 });
+
+// Batch 16, task 24 phase 2: an answer with the contract's it-note block, put where SLACK_REQUEST asks (after the
+// asker-reply block, before the closing aegis-desk block).
+const NOTE = [
+  'Observed: the asker\'s print queue holds one stuck job.',
+  'Likely cause: a stuck job on [DEVICE_NAME], not confirmed.',
+  'Smallest check: open the queue on [DEVICE_NAME] and read the first job\'s error.',
+  'Fix (a person runs it): clear the stuck job. Scope: one printer queue. Rollback: none needed, the job can be sent again. Read-back: a test page prints.',
+  'Prevention: watch the queue for jobs stuck in an error.',
+].join('\n');
+const withNote = (answer, note = NOTE) => answer.replace('```aegis-desk', `\`\`\`it-note\n${note}\n\`\`\`\n\n\`\`\`aegis-desk`);
+
+// Item 2. Wrong implementation it catches: the whole answer kept as the IT note (the mode line, details and aegis-desk
+// block posted to the IT channel), the rest of the answer dropped (the reviewer loses the mode line, the details and the
+// gates), the it-note block left inside that rest (the note shows twice), and a missing block passed over in silence.
+test('the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today\'s note and a problem', async () => {
+  const w = world();
+  const result = await runTurn(input(w), { runClaude: fakeRunClaude(withNote(answerWith())), lookupClaimProblems: () => [] });
+  assert.equal(result.itNote, NOTE);
+  assert.match(result.deskAnswer, /^Mode: Fix card\n## Fix\n/);
+  assert.ok(result.deskAnswer.includes('## Details\nMore detail for the tech.'), result.deskAnswer);
+  assert.match(result.deskAnswer, /\n```aegis-desk\nGate: none\n```$/);
+  assert.ok(!/asker-reply|it-note|Observed:/.test(result.deskAnswer), result.deskAnswer);
+  assert.ok(!result.problems.some((p) => /no it-note block/.test(p)), result.problems.join('; '));
+
+  const none = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith()), lookupClaimProblems: () => [] });
+  assert.match(none.itNote, /^Mode: Fix card\n/);
+  assert.ok(!none.itNote.includes('asker-reply'));
+  assert.equal(none.deskAnswer, none.itNote, 'with no block the note is today\'s, and the rest is the same text');
+  assert.ok(none.problems.includes('it-note (f): the answer holds no it-note block'), none.problems.join('; '));
+
+  // a block that never closes is no block
+  const open = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith().replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\n\`\`\`aegis-desk`).replace(/\n```$/, '')), lookupClaimProblems: () => [] });
+  assert.ok(open.problems.includes('it-note (f): the answer holds no it-note block'), open.problems.join('; '));
+
+  const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'TIMEOUT', reason: 'no exit', stdout: '' }), lookupClaimProblems: () => [] });
+  assert.equal(failedTurn.deskAnswer, null, 'no answer, no rest');
+});

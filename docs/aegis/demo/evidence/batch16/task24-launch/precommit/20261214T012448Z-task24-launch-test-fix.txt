@@ -1,0 +1,6 @@
+staged for commit "task24-launch-test-fix" on wip/b16-launch at parent c1010c82:
+M	apps/slack/src/owner-setup.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

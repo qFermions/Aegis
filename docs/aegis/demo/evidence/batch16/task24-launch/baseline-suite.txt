@@ -1,0 +1,15 @@
+baseline at c4817c09, node v24.21.0
+$ TMPDIR=<tmp> node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.685458ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.21925ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.268917ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.309667ms)
+ℹ tests 165
+ℹ suites 0
+ℹ pass 165
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2646.639
+exit 0

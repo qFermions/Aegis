@@ -1,0 +1,32 @@
+staged for commit "merge-launch" on wip/b16-boss at parent 7062c0ce:
+M	.github/workflows/ci.yml
+A	Start Aegis Slack.cmd
+A	Start Aegis Slack.command
+M	apps/slack/DESIGN.md
+A	apps/slack/src/launch.js
+A	apps/slack/src/launch.test.js
+A	apps/slack/src/owner-setup.test.js
+A	apps/slack/src/page.js
+A	docs/aegis/demo/evidence/batch16/task24-launch/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/baseline-suite.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/final-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/final-suite.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/green-launch.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/green-owner-setup.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/mutations-launch.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/mutations-owner-setup.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/page-one-draft.html
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T002142Z-task24-launch-tests.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T012121Z-task24-launch-code.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T012448Z-task24-launch-doubleclick.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T012448Z-task24-launch-test-fix.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T012627Z-task24-launch-wrapup.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/precommit/20261214T012704Z-task24-launch-wording.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/red.txt
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

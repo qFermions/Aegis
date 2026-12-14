@@ -259,3 +259,17 @@ test('refused: decided_by that is a label spelled with a run of spaces or a spac
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+206A to U+206F alone, so the charter takes a decided_by with an
+// interlinear annotation anchor (U+FFF9). The joiner names stay allowed.
+test('refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner', () => {
+  for (const by of ['tech⁪1', '￹tech-1￺one￻', 'tech-1⁯']) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of JOINERS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, true, shown(by));
+  }
+});

@@ -372,3 +372,9 @@ test('the review page refuses a name holding a control character or a bidirectio
 test('the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
   await pageNames(t, ['a  person (review post)', 'auto-post  (owner charter)', 'a person (review post)'], ['Mary Ann Lee', 'Jo  Ann Pike']);
 });
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+FFF9 to U+FFFB alone, so the page takes a name with U+206A.
+// A Bengali name with a zero-width joiner approves.
+test('the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['tech⁪1', '￹tech-1￺one￻'], ['র‍্যাচেল']);
+});

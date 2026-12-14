@@ -342,3 +342,25 @@ test('a name with a no-break space, a double space or another space separator th
     assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
   }
 });
+
+// Breaker r3 N3b: the deprecated format characters U+206A to U+206F and the interlinear annotation characters U+FFF9 to
+// U+FFFB, inside or around an invented name, and inside a label (refused for the character before it is read as a label).
+// The honest control is the joiner test above: names with a zero-width joiner or non-joiner still approve.
+const FORMAT_CONTROL = ['tech⁪1', 'tech-1⁫', '⁬tech-1', 'te⁭ch-1', 'tech-1⁮', '⁯tech-1', '￹tech-1￺one￻', 'tech-1￹', 'tech￺1', 'tech-1￻', 'ae⁪gis'];
+
+// Breaker r3 N3b. Wrong implementations it catches: adding U+206A to U+206F alone, so an interlinear annotation anchor
+// (U+FFF9) still goes into the history; and adding U+FFF9 to U+FFFB alone, so U+206A does.
+test('refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named()', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && isControl.test(e.message);
+  for (const by of FORMAT_CONTROL) {
+    assert.equal(named(by), false, `named(${shown(by)})`);
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});

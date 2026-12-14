@@ -417,3 +417,13 @@ test('review approve, edit, clear and reject --by a label spelled with a run of 
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Jo  Ann Pike');
 });
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+206A to U+206F alone, so review approve --by with U+FFFA run as a
+// command approves. A Sinhala name with a zero-width joiner approves.
+test('review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1', async () => {
+  const w = world();
+  for (const by of ['tech-1⁮', 'tech￺1']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
+  const ok = await w.run(['approve', w.draft.id, '--by', 'ශ්‍රීමා']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'ශ්‍රීමා');
+});

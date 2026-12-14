@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> bash -c git diff -U0 scripts/eval/judged/backends.js | sed -n '5,40p'; node --test --test-name-pattern='breaker r4 F1' scripts/eval/judged/git-wall.test.js
+(at fabc5de2 on wip/b16-r4-wall, wrong implementation 'one-way-long-to-short' applied to backends.js for this run only (diff below), restored from git after, node v24.21.0)
+@@ -248 +248 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+-    for (const [a, b] of pairs) for (const [from, to] of [[a, b], [b, a]]) if (at === from || at.startsWith(`${from}/`)) add(`Read(//${to}${at.slice(from.length)})`);
++    for (const [a, b] of pairs) for (const [from, to] of [[b, a]]) if (at === from || at.startsWith(`${from}/`)) add(`Read(//${to}${at.slice(from.length)})`);
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (44.807084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.585333
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:393:1
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (44.807084ms)
+  AssertionError [ERR_ASSERTION]: readable under another spelling
+  + actual - expected
+  
+  + [
+  +   'long: repo/progress.md',
+  +   'long: repo/scripts/eval/judged/dev-cases.jsonl'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/scripts/eval/judged/git-wall.test.js:438:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'long: repo/progress.md', 'long: repo/scripts/eval/judged/dev-cases.jsonl' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

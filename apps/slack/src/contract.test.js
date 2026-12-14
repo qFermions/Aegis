@@ -600,3 +600,15 @@ test('(d1, other) breaker r4 K12: a backtick between two letters is also read as
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: a "so" clause after a not-found freed whatever it says (K11 as merged), so the first line passes; one freed
+// only with a no-word in it, so "so it is unmanaged" fails; and one held whatever it says, so "so it isn't enrolled yet"
+// fails (and K11's "so it is not managed yet", K11-wrong.txt (d)).
+test('(d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const r = replyChecks(swap('Jamf has no record of your Mac, so it is enrolled.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r.d));
+  for (const s of ['Jamf has no record of your Mac, so it is unmanaged.', "Jamf has no record of your Mac, so it isn't enrolled yet."]) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

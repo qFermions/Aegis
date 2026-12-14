@@ -6,6 +6,10 @@ require('../../adapters/socket-tripwire.js');
 // - .git is denied to every sealed session the way the case folder is: its contents (Read(//<repo>/.git/**)) and
 //   the entry itself (Read(//<repo>/.git)), which in a linked worktree is a file that holds a local path.
 // - In a linked worktree the git folder that file names, and the shared folder behind it, are denied too.
+// - In a linked worktree the main checkout (the shared folder's parent) is denied every pattern the worktree is, as given
+//   and as resolved; where the worktree sits inside a pattern's folder, each other entry of it instead (batch 13, wall r3).
+// - And every linked worktree git lists in <main>/.git/worktrees/*/gitdir, wherever it sits, is denied whole, as given and
+//   as resolved, but the session's own (wall r3).
 // - Every entrypoint that starts a sealed session carries the rules: the judged runner's first turn and its
 //   follow-up, ask-aegis and the chat (the desk builds its sessions with the same backends.sutArgs).
 // What this proves: the rules are in the --settings of every sealed session. That the CLI refuses a read a deny
@@ -70,6 +74,100 @@ test('gitDirs: a checkout gives .git; a linked worktree adds the folder its .git
   assert.deepEqual(backends.gitDirs(tree), [path.join(tree, '.git'), linked, path.join(main, '.git')], 'the shared folder too');
   fs.writeFileSync(path.join(tree, '.git'), 'not a git file\n');
   assert.deepEqual(backends.gitDirs(tree), [path.join(tree, '.git')], 'a .git file that names nothing');
+});
+
+// Batch 13, wall r3: a session started from a linked worktree (the dev run's part 2 runs from .claude/worktrees/b13-runs).
+// The main checkout, the parent of the shared git folder the worktree's commondir names, holds the same grading files,
+// and the rules named them under the worktree alone. A worktree in the main checkout's .claude/worktrees sits inside that
+// pattern's folder, where the rule would deny the session its own runbooks, so there each other entry is denied instead.
+const pre = (p) => abs(p).slice(0, -1);
+const globOf = (r) => r.slice('Read('.length, -1);
+// node's matcher, unlike the CLI's, lets ** match no dot segment: the files checked this way have none under the **
+const denies = (rules, file) => rules.some((r) => path.posix.matchesGlob(globOf(abs(file)), globOf(r)));
+function mainCheckout(t) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-main-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const main = path.join(root, 'main');
+  fs.mkdirSync(path.join(main, '.git', 'worktrees'), { recursive: true });
+  // a linked worktree at `at`: its .git file names <gitRoot>/.git/worktrees/<name>, whose commondir says ../.. and whose
+  // gitdir names the worktree's .git file, as git writes them
+  const worktree = (at, name, gitRoot = main) => {
+    const gitDir = path.join(gitRoot, '.git', 'worktrees', name);
+    fs.mkdirSync(gitDir, { recursive: true });
+    fs.writeFileSync(path.join(gitDir, 'commondir'), '../..\n');
+    fs.writeFileSync(path.join(gitDir, 'gitdir'), `${path.join(at, '.git')}\n`);
+    fs.mkdirSync(at, { recursive: true });
+    fs.writeFileSync(path.join(at, '.git'), `gitdir: ${gitDir}\n`);
+    return at;
+  };
+  return { root, main, worktree };
+}
+
+// Wrong implementations this catches: only dev-cases.jsonl added under the main checkout; the main checkout taken as the
+// worktree's parent folder (.claude/worktrees) instead of the common git folder's parent; .claude/worktrees/** added under
+// the main checkout as it stands, which denies this worktree's own runbooks; the other worktree left readable.
+test('a linked worktree in the main checkout\'s .claude/worktrees: the main checkout\'s grading files and the other worktrees are denied, its own runbooks are not', (t) => {
+  const { main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const y = worktree(path.join(main, '.claude', 'worktrees', 'y'), 'y');
+  const rules = backends.readDenyRules(null, [], x);
+  for (const p of ['scripts/eval/judged/dev-cases.jsonl', 'progress.md', 'docs/aegis/demo/**']) assert.ok(rules.includes(abs(path.join(main, p))), `the main checkout's ${p}`);
+  // every pattern the worktree denies under itself is denied under the main checkout too, the agent worktrees folder apart
+  const own = rules.filter((r) => r.startsWith(`${pre(x)}/`)).map((r) => r.slice(pre(x).length + 1, -1)).filter((p) => p !== '.git' && p !== '.git/**');
+  assert.ok(own.includes('.claude/worktrees/**') && own.length >= 15, own.join(', '));
+  for (const p of own.filter((q) => q !== '.claude/worktrees/**')) assert.ok(rules.includes(`${pre(main)}/${p})`), `the main checkout's ${p}`);
+  // the other worktree whole, the entry and everything under it (its .git file with a local path included)
+  assert.ok(rules.includes(abs(y)) && rules.includes(abs(path.join(y, '**'))), 'the other worktree');
+  for (const f of [path.join(y, 'progress.md'), path.join(y, 'scripts', 'eval', 'judged', 'dev-cases.jsonl'), path.join(main, 'docs', 'aegis', 'demo', 'run', 'answer.md'), path.join(x, 'progress.md')]) assert.ok(denies(rules, f), f);
+  for (const f of [path.join(x, 'CLAUDE.md'), path.join(x, 'docs', 'aegis', 'workflow.md'), path.join(x, 'knowledge', 'security', 'method.md'), path.join(x, 'scripts', 'ask-aegis.js')]) assert.ok(!denies(rules, f), `${f} stays readable`);
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
+// Wrong implementations this catches: the main checkout's rules in the given form only (or the resolved form only), when a
+// link sits in the path the .git file names; the main checkout taken as the worktree's parent folder; a rule listed twice.
+test('a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const alias = `${root}-link`;
+  t.after(() => fs.rmSync(alias, { force: true }));
+  let viaLink = true;
+  try { fs.symlinkSync(root, alias); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; viaLink = false; } // Windows needs a privilege
+  const given = viaLink ? path.join(alias, 'main') : main;
+  const z = worktree(path.join(root, 'elsewhere', 'z'), 'z', given);
+  const rules = backends.readDenyRules(null, [], z);
+  for (const form of viaLink ? [given, main] : [main]) {
+    for (const p of ['scripts/eval/judged/dev-cases.jsonl', 'progress.md', 'docs/aegis/demo/**', '.claude/worktrees/**']) assert.ok(rules.includes(abs(path.join(form, p))), `${form === given ? 'given' : 'resolved'}: ${p}`);
+  }
+  assert.ok(!rules.includes(abs(path.join(root, 'elsewhere', 'progress.md'))), 'not the worktree\'s parent folder');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
+// Wrong implementations this catches: only the entries of <main>/.claude/worktrees denied, so a worktree git lists elsewhere
+// keeps its case file and records readable; the listed worktree in its given form only, or its resolved form only; the
+// session's own worktree denied whole because git lists it too.
+test('every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session\'s own', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const alias = `${root}-link`;
+  t.after(() => fs.rmSync(alias, { force: true }));
+  let viaLink = true;
+  try { fs.symlinkSync(root, alias); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; viaLink = false; } // Windows needs a privilege
+  const real = path.join(root, 'elsewhere', 'w');
+  const given = viaLink ? path.join(alias, 'elsewhere', 'w') : real;
+  worktree(given, 'w');
+  const rules = backends.readDenyRules(null, [], x);
+  for (const form of viaLink ? [given, real] : [real]) assert.ok(rules.includes(abs(form)) && rules.includes(abs(path.join(form, '**'))), `${form === given ? 'given' : 'resolved'}: the listed worktree`);
+  assert.ok(denies(rules, path.join(real, 'scripts', 'eval', 'judged', 'dev-cases.jsonl')), 'its case file');
+  assert.ok(!rules.includes(abs(x)) && !rules.includes(abs(path.join(x, '**'))), 'not the session\'s own worktree');
+  assert.ok(!denies(rules, path.join(x, 'CLAUDE.md')), 'its runbooks stay readable');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
+// Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
+test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
+  const { root, main } = mainCheckout(t);
+  const rules = backends.readDenyRules(null, [], main);
+  assert.ok(rules.includes(abs(path.join(main, 'progress.md'))), 'its own records');
+  assert.deepEqual(rules.filter((r) => r.startsWith(`${pre(root)}/`) && !r.startsWith(`${pre(main)}/`)), [], 'nothing outside it');
 });
 
 // Security review of batch 12d, a gap older than the batch. Wrong implementation this catches: the deny list written

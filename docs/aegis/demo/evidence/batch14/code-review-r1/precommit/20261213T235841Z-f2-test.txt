@@ -1,0 +1,7 @@
+staged for commit "f2-test" on wip/b14-cr1 at parent 13086600:
+A	docs/aegis/demo/evidence/batch14/code-review-r1/F2-red.txt
+M	scripts/eval/retrieval/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

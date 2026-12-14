@@ -1,0 +1,51 @@
+F5 red: at c20ca4c9 with the F5 test and the hook unchanged: node --test scripts/dev/worker-agents.test.js
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (1.021541ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.273208ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js (0.1875ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.290625ms)
+✔ batch 14: the breaker hook lets through node --test on test files only (0.313875ms)
+✔ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.088708ms)
+✔ batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path (0.097666ms)
+✖ batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only (0.529042ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (75.370292ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.156209
+
+✖ failing tests:
+
+test at scripts/dev/worker-agents.test.js:132:1
+✖ batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only (0.529042ms)
+  AssertionError [ERR_ASSERTION]: these run a test file outside the repository
+  + actual - expected
+  
+  + [
+  +   'node --test <absolute path>/x/other-project/test/a.test.js',
+  +   'node --test "/tmp/a.test.js"',
+  +   'node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js',
+  +   "node --test '/Users/**/*.test.js'"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/dev/worker-agents.test.js:141:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node --test <absolute path>/x/other-project/test/a.test.js', 'node --test "/tmp/a.test.js"', 'node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js', "node --test '/Users/**/*.test.js'" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

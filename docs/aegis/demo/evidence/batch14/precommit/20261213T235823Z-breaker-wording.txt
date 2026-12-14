@@ -1,0 +1,7 @@
+staged for commit "breaker-wording" on wip/batch14-boss at parent 0be0c081:
+M	.claude/agents/breaker.md
+M	scripts/dev/breaker-bash-hook.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

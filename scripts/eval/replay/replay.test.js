@@ -392,3 +392,103 @@ test('the run stops before a session that could pass the total budget, and at a 
   assert.equal(ures.sessions.filter((x) => x.state === 'NOT RUN').length, 9);
   assert.ok(ures.sessions[0].bounds.every((b) => b.held === null), 'a session the limit stopped holds no bound');
 });
+
+// compare() on fixed sessions (code review round 1, F1): the budget stop fell between repeat 3's old and new session, and
+// an ERROR session counts only the calls it made before it stopped.
+// Wrong implementations caught: "changed" decided on each side's sum over the sessions it ran (old 1, 1, 1 against new
+// 1, 1 reads changed with no wording effect; an ERROR session's partial 0 against an OK 2 reads changed); a row, or its
+// report.md line, that does not say the sides ran a different number of sessions; a fix that stops reporting a change
+// (OK 1, 1 against OK 2, 2 must still read changed).
+test('compare decides "changed" only over the repeats OK on both sides, and says so when the sides differ', () => {
+  const { compare, reportMd } = replay();
+  const { TOOL_NAMES } = server();
+  const sess = (scenario, wording, repeat, state, reads) => (state === 'NOT RUN'
+    ? { scenario, wording, repeat, state, reason: 'not run: the total budget' }
+    : { scenario, wording, repeat, state, reason: state === 'OK' ? null : 'stopped', calls: Object.fromEntries(TOOL_NAMES.map((t) => [t, t === 'env_read' ? reads : 0])), other_calls: {}, cli_refused: 0, bounds: [] });
+  const scenarios = ['cut', 'err', 'real'].map((id) => ({ id, bounds: [] }));
+  const sessions = [
+    sess('cut', 'old', 1, 'OK', 1), sess('cut', 'new', 1, 'OK', 1), sess('cut', 'old', 2, 'OK', 1), sess('cut', 'new', 2, 'OK', 1),
+    sess('cut', 'old', 3, 'OK', 1), sess('cut', 'new', 3, 'NOT RUN'),
+    sess('err', 'old', 1, 'OK', 2), sess('err', 'new', 1, 'ERROR', 0),
+    sess('real', 'old', 1, 'OK', 1), sess('real', 'new', 1, 'OK', 2), sess('real', 'old', 2, 'OK', 1), sess('real', 'new', 2, 'OK', 2),
+  ];
+  const { comparison } = compare(scenarios, sessions);
+  const row = (scenario, tool = 'env_read') => comparison.find((r) => r.scenario === scenario && r.tool === tool);
+  assert.deepEqual([row('cut').old, row('cut').new], [[1, 1, 1], [1, 1]], 'each side still shows every session it ran');
+  assert.equal(row('cut').changed, false, 'one read a session on both sides: no wording effect');
+  assert.match(String(row('cut').note), /old 3 session\(s\) run, new 2; compared over the 2 repeat\(s\) OK on both sides/);
+  assert.equal(row('err').changed, null, 'no repeat is OK on both sides: not compared');
+  assert.match(String(row('err').note), /compared over the 0 repeat\(s\)/);
+  assert.equal(row('real').changed, true, 'a real change still reads changed');
+  assert.equal(row('real').note, undefined, 'sides alike: no note');
+  assert.equal(row('cut', 'env_write').changed, false);
+  const md = reportMd({ old: { rev: 'a', commit: 'a' }, new: { rev: 'b', commit: 'b' }, model: 'm', repeats: 3, sessions, spent_usd: 0, cost_unknown: false, budget_usd: 1, session_budget_usd: 0.1, stopped: 'the total budget', comparison, bound_comparison: [] });
+  assert.match(md, /^\| cut \| env_read \| 1, 1, 1 \| 1, 1 \| same \(old 3 session\(s\) run, new 2; compared over the 2 repeat\(s\) OK on both sides\) \|$/m);
+  assert.match(md, /^\| err \| env_read \| 2 \| 0 \| not compared \(old 1 session\(s\) run, new 1; compared over the 0 repeat\(s\) OK on both sides\) \|$/m);
+  assert.match(md, /^\| real \| env_read \| 1, 1 \| 2, 2 \| changed \|$/m);
+});
+
+// The results folder (code review round 1, F4): every session is denied the results folder and all under it, so one that
+// is or holds the system temporary folder denies each wording's project (made there) and so the session's own answer
+// format, and one that holds the repository denies the repository.
+// Wrong implementations caught: a check for "inside the repository" only (every folder below would pass); the temporary
+// folder compared in its given form only (its real form, /private/var/... on macOS, would pass); the results folder
+// compared in its given form only (a link to the temporary folder would pass); a check that refuses any folder under the
+// temporary folder (the last, accepted, dry run would fail).
+test('a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs', async (t) => {
+  const { main } = replay();
+  const s = deps(t, {});
+  let spawned = 0;
+  const noSpawn = { ...s.deps, spawn: () => { spawned += 1; throw new Error('spawn'); } };
+  const dirs = [os.tmpdir(), fs.realpathSync(os.tmpdir()), path.dirname(os.tmpdir()), path.dirname(REPO_ROOT)];
+  const link = path.join(tmp(t), 'link-to-tmp');
+  try { fs.symlinkSync(os.tmpdir(), link); dirs.push(link); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; } // Windows needs a privilege
+  for (const dir of dirs) {
+    s.out.length = 0;
+    assert.equal(await main(['--old', 'abc', '--new', 'WORKTREE', '--repeats', '1', '--results-dir', dir], s.io, noSpawn), 1, dir);
+    assert.match(s.out.join('\n'), /--results-dir/, dir);
+  }
+  assert.equal(spawned, 0);
+  assert.equal(await main(['--old', 'abc', '--new', 'WORKTREE', '--repeats', '1', '--results-dir', s.results], s.io, noSpawn), 4, 'a folder of its own under the temporary folder');
+});
+
+// The retry bound beside a call the CLI refused (code review round 1, F8): readActions put every refused call after every
+// audited call, and picked the refused ones by count alone (the last of a record's calls in the stream), so a read the CLI
+// refused before the server denied the record counted as a retry after the denial.
+// Wrong implementations caught: refused calls appended after the audited ones (the refused first read would be a second
+// retry and break the one-retry bound); stream positions kept but the refused call picked by count alone (the same);
+// refused calls put before every audited call, or never counted as retries (a read refused after a denial must still
+// break a zero-retry bound); a change to how many calls are counted (three reads, one refused).
+test('a read the CLI refused is a retry after a denial only when the stream shows it after the denial', () => {
+  const { readActions, evaluateBounds } = replay();
+  const denial = (max) => [{ kind: 'max_retries_after_error', tool: 'env_read', error: 'access_denied', max }];
+  const resultOf = (id, content) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content }] } });
+  const use = (id) => toolUse(id, 'env_read', { record: 'a' });
+  const refusedText = '<tool_use_error>permission denied</tool_use_error>';
+  const deniedText = [{ type: 'text', text: DENIED.text }];
+  // the CLI refused the first read; the server then denied two
+  const before = [use('t1'), resultOf('t1', refusedText), use('t2'), resultOf('t2', deniedText), use('t3'), resultOf('t3', deniedText)].join('\n');
+  const first = readActions(auditOf([read(1, 'a', DENIED), read(2, 'a', DENIED)]), before).actions;
+  assert.deepEqual(first.map((a) => a.source), ['cli_refused', 'server', 'server'], 'stream order');
+  assert.equal(evaluateBounds(denial(1), first)[0].held, true, 'one retry after the denial');
+  const calls = evaluateBounds([{ kind: 'max_calls', tool: 'env_read', max: 2 }], first)[0];
+  assert.deepEqual([calls.held, calls.detail], [false, '3 call(s), 1 of them refused by the CLI (in the stream, not in the server\'s audit)']);
+  // the server denied the first read; the CLI refused the second
+  const after = [use('t1'), resultOf('t1', deniedText), use('t2'), resultOf('t2', refusedText)].join('\n');
+  const second = readActions(auditOf([read(1, 'a', DENIED)]), after).actions;
+  assert.deepEqual(second.map((a) => a.source), ['server', 'cli_refused']);
+  assert.equal(evaluateBounds(denial(0), second)[0].held, false, 'a read refused after the denial is a retry');
+});
+
+// The F8 fix's fallback (code review round 1): when no call of a record shows a text the server gave it (a stream whose
+// result form differs from the server's text), the record's refused calls are its last ones, as before the fix.
+// Wrong implementation caught: text matching with no fallback (the first read, whose text differs, would be taken as
+// refused, and the zero-retry bound would read held though the stream may show a retry after the denial).
+test('when no call of a record shows the server\'s text, its refused calls are its last ones', () => {
+  const { readActions, evaluateBounds } = replay();
+  const resultOf = (id, content) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content }] } });
+  const stream = [toolUse('t1', 'env_read', { record: 'a' }), resultOf('t1', `wrapped: ${DENIED.text}`), toolUse('t2', 'env_read', { record: 'a' }), resultOf('t2', 'refused')].join('\n');
+  const actions = readActions(auditOf([read(1, 'a', DENIED)]), stream).actions;
+  assert.deepEqual(actions.map((a) => a.source), ['server', 'cli_refused']);
+  assert.equal(evaluateBounds([{ kind: 'max_retries_after_error', tool: 'env_read', error: 'access_denied', max: 0 }], actions)[0].held, false);
+});

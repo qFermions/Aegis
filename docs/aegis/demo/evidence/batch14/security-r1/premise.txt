@@ -1,0 +1,22 @@
+premise: does node --test run a custom reporter's top-level code, and does a built-in name ever load a file or package of that name? Run in a scratch folder <scratch> (outside the repository) on node v24.21.0.
+files: rep.js writes MARKER-custom at top level; ./spec, ./spec.js and node_modules/spec/index.js each write their own MARKER-spec-* at top level; a.test.js holds one passing test.
+
+$ node --test --test-reporter=./rep.js a.test.js
+exit 0
+$ ls MARKER-*
+MARKER-custom
+
+$ node --test --test-reporter=spec a.test.js > /dev/null
+exit 0
+$ node --test --test-reporter=tap a.test.js > /dev/null
+exit 0
+$ node --test --test-reporter=dot a.test.js > /dev/null
+exit 0
+$ node --test --test-reporter=junit a.test.js > /dev/null
+exit 0
+$ node --test --test-reporter=lcov a.test.js > /dev/null
+exit 0
+$ ls MARKER-*
+MARKER-custom
+
+reading: only MARKER-custom exists, so the custom reporter's top level ran and no built-in name loaded the look-alike file or package.

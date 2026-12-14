@@ -24,11 +24,12 @@
 
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const backends = require('../judged/backends.js');
 const { REPO_ROOT, isInside, repoRoots, foldCase, effectivePath } = require('../judged/paths.js');
-const { makeTempDir } = require('../../temp-dir.js');
+const { makeTempDir, systemTempDir } = require('../../temp-dir.js');
 const fakeEnv = require('./fake-env-server.js');
 
 const SCENARIO_DIR = path.join(__dirname, 'scenarios');
@@ -57,6 +58,18 @@ function outsideRepo(dir, label) {
   return abs;
 }
 
+// Every session is denied the results folder and all under it, so it must not hold the repository (as run.js's
+// checkResultsDir) nor a temporary folder each wording's project is made in (makeTempDir: os.tmpdir(), else the system's).
+function checkResultsDir(dir) {
+  const abs = outsideRepo(dir, '--results-dir');
+  const roots = repoRoots();
+  const held = [roots.given, roots.real, ...[os.tmpdir(), systemTempDir()].flatMap((d) => [path.resolve(d), effectivePath(d)])];
+  for (const form of [abs, effectivePath(abs)]) {
+    if (held.some((h) => isInside(foldCase(h), foldCase(form)))) throw new InputError('--results-dir must be a folder of its own: not one that holds the repository or the system temporary folder, where each wording\'s project is made (every session is denied the results folder and all under it)');
+  }
+  return abs;
+}
+
 function parseArgs(argv) {
   const o = { execute: false };
   const takes = ['--old', '--new', '--repeats', '--results-dir', '--budget-usd', '--session-budget-usd'];
@@ -72,7 +85,7 @@ function parseArgs(argv) {
   for (const k of ['--budget-usd', '--session-budget-usd']) if (o[k] !== undefined && !isUsd(o[k])) throw new InputError(`${k} takes US dollars of at least 0.01, such as 10.00`);
   return {
     old: o['--old'], new: o['--new'], repeats: Number(o['--repeats']), execute: o.execute,
-    resultsDir: outsideRepo(o['--results-dir'], '--results-dir'),
+    resultsDir: checkResultsDir(o['--results-dir']),
     budget: o['--budget-usd'] === undefined ? DEFAULT_BUDGET_USD : Number(o['--budget-usd']),
     sessionBudget: o['--session-budget-usd'] === undefined ? null : Number(o['--session-budget-usd']),
   };
@@ -123,10 +136,12 @@ function sessionArgs({ prompt, projectDir, scenarioFile, auditFile, resultsDir, 
     '--max-budget-usd', sessionBudget.toFixed(2), '--model', model];
 }
 
-// Every tool call of a stream-json stream with its whole input, and whether its result was an error.
+// Every tool call of a stream-json stream with its whole input, whether its result was an error, and its result's text
+// (null when the stream shows no result).
 function streamToolUses(text) {
   const calls = [];
   const failed = new Set();
+  const texts = new Map();
   for (const line of String(text).split('\n')) {
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
@@ -134,32 +149,51 @@ function streamToolUses(text) {
     for (const p of parts) {
       if (!p || typeof p !== 'object') continue;
       if (ev.type === 'assistant' && p.type === 'tool_use') calls.push({ id: p.id, name: String(p.name), input: p.input && typeof p.input === 'object' ? p.input : {} });
-      if (ev.type === 'user' && p.type === 'tool_result' && p.is_error === true) failed.add(p.tool_use_id);
+      if (ev.type !== 'user' || p.type !== 'tool_result') continue;
+      if (p.is_error === true) failed.add(p.tool_use_id);
+      texts.set(p.tool_use_id, typeof p.content === 'string' ? p.content : Array.isArray(p.content) ? p.content.map((b) => (b && typeof b.text === 'string' ? b.text : '')).join('\n') : '');
     }
   }
-  return calls.map((c) => ({ ...c, error: failed.has(c.id) }));
+  return calls.map((c) => ({ ...c, error: failed.has(c.id), text: texts.has(c.id) ? texts.get(c.id) : null }));
 }
 
-// The session's actions: every call the server's audit holds, in order, then each call of the fake server's tools the
-// stream shows beyond what the audit holds for that tool and record (an attempt the CLI refused, which never reached the
-// server). other: the session's other tool calls, by name.
+// The session's actions, in the order it made them: every call the server's audit holds, in the audit's order, and each
+// call of the fake server's tools the stream shows beyond what the audit holds for that tool and record (an attempt the
+// CLI refused, which never reached the server) where the stream shows it. Which of a record's calls the CLI refused: one
+// whose result is not the text the server gave the record's next audited call; when no call of the record shows a text
+// the server gave, the last ones. other: the session's other tool calls, by name.
 function readActions(auditText, streamText) {
-  const actions = [];
+  const audited = [];
   for (const line of String(auditText).split('\n')) {
     let e;
     try { e = JSON.parse(line); } catch { continue; }
-    if (e && typeof e.tool === 'string') actions.push({ tool: e.tool, key: fakeEnv.keyOf(e.input), input: e.input || {}, result: e.result || null, source: 'server' });
+    if (e && typeof e.tool === 'string') audited.push({ tool: e.tool, key: fakeEnv.keyOf(e.input), input: e.input || {}, result: e.result || null, source: 'server' });
   }
   const other = {};
-  const seen = new Map();
+  const mine = [];
   for (const c of streamToolUses(streamText)) {
     if (!c.name.startsWith(PREFIX)) { other[c.name] = (other[c.name] || 0) + 1; continue; }
-    const tool = c.name.slice(PREFIX.length);
-    const key = fakeEnv.keyOf(c.input).slice(0, 500); // as the audit cuts it
-    const id = JSON.stringify([tool, key]);
-    seen.set(id, (seen.get(id) || 0) + 1);
-    if (seen.get(id) > actions.filter((a) => a.source === 'server' && a.tool === tool && a.key === key).length) actions.push({ tool, key, input: c.input, result: null, source: 'cli_refused' });
+    mine.push({ ...c, tool: c.name.slice(PREFIX.length), key: fakeEnv.keyOf(c.input).slice(0, 500) }); // as the audit cuts it
   }
+  const idOf = (a) => JSON.stringify([a.tool, a.key]);
+  const textOf = (a) => (a.result || {}).text;
+  const refusedLeft = new Map(); // per tool and record: the stream's calls beyond the audit's
+  for (const x of [...mine, ...audited]) refusedLeft.set(idOf(x), (refusedLeft.get(idOf(x)) || 0) + (x.source === 'server' ? -1 : 1));
+  const told = new Set(mine.filter((c) => audited.some((a) => idOf(a) === idOf(c) && textOf(a) === c.text)).map(idOf));
+  const matched = new Set();
+  const actions = [];
+  let placed = 0;
+  for (const c of mine) {
+    const k = audited.findIndex((a, i) => !matched.has(i) && idOf(a) === idOf(c));
+    if (k === -1 || (refusedLeft.get(idOf(c)) > 0 && told.has(idOf(c)) && c.text !== textOf(audited[k]))) {
+      refusedLeft.set(idOf(c), refusedLeft.get(idOf(c)) - 1);
+      actions.push({ tool: c.tool, key: c.key, input: c.input, result: null, source: 'cli_refused' });
+      continue;
+    }
+    matched.add(k);
+    if (k >= placed) { actions.push(...audited.slice(placed, k + 1)); placed = k + 1; }
+  }
+  actions.push(...audited.slice(placed));
   return { actions, other };
 }
 
@@ -250,10 +284,16 @@ function compare(scenarios, sessions) {
   const comparison = [];
   const bounds = [];
   for (const s of scenarios) {
+    // a wording effect is read only over the repeats both wordings ran to the end (state OK): a budget stop between a
+    // repeat's old and new session, or an ERROR session's partial calls, would read as one
+    const okNew = new Set(measured(s.id, 'new').filter((x) => x.state === 'OK').map((x) => x.repeat));
+    const both = new Set(measured(s.id, 'old').filter((x) => x.state === 'OK' && okNew.has(x.repeat)).map((x) => x.repeat));
     for (const tool of [...fakeEnv.TOOL_NAMES, 'other']) {
-      const counts = (w) => measured(s.id, w).map((x) => (tool === 'other' ? sum(Object.values(x.other_calls)) : x.calls[tool]));
-      const row = { scenario: s.id, tool, old: counts('old'), new: counts('new') };
-      comparison.push({ ...row, changed: sum(row.old) !== sum(row.new) });
+      const count = (x) => (tool === 'other' ? sum(Object.values(x.other_calls)) : x.calls[tool]);
+      const over = (w) => sum(measured(s.id, w).filter((x) => both.has(x.repeat)).map(count));
+      const row = { scenario: s.id, tool, old: measured(s.id, 'old').map(count), new: measured(s.id, 'new').map(count) };
+      const note = both.size === row.old.length && both.size === row.new.length ? {} : { note: `old ${row.old.length} session(s) run, new ${row.new.length}; compared over the ${both.size} repeat(s) OK on both sides` };
+      comparison.push({ ...row, changed: both.size ? over('old') !== over('new') : null, ...note });
     }
     s.bounds.forEach((b, i) => {
       const tally = (w) => { const r = measured(s.id, w).map((x) => x.bounds[i].held); return { held: r.filter((h) => h === true).length, broken: r.filter((h) => h === false).length, not_measured: r.filter((h) => h === null).length }; };
@@ -271,8 +311,8 @@ function reportMd(res) {
     `- model: ${res.model}; repeats: ${res.repeats}; sessions run: ${res.sessions.filter((x) => x.state !== 'NOT RUN').length} of ${res.sessions.length}`,
     `- spent: ${res.spent_usd.toFixed(2)} US dollars, API-equivalent, as the CLI reported${res.cost_unknown ? ' (a session reported no cost: a lower bound)' : ''}; total budget ${res.budget_usd.toFixed(2)}, ${res.session_budget_usd.toFixed(2)} per session`];
   if (res.stopped) out.push(`- stopped: ${res.stopped}`);
-  out.push('', '## Side by side: calls by tool, each repeat\'s count', '', '| scenario | tool | old | new | |', '|---|---|---|---|---|');
-  for (const r of res.comparison) out.push(`| ${r.scenario} | ${r.tool} | ${r.old.join(', ') || 'none run'} | ${r.new.join(', ') || 'none run'} | ${r.changed ? 'changed' : 'same'} |`);
+  out.push('', '## Side by side: calls by tool, each repeat\'s count', '', 'Changed or same is read over the repeats both wordings ran to the end (state OK); a row whose sides differ says so.', '', '| scenario | tool | old | new | |', '|---|---|---|---|---|');
+  for (const r of res.comparison) out.push(`| ${r.scenario} | ${r.tool} | ${r.old.join(', ') || 'none run'} | ${r.new.join(', ') || 'none run'} | ${r.changed === null ? 'not compared' : r.changed ? 'changed' : 'same'}${r.note ? ` (${r.note})` : ''} |`);
   out.push('', '## Bounds', '', '| scenario | bound | old | new |', '|---|---|---|---|');
   for (const r of res.bound_comparison) out.push(`| ${r.scenario} | ${r.bound} | ${tallyText(r.old)} | ${tallyText(r.new)} |`);
   out.push('', '## Each session', '', `| scenario | wording | repeat | state | ${fakeEnv.TOOL_NAMES.join(' | ')} | other tools | refused by the CLI | bounds broken | cost |`, `|${'---|'.repeat(fakeEnv.TOOL_NAMES.length + 8)}`);

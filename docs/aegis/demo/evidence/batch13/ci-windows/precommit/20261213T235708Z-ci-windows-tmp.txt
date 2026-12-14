@@ -1,0 +1,8 @@
+staged for commit "ci-windows-tmp" on feat/batch13-answer-shape at parent 948e6c72:
+A	docs/aegis/demo/evidence/batch13/ci-windows/ci-fail.txt
+A	docs/aegis/demo/evidence/batch13/ci-windows/green-macos.txt
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

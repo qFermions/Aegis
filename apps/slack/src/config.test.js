@@ -149,3 +149,26 @@ test('a directory file or the config file inside a guides folder is refused, als
   // still allowed: the directory files and the config file next to the guides folders
   assert.equal(loadConfig(file).customers.length, 2);
 });
+
+// Code review r1 F1. Wrong implementation it catches: devices settings never compared across customers, so customer B set
+// up with customer A's envPrefix reads A's Jamf or Fleet credentials, or with A's host in other letter case reaches A's
+// tenant; and an envPrefix whose shape is checked only at lookup time, so a config that can read no device loads silently.
+test('two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load', () => {
+  const devices = (x) => ({ jamf: { host: `jamf.customer-${x}.example.invalid`, envPrefix: `CUSTOMER_${x.toUpperCase()}_` }, fleet: { host: `fleet.customer-${x}.example.invalid`, envPrefix: `CUSTOMER_${x.toUpperCase()}_` } });
+  const both = (change) => (c, root) => { c.customers[0].devices = devices('a'); c.customers[1].devices = devices('b'); return change(c, root); };
+  const cases = {
+    'one Jamf envPrefix for two customers': [both((c) => { c.customers[1].devices.jamf.envPrefix = 'CUSTOMER_A_'; return c; }), /same jamf envPrefix/],
+    'one Fleet envPrefix for two customers': [both((c) => { c.customers[1].devices.fleet.envPrefix = 'CUSTOMER_A_'; return c; }), /same fleet envPrefix/],
+    'one Jamf host for two customers, letter case aside': [both((c) => { c.customers[1].devices.jamf.host = 'JAMF.Customer-A.example.invalid'; return c; }), /same jamf host/],
+    'one Fleet host for two customers': [both((c) => { c.customers[1].devices.fleet.host = 'fleet.customer-a.example.invalid'; return c; }), /same fleet host/],
+    'a Jamf envPrefix of the wrong shape': [both((c) => { c.customers[0].devices.jamf.envPrefix = 'customer_a'; return c; }), /devices\.jamf\.envPrefix/],
+    'a Fleet envPrefix missing': [both((c) => { delete c.customers[1].devices.fleet.envPrefix; return c; }), /devices\.fleet\.envPrefix/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: each customer with its own settings (one prefix for its own Jamf and Fleet), and a customer with none
+  assert.equal(loadConfig(setup(both((c) => c)).file).customers[1].devices.fleet.envPrefix, 'CUSTOMER_B_');
+  assert.equal(loadConfig(setup(both((c) => { c.customers[1].devices = { jamf: null, fleet: null }; return c; })).file).customers.length, 2);
+});

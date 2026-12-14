@@ -286,6 +286,31 @@ test('breaker r2 B2: from the main checkout, a linked worktree git lists outside
   assert.equal(new Set(rules).size, rules.length, 'each rule once');
 });
 
+// Batch 16, code review r2: holdsRepo, the skip that keeps the session's own worktree readable, compared with foldCase,
+// which A5 made fold a dotless i into i, a pair the Mac's volume keeps apart; so a linked worktree at a dotless-i twin of
+// the checkout counted as the session's own and got no rule, from a linked worktree and from the main checkout. A skip
+// joins no more paths than the volume does, and still every path it joins: a session started from its worktree spelled in
+// another letter case skips itself. Wrong implementation this catches: holdsRepo compared as spelled, without the
+// volume's own joins (the session spelled in upper case then denies its own worktree whole).
+test('code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session\'s own worktree spelled in another letter case is not', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const twin = path.join(root, 'maın');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the main checkout itself'); return; }
+  worktree(twin, 'twin');
+  for (const [from, label] of [[x, 'from the linked worktree'], [main, 'from the main checkout']]) {
+    const rules = backends.readDenyRules(null, [], from);
+    assert.ok(rules.includes(abs(twin)) && rules.includes(abs(path.join(twin, '**'))), `${label}: the twin worktree`);
+    assert.ok(denies(rules, path.join(twin, 'progress.md')), `${label}: the twin's records`);
+  }
+  const upper = path.join(main, '.claude', 'worktrees', 'X');
+  if (!fs.existsSync(upper)) { t.diagnostic('this volume keeps letter case apart: the upper-case spelling is another folder'); return; }
+  const own = backends.readDenyRules(null, [], upper);
+  for (const form of [x, upper]) assert.ok(!own.includes(abs(form)) && !own.includes(abs(path.join(form, '**'))), `the session's own worktree gets no rule (${path.basename(form)})`);
+  assert.ok(!denies(own, path.join(x, 'CLAUDE.md')) && !denies(own, path.join(upper, 'CLAUDE.md')), 'its runbooks stay readable');
+  assert.ok(own.includes(abs(twin)), 'the twin is still denied');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

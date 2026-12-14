@@ -1,0 +1,50 @@
+staged for commit "merge-wall" on wip/b16-boss at parent 11a722a7:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+M	apps/slack/src/simulated.js
+M	apps/slack/src/simulated.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/baseline/e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/baseline/judged.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/baseline/rules-register.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/baseline/slack-unit.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/baseline/thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/judged.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/rules-register.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/slack-unit.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014431Z-baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014647Z-w1-test.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014803Z-w1-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014820Z-w1-same-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014833Z-w2-test.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T014855Z-w2-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T015127Z-w3-test.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T015342Z-w3-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T015432Z-w4-test.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T015457Z-w4-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/precommit/20261214T015547Z-final.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w1/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w1/old-vs-new-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w1/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w1/wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w2/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w2/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w2/wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w3/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w3/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w3/wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w4/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w4/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w4/wrong.txt
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

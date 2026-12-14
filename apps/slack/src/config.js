@@ -10,8 +10,9 @@
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
 // or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
 // link, an IT channel that is a help channel (the internal note would land where the asker reads it), one IT channel, one
-// help channel or one directory file (by its resolved path) for two customers, a directory file or the config file inside
-// a guides folder (by resolved path; a guide search would quote its people), a state folder inside the repository, and a
+// help channel or one directory file (by its resolved path) for two customers, one devices file (resolved) for two
+// companies, a directory file or the config file inside a guides folder (by resolved path; a guide search would quote its
+// people), a state folder inside the repository, and a
 // state folder inside or holding a guides folder (a guide search would read the thread records and typed files), and
 // one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use.
 
@@ -21,6 +22,7 @@ const path = require('node:path');
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
 const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { PREFIX } = require('./devices.js');
+const { ruleUnsafe } = require('../../../scripts/eval/judged/backends.js');
 
 class ConfigError extends Error {
   constructor(message) { super(message); this.name = 'ConfigError'; }
@@ -89,6 +91,8 @@ function loadConfig(file) {
   seen(customers.map((c) => c.itChannel), 'IT channel');
   seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
   seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
+  // breaker r1 W2: one company's fake MDM would serve the other's device records
+  seen(customers.filter((c) => c.company).map((c) => foldCase(effectivePath(c.company.devicesFile))), 'devices file');
   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
   // share a prefix, as their variable names differ
   for (const k of ['jamf', 'fleet']) {
@@ -108,6 +112,14 @@ function loadConfig(file) {
   for (const [what, f] of denied) {
     const at = foldCase(effectivePath(f));
     reals.forEach((g, i) => { if (isInside(at, g)) fail(`${what} is inside the guides folder of ${customers[i].id}; a guide search would quote it`); });
+  }
+  // breaker r1 W3: each of these goes into every session's deny rules, as given and as resolved, and the rule builder
+  // refuses a path a rule cannot hold, which would stop every turn; so it is refused here, by name
+  const named = [['the state folder (stateDir)', raw.stateDir], ['the config file', file], ...customers.flatMap((c) => [
+    ...(c.company ? [[`the company folder of ${c.id}`, c.company.dir], [`the devices file of ${c.id}`, c.company.devicesFile]] : []),
+    [`the directory file of ${c.id}`, c.directory.file], [`the guides folder of ${c.id}`, c.guidesDir]])];
+  for (const [what, p] of named) {
+    if ([path.resolve(p), effectivePath(p)].some(ruleUnsafe)) fail(`${what} has a path a deny rule cannot hold (* ? [ ] { } ( ), a backslash, a control character or a space at the end, as given or as resolved): ${p}`);
   }
   const state = foldCase(effectivePath(raw.stateDir));
   reals.forEach((g, i) => {

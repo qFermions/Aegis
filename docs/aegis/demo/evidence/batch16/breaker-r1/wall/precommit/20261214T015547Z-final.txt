@@ -1,0 +1,10 @@
+staged for commit "final" on wip/b16-br1-wall at parent 3d6058b7:
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/judged.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/rules-register.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/slack-unit.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/final/thread.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

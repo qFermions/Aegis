@@ -72,8 +72,22 @@ const READ_DENIED = Object.freeze(['progress.md', 'checks.md', 'docs/review/**',
   'docs/aegis/batch12/lanes/**']);
 const DEFAULT_RUN_ROOT = 'aegis-demo-runs';
 
-// The CLI's absolute form: // then the path from the file system root, with forward slashes.
-const absoluteReadRule = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
+// The CLI's absolute form: // then the path from the file system root, with forward slashes, then the glob, if any.
+// breaker r1 W3 (batch 16): the CLI reads a rule gitignore-style, so a path holding a character its matcher or the rule
+// syntax reads specially names another path ("acme [1]" gives a rule that matches "acme1"), and a space at the end is
+// dropped. Such a path is refused, not escaped: the CLI's escape syntax cannot be checked from here.
+const RULE_UNSAFE = /[*?[\]{}()\\\u0000-\u001f\u007f]|\s$/;
+const rulePath = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase()).replace(/\/+$/, '');
+const ruleUnsafe = (p) => RULE_UNSAFE.test(rulePath(p));
+function absoluteReadRule(p, glob = '') {
+  if (ruleUnsafe(p)) throw new Error(`a deny rule cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${p}`);
+  return `Read(//${[rulePath(p), glob].filter(Boolean).join('/')})`;
+}
+// a READ_DENIED pattern under a folder: the path before its first * is checked, the rest is the glob
+const patternRule = (base, pattern) => {
+  const star = pattern.indexOf('*');
+  return star < 0 ? absoluteReadRule(path.join(base, pattern)) : absoluteReadRule(path.join(base, pattern.slice(0, star)), pattern.slice(star));
+};
 
 // This repository's own .git (batch 12d, task 2): its history, branches and commits are Aegis's, never the asker's,
 // and in a linked worktree the .git file and the folder it names hold a local path. The entry is always listed; a
@@ -93,15 +107,16 @@ function gitDirs(repoRoot = REPO_ROOT) {
 
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
 // folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
-// the session starts in; every caller passes none (git-wall.test.js passes a simulated one).
-function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
-  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(repoRoot, p)));
+// the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
+// W1): files denied one by one, as given and as resolved (the Slack session's directory, devices and config files).
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = []) {
+  const rules = READ_DENIED.map((p) => patternRule(repoRoot, p));
   const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
   const dirs = gitDirs(repoRoot);
   for (const dir of dirs) {
     for (const form of [dir, effectivePath(dir)]) {
-      for (const rule of [absoluteReadRule(form), absoluteReadRule(path.join(form, '**'))]) if (!rules.includes(rule)) rules.push(rule);
+      for (const rule of [absoluteReadRule(form), absoluteReadRule(form, '**')]) if (!rules.includes(rule)) rules.push(rule);
     }
   }
   // a linked worktree (batch 13, wall r3): the main checkout, the parent of the shared .git folder, holds the same records
@@ -113,15 +128,20 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
   if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
     const main = path.dirname(dirs[2]);
     const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+    // breaker r1 W1 (batch 16): the results folder, a case folder or a denied file inside this worktree (a company folder at
+    // config/demo-company, its directory and devices files) sits at the same place in the main checkout, denied there too
+    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(f, r)).map((r) => path.relative(r, f)));
+    const twins = [...[runRoot, ...caseDirs].filter(Boolean).flatMap((d) => inWorktree(d).map((rel) => [rel, '**'])), ...files.flatMap((f) => inWorktree(f).map((rel) => [rel, '']))];
     for (const form of [main, effectivePath(main)]) {
-      for (const p of READ_DENIED) {
-        const area = path.join(form, p.split('*')[0]);
-        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, p))); continue; }
+      // [a path under the main checkout, the glob after it]
+      for (const [rel, glob] of [...READ_DENIED.map((p) => ['', p]), ...twins]) {
+        const area = path.join(form, rel, glob.split('*')[0]);
+        if (!holdsRepo(area)) { add(patternRule(path.join(form, rel), glob)); continue; }
         let names = [];
         try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
         for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
           add(absoluteReadRule(entry));
-          add(absoluteReadRule(path.join(entry, '**')));
+          add(absoluteReadRule(entry, '**'));
         }
       }
     }
@@ -137,7 +157,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
       if (!tree || holdsRepo(tree)) continue;
       for (const form of [tree, effectivePath(tree)]) {
         add(absoluteReadRule(form));
-        add(absoluteReadRule(path.join(form, '**')));
+        add(absoluteReadRule(form, '**'));
       }
     }
   }
@@ -147,7 +167,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
   // hook is a process of its own, outside these rules, and still reads and writes its file
   for (const root of [os.tmpdir(), systemTempDir(), '/tmp', '/private/tmp']) {
     for (const form of shapeCheck.shapeDirForms(path.join(root, 'state.json'))) {
-      const rule = absoluteReadRule(path.join(form, 'aegis-shape-*', '**'));
+      const rule = absoluteReadRule(form, 'aegis-shape-*/**');
       if (!rules.includes(rule)) rules.push(rule);
     }
   }
@@ -156,17 +176,18 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {
-    rules.push(absoluteReadRule(path.join(root, '**')));
+    rules.push(absoluteReadRule(root, '**'));
     const real = effectivePath(root);
-    if (real !== root) rules.push(absoluteReadRule(path.join(real, '**')));
+    if (real !== root) rules.push(absoluteReadRule(real, '**'));
   }
   // the case folders come as given and as resolved, and the two often resolve to one folder: each rule once
   for (const dir of caseDirs.map((d) => path.resolve(d))) {
     for (const form of [dir, effectivePath(dir)]) {
-      const rule = absoluteReadRule(path.join(form, '**'));
+      const rule = absoluteReadRule(form, '**');
       if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
   return rules;
 }
 
@@ -177,9 +198,9 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
 // includeGitInstructions false (batch 12d, task 2): Claude Code gives a session a git status snapshot when it starts (the
 // current branch, the main branch, the status, the recent commits), so denying .git to the tools alone left this
 // repository's branch and commits in every session's context; scrubEnv sets the environment variable that does the same.
-function isolationArgs({ judge = false, runRoot = null, caseDirs = [], mcpConfig = null, hooks = null } = {}) {
+function isolationArgs({ judge = false, runRoot = null, caseDirs = [], deniedFiles = [], mcpConfig = null, hooks = null } = {}) {
   if (judge && (mcpConfig || hooks)) throw new Error('the judge session takes no MCP server and no hook');
-  return ['--setting-sources', 'project', '--strict-mcp-config', ...(mcpConfig ? ['--mcp-config', mcpConfig] : []), '--settings', JSON.stringify({ claudeMdExcludes: excludedMemoryFiles(REPO_ROOT, os.homedir(), { judge }), autoMemoryEnabled: false, includeGitInstructions: false, permissions: { deny: readDenyRules(runRoot, caseDirs) }, ...(hooks ? { hooks } : {}) })];
+  return ['--setting-sources', 'project', '--strict-mcp-config', ...(mcpConfig ? ['--mcp-config', mcpConfig] : []), '--settings', JSON.stringify({ claudeMdExcludes: excludedMemoryFiles(REPO_ROOT, os.homedir(), { judge }), autoMemoryEnabled: false, includeGitInstructions: false, permissions: { deny: readDenyRules(runRoot, caseDirs, REPO_ROOT, deniedFiles) }, ...(hooks ? { hooks } : {}) })];
 }
 // The model every session names (batch 11 resumed): the one the commander's correctness run was measured on. With no
 // --model the CLI takes the settings file's default model, which can change from one day to the next, so a run
@@ -258,8 +279,8 @@ function buildSutPrompt(c) {
 // shapeFile (batch 13): the state file of the shape check's Stop hook (scripts/demo/shape-check.js); with one, the inline
 // settings carry the hook, tools on or off, and its folder is denied to the session's reads like a case folder. Every
 // entry point passes one; none leaves the argv as it was. partialMessages: the CLI's per-call usage events, which the
-// judged runner's cost split reads.
-function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
+// judged runner's cost split reads. deniedFiles (batch 16, breaker r1 W1): files the session is denied one by one.
+function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], deniedFiles = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
   if (resume && !persist) throw new Error('a session with no persistence cannot resume');
   const builtIn = web ? [...SUT_TOOLS, ...WEB_TOOLS] : [...SUT_TOOLS];
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
@@ -276,7 +297,7 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   // the per-call usage flag sits after the tool lists and before the isolation, so the command's start and its last flag
   // (the model) read as before
   args.push('--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns),
-    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
+    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, deniedFiles, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
   return args;
 }
 
@@ -579,7 +600,7 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
 }
 
 module.exports = {
-  SUT_TOOLS, WEB_TOOLS, PINNED_MODEL, isModelName, OUTPUT_CAP_REASON, ranUnpriced, isolationArgs, excludedMemoryFiles, readDenyRules, gitDirs, DEFAULT_MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_GRACE_MS, MAX_PROMPT_BYTES, EVIDENCE_HEADER,
+  SUT_TOOLS, WEB_TOOLS, PINNED_MODEL, isModelName, OUTPUT_CAP_REASON, ranUnpriced, isolationArgs, excludedMemoryFiles, readDenyRules, ruleUnsafe, gitDirs, DEFAULT_MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_GRACE_MS, MAX_PROMPT_BYTES, EVIDENCE_HEADER,
   envNamesFromExample, readExampleNames, scrubEnv, buildSutPrompt, sutArgs, judgeArgs, parseStream, summarizeTurn, toolCallRecord, toolServerRecord, outsideReads,
   runChild, runTurn, runSut, promptTooLong,
 };

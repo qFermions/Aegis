@@ -31,7 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const backends = require('../../../scripts/eval/judged/backends.js');
-const { REPO_ROOT, effectivePath } = require('../../../scripts/eval/judged/paths.js');
+const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const ask = require('../../../scripts/ask-aegis.js');
 const { askerReply } = require('../../../scripts/demo/senior-rules.js');
 const { catalog } = require('../../../scripts/demo/catalog.js');
@@ -107,19 +107,6 @@ function buildTurnPrompt({ customer, thread, message, lookups, guides = [], atta
   return make(start);
 }
 
-// The files a session is denied, as given and as resolved, put into the inline settings sutArgs built: its rules are for
-// folders (dir/**), which never match a file. The rule is backends.js absoluteReadRule's form (not exported).
-const fileRule = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
-function denyFiles(args, files) {
-  const at = args.indexOf('--settings') + 1;
-  const settings = JSON.parse(args[at]);
-  for (const f of files) {
-    for (const form of [path.resolve(f), effectivePath(f)]) if (!settings.permissions.deny.includes(fileRule(form))) settings.permissions.deny.push(fileRule(form));
-  }
-  args[at] = JSON.stringify(settings);
-  return args;
-}
-
 // Breaker R2-W2: a customer's attachment folder holds every live turn's folder (app.js names each with mkdtemp), and a
 // deny rule can neither cover a turn that starts after the session nor deny the folder and allow the session's own turn
 // in it (deny wins). So while any session of the customer runs here, the folder is write and search only (0300): a
@@ -184,7 +171,9 @@ async function runTurn(input, deps = {}) {
     const companies = config.customers.filter((c) => c.company);
     const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];
     const files = [...config.customers.map((c) => c.directory && c.directory.file), ...companies.map((c) => c.company.devicesFile), config.configFile].filter((f) => typeof f === 'string' && f);
-    const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
+    // the files go to the wall builder, which denies each as given and as resolved, and at its main checkout twin when this
+    // runs from a linked worktree (breaker r1 W1)
+    const args = [...backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, deniedFiles: files, maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS });
     const endedAt = Date.now();
     const answered = now();

@@ -251,6 +251,55 @@ test('the wall with company folders: every company\'s directory file, devices fi
   }
 });
 
+// Batch 16, breaker r1 W1. Wrong implementation it catches: session.js building its file rules itself, after sutArgs, so
+// a denied file inside a linked worktree (the config file, a company's directory and devices files) gets no rule at its
+// twin in the main checkout; or the files handed to the wall builder and its rules for them left out of the session's list.
+test('breaker r1 W1: the session hands every denied file to the wall builder, and the session is denied each rule it makes for them', async (t) => {
+  const { loadCompany } = require('./company.js');
+  const { companyFolder } = require('./fakes.js');
+  const w = world();
+  const a = loadCompany(companyFolder(w.root, 'A')).customer;
+  const config = { ...w.config, customers: [w.a, a] };
+  const seen = [];
+  const sutArgs = backends.sutArgs;
+  backends.sutArgs = (opts) => { seen.push(opts); return sutArgs(opts); };
+  t.after(() => { backends.sutArgs = sutArgs; });
+  const runClaude = fakeRunClaude();
+  await runTurn({ config, customer: w.a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] });
+  const files = [w.a.directory.file, a.directory.file, a.company.devicesFile, w.config.configFile];
+  assert.deepEqual(seen.map((o) => o.deniedFiles), [files], 'one session, and its denied files go to the wall builder');
+  const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
+  const own = backends.readDenyRules(null, [], REPO_ROOT, files).filter((r) => !backends.readDenyRules().includes(r));
+  assert.ok(own.length >= files.length, `the wall builder makes rules for the files (${own.length})`);
+  for (const r of own) assert.ok(deny.includes(r), `the session is denied ${r}`);
+});
+
+// Batch 16, breaker r1 W3. Claude Code reads a Read(...) rule with gitignore-style matching, so a company folder under
+// "acme [1]" got rules that match "acme1", never "acme [1]", and that company's people, devices and setup were readable
+// from every session. Decision: refuse, not escape (the CLI's escape syntax cannot be checked from here): the rule builder
+// throws, so the turn rejects before any session starts (app.js then drafts "the turn failed"). Wrong implementation it
+// catches: the path pasted into the rules as it is (the code before this fix), so the session starts with rules that
+// leave the company's files readable; a check of the folder rules only, so the file rules are built unchecked.
+test('breaker r1 W3: a company folder whose path holds a glob character refuses the turn: no session starts', async () => {
+  const { loadCompany } = require('./company.js');
+  const { companyFolder } = require('./fakes.js');
+  const w = world();
+  fs.mkdirSync(path.join(w.root, 'acme [1]'));
+  const b = loadCompany(companyFolder(path.join(w.root, 'acme [1]'), 'B')).customer;
+  const config = { ...w.config, customers: [w.a, b] };
+  const runClaude = fakeRunClaude();
+  const outcome = await runTurn({ config, customer: w.a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] }).then((r) => ({ r }), (e) => ({ e }));
+  // when a session did start: the company's files no rule matches, each rule read as a glob, as the CLI reads it
+  const readable = () => {
+    const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
+    const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase());
+    return ['company.json', 'directory.json', 'devices.json', path.join('guides', 'printers.md')].map((f) => path.join(b.company.dir, f))
+      .filter((f) => !deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1))));
+  };
+  assert.equal(runClaude.calls.length, 0, runClaude.calls.length ? `the session started, and its rules leave these files readable: ${readable().join(', ')}` : '');
+  assert.match(String(outcome.e && outcome.e.message), /deny rule cannot hold this path/);
+});
+
 // Batch 16, task 24, item 3: the company setup in the turn. A customer given as a company folder carries
 // customer.company.setup; a batch 15 customer has none.
 const withSetup = (w, setup) => ({ ...w.a, company: { dir: w.root, label: 'Test company A', stack: 'microsoft', setup, devicesFile: path.join(w.root, 'devices-a.json'), lookupDeps: {} } });

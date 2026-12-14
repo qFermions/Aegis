@@ -12,6 +12,7 @@ const test = require('node:test');
 const { startSimulated } = require('./simulated.js');
 const { ConfigError } = require('./config.js');
 const { companyFolder, fakeRunClaude, answerWith } = require('./fakes.js');
+const { effectivePath } = require('../../../scripts/eval/judged/paths.js');
 
 function setup(t, change = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-simulated-'));
@@ -72,6 +73,42 @@ test('the error and empty states: an unknown company, a turn that drafts nothing
 
   const broken = companyFolder(root, 'C', (f) => { delete f['devices.json']; return f; });
   assert.throws(() => startSimulated({ companyDirs: [broken], stateDir: fs.mkdtempSync(path.join(root, 'state-')) }), (e) => e instanceof ConfigError && /devices\.json: cannot be read/.test(e.message));
+});
+
+// Batch 16, breaker r1 W4. startSimulated put the attachments root inside the state folder, which every session is denied
+// whole, so a simulated session could never read its own asker's image. Wrong implementations it catches: the root kept
+// in the state folder (the code before this fix); a root moved out but the own customer's folder denied with the others;
+// the other company's attachment folder or the state folder left readable; and (where mode bits bind) the own customer's
+// folder left open to listing, so the session could find another turn's folder in it.
+const MODE_BITS_BIND = process.platform !== 'win32' && !(process.getuid && process.getuid() === 0);
+test('breaker r1 W4: a simulated session can read its own asker\'s image, and not the state folder, the other company\'s images or its own customer\'s folder listing', async (t) => {
+  const { companyDirs, stateDir } = setup(t);
+  const images = [];
+  const fetchImages = async (files, client, destDir) => files.map((f) => {
+    const at = path.join(destDir, f.name);
+    fs.writeFileSync(at, 'not really a png');
+    images.push(at);
+    return { name: f.name, path: at, mimetype: f.mimetype, bytes: 16 };
+  });
+  const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase());
+  const denied = (rules, f) => [f, effectivePath(f)].some((form) => rules.some((r) => path.posix.matchesGlob(`//${posix(form)}`, r.slice('Read('.length, -1))));
+  let seen = null;
+  const runClaude = fakeRunClaude((call) => {
+    const rules = JSON.parse(call.args[call.args.indexOf('--settings') + 1]).permissions.deny;
+    const image = images[images.length - 1];
+    const own = path.dirname(path.dirname(image));
+    const other = path.join(path.dirname(own), 'company-b', 'turn-x', 'theirs.png');
+    let listed = null;
+    try { fs.readdirSync(own); listed = true; } catch (e) { listed = e.code; }
+    seen = { inPrompt: call.prompt.includes(image), image: denied(rules, image), state: denied(rules, path.join(stateDir, 'config.json')), other: denied(rules, other), read: fs.readFileSync(image, 'utf8'), listed };
+    return answerWith();
+  });
+  const sim = startSimulated({ companyDirs, stateDir, deps: { fetchImages, session: { runClaude, lookupClaimProblems: () => [] } } });
+  const turn = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'This error shows on my Mac.', files: [{ id: 'F0SIM1', name: 'screen.png', mimetype: 'image/png', size: 16, url_private_download: 'https://files.example.test/screen.png' }] });
+  assert.ok(turn.draft, 'the turn drafted');
+  assert.ok(seen, `a session ran (problems: ${turn.draft.problems.join(' / ')})`);
+  assert.deepEqual([seen.inPrompt, seen.image, seen.state, seen.other, seen.read], [true, false, true, true, 'not really a png'], 'in the prompt, not denied (given and resolved); the state folder and the other company\'s images denied; readable');
+  if (MODE_BITS_BIND) assert.equal(seen.listed, 'EACCES', 'the own customer\'s folder cannot be listed while the session runs');
 });
 
 // Batch 16, task 21: check first, and say honestly what was checked, through the real app on the demo company. Only the

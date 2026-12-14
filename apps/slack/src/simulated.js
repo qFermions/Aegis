@@ -26,7 +26,8 @@ function startSimulated({ companyDirs, stateDir, deps = {} }) {
   createApp({ config, receiver, deps: {
     authorize: async () => ({ botId: 'B0SIMULATED', botUserId: 'U0SIMULATED' }),
     logger: silentLogger(),
-    attachmentsRoot: path.join(stateDir, 'attachments'),
+    // no attachmentsRoot: the app makes its own in the system temp folder, as the live app does. Under the state folder,
+    // which every session is denied whole, a session could not read its own asker's image (breaker r1 W4)
     ...deps,
   } });
   const outbox = new Outbox(config.stateDir);

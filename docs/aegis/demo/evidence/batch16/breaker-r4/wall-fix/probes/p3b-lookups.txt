@@ -1,0 +1,19 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p3b-lookups.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p3b-lookups.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+3b before: bravo turn lookups for U0SHARED1: ["directory: account birch@[@Aegion_DOMAIN] (BravoBirch), 0 device serial(s) assigned"]
+<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/identity.js:24
+  const refuse = (why) => { const e = new Error(`the directory file of ${who} ${why}; restart the app to check it again`); e.refused = true; throw e; };
+                                      ^
+
+Error: the directory file of bravo is a link; restart the app to check it again
+    at refuse (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/identity.js:24:39)
+    at readOwn (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/identity.js:25:44)
+    at FakeDirectory (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/identity.js:38:29)
+    at makeDirectory (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/identity.js:56:10)
+    at runLookups (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/lookups.js:23:16)
+    at <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p3b-lookups.js:20:118 {
+  refused: true
+}
+
+Node.js v24.21.0
+exit 1

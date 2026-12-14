@@ -25,6 +25,9 @@ async function runLookups({ customer, slackUserId }, deps = {}) {
       ? `directory: account ${identity.account || 'not shown'} (${identity.display || 'no display name'}), ${identity.deviceSerials.length} device serial(s) assigned`
       : 'directory: no person with this Slack user id' });
   } catch (error) {
+    // breaker r4 F3: a directory file replaced after load is refused, not a failed read: it stops the lookups, and the app
+    // makes it a problem on the review card, so the draft is never posted on its own
+    if (error && error.refused) throw error;
     log.push({ kind: 'directory', query, ok: false, found: null, summary: `directory: could not be read (${reason(error)})` });
   }
   const devices = identity && identity.deviceSerials.length ? await lookupDevices(customer, identity.deviceSerials, deps) : [];

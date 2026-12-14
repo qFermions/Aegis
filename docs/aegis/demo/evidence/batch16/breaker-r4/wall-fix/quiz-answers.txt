@@ -1,0 +1,33 @@
+Answers to quiz.txt (batch 16, breaker round 4, wall fixes).
+
+1. F1: readDenyRules writes every rule under each link spelling of its path, both ways (/tmp, /var, /etc and their
+   /private folders, and a temporary folder that is a link), and on macOS denies whole every /Volumes entry whose real
+   path is / (the boot volume's link), found by real path, so another volume stays readable. F2(i): a path that is not
+   already in both NFC and NFD (a canonical singleton such as the Ohm or Kelvin sign) is refused by the rule builder and
+   at config load, naming the path. F3: loadConfig records each directory and devices file's identity; a lookup refuses a
+   directory file that is a link, has a second name or is not the recorded file; a guide search skips a page that is any
+   directory, devices or config file and refuses a folder that is another customer's guides or company folder or the
+   state folder; a refusal becomes a problem on the draft.
+
+2. A canonical singleton (U+2126 Ohm sign, U+212A Kelvin sign, U+037E, U+0387, U+1FEF, a CJK compatibility ideograph)
+   has the same NFC and NFD form, so the old compare says "one spelling", yet both forms differ from the name itself, and
+   the Mac opens it under a mix of spellings no rule names. A guides folder named with two Ohm signs (the breaker's p2
+   case 2.10) loaded before and is refused now.
+
+3. runLookups reaches identity.js, which sees the link (lstat) and throws a refusal marked refused; runLookups lets it
+   through, app.js's attempt() records "the lookups failed (the directory file of company-b is a link; restart the app
+   to check it again)" in the draft's problems, the lookups log is empty and no identity or device record goes into the
+   prompt or the draft (config.test.js, the F3 test through the app). A draft with problems is never auto-posted. A person
+   restores B's own directory.json (or fixes the link) and restarts the app, which records the identity again at load.
+
+4. Revert 14ef138c (the F3 fix); 90c8a7d9 (its tests) and a3a1e8f7 (its wrong-implementation evidence) go with it, or the
+   tests fail. What comes back: B's lookups read A's people after a link, hard link, move or company folder link made
+   after load, and a guide search quotes A's guides folder, A's directory file renamed as a page, or the state folder
+   moved into B's guides (the breaker's p3 and p3b results).
+
+5. Not checked: how the real claude CLI matches a deny rule's ** against a path with a dot folder. Node's matcher, which
+   every test and probe here uses, does not let ** cross a dot folder, so the repository's own files under
+   /Volumes/Macintosh HD/... (this worktree sits under .claude/) still read NOT DENIED in probe p1v; the repository's
+   note at git-wall.test.js line 85 says the CLI's ** does cross it, and no real session was run to confirm that (the
+   owner's standing limit). The r3 W2 aliases (/System/Volumes/Data/** and the others) rely on the same behaviour.
+   Also not checked: Windows and Linux runs of the new tests (only macOS here; the F1 test skips off macOS).

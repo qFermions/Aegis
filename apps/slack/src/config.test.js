@@ -425,6 +425,31 @@ test('breaker r3 W3: a folder or file the config names whose letters have an NFC
   assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, 'Stra\u00dfe')); c.customers[0].guidesDir = path.join(r, 'Stra\u00dfe'); c.stateDir = path.join(r, '\u6587\u6863'); return c; }).file).customers.length, 2);
 });
 
+// Batch 16, breaker r4 F2(i): a canonical singleton (the Ohm, Kelvin or Angstrom sign, U+037E, U+0387, U+1FEF, a CJK
+// compatibility ideograph) has one NFC and NFD form, both unlike it, so r3's check passed it: a guides folder of two Ohm
+// signs loaded (the breaker's p2 case 2.10), and the Mac opens it under a mix of Ohm signs and Omegas no rule names. Wrong
+// implementations it catches: r3's check (NFC compared with NFD), under which every case loads; the check made on the path
+// as given only, under which a state folder reached through a plain-named link loads.
+test('breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load', () => {
+  const cases = {
+    'a guides folder of two Ohm signs': [(c, root) => { fs.mkdirSync(path.join(root, '\u2126\u2126')); c.customers[0].guidesDir = path.join(root, '\u2126\u2126'); return c; }, /guides folder of cust-a has letters with more than one Unicode spelling.*\u2126\u2126/],
+    'a state folder through a plain-named link': [(c, root) => {
+      fs.mkdirSync(path.join(root, 'st\u037Ete'));
+      fs.symlinkSync(path.join(root, 'st\u037Ete'), path.join(root, 'state-link'));
+      c.stateDir = path.join(root, 'state-link');
+      return c;
+    }, /state folder \(stateDir\) has letters with more than one Unicode spelling.*state-link/],
+    'a directory file with the Kelvin sign': [(c, root) => { c.customers[1].directory.file = path.join(root, '\u212Ailo.json'); return c; }, /directory file of cust-b has letters with more than one Unicode spelling.*\u212Ailo/],
+    'a company folder with a CJK compatibility ideograph': [(c, root) => { fs.mkdirSync(path.join(root, 'x\uF900')); c.customers.push({ company: companyFolder(path.join(root, 'x\uF900'), 'C') }); return c; }, /company folder of company-c has letters with more than one Unicode spelling/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: a Greek Omega, and the plain characters a singleton folds to (F2(ii) is the owner's decision)
+  assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, '\u03A9\u03A9')); c.customers[0].guidesDir = path.join(r, '\u03A9\u03A9'); c.stateDir = path.join(r, 'st;te'); fs.mkdirSync(c.stateDir); c.customers[1].directory.file = path.join(r, 'Kilo.json'); return c; }).file).customers.length, 2);
+});
+
 // Batch 16, breaker r3 W4: the guide search resolves the guides folder at each search, so customer B's guides folder
 // replaced after load (by a link to customer A's, by A's folder moved into its place, or with its company folder swapped
 // for a link to A's) made B's next search quote A's page. The identity (device and inode) loadConfig records is checked at
@@ -474,4 +499,117 @@ test('breaker r3 W4: a guides folder replaced after load is refused at the guide
   const linked = setup((c, r) => { fs.symlinkSync(path.join(r, 'guides-a'), path.join(r, 'guides-a-link')); c.customers[0].guidesDir = path.join(r, 'guides-a-link'); return c; });
   fs.writeFileSync(path.join(linked.root, 'guides-a', 'vpn.md'), 'invented page of cust-a: vpn steps');
   assert.deepEqual(guidesFor(loadConfig(linked.file).customers[0]).find(['vpn']).map((g) => g.path), ['vpn.md']);
+});
+
+// Batch 16, breaker r4 F3 (lookups): the directory file is read again by its path at each lookup, so after load B's
+// directory.json made a link or a hard link to A's, A's file moved into its place, or B's company folder made a link to
+// A's gave B's lookups A's person and serials. Each lookup now refuses a file that is a link, has a second name, or is
+// not the one loadConfig recorded, naming the customer and no path. Wrong implementations it catches: the identity
+// recorded at the first lookup rather than at load (each swap is made before it); the link and second-name checks with
+// no identity (A's file moved into B's place, and B's company folder made a link to A's, pass both); the real path
+// recorded in place of the identity (A's file moved into B's place has B's path).
+test('breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company\'s own and an edit in place are read', async () => {
+  const { runLookups } = require('./lookups.js');
+  const people = (d) => path.join(d, 'directory.json');
+  const cases = {
+    'B\'s directory file made a link to A\'s': ({ a, b }) => { fs.rmSync(people(b)); fs.symlinkSync(people(a), people(b)); },
+    'B\'s directory file made a hard link to A\'s': ({ a, b }) => { fs.rmSync(people(b)); fs.linkSync(people(a), people(b)); },
+    'A\'s directory file moved into B\'s place': ({ a, b }) => { fs.renameSync(people(a), people(b)); },
+    'B\'s company folder made a link to A\'s': ({ a, b }) => { fs.renameSync(b, `${b}-old`); fs.symlinkSync(a, b); },
+  };
+  const leaked = [];
+  for (const [name, swap] of Object.entries(cases)) {
+    const fx = companies();
+    const b = loadConfig(fx.file).customers[1];
+    swap(fx);
+    try {
+      const got = await runLookups({ customer: b, slackUserId: 'U0SIMA01' }, b.company.lookupDeps);
+      leaked.push(`${name}: not refused (${JSON.stringify(got.identity)})`);
+    } catch (e) {
+      if (!/^the directory file of company-b .*; restart the app to check it again$/.test(e.message) || e.message.includes(fx.root)) leaked.push(`${name}: ${e.message}`);
+    }
+  }
+  assert.deepEqual(leaked, [], 'B\'s lookup read another company\'s people, or was not refused for this reason');
+  // still read: each company's own people beside the other's, and B's own file edited in place after load
+  const fx = companies();
+  const [ca, cb] = loadConfig(fx.file).customers;
+  assert.equal((await runLookups({ customer: ca, slackUserId: 'U0SIMA01' }, ca.company.lookupDeps)).identity.account, 'asha@[@Aegion_DOMAIN]');
+  assert.equal((await runLookups({ customer: cb, slackUserId: 'U0SIMB01' }, cb.company.lookupDeps)).identity.account, 'ashb@[@Aegion_DOMAIN]');
+  assert.equal((await runLookups({ customer: cb, slackUserId: 'U0SIMA01' }, cb.company.lookupDeps)).identity, null);
+  fs.writeFileSync(people(fx.b), JSON.stringify({ U0SIMB03: { account: 'cedarb@[@Aegion_DOMAIN]', display: 'Cedar', deviceSerials: [] } }));
+  assert.equal((await runLookups({ customer: cb, slackUserId: 'U0SIMB03' }, cb.company.lookupDeps)).identity.display, 'Cedar');
+});
+
+// Batch 16, breaker r4 F3 (guides): W4 checks only the guides folder's own identity, so after load A's guides folder, or
+// A's directory file renamed people.txt, moved into B's guides folder was quoted into B's prompt. The guide search now
+// skips a page that is any customer's directory or devices file or the config file, and refuses a folder walked that is
+// another customer's guides or company folder or the state folder, naming the customer. Wrong implementations it
+// catches: W4 alone (every case found); the files skipped by name, not identity (people.txt, devices.md and config.txt
+// are found); only another customer's guides folder refused (the company folder and the state folder moved in pass).
+test('breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer\'s or the state folder, moved in after load; pages and folders added to its own are found', () => {
+  const { guidesFor } = require('./guides.js');
+  const words = ['printers', 'asha', 'ashb', 'placeholder', 'statedir'];
+  const into = (fx, ...p) => path.join(fx.b, 'guides', ...p);
+  const refusedAs = {
+    'A\'s guides folder moved in': [(fx) => fs.renameSync(path.join(fx.a, 'guides'), into(fx, 'moved-in')), /another customer's guides folder/],
+    'A\'s company folder moved in': [(fx) => fs.renameSync(fx.a, into(fx, 'company-moved')), /another customer's company folder/],
+    'the state folder moved in': [(fx) => { fs.writeFileSync(path.join(fx.root, 'state', 'note.md'), 'invented state page: statedir'); fs.renameSync(path.join(fx.root, 'state'), into(fx, 'state-moved')); }, /the state folder/],
+  };
+  const skipped = {
+    'A\'s directory file moved in as a page': (fx) => fs.renameSync(path.join(fx.a, 'directory.json'), into(fx, 'people.txt')),
+    'A\'s devices file moved in as a page': (fx) => fs.renameSync(path.join(fx.a, 'devices.json'), into(fx, 'devices.md')),
+    'the config file moved in as a page': (fx) => fs.renameSync(fx.file, into(fx, 'config.txt')),
+    'B\'s own directory file moved in as a page': (fx) => fs.renameSync(path.join(fx.b, 'directory.json'), into(fx, 'own.txt')),
+  };
+  const wrong = [];
+  for (const [name, [swap, what]] of Object.entries(refusedAs)) {
+    const fx = companies();
+    const b = loadConfig(fx.file).customers[1];
+    swap(fx);
+    try { wrong.push(`${name}: not refused (${guidesFor(b).find(words, { max: 10 }).map((g) => g.path).join(', ')})`); } catch (e) {
+      if (!(/^the guides folder of company-b holds /.test(e.message) && what.test(e.message)) || e.message.includes(fx.root)) wrong.push(`${name}: ${e.message}`);
+    }
+  }
+  for (const [name, swap] of Object.entries(skipped)) {
+    const fx = companies();
+    const b = loadConfig(fx.file).customers[1];
+    swap(fx);
+    const paths = guidesFor(b).find(words, { max: 10 }).map((g) => g.path);
+    if (paths.join() !== 'printers.md') wrong.push(`${name}: ${paths.join(', ')}`);
+  }
+  assert.deepEqual(wrong, [], 'B\'s search quoted these, or a folder was not refused for this reason');
+  // still found: a page and a folder of pages added to B's own guides after load, beside A's own search
+  const fx = companies();
+  const [ca, cb] = loadConfig(fx.file).customers;
+  fs.writeFileSync(into(fx, 'vpn.md'), 'invented page of company B: vpn');
+  fs.mkdirSync(into(fx, 'howto'));
+  fs.writeFileSync(into(fx, 'howto', 'wifi.md'), 'invented page of company B: wifi');
+  assert.deepEqual(guidesFor(cb).find(['vpn', 'wifi', 'printers'], { max: 10 }).map((g) => g.path).sort(), ['howto/wifi.md', 'printers.md', 'vpn.md']);
+  assert.deepEqual(guidesFor(ca).find(['printers']).map((g) => g.path), ['printers.md']);
+});
+
+// Batch 16, breaker r4 F3 (the turn): a refusal reaches the review card as a problem, as W4's does, and none of the
+// other company's people or pages reach the prompt or the draft; a turn before the change has no such problem. Wrong
+// implementations it catches: the lookups refusal logged as a failed read (no problem, so the draft could be posted);
+// the moved-in folder skipped without a word (no problem).
+test('breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company\'s data reaches it', async (t) => {
+  const { startSimulated } = require('./simulated.js');
+  const { companyFolder: company, fakeRunClaude } = require('./fakes.js');
+  const root = tmp();
+  fs.mkdirSync(path.join(root, 'state'));
+  const [a, b] = [company(root, 'A'), company(root, 'B')];
+  const runClaude = fakeRunClaude();
+  const sim = startSimulated({ companyDirs: [a, b], stateDir: path.join(root, 'state'), deps: { session: { runClaude, lookupClaimProblems: () => [] } } });
+  const honest = await sim.send({ companyId: 'company-b', user: 'U0SIMB01', text: 'My printers will not print.' });
+  assert.deepEqual(honest.draft.problems.filter((p) => /lookups failed|guide search failed/.test(p)), []);
+  assert.equal(honest.lookups[0].found, true);
+  fs.rmSync(path.join(b, 'directory.json'));
+  fs.symlinkSync(path.join(a, 'directory.json'), path.join(b, 'directory.json'));
+  fs.renameSync(path.join(a, 'guides'), path.join(b, 'guides', 'moved-in'));
+  const turn = await sim.send({ companyId: 'company-b', user: 'U0SIMA01', text: 'My printers will not print.' });
+  const problems = turn.draft.problems.join('\n');
+  assert.match(problems, /^the lookups failed \(the directory file of company-b is a link; restart the app to check it again\)$/m);
+  assert.match(problems, /^the guide search failed \(the guides folder of company-b holds another customer's guides folder, moved in after load; restart the app to check it again\)$/m);
+  const seen = JSON.stringify(turn.draft) + runClaude.calls[1].prompt;
+  for (const other of ['asha@', 'SIMA0001', 'company A']) assert.ok(!seen.includes(other), `${other} reached the draft or the prompt`);
 });

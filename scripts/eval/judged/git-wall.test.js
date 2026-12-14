@@ -381,3 +381,87 @@ test('every tracked case file is under a deny rule, the lane case files of batch
   assert.deepEqual(tracked.filter((f) => !covered(f)), [], 'case files no deny rule covers');
   assert.ok(covered('docs/aegis/batch12/lanes/security-notes.md'), 'the lane notes beside them, which describe the cases');
 });
+
+// Batch 16, breaker r4 F1: the Mac opens a path under /private/tmp, /private/var or /private/etc by /tmp, /var or /etc too
+// (links), a short form by its long form, and every path under /Volumes/<boot volume>, a link to /. readDenyRules named
+// each folder and file only as given and as resolved, so in customer A's turn customer B's guide page, directory file, a
+// thread record, B's image, the config file and the repository's own denied files opened under those spellings. Wrong
+// implementations this catches: the boot volume found by its name ("Macintosh HD"), which leaves a link to / named
+// otherwise open; every /Volumes entry denied, which refuses an honest page on another volume; the swap made one way only,
+// long to short as shapeDirForms does, which leaves a repository given in its short spelling open by its long one; the
+// links shapeDirForms lists (/tmp and /var) without /etc.
+test('breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume\'s /Volumes link whole; another volume stays readable', { skip: process.platform === 'darwin' ? false : 'macOS links only (/tmp, /var, /etc and /Volumes)' }, (t) => {
+  // under /private/tmp, whatever TMPDIR says, so each file has a long and a short spelling
+  const root = fs.mkdtempSync(path.join(fs.realpathSync('/tmp'), 'git-wall-r4-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const short = (p) => p.replace(/^\/private(?=\/(?:tmp|var|etc)\/)/, '');
+  const write = (f, text) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return f; };
+  // company B as session.js hands it over: its folder, guides, files, a thread record, its images; customer C given field by
+  // field, its directory file in a folder no rule denies whole
+  const co = path.join(root, 'company-b');
+  const page = write(path.join(co, 'guides', 'vpn.md'), 'invented page of company-b');
+  const directory = write(path.join(co, 'directory.json'), '{"invented":"b"}');
+  const devices = write(path.join(co, 'devices.json'), '{"invented":"b devices"}');
+  const people = write(path.join(root, 'people', 'cust-c.json'), '{"invented":"c"}');
+  const state = path.join(root, 'state');
+  const thread = write(path.join(state, 'threads', 'T0BBBB2-C0HELPB-1.2.json'), '{"invented":"thread"}');
+  const image = write(path.join(root, 'att', 'company-b', 'turn-x', '1-screen.png'), 'invented image');
+  const config = write(path.join(root, 'config.json'), '{"invented":"config"}');
+  // a simulated repository given in its short spelling, as REPO_ROOT is for a checkout under /tmp
+  const repo = path.join(root, 'repo');
+  const progress = write(path.join(repo, 'progress.md'), 'invented progress');
+  const cases = write(path.join(repo, 'scripts', 'eval', 'judged', 'dev-cases.jsonl'), '{"invented":"case"}');
+  const runbook = write(path.join(repo, 'docs', 'aegis', 'workflow.md'), 'invented runbook');
+  // a simulated /Volumes: a link to / named otherwise than any Mac's boot volume, and another volume, a real folder
+  const vols = path.join(root, 'Volumes');
+  fs.mkdirSync(vols);
+  fs.symlinkSync('/', path.join(vols, 'Boot Disk'));
+  const other = write(path.join(vols, 'Data Drive', 'guides', 'vpn.md'), 'an honest page on another volume');
+  const rules = backends.readDenyRules(state, [state, path.join(co, 'guides'), co, path.join(root, 'att', 'company-b')], short(repo), [directory, devices, people, config], vols);
+  // each rule read as a glob in the CLI's absolute form, as the CLI reads it
+  const denied = (f) => rules.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+  const open = [];
+  for (const f of [page, directory, devices, people, thread, image, config, progress, cases]) {
+    for (const [kind, spelled] of Object.entries({ long: f, short: short(f), 'boot volume': path.join(vols, 'Boot Disk') + f })) {
+      assert.equal(fs.readFileSync(spelled, 'utf8'), fs.readFileSync(f, 'utf8'), `the ${kind} spelling opens ${f}`);
+      if (!denied(spelled)) open.push(`${kind}: ${path.relative(root, f)}`);
+    }
+  }
+  // a file given under /private/etc gets its /etc rule too (none is made: the rule is read, not a file)
+  const etc = '/private/etc/aegis-invented-r4/directory.json';
+  if (!backends.readDenyRules(null, [], REPO_ROOT, [etc], vols).includes(abs(short(etc)))) open.push('short: /etc spelling of a file given under /private/etc');
+  // this Mac's own boot volume, found by its real path, is denied whole by the default rules
+  const entries = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n));
+  const isBoot = (v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } };
+  const defaults = backends.readDenyRules();
+  for (const v of entries.filter(isBoot)) if (!defaults.includes(abs(v)) || !defaults.includes(abs(path.join(v, '**')))) open.push(`boot volume: ${v}`);
+  assert.deepEqual(open, [], 'readable under another spelling');
+  // still readable: the repository's runbook by both its spellings, a page on another volume, this Mac's other volumes
+  for (const f of [runbook, short(runbook), other]) assert.ok(!denied(f), `${f} stays readable`);
+  for (const v of entries.filter((e) => !isBoot(e))) assert.ok(!defaults.some((r) => r === abs(v) || r.startsWith(`${abs(v).slice(0, -1)}/`)), `${v} stays readable`);
+});
+
+// Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
+// the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
+// holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of
+// them (two Ohm signs open as an Ohm sign then an Omega). Wrong implementations this catches: r3's check, which passes every
+// singleton; a list of the Ohm, Kelvin and Angstrom signs only, which passes the Greek ano teleia, the varia and a CJK
+// compatibility ideograph. A plain K, ; or ` (F2(ii), which opens under a singleton too) is the owner's decision: it builds.
+test('breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-single-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const singles = { 'Ohm signs': 'ΩΩ', 'Kelvin sign': 'Kilo', 'Angstrom sign': 'Ångstrom', 'Greek question mark': 'st;te', 'Greek ano teleia': 'a·b', 'Greek varia': 'a`b', 'CJK compatibility ideograph': 'x豈' };
+  const notRefused = [];
+  for (const [kind, name] of Object.entries(singles)) {
+    const p = path.join(root, name);
+    const builds = { 'a run folder': () => backends.readDenyRules(path.join(p, 'runs')), 'a case folder': () => backends.readDenyRules(null, [p]), 'a denied file': () => backends.readDenyRules(null, [], REPO_ROOT, [path.join(p, 'directory.json')]) };
+    for (const [where, build] of Object.entries(builds)) {
+      try { build(); notRefused.push(`${kind}, ${where}`); } catch (e) { if (!/a deny rule cannot hold this path \(its letters have more than one Unicode spelling/.test(e.message) || !e.message.includes(p)) notRefused.push(`${kind}, ${where}: ${e.message}`); }
+    }
+  }
+  assert.deepEqual(notRefused, [], 'each of these built its rules, or was refused for another reason');
+  // still built: letters with one spelling only, and the plain characters a singleton folds to
+  for (const one of ['ΩΩ', 'Straße', '豈', 'Kilo', 'st;te', 'a`b', 'a·b']) {
+    assert.ok(backends.readDenyRules(null, [path.join(root, one)]).includes(abs(path.join(root, one, '**'))), one);
+  }
+});

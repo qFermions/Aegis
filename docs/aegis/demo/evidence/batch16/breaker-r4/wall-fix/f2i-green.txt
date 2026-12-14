@@ -1,0 +1,17 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r4 F2|breaker r3 W3|breaker r2 A5 scripts/eval/judged/git-wall.test.js apps/slack/src/config.test.js scripts/eval/judged/paths.test.js
+(at 211b5253 on wip/b16-r4-wall, with the F2(i) fix (formsDiffer: not already in both NFC and NFD; config.js message); the r2 A5 and r3 W3 tests beside the new ones; full suites at this state: 905 of 905, node v24.21.0)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (4.491ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (6.136708ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (3.585125ms)
+✔ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (49.465792ms)
+✔ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (150.614167ms)
+✔ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (0.817458ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.677125
+exit 0

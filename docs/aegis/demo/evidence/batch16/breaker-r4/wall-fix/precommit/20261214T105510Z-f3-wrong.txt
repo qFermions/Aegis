@@ -1,0 +1,11 @@
+staged for commit "f3-wrong" on wip/b16-r4-wall at parent 14ef138c:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-identity-at-first-lookup.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-no-identity.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-only-guides-folders.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-refusal-logged-not-raised.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-root-only-w4.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f3-wrong-skip-by-name.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

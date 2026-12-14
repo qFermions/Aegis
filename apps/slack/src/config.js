@@ -167,12 +167,21 @@ function loadConfig(file) {
   });
   // breaker r3 W3: a name whose letters have an NFC and an NFD spelling opens under every mix of them, which no deny rule
   // names, so the rule builder refuses it and every turn would stop; it is refused here, by name. Checked last, so a config
-  // the checks above refuse keeps their message.
+  // the checks above refuse keeps their message. breaker r4 F2(i): formsDiffer refuses a canonical singleton too.
   for (const [what, p] of named) {
-    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
   }
   // breaker r3 W4: each guides folder's identity as loaded; the guide search refuses a folder that is no longer it
   customers.forEach((c, i) => { c.guidesId = guideIds[i]; });
+  // breaker r4 F3: and each directory and devices file's: a lookup refuses a directory file that is no longer it, and a
+  // guide search skips a page that is any of them or this config file, and refuses a folder that is another customer's
+  // guides or company folder or the state folder, moved in after load
+  customers.forEach((c) => { c.directoryId = idOf(c.directory.file); if (c.company) c.company.devicesId = idOf(c.company.devicesFile); });
+  const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, c.company ? c.company.devicesId : null])].filter(Boolean);
+  customers.forEach((c, i) => {
+    c.guidesSkip = pages;
+    c.guidesRefuse = [[stateId, 'the state folder'], ...customers.flatMap((o, j) => (j === i ? [] : [[guideIds[j], 'another customer\'s guides folder'], [o.company ? idOf(o.company.dir) : null, 'another customer\'s company folder']]))].filter(([id]) => id);
+  });
   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
 }

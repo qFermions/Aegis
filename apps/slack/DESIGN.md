@@ -106,6 +106,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.
+  `loadConfig` refuses an `envPrefix` of another shape, and one Jamf or one Fleet prefix or host (letter case aside) for
+  two customers (code review r1, F1).
 - **Images:** `attachments.slackFiles({ token, apiUrl, fetch })` downloads a file. It sends the bot token only to
   `files.slack.com` (or the API's own origin, which is how the fake Slack works), follows no redirect, and stops reading
   just past 5 MB. The skipped list (`.skipped` on the array `fetchImages` returns) goes into the draft's problems. The

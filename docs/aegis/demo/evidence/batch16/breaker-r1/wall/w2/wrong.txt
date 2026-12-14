@@ -1,0 +1,38 @@
+wrong implementation (temporary edit, reverted): devices files compared as typed, not by resolved path:
+@@ -89,6 +89,8 @@ function loadConfig(file) {
+   seen(customers.map((c) => c.itChannel), 'IT channel');
+   seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
+   seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
++  // breaker r1 W2: one company's fake MDM would serve the other's device records
++  seen(customers.filter((c) => c.company).map((c) => foldCase(c.company.devicesFile)), 'devices file');
+   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
+   // share a prefix, as their variable names differ
+   for (const k of ['jamf', 'fleet']) {
+--- run ---
+✖ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (2.33525ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.021542
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:217:1
+✖ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (2.33525ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br1-wall/apps/slack/src/config.test.js:223:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

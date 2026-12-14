@@ -10,8 +10,9 @@
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
 // or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
 // link, an IT channel that is a help channel (the internal note would land where the asker reads it), one IT channel, one
-// help channel or one directory file (by its resolved path) for two customers, a directory file or the config file inside
-// a guides folder (by resolved path; a guide search would quote its people), a state folder inside the repository, and a
+// help channel or one directory file (by its resolved path) for two customers, one devices file (resolved) for two
+// companies, a directory file or the config file inside a guides folder (by resolved path; a guide search would quote its
+// people), a state folder inside the repository, and a
 // state folder inside or holding a guides folder (a guide search would read the thread records and typed files), and
 // one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use.
 
@@ -89,6 +90,8 @@ function loadConfig(file) {
   seen(customers.map((c) => c.itChannel), 'IT channel');
   seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
   seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
+  // breaker r1 W2: one company's fake MDM would serve the other's device records
+  seen(customers.filter((c) => c.company).map((c) => foldCase(effectivePath(c.company.devicesFile))), 'devices file');
   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
   // share a prefix, as their variable names differ
   for (const k of ['jamf', 'fleet']) {

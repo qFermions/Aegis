@@ -469,3 +469,22 @@ test('(d1) breaker r3 K5: an account state with an adverb run, of a sign-in or l
     assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
   }
 });
+
+// Catches: a noun-phrase read ("took a look") counted without its reader, so the asker's own look ("You took a look at
+// your Mac in Jamf yourself") fails; and the old lists (I, we, Aegis, a team; a verb, not "had a look"; no "holds"), so
+// every phrasing in the first two lists passes.
+test('(d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker\'s own look pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['I had a look in Fleet for your laptop.', 'The IT folks checked Fleet for your laptop.', 'Someone checked Jamf for your Mac.', 'I took a look at your Mac in Jamf.', 'Our IT people checked Fleet for your laptop.', 'A technician checked Jamf for your Mac.', 'Somebody looked your Mac up in Jamf.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf holds your MacBook under your name.', 'Jamf contains your MacBook under your name.', 'Jamf displays your Mac under your name.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Someone from IT will check Jamf for your Mac.', 'If someone checked Jamf, they would see your Mac there.', 'You took a look at your Mac in Jamf yourself, which helps.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});

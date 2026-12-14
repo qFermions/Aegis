@@ -1,0 +1,16 @@
+staged for commit "probes" on wip/b16-r4-outbox at parent bcbc8bd5:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p1-names.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p1-w-show.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p2-page.html
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p2-page.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p3-fields.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p4-races.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p4b-races-base.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p4b-races-fix.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/p5-charter.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/probes/p4b-races.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/probes/w2-show.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

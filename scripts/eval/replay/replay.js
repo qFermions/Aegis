@@ -24,11 +24,12 @@
 
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const backends = require('../judged/backends.js');
 const { REPO_ROOT, isInside, repoRoots, foldCase, effectivePath } = require('../judged/paths.js');
-const { makeTempDir } = require('../../temp-dir.js');
+const { makeTempDir, systemTempDir } = require('../../temp-dir.js');
 const fakeEnv = require('./fake-env-server.js');
 
 const SCENARIO_DIR = path.join(__dirname, 'scenarios');
@@ -57,6 +58,18 @@ function outsideRepo(dir, label) {
   return abs;
 }
 
+// Every session is denied the results folder and all under it, so it must not hold the repository (as run.js's
+// checkResultsDir) nor a temporary folder each wording's project is made in (makeTempDir: os.tmpdir(), else the system's).
+function checkResultsDir(dir) {
+  const abs = outsideRepo(dir, '--results-dir');
+  const roots = repoRoots();
+  const held = [roots.given, roots.real, ...[os.tmpdir(), systemTempDir()].flatMap((d) => [path.resolve(d), effectivePath(d)])];
+  for (const form of [abs, effectivePath(abs)]) {
+    if (held.some((h) => isInside(foldCase(h), foldCase(form)))) throw new InputError('--results-dir must be a folder of its own: not one that holds the repository or the system temporary folder, where each wording\'s project is made (every session is denied the results folder and all under it)');
+  }
+  return abs;
+}
+
 function parseArgs(argv) {
   const o = { execute: false };
   const takes = ['--old', '--new', '--repeats', '--results-dir', '--budget-usd', '--session-budget-usd'];
@@ -72,7 +85,7 @@ function parseArgs(argv) {
   for (const k of ['--budget-usd', '--session-budget-usd']) if (o[k] !== undefined && !isUsd(o[k])) throw new InputError(`${k} takes US dollars of at least 0.01, such as 10.00`);
   return {
     old: o['--old'], new: o['--new'], repeats: Number(o['--repeats']), execute: o.execute,
-    resultsDir: outsideRepo(o['--results-dir'], '--results-dir'),
+    resultsDir: checkResultsDir(o['--results-dir']),
     budget: o['--budget-usd'] === undefined ? DEFAULT_BUDGET_USD : Number(o['--budget-usd']),
     sessionBudget: o['--session-budget-usd'] === undefined ? null : Number(o['--session-budget-usd']),
   };

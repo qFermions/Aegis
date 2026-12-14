@@ -271,8 +271,9 @@ test('outsideReads names each path read outside the repository, in its given or 
 // Batch 16, code review r2: outsideReads took a path as inside the repository by foldCase, which A5 made fold a dotless i
 // into i, so a read in a dotless-i twin of the repository (another folder on the Mac's volume) was not flagged. The
 // compare joins no more paths than the volume does, and still the ones it does. Wrong implementation this catches: the
-// identity walk with stat, links followed, so a read through a link outside the repository that leads into it counts as
-// inside by its given form too and is no longer flagged.
+// read compared with the repository as spelled, without the fold and the volume's joins (a read of the repository
+// spelled in upper case is flagged). The identity walk with stat failed it too while insideOnDisk had no fold guard
+// (c2-wrong-stat-follows-links.txt); with the guard (c5) a link outside the repository is never folded into it.
 test('code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not', (t) => {
   const root = fs.realpathSync(tmp(t, 'aegis-wall-twin-'));
   const repo = path.join(root, 'aegis');

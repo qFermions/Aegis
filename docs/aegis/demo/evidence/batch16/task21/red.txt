@@ -1,0 +1,208 @@
+Red run for items 2, 3 and 4 (the per-kind lookup lines, d3, the acceptance tests), before any code, at c4817c09 with only the test files changed:
+ M apps/slack/src/contract.test.js
+ M apps/slack/src/lookups.test.js
+ M apps/slack/src/session.test.js
+ M apps/slack/src/simulated.test.js
+?? docs/aegis/demo/evidence/batch16/task21/
+$ TMPDIR=/private/tmp node --test --test-name-pattern="task 21|d3" apps/slack/src/lookups.test.js apps/slack/src/session.test.js apps/slack/src/contract.test.js apps/slack/src/simulated.test.js
+✖ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (36.981291ms)
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (2.180958ms)
+✖ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.173417ms)
+✖ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.460584ms)
+✖ task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why (2.150375ms)
+✖ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (69.947417ms)
+✖ task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt (60.278375ms)
+✖ task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it (20.267542ms)
+✖ task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it (22.847583ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 288.157083
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:178:1
+✖ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (36.981291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'does not say it could not check the jamf lookup, which did not run',
+  -   'does not say it could not check the fleet lookup, which did not run'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:180:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'does not say it could not check the jamf lookup, which did not run', 'does not say it could not check the fleet lookup, which did not run' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/contract.test.js:191:1
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (2.180958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:194:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/contract.test.js:206:1
+✖ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.173417ms)
+  AssertionError [ERR_ASSERTION]: could not be checked
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:207:171)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/lookups.test.js:119:1
+✖ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.460584ms)
+  TypeError: setUpKinds is not a function
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:123:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at apps/slack/src/session.test.js:392:1
+✖ task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why (2.150375ms)
+  AssertionError [ERR_ASSERTION]: Each lookup this company has set up, and whether it could be checked:
+  --- Lookups the app ran before this session ---
+  | The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):
+  | 1. directory U0ASKER: ok: directory: account [UPN]
+  | 2. jamf [SERIAL_NUMBER]: failed: Jamf: the read for serial [SERIAL_NUMBER] failed (NETWORK_ERROR): network error (details withheld)
+  | 3. fleet [SERIAL_NUMBER]: ok: Fleet: host found
+  | Identity: {"account":"[UPN]","display":"[FIRST_NAME]","deviceSerials":["[SERIAL_NUMBER]"]}
+  | Devices: []
+  --- End of lookups ---
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:396:228)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/session.test.js:407:1
+✖ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (69.947417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'does not say it could not check the jamf lookup, which did not run',
+  -   'does not say it could not check the fleet lookup, which did not run'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:414:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'does not say it could not check the jamf lookup, which did not run', 'does not say it could not check the fleet lookup, which did not run' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/simulated.test.js:108:1
+✖ task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt (60.278375ms)
+  AssertionError [ERR_ASSERTION]: the directory
+  --- Lookups the app ran before this session ---
+  | The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):
+  | 1. directory UDMS02: ok: directory: account birch@[@Aegion_DOMAIN] (Birch), 1 device serial(s) assigned
+  | 2. jamf DEMOMSMAC0002: ok: Jamf: one computer record for serial DEMOMSMAC0002; last contact 2026-11-17T09:12:00Z; managed: yes
+  | 3. fleet DEMOMSMAC0002: ok: Fleet: host for serial DEMOMSMAC0002; status online; last seen 2026-12-12T15:20:00Z; MDM enrollment On (automatic); disk encryption on
+  | Identity: {"account":"birch@[@Aegion_DOMAIN]","display":"Birch","deviceSerials":["DEMOMSMAC0002"]}
+  | Devices: [{"source":"jamf","serial":"DEMOMSMAC0002","ok":true,"found":true,"summary":"Jamf: one computer record for serial DEMOMSMAC0002; last contact 2026-11-17T09:12:00Z; managed: yes"},{"source":"fleet","serial":"DEMOMSMAC0002","ok":true,"found":true,"summary":"Fleet: host for serial DEMOMSMAC0002; status online; last seen 2026-12-12T15:20:00Z; MDM enrollment On (automatic); disk encryption on"}]
+  --- End of lookups ---
+      at TestContext.<anonymous> (<repo>/apps/slack/src/simulated.test.js:116:66)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/simulated.test.js:134:1
+✖ task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it (20.267542ms)
+  AssertionError [ERR_ASSERTION]: --- Lookups the app ran before this session ---
+  | The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):
+  | 1. directory UDMS02: ok: directory: account birch@[@Aegion_DOMAIN] (Birch), 1 device serial(s) assigned
+  | 2. jamf DEMOMSMAC0002: failed: Jamf: the read for serial DEMOMSMAC0002 failed (NETWORK_ERROR): network error (details withheld)
+  | 3. fleet DEMOMSMAC0002: failed: Fleet: the read for serial DEMOMSMAC0002 failed (NETWORK_ERROR): network error (details withheld)
+  | Identity: {"account":"birch@[@Aegion_DOMAIN]","display":"Birch","deviceSerials":["DEMOMSMAC0002"]}
+  | Devices: [{"source":"jamf","serial":"DEMOMSMAC0002","ok":false,"found":null,"summary":"Jamf: the read for serial DEMOMSMAC0002 failed (NETWORK_ERROR): network error (details withheld)"},{"source":"fleet","serial":"DEMOMSMAC0002","ok":false,"found":null,"summary":"Fleet: the read for serial DEMOMSMAC0002 failed (NETWORK_ERROR): network error (details withheld)"}]
+  --- End of lookups ---
+      at TestContext.<anonymous> (<repo>/apps/slack/src/simulated.test.js:140:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/simulated.test.js:152:1
+✖ task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it (22.847583ms)
+  AssertionError [ERR_ASSERTION]: the directory: could not be checked: directory: could not be read (ENOENT)
+  --- Lookups the app ran before this session ---
+  | The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):
+  | 1. directory UDMS02: failed: directory: could not be read (ENOENT)
+  | Identity: null
+  | Devices: []
+  --- End of lookups ---
+      at TestContext.<anonymous> (<repo>/apps/slack/src/simulated.test.js:162:298)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

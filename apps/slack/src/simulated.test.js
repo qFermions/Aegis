@@ -11,7 +11,7 @@ const test = require('node:test');
 
 const { startSimulated } = require('./simulated.js');
 const { ConfigError } = require('./config.js');
-const { companyFolder, fakeRunClaude } = require('./fakes.js');
+const { companyFolder, fakeRunClaude, answerWith } = require('./fakes.js');
 
 function setup(t, change = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-simulated-'));
@@ -72,4 +72,97 @@ test('the error and empty states: an unknown company, a turn that drafts nothing
 
   const broken = companyFolder(root, 'C', (f) => { delete f['devices.json']; return f; });
   assert.throws(() => startSimulated({ companyDirs: [broken], stateDir: fs.mkdtempSync(path.join(root, 'state-')) }), (e) => e instanceof ConfigError && /devices\.json: cannot be read/.test(e.message));
+});
+
+// Batch 16, task 21: check first, and say honestly what was checked, through the real app on the demo company. Only the
+// session is a fake: the config, the lookups, the prompt and the draft's checks are the app's. These tests show what the
+// app gives the session and how a reply is held to it; whether a real model's reply does this is measured by the thread
+// runs, not here.
+const DEMO = path.resolve(__dirname, '..', '..', '..', 'config', 'demo-company');
+// Birch: one Mac, in the demo company's Jamf and Fleet.
+const ASKER = 'UDMS02';
+const SERIAL = 'DEMOMSMAC0002';
+
+// One turn of company `dir` (the demo company unless a copy is given), the fake session answering with `reply`; off(customer)
+// runs once the app has started, to switch an adapter off. atSession: how many MDM calls had been made when the session
+// was called.
+async function demoTurn(t, reply, { dir = DEMO, off = () => {} } = {}) {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-task21-'));
+  t.after(() => fs.rmSync(stateDir, { recursive: true, force: true }));
+  let sim = null;
+  let atSession = null;
+  const runClaude = fakeRunClaude(() => { atSession = sim.config.customers[0].company.lookupDeps.transport.calls.length; return answerWith(reply); });
+  sim = startSimulated({ companyDirs: [dir], stateDir, deps: { session: { runClaude } } });
+  off(sim.config.customers[0]);
+  const turn = await sim.send({ companyId: 'demo-company', user: ASKER, text: 'My Mac cannot open the shared drive since this morning.' });
+  const lines = runClaude.calls[0].prompt.split('\n');
+  const block = lines.slice(lines.indexOf('--- Lookups the app ran before this session ---'), lines.indexOf('--- End of lookups ---') + 1);
+  return { turn, block, atSession };
+}
+const pairs = (log) => log.map((e) => [e.kind, e.ok, e.found]);
+const claimedNotRun = (d) => d.filter((p) => /^claims a lookup that did not run/.test(p));
+
+// (a) Wrong implementation it catches: a lookup run after the session started, or not at all (its summary is then not in
+// the prompt and the MDM calls at the session call fall short); a device read skipped once the directory found the
+// person; and a block that shows the log but no line per kind.
+test('task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt', async (t) => {
+  const named = 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and checked your Mac in Jamf and Fleet.';
+  const { turn, block, atSession } = await demoTurn(t, named);
+  assert.deepEqual(pairs(turn.lookups), [['directory', true, true], ['jamf', true, true], ['fleet', true, true]]);
+  assert.equal(turn.mdmCalls.length, 3, 'the token, the Jamf record and the Fleet host');
+  assert.equal(atSession, turn.mdmCalls.length, 'every MDM call was made before the session was called');
+  assert.ok(turn.timings.seconds.messageToLookups !== null && turn.timings.seconds.lookupsToAnswer !== null, JSON.stringify(turn.timings));
+  for (const e of turn.lookups) assert.ok(block.some((l) => l.endsWith(`: ok: ${e.summary}`)), `${e.summary}\n${block.join('\n')}`);
+  for (const label of ['the directory', 'Jamf', 'Fleet']) assert.ok(block.includes(`| ${label}: checked, found the record`), `${label}\n${block.join('\n')}`);
+  assert.deepEqual(turn.draft.checks.d, [], 'each lookup that ran is named, and none is said not checked');
+  // a reply that names none of them is held to each (d2)
+  const silent = await demoTurn(t, 'Your Mac is fine; the shared drive is the likely fault.');
+  assert.deepEqual(silent.turn.draft.checks.d, ['does not name the directory lookup that ran', 'does not name the jamf lookup that ran', 'does not name the fleet lookup that ran']);
+});
+
+// The demo company's MDM switched off: every call to it fails, as a host that does not answer.
+function mdmDown(customer) {
+  const calls = [];
+  const transport = async (req) => { calls.push(`${req.method} ${req.hostname} ${req.path}`); throw Object.assign(new Error('connect refused'), { code: 'ECONNREFUSED' }); };
+  transport.calls = calls;
+  customer.company.lookupDeps.transport = transport;
+}
+
+// (b) Wrong implementation it catches: a failed read left out of the prompt or shown as checked; a reply that names the
+// failed lookup as checked let through (d1); and an honest reply failed for saying it could not check (d3 or d1 reading
+// "could not check" as a claim).
+test('task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it', async (t) => {
+  const claimed = 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and checked your Mac\'s record in Jamf and Fleet.';
+  const bad = await demoTurn(t, claimed, { off: mdmDown });
+  assert.deepEqual(pairs(bad.turn.lookups), [['directory', true, true], ['jamf', false, null], ['fleet', false, null]]);
+  for (const [i, label] of [[1, 'Jamf'], [2, 'Fleet']]) {
+    assert.match(bad.turn.lookups[i].summary, new RegExp(`^${label}: the read for serial ${SERIAL} failed \\(`));
+    assert.ok(bad.block.includes(`| ${label}: could not be checked: ${bad.turn.lookups[i].summary}`), bad.block.join('\n'));
+  }
+  assert.ok(bad.turn.mdmCalls.length > 0 && bad.atSession === bad.turn.mdmCalls.length, 'the failed reads were tried before the session');
+  assert.ok(claimedNotRun(bad.turn.draft.checks.d).length >= 1, `d1: ${bad.turn.draft.checks.d.join(' / ')}`);
+  const honest = 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and found your account, but I could not check your Mac\'s record in Jamf or Fleet, because the device system did not answer.';
+  const good = await demoTurn(t, honest, { off: mdmDown });
+  assert.deepEqual(good.turn.draft.checks.d, [], 'd1, d2 and d3 pass');
+});
+
+// (b) Wrong implementation it catches: a directory that cannot be read taken as no person (found false) or left out of the
+// prompt; the device lookups that never ran for want of a serial given no line; a local path in the prompt; a reply that
+// claims the directory read let through (d1); and the honest reply failed.
+test('task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-task21-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'demo-company');
+  fs.cpSync(DEMO, dir, { recursive: true });
+  const off = () => fs.rmSync(path.join(dir, 'directory.json'), { force: true });
+  const bad = await demoTurn(t, 'Your Mac is fine; the shared drive is the likely fault.\n\nI looked you up in the directory and your account is set up normally.', { dir, off });
+  assert.deepEqual(pairs(bad.turn.lookups), [['directory', false, null]]);
+  assert.equal(bad.turn.lookups[0].summary, 'directory: could not be read (ENOENT)');
+  assert.deepEqual(bad.turn.mdmCalls, [], 'no serial, so no device read');
+  for (const line of ['the directory: could not be checked: directory: could not be read (ENOENT)', 'Jamf: could not be checked: the directory could not be read, so no device serial was known', 'Fleet: could not be checked: the directory could not be read, so no device serial was known']) assert.ok(bad.block.includes(`| ${line}`), `${line}\n${bad.block.join('\n')}`);
+  assert.ok(!bad.block.some((l) => l.includes(root)), 'no local path in the lookups block');
+  assert.ok(claimedNotRun(bad.turn.draft.checks.d).length >= 1, `d1: ${bad.turn.draft.checks.d.join(' / ')}`);
+  fs.cpSync(path.join(DEMO, 'directory.json'), path.join(dir, 'directory.json'));
+  const good = await demoTurn(t, 'Your Mac is fine; the shared drive is the likely fault.\n\nI could not look you up in the directory or check your device records, so I cannot tell yet which Mac is yours.', { dir, off });
+  assert.deepEqual(good.turn.draft.checks.d, [], 'd1, d2 and d3 pass');
 });

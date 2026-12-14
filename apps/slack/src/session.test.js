@@ -377,3 +377,41 @@ test('no reply: the reply checks are null, not run, and the it-note is still che
   const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'ERROR', reason: 'spawn failed (ENOENT)', stdout: '' }), lookupClaimProblems: () => [] });
   assert.equal(failedTurn.checks, null);
 });
+
+// Batch 16, task 21: the lookups block says, per lookup kind, whether it could be checked.
+const lookupsBlockOf = (prompt) => {
+  const lines = evidenceLines(prompt);
+  return lines.slice(lines.indexOf('--- Lookups the app ran before this session ---'), lines.indexOf('--- End of lookups ---') + 1);
+};
+const withDevices = (w) => ({ ...w.a, devices: { jamf: { host: 'jamf.cust-a.invalid', envPrefix: 'CUST_A_' }, fleet: { host: 'fleet.cust-a.invalid', envPrefix: 'CUST_A_' } } });
+const JAMF_DOWN = 'Jamf: the read for serial [SERIAL_NUMBER] failed (NETWORK_ERROR): network error (details withheld)';
+
+// Item 2. Wrong implementation it catches: the block left as the log alone (a lookup that never ran leaves no line, so
+// nothing says it could not be checked), the kind lines made without the customer (a kind it has not set up shown as could
+// not be checked, or one it has set up left out), and the lines put above the data (an app line the asker could forge).
+test('task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why', () => {
+  const w = world();
+  const lookups = { log: [{ kind: 'directory', query: 'U0ASKER', ok: true, found: true, summary: 'directory: account [UPN]' }, { kind: 'jamf', query: '[SERIAL_NUMBER]', ok: false, found: null, summary: JAMF_DOWN }, { kind: 'fleet', query: '[SERIAL_NUMBER]', ok: true, found: true, summary: 'Fleet: host found' }], identity: LOOKUPS.identity, devices: [] };
+  const block = lookupsBlockOf(buildTurnPrompt(input(w, { customer: withDevices(w), lookups })));
+  for (const line of ['Each lookup this company has set up, and whether it could be checked:', 'the directory: checked, found the record', `Jamf: could not be checked: ${JAMF_DOWN}`, 'Fleet: checked, found the record']) assert.ok(block.includes(`| ${line}`), `${line}\n${block.join('\n')}`);
+  // the lookups stopped before any read (app.js's fallback), for a customer with no device lookup set up
+  const bare = lookupsBlockOf(buildTurnPrompt(input(w, { lookups: { log: [], identity: null, devices: [] } })));
+  assert.ok(bare.includes('| the directory: could not be checked: no read of it is in the log'), bare.join('\n'));
+  assert.ok(bare.includes('| Not set up for this company, so not checked: Jamf, Fleet'), bare.join('\n'));
+  assert.ok(!bare.some((l) => /^\| (?:Jamf|Fleet): could not be checked/.test(l)), 'a kind not set up is not "could not be checked"');
+});
+
+// Item 3, in the turn. Wrong implementation it catches: replyChecks called without the kinds the customer has set up, so
+// a reply that leaves out a device lookup that could not run passes, and one given every kind whatever the customer set
+// up, so a customer with no device lookup gets a problem for a lookup it never had.
+test('task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3)', async () => {
+  const w = world();
+  const lookups = { log: [{ kind: 'directory', query: 'U0ASKER', ok: true, found: true, summary: 'directory: account [UPN]' }], identity: LOOKUPS.identity, devices: [] };
+  const silent = 'Your print queue is stuck on one job.\n\nI found your account in the directory.';
+  const said = `${silent} I could not check your device records in Jamf or Fleet.`;
+  const turn = (customer, reply) => runTurn(input(w, { customer, lookups }), { runClaude: fakeRunClaude(answerWith(reply)), lookupClaimProblems: () => [] });
+  const d3 = (r) => r.checks.d.filter((p) => /could not check/.test(p));
+  assert.deepEqual(d3(await turn(withDevices(w), silent)), ['does not say it could not check the jamf lookup, which did not run', 'does not say it could not check the fleet lookup, which did not run']);
+  assert.deepEqual(d3(await turn(withDevices(w), said)), []);
+  assert.deepEqual(d3(await turn(w.a, silent)), [], 'no device lookup set up, none asked for');
+});

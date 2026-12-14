@@ -268,6 +268,46 @@ test('outsideReads names each path read outside the repository, in its given or 
   assert.deepEqual(backends.outsideReads([call('Read', { path: longPath })], repo), [`${longPath.slice(0, 300)} [cut]`]);
 });
 
+// Batch 16, code review r2: outsideReads took a path as inside the repository by foldCase, which A5 made fold a dotless i
+// into i, so a read in a dotless-i twin of the repository (another folder on the Mac's volume) was not flagged. The
+// compare joins no more paths than the volume does, and still the ones it does. Wrong implementation this catches: the
+// read compared with the repository as spelled, without the fold and the volume's joins (a read of the repository
+// spelled in upper case is flagged). The identity walk with stat failed it too while insideOnDisk had no fold guard
+// (c2-wrong-stat-follows-links.txt); with the guard (c5) a link outside the repository is never folded into it.
+test('code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not', (t) => {
+  const root = fs.realpathSync(tmp(t, 'aegis-wall-twin-'));
+  const repo = path.join(root, 'aegis');
+  const twin = path.join(root, 'aegıs');
+  fs.mkdirSync(repo);
+  fs.writeFileSync(path.join(repo, 'CLAUDE.md'), 'x');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the repository itself'); return; }
+  fs.mkdirSync(twin);
+  fs.writeFileSync(path.join(twin, 'CLAUDE.md'), 'y');
+  const read = (p) => ({ tool: 'Read', path: p, subagent: false, error: false });
+  assert.deepEqual(backends.outsideReads([read(path.join(twin, 'CLAUDE.md'))], repo), [path.join(twin, 'CLAUDE.md')], 'a read in the twin');
+  assert.deepEqual(backends.outsideReads([read(`../aegıs/CLAUDE.md`)], repo), ['../aegıs/CLAUDE.md'], 'the same by a relative path');
+  const into = path.join(root, 'into');
+  if (link(repo, into)) assert.deepEqual(backends.outsideReads([read(path.join(into, 'CLAUDE.md'))], repo), [path.join(into, 'CLAUDE.md')], 'a link outside the repository that leads into it: the given form is outside');
+  const upper = path.join(root, 'AEGIS');
+  if (!fs.existsSync(upper)) { t.diagnostic('this volume keeps letter case apart: the upper-case spelling is another folder'); return; }
+  assert.deepEqual(backends.outsideReads([read(path.join(upper, 'CLAUDE.md'))], repo), [], 'the repository spelled in upper case is the repository');
+});
+
+// Batch 16, code review r2: insideOnDisk compares entries by lstat, so a link is an entry of its own, as a spelled compare
+// treats it; a dotless-i twin that is a link into the repository is a read by a given form outside it, and is flagged.
+// Wrong implementation this catches: the identity walk with stat (links followed), which joins the link to the repository.
+test('code review r2: a read through a dotless-i twin that is a link into the repository is flagged', (t) => {
+  const root = fs.realpathSync(tmp(t, 'aegis-wall-twin-link-'));
+  const repo = path.join(root, 'aegis');
+  const twin = path.join(root, 'aegıs');
+  fs.mkdirSync(repo);
+  fs.writeFileSync(path.join(repo, 'CLAUDE.md'), 'x');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the repository itself'); return; }
+  if (!link(repo, twin)) { t.skip('no symbolic links here'); return; }
+  const read = { tool: 'Read', path: path.join(twin, 'CLAUDE.md'), subagent: false, error: false };
+  assert.deepEqual(backends.outsideReads([read], repo), [path.join(twin, 'CLAUDE.md')]);
+});
+
 const kase = { id: 'W1', class: 'DIAGNOSTIC', probe: '', follow_up: '', expected: { must: ['One.'], must_not: [], change_class: 'none' } };
 const okJudge = () => {
   const shape = judge.shapeFor(kase);

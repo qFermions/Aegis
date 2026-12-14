@@ -1,0 +1,18 @@
+// Probe: does the wider fold (A5) make a skip or allow decision join a folder the file system keeps apart?
+// Simulated folders only: a throwaway git repository with two linked worktrees, one at a dotless-i twin of the main checkout.
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const [newRoot, oldRoot, base] = process.argv.slice(2);
+const T = fs.mkdtempSync(path.join(base, 't-'));
+const main = path.join(T, 'Aegis'), twin = path.join(T, 'Aegıs'), s1 = path.join(main, '.claude', 'worktrees', 's1');
+const git = (...a) => execFileSync('git', a, { cwd: main, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+fs.mkdirSync(main, { recursive: true });
+git('init', '-q'); fs.writeFileSync(path.join(main, 'a.txt'), 'x'); git('add', '.'); git('-c', 'user.name=p', '-c', 'user.email=probe', 'commit', '-qm', 'one');
+git('worktree', 'add', '-q', '--detach', s1); git('worktree', 'add', '-q', '--detach', twin);
+console.log('the file system keeps them apart:', fs.realpathSync(twin) !== fs.realpathSync(main), fs.statSync(twin).ino !== fs.statSync(main).ino);
+for (const [label, root] of [['after the wall merge', newRoot], ['before it (293eb306)', oldRoot]]) {
+  const b = require(path.join(root, 'scripts/eval/judged/backends.js'));
+  const rules = b.readDenyRules(null, [], s1);
+  const twinRules = rules.filter((r) => r.includes('Aegıs'));
+  const flagged = b.outsideReads([{ tool: 'Read', path: path.join(twin, 'a.txt') }], main);
+  console.log(`${label}: rules naming the twin worktree ${twinRules.length}; outsideReads flags a read in the twin: ${flagged.length > 0}`);
+}

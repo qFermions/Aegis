@@ -97,6 +97,28 @@ test('paths: --out inside the repository or holding it, and a thread file sessio
   assert.equal(await run.main(['--threads', path.join(out, 'threads.jsonl'), '--out', out, '--label', 'x'], o, inert().deps), 4, o.errText());
 });
 
+test('code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken', async (t) => {
+  // batch 16, code review r2: insideAny compared with foldCase, which A5 made fold a dotless i into i, so a file in a
+  // dotless-i twin of --out (another folder on the Mac's volume, which no deny rule names) passed as inside --out.
+  // catches: the identity compare without the walk up (only the file's own entry against the folder's), so a file in
+  // --out given with --out spelled in upper case is refused
+  const dir = tmp(t);
+  const out = path.join(dir, 'aegis-run');
+  const twin = path.join(dir, 'aegıs-run');
+  fs.mkdirSync(out);
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is --out itself'); return; }
+  fs.mkdirSync(twin);
+  fs.copyFileSync(DEV, path.join(twin, 'threads.jsonl'));
+  const o = io();
+  assert.equal(await run.main(['--threads', path.join(twin, 'threads.jsonl'), '--out', out, '--label', 'x'], o, inert().deps), 1, o.text());
+  assert.match(o.errText(), /copy it into --out/);
+  const upper = path.join(dir, 'AEGIS-RUN');
+  if (!fs.existsSync(upper)) { t.diagnostic('this volume keeps letter case apart: the upper-case spelling is another folder'); return; }
+  fs.copyFileSync(DEV, path.join(out, 'threads.jsonl'));
+  const ok = io();
+  assert.equal(await run.main(['--threads', path.join(upper, 'threads.jsonl'), '--out', out, '--label', 'x'], ok, inert().deps), 4, ok.errText());
+});
+
 test('arguments: each value once, the required ones given, the budget a positive number', async (t) => {
   // catches: a runner that takes a mistyped flag silently or runs with no label or no limit form it can read
   const out = path.join(tmp(t), 'run');

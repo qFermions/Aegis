@@ -62,9 +62,34 @@ function refuseInsideRepo(file, label, { repoRoot = REPO_ROOT } = {}) {
 // docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-apfs-measure.txt), so the path is put in NFC, lowered through upper case
 // (the sharp s gives ss, the fi ligature fi, a long s s) and put in NFC again (a case mapping can leave a letter
 // decomposed). shortcut: a case-sensitive volume on those systems is folded too, Windows does not fold Unicode form,
-// and a dotless i folds to i (APFS keeps them apart); each only joins more paths, so a check refuses more; upgrade if a
-// run on such a volume is refused wrongly.
+// and a dotless i folds to i (APFS keeps them apart); each joins more paths than the volume does, so only a decision
+// that refuses may use it (caseFolders here, the checkResultsDir of retrieval/run.js and replay.js, replay.js's
+// outsideRepo, thread/run.js's checkOut, backends.js's inWorktree, which only adds rules, and apps/slack/src/config.js's
+// load checks); upgrade if a run on such a volume is refused wrongly. A decision that allows uses insideOnDisk below
+// (code review r2: a fold there let a dotless-i twin pass as the repository, --out or the session's own worktree);
+// retrieval/run.js folds only the name of a path insideOnDisk joined, and its hit still folds two names inside the
+// repository, a measurement that counts two files whose names differ by a dotless i as one.
 const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC') : p);
+
+// For a decision that allows (code review r2 of batch 16): child is parent or below it, joining no more paths than the
+// file system does and no more than foldCase did. Spelled alike (compared as strings, since path.win32 folds case), or
+// joined by foldCase and by the volume too: one of child's folders, walking up, is parent's own entry by device and
+// inode (lstat: a link is an entry of its own, as a spelled compare does not follow it either). So a name the volume
+// opens in another case or Unicode form joins, one it keeps apart (a dotless i on APFS, any case on a case-sensitive
+// volume, an NTFS name its upcase table keeps apart) does not, and neither does a spelling the fold never joined (the
+// Mac's /System/Volumes/Data path of a firmlinked folder, a bind mount); a path that does not exist joins only as
+// spelled. An inode of 0 (some network and FAT volumes give every file one) names no entry.
+const entryId = (p) => { try { const s = fs.lstatSync(p, { bigint: true }); return s.ino ? `${s.dev}:${s.ino}` : null; } catch { return null; } };
+function insideOnDisk(child, parent) {
+  const [c, p] = [path.resolve(child), path.resolve(parent)];
+  if (c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep)) return true;
+  const id = isInside(foldCase(c), foldCase(p)) && entryId(p);
+  for (let a = c; id; a = path.dirname(a)) {
+    if (entryId(a) === id) return true;
+    if (a === path.dirname(a)) break;
+  }
+  return false;
+}
 
 // The folders a case file is read from, which the system under test is denied (batch 11, task 7): the folder
 // of the path as given and the folder the file really sits in (they differ when the file is a link). Throws
@@ -138,4 +163,4 @@ function defaultResultsDir(runId, repoRoot = REPO_ROOT) {
   return path.join(repoRoot, '.aegis-state', 'evals', runId);
 }
 
-module.exports = { REPO_ROOT, PathRefused, isInside, repoRoots, foldCase, refuseInsideRepo, caseFolders, checkResultsDir, effectivePath, newRunId, defaultResultsDir };
+module.exports = { REPO_ROOT, PathRefused, isInside, repoRoots, foldCase, insideOnDisk, refuseInsideRepo, caseFolders, checkResultsDir, effectivePath, newRunId, defaultResultsDir };

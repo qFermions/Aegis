@@ -1,0 +1,48 @@
+$ bash -c git diff scripts/eval/judged/paths.js; node --test --test-name-pattern="code review r2" scripts/eval/thread/run.test.js
+(at c9f06d90 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+diff --git a/scripts/eval/judged/paths.js b/scripts/eval/judged/paths.js
+index c361b4bc..6b6d7306 100644
+--- a/scripts/eval/judged/paths.js
++++ b/scripts/eval/judged/paths.js
+@@ -77,11 +77,7 @@ function insideOnDisk(child, parent) {
+   const [c, p] = [path.resolve(child), path.resolve(parent)];
+   if (c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep)) return true;
+   const id = entryId(p);
+-  for (let a = c; id; a = path.dirname(a)) {
+-    if (entryId(a) === id) return true;
+-    if (a === path.dirname(a)) break;
+-  }
+-  return false;
++  return Boolean(id) && entryId(c) === id;
+ }
+ 
+ // The folders a case file is read from, which the system under test is denied (batch 11, task 7): the folder
+✖ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (16.079583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.404708
+
+✖ failing tests:
+
+test at scripts/eval/thread/run.test.js:100:1
+✖ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (16.079583ms)
+  AssertionError [ERR_ASSERTION]: thread run: the thread file is in a place sealed sessions are not denied: copy it into --out (<tmp>/aegis-thread-run-1JYr7G/aegis-run) and pass that path
+  
+  1 !== 4
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/thread/run.test.js:119:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

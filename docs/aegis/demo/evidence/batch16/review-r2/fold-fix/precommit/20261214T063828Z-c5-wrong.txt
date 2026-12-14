@@ -1,0 +1,9 @@
+staged for commit "c5-wrong" on wip/b16-r2-fold at parent ade472a6:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c2-wrong-spelled-only.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c3-wrong-no-walk-up-after-c5.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c5-wrong-identity-alone.txt
+M	scripts/eval/judged/exam-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

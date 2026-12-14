@@ -114,6 +114,32 @@ test('breaker r2 A5: foldCase makes every spelling of one name on a folding volu
   assert.equal(paths.foldCase('/x/a-b_c.d'), '/x/a-b_c.d', 'a plain lower-case path is unchanged');
 });
 
+// Batch 16, code review r2: insideOnDisk is the compare of every decision that allows. It joins two paths spelled alike,
+// or ones foldCase joins and the volume joins too (one of the child's folders is the parent's own entry by device and
+// inode), so it joins no more than the volume does and no more than the fold did before: a dotless-i twin stays apart,
+// the folder spelled in upper case joins, and a spelling the volume joins and the fold never did (the Mac's Data volume
+// path of a firmlinked folder) stays apart as it was, so nothing the fold refused is now allowed. Wrong implementation
+// this catches: the volume's own entries alone, without the fold (the Data volume spelling then counts as inside).
+test('code review r2: insideOnDisk joins paths spelled alike, or ones both the fold and the volume join', (t) => {
+  const root = fs.realpathSync(tmp(t));
+  const repo = path.join(root, 'aegis');
+  fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
+  const twin = path.join(root, 'aegıs');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the folder itself'); return; }
+  fs.mkdirSync(path.join(twin, 'docs'), { recursive: true });
+  assert.equal(paths.insideOnDisk(path.join(repo, 'docs', 'not-made.md'), repo), true, 'spelled alike, not made yet');
+  assert.equal(paths.insideOnDisk(repo, repo), true, 'the folder itself');
+  assert.equal(paths.insideOnDisk(`${repo}-copy`, repo), false, 'a name that starts with the folder\'s');
+  assert.equal(paths.insideOnDisk(repo, path.join(repo, 'docs')), false, 'a folder is not inside its child');
+  assert.equal(paths.insideOnDisk(path.join(twin, 'docs'), repo), false, 'a dotless-i twin');
+  assert.equal(paths.insideOnDisk(path.join(twin, 'not-made.md'), repo), false, 'a dotless-i twin, a file not made yet');
+  const upper = path.join(root, 'AEGIS');
+  if (fs.existsSync(upper)) assert.equal(paths.insideOnDisk(path.join(upper, 'docs'), repo), paths.foldCase('A') !== 'A', 'spelled in upper case: joined where the fold joins it');
+  const data = path.join('/System/Volumes/Data', repo);
+  if (!fs.existsSync(data)) { t.diagnostic('the temporary folder has no Data volume spelling here'); return; }
+  assert.equal(paths.insideOnDisk(path.join(data, 'docs'), repo), false, 'the Data volume spelling the fold never joined');
+});
+
 test('the default results directory is under .aegis-state/evals and is ignored in this repository', () => {
   const id = paths.newRunId(new Date('2026-10-31T12:34:56.789Z'), () => Buffer.from([0xde, 0xad, 0xbe, 0xef]));
   assert.equal(id, '20261031T123456Z-deadbeef');

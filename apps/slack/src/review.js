@@ -86,7 +86,12 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
       return d;
     };
     if (command === 'list') {
-      for (const d of outbox.list({ status: opts.status })) out(`${first(d.id)}  ${first(d.status)}${d.postUnclear ? ', post unclear' : ''}  ${first(d.customerId)}  ${first(d.channel)}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${first(d.askerReply, 60) || '(no reply)'}\n`);
+      for (const d of outbox.list({ status: opts.status })) {
+        const head = `${first(d.id)}  ${first(d.status)}${d.postUnclear ? ', post unclear' : ''}  ${first(d.customerId)}  ${first(d.channel)}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  `;
+        // the reply's start fills the row to column 79 and no further (soft-wrap follow-up), so an 80-column terminal never
+        // wraps it into a row of its own; a head too wide for one row (post unclear) goes on under the indent, the reply after
+        out(`${cut(`${head}${first(d.askerReply, 80) || '(no reply)'}`).slice(0, cut(head).length).join('\n')}\n`);
+      }
       return 0;
     }
     if (command === 'show') { out(lines(draft())); return 0; }

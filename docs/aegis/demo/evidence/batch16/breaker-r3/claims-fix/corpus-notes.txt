@@ -13,3 +13,5 @@ K2 (K2-corpus.txt): no line beyond K1's; the slots the check runs on: 0.
 K3 (K3-corpus.txt): no line beyond K1's; the slots the check runs on: 0. Without the named-field exception (NAMED_CODE)
 the corpus newly refuses two honest lines, "the lockfile's `resolved` line" and "the lockfile's `resolved` URL"
 (K3-wrong-corpus.txt), which is why the exception is there.
+
+K4 (K4-corpus.txt): no line beyond K1's; the slots the check runs on: 0.

@@ -360,7 +360,9 @@ function userMessageProblems(message, ticket = '') {
         const routing = /\b(?:ticket|request|case|issue|query)\s*$/i.test(clause.slice(0, m.index));
         // a new form denied just before ("no authenticator was reset", "nothing's been changed") is no claim; the
         // "has been" form keeps its old reading
-        const denied = !/^ha(?:s|ve)\b/.test(m[0]) && /\b(?:no|not|never|nothing|none|nobody|no one)\b(?:\s+\S+){0,2}\s*$/.test(clause.slice(0, m.index));
+        // breaker round 3 of batch 16, K4: the no-word must stand in the claim's own subject; "the" or a possessive after
+        // it opens another phrase ("No problem your password was reset")
+        const denied = !/^ha(?:s|ve)\b/.test(m[0]) && /\b(?:no|not|never|nothing|none|nobody|no one)\b(?:\s+(?!(?:your|my|our|their|his|her|its|the|this|that|these|those)\b)\S+){0,2}\s*$/.test(clause.slice(0, m.index));
         if (!routing && !planned(m) && !denied) { found.push(`says a change is done ("${m[0].trim()}")`); break; }
       }
       const d = DECIDED_ACTION.exec(clause);

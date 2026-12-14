@@ -1,0 +1,6 @@
+staged for commit "c2-wrong" on wip/b16-r2-fold at parent 0cd470b8:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c2-wrong-stat-follows-links.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

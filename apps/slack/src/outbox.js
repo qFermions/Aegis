@@ -22,9 +22,22 @@ const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.
 // U+00AD, and the Hangul fillers (U+3164 and three more) are letters that show nothing, so default-ignorables do not count.
 // Nor do modifier letters (breaker r3 N1, general category Lm): U+0640, U+02D0 or U+30FC alone reads as a mark; beside
 // other letters, as an okina or a katakana long-vowel mark, they are part of a name and the other letters count.
-const named = (v) => typeof v === 'string' && /(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v);
+// The labels the outbox writes as who made a change no person made (breaker r3 N2): add() and markPosted() write them,
+// markPostUnclear() takes only them, and no person's name may read as one, compared with format characters removed,
+// compatibility forms mapped (NFKC), trimmed and case folded (lower, upper, lower, as paths.js foldCase does).
+const LABELS = Object.freeze({ drafted: 'aegis', autoPost: 'auto-post (owner charter)', reviewPost: 'a person (review post)' });
+const fold = (s) => s.replace(/\p{DI}/gu, '').normalize('NFKC').trim().toLowerCase().toUpperCase().toLowerCase();
+const LABEL_OF = new Map(Object.values(LABELS).map((l) => [fold(l), l]));
+// '' when v can stand in a draft's history as a person's name, else what is wrong with it
+const nameProblem = (v) => {
+  if (typeof v !== 'string' || !/(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v)) return 'a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one';
+  const label = LABEL_OF.get(fold(v));
+  return label ? `"${label}" is the outbox's own label for a change no person made, not a person's name` : '';
+};
+const named = (v) => !nameProblem(v);
 const who = (by) => {
-  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one');
+  const why = nameProblem(by);
+  if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
   return by.trim();
 };
 
@@ -54,7 +67,7 @@ class Outbox {
 
   add(draft) {
     const { status, history, id, ...fields } = draft; // a caller never sets these
-    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: 'aegis', action: 'drafted' }] };
+    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: LABELS.drafted, action: 'drafted' }] };
     writePrivate(this.file(d.id), d);
     return d;
   }
@@ -122,7 +135,11 @@ class Outbox {
   // A post that failed after it may have reached Slack: the draft is marked until a person looked in its thread and
   // cleared it; the caller leaves the lock file in place (breaker R2-S1).
   markPostUnclear(id, by, why) {
-    return this.change(id, ['draft', 'approved'], (d) => { d.postUnclear = why || 'unknown error'; return { by, action: 'post unclear', why: d.postUnclear }; });
+    return this.change(id, ['draft', 'approved'], (d) => {
+      if (!Object.values(LABELS).includes(by)) throw new OutboxError(`a post is marked unclear by one of the outbox's own labels (${Object.values(LABELS).join(', ')}), not by a person's name`);
+      d.postUnclear = why || 'unknown error';
+      return { by, action: 'post unclear', why: d.postUnclear };
+    });
   }
 
   // The process that made the draft's lock file, while it runs: a lock with no mark is then a post in flight, not a failed
@@ -166,7 +183,7 @@ class Outbox {
     const auto = result.auto === true;
     return this.change(id, auto ? ['draft', 'approved'] : ['approved'], (d) => {
       d.status = 'posted';
-      return { by: auto ? 'auto-post (owner charter)' : 'a person (review post)', action: 'posted', result };
+      return { by: auto ? LABELS.autoPost : LABELS.reviewPost, action: 'posted', result };
     });
   }
 }

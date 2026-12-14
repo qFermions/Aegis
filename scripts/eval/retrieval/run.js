@@ -135,7 +135,7 @@ function repoRelative(p, repoRoot) {
   for (const form of [given, paths.effectivePath(given)]) {
     for (const root of [roots.given, roots.real]) {
       if (paths.isInside(form, root)) return slash(path.relative(root, form));
-      if (paths.isInside(paths.foldCase(form), paths.foldCase(root))) return slash(path.relative(paths.foldCase(root), paths.foldCase(form)));
+      if (paths.insideOnDisk(form, root) && paths.isInside(paths.foldCase(form), paths.foldCase(root))) return slash(path.relative(paths.foldCase(root), paths.foldCase(form)));
     }
   }
   return null;

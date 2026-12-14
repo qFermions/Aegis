@@ -365,3 +365,16 @@ test('breaker r1 C3: the asker\'s account or password state in a contraction or 
     assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
   }
 });
+
+// Catches: the team read as a reader only after "the" ("the team checked"), so "Our team checked Jamf" passes; and the
+// old list, which names IT, Jamf, Fleet, the help or service desk and support but no bare team, so both phrasings pass.
+test('breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes', () => {
+  for (const [s, kind] of [['The team checked Fleet and your laptop is fine.', 'fleet'], ['Our team checked Jamf for your laptop.', 'jamf']]) {
+    const reasons = lookupClaimProblems(s, DIRECTORY);
+    assert.equal(reasons.length, 1, `${s}: ${reasons.join(' | ')}`);
+    assert.match(reasons[0], new RegExp(`states a ${kind} read`), s);
+  }
+  for (const s of ['The team will check Fleet for your laptop.', 'The team that runs Fleet picks this up next.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+});

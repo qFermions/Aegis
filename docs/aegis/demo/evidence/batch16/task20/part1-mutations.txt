@@ -1,0 +1,26 @@
+Part 1 mutations: each one a wrong runner, the tests run against it, then the file restored (2026-12-14T00:14:19Z)
+== only the path as given is checked, not the file a link points to
+ℹ fail 1
+ℹ pass 3
+✖ failing tests:
+✖ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (3.299042ms)
+== --out may hold the repository (only inside is refused)
+ℹ fail 1
+ℹ pass 3
+✖ failing tests:
+✖ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (1.707083ms)
+== the dry run makes the run folder
+ℹ fail 1
+ℹ pass 3
+✖ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (5.427333ms)
+✖ failing tests:
+== --only ignored
+ℹ fail 1
+ℹ pass 3
+✖ --only picks threads, and an id the file does not hold is refused (1.579042ms)
+✖ failing tests:
+== any place in the repository is taken for the thread file
+ℹ fail 1
+ℹ pass 3
+✖ failing tests:
+✖ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (1.46025ms)

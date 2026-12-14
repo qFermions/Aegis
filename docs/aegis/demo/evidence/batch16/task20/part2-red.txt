@@ -1,0 +1,25 @@
+$ node --test scripts/eval/thread/run.test.js   (part 2 red: turns end to end, at the part 1 code where --execute is not built; 2026-12-14T00:16:14Z, at 2d66c68d)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (8.556458ms)
+✔ --only picks threads, and an id the file does not hold is refused (10.966542ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (4.485125ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.427791ms)
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (2.085125ms)
+✖ when the fake Slack times its calls, (g) passes and so do the turns and the thread (1.626083ms)
+✖ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (1.691334ms)
+✖ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (1.164042ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.216209
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (2.085125ms)
+  AssertionError [ERR_ASSERTION]: thread run: --execute is not built yet
+✖ when the fake Slack times its calls, (g) passes and so do the turns and the thread (1.626083ms)
+  AssertionError [ERR_ASSERTION]: thread run: --execute is not built yet
+✖ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (1.691334ms)
+  AssertionError [ERR_ASSERTION]: thread run: --execute is not built yet
+✖ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (1.164042ms)

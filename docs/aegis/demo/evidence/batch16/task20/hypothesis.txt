@@ -1,0 +1,14 @@
+Task 20 (the thread runner), written 2026-12-13 before the first edit, at 4724b626.
+
+Hypothesis: one command can replay each development thread turn by turn through the real app without touching
+apps/slack: startSimulated runs a turn, the outbox and review.js main (approve --by simulated-reviewer, post
+--fake-slack) post it to the fake Slack so the next turn continues a thread with a really posted reply, contract.js
+scores a to g, judge.js grades must and must_not. The run folder is the app's state folder, so every sealed session is
+denied the whole run folder. Two parts cannot be shown green inside my files: (g) needs a time on every fake Slack call
+(the other builder's change), and the IT note as the it-note block only (also theirs); until then (g) fails every turn
+with "has no time" and (f) reads the it-note block out of the whole note when one is there.
+
+Verified means: each test named in the brief red first (saved under task20/), then green; node --test
+scripts/eval/thread/*.test.js and the Slack suites (node --test and e2e) green at the head, saved to task20/suites.txt;
+a dry run over the real dev-threads.jsonl exits 4, prints 30 threads and 78 turns and starts nothing; one smoke run
+against the real fake Slack on 127.0.0.1 (a fake session, the judged fake CLI as judge) writes a summary.

@@ -1,0 +1,37 @@
+Part 3 mutations: each one a wrong runner, the tests run against it, then the file restored (2026-12-14T00:21:22Z)
+== review post's exit code ignored
+ℹ fail 1
+ℹ pass 10
+✖ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (318.813875ms)
+✖ failing tests:
+== only the failed turn tainted, not the later ones
+ℹ fail 1
+ℹ pass 10
+✖ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (361.200042ms)
+✖ failing tests:
+== the thread stops at a failed post
+ℹ fail 1
+ℹ pass 10
+✖ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (240.41625ms)
+✖ failing tests:
+== the judge's cost left out of what the run spent
+ℹ fail 1
+ℹ pass 10
+✖ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (103.130583ms)
+✖ failing tests:
+== the limit checked once per thread
+ℹ fail 2
+ℹ pass 9
+✖ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (107.383209ms)
+✖ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (156.228625ms)
+✖ failing tests:
+== a missing cost taken as zero
+ℹ fail 1
+ℹ pass 10
+✖ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (187.252417ms)
+✖ failing tests:
+== a usage limit not seen
+ℹ fail 1
+ℹ pass 10
+✖ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (232.847917ms)
+✖ failing tests:

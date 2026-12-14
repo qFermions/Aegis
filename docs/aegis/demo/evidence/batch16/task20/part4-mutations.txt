@@ -1,0 +1,58 @@
+Part 4 mutations: each one a wrong runner, the tests run against it, then the file restored (2026-12-14T01:20:04Z). The first nine ran before two test additions; three survived. The last three lines rerun those three after the additions.
+== kept turns run again (startOf always 0)
+ℹ fail 2
+ℹ pass 12
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (61.189583ms)
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (260.182334ms)
+✖ failing tests:
+== the resumed turn starts a new Slack thread
+ℹ fail 2
+ℹ pass 12
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (284.38325ms)
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (239.081417ms)
+✖ failing tests:
+== the resumed turn does not see the reply posted in the first part
+ℹ fail 0
+ℹ pass 14
+== the thread record is not cut back to the last kept turn
+ℹ fail 1
+ℹ pass 13
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (272.47225ms)
+✖ failing tests:
+== the summary covers the last part only
+ℹ fail 2
+ℹ pass 12
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (214.258916ms)
+✖ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (225.547458ms)
+✖ failing tests:
+== the thread file check is gone
+ℹ fail 1
+ℹ pass 13
+✖ failing tests:
+✖ running again after the thread file changed is refused (116.359333ms)
+== run.json keeps only the last part
+ℹ fail 1
+ℹ pass 13
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (237.693917ms)
+✖ failing tests:
+== a tainted OK turn counts as kept
+ℹ fail 0
+ℹ pass 14
+== a thread whose record is gone is continued, not run from turn 1
+ℹ fail 0
+ℹ pass 14
+== the resumed turn's judge is not shown the reply posted in the first part (rerun after the added assertion)
+ℹ fail 1
+ℹ pass 14
+✖ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (341.57875ms)
+✖ failing tests:
+== a thread whose record is gone is continued, not run from turn 1 (rerun after the added test)
+ℹ fail 1
+ℹ pass 14
+✖ a thread whose Slack record is gone from --out is run again from its first turn (67.855709ms)
+✖ failing tests:
+== a tainted OK turn counts as kept (equivalent: a tainted turn always follows a turn that is not kept)
+ℹ fail 0
+ℹ pass 15
+
+Not caught, kept: 'a tainted OK turn counts as kept' is an equivalent mutation today. A turn is tainted only by a FAILED or POST_FAILED turn before it in the same part, a turn that is not kept, so the first turn that is not kept always comes before any tainted one and the resume point is the same. The !r.tainted guard stays for a results file edited by hand.

@@ -68,11 +68,15 @@ function link(target, at) {
 test('the case folder joins the deny list in its given and resolved forms, after the pinned rules', (t) => {
   const real = fs.realpathSync(tmp(t, 'aegis-wall-'));
   const base = denyOf(backends.sutArgs({ prompt: 'P' }));
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), [...base, rule(real)], 'one form when the folder has no link in it');
-  assert.deepEqual(backends.readDenyRules(null, [real]), [...backends.readDenyRules(), rule(real)]);
+  // breaker r4 F1: on macOS a folder under /private/tmp or /private/var also opens by /tmp or /var, so after every rule
+  // comes its rule under that spelling (none elsewhere, where these are no links)
+  const short = (p) => (process.platform === 'darwin' ? p.replace(/^\/private(?=\/(?:tmp|var|etc)\/)/, '') : p);
+  const linked = (dirs) => dirs.filter((d) => short(d) !== d).map((d) => rule(short(d)));
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), [...base, rule(real), ...linked([real])], 'one form when the folder has no link in it');
+  assert.deepEqual(backends.readDenyRules(null, [real]), [...backends.readDenyRules(), rule(real), ...linked([real])]);
   // with a results folder too: the pinned rules, the results folder, then the case folder
   const results = path.join(real, 'results');
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), [...base, rule(results), rule(real)]);
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), [...base, rule(results), rule(real), ...linked([results, real])]);
   // a resumed turn carries it too
   assert.ok(denyOf(backends.sutArgs({ prompt: 'F', resume: 'sess-1', caseDirs: [real] })).includes(rule(real)));
   // the judge has no tools and gets no case folder rule

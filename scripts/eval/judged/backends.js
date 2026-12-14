@@ -111,11 +111,27 @@ function gitDirs(repoRoot = REPO_ROOT) {
   return dirs;
 }
 
+// breaker r4 F1 (batch 16): the Mac opens a path under /private/tmp, /private/var or /private/etc by /tmp, /var or /etc
+// too (links to them), and a short form by its long one, so every rule under one spelling is written under the other: the
+// swap shapeDirForms makes for the shape folders, here for every rule. The temporary folders count when one is a link.
+// [the link, its real folder] in the rules' form; none on Windows, where these names are no links
+function linkPairs() {
+  if (process.platform === 'win32') return [];
+  const pairs = [];
+  for (const link of [os.tmpdir(), systemTempDir(), '/tmp', '/var', '/etc']) {
+    let real;
+    try { real = fs.realpathSync(link); } catch { continue; }
+    if (real !== link) pairs.push([rulePath(link), rulePath(real)]);
+  }
+  return pairs;
+}
+
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
 // folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
 // the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
 // W1): files denied one by one, as given and as resolved (the Slack session's directory, devices and config files).
-function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = []) {
+// volumes (breaker r4 F1): the Mac's volumes folder; every caller passes none (git-wall.test.js passes a simulated one).
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = [], volumes = '/Volumes') {
   const rules = READ_DENIED.map((p) => patternRule(repoRoot, p));
   const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
@@ -200,6 +216,15 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   // A session never needs them to read its own files, so each is denied whole
   if (process.platform === 'darwin') {
     for (const alias of ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol']) { add(absoluteReadRule(alias)); add(absoluteReadRule(alias, '**')); }
+    // breaker r4 F1: and under /Volumes/<boot volume name>, a link to /. Found by its real path, never by its name (the
+    // owner may rename it); every other entry is another volume, which a customer's folder may sit on, and stays readable
+    let entries = [];
+    try { entries = fs.readdirSync(volumes).map((n) => path.join(volumes, n)); } catch { /* no volumes folder */ }
+    for (const v of entries) {
+      let real = null;
+      try { real = fs.realpathSync(v); } catch { /* not mounted: it opens nothing */ }
+      if (real === '/') { add(absoluteReadRule(v)); add(absoluteReadRule(v, '**')); }
+    }
   }
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
@@ -216,6 +241,12 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
     }
   }
   for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
+  // breaker r4 F1: every rule so far under each link spelling of its path, both ways (rules only grow)
+  const pairs = linkPairs();
+  for (const rule of [...rules]) {
+    const at = rule.slice('Read(//'.length, -1);
+    for (const [a, b] of pairs) for (const [from, to] of [[a, b], [b, a]]) if (at === from || at.startsWith(`${from}/`)) add(`Read(//${to}${at.slice(from.length)})`);
+  }
   // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
   // rule whose path changes under either form is written in both (rules only grow)
   for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));

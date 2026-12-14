@@ -339,8 +339,14 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
     // breaker r3 W2: on macOS, every read under the other spellings the system gives a path, whole: the data volume behind
     // its firmlinks, /.nofollow, /.resolve and /.vol (session.test.js reads a turn's files under each)
     ...(process.platform === 'darwin' ? ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol'].flatMap((d) => [abs(d), abs(path.join(d, '**'))]) : []),
+    // breaker r4 F1: and under every /Volumes entry whose real path is / (the boot volume's link), whole
+    ...(process.platform === 'darwin' ? fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } }).flatMap((v) => [abs(v), abs(path.join(v, '**'))]) : []),
     abs(path.join(os.homedir(), 'aegis-demo-runs', '**')),
   ];
+  // breaker r4 F1: on macOS, after every rule, each rule under /private/tmp, /private/var or /private/etc written under
+  // /tmp, /var or /etc, and the reverse (no such links elsewhere)
+  const linkForms = (r) => (process.platform !== 'darwin' ? [] : [r.replace(/^Read\(\/\/private\/(tmp|var|etc)(?=[/)])/, 'Read(//$1'), r.replace(/^Read\(\/\/(tmp|var|etc)(?=[/)])/, 'Read(//private/$1')].filter((x) => x !== r));
+  const linked = (list) => [...list, ...list.flatMap(linkForms)];
   // batch 13, wall r3: from a linked worktree, the main checkout (the parent of the shared .git folder gitDirs gives) is
   // denied each pattern above, as given and as resolved; where a pattern's folder holds this worktree, each other entry of
   // it whole instead. From a plain checkout, nothing. Worked out here from gitDirs and the patterns, not read from backends.js.
@@ -377,11 +383,11 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
   }
   // breaker r2 A5: after every rule, the NFC and NFD form of each rule that has another (none where the paths are ASCII)
   const forms = (list) => [...new Set([...list, ...list.flatMap((r) => [r.normalize('NFC'), r.normalize('NFD')])])];
-  const mainOnly = new Set(forms(mainRules).filter((r) => !forms(pinned).includes(r)));
+  const mainOnly = new Set(forms(linked(mainRules)).filter((r) => !forms(linked(pinned)).includes(r)));
   // the old list, whole and in its order, plus exactly the main checkout's rules, each once: an old rule gone, a rule
   // neither part accounts for, a main checkout rule missing or listed twice, each fails
   const assertPinned = (actual, old) => {
-    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), forms(old));
+    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), forms(linked(old)));
     assert.deepEqual(actual.filter((r) => mainOnly.has(r)).sort(), [...mainOnly].sort());
   };
   const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);

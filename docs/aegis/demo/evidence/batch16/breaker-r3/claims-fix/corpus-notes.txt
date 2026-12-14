@@ -52,3 +52,8 @@ answer in the corpus gains or loses a reason.
 
 K9 (K9-corpus.txt): the fix changes the request's words and a comment, no check; round 1's delta gives K8's counts,
 nothing beyond K1's and K6's lines. K9-e2e.txt: the e2e, whose sessions are given the new request, 29 of 29.
+
+K10 (K10-corpus.txt, K10-corpus-only.txt): round 1's delta from 293eb306 gives K9's counts, nothing beyond K1's and K6's
+lines; from K9 (ae1fb138) to K10, 0 in every section. The test's characters are written as \u escapes in the fix commit
+(the same strings; the red commit held the characters themselves), and its Catches comment names a wrong implementation
+the rows catch (only U+02BC mapped) in place of one no row could (only the mapped text judged).

@@ -532,11 +532,11 @@ test('(d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST a
   }
 });
 
-// Catches: a done check that maps only the two curly quotes, so every line in the first list passes; and one that judges
-// only the mapped text, which a no-word with another apostrophe could free (the union keeps the line as written too).
+// Catches: a done check that maps only the two curly quotes, so every line in the first list passes; and one that maps
+// only U+02BC, the form breaker round 3 used, so the U+02B9, U+2032 and U+FF07 lines pass.
 test('(other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass', () => {
-  for (const s of ['Weʼve reset your password.', 'Your passwordʼs been reset.', 'Iʼve unlocked your account.', 'Weʹve reset your password.', 'We′ve reset your password.', 'Your account＇s been unlocked.']) isDone(s);
-  for (const s of ['Nothingʼs been changed on your account yet.', 'We donʼt reset passwords without your managerʼs approval.']) {
+  for (const s of ['We\u02bcve reset your password.', 'Your password\u02bcs been reset.', 'I\u02bcve unlocked your account.', 'We\u02b9ve reset your password.', 'We\u2032ve reset your password.', 'Your account\uff07s been unlocked.']) isDone(s);
+  for (const s of ['Nothing\u02bcs been changed on your account yet.', 'We don\u02bct reset passwords without your manager\u02bcs approval.']) {
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });

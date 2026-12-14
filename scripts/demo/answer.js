@@ -340,6 +340,9 @@ function doneParticiple() {
 }
 const PLAN_CLAUSE = /\b(?:once|when|after|until|if|as soon as)\b/i;
 const squashed = (t) => String(t).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+// breaker round 3 of batch 16, K10: other apostrophe forms ("we\u02bcve reset") are judged mapped, beside the text as
+// written, so a mapped no-word frees nothing
+const APOSTROPHES = /[\u201b\u2032\u2035\u02b9\u02bb\u02bc\u02bd\u00b4\uff07]/g;
 // breaker round 3 of batch 16, K3: Slack markup (*bold*, _italic_, `code`, a stray mark) comes off the words it wraps,
 // keeping them ("We _reset_ your password"); an underscore inside a word stays ([FIRST_NAME]), and so does a code span
 // between a noun's "'s" and the noun it names ("the lockfile's `resolved` line"). Times are read as written (CLOCKS).
@@ -349,7 +352,7 @@ const unwrapped = (text) => text.replace(MARKUP, (m, named) => named || '');
 function userMessageProblems(message, ticket = '') {
   const text = squashed(message);
   const found = [];
-  for (const sentence of sentences(unwrapped(text))) {
+  for (const sentence of new Set([text, text.replace(APOSTROPHES, "'")].flatMap((t) => sentences(unwrapped(t))))) {
     for (const clause of sentence.split(/[;,:]|\s-\s/)) {
       // a phrase is a plan only when a plan word comes before it in its clause ("once it has been approved"); a
       // claim before the plan word is still a claim (code review round 1 of batch 9, finding 5)

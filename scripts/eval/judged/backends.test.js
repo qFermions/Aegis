@@ -346,6 +346,17 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
       const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
       if (tree && !holdsThis(tree)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
     }
+  } else if (dirs.length === 1) {
+    // breaker r2 B2: from a plain checkout, each linked worktree git lists outside every pattern folder denied whole
+    // (.claude/worktrees/** and the like), as given and as resolved; none where every worktree is in .claude/worktrees
+    const whole = patterns.filter((p) => p.endsWith('/**') && !p.slice(0, -3).includes('*')).map((p) => path.join(REPO_ROOT, p.slice(0, -3)));
+    const inWhole = (f) => whole.some((w) => { const rel = path.relative(w, f); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); });
+    const listed = path.join(dirs[0], 'worktrees');
+    for (const name of fs.existsSync(listed) ? fs.readdirSync(listed) : []) {
+      const gitFile = fs.existsSync(path.join(listed, name, 'gitdir')) ? fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim() : '';
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (tree && !holdsThis(tree) && ![tree, effectivePath(tree)].every(inWhole)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
+    }
   }
   // breaker r2 A5: after every rule, the NFC and NFD form of each rule that has another (none where the paths are ASCII)
   const forms = (list) => [...new Set([...list, ...list.flatMap((r) => [r.normalize('NFC'), r.normalize('NFD')])])];

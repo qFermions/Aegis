@@ -260,6 +260,29 @@ test('breaker r2 B1: a company folder given in another letter case still gets it
   assert.equal(new Set(rules).size, rules.length, 'each rule once');
 });
 
+// Batch 16, breaker r2 B2 (latent: every worktree of this repository sits in .claude/worktrees): a session started from
+// the main checkout denied .claude/worktrees/** and no linked worktree git lists elsewhere, so one made outside kept its
+// company folder and records readable. Wrong implementation this catches: the listed worktree denied as given only, when
+// a link sits in the path its gitdir file names (its resolved form stays readable).
+test('breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const alias = `${root}-link`;
+  t.after(() => fs.rmSync(alias, { force: true }));
+  let viaLink = true;
+  try { fs.symlinkSync(root, alias); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; viaLink = false; } // Windows needs a privilege
+  const real = path.join(root, 'elsewhere', 'y');
+  const given = viaLink ? path.join(alias, 'elsewhere', 'y') : real;
+  worktree(given, 'y');
+  const rules = backends.readDenyRules(null, [], main);
+  for (const form of viaLink ? [given, real] : [real]) assert.ok(rules.includes(abs(form)) && rules.includes(abs(path.join(form, '**'))), `${form === given ? 'given' : 'resolved'}: the listed worktree`);
+  assert.ok(denies(rules, path.join(real, 'config', 'demo-company', 'directory.json')), 'its company folder');
+  assert.ok(!rules.includes(abs(x)) && !rules.includes(abs(path.join(x, '**'))), 'a worktree in .claude/worktrees gets no rule of its own');
+  assert.ok(denies(rules, path.join(x, 'progress.md')), 'it is denied by .claude/worktrees/**');
+  assert.ok(!denies(rules, path.join(main, 'CLAUDE.md')), 'the main checkout\'s runbooks stay readable');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

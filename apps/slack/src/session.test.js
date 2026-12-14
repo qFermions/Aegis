@@ -119,13 +119,15 @@ test('the wall: persist false, no Bash, the tool server with a typed file, the s
   const settings = JSON.parse(args[args.indexOf('--settings') + 1]);
   assert.ok(settings.hooks && settings.hooks.Stop, 'the shape hook');
   const deny = settings.permissions.deny;
-  const rule = (dir) => `Read(//${dir.replace(/^\/+/, '')}/**)`;
+  // the form the session writes: Claude Code matches a Windows path in its POSIX form (C:\x becomes /c/x)
+  const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase());
+  const rule = (dir) => `Read(//${posix(dir)}/**)`;
   for (const dir of [w.config.stateDir, w.a.guidesDir, w.b.guidesDir, path.join(w.root, 'att', 'cust-b')]) {
     assert.ok(deny.includes(rule(dir)), `${dir} denied as given`);
     assert.ok(deny.includes(rule(effectivePath(dir))), `${dir} denied as resolved`);
   }
   assert.ok(!deny.includes(rule(path.join(w.root, 'att', 'cust-a'))), 'the customer\'s own attachments stay readable');
-  const fileRule = (f) => `Read(//${f.replace(/^\/+/, '')})`;
+  const fileRule = (f) => `Read(//${posix(f)})`;
   for (const f of [w.a.directory.file, w.b.directory.file, w.config.configFile]) {
     assert.ok(deny.includes(fileRule(f)), `${f} denied as given`);
     assert.ok(deny.includes(fileRule(effectivePath(f))), `${f} denied as resolved`);

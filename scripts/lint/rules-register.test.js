@@ -13,6 +13,8 @@ const test = require('node:test');
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTER = 'docs/aegis/rules-register.md';
 const SOURCES = { CL: 'CLAUDE.md', AF: 'docs/aegis/answer-format.md' };
+// Batch 16, task 21: the Slack front door's rules (SL-<n>) cite its contract and the code that holds it.
+const SL_FILES = ['docs/aegis/slack/reply-contract.md', 'apps/slack/src/contract.js'];
 // The cases an example must not match: the judged dev set, the four lane dev sets, the
 // ticket corpora and the desk's own tickets.
 const CASE_FILES = [
@@ -21,6 +23,7 @@ const CASE_FILES = [
   ...['ms', 'gws', 'g2', 'g3'].map((c) => `scripts/eval/${c}-tickets.json`),
   'scripts/demo/customers/tickets.json',
   'scripts/demo/customers/tickets-messy.json',
+  'scripts/eval/thread/dev-threads.jsonl', // batch 16, task 21: the Slack thread cases
 ];
 const WINDOW = 6; // words an example may share with a case before it counts as that case
 
@@ -29,11 +32,14 @@ const lines = (text) => text.replace(/\r\n?/g, '\n').split('\n');
 const words = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 
 // One table row per rule: | id | instruction (file:line, "phrase") | who | why | where | review | example |
+// An SL row may hold more than one reference; refs is every one, and file, line and phrase are the first.
+const REF = /\((CLAUDE\.md|docs\/aegis\/answer-format\.md|docs\/aegis\/slack\/reply-contract\.md|apps\/slack\/src\/contract\.js):(\d+), "([^"]+)"\)/g;
 function parseRows(text) {
-  return lines(text).filter((l) => /^\|\s*(CL|AF)-/.test(l)).map((raw) => {
+  return lines(text).filter((l) => /^\|\s*(CL|AF|SL)-/.test(l)).map((raw) => {
     const cells = raw.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map((c) => c.trim());
-    const ref = /\((CLAUDE\.md|docs\/aegis\/answer-format\.md):(\d+), "([^"]+)"\)/.exec(cells[1] || '');
-    return { raw, cells, id: cells[0], file: ref && ref[1], line: ref && Number(ref[2]), phrase: ref && ref[3], example: cells[6] || '' };
+    const refs = [...(cells[1] || '').matchAll(REF)].map((m) => ({ file: m[1], line: Number(m[2]), phrase: m[3] }));
+    const ref = refs[0];
+    return { raw, cells, id: cells[0], refs, file: ref && ref.file, line: ref && ref.line, phrase: ref && ref.phrase, example: cells[6] || '' };
   });
 }
 
@@ -56,8 +62,13 @@ const checks = {
   idsMatchFiles(rows, src) {
     const af = lines(src[SOURCES.AF]); const out = [];
     for (const r of rows) {
-      const m = /^(CL|AF)-(\d+)(?:\.(\d+))?$/.exec(r.id);
-      if (!m) { out.push(`${r.id}: id is not CL-<n> or AF-<section>.<n>`); continue; }
+      const m = /^(CL|AF|SL)-(\d+)(?:\.(\d+))?$/.exec(r.id);
+      if (!m) { out.push(`${r.id}: id is not CL-<n>, AF-<section>.<n> or SL-<n>`); continue; }
+      if (m[1] === 'SL') {
+        for (const f of r.refs.map((x) => x.file)) if (!SL_FILES.includes(f)) out.push(`${r.id}: cites ${f}, expected one of ${SL_FILES.join(', ')}`);
+        if (m[3] !== undefined) out.push(`${r.id}: an SL id has no section`);
+        continue;
+      }
       if (r.file !== SOURCES[m[1]]) out.push(`${r.id}: cites ${r.file}, expected ${SOURCES[m[1]]}`);
       if (m[1] === 'CL' && m[3] !== undefined) out.push(`${r.id}: a CLAUDE.md id has no section`);
       if (m[1] === 'AF' && (m[3] === undefined || sectionOf(af, r.line) !== Number(m[2]))) out.push(`${r.id}: line ${r.line} sits in section ${sectionOf(af, r.line)}`);
@@ -67,9 +78,11 @@ const checks = {
   linesHoldPhrases(rows, src) {
     const out = [];
     for (const r of rows) {
-      const line = r.file && lines(src[r.file])[r.line - 1];
-      if (line === undefined) out.push(`${r.id}: ${r.file}:${r.line} does not exist`);
-      else if (!line.includes(r.phrase)) out.push(`${r.id}: ${r.file}:${r.line} does not hold "${r.phrase}"`);
+      for (const ref of r.refs.length ? r.refs : [r]) {
+        const line = ref.file && lines(src[ref.file])[ref.line - 1];
+        if (line === undefined) out.push(`${r.id}: ${ref.file}:${ref.line} does not exist`);
+        else if (!line.includes(ref.phrase)) out.push(`${r.id}: ${ref.file}:${ref.line} does not hold "${ref.phrase}"`);
+      }
     }
     return out;
   },
@@ -111,7 +124,7 @@ const checks = {
 
 function load() {
   const text = read(REGISTER);
-  const src = { [SOURCES.CL]: read(SOURCES.CL), [SOURCES.AF]: read(SOURCES.AF) };
+  const src = { [SOURCES.CL]: read(SOURCES.CL), [SOURCES.AF]: read(SOURCES.AF), ...Object.fromEntries(SL_FILES.map((f) => [f, read(f)])) };
   const cases = CASE_FILES.map((file) => ({ file, text: ` ${words(read(file)).join(' ')} ` }));
   return { text, rows: parseRows(text), src, cases };
 }
@@ -184,6 +197,24 @@ test('task 7: no example shares six words in a row with a dev, lane, corpus or d
   // wrong register: an example lifted from the judged dev set's first case
   const dev = JSON.parse(read(CASE_FILES[0]).split('\n')[0]).ticket;
   const r = rows[rows.length - 1]; const cells = [...r.cells]; cells[6] = dev;
+  assert.notDeepEqual(checks.examplesMatchNoCase(parseRows(mutateRow(text, r, `| ${cells.join(' | ')} |`)), cases), []);
+});
+
+// Batch 16, task 21. Wrong register it catches: the Slack front door's rule left out (no SL row); an SL row whose second
+// reference points at a line that no longer holds its words (only the first reference checked); an SL row that cites a
+// file outside the front door; and an SL example lifted from a Slack thread case (the thread cases not searched).
+test('task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case', () => {
+  const { text, rows, src, cases } = load();
+  const sl = rows.filter((r) => r.id.startsWith('SL-'));
+  assert.ok(sl.length > 0, 'an SL row');
+  assert.deepEqual([...checks.shape(sl), ...checks.idsMatchFiles(sl, src), ...checks.linesHoldPhrases(sl, src), ...checks.examplesMatchNoCase(sl, cases)], []);
+  const r = sl.find((x) => x.refs.length > 1);
+  assert.ok(r, 'an SL row with two references');
+  const last = r.refs[r.refs.length - 1];
+  assert.notDeepEqual(checks.linesHoldPhrases(parseRows(mutateRow(text, r, r.raw.replace(`${last.file}:${last.line},`, `${last.file}:${last.line + 1},`))), src), []);
+  assert.notDeepEqual(checks.idsMatchFiles(parseRows(mutateRow(text, r, r.raw.replace(`(${r.file}:`, '(CLAUDE.md:'))), src), []);
+  const thread = words(read('scripts/eval/thread/dev-threads.jsonl').split('\n')[0]).slice(10, 22).join(' ');
+  const cells = [...r.cells]; cells[6] = thread;
   assert.notDeepEqual(checks.examplesMatchNoCase(parseRows(mutateRow(text, r, `| ${cells.join(' | ')} |`)), cases), []);
 });
 

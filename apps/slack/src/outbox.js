@@ -93,15 +93,17 @@ class Outbox {
     return d;
   }
 
-  // A person's change: refused while the draft's lock file is there (code review r1 F5), as a post in flight would find
-  // the draft changed after its reply went out, and a held post is looked at in its thread and cleared first.
-  // shortcut: the lock is checked, not taken, so a post that starts between the check and the write still races it; take
-  // the lock here if that is ever seen.
+  // A person's change holds the draft's lock file for its read, change and write (breaker r4 R): refused while a post or
+  // another person's change holds it (code review r1 F5: a post in flight would find the draft changed after its reply
+  // went out, and a held post is looked at in its thread and cleared first), and its own lock removed when it ends.
   personChange(id, from, apply) {
-    return this.change(id, from, (d) => {
-      if (fs.existsSync(this.lockFile(d.id))) throw new OutboxError(`draft ${d.id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${d.id} --by <name>`);
-      return apply(d);
-    });
+    if (!this.get(id)) throw new OutboxError(`no draft with id ${String(id).slice(0, 40)}`); // before a lock file is named by it
+    let unlock;
+    try { unlock = this.lock(id, ' change'); } catch (e) {
+      if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
+      throw e;
+    }
+    try { return this.change(id, from, apply); } finally { unlock(); }
   }
 
   edit(id, { askerReply, itNote } = {}, by) {
@@ -132,15 +134,33 @@ class Outbox {
 
   lockFile(id) { return path.join(this.dir, `${id}.posting`); }
 
-  // One post of a draft at a time: a lock file beside it, made only when none is there (O_EXCL, so two processes cannot
-  // both make it). Returns the function that removes it.
-  lockPost(id) {
+  // One post or one person's change of a draft at a time: a lock file beside it, made only when none is there (O_EXCL, so
+  // two processes cannot both make it), naming the process and, for a change, the word change. Returns the function that
+  // removes it.
+  lock(id, what = '') {
     const lock = this.lockFile(id);
-    try { fs.writeFileSync(lock, `${new Date().toISOString()} pid ${process.pid}\n`, { flag: 'wx', mode: 0o600 }); } catch (e) {
-      if (e.code === 'EEXIST') throw new OutboxError(`draft ${id} is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if the reply is not there, run review clear ${id} --by <name> and post again`);
+    fs.writeFileSync(lock, `${new Date().toISOString()} pid ${process.pid}${what}\n`, { flag: 'wx', mode: 0o600 });
+    return () => fs.rmSync(lock, { force: true });
+  }
+
+  lockPost(id) {
+    try { return this.lock(id); } catch (e) {
+      if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if the reply is not there, run review clear ${id} --by <name> and post again`);
       throw e;
     }
-    return () => fs.rmSync(lock, { force: true });
+  }
+
+  // The refusal when a person's change holds the draft's lock, or '' when a post does (or the lock is gone). A change whose
+  // process is gone was cut: its write is all or nothing, so the draft is as it was or as that change left it, and a
+  // person frees it with review clear. Not taken over by the next change: two runs that both found it gone could each
+  // remove the lock the other just made.
+  heldByChange(id) {
+    let text = '';
+    try { text = fs.readFileSync(this.lockFile(id), 'utf8'); } catch { return ''; }
+    if (!/ change\n$/.test(text)) return '';
+    const running = this.postingProcess(id);
+    return running ? `draft ${id} is being changed by a person now (process ${running}): try again once that change ends`
+      : `draft ${id} is held by a person's change that was cut before it ended: look at it with review show ${id}, then run review clear ${id} --by <name> and try again`;
   }
 
   // A post that failed after it may have reached Slack: the draft is marked until a person looked in its thread and
@@ -173,8 +193,10 @@ class Outbox {
     const d = this.get(id);
     if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
     const running = d && !d.postUnclear ? this.postingProcess(id) : null;
+    const changeHeld = this.heldByChange(id);
+    if (running && changeHeld) throw new OutboxError(changeHeld);
     if (running) throw new OutboxError(`draft ${id} is being posted now by process ${running}: wait for that post to end; it marks the draft posted, or post unclear. If process ${running} is the Slack app and it logged this draft as held, stop the app first`);
-    const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: 'cleared after a look in the thread' }; });
+    const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: changeHeld ? 'cleared the lock of a cut change' : 'cleared after a look in the thread' }; });
     fs.rmSync(this.lockFile(id), { force: true });
     return cleared;
   }

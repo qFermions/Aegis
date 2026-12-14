@@ -56,7 +56,8 @@ const STATE = /\b(?:enrolled|unenrolled|re-?enrolled|enrol(?:l)?ments?|last (?:c
 const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s+|still\s+|now\s+|already\s+)?(?:(?:listed|registered|known)\s+)?in\s+(?:[Jj]amf|JAMF|Fleet)\b/;
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
-const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw)\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
+// breaker round 1 of batch 16, C5: "turned up" (not "turned up nothing" or "no ...") and "agrees" report a read too
+const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
 const ACTOR = /\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged)\b/i;
 // a read in the passive, or by a named team or tool; the names are case-sensitive, so "it checked in" is not IT
 const READ_VERB = String.raw`(?:checked(?![- ]in\b)|looked(?: up| at| into)?|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled(?: up)?|found|searched|ran|tested|scanned|pinged)`;

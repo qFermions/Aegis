@@ -338,10 +338,16 @@ function doneParticiple() {
 }
 const PLAN_CLAUSE = /\b(?:once|when|after|until|if|as soon as)\b/i;
 const squashed = (t) => String(t).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+// breaker round 3 of batch 16, K3: Slack markup (*bold*, _italic_, `code`, a stray mark) comes off the words it wraps,
+// keeping them ("We _reset_ your password"); an underscore inside a word stays ([FIRST_NAME]), and so does a code span
+// between a noun's "'s" and the noun it names ("the lockfile's `resolved` line"). Times are read as written (CLOCKS).
+const NAMED_CODE = String.raw`(?<=\b(?!(?:it|that|this|what|there|here|he|she|who|everything|something|nothing|everyone|someone)')[a-z0-9-]+'s )\x60[^\x60]+\x60(?= (?!(?:now|again|too|then|and|so|but|for|by|on|off|in|out|back|up|already|also|just|all|since|finally)\b|[a-z]+ly\b)[a-z])`;
+const MARKUP = new RegExp(String.raw`(${NAMED_CODE})|[*\x60]+|(?<![a-z0-9])_+|_+(?![a-z0-9])`, 'g');
+const unwrapped = (text) => text.replace(MARKUP, (m, named) => named || '');
 function userMessageProblems(message, ticket = '') {
   const text = squashed(message);
   const found = [];
-  for (const sentence of sentences(text)) {
+  for (const sentence of sentences(unwrapped(text))) {
     for (const clause of sentence.split(/[;,:]|\s-\s/)) {
       // a phrase is a plan only when a plan word comes before it in its clause ("once it has been approved"); a
       // claim before the plan word is still a claim (code review round 1 of batch 9, finding 5)

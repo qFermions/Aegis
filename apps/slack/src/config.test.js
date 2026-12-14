@@ -211,6 +211,18 @@ test('a company customer keeps every check of the config', () => {
   assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
 });
 
+// Batch 16, breaker r1 W2. Wrong implementation it catches: devices files never compared across companies (the code
+// before this fix: only directory files were), or compared as typed, so company B's devices.json kept as a link to
+// company A's loads and B's fake MDM serves A's device records into B's prompt, lookups and IT note.
+test('breaker r1 W2: two companies with one devices file, reached through a link, are refused at load', () => {
+  const { file } = companies((c, root, { a, b }) => {
+    fs.rmSync(path.join(b, 'devices.json'));
+    fs.symlinkSync(path.join(a, 'devices.json'), path.join(b, 'devices.json'));
+    return c;
+  });
+  assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && /same devices file/.test(e.message));
+});
+
 // Code review r1 F1. Wrong implementation it catches: devices settings never compared across customers, so customer B set
 // up with customer A's envPrefix reads A's Jamf or Fleet credentials, or with A's host in other letter case reaches A's
 // tenant; and an envPrefix whose shape is checked only at lookup time, so a config that can read no device loads silently.

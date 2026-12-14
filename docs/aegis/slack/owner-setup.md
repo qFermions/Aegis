@@ -200,9 +200,11 @@ Setting `"autoPost": true` in the config does not turn it on. The app refuses to
 "slack_auto_post": { "owner_allowed": false, "decided_by": null, "decided_on": null, ... }
 ```
 
-What the edit would mean: changing `owner_allowed` to `true` and filling `decided_by` (your name) and `decided_on` (the
-date) lets the app post every draft whose checks found no problem, in the asker's thread and the IT channel, with no
-person reading it first. A draft with a problem still waits. You would be accountable for every text it posts that
+What the edit would mean: changing `owner_allowed` to `true`, naming one test workspace in `workspace` (its team id),
+and filling `decided_by` (your name) and `decided_on` (the date) lets the app post every draft whose checks found no
+problem, for a customer in that one workspace, in the asker's thread and the IT channel, with no person reading it
+first. A draft with a problem, or of any other workspace, still waits. The exact line, and how to turn it off, are in
+`charter-decision.md` beside this page. You would be accountable for every text it posts that
 way. The change is a commit to this repository, so it is reviewed like any other change. For the first test, leave it
 as it is.
 

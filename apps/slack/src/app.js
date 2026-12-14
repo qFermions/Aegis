@@ -10,8 +10,9 @@
 // For each new message: protect() on its text and on every file name (a credential stops the turn, nothing is stored or
 // sent; emails and phone numbers become placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
 // fetched into a folder of this customer's own, one sealed session (session.js), and a draft in the outbox. Nothing is
-// posted unless config.autoPost is on, which createApp refuses before anything else unless the owner's charter allows it;
-// even then a post goes through postDraft, which checks the charter again and never posts a draft with problems.
+// posted unless config.autoPost is on, which createApp refuses before anything else unless the owner's charter allows it
+// in the workspace of every configured customer; even then a post goes through postDraft, which checks the charter again
+// for that customer's team and never posts a draft with problems.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,7 +23,7 @@ const backends = require('../../../scripts/eval/judged/backends.js');
 const { protect } = require('../../../scripts/ask-aegis.js');
 const { makeTempDir } = require('../../../scripts/temp-dir.js');
 const { customerForTeam } = require('./config.js');
-const { requireAutoPostAllowed } = require('./charter.js');
+const { requireAutoPostForCustomers } = require('./charter.js');
 const { threadKey, ThreadStore } = require('./threads.js');
 const { Outbox } = require('./outbox.js');
 const { runTurn } = require('./session.js');
@@ -55,7 +56,7 @@ function timingsOf({ received, lookupsAt = null, lookupsDone = null, answered = 
 function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const now = deps.now || Date.now;
   // the switch first: no App, receiver or folder exists when it refuses
-  if (config.autoPost) requireAutoPostAllowed(repoRoot);
+  if (config.autoPost) requireAutoPostForCustomers(repoRoot, config.customers);
   const adapter = (name, file) => deps[name] || require(file)[name];
   const runLookups = adapter('runLookups', './lookups.js');
   const guidesFor = adapter('guidesFor', './guides.js');

@@ -1,0 +1,49 @@
+// p1 (F1 neighbours): readDenyRules on invented fixtures under the scratch folder, matched with node's
+// path.posix.matchesGlob as session.test.js does. Each spelling is a path that opens the same file on this Mac.
+// Invented companies and files only; nothing outside the scratch folder is written.
+const fs = require('fs'); const path = require('path'); const os = require('os');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { readDenyRules } = require(W + '/scripts/eval/judged/backends.js');
+const S = fs.realpathSync(__dirname);
+const FX = fs.mkdtempSync(path.join(S, 'fx1-'));
+const w = (f, t = 'x') => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
+// a simulated repository (outside any dot folder), the state folder, two company folders, a config, attachments
+const repo = path.join(FX, 'repo'); fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+const progress = w(path.join(repo, 'progress.md')); const evid = w(path.join(repo, 'docs/aegis/x/evidence/y.md'));
+const state = path.join(FX, 'state'); const thread = w(path.join(state, 'threads/T0ACME-C0ACMEHELP-1.1.json'));
+const acme = path.join(FX, 'acme'); const dirA = w(path.join(acme, 'directory.json')); const pageA = w(path.join(acme, 'guides/vpn.md'));
+const bravo = path.join(FX, 'bravo'); w(path.join(bravo, 'guides/x.md'));
+const config = w(path.join(FX, 'config.json'));
+const attach = path.join(FX, 'attach'); const imgA = w(path.join(attach, 'acme/turn-abc123/1-shot.png'));
+// simulated volumes folder: entries a /Volumes could hold
+const V = path.join(FX, 'vols'); const AUX = path.join(FX, 'aux'); fs.mkdirSync(V); fs.mkdirSync(AUX);
+fs.symlinkSync('/', path.join(V, 'boot'));                       // the named form: real path /
+fs.symlinkSync(path.join(V, 'boot'), path.join(V, 'hop2'));      // two links to /
+fs.symlinkSync('/', path.join(AUX, 'l1')); fs.symlinkSync(path.join(AUX, 'l1'), path.join(V, 'hop3')); // through a link outside
+fs.symlinkSync('/System/Volumes/Data', path.join(V, 'data'));    // the data volume root (a firmlink root), not /
+fs.symlinkSync('/private', path.join(V, 'priv'));                // a folder above /private/tmp
+const caseDirs = [state, path.join(acme, 'guides'), path.join(bravo, 'guides'), acme, bravo, path.join(attach, 'acme')];
+const files = [dirA, path.join(bravo, 'directory.json'), config];
+const rules = readDenyRules(state, caseDirs, repo, files, V);
+const denied = (f) => rules.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+const opens = (f) => { try { fs.statSync(f); return true; } catch { return false; } };
+const tmpForm = (p) => p.replace(/^\/private\/tmp\//, '/tmp/');
+const rows = [];
+const check = (label, f) => rows.push(`${denied(f) ? 'denied ' : 'READABLE'} opens=${opens(f)}  ${label}: ${f.split(FX).join('<fx>')}`);
+for (const [name, t] of [['A thread record', thread], ['A directory', dirA], ['A guide page', pageA], ['config', config], ['A attachment', imgA], ['repo progress.md', progress], ['repo evidence (glob suffix)', evid]]) {
+  check(`${name}, as given (/private/tmp)`, t);
+  check(`${name}, /tmp link`, tmpForm(t));
+  check(`${name}, vols/boot (-> /)`, path.join(V, 'boot') + t);
+  check(`${name}, vols/hop2 (-> vols/boot -> /)`, path.join(V, 'hop2') + t);
+  check(`${name}, vols/hop3 (-> aux/l1 -> /)`, path.join(V, 'hop3') + t);
+  check(`${name}, vols/boot + /tmp link inside`, path.join(V, 'boot') + tmpForm(t));
+  check(`${name}, vols/data (-> /System/Volumes/Data)`, path.join(V, 'data') + t);
+  check(`${name}, vols/priv (-> /private)`, path.join(V, 'priv') + t.replace(/^\/private/, ''));
+}
+// the repository given in its /tmp spelling (a link prefix) with glob-suffix rules
+const rules2 = readDenyRules(tmpForm(state), [], tmpForm(repo), [], V);
+const denied2 = (f) => rules2.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+for (const f of [evid, tmpForm(evid), progress, tmpForm(progress)]) rows.push(`${denied2(f) ? 'denied ' : 'READABLE'} [repo given as /tmp] ${f.split(FX).join('<fx>')}`);
+console.log(`node ${process.version}, platform ${process.platform}, os.tmpdir() ${os.tmpdir().split(S).join('<S>')}, rules ${rules.length}`);
+console.log(rows.join('\n'));
+fs.writeFileSync(path.join(S, 'p1-deny-rules.txt'), rules.map((r) => r.split(FX).join('<fx>')).join('\n') + '\n');

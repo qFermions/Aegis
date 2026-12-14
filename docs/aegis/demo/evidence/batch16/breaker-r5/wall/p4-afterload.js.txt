@@ -1,0 +1,72 @@
+// p4 (F3 neighbours): a clean load, one change after it, then the turn's own readers: guidesFor().find and runLookups.
+// Invented companies under the scratch folder only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { guidesFor } = require(W + '/apps/slack/src/guides.js');
+const { runLookups } = require(W + '/apps/slack/src/lookups.js');
+const { ThreadStore } = require(W + '/apps/slack/src/threads.js');
+const S = fs.realpathSync(__dirname);
+const mk = (ROOT, name, id, team, ch, it, page, person) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides/howto'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id}-only-setup: invented ${id} runs invented-sso-${id}`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), JSON.stringify(person)); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} }));
+  if (page) fs.writeFileSync(path.join(at, 'guides/howto/vpn.md'), page); return at; };
+const fixture = (tag) => {
+  const ROOT = fs.mkdtempSync(path.join(S, `fx4${tag}-`));
+  const A = mk(ROOT, 'acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', '# VPN\ninvented-acme-only vpn steps\n', { U0ACME01: { account: 'ash@[@Aegion_DOMAIN]', display: 'AcmeAsh', deviceSerials: [] } });
+  const B = mk(ROOT, 'bravo', 'bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', null, { U0BRAVO01: { account: 'birch@[@Aegion_DOMAIN]', display: 'BravoBirch', deviceSerials: [] } });
+  fs.mkdirSync(path.join(ROOT, 'state'));
+  const file = path.join(ROOT, 'config.json'); fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(ROOT, 'state'), customers: [{ company: A }, { company: B }] }));
+  const config = loadConfig(file);
+  return { ROOT, A, B, file, config, acme: config.customers[0], bravo: config.customers[1] };
+};
+const search = (c, words) => { try { return JSON.stringify(guidesFor(c).find(words)); } catch (e) { return 'refused: ' + e.message; } };
+const look = async (c, id) => { try { const r = await runLookups({ customer: c, slackUserId: id }, c.company.lookupDeps); return JSON.stringify(r.log.map((e) => e.summary)); } catch (e) { return (e.refused ? 'REFUSED (problem): ' : 'error: ') + e.message; } };
+(async () => {
+  { // 4.1 A's company.json moved into B's guides as a text page
+    const fx = fixture('a'); fs.renameSync(path.join(fx.A, 'company.json'), path.join(fx.B, 'guides', 'setup.md'));
+    console.log('4.1 A/company.json renamed to B/guides/setup.md; bravo search "sso":', search(fx.bravo, ['sso', 'setup']));
+  }
+  { // 4.2 a subfolder of A's guides (not the guides folder itself) moved into B's guides
+    const fx = fixture('b'); fs.renameSync(path.join(fx.A, 'guides', 'howto'), path.join(fx.B, 'guides', 'howto-from-a'));
+    console.log('4.2 A/guides/howto renamed to B/guides/howto-from-a; bravo search "vpn":', search(fx.bravo, ['vpn']));
+  }
+  { // 4.3 A's thread record moved into B's guides as a text page
+    const fx = fixture('c'); const store = new ThreadStore(fx.config.stateDir);
+    store.appendAsker('T0ACME:C0ACMEHELP:1700000000.000100', { ts: '1700000000.000100', user: 'U0ACME01', text: 'invented-acme-question about printer-acme-7' });
+    const rec = fs.readdirSync(path.join(fx.config.stateDir, 'threads'))[0];
+    fs.renameSync(path.join(fx.config.stateDir, 'threads', rec), path.join(fx.B, 'guides', 'notes.txt'));
+    console.log('4.3 A thread record renamed to B/guides/notes.txt; bravo search "printer":', search(fx.bravo, ['printer']));
+  }
+  { // 4.4 the state folder's threads subfolder moved into B's guides (the state folder itself is refused by identity)
+    const fx = fixture('d'); const store = new ThreadStore(fx.config.stateDir);
+    store.appendAsker('T0ACME:C0ACMEHELP:1700000000.000200', { ts: '1700000000.000200', user: 'U0ACME01', text: 'invented-acme-question two' });
+    fs.renameSync(path.join(fx.config.stateDir, 'threads'), path.join(fx.B, 'guides', 'threads'));
+    console.log('4.4 state/threads renamed to B/guides/threads (files are .json, not read); bravo search "question":', search(fx.bravo, ['question']));
+  }
+  { // 4.5 A's directory hard-linked into B's guides, then A's own name removed (nlink back to 1)
+    const fx = fixture('e'); fs.linkSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'guides', 'people.txt')); fs.rmSync(path.join(fx.A, 'directory.json'));
+    console.log('4.5 A/directory.json hard-linked to B/guides/people.txt, A name removed; bravo search "acmeash":', search(fx.bravo, ['acmeash']));
+  }
+  { // 4.6 B's directory replaced by a hard link to A's, then A's own name removed (nlink 1 again)
+    const fx = fixture('f'); fs.rmSync(path.join(fx.B, 'directory.json')); fs.linkSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'directory.json')); fs.rmSync(path.join(fx.A, 'directory.json'));
+    console.log('4.6 B/directory.json is A\'s file (hard link, A name removed): bravo lookup U0ACME01:', await look(fx.bravo, 'U0ACME01'));
+  }
+  { // 4.7 B's company folder renamed away and a new folder made at its path holding B's own files moved back (the
+    // directory file keeps its inode): lookups by identity hold; does the guide search notice its folder changed?
+    const fx = fixture('g'); fs.renameSync(fx.B, fx.B + '-old'); fs.mkdirSync(fx.B);
+    for (const n of ['directory.json', 'company.json', 'devices.json']) fs.renameSync(path.join(fx.B + '-old', n), path.join(fx.B, n));
+    fs.renameSync(path.join(fx.A, 'guides'), path.join(fx.B, 'guides'));
+    console.log('4.7 B company folder made again, B files moved back, A/guides moved in as B/guides: bravo search "vpn":', search(fx.bravo, ['vpn']), '| bravo lookup U0BRAVO01:', await look(fx.bravo, 'U0BRAVO01'));
+  }
+  { // 4.8 A's directory saved by rename (an editor's save: new inode, A's lookups now refused) and that new file moved
+    // into B's guides as a page (reduces to the known "copied" case)
+    const fx = fixture('h'); const a = path.join(fx.A, 'directory.json'); fs.writeFileSync(a + '.tmp', fs.readFileSync(a)); fs.renameSync(a + '.tmp', a);
+    fs.renameSync(a, path.join(fx.B, 'guides', 'people.txt'));
+    console.log('4.8 A/directory.json saved by rename, then moved to B/guides/people.txt; bravo search "acmeash":', search(fx.bravo, ['acmeash']));
+  }
+  { // 4.9 control: A's directory moved into B's guides as text (the round 4 form): skipped
+    const fx = fixture('i'); fs.renameSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'guides', 'people.txt'));
+    console.log('4.9 control, A/directory.json renamed to B/guides/people.txt; bravo search "acmeash":', search(fx.bravo, ['acmeash']));
+  }
+})().catch((e) => { console.error('probe error', e); process.exitCode = 1; });

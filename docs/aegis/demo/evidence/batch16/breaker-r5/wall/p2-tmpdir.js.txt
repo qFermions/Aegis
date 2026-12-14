@@ -1,0 +1,34 @@
+// p2 (F1 neighbours, temp folders): the shape state folder another session keeps its last full answer in, under a
+// TMPDIR that is a link two hops deep, and under the Mac's per-user temp folder when TMPDIR names another folder.
+// Run as: TMPDIR=<S>/tl1 node p2-tmpdir.js   (tl1 -> tl2 -> treal, made below before the child starts)
+const fs = require('fs'); const path = require('path'); const os = require('os'); const cp = require('child_process');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const S = fs.realpathSync(__dirname);
+if (!process.env.P2_CHILD) {
+  const FX = fs.mkdtempSync(path.join(S, 'fx2-'));
+  fs.mkdirSync(path.join(FX, 'treal/aegis-shape-AAAAAA'), { recursive: true });
+  fs.writeFileSync(path.join(FX, 'treal/aegis-shape-AAAAAA/state.json'), '{"answer":"invented last answer of another session"}');
+  fs.symlinkSync(path.join(FX, 'treal'), path.join(FX, 'tl2'));
+  fs.symlinkSync(path.join(FX, 'tl2'), path.join(FX, 'tl1'));
+  const run = (tmpdir, label) => console.log(`-- ${label}\n` + cp.execFileSync(process.execPath, [__filename], { env: { ...process.env, TMPDIR: tmpdir, P2_CHILD: FX } }).toString().split(FX).join('<fx>'));
+  run(path.join(FX, 'tl1'), 'TMPDIR = tl1 (-> tl2 -> treal)');
+  run(path.join(S, 'tmp'), 'TMPDIR = the scratch tmp folder (not the per-user default)');
+  return;
+}
+const FX = process.env.P2_CHILD;
+const { readDenyRules } = require(W + '/scripts/eval/judged/backends.js');
+const rules = readDenyRules(null, [], path.join(FX, 'repo'), [], path.join(FX, 'novols'));
+const denied = (f) => rules.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+const opens = (f) => { try { fs.statSync(f); return true; } catch { return false; } };
+const t = (p) => p.replace(/^\/private\/tmp\//, '/tmp/');
+console.log(`os.tmpdir() = ${os.tmpdir()}`);
+for (const base of ['tl1', 'tl2', 'treal']) for (const form of [(x) => x, t]) {
+  const f = form(path.join(FX, base, 'aegis-shape-AAAAAA/state.json'));
+  console.log(`${denied(f) ? 'denied ' : 'READABLE'} opens=${opens(f)} ${f}`);
+}
+// the per-user temp folder macOS gives a login session (getconf DARWIN_USER_TEMP_DIR), where a CLI session started from a
+// terminal makes its shape folder; only the path is matched here, no file is made there
+const userTmp = cp.execFileSync('getconf', ['DARWIN_USER_TEMP_DIR']).toString().trim().replace(/\/$/, '');
+for (const f of [path.join(userTmp, 'aegis-shape-BBBBBB/state.json'), path.join(fs.realpathSync(userTmp), 'aegis-shape-BBBBBB/state.json')]) {
+  console.log(`${denied(f) ? 'denied ' : 'READABLE'} (path only) per-user temp: ${f.replace(/folders\/[^/]+\/[^/]+\//, 'folders/<x>/<y>/')}`);
+}

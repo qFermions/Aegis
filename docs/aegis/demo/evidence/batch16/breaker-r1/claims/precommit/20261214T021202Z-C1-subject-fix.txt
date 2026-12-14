@@ -1,0 +1,8 @@
+staged for commit "C1-subject-fix" on wip/b16-br1-claims at parent 5d2735b3:
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C1-subject-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C1-subject-green.txt
+M	scripts/demo/answer.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

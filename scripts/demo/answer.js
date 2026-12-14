@@ -303,10 +303,11 @@ function doneParticiple() {
     const words = [...CHANGE_STEMS.map(past), 'reset', 'given', 'fixed', 'resolved', 'blocked', 'retired', 'enrolled', 'unenrolled', 'signed out', 'set up', 'turned on', 'turned off', 'done', 'undone', 'sorted', 'wiped', 'locked', 'unlocked', 'added', 'granted'];
     const alt = (list) => [...new Set(list)].sort((x, y) => y.length - x.length).join('|');
     // breaker round 1 of batch 16, C1: "'s been" and "'ve been" too, and a "re-" form ("re-enabled"). The bare
-    // passive ("was reset") only for a remedy: "was added", "removed" or "changed" name a cause as often as a fix in the
-    // recorded answers ("before the record was added")
+    // passive ("was reset") only for a remedy, and only of a password, account, MFA or access: "was added" names a cause
+    // as often as a fix in the recorded answers ("before the record was added"), and "the connection was reset" or
+    // "service was restored" is an error or an outage report
     const REMEDY = ['reset', 'unlocked', 'unblocked', 'unsuspended', 'restored', 'reactivated', 'reenabled', 're-enabled'];
-    participle = new RegExp(`(?:\\b(?:has|have)|'s|'ve) (?:now |already |just )?been (?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b(?:was|were)(?: now| already| just)? (?:${alt(REMEDY)})\\b`, 'i');
+    participle = new RegExp(`(?:\\b(?:has|have)|'s|'ve) (?:now |already |just )?been (?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b(?:passwords?|passcodes?|pins?|accounts?|mfa|authenticators?|access|permissions?|sign-ins?) (?:was|were)(?: now| already| just)? (?:${alt(REMEDY)})\\b`, 'i');
   }
   return participle;
 }

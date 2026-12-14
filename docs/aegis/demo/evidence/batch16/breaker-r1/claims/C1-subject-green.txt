@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern=breaker r1 C1 apps/slack/src/contract.test.js
+(at 5d2735b3 on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (34.047125ms)
+✔ (other) breaker r1 C1: the passive past is a done claim only of a password, account, MFA or access; an error or an outage report passes (0.760125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.906875
+exit 0

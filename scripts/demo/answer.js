@@ -276,7 +276,12 @@ const DONE_CLAIMS = [
   /\byou now have\b/i,
   /\byou(?:'re| are) (?:now |all )?back (?:in|on)\b/i,
   /\b(?:is|are|'s|'re) (?:now |all )?(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b/i,
-  /\b(?:we|I|IT|Aegis)(?:'ve| have| has)? (?:just |now |already )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
+  // breaker round 1 of batch 16, C2: "the team" or "our team" (not the asker's own) as the actor, and "gone ahead and"
+  /(?:\b(?:we|I|IT|Aegis)|(?<!\byour )\bteam)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
+  // C2: three more verbs, with no IT in the actor list: the text is lowercased, so IT would read "it cleared on its own"
+  /(?:\b(?:we|I|Aegis)|(?<!\byour )\bteam)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b/i,
+  // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
+  /\b(?:access|account|permissions?) (?:is|are|'s|'re) (?:now |all )?back\b/i,
 ];
 const DECIDED_ACTION = /\b(?:we|I|IT)(?:'ll| will| are going to| is going to|'re going to|'m going to) (?:now |then |also |first |just )?(?:lock|wipe|erase|reset|disable|delete|remove|suspend|block|revoke|re-?register|sign you out)\b/i;
 const CLOCKS = [

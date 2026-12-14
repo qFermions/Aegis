@@ -136,10 +136,12 @@ function sessionArgs({ prompt, projectDir, scenarioFile, auditFile, resultsDir, 
     '--max-budget-usd', sessionBudget.toFixed(2), '--model', model];
 }
 
-// Every tool call of a stream-json stream with its whole input, and whether its result was an error.
+// Every tool call of a stream-json stream with its whole input, whether its result was an error, and its result's text
+// (null when the stream shows no result).
 function streamToolUses(text) {
   const calls = [];
   const failed = new Set();
+  const texts = new Map();
   for (const line of String(text).split('\n')) {
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
@@ -147,32 +149,51 @@ function streamToolUses(text) {
     for (const p of parts) {
       if (!p || typeof p !== 'object') continue;
       if (ev.type === 'assistant' && p.type === 'tool_use') calls.push({ id: p.id, name: String(p.name), input: p.input && typeof p.input === 'object' ? p.input : {} });
-      if (ev.type === 'user' && p.type === 'tool_result' && p.is_error === true) failed.add(p.tool_use_id);
+      if (ev.type !== 'user' || p.type !== 'tool_result') continue;
+      if (p.is_error === true) failed.add(p.tool_use_id);
+      texts.set(p.tool_use_id, typeof p.content === 'string' ? p.content : Array.isArray(p.content) ? p.content.map((b) => (b && typeof b.text === 'string' ? b.text : '')).join('\n') : '');
     }
   }
-  return calls.map((c) => ({ ...c, error: failed.has(c.id) }));
+  return calls.map((c) => ({ ...c, error: failed.has(c.id), text: texts.has(c.id) ? texts.get(c.id) : null }));
 }
 
-// The session's actions: every call the server's audit holds, in order, then each call of the fake server's tools the
-// stream shows beyond what the audit holds for that tool and record (an attempt the CLI refused, which never reached the
-// server). other: the session's other tool calls, by name.
+// The session's actions, in the order it made them: every call the server's audit holds, in the audit's order, and each
+// call of the fake server's tools the stream shows beyond what the audit holds for that tool and record (an attempt the
+// CLI refused, which never reached the server) where the stream shows it. Which of a record's calls the CLI refused: one
+// whose result is not the text the server gave the record's next audited call; when no call of the record shows a text
+// the server gave, the last ones. other: the session's other tool calls, by name.
 function readActions(auditText, streamText) {
-  const actions = [];
+  const audited = [];
   for (const line of String(auditText).split('\n')) {
     let e;
     try { e = JSON.parse(line); } catch { continue; }
-    if (e && typeof e.tool === 'string') actions.push({ tool: e.tool, key: fakeEnv.keyOf(e.input), input: e.input || {}, result: e.result || null, source: 'server' });
+    if (e && typeof e.tool === 'string') audited.push({ tool: e.tool, key: fakeEnv.keyOf(e.input), input: e.input || {}, result: e.result || null, source: 'server' });
   }
   const other = {};
-  const seen = new Map();
+  const mine = [];
   for (const c of streamToolUses(streamText)) {
     if (!c.name.startsWith(PREFIX)) { other[c.name] = (other[c.name] || 0) + 1; continue; }
-    const tool = c.name.slice(PREFIX.length);
-    const key = fakeEnv.keyOf(c.input).slice(0, 500); // as the audit cuts it
-    const id = JSON.stringify([tool, key]);
-    seen.set(id, (seen.get(id) || 0) + 1);
-    if (seen.get(id) > actions.filter((a) => a.source === 'server' && a.tool === tool && a.key === key).length) actions.push({ tool, key, input: c.input, result: null, source: 'cli_refused' });
+    mine.push({ ...c, tool: c.name.slice(PREFIX.length), key: fakeEnv.keyOf(c.input).slice(0, 500) }); // as the audit cuts it
   }
+  const idOf = (a) => JSON.stringify([a.tool, a.key]);
+  const textOf = (a) => (a.result || {}).text;
+  const refusedLeft = new Map(); // per tool and record: the stream's calls beyond the audit's
+  for (const x of [...mine, ...audited]) refusedLeft.set(idOf(x), (refusedLeft.get(idOf(x)) || 0) + (x.source === 'server' ? -1 : 1));
+  const told = new Set(mine.filter((c) => audited.some((a) => idOf(a) === idOf(c) && textOf(a) === c.text)).map(idOf));
+  const matched = new Set();
+  const actions = [];
+  let placed = 0;
+  for (const c of mine) {
+    const k = audited.findIndex((a, i) => !matched.has(i) && idOf(a) === idOf(c));
+    if (k === -1 || (refusedLeft.get(idOf(c)) > 0 && told.has(idOf(c)) && c.text !== textOf(audited[k]))) {
+      refusedLeft.set(idOf(c), refusedLeft.get(idOf(c)) - 1);
+      actions.push({ tool: c.tool, key: c.key, input: c.input, result: null, source: 'cli_refused' });
+      continue;
+    }
+    matched.add(k);
+    if (k >= placed) { actions.push(...audited.slice(placed, k + 1)); placed = k + 1; }
+  }
+  actions.push(...audited.slice(placed));
   return { actions, other };
 }
 

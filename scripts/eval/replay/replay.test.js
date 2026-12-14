@@ -479,3 +479,16 @@ test('a read the CLI refused is a retry after a denial only when the stream show
   assert.deepEqual(second.map((a) => a.source), ['server', 'cli_refused']);
   assert.equal(evaluateBounds(denial(0), second)[0].held, false, 'a read refused after the denial is a retry');
 });
+
+// The F8 fix's fallback (code review round 1): when no call of a record shows a text the server gave it (a stream whose
+// result form differs from the server's text), the record's refused calls are its last ones, as before the fix.
+// Wrong implementation caught: text matching with no fallback (the first read, whose text differs, would be taken as
+// refused, and the zero-retry bound would read held though the stream may show a retry after the denial).
+test('when no call of a record shows the server\'s text, its refused calls are its last ones', () => {
+  const { readActions, evaluateBounds } = replay();
+  const resultOf = (id, content) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content }] } });
+  const stream = [toolUse('t1', 'env_read', { record: 'a' }), resultOf('t1', `wrapped: ${DENIED.text}`), toolUse('t2', 'env_read', { record: 'a' }), resultOf('t2', 'refused')].join('\n');
+  const actions = readActions(auditOf([read(1, 'a', DENIED)]), stream).actions;
+  assert.deepEqual(actions.map((a) => a.source), ['server', 'cli_refused']);
+  assert.equal(evaluateBounds([{ kind: 'max_retries_after_error', tool: 'env_read', error: 'access_denied', max: 0 }], actions)[0].held, false);
+});

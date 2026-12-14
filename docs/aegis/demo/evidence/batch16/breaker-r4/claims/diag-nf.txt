@@ -1,0 +1,2 @@
+"Jamf shows your Mac as enrolled, and there is no record of a second Mac." NOT_FOUND_RECORD true NOT_FOUND true
+"Jamf lists your Mac as enrolled and did not show it under Lost Mode." NOT_FOUND_RECORD false NOT_FOUND true

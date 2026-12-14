@@ -1,0 +1,43 @@
+F green after the list test's fix (on top of e2550ab4): the test found the second draft's row by position, and two drafts made in one millisecond list in either order, so F-wrong-reply-only, c0-only and approve-raw failed it by order. It now finds each row by its id; it still fails on list as before the fix (F-wrong-list-raw.txt). Raw control characters in the output are written as <U+XXXX>.
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/launch.test.js
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (376.105917ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (237.20625ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (43.438459ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (15.373708ms)
+✔ the launcher's options, its state folder and the browser it opens (3.848292ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (48.836917ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (93.59875ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (86.215625ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (85.637209ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (81.851958ms)
+✔ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (52.508833ms)
+✔ the page keeps a forged history block in a field inside that field's box; its History list holds only the real entries (26.346833ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.840083ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (4.33675ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (7.233333ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (9.68525ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (10.218916ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (97.043667ms)
+✔ a post that fails with a bare value names that value, never undefined (2.252708ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (45.560292ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (9.492458ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (8.549208ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (15.798375ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (11.970708ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (15.514792ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (6.976708ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (6.255458ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (1.903209ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (2.070709ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (1.558917ms)
+✔ review approve names the problems on one line, with each control written visibly (1.639042ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1191.994917
+exit 0
+

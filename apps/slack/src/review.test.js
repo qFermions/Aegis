@@ -477,14 +477,15 @@ test('review list cuts each field at its first line break: a reply that starts x
   const w = world();
   const fake = `${w.draft.id}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
   w.outbox.edit(w.draft.id, { askerReply: `x\r${fake}\nsecond line\r\nthird` }, 'tech-1');
-  w.outbox.add({ ...BASE, askerReply: 'first line\r\nsecond line' });
+  const d2 = w.outbox.add({ ...BASE, askerReply: 'first line\r\nsecond line' });
   const list = await w.run(['list']);
   const rows = list.out.split('\n').filter(Boolean);
+  const row = (id) => rows.find((r) => r.startsWith(`${id}  `)) || ''; // two drafts made in one millisecond list in either order
   assert.equal(rows.length, 2, `one row per draft: ${JSON.stringify(list.out)}`);
   assert.ok(!list.out.includes('\r'), 'no carriage return written');
-  assert.ok(rows[0].startsWith(`${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}  approved`), rows[0]);
+  assert.ok(row(w.draft.id).startsWith(`${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}  approved`), list.out);
   assert.doesNotMatch(list.out, /second line|third|<U\+000A>/);
-  assert.match(rows[1], /  first line$/);
+  assert.match(row(d2.id), /  first line$/);
 });
 
 // Breaker r4 F. Wrong implementation it catches: show and list fixed and review approve's own line left as it was, so the

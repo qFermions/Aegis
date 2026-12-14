@@ -564,3 +564,20 @@ test('(d1) breaker r3 K7c: a not-found object that runs past 200 characters exem
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
   }
 });
+
+// Catches: a not-found that frees the whole sentence (K7 to K7c), so both lines in the first list pass; clauses split
+// only where claims.js splits, so the "and did not show it" line passes; a split with no room for a not-found's
+// consequence ("..., so it is not managed yet"), or that judges each clause without the not-found exemption, so a line in
+// the second list fails.
+test('(d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const s of ['Jamf shows your Mac as enrolled, and there is no record of a second Mac.', 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r.d)}`);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf did not find your Mac, and it has no record of your serial either.', 'Jamf has no record of your Mac and did not find your serial.', 'I could not reach the printer, and Jamf shows that it did not find your Mac.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

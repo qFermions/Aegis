@@ -4,7 +4,8 @@
 // guidesFor(customer) -> { find(words, { max }) -> [{ path, excerpt }] }. Only markdown and text pages are read, and
 // only inside the customer's guidesDir: the real path of every page must sit inside the real path of the folder, so a
 // link out of it (relative with "..", absolute, or a linked folder) is never followed to another customer's page. A
-// link that stays inside is read once, under the page's own path. path is relative to the folder, so no local path
+// link that stays inside is read once, under the page's own path. A page with more than one name (a hard link, which no
+// real path tells apart) is skipped, even in its owner's folder. path is relative to the folder, so no local path
 // reaches the prompt. Pages are data: this module only reads and quotes them, and nothing in their text changes what
 // it does. An empty, missing or unset folder gives an empty list.
 // shortcut: a word count over at most 500 pages of 256 KB, 8 folders deep; use an index if a customer's folder grows.
@@ -74,7 +75,10 @@ function guidesFor(customer) {
         let text;
         try {
           const stat = fs.statSync(page.real);
-          if (!stat.isFile() || stat.size > MAX_BYTES) continue;
+          // breaker r2 A4: a page with a second name (a hard link) may be another customer's page or a file every session
+          // is denied, and its real path is the name it was reached by; skipped here, where it is read, so a link made
+          // after load is caught too
+          if (!stat.isFile() || stat.size > MAX_BYTES || stat.nlink > 1) continue;
           text = fs.readFileSync(page.real, 'utf8');
         } catch { continue; }
         const lower = text.toLowerCase();

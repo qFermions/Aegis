@@ -101,6 +101,19 @@ test('results: a symlink outside the repository that points into a tracked folde
   assert.throws(() => paths.checkResultsDir(path.join(link, 'run1'), { repoRoot: root }), /not ignored by git/);
 });
 
+// Batch 16, breaker r2 A5: where foldCase folds letter case (macOS, Windows), the Mac's volume also opens a name under
+// another Unicode spelling and folds full case (measured on APFS: docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/
+// a5-apfs-measure.txt): an accented letter in NFC and in NFD, the sharp s and ss, the fi ligature and fi, a long s and s,
+// the capital sharp s and ss, and a Greek letter with two marks written two ways are one name each. Catches: the path put
+// in NFC and its case folded with toLowerCase alone (the sharp s, the ligature and the long s stay apart).
+test('breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path', (t) => {
+  if (paths.foldCase('A') === 'A') { t.skip('this system compares paths as they are spelled'); return; }
+  const oneName = [['/x/café/guides', '/x/café/guides'], ['/x/straße', '/x/STRASSE'], ['/x/ﬁnance', '/x/finance'], ['/x/ſx', '/x/sx'], ['/x/ẞx', '/x/ssx'], ['/x/Ϊ́x', '/x/ΐx']];
+  for (const [a, b] of oneName) assert.equal(paths.foldCase(a), paths.foldCase(b), JSON.stringify([a, b]));
+  assert.notEqual(paths.foldCase('/x/a'), paths.foldCase('/x/b'));
+  assert.equal(paths.foldCase('/x/a-b_c.d'), '/x/a-b_c.d', 'a plain lower-case path is unchanged');
+});
+
 test('the default results directory is under .aegis-state/evals and is ignored in this repository', () => {
   const id = paths.newRunId(new Date('2026-10-31T12:34:56.789Z'), () => Buffer.from([0xde, 0xad, 0xbe, 0xef]));
   assert.equal(id, '20261031T123456Z-deadbeef');

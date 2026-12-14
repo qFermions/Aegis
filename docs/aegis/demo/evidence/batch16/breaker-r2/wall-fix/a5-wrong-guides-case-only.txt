@@ -1,0 +1,53 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index d106eabd..2e248993 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -113,7 +113,7 @@ function loadConfig(file) {
+   const help = new Set(customers.flatMap((c) => c.helpChannels));
+   for (const c of customers) if (help.has(c.itChannel)) fail(`the IT channel of ${c.id} is also a help channel; the IT note would be posted where the asker reads it`);
+   // compared by real path, so a link to another customer's folder counts as that folder
+-  const reals = customers.map((c) => foldCase(realDir(c.guidesDir, `the guides folder of ${c.id}`)));
++  const reals = customers.map((c) => realDir(c.guidesDir, `the guides folder of ${c.id}`).toLowerCase());
+   reals.forEach((a, i) => reals.forEach((b, j) => {
+     if (i < j && (isInside(a, b) || isInside(b, a))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
+   }));
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A5 apps/slack/src/config.test.js
+(at 38c4279a on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (3.3705ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.381125
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:263:1
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (3.3705ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'one guides folder spelled two ways'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:280:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'one guides folder spelled two ways' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

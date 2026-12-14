@@ -1,0 +1,7 @@
+staged for commit "a4-wrong" on wip/b16-br2-wall at parent f88b3831:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a4-wrong-markdown-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a4-wrong-nlink-above-two.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

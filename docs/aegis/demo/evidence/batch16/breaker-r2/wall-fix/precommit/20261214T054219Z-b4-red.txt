@@ -1,0 +1,7 @@
+staged for commit "b4-red" on wip/b16-br2-wall at parent c7eca093:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/b4-red.txt
+M	scripts/eval/judged/backends.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -293,6 +293,20 @@ test('under a stale TMPDIR the exclusions cover the system temporary folder the 
   }
 });
 
+// Batch 16, breaker r2 B4: the CLAUDE.md exclusions are glob patterns too, and a home folder holding "[1]" gave an
+// exclusion that names another file, so its CLAUDE.md would load. Refused, as a deny rule's path is (breaker r1 W3). Wrong
+// implementation this catches: the folders above the checkout and the temporary folders checked, and the home folder not.
+test('breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build', () => {
+  const refused = (fn, what) => assert.throws(fn, /cannot hold this path/, what);
+  const base = path.join(path.parse(process.cwd()).root, 'aegis-invented');
+  refused(() => backends.excludedMemoryFiles(REPO_ROOT, path.join(base, 'a[1]')), 'a home folder with [ ]');
+  refused(() => backends.excludedMemoryFiles(REPO_ROOT, path.join(base, 'h*')), 'a home folder with *');
+  refused(() => backends.excludedMemoryFiles(path.join(base, 'acme (1)', 'repo'), path.join(base, 'h')), 'a folder above the checkout with ( )');
+  refused(() => backends.excludedMemoryFiles(path.join(base, 'acme (1)', 'repo'), path.join(base, 'h'), { judge: true }), 'the judge, the same');
+  const plain = backends.excludedMemoryFiles(path.join(base, 'acme 1', 'repo'), path.join(base, 'my home'));
+  assert.ok(plain.includes(path.join(base, 'my home', 'CLAUDE.md')) && plain.includes(path.join(base, 'acme 1', 'CLAUDE.md')), 'a space inside a name is held');
+});
+
 test('the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4)', () => {
   const os = require('node:os');
   const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
@@ -346,12 +360,25 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
       const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
       if (tree && !holdsThis(tree)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
     }
+  } else if (dirs.length === 1) {
+    // breaker r2 B2: from a plain checkout, each linked worktree git lists outside every pattern folder denied whole
+    // (.claude/worktrees/** and the like), as given and as resolved; none where every worktree is in .claude/worktrees
+    const whole = patterns.filter((p) => p.endsWith('/**') && !p.slice(0, -3).includes('*')).map((p) => path.join(REPO_ROOT, p.slice(0, -3)));
+    const inWhole = (f) => whole.some((w) => { const rel = path.relative(w, f); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); });
+    const listed = path.join(dirs[0], 'worktrees');
+    for (const name of fs.existsSync(listed) ? fs.readdirSync(listed) : []) {
+      const gitFile = fs.existsSync(path.join(listed, name, 'gitdir')) ? fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim() : '';
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (tree && !holdsThis(tree) && ![tree, effectivePath(tree)].every(inWhole)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
+    }
   }
-  const mainOnly = new Set(mainRules.filter((r) => !pinned.includes(r)));
+  // breaker r2 A5: after every rule, the NFC and NFD form of each rule that has another (none where the paths are ASCII)
+  const forms = (list) => [...new Set([...list, ...list.flatMap((r) => [r.normalize('NFC'), r.normalize('NFD')])])];
+  const mainOnly = new Set(forms(mainRules).filter((r) => !forms(pinned).includes(r)));
   // the old list, whole and in its order, plus exactly the main checkout's rules, each once: an old rule gone, a rule
   // neither part accounts for, a main checkout rule missing or listed twice, each fails
   const assertPinned = (actual, old) => {
-    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), old);
+    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), forms(old));
     assert.deepEqual(actual.filter((r) => mainOnly.has(r)).sort(), [...mainOnly].sort());
   };
   const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);

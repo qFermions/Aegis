@@ -1,0 +1,8 @@
+suites at the merge of wip/b16-br2-wall (e931b071) into wip/b16-boss (adf3ac0a + the merge), 2026-12-14T05:46Z, node v24.21.0
+node --test exit 0
+ℹ tests 830
+ℹ pass 830
+ℹ fail 0
+ℹ skipped 0
+e2e exit 0
+29 checks, 29 passed, 0 failed

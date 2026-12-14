@@ -1,0 +1,7 @@
+staged for commit "a5-comment" on wip/b16-br2-wall at parent a8ab2130:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-comment-path.txt
+M	scripts/eval/judged/paths.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -51,6 +51,8 @@ function excludedMemoryFiles(repoRoot = REPO_ROOT, home = os.homedir(), { judge 
   }
   if (judge) dirs.add(repoRoot);
   else dirs.delete(repoRoot);
+  // breaker r2 B4: an exclusion is a pattern too, so a folder a deny rule cannot hold is refused here as well (W3)
+  for (const d of dirs) if (ruleUnsafe(d)) throw new Error(`a CLAUDE.md exclusion cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${d}`);
   return [...dirs].flatMap((d) => [path.join(d, 'CLAUDE.md'), path.join(d, 'CLAUDE.local.md'), path.join(d, '.claude', 'CLAUDE.md'), path.join(d, '.claude', 'rules', '**')]);
 }
 
@@ -125,12 +127,34 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   // holds the repository would (paths.caseFolders), so each other entry of that folder is denied whole instead.
   // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
   // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
+  const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+  // every linked worktree git lists in <gitDir>/worktrees but those skip() names, whole, wherever it sits, as given and as
+  // resolved: <gitDir>/worktrees/<name>/gitdir names the worktree's .git file
+  const denyListed = (gitDir, skip) => {
+    const listed = path.join(gitDir, 'worktrees');
+    let trees = [];
+    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
+    for (const name of trees) {
+      let gitFile = '';
+      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (!tree || skip(tree)) continue;
+      for (const form of [tree, effectivePath(tree)]) {
+        add(absoluteReadRule(form));
+        add(absoluteReadRule(form, '**'));
+      }
+    }
+  };
   if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
     const main = path.dirname(dirs[2]);
-    const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
     // breaker r1 W1 (batch 16): the results folder, a case folder or a denied file inside this worktree (a company folder at
     // config/demo-company, its directory and devices files) sits at the same place in the main checkout, denied there too
-    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(f, r)).map((r) => path.relative(r, f)));
+    // breaker r2 B1: compared with case folded, as holdsRepo is; the part below the worktree is kept as spelled, since a
+    // folded copy ("config/demo-company") does not name the folder a read spells "config/Demo-Company"
+    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(foldCase(f), foldCase(r))).map((r) => {
+      const below = path.relative(foldCase(r), foldCase(f)).split(path.sep).filter(Boolean).length;
+      return below ? f.split(path.sep).slice(-below).join(path.sep) : '';
+    }));
     const twins = [...[runRoot, ...caseDirs].filter(Boolean).flatMap((d) => inWorktree(d).map((rel) => [rel, '**'])), ...files.flatMap((f) => inWorktree(f).map((rel) => [rel, '']))];
     for (const form of [main, effectivePath(main)]) {
       // [a path under the main checkout, the glob after it]
@@ -145,21 +169,14 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
         }
       }
     }
-    // and every linked worktree git lists but this one, whole, wherever it sits: <main>/.git/worktrees/<name>/gitdir names
-    // the worktree's .git file, so one outside <main>/.claude/worktrees holds the same records and is denied too
-    const listed = path.join(dirs[2], 'worktrees');
-    let trees = [];
-    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
-    for (const name of trees) {
-      let gitFile = '';
-      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
-      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
-      if (!tree || holdsRepo(tree)) continue;
-      for (const form of [tree, effectivePath(tree)]) {
-        add(absoluteReadRule(form));
-        add(absoluteReadRule(form, '**'));
-      }
-    }
+    // and every linked worktree git lists but this one: one outside <main>/.claude/worktrees holds the same records too
+    denyListed(dirs[2], holdsRepo);
+  } else if (dirs.length === 1) {
+    // breaker r2 B2: a session from the main checkout, where a linked worktree outside the folders this list denies whole
+    // (.claude/worktrees/** and the like) holds the same records. The compare is exact, without folding: a worktree spelled
+    // otherwise gets a rule of its own, which only denies more
+    const whole = READ_DENIED.filter((p) => p.endsWith('/**') && !p.slice(0, -3).includes('*')).map((p) => path.join(repoRoot, p.slice(0, -3)));
+    denyListed(dirs[0], (tree) => holdsRepo(tree) || [tree, effectivePath(tree)].every((f) => whole.some((w) => isInside(f, w))));
   }
   // every session's shape state folder, not only this session's own (the batch 15 breaker's R2-W1): another sealed session
   // running at the same time keeps its last full answer there. Under each temporary folder a state folder is made in
@@ -188,6 +205,9 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
     }
   }
   for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
+  // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
+  // rule whose path changes under either form is written in both (rules only grow)
+  for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));
   return rules;
 }
 

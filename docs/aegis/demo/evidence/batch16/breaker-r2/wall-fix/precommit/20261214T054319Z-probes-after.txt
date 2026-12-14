@@ -1,0 +1,8 @@
+staged for commit "probes-after" on wip/b16-br2-wall at parent b18ecf92:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/probe1-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/probe2-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/probe4-after-fix.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

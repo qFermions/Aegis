@@ -223,6 +223,65 @@ test('breaker r1 W2: two companies with one devices file, reached through a link
   assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && /same devices file/.test(e.message));
 });
 
+// Batch 16, breaker r2 A2 and A3: a hard link is one file under two names, and every path compare keeps them apart (a real
+// path follows a symbolic link, not a hard link), so company B's fake MDM served company A's device records (A2) and B's
+// lookups read A's people (A3). Wrong implementation the A2 test catches: the device and inode compared for directory
+// files and not for devices files.
+test('breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load', () => {
+  const { file } = companies((c, root, { a, b }) => {
+    fs.rmSync(path.join(b, 'devices.json'));
+    fs.linkSync(path.join(a, 'devices.json'), path.join(b, 'devices.json'));
+    return c;
+  });
+  assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && /same devices file/.test(e.message));
+});
+
+// Wrong implementations the A3 test catches: the device and inode compared for devices files and not for directory files
+// (both refusals fail); a directory file that cannot be read for its device and inode (one not made yet) taken as a
+// refusal, which would stop an honest config whose directory file comes later (the last two loads fail).
+test('breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load', () => {
+  const companyLink = companies((c, root, { a, b }) => {
+    fs.rmSync(path.join(b, 'directory.json'));
+    fs.linkSync(path.join(a, 'directory.json'), path.join(b, 'directory.json'));
+    return c;
+  });
+  assert.throws(() => loadConfig(companyLink.file), (e) => e instanceof ConfigError && /same directory file/.test(e.message), 'two company folders');
+  const fieldLink = setup((c, root) => {
+    fs.writeFileSync(path.join(root, 'people-cust-a.json'), '{}');
+    fs.linkSync(path.join(root, 'people-cust-a.json'), path.join(root, 'people-cust-b.json'));
+    return c;
+  });
+  assert.throws(() => loadConfig(fieldLink.file), (e) => e instanceof ConfigError && /same directory file/.test(e.message), 'two customers given field by field');
+  // still allowed: directory files not made yet (no device and inode to compare), and two files that are not linked
+  assert.equal(loadConfig(setup().file).customers.length, 2);
+  assert.equal(loadConfig(setup((c, root) => { for (const id of ['cust-a', 'cust-b']) fs.writeFileSync(path.join(root, `people-${id}.json`), '{}'); return c; }).file).customers.length, 2);
+});
+
+// Batch 16, breaker r2 A5: the Mac opens a folder made as "cafe" with an accent in NFC under its NFD spelling too, and
+// every check folded letter case alone, so two customers shared a guides folder and a directory file. Catches: Unicode
+// form folded where directory files are compared and not where guides folders are (the guides case loads).
+test('breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config', (t) => {
+  const nfc = 'café';
+  const nfd = 'café';
+  const probe = tmp();
+  fs.mkdirSync(path.join(probe, nfc));
+  // on a volume that keeps the two spellings apart (Linux, Windows) they are two folders, and this case does not arise
+  if (!fs.existsSync(path.join(probe, nfd))) { t.skip('this volume keeps the two spellings apart'); return; }
+  const withGuides = (c, root) => { fs.mkdirSync(path.join(root, nfc)); c.customers[0].guidesDir = path.join(root, nfc); return c; };
+  const cases = {
+    'one guides folder spelled two ways': [(c, root) => { withGuides(c, root); c.customers[1].guidesDir = path.join(root, nfd); return c; }, /guides folders of cust-a and cust-b/],
+    'one directory file, not made yet, spelled two ways': [(c, root) => { c.customers[0].directory.file = path.join(root, `${nfc}.json`); c.customers[1].directory.file = path.join(root, `${nfd}.json`); return c; }, /same directory file/],
+    'a directory file inside a guides folder spelled the other way': [(c, root) => { withGuides(c, root); c.customers[1].directory.file = path.join(root, nfd, 'people.txt'); return c; }, /directory file of cust-b .*guides folder of cust-a/],
+    'a state folder inside a guides folder spelled the other way': [(c, root) => { withGuides(c, root); c.stateDir = path.join(root, nfd, 'state'); return c; }, /state folder/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: a guides folder with an accent, spelled one way, beside the other customer's
+  assert.equal(loadConfig(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file).customers.length, 2);
+});
+
 // Batch 16, breaker r1 W3: every folder and file the config names goes into a session's deny rules as given and as
 // resolved, and a path holding a character the CLI's matcher reads specially gets a rule for another path. Wrong
 // implementation it catches: no check at load (the config loads and every turn fails at its session's start); the check

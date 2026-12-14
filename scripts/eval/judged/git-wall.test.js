@@ -228,6 +228,64 @@ test('breaker r1 W3: a path holding a character the matcher or the rule syntax r
   assert.ok(rules.some((r) => r.endsWith('/aegis-shape-*/**)')) && rules.some((r) => r.endsWith('/docs/aegis/**/evidence/**)')), 'the rules\' own globs');
 });
 
+// Batch 16, breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so
+// a rule built from one spelling did not name the other. Wrong implementation this catches: only the NFC form added, so
+// a path given in NFC (the company folder, the config file below) gets no NFD rule.
+test('breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-form-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const nfc = path.join(root, 'café');
+  const nfd = path.join(root, 'café');
+  const rules = backends.readDenyRules(path.join(nfd, 'runs'), [path.join(nfc, 'company')], REPO_ROOT, [path.join(nfd, 'directory.json'), path.join(nfc, 'aegis-slack.json')]);
+  for (const base of [nfc, nfd]) {
+    for (const f of [path.join(base, 'runs', 'r1', 'run.json'), path.join(base, 'company', 'devices.json'), path.join(base, 'directory.json'), path.join(base, 'aegis-slack.json')]) assert.ok(denies(rules, f), f);
+  }
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
+// Batch 16, breaker r2 B1: on a volume that ignores case, a company folder inside a linked worktree can be given with the
+// main checkout's name in another case (".../MAIN/.claude/worktrees/x/..."); the twin check compared without folding case,
+// so the main checkout's copy got no rule. Wrong implementation this catches: the part below the worktree taken from the
+// folded paths, so the twin names "config/demo-company" in lower case and a read of "config/Demo-Company" is not denied.
+test('breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses', (t) => {
+  const { main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const company = path.join(x, 'config', 'Demo-Company');
+  fs.mkdirSync(company, { recursive: true });
+  const variant = company.replace(`${path.sep}main${path.sep}`, `${path.sep}MAIN${path.sep}`);
+  if (!fs.existsSync(variant)) { t.skip('this volume keeps letter case apart: the variant is another folder'); return; }
+  const rules = backends.readDenyRules(null, [variant], x, [path.join(variant, 'directory.json'), path.join(x, 'config', 'aegis-slack.json').replace(`${path.sep}main${path.sep}`, `${path.sep}MAIN${path.sep}`)]);
+  for (const f of [path.join(main, 'config', 'Demo-Company', 'directory.json'), path.join(main, 'config', 'Demo-Company', 'devices.json'), path.join(main, 'config', 'aegis-slack.json')]) assert.ok(denies(rules, f), f);
+  assert.ok(!denies(rules, path.join(x, 'CLAUDE.md')), 'the worktree\'s runbooks stay readable');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
+// Batch 16, breaker r2 B2 (latent: every worktree of this repository sits in .claude/worktrees): a session started from
+// the main checkout denied .claude/worktrees/** and no linked worktree git lists elsewhere, so one made outside kept its
+// company folder and records readable. Wrong implementation this catches: the listed worktree denied as given only, when
+// a link sits in the path its gitdir file names (its resolved form stays readable); every worktree inside the checkout
+// skipped, so one at <main>/tools/z, outside every folder the list denies whole, stays readable.
+test('breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+  const z = worktree(path.join(main, 'tools', 'z'), 'z');
+  const alias = `${root}-link`;
+  t.after(() => fs.rmSync(alias, { force: true }));
+  let viaLink = true;
+  try { fs.symlinkSync(root, alias); } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; viaLink = false; } // Windows needs a privilege
+  const real = path.join(root, 'elsewhere', 'y');
+  const given = viaLink ? path.join(alias, 'elsewhere', 'y') : real;
+  worktree(given, 'y');
+  const rules = backends.readDenyRules(null, [], main);
+  for (const form of viaLink ? [given, real] : [real]) assert.ok(rules.includes(abs(form)) && rules.includes(abs(path.join(form, '**'))), `${form === given ? 'given' : 'resolved'}: the listed worktree`);
+  assert.ok(denies(rules, path.join(real, 'config', 'demo-company', 'directory.json')), 'its company folder');
+  assert.ok(rules.includes(abs(z)) && rules.includes(abs(path.join(z, '**'))), 'a worktree inside the checkout but outside its denied folders');
+  assert.ok(!rules.includes(abs(x)) && !rules.includes(abs(path.join(x, '**'))), 'a worktree in .claude/worktrees gets no rule of its own');
+  assert.ok(denies(rules, path.join(x, 'progress.md')), 'it is denied by .claude/worktrees/**');
+  assert.ok(!denies(rules, path.join(main, 'CLAUDE.md')), 'the main checkout\'s runbooks stay readable');
+  assert.equal(new Set(rules).size, rules.length, 'each rule once');
+});
+
 // Wrong implementation this catches: the main checkout's rules added for a plain checkout too, under its parent folder.
 test('a plain checkout (.git a folder) gets rules for its own folder and no other', (t) => {
   const { root, main } = mainCheckout(t);

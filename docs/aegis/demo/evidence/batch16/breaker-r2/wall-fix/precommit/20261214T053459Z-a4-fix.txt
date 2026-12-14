@@ -1,0 +1,7 @@
+staged for commit "a4-fix" on wip/b16-br2-wall at parent a4df9ede:
+M	apps/slack/src/guides.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a4-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

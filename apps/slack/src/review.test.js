@@ -5,6 +5,7 @@ require('../../../scripts/adapters/socket-tripwire.js');
 // Run: node --test apps/slack/src/review.test.js
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -230,4 +231,41 @@ test('a post that fails with a bare value names that value, never undefined', as
   assert.equal(r.code, 2);
   assert.match(r.err, /the post failed \(socket hang up\)/);
   assert.doesNotMatch(r.err, /undefined/);
+});
+
+// Code review r1 F3. Wrong implementation it catches: clear that removes the lock of a post still running (no mark, its
+// process alive), which a second person runs because the lock's refusal says to when the reply is not in the thread yet,
+// so the next post puts the reply in the thread twice; and the fix made by refusing every lock with no mark, so a lock
+// left by a run that was cut (its process gone) can never be cleared.
+test('clear refuses the lock of a post still running, and still clears one left by a run that is gone', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const calls = [];
+  const poster = { postMessage: async (m) => { calls.push(m); if (calls.length === 1) await gate; return { ok: true, ts: `1700000001.00000${calls.length}` }; } };
+  const first = w.run(['post', w.draft.id], {}, { poster }); // its reply is in flight until the gate opens
+  for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
+  const refused = await w.run(['post', w.draft.id], {}, { poster });
+  assert.match(refused.err, /review clear/, 'the refusal names clear');
+  const clear = await w.run(['clear', w.draft.id, '--by', 'tech-2']); // the reply is not in the thread yet
+  const again = await w.run(['post', w.draft.id], {}, { poster });
+  open();
+  const done = await first;
+  assert.equal(calls.filter((m) => m.thread_ts).length, 1, 'the reply reached the thread once');
+  assert.equal(clear.code, 1, 'a post still running is not cleared');
+  assert.match(clear.err, /being posted now/);
+  assert.equal(again.code, 1);
+  assert.equal(done.code, 0, done.err);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+
+  const cut = world();
+  await cut.run(['approve', cut.draft.id, '--by', 'tech-1']);
+  const gone = spawnSync(process.execPath, ['-e', ''], { stdio: 'ignore' }).pid; // a process that has ended
+  assert.ok(gone > 0);
+  fs.mkdirSync(path.join(cut.root, 'state', 'outbox'), { recursive: true });
+  fs.writeFileSync(path.join(cut.root, 'state', 'outbox', `${cut.draft.id}.posting`), `2026-12-13T00:00:00.000Z pid ${gone}\n`);
+  const cleared = await cut.run(['clear', cut.draft.id, '--by', 'tech-2']);
+  assert.equal(cleared.code, 0, `a lock left by a run that is gone is cleared: ${cleared.err}`);
+  assert.equal((await cut.run(['post', cut.draft.id], {}, { poster: fakePoster() })).code, 0);
 });

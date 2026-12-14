@@ -116,6 +116,29 @@ test('scoring: a primary Read in any path form counts, an also Read counts for a
   assert.equal(typeof data.run_id, 'string');
 });
 
+// Batch 16, code review r2: repoRelative took a path as the repository's by foldCase, which A5 made fold a dotless i into
+// i, so a Read in a dotless-i twin of the repository (another folder on the Mac's volume) was named as the repository's
+// file and counted as a hit. Wrong implementation it catches: insideOnDisk alone with the name below the root taken as
+// spelled, so a Read of the repository spelled in upper case is named "../AEGIS/docs/x.md" and is no hit.
+test('code review r2: a Read in a dotless-i twin of the repository is no repository file and no hit; one spelled in another letter case is', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-retrieval-twin-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const repo = path.join(root, 'aegis');
+  const twin = path.join(root, 'aegıs');
+  fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'docs', 'x.md'), 'x');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the repository itself'); return; }
+  fs.mkdirSync(path.join(twin, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(twin, 'docs', 'x.md'), 'y');
+  const score = (p) => run.scoreCase({ tool_calls: [{ tool: 'Read', path: p, error: false }] }, { primary: ['docs/x.md'], also: [] }, repo);
+  const inTwin = score(path.join(twin, 'docs', 'x.md'));
+  assert.deepEqual([inTwin.files_read, inTwin.right_file], [[path.join(twin, 'docs', 'x.md')], false], 'a Read in the twin');
+  const upper = path.join(root, 'AEGIS');
+  if (!fs.existsSync(upper)) { t.diagnostic('this volume keeps letter case apart: the upper-case spelling is another folder'); return; }
+  const recased = score(path.join(upper, 'docs', 'x.md'));
+  assert.deepEqual([recased.files_read, recased.right_file], [['docs/x.md'], true], 'a Read of the repository spelled in upper case');
+});
+
 // Wrong implementations it catches: a right-file denominator that counts the empty-primary case (1/5); an any-expected
 // numerator that counts only primary reads (1/5); lanes merged or keyed by capability; medians or totals printed with no
 // "over N"; a report that leaves out the state counts or the cases that read outside the repository.

@@ -130,7 +130,12 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
     const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
     // breaker r1 W1 (batch 16): the results folder, a case folder or a denied file inside this worktree (a company folder at
     // config/demo-company, its directory and devices files) sits at the same place in the main checkout, denied there too
-    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(f, r)).map((r) => path.relative(r, f)));
+    // breaker r2 B1: compared with case folded, as holdsRepo is; the part below the worktree is kept as spelled, since a
+    // folded copy ("config/demo-company") does not name the folder a read spells "config/Demo-Company"
+    const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(foldCase(f), foldCase(r))).map((r) => {
+      const below = path.relative(foldCase(r), foldCase(f)).split(path.sep).filter(Boolean).length;
+      return below ? f.split(path.sep).slice(-below).join(path.sep) : '';
+    }));
     const twins = [...[runRoot, ...caseDirs].filter(Boolean).flatMap((d) => inWorktree(d).map((rel) => [rel, '**'])), ...files.flatMap((f) => inWorktree(f).map((rel) => [rel, '']))];
     for (const form of [main, effectivePath(main)]) {
       // [a path under the main checkout, the glob after it]

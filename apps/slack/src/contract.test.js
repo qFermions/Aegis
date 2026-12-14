@@ -502,3 +502,17 @@ test('(d1) breaker r3 K7: "no problems found" or "no errors were found" does not
     assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
   }
 });
+
+// Catches: a question exemption that judges nothing inside "Did you know ...?", so every line in the first list passes;
+// a factive opener read only at the start of the sentence, so the "Quick question:" line passes; and one that drops the
+// whether/if guard, so "Do you know whether Jamf shows your Mac as enrolled?" fails.
+test('(d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Did you know Jamf shows your Mac as enrolled?', 'Did you notice that your account is locked?', 'Were you aware Fleet lists your laptop as offline?', 'Have you seen that Jamf shows your Mac as unmanaged?', 'Quick question: did you notice that Fleet lists your laptop as offline?']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Do you know whether Jamf shows your Mac as enrolled?', 'Did you notice an error message when you signed in?', 'Have you seen the email from the service desk about this?', 'Did you know you can print to the printer by the lifts?']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly).d, [], s); // d only: a second question is c's concern
+  }
+});

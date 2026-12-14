@@ -346,3 +346,16 @@ test('(other) breaker r1 C1: a done claim in the passive past or with \'s/\'ve b
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: the new verbs (cleared, sorted, put you in) given the old actor list with IT, which the lowercased text reads
+// as "it", so "It cleared on its own after the restart." fails; and the old list, which has no team, no "gone ahead
+// and" and no "access is back", so every phrasing in the first list passes.
+test('(other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass', () => {
+  for (const s of ['The team reset your password.', 'Our team unlocked your account.', 'We\'ve gone ahead and unlocked it.', 'I cleared the stuck job from the queue.', 'We put you in the printing group.', 'We sorted your access to the printer.', 'Your printer access is back.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['The identity team can reset your password once your manager approves.', 'The team that owns printing picks this up next.', 'It cleared on its own after the restart.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

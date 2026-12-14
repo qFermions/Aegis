@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { SLACK_ID } = require('./config.js');
-const { named } = require('./outbox.js');
+const { named, typedName } = require('./outbox.js');
 
 class AutoPostRefused extends Error {
   constructor(reason) {
@@ -42,7 +42,7 @@ function autoPostAllowed(repoRoot, teamId) {
   // one named workspace, compared exactly: no list, no wildcard, no case folding
   if (typeof entry.workspace !== 'string' || !SLACK_ID.test(entry.workspace)) return { allowed: false, reason: 'owner_allowed is true but workspace is not one Slack team id (capital letters and digits); auto-posting is allowed only in the one workspace the owner names' };
   if (teamId !== entry.workspace) return { allowed: false, reason: `the owner allowed auto-posting only in workspace ${entry.workspace}, not in ${typeof teamId === 'string' && teamId ? `team ${teamId}` : 'a call that names no team'}` };
-  return { allowed: true, reason: `the owner allowed auto-posting (${entry.decided_by.trim()}, ${entry.decided_on.trim()})` };
+  return { allowed: true, reason: `the owner allowed auto-posting (${typedName(entry.decided_by.trim())}, ${entry.decided_on.trim()})` };
 }
 
 function requireAutoPostAllowed(repoRoot, teamId) {

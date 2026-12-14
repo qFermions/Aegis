@@ -1,0 +1,7 @@
+staged for commit "hypothesis" on wip/b16-r4-outbox at parent b4820277:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/hypothesis.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

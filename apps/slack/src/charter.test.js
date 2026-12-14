@@ -85,7 +85,7 @@ test('refused: decided_on that is not a calendar date written YYYY-MM-DD', () =>
 // Wrong implementation it catches: a reader that never allows (the switch could never be turned on by the owner).
 test('allowed: owner_allowed exactly true with decided_by and decided_on filled', () => {
   const dir = root(entry({ owner_allowed: true, workspace: TEAM, decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' }));
-  assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)' });
+  assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: 'the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20)' });
   assert.doesNotThrow(() => requireAutoPostAllowed(dir, TEAM));
 });
 
@@ -176,7 +176,7 @@ test('refused: decided_by with no visible letter or digit, empty, blank or not a
 test('allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason', () => {
   for (const by of NAMES) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: `  ${by} ` }));
-    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (person "${by.trim().replace(/\s+/gu, ' ')}", 2026-11-20)` }, shown(by));
   }
 });
 
@@ -198,7 +198,7 @@ test('refused: decided_by made only of modifier letters; allowed: a name holding
   }
   for (const by of WITH_MODIFIER) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
-    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (person "${by.trim().replace(/\s+/gu, ' ')}", 2026-11-20)` }, shown(by));
   }
 });
 
@@ -217,7 +217,7 @@ test('refused: decided_by that reads as one of the outbox\'s own labels; allowed
   }
   for (const by of NEAR_LABELS) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
-    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (person "${by.trim().replace(/\s+/gu, ' ')}", 2026-11-20)` }, shown(by));
   }
 });
 
@@ -237,7 +237,7 @@ test('refused: decided_by holding a control character, a line separator or a bid
   }
   for (const by of JOINERS) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
-    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (person "${by.trim().replace(/\s+/gu, ' ')}", 2026-11-20)` }, shown(by));
   }
 });
 
@@ -256,7 +256,7 @@ test('refused: decided_by that is a label spelled with a run of spaces or a spac
   }
   for (const by of SPACED_NAMES) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
-    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (person "${by.trim().replace(/\s+/gu, ' ')}", 2026-11-20)` }, shown(by));
   }
 });
 
@@ -271,5 +271,15 @@ test('refused: decided_by holding a deprecated format character or an interlinea
   for (const by of JOINERS) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
     assert.equal(autoPostAllowed(dir, TEAM).allowed, true, shown(by));
+  }
+});
+
+// Breaker r4 L and W, the charter's allowed reason. Wrong implementation it catches: a reason that prints decided_by as
+// written, so aegis followed by U+2800 or a hyphen look-alike of the auto-post label reads as the outbox's own label, and
+// a run of spaces in it is kept.
+test('allowed: the reason marks decided_by as a typed name, a run of white space as one space', () => {
+  for (const [by, shown] of [['aegis\u{2800}', 'person "aegis\u{2800}"'], ['auto\u{2010}post (owner charter)', 'person "auto\u{2010}post (owner charter)"'], ['  Jo  Ann\u{3000}Pike ', 'person "Jo Ann Pike"'], ['Pat "the" Lee', 'person "Pat \\"the\\" Lee"']]) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${shown}, 2026-11-20)` });
   }
 });

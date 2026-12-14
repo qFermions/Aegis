@@ -12,7 +12,7 @@
 const fs = require('node:fs');
 
 const { loadConfig } = require('./config.js');
-const { Outbox } = require('./outbox.js');
+const { Outbox, visible, shownBy } = require('./outbox.js');
 const { ThreadStore } = require('./threads.js');
 const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
 
@@ -42,15 +42,35 @@ function parse(argv) {
   return { command: words[0], id: words[1], opts };
 }
 
+// breaker r4 F: no line of a field starts a line of review show: its first line follows the code's own prefix, each later
+// line is indented, and what a terminal would act on is written visibly (a lone carriage return among it)
+const INDENT = '    ';
+const field = (prefix, s) => String(s).split(/\r?\n/).map((l, i) => (i ? INDENT : prefix) + visible(l));
+// breaker r4 W: a history row is cut before column 80 (a code point from U+00A0 counted as two columns, a tab as eight),
+// the rest under the indent, so an 80-column terminal never wraps it and no part of a name starts a row of its own.
+// shortcut: a field's line is not cut, so a command in the IT note pastes whole; a long one wraps in the terminal
+const cut = (line) => {
+  const rows = [''];
+  let width = 0;
+  for (const c of line) {
+    const w = c === '\t' ? 8 : c < '\u{A0}' ? 1 : 2;
+    if (width + w > 79) { rows.push(INDENT); width = INDENT.length; }
+    rows[rows.length - 1] += c;
+    width += w;
+  }
+  return rows;
+};
 const lines = (d) => [
-  `Draft ${d.id} (${d.status}), customer ${d.customerId}, channel ${d.channel}, thread ${d.threadTs}`,
-  '', 'Reply to the asker:', d.askerReply || '(none)',
-  '', 'IT note:', d.itNote || '(none)',
-  '', 'Lookups (the log this draft\'s claims are held to):', ...(d.lookups.length ? d.lookups.map((e, i) => `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`) : ['none ran']),
-  '', 'Problems:', ...(d.problems.length ? d.problems.map((p) => `- ${p}`) : ['none']),
-  '', 'History:', ...d.history.map((h) => `${h.at} ${h.by} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`),
+  ...field('', `Draft ${d.id} (${d.status}), customer ${d.customerId}, channel ${d.channel}, thread ${d.threadTs}`),
+  '', 'Reply to the asker:', ...field(INDENT, d.askerReply || '(none)'),
+  '', 'IT note:', ...field(INDENT, d.itNote || '(none)'),
+  '', 'Lookups (the log this draft\'s claims are held to):', ...(d.lookups.length ? d.lookups.flatMap((e, i) => field('', `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`)) : ['none ran']),
+  '', 'Problems:', ...(d.problems.length ? d.problems.flatMap((p) => field('- ', p)) : ['none']),
+  '', 'History:', ...d.history.flatMap((h) => field('', `${h.at} ${shownBy(h)} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`).flatMap(cut)),
   '',
 ].join('\n');
+// review list: each field cut at its first line break, then written visibly
+const first = (s, n = Infinity) => visible([...String(s).split(/\r?\n/)[0]].slice(0, n).join(''));
 
 async function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
   const out = deps.out || ((s) => process.stdout.write(s));
@@ -66,7 +86,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
       return d;
     };
     if (command === 'list') {
-      for (const d of outbox.list({ status: opts.status })) out(`${d.id}  ${d.status}${d.postUnclear ? ', post unclear' : ''}  ${d.customerId}  ${d.channel}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${(d.askerReply.split('\n')[0] || '(no reply)').slice(0, 60)}\n`);
+      for (const d of outbox.list({ status: opts.status })) out(`${first(d.id)}  ${first(d.status)}${d.postUnclear ? ', post unclear' : ''}  ${first(d.customerId)}  ${first(d.channel)}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${first(d.askerReply, 60) || '(no reply)'}\n`);
       return 0;
     }
     if (command === 'show') { out(lines(draft())); return 0; }
@@ -78,7 +98,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
     }
     if (command === 'approve') {
       const d = outbox.approve(draft().id, opts.by);
-      out(`approved ${id} by ${opts.by.trim()}${d.problems.length ? `, with these problems shown: ${d.problems.join('; ')}` : ''}\n`);
+      out(`approved ${id} by ${opts.by.trim()}${d.problems.length ? `, with these problems shown: ${visible(d.problems.join('; '))}` : ''}\n`);
       return 0;
     }
     if (command === 'reject') { outbox.reject(draft().id, opts.by); out(`rejected ${id}\n`); return 0; }

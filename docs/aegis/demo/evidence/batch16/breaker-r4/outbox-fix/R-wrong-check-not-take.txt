@@ -1,0 +1,145 @@
+wrong implementation R-check-not-take: a person's change checks the lock and does not take it (the code before the fix, with the new messages)
+the test it is named in: review.test.js "two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left"
+applied by hand on top of e67a3ca4, never committed; restored afterward
+before: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+wrong: sha256 4d9c8b29ec493220b9f4b944f120ad9c40339cf6baa85a858f43c7dababa6c0d apps/slack/src/outbox.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index a2a7b54b..3cfd1709 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -98,12 +98,10 @@ class Outbox {
+   // went out, and a held post is looked at in its thread and cleared first), and its own lock removed when it ends.
+   personChange(id, from, apply) {
+     if (!this.get(id)) throw new OutboxError(`no draft with id ${String(id).slice(0, 40)}`); // before a lock file is named by it
+-    let unlock;
+-    try { unlock = this.lock(id, ' change'); } catch (e) {
+-      if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
+-      throw e;
+-    }
+-    try { return this.change(id, from, apply); } finally { unlock(); }
++    return this.change(id, from, (d) => {
++      if (fs.existsSync(this.lockFile(d.id))) throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
++      return apply(d);
++    });
+   }
+ 
+   edit(id, { askerReply, itNote } = {}, by) {
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/outbox.test.js
+✔ add makes a draft with its first history entry; get and list read it back (3.825833ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (3.811958ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (2.468708ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (1.692542ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (2.010458ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (1.329833ms)
+✔ a real name in any script approves, and the history keeps it trimmed (5.469042ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (0.909125ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (3.220667ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (1.148875ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (4.05875ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (3.372166ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (1.99825ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (2.683333ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (1.047333ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (3.205917ms)
+✔ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (0.926083ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (7.894083ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (7.495917ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (10.9395ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (14.534667ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (14.353417ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (118.481ms)
+✔ a post that fails with a bare value names that value, never undefined (3.085625ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (51.507625ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (8.520375ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (10.955833ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (16.275625ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (15.865833ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (17.96075ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (10.911792ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (7.846625ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (2.066584ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (3.022667ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (2.324291ms)
+✔ review approve names the problems on one line, with each control written visibly (2.405959ms)
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (86.836125ms)
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (94.804958ms)
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (74.147166ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 36
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 705.667542
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:536:1
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (86.836125ms)
+  AssertionError [ERR_ASSERTION]: edited 20261214T104932175Z-cea03875; it is a draft again and needs an approval
+  approved 20261214T104932175Z-cea03875 by tech-2, with these problems shown: reply: it has a list
+  
+  + actual - expected
+  
+    [
+  +   0,
+  +   0
+  -   1,
+  -   1
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:547:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 0 ],
+    expected: [ 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:562:1
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (94.804958ms)
+  AssertionError [ERR_ASSERTION]: edit: posted 20261214T104932262Z-c62bba27: the reply in thread 1700000000.000100 of C0HELPA, the IT note in C0ITA
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:573:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:592:1
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (74.147166ms)
+  AssertionError [ERR_ASSERTION]: edited 20261214T104932357Z-ddb260a9; it is a draft again and needs an approval
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:605:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+$ git diff --quiet: exit 0 (restored)

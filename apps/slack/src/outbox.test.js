@@ -364,3 +364,24 @@ test('refused: a name holding a deprecated format character or an interlinear an
   const d = box.get(id);
   assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
 });
+
+// Breaker r4 L. Wrong implementation it catches: the kind written for a person's entries only (or for the outbox's only),
+// so an entry with no kind reads as a person's or a label by its spelling; and change() that writes an entry the code
+// gave no kind, or a kind of outbox under a name that is not one of its labels.
+test('each history entry records who made it by kind: a person through who(), the outbox through its labels; change() takes no other', () => {
+  const { box } = outbox();
+  const d = box.add(DRAFT);
+  box.edit(d.id, { askerReply: 'A new reply.' }, 'Pat');
+  box.approve(d.id, 'Pat');
+  box.markPostUnclear(d.id, 'a person (review post)', 'a reset');
+  box.clearPost(d.id, 'Pat');
+  box.markPosted(d.id, { reply: { ts: '1700000001.000001' } });
+  assert.deepEqual(box.get(d.id).history.map((h) => [h.action, h.by, h.kind]), [['drafted', 'aegis', 'outbox'], ['edited', 'Pat', 'person'], ['approved', 'Pat', 'person'], ['post unclear', 'a person (review post)', 'outbox'], ['cleared after a look in the thread', 'Pat', 'person'], ['posted', 'a person (review post)', 'outbox']]);
+  const r = box.add(DRAFT);
+  box.reject(r.id, 'Pat');
+  assert.deepEqual(box.get(r.id).history.at(-1).kind, 'person');
+  for (const entry of [{ by: 'Pat', action: 'approved' }, { by: 'Pat', kind: 'owner', action: 'approved' }, { by: 'Pat', kind: 'outbox', action: 'approved' }]) {
+    assert.throws(() => box.change(r.id, ['rejected'], () => entry), OutboxError, JSON.stringify(entry));
+  }
+  assert.equal(box.get(r.id).history.length, 2, 'nothing written');
+});

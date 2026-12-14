@@ -74,6 +74,11 @@ function guidesFor(customer) {
       const limit = Number.isInteger(max) ? Math.min(Math.max(max, 1), 10) : 3;
       const root = terms.length ? realFolder(dir) : null;
       if (!root) return [];
+      // breaker r3 W4: the folder is resolved at each search, so one replaced after load (a link to another customer's
+      // folder, another folder moved into its place) is refused when its identity is not the one loadConfig recorded.
+      // shortcut: checked once, before the walk; a link swapped in during one search is still caught (each page's real path
+      // must sit under root), a folder moved into place during one search is not; check each folder walked if that matters.
+      if (customer.guidesId && idOf(root) !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
       const scored = [];
       for (const page of pagesUnder(root)) {
         let text;

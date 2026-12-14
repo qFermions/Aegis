@@ -171,6 +171,8 @@ function loadConfig(file) {
   for (const [what, p] of named) {
     if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
   }
+  // breaker r3 W4: each guides folder's identity as loaded; the guide search refuses a folder that is no longer it
+  customers.forEach((c, i) => { c.guidesId = guideIds[i]; });
   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
 }

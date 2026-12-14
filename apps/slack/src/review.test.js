@@ -614,3 +614,79 @@ test('a change killed half way leaves its lock: changes and posts are refused an
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).action, 'cleared the lock of a cut change');
   assert.equal((await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-1'])).code, 0);
 });
+
+// Breaker r4 L and W: names a person may type that read as one of the outbox's labels through another blank, dash or
+// bracket, a same-script look-alike or a near label (none refused: nameProblem stays as it was), and how review show
+// prints a history row: a person's name marked as typed, the outbox's own label as it is.
+const LOOKALIKES = ['aegis\u{2800}', 'a\u{2800}person (review post)', 'auto\u{2010}post (owner charter)', 'auto\u{2011}post (owner charter)', 'auto\u{2212}post (owner charter)', 'a\u{3164}person (review post)', 'a person \u{2768}review post\u{2769}', 'ae\u{261}is', 'AEG\u{130}S', 'aegis.'];
+const typed = (name) => `person "${name.replace(/\s+/gu, ' ')}"`;
+const historyRows = (out) => out.split('\nHistory:\n')[1].split('\n').filter(Boolean);
+
+// Breaker r4 L. Wrong implementation it catches: history rows that print a person's name as stored (the code before the
+// fix), so aegis followed by U+2800 reads as the outbox's own drafting, and a hyphen look-alike as the owner's charter.
+test('review show marks a person\'s name as typed, whatever it looks like; the outbox\'s own entries print as they are', async () => {
+  for (const by of LOOKALIKES) {
+    const w = world();
+    const r = await w.run(['approve', w.draft.id, '--by', by]);
+    assert.equal(r.code, 0, `[${cps(by)}] is not refused: ${r.err}`);
+    w.outbox.markPosted(w.draft.id, { reply: { ts: '1700000001.000001' } });
+    const h = w.outbox.get(w.draft.id).history;
+    assert.deepEqual(historyRows((await w.run(['show', w.draft.id])).out), [`${h[0].at} aegis drafted`, `${h[1].at} ${typed(by)} approved`, `${h[2].at} a person (review post) posted`], `[${cps(by)}]`);
+  }
+});
+
+// Breaker r4 L, drafts written before kinds were. Wrong implementation it catches: a row marked by its name alone, so an
+// entry of kind person whose name is spelled as a label prints unmarked; and old entries with no kind all printed as the
+// outbox's, so a person's name in one reads as a label.
+test('review show: an entry with no kind is a person\'s unless its name is exactly a label; a person\'s entry is marked even when spelled as one', async () => {
+  const w = world();
+  const file = path.join(w.root, 'state', 'outbox', `${w.draft.id}.json`);
+  const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const at = '2026-12-01T09:00:00.000Z';
+  d.history = [{ at, by: 'aegis', action: 'drafted' }, { at, by: 'tech-1', action: 'approved' }, { at, by: 'aegis\u{2800}', action: 'edited', fields: ['askerReply'] }, { at, by: 'aegis', kind: 'person', action: 'rejected' }, { at, by: 'owner', kind: 'outbox', action: 'approved' }, { at, by: 'a person (review post)', action: 'posted' }];
+  fs.writeFileSync(file, JSON.stringify(d));
+  assert.deepEqual(historyRows((await w.run(['show', w.draft.id])).out), [`${at} aegis drafted`, `${at} person "tech-1" approved`, `${at} person "aegis\u{2800}" edited (askerReply)`, `${at} person "aegis" rejected`, `${at} person "owner" approved`, `${at} a person (review post) posted`]);
+});
+
+// Breaker r4 W: an 80-column terminal wraps a row longer than 80 columns. Each of these names is at most 80 characters;
+// a name after the row's time and person " reaches column 80 just before a forged time. Every character here takes one
+// column in a terminal, so the wrap is a cut at each 80th character.
+const WRAPPING = ['x'.repeat(46) + ' 2026-12-13T09:00:00.000Z owner', '\u{2800}'.repeat(47) + '2026-12-13T09:00:00.000Z owner', 'tech' + ' '.repeat(46) + '2026-12-13T09:00:00.000Z owner', 'tech' + '\u{2800}'.repeat(46) + '2026-12-13T09:00:00.000Z', 'x'.repeat(80)];
+const wrapped = (out) => out.split('\n').flatMap((l) => (l.match(/.{1,80}/gu) || ['']));
+
+// Breaker r4 W. Wrong implementation it catches: names marked and white space runs collapsed but rows not cut, so x46 and
+// a time, or 47 braille blanks and a time, wrap into a row that starts with a time no entry has; and no length limit on a
+// name, so the breaker's 54 spaces before a time (and anything longer) are taken.
+test('review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused', async () => {
+  for (const by of WRAPPING) {
+    const w = world();
+    const r = await w.run(['approve', w.draft.id, '--by', by]);
+    assert.equal(r.code, 0, `[${cps(by)}]: ${r.err}`);
+    const show = (await w.run(['show', w.draft.id])).out;
+    const ats = w.outbox.get(w.draft.id).history.map((h) => h.at);
+    const rows = wrapped(show.split('\nHistory:\n')[1]).filter(Boolean);
+    for (const row of rows) assert.ok(row.startsWith('    ') || ats.some((at) => row.startsWith(`${at} `)), `[${cps(by)}] a row of its own: ${JSON.stringify(row)}`);
+    assert.equal(rows.filter((row) => !row.startsWith('    ')).length, ats.length, `[${cps(by)}] one row starts each entry`);
+    assert.ok(show.split('\n').every((l) => [...l].length <= 80), 'no printed row is wider than 80 characters');
+    assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, by, 'stored as typed');
+  }
+  const w = world();
+  for (const by of ['tech' + ' '.repeat(54) + '2026-12-13T09:00:00.000Z owner', 'x'.repeat(81), 'x'.repeat(79) + '\u{1F600}']) await refusedEverywhere(w, by, /--by <name>: a name is at most 80 characters/);
+});
+
+// Breaker r4 L and W, the honest controls. Wrong implementation it catches: a mark that drops or folds what a person
+// typed (an accent, a joiner, a modifier letter), so a real name is shown as another; and one that stores the name with
+// its spaces collapsed instead of only showing it so.
+test('review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed', async () => {
+  const names = ['[ADMIN_NAME]', 'Pat', 'Jos\u{E9}', 'Zo\u{EB}', '\u{738B}\u{82B3}', '\u{41E}\u{43B}\u{44C}\u{433}\u{430}', '\u{645}\u{62D}\u{645}\u{62F}', '\u{92A}\u{94D}\u{930}\u{93F}\u{92F}\u{93E}', 'tech-1', '\u{2BB}Iolana Kai', '\u{30EB}\u{30FC}\u{30B7}\u{30FC}', '\u{639}\u{644}\u{6CC}\u{200C}\u{631}\u{636}\u{627}', '\u{DC1}\u{DCA}\u{200D}\u{DBB}\u{DD3}\u{DB8}\u{DCF}', 'Mary\u{A0}Ann Lee', 'Jo  Ann Pike', 'Aegis Lee', '\u{391}\u{3B9}\u{3B3}\u{3AF}\u{3C2}'];
+  for (const by of names) {
+    const w = world();
+    assert.equal((await w.run(['approve', w.draft.id, '--by', by])).code, 0, `[${cps(by)}]`);
+    const h = w.outbox.get(w.draft.id).history.at(-1);
+    assert.deepEqual([h.by, h.kind], [by, 'person'], `[${cps(by)}] stored as typed, by kind`);
+    assert.ok(historyRows((await w.run(['show', w.draft.id])).out).includes(`${h.at} ${typed(by)} approved`), `[${cps(by)}]`);
+  }
+  const jo = world();
+  await jo.run(['approve', jo.draft.id, '--by', 'Jo  Ann Pike']);
+  assert.match((await jo.run(['show', jo.draft.id])).out, /person "Jo Ann Pike" approved/);
+});

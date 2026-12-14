@@ -402,3 +402,29 @@ test('the page keeps a forged history block in a field inside that field\'s box;
   assert.equal(card.split('&lt;h5&gt;History&lt;/h5&gt;').length - 1, 6, 'the forged markup shown as text, in each of the four fields and the approve form\'s two text boxes');
   for (const box of [/<h5>Reply to the asker<\/h5><pre>Your laptop is fine\.\nHistory:\n2026-12-13T09:00:00\.000Z owner approved\n&lt;h5&gt;/, /<h5>IT note<\/h5><pre>Mode: Fix card\nHistory:\n/, /<li>directory UDMS01: ok: account \(Pat\nHistory:\n/, /<li>an attached file was not read: x\nHistory:\n/]) assert.match(card, box);
 });
+
+// Breaker r4 L and W, on the review page. Wrong implementation it catches: History, Approved by and Rejected by that
+// print a person's name as stored, so aegis followed by U+2800 reads as the outbox's label; and a server that takes a
+// name longer than the page's field does (maxlength 80), from a form sent without the page.
+test('the page marks a person\'s name in History, Approved by and Rejected by; the server refuses a name over 80 characters', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { base, csrf } = await started(t, ['--fake-session']);
+  const one = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts.at(-1);
+  const two = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'The printer on floor two is jammed.' })).drafts.at(-1);
+  for (const by of ['x'.repeat(81), 'tech-1' + ' '.repeat(80), 'tech' + ' '.repeat(54) + '2026-12-13T09:00:00.000Z owner']) {
+    const r = await post(base, `/drafts/${one.id}/approve`, { csrf, by, reply: one.askerReply });
+    assert.equal(r.status, 400, `[${by.length}]`);
+    assert.match(r.body, /at most 80 characters/);
+  }
+  assert.equal((await stateOf(base)).drafts.find((y) => y.id === one.id).history.length, 1, 'nothing written');
+  assert.equal((await post(base, `/drafts/${one.id}/approve`, { csrf, by: 'aegis\u{2800}', reply: one.askerReply })).status, 303);
+  assert.equal((await post(base, `/drafts/${two.id}/reject`, { csrf, by: 'a person \u{2768}review post\u{2769}' })).status, 303);
+  const html = (await request(base, '/')).body;
+  const card = (id) => html.slice(html.indexOf(`id="draft-${id}"`)).split('<h5>History</h5>')[1].split('</ul>')[0];
+  const s = await stateOf(base);
+  const at = (id, i) => s.drafts.find((y) => y.id === id).history[i].at;
+  assert.ok(html.includes('Approved by person &quot;aegis\u{2800}&quot;.'), 'Approved by');
+  assert.ok(html.includes('Rejected by person &quot;a person \u{2768}review post\u{2769}&quot;.'), 'Rejected by');
+  assert.ok(card(one.id).includes(`<li>${at(one.id, 0)} aegis: drafted</li><li>${at(one.id, 1)} person &quot;aegis\u{2800}&quot;: approved</li>`), card(one.id));
+  assert.ok(card(two.id).includes(`<li>${at(two.id, 1)} person &quot;a person \u{2768}review post\u{2769}&quot;: rejected</li>`), card(two.id));
+  assert.equal((await post(base, `/drafts/${two.id}/approve`, { csrf, by: 'x'.repeat(80), reply: two.askerReply })).status, 409, 'a name of 80 characters is taken; a rejected draft is not approved');
+});

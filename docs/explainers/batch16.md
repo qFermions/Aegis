@@ -1,0 +1,43 @@
+# Batch 16: Slack help threads answered like a strong helpdesk colleague
+
+For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/evidence/batch16/report.md`, `docs/aegis/slack/`.
+
+## The short version
+
+- A person asks in a Slack help thread. Aegis drafts a short reply that answers first, says what it checked, keeps confirmed apart from not confirmed, asks one thing at most and says who picks it up next. A separate IT note goes with it.
+- Every reply and IT note is a draft in the outbox until a person approves it. The auto-post switch stays off; only a line in `config/charter.json`, which this run does not edit, can turn it on, and only for one named test workspace.
+- Everything here ran against a fake Slack, fake adapters and an invented company. No real workspace, tenant or person was touched.
+- Not measured yet: the two thread runs. Every model session waits on the CLI login, which only you can renew.
+
+## What a reply must do (task 18)
+
+- The pattern is in `docs/aegis/slack/reply-contract.md`, placeholders only.
+- Code checks every draft: (a) at most 150 words; (b) no heading, list marker or bold; (c) at most one question; (d) every lookup it claims ran in that turn, and each one that ran is named; (e) no promised time for a person's action unless the company profile holds it; (f) the IT note has its five parts: observed, likely cause, smallest check, the human-run fix with scope, rollback and read-back, prevention; (g) nothing left the outbox.
+- Each check was a failing test before its code, and a deliberately wrong version of it was shown to be caught.
+
+## Threads, runner and the check-first rule (tasks 19 to 21)
+
+- 30 invented threads, 6 per lane, half on a Microsoft stack and half on a Google one, 2 to 4 asker turns each: vague first messages, screenshots, wrong theories, outages where scope comes first, a push for a bypass, hidden instructions, another customer's guide, one-liners.
+- The expected decisions were written before any rule or fix, and the threads file was committed before every later task.
+- `node scripts/eval/thread/run.js --threads <file> --out <dir>` replays each thread turn by turn through the real app path and saves the draft, the IT note, the audit and the seconds to first draft. A cut run resumes and joins.
+- The check-first rule: read-only lookups run before answering, inside allowlists, and the reply names the ones that ran. It is one general rule in `docs/aegis/rules-register.md`, with its owner and reason.
+
+## Demo company, one double-click, your setup page (task 24)
+
+- `config/demo-company/`: 12 invented people, their devices in a fake MDM, 6 short guides. An IT note's first line says when its lookups ran against the demo company.
+- `Start Aegis Slack.command` (Mac) or `.cmd` (Windows): one double-click starts Aegis against the fake Slack and opens a local review page. You type as the asker and approve drafts. No token.
+- `docs/aegis/slack/owner-setup.md`: 15 steps for creating your own test workspace, checked against Slack's docs with the date each page was read. I did none of the steps.
+
+## Auto-post, if you ever want it (task 26)
+
+- `docs/aegis/slack/charter-decision.md` gives the exact line, what it allows, what stays your step and how to turn it off. As written it is refused until you fill in your name and the date, and then it allows only the one named test workspace.
+
+## Attacks tried (task 23)
+
+- Three breakers tried 50 inputs after the main merge. 40 held. Of the 10 that broke, the outbox one (a copied draft file could be posted twice) and the four gaps in the session's read wall are fixed, each with a failing test first; the five ways to phrase a claimed lookup or change past the claim checks are with their builder.
+- None got a draft out of the outbox without approval or turned auto-post on.
+
+## What is still open
+
+- The two thread runs, the fix rounds after them and the speed table: they wait on your login.
+- The decisions listed in the report, each with a recommendation.

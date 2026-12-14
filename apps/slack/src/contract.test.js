@@ -568,7 +568,8 @@ test('(d1) breaker r3 K7c: a not-found object that runs past 200 characters exem
 // Catches: a not-found that frees the whole sentence (K7 to K7c), so both lines in the first list pass; clauses split
 // only where claims.js splits, so the "and did not show it" line passes; a split with no room for a not-found's
 // consequence ("..., so it is not managed yet"), or that judges each clause without the not-found exemption, so a line in
-// the second list fails.
+// the second list fails; and one that holds a clause saying only that a read was made ("I looked you up in the
+// directory") to a found entry, so a line in the last list fails.
 test('(d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d', () => {
   const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
   const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
@@ -577,7 +578,11 @@ test('(d1) breaker r4 K11: a not-found frees only its own clause; another clause
     assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r.d)}`);
     assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
   }
-  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf did not find your Mac, and it has no record of your serial either.', 'Jamf has no record of your Mac and did not find your serial.', 'I could not reach the printer, and Jamf shows that it did not find your Mac.']) {
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf did not find your Mac, and it has no record of your serial either.', 'Jamf has no record of your Mac and did not find your serial.', 'I could not reach the printer, and Jamf shows that it did not find your Mac.', 'I checked Jamf and did not find your Mac.', 'Jamf was searched, and it has no record of your Mac.']) {
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+  const looked = 'I looked up your account in the directory and it is set up normally, so this is not an access problem.';
+  for (const s of ['I looked you up in the directory and found no account for your Slack name.', 'I looked you up in the directory, and there is no account for your Slack name.']) {
+    assert.deepEqual(replyChecks(GOOD.replace(looked, s), ctx({ log: [DIR_NONE] })).d, [], s);
   }
 });

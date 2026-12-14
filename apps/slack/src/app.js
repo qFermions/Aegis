@@ -133,6 +133,8 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       keep = true;
       outbox.markPosted(draft.id, posted);
       keep = false;
+      // the reply is out and the note is not (code review r1 F4): a person posts it, as review post tells one to
+      if (posted.noteError) logger.warn(`draft ${draft.id} was auto-posted but its IT note was not (${posted.noteError}): post the note in ${customer.itChannel} by hand`);
       threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply });
     } catch (e) {
       if (keep) logger.warn(`draft ${draft.id} may have been auto-posted (${why(e)}): look in thread ${draft.threadTs} of ${draft.channel}; it is held until a person runs review clear`);

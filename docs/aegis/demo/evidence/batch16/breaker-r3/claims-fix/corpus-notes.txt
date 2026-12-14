@@ -7,3 +7,5 @@ K1 (K1-corpus.txt): 1 line, in "every distinct answer line" only; the slots the 
   A real claim of a change: "your password is reset" says the reset is done. The line sits in a "Tell the user when
   done" slot, which is said after a person makes the change and which userMessageProblems does not check; the same
   words in a tell-now slot or an asker reply are the claim K1 refuses ("Your password is reset now.").
+
+K2 (K2-corpus.txt): no line beyond K1's; the slots the check runs on: 0.

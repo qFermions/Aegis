@@ -277,18 +277,28 @@ function defaultFactsIn(text, profile) {
 const ADVERBS = String.raw`(?:(?:also|just|now|already|all|since|then|finally|(?!(?:probab|possib|(?:un)?like|apparent|supposed|presumab|seeming|reported|alleged|usual|normal|typical|general|rare|occasional|regular|routine|on|hard|bare|scarce|near|dai|week|month|year|hour)ly\b)[a-z]+ly) )*`;
 const TEAM = String.raw`\b(?:the|our)(?: [\w-]+)? team`;
 const DONE_VERBS = String.raw`locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up`;
+// K2: beside IT's old list, a re- form of each verb, the activation verbs, and an on/off verb with up to two words before
+// its particle ("turned MFA back on"); C2's three more verbs (cleared, sorted, put you in) were never IT's: the text is
+// lowercased, so IT would read "it cleared on its own"; IT keeps the old list ("it switched off" can be a device)
+const ACTIVE_DONE = String.raw`(?:re-?)?(?:${DONE_VERBS}|activated|deactivated|reactivated|cleared|sorted)|put you (?:in|into|on|back)|(?:turned|switched|toggled|flipped)(?: [\w-]+){0,2}? (?:on|off)`;
+// K2: IT staff named with "the", "our", "a" or "one of": the help desk, support, a technician, the admins, the IT folks;
+// bare support, help desk or service desk only at the clause's start ("Support re-enabled ..."), so a vendor's support is
+// not the actor. Not "someone": "Someone reset your password" can report an attack.
+const STAFF = String.raw`\b(?:(?:the|our|an?|one of (?:the|our)) (?:it )?(?:help ?desk|service ?desk|support(?: team| staff| desk)?|technicians?|techs?|admins?|administrators?|engineers?|staff)|(?:the|our) it (?:folks|people|crew|department|guys|staff))`;
+const STAFF_BARE = String.raw`(?:it )?(?:support|help ?desk|service ?desk)`;
+// a staff phrase's verb takes an object, a particle or the clause's end: "An admin reset needs approval" names a reset
+const OBJECT_NEXT = String.raw`(?=\s+(?:(?:your|you|the|it|them|him|her|his|their|my|our|its|this|that|these|those|a|an|all|every|both|mfa|access|everything|on|off|back|up|out|for)\b|\[)|\s*(?:[.!?)]|$))`;
 const DONE_CLAIMS = [
   /\byou now have\b/i,
   new RegExp(String.raw`\byou(?:'re| are) ${ADVERBS}back (?:in|on)\b`, 'i'),
   new RegExp(String.raw`\b(?:is|are|'s|'re) ${ADVERBS}(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b`, 'i'),
   // breaker round 1 of batch 16, C2: "the team", "our team" or "the <name> team" as the actor (not the asker's team or a
   // vendor's), and "gone ahead and"; K1: "had" too
-  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b`, 'i'),
+  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${ACTIVE_DONE})\b`, 'i'),
+  new RegExp(String.raw`(?:${STAFF}|^\s*${STAFF_BARE})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${ACTIVE_DONE})${OBJECT_NEXT}`, 'i'),
   // IT, which the lowercased text reads as "it": the old slot, or any adverbs when "you" or "your" follows the verb
   // ("It also changed other tables" names what a migration did)
   new RegExp(String.raw`\bIT(?:(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b|(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS}) (?=(?:you|your)\b))`, 'i'),
-  // C2: three more verbs, with no IT in the actor list: the text is lowercased, so IT would read "it cleared on its own"
-  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b`, 'i'),
   // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
   new RegExp(String.raw`\b(?:access|account|permissions?) (?:is|are|'s|'re) ${ADVERBS}back\b`, 'i'),
 ];
@@ -319,7 +329,10 @@ function doneParticiple() {
     const SUBJECT = '(?:passwords?|passcodes?|pins?|accounts?|mfa|authenticators?|access|permissions?|sign-ins?)';
     // breaker round 3 of batch 16, K1: "had been" and "'d been", "got" beside "was", "is" or "are" said of the asker's own
     // ("Your password is reset now"; "Passwords are reset every 90 days" is a rule), and any run of adverbs (ADVERBS)
-    participle = new RegExp(`(?:\\b(?:has|have|had)|'s|'ve|'d) ${ADVERBS}been ${ADVERBS}(?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\byour (?:[\\w-]+ )?${SUBJECT} (?:is|are) ${ADVERBS}(?:${alt(REMEDY)})\\b`, 'i');
+    // K2: the passive of any change word with an IT agent after "by" ("was changed by the team"); "by it" only of a
+    // password, account, MFA or access ("the connection was reset by it" names a proxy)
+    const ALL = alt([...words, 'reenabled', 'switched on', 'switched off', 'toggled on', 'toggled off', 'flipped on', 'flipped off']);
+    participle = new RegExp(`(?:\\b(?:has|have|had)|'s|'ve|'d) ${ADVERBS}been ${ADVERBS}(?:re-)?(?:${ALL})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\byour (?:[\\w-]+ )?${SUBJECT} (?:is|are) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\b(?:was|were|got) ${ADVERBS}(?:re-)?(?:${ALL}) by (?:us|me|aegis|${TEAM}|${STAFF}|${STAFF_BARE})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:re-)?(?:${ALL}) by it\\b`, 'i');
   }
   return participle;
 }

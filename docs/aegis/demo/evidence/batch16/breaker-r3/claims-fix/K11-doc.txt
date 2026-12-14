@@ -1,0 +1,11 @@
+# TMPDIR=<tmp> node --test apps/slack/src/contract.test.js scripts/lint/rules-register.test.js   (after the reply-contract.md d1 wording change; the K9 test reads that file)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (1.916958ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6035.161583
+exit 0

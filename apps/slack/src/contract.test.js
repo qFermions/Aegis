@@ -612,3 +612,18 @@ test('(d1) breaker r4 K11b: a "so" clause after a not-found is freed only when i
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
   }
 });
+
+// Catches: readOnly taking any read verb for a look (K11 as merged), so the first line passes; one that holds a result
+// verb only after "I" or "we", so the passive "was found" passes; one that holds "found" alone, so "we saw" passes; and one
+// that holds a result verb even when it found nothing, so "I found no other Mac" fails.
+test('(d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const s of ['Jamf has no record of your serial, but I found your Mac in Jamf.', 'Jamf has no record of your serial, but your Mac was found in Jamf.', 'Jamf has no record of your serial, but we saw your Mac in Jamf.']) {
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const s of ['I looked in Jamf for your Mac, and it has no record of it.', 'Jamf has no record of your serial, and I found no other Mac for you in Jamf.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

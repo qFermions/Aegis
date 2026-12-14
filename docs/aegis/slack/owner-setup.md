@@ -1,127 +1,120 @@
-# Setting up the Aegis Slack front door in a test workspace
+# Setting up the Aegis Slack front door
 
-This page is for the owner, step by step, for a person who does not write code. Nothing here has been done yet: no Slack
-app exists, no token was made, nothing was installed. Follow it later, in a Slack workspace made for testing, never in
-a customer's workspace.
+This page is for the owner, a person who does not write code. Steps 1 to 3 try the front door on this computer with no
+Slack and no token. Steps 4 to 15 set it up in a real Slack workspace made for testing, never a customer's: a person
+does every one of those steps, never Aegis. Each step names the page it comes from and when that page was read; the
+Slack pages were fetched on 2026-12-13 and nothing on Slack's screens was clicked to check them.
 
-## What the app does, and what it never does
+What the front door does: a person asks for IT help in a help channel, and the app drafts two texts, a reply to that
+person and a note for the IT team. Both wait in an outbox on your computer until a person approves them; only then are
+they posted. Aegis advises; people act. The app never changes anything in a tenant and posts nothing a person did not
+approve (the auto-post switch at the end of this page is off and stays off).
 
-- A person asks for IT help in a help channel. The app drafts two texts: a reply to that person, and a note for the IT
-  team. Both wait in a local outbox on your machine.
-- You read each draft, change it if you want, approve it, and post it with `review.js`. Only then does Slack see it:
-  the reply in the asker's thread, the IT note in the IT channel.
-- Aegis advises; people act. The app never changes anything in a tenant, and it posts nothing a person did not approve.
-  The one exception is the auto-post switch at the end of this page, which is off and stays off until you change it.
+## Try it with no Slack and no token
 
-## Before you start
+1. In the Aegis folder, double-click `Start Aegis Slack.command` (on Windows, `Start Aegis Slack.cmd`). A window opens
+   and checks for Node.js 24 or newer (if it is missing it tells you to install it from https://nodejs.org). The first
+   time, it asks before it installs the app's Slack library (type y). Then it starts a fake Slack and the demo company
+   (an invented one, people Ash to Rowan) on this computer only, and opens the review page in your browser. Each message
+   starts a real Aegis session through the claude command line tool, so that tool must be installed and logged in; if
+   it is not, each draft says "No model answer". To see the steps without any model, open Terminal in the Aegis folder
+   and run `./"Start Aegis Slack.command" --fake-session`: the page then says "Simulated sessions" and every draft is
+   the same fixed text.
+   Source: this repository's `Start Aegis Slack.command`, `Start Aegis Slack.cmd` and `apps/slack/src/launch.js`, read 2026-12-13.
+2. On the review page, pick who is asking, leave "A new thread", type their message (for example "hey, my files are
+   being weird again") and press "Send as this person". A real session takes a minute or more: press "Reload this page"
+   until the draft shows. Each draft shows the reply to the asker, the IT note, the lookups the app ran, the reply
+   contract's checks by letter (a to f, each passed, failed or not run) and the problems. Read the problems first. A
+   reply in the same thread by the person who started it gets a new draft; a reply by anyone else is kept but not
+   drafted.
+   Sources: `apps/slack/src/page.js` and `docs/aegis/slack/reply-contract.md` in this repository, read 2026-12-13.
+3. To approve, type your name (it goes into the draft's history) and press "Approve"; a change you made in a text box is
+   saved as an edit first. Then press "Post to the fake Slack": the reply goes into the thread and the IT note to the IT
+   channel of the fake Slack, shown under "What the fake Slack received". "Reject" stops a draft for good. To stop,
+   press Control and C in the window from step 1, or close it. The page names the folder that holds the threads and
+   drafts: it holds what you typed, so delete it when you are done.
+   Sources: `apps/slack/src/page.js` and `apps/slack/src/review.js` in this repository, read 2026-12-13.
 
-- A Slack workspace you own for testing, where you can install apps.
-- This repository on your Mac, with Node 24, and the app's one library installed once (run from the repository folder):
-  `npm ci --ignore-scripts --prefix apps/slack`
-- Two channels in the test workspace: a help channel where people ask, and a private IT channel for the notes.
+## A real test workspace (a person does these steps, never Aegis)
 
-## Step 1: create the app from the manifest
+You need a Slack workspace you own for testing, where you may install apps, with a help channel (public) and an IT
+channel. The app asks Slack for the permissions in "What the app asks Slack for" below, and nothing else.
 
-The manifest is a file that describes the app to Slack, so you do not have to click through every setting. It is
-`apps/slack/manifest.yml` in this repository.
+4. Open https://api.slack.com/apps?new_app=1 and choose to create the app from a manifest (a file that describes the
+   app to Slack, so you do not click through every setting).
+   Source: https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests, fetched 2026-12-13.
+5. Pick your test workspace, paste the whole of `apps/slack/manifest.yml` from this repository, and click Next. Check
+   the summary (the name "Aegis help desk (test)", the permissions listed below, Socket Mode on), then click Create.
+   Source: https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests, fetched 2026-12-13.
+6. In the app's settings, open Socket Mode and check that its switch is on (the manifest turns it on). Socket Mode
+   means the app connects out to Slack from your computer, so it needs no public web address.
+   Source: https://docs.slack.dev/apis/events-api/using-socket-mode, fetched 2026-12-13.
+7. Open Basic Information, then App-Level Tokens, and generate a token with the scope `connections:write`. It starts
+   with `xapp-`. Put it straight into your secret store (step 10), nowhere else.
+   Sources: https://docs.slack.dev/authentication/tokens and https://docs.slack.dev/reference/scopes/connections.write, fetched 2026-12-13.
+8. Open OAuth & Permissions and click Install to Workspace, then Allow. If your workspace requires app approval, a
+   Workspace Owner approves the app first.
+   Sources: https://docs.slack.dev/app-management/quickstart-app-settings and https://slack.com/help/articles/202035138, fetched 2026-12-13.
+9. On OAuth & Permissions, under OAuth Tokens, copy the bot token. It starts with `xoxb-`. Not checked: the exact label
+   Slack shows next to it today.
+   Sources: https://docs.slack.dev/app-management/quickstart-app-settings and https://docs.slack.dev/authentication/tokens, fetched 2026-12-13.
+10. Keep both tokens in your Mac's Keychain (or your own password manager), never in a file in this repository, a
+    config file, a chat or a ticket. Each command below asks for the value, so it never shows on screen; paste the
+    `xoxb-` token at the first and the `xapp-` token at the second:
+    `security add-generic-password -a "$USER" -s aegis-slack-bot-token -w`
+    `security add-generic-password -a "$USER" -s aegis-slack-app-token -w`
+    If a token is ever seen by someone else, revoke it in the app's settings and make a new one.
+    Source: https://docs.slack.dev/authentication/tokens, fetched 2026-12-13 (the Keychain commands are macOS's own security tool and were not checked against Apple's pages).
+11. In Slack, in each help channel, type `/invite @aegis-helpdesk`. The app receives messages only from channels it
+    was added to.
+    Source: https://docs.slack.dev/app-management/quickstart-app-settings, fetched 2026-12-13.
+12. Do the same in the IT channel. The app can post only where it is a member; elsewhere Slack answers `not_in_channel`.
+    Source: https://docs.slack.dev/reference/methods/chat.postMessage, fetched 2026-12-13.
+13. Leave token rotation off (the manifest sets it off). Once it is turned on it cannot be turned off again.
+    Source: https://docs.slack.dev/authentication/tokens, fetched 2026-12-13.
+14. Make a folder outside this repository, for example `~/aegis-slack/`, holding an empty `state/` folder, a `guides/`
+    folder for your own how-to pages (it may stay empty), a `directory.json` file holding `{}`, and a `config.json`
+    like the one under "The config file" below, with your workspace id (the part starting with T in the address
+    `https://app.slack.com/client/T.../C...` when Slack is open in a browser) and the two channel ids (the part
+    starting with C while that channel is open). Then start the app from the repository folder:
+    `SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)" SLACK_APP_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-app-token -w)" node apps/slack/src/main.js --config ~/aegis-slack/config.json`
+    Leave that window open, and ask a test question in the help channel.
+    Sources: `apps/slack/src/main.js` and `apps/slack/src/config.js` in this repository, read 2026-12-13, and https://slack.com/help/articles/221769328-Locate-your-Slack-URL-or-ID, read 2026-11-20 for the earlier version of this page and not fetched again.
+15. In a second window, from the repository folder, list, read, approve and post drafts (each command takes
+    `--config ~/aegis-slack/config.json`): `node apps/slack/src/review.js list`, then `show <draft id>`, then
+    `approve <draft id> --by "<your name>"` or `reject <draft id> --by "<your name>"`. To change a text, write your
+    version into a file and run `edit <draft id> --by "<your name>" --reply <file>` (or `--note <file>`); an edited
+    draft is approved again. To post an approved draft, give `review.js post <draft id>` the bot token the same way as
+    in step 14 (`SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)"` before
+    the command). Exit 0 means both texts were posted; exit 2 means the post failed, or the reply went out and the IT
+    note did not (post the note by hand).
+    Source: `apps/slack/src/review.js` in this repository, read 2026-12-13.
 
-1. Open https://api.slack.com/apps and click "Create New App".
-2. Choose to create it from a manifest. Pick your test workspace, paste the whole of `apps/slack/manifest.yml`, and click
-   "Next".
-3. Check the summary (the name "Aegis help desk (test)", the three bot permissions below, Socket Mode on), then click
-   "Create".
+## What the app asks Slack for
 
-Source: https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests
+This is the one place on this page where the manifest's permissions are listed; a test reads these two lines and
+compares them with `apps/slack/manifest.yml`.
 
-### What the app asks for, and why
+- Bot scopes: `channels:history`, `chat:write`, `files:read`
+- Bot events: `message.channels`
 
-| Permission (scope) | Kind | Why the app needs it |
-|---|---|---|
-| `channels:history` | bot | To receive the messages people post in the help channel (the `message.channels` event needs it). It only sees public channels it was invited to. |
-| `chat:write` | bot | To post the reply and the IT note, and only when you post an approved draft. |
-| `files:read` | bot | To download a screenshot a person attaches, so the draft can take it into account. |
-| `connections:write` | app-level token | To open the Socket Mode connection from your machine to Slack (step 2). |
+What each is for, in the order above: receiving the messages people post in the public help channels the app was
+invited to; posting the approved reply in the asker's thread and the IT note in the IT channel; downloading an image a
+person attaches, with the bot token sent only to Slack's own https file addresses. The one event is a message posted in
+a public channel the app is a member of. The app-level token of step 7 has its own scope, `connections:write`, for the
+Socket Mode connection. A private help channel would need the scope `groups:history` and the event `message.groups`
+added to the manifest before step 4. A scope added later means installing the app again.
 
-The one event it listens to is `message.channels`: a message posted in a public channel the app is a member of.
+Sources: https://docs.slack.dev/reference/scopes/channels.history, https://docs.slack.dev/reference/scopes/chat.write,
+https://docs.slack.dev/reference/scopes/files.read, https://docs.slack.dev/messaging/working-with-files, Slack's
+reference page for the bot event above (on docs.slack.dev, under reference, events; its address holds the event's name,
+so it is not written out here), https://docs.slack.dev/reference/events/message.groups and
+https://docs.slack.dev/reference/app-manifest, all fetched 2026-12-13.
 
-It does not ask to post in channels it was not invited to (`chat:write.public`), to read people's profiles, or to read
-private channels. If your help channel is private, add the scope `groups:history` and the event `message.groups` to the
-manifest before step 1.
+## The config file
 
-Sources: https://docs.slack.dev/reference/events/message.channels,
-https://docs.slack.dev/reference/events/message.groups, https://docs.slack.dev/reference/methods/chat.postMessage,
-https://docs.slack.dev/messaging/working-with-files, https://docs.slack.dev/reference/scopes/files.read,
-https://docs.slack.dev/reference/scopes/connections.write
-
-## Step 2: make the app-level token (Socket Mode)
-
-Socket Mode means the app connects out to Slack from your machine, so you need no public web address. The manifest
-already turns it on (`socket_mode_enabled: true`; in the app settings it is the "Enable Socket Mode" switch under
-"Socket Mode").
-
-1. In the app's settings, open "Basic Information" and scroll to "App-Level Tokens".
-2. Click "Generate Token and Scopes", give it a name, add the scope `connections:write`, and generate it.
-3. The token starts with `xapp-`. Do not paste it anywhere yet: step 4 says where it goes.
-
-Sources: https://docs.slack.dev/apis/events-api/using-socket-mode, https://docs.slack.dev/authentication/tokens,
-https://docs.slack.dev/tools/bolt-js/building-an-app
-
-## Step 3: install the app and copy the bot token
-
-1. In the app's settings, open "OAuth & Permissions" (or "Install App") and click the install button for your
-   workspace. Slack shows the three bot permissions; allow them.
-2. The page then shows the bot token ("Bot User OAuth Token"; older pages call it "Bot User OAuth Access Token"). It
-   starts with `xoxb-`.
-
-Source: https://docs.slack.dev/tools/bolt-js/building-an-app
-
-## Step 4: keep both tokens in your own secret store
-
-The tokens are keys to your workspace. They go in your Mac's Keychain (or your own password manager), never in a file
-in this repository, never in the config file of step 6, never in a chat or a ticket. Slack's own advice is the same:
-never put them in source code or a repository.
-
-On a Mac, store each one once. Each command asks for the value, so it never shows on screen or in your shell history:
-
-```
-security add-generic-password -a "$USER" -s aegis-slack-bot-token -w
-security add-generic-password -a "$USER" -s aegis-slack-app-token -w
-```
-
-Paste the `xoxb-` token at the first prompt and the `xapp-` token at the second.
-
-If a token is ever seen by someone else, revoke it in the app's settings (or with Slack's `auth.revoke`) and make a new
-one.
-
-Source: https://docs.slack.dev/authentication/best-practices-for-security
-
-## Step 5: invite the app to both channels
-
-In Slack, in the help channel and then in the IT channel, type `/invite @aegis-helpdesk`. The app only receives
-messages from channels it was added to, and it can only post where it is a member.
-
-Source: https://docs.slack.dev/tools/bolt-js/building-an-app ("So long as your bot user has been added to the
-conversation")
-
-## Step 6: the local config file, outside the repository
-
-The app needs three ids. Open Slack in a web browser: the address reads `https://app.slack.com/client/T.../C...`. The
-part starting with `T` is the workspace id (Slack calls it the team id). Open the help channel and the IT channel in
-turn: the part starting with `C` is the channel you have open.
-
-Source: https://slack.com/help/articles/221769328-Locate-your-Slack-URL-or-ID (it names the `T` part; reading the
-`C` part as the open channel's id is this page's own reading of that address).
-
-Make a folder outside this repository, for example `~/aegis-slack/`, with three things in it:
-
-- `state/`: an empty folder. The app keeps each thread and each draft here. It holds what people wrote, so keep it
-  private and delete it when the test ends. The app refuses a state folder inside this repository.
-- `guides/`: a folder for your own how-to pages (`.md` or `.txt`). The app quotes the best matching page in a draft.
-  It may stay empty.
-- `directory.json`: a file holding `{}`. It is the test stand-in for your staff directory: empty means "no person
-  found". Only this test kind of directory exists so far.
-
-Then `~/aegis-slack/config.json`, with your ids in place of the capitals and your real home folder path:
+No token goes in this file. `"devices"` stays `null`: no Jamf or Fleet is read in a test workspace. The app refuses a
+state folder inside this repository.
 
 ```
 {
@@ -141,52 +134,12 @@ Then `~/aegis-slack/config.json`, with your ids in place of the capitals and you
 }
 ```
 
-No token goes in this file. `"devices"` stays `null`: no Jamf or Fleet is read in a test workspace.
-
-## Step 7: start it
-
-From the repository folder:
-
-```
-SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)" \
-SLACK_APP_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-app-token -w)" \
-node apps/slack/src/main.js --config ~/aegis-slack/config.json
-```
-
-It reads the config, checks the auto-post switch, takes both tokens from the environment, and connects. Leave that
-window open: the app runs as long as it does. Then ask a test question in the help channel. Each answer takes a minute
-or more, because a full Aegis session runs for every message, and each session costs money (between 0.33 and 0.73 US
-dollars API-equivalent per message across the 8 sessions of the batch 15 demo).
-
-## Step 8: read, approve and post drafts
-
-In a second window, from the repository folder (each command needs `--config`):
-
-```
-node apps/slack/src/review.js list --config ~/aegis-slack/config.json
-node apps/slack/src/review.js show <draft id> --config ~/aegis-slack/config.json
-node apps/slack/src/review.js approve <draft id> --by "<your name>" --config ~/aegis-slack/config.json
-node apps/slack/src/review.js reject <draft id> --by "<your name>" --config ~/aegis-slack/config.json
-```
-
-- `show` prints the reply, the IT note, what the app looked up, and any problems its checks found. Read the problems
-  before you approve.
-- To change a text, write your version into a file and run
-  `node apps/slack/src/review.js edit <draft id> --by "<your name>" --reply <file> --config ~/aegis-slack/config.json`
-  (or `--note <file>` for the IT note). An edited draft needs approving again.
-- To post an approved draft, give the command the bot token the same way as in step 7:
-
-```
-SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)" \
-node apps/slack/src/review.js post <draft id> --config ~/aegis-slack/config.json
-```
-
-It refuses a draft that is not approved. Exit 0 means both texts were posted; exit 2 means the post failed, or the reply
-went out and the IT note did not (post the note by hand).
+Each real message runs a full Aegis session: a minute or more, and between 0.33 and 0.73 US dollars API-equivalent per
+message across the 8 sessions of the batch 15 demo.
 
 ## Stopping it
 
-- To stop the app: press Control and C in the window from step 7. Nothing runs after that.
+- To stop the app: press Control and C in the window from step 14.
 - To take away its access to the workspace: remove the app from the test workspace, or revoke its tokens, in the app's
   settings at https://api.slack.com/apps.
 - To remove what it kept: delete `~/aegis-slack/state/`.
@@ -208,25 +161,11 @@ as it is.
 
 ## What this page did not check
 
-- No step here was carried out: the screens and button names come from Slack's pages listed above, and Slack may have
-  renamed them since. Where a page and the screen differ, follow the screen.
-- Whether Slack's file links answer directly or redirect: the app refuses to follow a redirect with the token, so an
-  image behind a redirect is listed in the draft's problems as not read.
-- The exact place of the uninstall and revoke buttons in the app settings: the security page names `auth.revoke`, not
-  the buttons.
-
-## Sources (read 2026-11-20)
-
-- https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests
-- https://docs.slack.dev/reference/app-manifest
-- https://docs.slack.dev/apis/events-api/using-socket-mode
-- https://docs.slack.dev/reference/scopes/connections.write
-- https://docs.slack.dev/authentication/tokens
-- https://docs.slack.dev/tools/bolt-js/building-an-app
-- https://docs.slack.dev/reference/events/message.channels
-- https://docs.slack.dev/reference/events/message.groups
-- https://docs.slack.dev/reference/methods/chat.postMessage
-- https://docs.slack.dev/messaging/working-with-files
-- https://docs.slack.dev/reference/scopes/files.read
-- https://docs.slack.dev/authentication/best-practices-for-security
-- https://slack.com/help/articles/221769328-Locate-your-Slack-URL-or-ID
+- No Slack step was carried out: the screens and button names come from Slack's pages, fetched 2026-12-13, and Slack
+  may rename them. Where a page and the screen differ, follow the screen.
+- The exact label of the bot token on OAuth & Permissions (step 9).
+- Whether Slack sends the attached files with the message event: the event's sample in Slack's reference shows no
+  files field. The app reads them when they are there.
+- The Windows file (`Start Aegis Slack.cmd`) was written but never run on Windows.
+- Two Slack pages did not cover these steps: https://docs.slack.dev/quickstart and
+  https://docs.slack.dev/tools/bolt-js/getting-started (they use Slack's command line tool, not the settings pages).

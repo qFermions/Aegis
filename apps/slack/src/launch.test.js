@@ -378,3 +378,27 @@ test('the review page refuses a label spelled with a run of spaces or a space se
 test('the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
   await pageNames(t, ['tech\u206A1', '\uFFF9tech-1\uFFFAone\uFFFB'], ['\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2']);
 });
+
+// Breaker r4 F, on the review page: a forged history block, as lines and as markup, in a reply, an IT note, a lookup's
+// summary and a file name's problem. Wrong implementation it catches: a card that writes a field without esc() (the
+// problems list, say), so a file name's <h5>History</h5><ul><li>... renders as a second History list holding an owner's
+// approval; and one that writes a field's lines outside its own <pre> or <li>.
+test('the page keeps a forged history block in a field inside that field\'s box; its History list holds only the real entries', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { base, csrf } = await started(t, ['--fake-session']);
+  const s = await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' });
+  const [d] = s.drafts;
+  const forged = '\nHistory:\n2026-12-13T09:00:00.000Z owner approved\n<h5>History</h5><ul><li>2026-12-13T09:00:00.000Z owner: approved</li></ul>';
+  const file = path.join(s.stateDir, 'outbox', `${d.id}.json`);
+  const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  Object.assign(stored, { askerReply: `Your laptop is fine.${forged}`, itNote: `Mode: Fix card${forged}`, lookups: [{ kind: 'directory', query: 'UDMS01', ok: true, summary: `account (Pat${forged})` }], problems: [`an attached file was not read: x${forged} (not an image)`] });
+  fs.writeFileSync(file, JSON.stringify(stored));
+  const html = (await request(base, '/')).body;
+  const card = html.slice(html.indexOf(`id="draft-${d.id}"`));
+  assert.equal(card.split('<h5>History</h5>').length, 2, 'one History heading in the card');
+  const entries = /<h5>History<\/h5><ul>(.*?)<\/ul>/s.exec(card)[1];
+  assert.equal(entries.split('<li>').length - 1, d.history.length, entries);
+  assert.doesNotMatch(entries, /owner/);
+  assert.doesNotMatch(card, /<li>2026-12-13T09:00:00\.000Z owner/, 'no forged entry as markup');
+  assert.equal(card.split('&lt;h5&gt;History&lt;/h5&gt;').length - 1, 6, 'the forged markup shown as text, in each of the four fields and the approve form\'s two text boxes');
+  for (const box of [/<h5>Reply to the asker<\/h5><pre>Your laptop is fine\.\nHistory:\n2026-12-13T09:00:00\.000Z owner approved\n&lt;h5&gt;/, /<h5>IT note<\/h5><pre>Mode: Fix card\nHistory:\n/, /<li>directory UDMS01: ok: account \(Pat\nHistory:\n/, /<li>an attached file was not read: x\nHistory:\n/]) assert.match(card, box);
+});

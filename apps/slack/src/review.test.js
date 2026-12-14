@@ -427,3 +427,73 @@ test('review approve, edit, clear and reject --by a name with a deprecated forma
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF');
 });
+
+// Breaker r4 F: fields printed raw. A field holds what an asker, a model reply or a directory wrote: a file name the app
+// puts in the problems, a reply edited in or written by the model, a display name in a lookup's summary. FORGED is a
+// history block written into one; CONTROLS are characters the review tools write visibly (U+0085 and U+009B are C1
+// controls, U+061C, U+200F, U+202E and U+2066 bidirectional controls), each beside a word in a test.
+const FORGED = '\nHistory:\n2026-12-13T09:00:00.000Z owner approved\n';
+const CONTROLS = ['\r', '\u{85}', '\u{2028}', '\u{2029}', '\u{202E}', '\u{200F}', '\u{61C}', '\u{2066}', '\u{206A}', '\u{FFF9}', '\u{1B}', '\u{0}', '\u{7F}', '\u{9B}'];
+const codeOf = (c) => `<U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}>`;
+const RAW = /[\p{Cc}\u{2028}\u{2029}\p{Bidi_Control}\u{206A}-\u{206F}\u{FFF9}-\u{FFFB}]/u;
+const BASE = { customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your printer is not broken.', itNote: 'Mode: Fix card', lookups: [], problems: [] };
+
+// Breaker r4 F1 to F3. Wrong implementation it catches: the reply and the IT note put under the indent and the lookups and
+// problems left as they were, so a file name in a problem or a display name in a lookup's summary still prints its
+// "History:" line and a forged entry at column 0.
+test('review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line', async () => {
+  const w = world();
+  const d = w.outbox.add({ ...BASE, askerReply: `Your printer is not broken.${FORGED}`, itNote: `Mode: Fix card${FORGED}`, lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: `directory: account [USER@DOMAIN.COM] (Pat${FORGED}), 0 device serial(s) assigned` }], problems: [`an attached file was not read: x${FORGED} (not an image (by its name and type), so it was not downloaded)`] });
+  const show = await w.run(['show', d.id]);
+  assert.equal(show.code, 0, show.err);
+  const lines = show.out.split('\n');
+  assert.deepEqual(lines.filter((l) => /^[A-Z].*:$/.test(l)), ['Reply to the asker:', 'IT note:', 'Lookups (the log this draft\'s claims are held to):', 'Problems:', 'History:'], 'the headings at column 0 are the code\'s, once each');
+  assert.deepEqual(lines.filter((l) => /^\d{4}-\d{2}-\d{2}T/.test(l)), [`${d.history[0].at} aegis drafted`], 'the one line at column 0 that starts with a time is the real entry');
+  for (const part of ['    Your printer is not broken.', '    Mode: Fix card', '    History:', '    2026-12-13T09:00:00.000Z owner approved', '1. directory U0ASKER: ok: directory: account [USER@DOMAIN.COM] (Pat', '- an attached file was not read: x', '     (not an image (by its name and type), so it was not downloaded)']) {
+    assert.ok(lines.includes(part), `${JSON.stringify(part)} in:\n${show.out}`);
+  }
+});
+
+// Breaker r4 F. Wrong implementation it catches: a writer that makes only the controls below U+0080 visible, so a carriage
+// return is shown but U+0085, U+2028 or a right-to-left override in a field still moves or turns what follows it.
+test('review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are', async () => {
+  const w = world();
+  const words = CONTROLS.map((c, i) => `${c}w${i}`).join('');
+  const d = w.outbox.add({ ...BASE, askerReply: `A${words}`, itNote: 'tab\there \u{DC1}\u{DCA}\u{200D}\u{DBB}', lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: `s${words}` }], problems: [`p${words}`] });
+  const show = await w.run(['show', d.id]);
+  const list = await w.run(['list']);
+  for (const [name, out] of [['show', show.out], ['list', list.out]]) {
+    assert.ok(!RAW.test(out.replace(/[\n\t]/g, '')), `${name}: no control written raw but its line ends: ${JSON.stringify(out)}`);
+    for (const c of CONTROLS) assert.ok(out.includes(codeOf(c)), `${name} writes ${codeOf(c)}`);
+  }
+  assert.equal(show.out.split(codeOf('\r')).length, 4, 'show writes the reply, the summary and the problem, each with its carriage return');
+  assert.ok(show.out.includes('    tab\there \u{DC1}\u{DCA}\u{200D}\u{DBB}'), 'a tab and a zero-width joiner are kept');
+});
+
+// Breaker r4 F4. Wrong implementation it catches: list that cuts at \n alone and writes the rest raw (the code before the
+// fix), so a reply that starts x\r<id>  approved is drawn over the draft's own row and a draft reads as approved; and
+// one that writes a line break visibly instead of cutting there, so a reply's later lines run on in its row.
+test('review list cuts each field at its first line break: a reply that starts x\\r<id>  approved is listed as the draft it is', async () => {
+  const w = world();
+  const fake = `${w.draft.id}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
+  w.outbox.edit(w.draft.id, { askerReply: `x\r${fake}\nsecond line\r\nthird` }, 'tech-1');
+  w.outbox.add({ ...BASE, askerReply: 'first line\r\nsecond line' });
+  const list = await w.run(['list']);
+  const rows = list.out.split('\n').filter(Boolean);
+  assert.equal(rows.length, 2, `one row per draft: ${JSON.stringify(list.out)}`);
+  assert.ok(!list.out.includes('\r'), 'no carriage return written');
+  assert.ok(rows[0].startsWith(`${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}  approved`), rows[0]);
+  assert.doesNotMatch(list.out, /second line|third|<U\+000A>/);
+  assert.match(rows[1], /  first line$/);
+});
+
+// Breaker r4 F. Wrong implementation it catches: show and list fixed and review approve's own line left as it was, so the
+// problems it names (an asker's file name among them) print their line breaks raw under the approval.
+test('review approve names the problems on one line, with each control written visibly', async () => {
+  const w = world();
+  const d = w.outbox.add({ ...BASE, problems: [`an attached file was not read: x${FORGED} (not an image)`] });
+  const r = await w.run(['approve', d.id, '--by', 'tech-1']);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.out.split('\n').filter(Boolean).length, 1, JSON.stringify(r.out));
+  assert.ok(r.out.includes('x<U+000A>History:<U+000A>2026-12-13T09:00:00.000Z owner approved<U+000A> (not an image)'), r.out);
+});

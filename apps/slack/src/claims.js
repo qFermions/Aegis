@@ -201,10 +201,13 @@ const HELD_BY = [
 // shortcut: by sentence, so a second sentence on such a line is held to them; read FUTURE per line if a draft shows it.
 const NOT_IN_A_CHECK = new Set(['device compliance', 'device supervision']);
 
+// breaker round 5, A: a read verb that says what the read found, confirmed or saw is no read only ("I found your Mac in
+// Jamf"), unless it found nothing ("found no other Mac")
+const RESULT = new RegExp(String.raw`\b(?:found|finds|confirmed|confirms|verified|verifies|see|sees|saw|seen|spotted|located|noticed)\b(?!\s+(?:no|nothing|none)\b)`, 'i');
 // breaker round 4, K11: a clause that only says a read was made ("I looked you up in the directory"), in every form,
 // stating nothing it found; contract.js does not hold it to a found entry when a clause beside it says the read found nothing
 const readOnly = (clause) => formsOf(clause).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
-  && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM].some((said) => said.test(c)); });
+  && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM, RESULT].some((said) => said.test(c)); });
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
 // clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a

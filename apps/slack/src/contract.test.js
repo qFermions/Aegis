@@ -329,3 +329,20 @@ test('(g) new: on the real outbox, a person\'s approval passes and an auto post 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ── batch 16, breaker round 1: phrasings that passed every check ────────────────────────────────
+// Each swaps one sentence of the good reply, so only the swapped sentence can fail.
+const swap = (sentence) => GOOD.replace(STICK, sentence);
+const CLEAN = { a: [], b: [], c: [], d: [], e: [], other: [] };
+
+// Catches: the passive past read for every change word the desk knows, so a cause named in passing ("before the record
+// was added") fails; and the old rule, which reads only "has/have been", so every phrasing in the first list passes.
+test('(other) breaker r1 C1: a done claim in the passive past or with \'s/\'ve been fails; routing, a condition, a cause and a denial pass', () => {
+  for (const s of ['Your password was reset.', 'Your account\'s been unlocked.', 'You\'ve been added to the printing group.', 'Your account was re-enabled.', 'You said your password was reset, and that is right.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Your ticket was moved to the identity team.', 'If your password was reset recently, sign in again.', 'Once your password has been reset, sign in again.', 'Someone probably tried the name before the record was added.', 'No authenticator was reset.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

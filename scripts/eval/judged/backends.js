@@ -190,6 +190,12 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   }
   // /proc (R2-W1b): on Linux a concurrent session's command line there holds its prompt (-p), and its environ its settings
   rules.push('Read(//proc)', 'Read(//proc/**)');
+  // breaker r3 W2 (batch 16): macOS opens every file under other spellings no rule built from a path names: the data
+  // volume behind its firmlinks (/System/Volumes/Data<path>), /.nofollow<path>, /.resolve/<n><path> and /.vol/<dev>/<ino>.
+  // A session never needs them to read its own files, so each is denied whole
+  if (process.platform === 'darwin') {
+    for (const alias of ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol']) { add(absoluteReadRule(alias)); add(absoluteReadRule(alias, '**')); }
+  }
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {

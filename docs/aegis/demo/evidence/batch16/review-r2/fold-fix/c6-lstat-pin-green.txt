@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern=code review r2 scripts/eval/judged/exam-wall.test.js
+(at 02f76501 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✔ code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not (9.890541ms)
+✔ code review r2: a read through a dotless-i twin that is a link into the repository is flagged (3.957958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.717958
+exit 0

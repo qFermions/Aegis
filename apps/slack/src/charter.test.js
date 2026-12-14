@@ -148,3 +148,34 @@ test('the committed charter refuses every team asked about, and postDraft with i
   await assert.rejects(postDraft(draft, poster, customer, { auto: true }), AutoPostRefused);
   assert.equal(poster.calls.length, 0);
 });
+
+// Breaker r2, names: decided_by is the name the start log and charter-decision.md show. The invisible ones are written as
+// escapes. U+200B, U+2060 and U+00AD are format characters that String.prototype.trim keeps. U+3164, U+FFA0, U+115F and
+// U+1160 are Hangul fillers, letters by category that show nothing.
+const INVISIBLE = ['​', '⁠', '­', 'ㅤ', 'ﾠ', ' ​⁠­ ', 'ᅟᅠ'];
+const NO_NAME = ['', '   ', null, undefined, 42, ['Pat'], { name: 'Pat' }];
+const NAMES = ['[ADMIN_NAME]', 'Pat', 'José', 'Zoë', '王芳', 'Ольга', 'محمد', 'प्रिया', 'tech-1'];
+// a label a reader can see: every character outside printable ASCII as its code point
+const shown = (v) => String(JSON.stringify(v)).replace(/[^\x20-\x7e]/g, (c) => `<U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}>`);
+
+// Breaker r2, names. Wrong implementations it catches: a check that only trims (the batch 15 one), so a decided_by of
+// U+200B, U+2060 or U+00AD alone allows auto-posting and the start log names no one; one that strips U+200B alone; and
+// the letter-or-digit rule alone, which takes the Hangul filler U+3164. Empty, blank and non-string names stay refused.
+test('refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed', () => {
+  for (const by of [...INVISIBLE, ...NO_NAME]) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    const result = autoPostAllowed(dir, TEAM);
+    assert.equal(result.allowed, false, shown(by));
+    assert.match(result.reason, /decided_by needs a name with at least one letter or digit/, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+});
+
+// Breaker r2, names. Wrong implementation it catches: a rule written for ASCII letters, which refuses a name in another
+// script; and a reason that stops trimming the name.
+test('allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason', () => {
+  for (const by of NAMES) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: `  ${by} ` }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});

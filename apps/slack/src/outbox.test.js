@@ -135,3 +135,39 @@ test('a file whose draft id is not its own name is refused by every read and cha
   fs.rmSync(copy);
   assert.deepEqual(box.list().map((d) => d.id), [a.id], 'the list reads again once the file is gone');
 });
+
+// Breaker r2, names: the name a person gives with --by, or in the review page's name field, goes into the draft's history.
+// The invisible ones are written as escapes. U+200B, U+2060 and U+00AD are format characters that String.prototype.trim
+// keeps. U+3164, U+FFA0, U+115F and U+1160 are Hangul fillers, letters by category that show nothing.
+const INVISIBLE = ['​', '⁠', '­', 'ㅤ', 'ﾠ', ' ​⁠­ ', 'ᅟᅠ'];
+const NO_NAME = ['', '   ', null, undefined, 42, ['Pat'], { name: 'Pat' }];
+const NAMES = ['[ADMIN_NAME]', 'Pat', 'José', 'Zoë', '王芳', 'Ольга', 'محمد', 'प्रिया', 'tech-1'];
+// a label a reader can see: every character outside printable ASCII as its code point
+const shown = (v) => String(JSON.stringify(v)).replace(/[^\x20-\x7e]/g, (c) => `<U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}>`);
+
+// Breaker r2, names. Wrong implementations it catches: who() that only trims (the batch 15 one), so review approve --by
+// with U+200B alone approves and the history names no one; one that strips U+200B alone; and the letter-or-digit rule
+// alone, which takes the Hangul filler U+3164. Every change a person makes is refused, and nothing is written.
+test('refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && e.message.includes('--by <name>: a name needs at least one letter or digit');
+  for (const by of [...INVISIBLE, ...NO_NAME]) {
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});
+
+// Breaker r2, names. Wrong implementation it catches: a rule written for ASCII letters, which refuses a person whose name
+// is in another script; and a history that keeps the spaces around a name.
+test('a real name in any script approves, and the history keeps it trimmed', () => {
+  const { box } = outbox();
+  for (const by of NAMES) {
+    const { id } = box.add(DRAFT);
+    assert.equal(box.approve(id, ` ${by}  `).history.at(-1).by, by, shown(by));
+  }
+});

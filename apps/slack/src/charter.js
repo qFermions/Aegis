@@ -1,14 +1,16 @@
 'use strict';
 // charter.js: the auto-post switch's charter (batch 15, apps/slack/DESIGN.md). config/charter.json holds
 // { "slack_auto_post": { "owner_allowed": false, "decided_by": null, "decided_on": null, "note": "..." } }.
-// Posting a draft that no person approved is allowed only when owner_allowed is exactly true, decided_by is filled,
-// decided_on is a calendar date written YYYY-MM-DD, and (batch 16, task 26) workspace is one Slack team id and the team
-// asked about is exactly that one. A missing, unreadable or broken file refuses: the switch fails closed.
+// Posting a draft that no person approved is allowed only when owner_allowed is exactly true, decided_by is a name with
+// a letter or digit that shows (outbox.js named, breaker r2), decided_on is a calendar date written YYYY-MM-DD, and
+// (batch 16, task 26) workspace is one Slack team id and the team asked about is exactly that one. A missing, unreadable
+// or broken file refuses: the switch fails closed.
 
 const fs = require('node:fs');
 const path = require('node:path');
 
 const { SLACK_ID } = require('./config.js');
+const { named } = require('./outbox.js');
 
 class AutoPostRefused extends Error {
   constructor(reason) {
@@ -35,7 +37,7 @@ function autoPostAllowed(repoRoot, teamId) {
   }
   if (!entry || typeof entry !== 'object') return { allowed: false, reason: 'config/charter.json has no slack_auto_post entry' };
   if (entry.owner_allowed !== true) return { allowed: false, reason: 'the owner has not allowed it (owner_allowed is not true)' };
-  if (!filled(entry.decided_by) || !filled(entry.decided_on)) return { allowed: false, reason: 'owner_allowed is true but decided_by or decided_on is empty' };
+  if (!named(entry.decided_by) || !filled(entry.decided_on)) return { allowed: false, reason: 'owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit' };
   if (!isDate(entry.decided_on)) return { allowed: false, reason: 'decided_on is not a calendar date written YYYY-MM-DD' };
   // one named workspace, compared exactly: no list, no wildcard, no case folding
   if (typeof entry.workspace !== 'string' || !SLACK_ID.test(entry.workspace)) return { allowed: false, reason: 'owner_allowed is true but workspace is not one Slack team id (capital letters and digits); auto-posting is allowed only in the one workspace the owner names' };

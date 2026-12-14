@@ -1,0 +1,9 @@
+staged for commit "names-tests-red" on wip/b16-br2-names at parent ef2b17b1:
+M	apps/slack/src/charter.test.js
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/outbox.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

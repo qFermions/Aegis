@@ -18,8 +18,11 @@ class OutboxError extends Error {
 // the creation time to the millisecond, so a listing is in the order the drafts were made
 const ID = /^[0-9]{8}T[0-9]{9}Z-[0-9a-f]{8}$/;
 const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.randomBytes(4).toString('hex')}`;
+// A person's name has a letter or digit that shows (breaker r2): trim() keeps format characters such as U+200B, U+2060 and
+// U+00AD, and the Hangul fillers (U+3164 and three more) are letters that show nothing, so default-ignorables do not count.
+const named = (v) => typeof v === 'string' && /(?!\p{DI})[\p{L}\p{N}]/u.test(v);
 const who = (by) => {
-  if (typeof by !== 'string' || by.trim() === '') throw new OutboxError('say who you are with --by <name>');
+  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit');
   return by.trim();
 };
 
@@ -166,4 +169,4 @@ class Outbox {
   }
 }
 
-module.exports = { Outbox, OutboxError };
+module.exports = { Outbox, OutboxError, named };

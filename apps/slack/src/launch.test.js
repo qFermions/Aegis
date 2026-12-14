@@ -193,8 +193,14 @@ test('the page\'s empty and error states: no thread yet, an unknown draft, no na
 
   s = await sendAndSettle(base, csrf, { user: 'UDMS01', text: ask.text });
   const [d] = s.drafts;
-  for (const by of ['', '   ']) assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by })).status, 400, `approve by "${by}"`);
+  // breaker r2, names: a name with no visible letter or digit is no name (U+200B, U+2060, U+00AD, the Hangul filler U+3164),
+  // refused by the page itself with an edit in the same form, so neither the edit nor the approval is written
+  for (const by of ['', '   ', '\u200B', '\u2060', '\u00AD', '\u3164', ' \u200B\u2060 ']) {
+    const r = await post(base, `/drafts/${d.id}/approve`, { csrf, by, reply: `${d.askerReply} (edited)` });
+    assert.deepEqual([r.status, /Type your name first/.test(r.body)], [400, true], `approve by code points [${[...by].map((c) => c.codePointAt(0).toString(16))}]`);
+  }
   assert.equal((await post(base, `/drafts/${d.id}/reject`, { csrf })).status, 400, 'reject with no name');
+  assert.equal((await post(base, `/drafts/${d.id}/reject`, { csrf, by: '\u200B' })).status, 400, 'reject by U+200B alone');
   assert.equal((await post(base, `/drafts/${d.id}/approve`, { by: OWNER })).status, 403, 'approve with no token');
   const early = await post(base, `/drafts/${d.id}/post`, { csrf });
   assert.equal(early.status, 409);

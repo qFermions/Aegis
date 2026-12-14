@@ -269,3 +269,39 @@ test('clear refuses the lock of a post still running, and still clears one left 
   assert.equal(cleared.code, 0, `a lock left by a run that is gone is cleared: ${cleared.err}`);
   assert.equal((await cut.run(['post', cut.draft.id], {}, { poster: fakePoster() })).code, 0);
 });
+
+// Code review r1 F5. Wrong implementation it catches: edit, approve and reject that take no notice of the post lock, so a
+// person's change while a post is in flight (an edit or a rejection during a review post, an approval during an auto
+// post) makes markPosted throw after the reply went out, and a draft whose reply is in Slack stays recorded as a draft or
+// rejected, with other text; and a refusal that changes the draft anyway.
+test('edit, approve and reject are refused while a post holds the draft\'s lock, and the post is then marked posted', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const post = w.run(['post', w.draft.id], {}, { poster: { postMessage: async () => { await gate; return { ok: true, ts: '1700000001.000001' }; } } });
+  for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
+  const edit = await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2']);
+  const reject = await w.run(['reject', w.draft.id, '--by', 'tech-2']);
+  open();
+  const done = await post;
+  assert.equal(done.code, 0, `the post is marked posted: ${done.err}`);
+  const d = w.outbox.get(w.draft.id);
+  assert.equal(d.status, 'posted');
+  assert.equal(d.askerReply, 'Your printer is not broken.', 'the text that was posted');
+  assert.deepEqual([edit.code, reject.code], [1, 1]);
+  assert.match(edit.err, /being posted/);
+  assert.match(reject.err, /being posted/);
+
+  // an auto post holds the lock of a draft no person approved
+  const a = world();
+  const unlock = a.outbox.lockPost(a.draft.id);
+  const approve = await a.run(['approve', a.draft.id, '--by', 'tech-1']);
+  assert.equal(approve.code, 1);
+  assert.match(approve.err, /being posted/);
+  assert.equal(a.outbox.get(a.draft.id).status, 'draft');
+  unlock();
+  assert.equal((await a.run(['approve', a.draft.id, '--by', 'tech-1'])).code, 0, 'approved once the lock is gone');
+});

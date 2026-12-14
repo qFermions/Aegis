@@ -24,9 +24,11 @@ const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.
 // other letters, as an okina or a katakana long-vowel mark, they are part of a name and the other letters count.
 // The labels the outbox writes as who made a change no person made (breaker r3 N2): add() and markPosted() write them,
 // markPostUnclear() takes only them, and no person's name may read as one, compared with format characters removed,
-// compatibility forms mapped (NFKC), trimmed and case folded (lower, upper, lower, as paths.js foldCase does).
+// compatibility forms mapped (NFKC), each run of white space or space separators made one space (breaker r3 N2b: the
+// review page shows a run as one space, and NFKC leaves U+1680 as it is), trimmed and case folded (lower, upper, lower,
+// as paths.js foldCase does).
 const LABELS = Object.freeze({ drafted: 'aegis', autoPost: 'auto-post (owner charter)', reviewPost: 'a person (review post)' });
-const fold = (s) => s.replace(/\p{DI}/gu, '').normalize('NFKC').trim().toLowerCase().toUpperCase().toLowerCase();
+const fold = (s) => s.replace(/\p{DI}/gu, '').normalize('NFKC').replace(/[\s\p{Zs}]+/gu, ' ').trim().toLowerCase().toUpperCase().toLowerCase();
 const LABEL_OF = new Map(Object.values(LABELS).map((l) => [fold(l), l]));
 // '' when v can stand in a draft's history as a person's name, else what is wrong with it
 const nameProblem = (v) => {

@@ -1,0 +1,16 @@
+Batch 16, breaker round 5, wall follow-up (a company.json moved into a customer's guides): five questions for the owner
+before merging. Answers are in quiz-answers.txt beside this file; answer all five before opening it.
+
+1. What it does: in one sentence, what does this change add to what a guide search skips, and at what moment is it
+   recorded?
+
+2. One specific line: in apps/slack/src/config.js the skip list now holds
+   `idOf(path.join(c.company.dir, 'company.json'))`. Why would neither `idOf(c.company.dir)` nor a check on the name
+   company.json do the job?
+
+3. One failure case: after load, someone copies (not moves) company A's company.json into company B's guides as
+   setup.md. What does B's guide search do with it, and why?
+
+4. How to undo: which commit takes out only the fix, and what comes back if you revert it?
+
+5. What was not checked: name one thing this work did not verify.

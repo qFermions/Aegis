@@ -39,7 +39,7 @@ function autoPostAllowed(repoRoot, teamId) {
   if (!isDate(entry.decided_on)) return { allowed: false, reason: 'decided_on is not a calendar date written YYYY-MM-DD' };
   // one named workspace, compared exactly: no list, no wildcard, no case folding
   if (typeof entry.workspace !== 'string' || !SLACK_ID.test(entry.workspace)) return { allowed: false, reason: 'owner_allowed is true but workspace is not one Slack team id (capital letters and digits); auto-posting is allowed only in the one workspace the owner names' };
-  if (teamId !== entry.workspace) return { allowed: false, reason: `the owner allowed auto-posting only in workspace ${entry.workspace}, and ${typeof teamId === 'string' && teamId ? `team ${teamId}` : 'no team'} is not it` };
+  if (teamId !== entry.workspace) return { allowed: false, reason: `the owner allowed auto-posting only in workspace ${entry.workspace}, not in ${typeof teamId === 'string' && teamId ? `team ${teamId}` : 'a call that names no team'}` };
   return { allowed: true, reason: `the owner allowed auto-posting (${entry.decided_by.trim()}, ${entry.decided_on.trim()})` };
 }
 

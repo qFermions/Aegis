@@ -91,3 +91,15 @@ measures.md line). The 95-row probe (K11-probe.txt) is identical to K7c-probe.tx
 goes from 20 to 18 not as wanted (#15 and #16 held; #21 and #22, the same lines with a Jamf read that found the Mac,
 still pass). The red was amended once (1e0822d9) with controls a first fix failed: it held "I looked you up in the
 directory" beside "found no account", which the suites caught (an existing test) and the corpus did not.
+
+K12 (breaker round 4, #8 and #10; K12-red.txt, K12-green.txt, K12-wrong.txt, K12-probe-r4.txt): markup took a
+backtick off ("We`ve" read as "Weve", "account`s" as "accounts"), so a done-claim or an account state written with a
+backtick for an apostrophe passed. A backtick between two letters is now also read as an apostrophe, beside the text as
+written: answer.js judges a third form of the message, claims.js judges the mapped text's sentences after its own (only
+when a backtick sits between letters, so every other answer is read exactly as before, duplicates included) and reads an
+account state in the mapped form too (contract.js's gate). From a792f23e to the K12 fix (K12-corpus.txt,
+K12-corpus-extra.txt): 0 newly refused, 0 newly passed and 0 refused both ways with other reasons in every section, the
+eight demo drafts unchanged. A first version read the sentences through a Set, which dropped repeated problems from
+seven recorded answers (the same problems, once each); it was replaced before the commit. The 95-row probe
+(K12-probe.txt) is identical to K11-probe.txt below its header; the round 4 probe goes from 18 to 16 not as wanted (#8
+and #10 held).

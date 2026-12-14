@@ -1,0 +1,4 @@
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (19.697917ms)
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0

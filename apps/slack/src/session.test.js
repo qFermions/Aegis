@@ -237,8 +237,10 @@ test('the wall with company folders: every company\'s directory file, devices fi
   const runClaude = fakeRunClaude();
   await runTurn({ config, customer: a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] });
   const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
-  const fileRule = (f) => `Read(//${f.replace(/^\/+/, '')})`;
-  const dirRule = (d) => `Read(//${d.replace(/^\/+/, '')}/**)`;
+  // the form the session writes: Claude Code matches a Windows path in its POSIX form (C:\x becomes /c/x)
+  const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase());
+  const fileRule = (f) => `Read(//${posix(f)})`;
+  const dirRule = (d) => `Read(//${posix(d)}/**)`;
   for (const c of [a, b]) {
     for (const f of [c.directory.file, c.company.devicesFile]) {
       assert.ok(deny.includes(fileRule(f)), `${path.basename(f)} of ${c.id} denied as given`);

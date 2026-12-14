@@ -108,8 +108,8 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
   // and case files, so each pattern is denied there too, as given and as resolved. A pattern whose folder holds this
   // worktree (.claude/worktrees/** for an agent worktree) would deny the session its own runbooks, as a case folder that
   // holds the repository would (paths.caseFolders), so each other entry of that folder is denied whole instead.
-  // shortcut: an entry made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
-  // a run ever starts from a nested worktree or makes a worktree while a session runs.
+  // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
+  // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
   if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
     const main = path.dirname(dirs[2]);
     const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
@@ -123,6 +123,21 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
           add(absoluteReadRule(entry));
           add(absoluteReadRule(path.join(entry, '**')));
         }
+      }
+    }
+    // and every linked worktree git lists but this one, whole, wherever it sits: <main>/.git/worktrees/<name>/gitdir names
+    // the worktree's .git file, so one outside <main>/.claude/worktrees holds the same records and is denied too
+    const listed = path.join(dirs[2], 'worktrees');
+    let trees = [];
+    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
+    for (const name of trees) {
+      let gitFile = '';
+      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (!tree || holdsRepo(tree)) continue;
+      for (const form of [tree, effectivePath(tree)]) {
+        add(absoluteReadRule(form));
+        add(absoluteReadRule(path.join(form, '**')));
       }
     }
   }

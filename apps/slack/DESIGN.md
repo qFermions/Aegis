@@ -126,7 +126,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   thread to look in (breaker round 2, R2-S1). A lock left by a run cut after the reply went out stays too. Either one
   blocks the next post until a person has looked in the thread and, only if the reply is not there, runs
   `review.js clear <id> --by <name>`, which removes the mark and the lock and records who cleared it; removing the lock
-  file by hand is not enough while the mark stands. The Slack clients that post are built with no retry (`NO_RETRY`
+  file by hand is not enough while the mark stands. Clear refuses a lock with no mark while the process named in it
+  still runs: that is a post in flight, not a failed or cut one (code review r1, F3). The Slack clients that post are built with no retry (`NO_RETRY`
   in `post.js`: `review.js`'s token and `--fake-slack` clients, and the Bolt client options `createApp` passes,
   whatever the caller's options say), so a client never sends a `chat.postMessage` again by itself after a reset. A
   rate-limited post (429) is then held as post unclear too, though Slack did not take it.

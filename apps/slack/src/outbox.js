@@ -99,12 +99,27 @@ class Outbox {
     return this.change(id, ['draft', 'approved'], (d) => { d.postUnclear = why || 'unknown error'; return { by, action: 'post unclear', why: d.postUnclear }; });
   }
 
+  // The process that made the draft's lock file, while it runs: a lock with no mark is then a post in flight, not a failed
+  // or cut one (code review r1 F3). null with no lock, no pid in it (a lock written by hand), or no such process.
+  // shortcut: a cut run's pid the system has given to another process reads as running, so clear refuses until that
+  // process ends; remove the lock file by hand then, once the thread is looked at.
+  postingProcess(id) {
+    let text;
+    try { text = fs.readFileSync(this.lockFile(id), 'utf8'); } catch { return null; }
+    const pid = Number((/\bpid (\d+)\b/.exec(text) || [])[1]);
+    if (!pid) return null;
+    try { process.kill(pid, 0); } catch (e) { if (e.code !== 'EPERM') return null; }
+    return pid;
+  }
+
   // A person looked in the thread after a failed or cut post and the reply is not there: the mark and the lock file go, so
-  // the draft can be posted again.
+  // the draft can be posted again. A lock with no mark whose process still runs is a post in flight and stays.
   clearPost(id, by) {
     const name = who(by);
     const d = this.get(id);
     if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
+    const running = d && !d.postUnclear ? this.postingProcess(id) : null;
+    if (running) throw new OutboxError(`draft ${id} is being posted now by process ${running}: wait for that post to end; it marks the draft posted, or post unclear. If process ${running} is the Slack app and it logged this draft as held, stop the app first`);
     const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: 'cleared after a look in the thread' }; });
     fs.rmSync(this.lockFile(id), { force: true });
     return cleared;

@@ -325,3 +325,56 @@ test('a draft file copied under another id: the page refuses it, sends nothing t
   assert.equal(s.drafts.find((x) => x.id === d.id).status, 'posted');
   assert.deepEqual(s.slack.map((c) => [c.path, c.body.thread_ts || null]), [['/api/chat.postMessage', d.threadTs], ['/api/chat.postMessage', null]], 'the reply and the IT note, once');
 });
+
+// Breaker r3, names, on the review page: one draft; each refused name is refused by the page itself (a 400 with its name
+// message) for an approval with an edit in the same form and for a rejection, and nothing is written; each honest name
+// approves a draft of its own and the history keeps it.
+const cps = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+async function pageNames(t, refused, honest) {
+  const { base, csrf } = await started(t, ['--fake-session']);
+  let s = await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' });
+  const [d] = s.drafts;
+  for (const by of refused) {
+    for (const [action, form] of [['approve', { csrf, by, reply: `${d.askerReply} (edited)` }], ['reject', { csrf, by }]]) {
+      const r = await post(base, `/drafts/${d.id}/${action}`, form);
+      assert.deepEqual([r.status, /Type your name first/.test(r.body)], [400, true], `${action} by [${cps(by)}]`);
+    }
+  }
+  s = await stateOf(base);
+  assert.deepEqual([s.drafts[0].status, s.drafts[0].askerReply, s.drafts[0].history.length], ['draft', d.askerReply, 1], 'nothing written');
+  for (const by of honest) {
+    const x = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: `The printer on floor two is jammed (${cps(by)}).` })).drafts.at(-1);
+    assert.equal((await post(base, `/drafts/${x.id}/approve`, { csrf, by })).status, 303, `approve by [${cps(by)}]`);
+    assert.equal((await stateOf(base)).drafts.find((y) => y.id === x.id).history.at(-1).by, by, `[${cps(by)}]`);
+  }
+}
+
+// Breaker r3 N1. Wrong implementation it catches: the modifier-letter rule put in who() only, so the page's nameOf
+// (named()) takes U+0640 alone as a name and the refusal comes from the outbox instead (a 409 with another message).
+test('the review page refuses a name made only of modifier letters; a name holding one beside other letters approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['\u0640', '\u02D0', '\u30FC', ' \u0640\u200B '], ['\u02BBIolana Kai', '\u30EB\u30FC\u30B7\u30FC']);
+});
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule put in who() only, so the page's nameOf takes aegis and
+// the refusal comes from the outbox instead (a 409 with another message); before the fix the page showed "Approved by aegis".
+test('the review page refuses a name that reads as one of the outbox\'s own labels; a name near one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['aegis', 'auto-post (owner charter)', 'A Person (Review Post)', 'ae\u200Bgis'], ['Aegis Lee', '\u0391\u03B9\u03B3\u03AF\u03C2']);
+});
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule put in who() only, so the page's nameOf takes a name with
+// a line break, NUL or a right-to-left override and the refusal comes from the outbox instead (a 409 with another message).
+test('the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['tech-1\n2026-12-13T09:00:00.000Z owner approved', '\u0000a', 'x\u001b[2K\rowner', '\u202Enimda', 'tech-1\u2028owner'], ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF']);
+});
+
+// Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the page, which shows any
+// run of spaces as one, takes a label typed with U+1680 inside. Names with a no-break space or a double space approve.
+test('the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['a  person (review post)', 'auto-post\u00A0\u00A0(owner charter)', 'a\u1680person (review post)'], ['Mary\u00A0Ann Lee', 'Jo  Ann Pike']);
+});
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+FFF9 to U+FFFB alone, so the page takes a name with U+206A.
+// A Bengali name with a zero-width joiner approves.
+test('the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['tech\u206A1', '\uFFF9tech-1\uFFFAone\uFFFB'], ['\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2']);
+});

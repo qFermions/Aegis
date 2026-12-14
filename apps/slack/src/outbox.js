@@ -20,9 +20,31 @@ const ID = /^[0-9]{8}T[0-9]{9}Z-[0-9a-f]{8}$/;
 const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.randomBytes(4).toString('hex')}`;
 // A person's name has a letter or digit that shows (breaker r2): trim() keeps format characters such as U+200B, U+2060 and
 // U+00AD, and the Hangul fillers (U+3164 and three more) are letters that show nothing, so default-ignorables do not count.
-const named = (v) => typeof v === 'string' && /(?!\p{DI})[\p{L}\p{N}]/u.test(v);
+// Nor do modifier letters (breaker r3 N1, general category Lm): U+0640, U+02D0 or U+30FC alone reads as a mark; beside
+// other letters, as an okina or a katakana long-vowel mark, they are part of a name and the other letters count.
+// The labels the outbox writes as who made a change no person made (breaker r3 N2): add() and markPosted() write them,
+// markPostUnclear() takes only them, and no person's name may read as one, compared with format characters removed,
+// compatibility forms mapped (NFKC), each run of white space or space separators made one space (breaker r3 N2b: the
+// review page shows a run as one space, and NFKC leaves U+1680 as it is), trimmed and case folded (lower, upper, lower,
+// as paths.js foldCase does).
+const LABELS = Object.freeze({ drafted: 'aegis', autoPost: 'auto-post (owner charter)', reviewPost: 'a person (review post)' });
+const fold = (s) => s.replace(/\p{DI}/gu, '').normalize('NFKC').replace(/[\s\p{Zs}]+/gu, ' ').trim().toLowerCase().toUpperCase().toLowerCase();
+const LABEL_OF = new Map(Object.values(LABELS).map((l) => [fold(l), l]));
+// '' when v can stand in a draft's history as a person's name, else what is wrong with it
+const nameProblem = (v) => {
+  if (typeof v !== 'string' || !/(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v)) return 'a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one';
+  // breaker r3 N3: a line break would print a second history line in review show, a right-to-left override shows the name
+  // reversed; N3b: the deprecated format characters U+206A to U+206F and the interlinear annotation characters U+FFF9
+  // to U+FFFB are refused with them. The zero-width joiner and non-joiner are not in this set: some scripts spell names
+  // with them
+  if (/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069\u206A-\u206F\uFFF9-\uFFFB]/u.test(v)) return 'a name holds no control character, line break or bidirectional control';
+  const label = LABEL_OF.get(fold(v));
+  return label ? `"${label}" is the outbox's own label for a change no person made, not a person's name` : '';
+};
+const named = (v) => !nameProblem(v);
 const who = (by) => {
-  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit');
+  const why = nameProblem(by);
+  if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
   return by.trim();
 };
 
@@ -52,7 +74,7 @@ class Outbox {
 
   add(draft) {
     const { status, history, id, ...fields } = draft; // a caller never sets these
-    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: 'aegis', action: 'drafted' }] };
+    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: LABELS.drafted, action: 'drafted' }] };
     writePrivate(this.file(d.id), d);
     return d;
   }
@@ -120,7 +142,11 @@ class Outbox {
   // A post that failed after it may have reached Slack: the draft is marked until a person looked in its thread and
   // cleared it; the caller leaves the lock file in place (breaker R2-S1).
   markPostUnclear(id, by, why) {
-    return this.change(id, ['draft', 'approved'], (d) => { d.postUnclear = why || 'unknown error'; return { by, action: 'post unclear', why: d.postUnclear }; });
+    return this.change(id, ['draft', 'approved'], (d) => {
+      if (!Object.values(LABELS).includes(by)) throw new OutboxError(`a post is marked unclear by one of the outbox's own labels (${Object.values(LABELS).join(', ')}), not by a person's name`);
+      d.postUnclear = why || 'unknown error';
+      return { by, action: 'post unclear', why: d.postUnclear };
+    });
   }
 
   // The process that made the draft's lock file, while it runs: a lock with no mark is then a post in flight, not a failed
@@ -164,7 +190,7 @@ class Outbox {
     const auto = result.auto === true;
     return this.change(id, auto ? ['draft', 'approved'] : ['approved'], (d) => {
       d.status = 'posted';
-      return { by: auto ? 'auto-post (owner charter)' : 'a person (review post)', action: 'posted', result };
+      return { by: auto ? LABELS.autoPost : LABELS.reviewPost, action: 'posted', result };
     });
   }
 }

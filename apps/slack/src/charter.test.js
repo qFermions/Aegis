@@ -179,3 +179,97 @@ test('allowed: a real name in any script, with an accent or a combining mark, tr
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N1: modifier letters alone, repeated or beside a default-ignorable (U+0640, U+07FA, U+02D0, U+30FC, U+02B0,
+// U+3005, U+A015, U+FF70, U+16F93); and invented names holding one beside other letters (an okina, a katakana long-vowel
+// mark, the repetition mark U+3005, a tatweel), which stay names. The same lists as outbox.test.js.
+const MODIFIER_ONLY = ['\u0640', '\u07FA', '\u02D0', '\u30FC', '\u02B0', '\u3005', '\uA015', '\uFF70', '\u{16F93}', '\u02D0\u02D0\u02D0', ' \u0640\u200B ', '\u30FC\u3164'];
+const WITH_MODIFIER = ['\u02BBIolana Kai', 'Le\u02BBa', '\u30EB\u30FC\u30B7\u30FC', '\u4F50\u3005\u6728 \u30E6\u30A6', '\u0645\u062D\u0640\u0645\u062F'];
+
+// Breaker r3 N1. Wrong implementation it catches: the modifier-letter rule put in who() only (review and the outbox),
+// so named(), which the charter reads decided_by with, still takes U+0640 alone and auto-posting is allowed with no one
+// named. The honest names are still allowed.
+test('refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters', () => {
+  for (const by of MODIFIER_ONLY) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    const result = autoPostAllowed(dir, TEAM);
+    assert.equal(result.allowed, false, shown(by));
+    assert.match(result.reason, /decided_by needs a name with at least one letter or digit/, shown(by));
+  }
+  for (const by of WITH_MODIFIER) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});
+
+// Breaker r3 N2: the outbox's own labels and spellings that read as one (upper case, U+200B inside, full-width letters, a
+// no-break space); and invented names near a label that are not one. The same lists as outbox.test.js, shortened.
+const LABEL_SPELLINGS = ['aegis', 'auto-post (owner charter)', 'a person (review post)', 'AEGIS', 'ae\u200Bgis', '\uFF41\uFF45\uFF47\uFF49\uFF53', 'a\u00A0person (review post)'];
+const NEAR_LABELS = ['Aegis Lee', 'A. Person', '\u0391\u03B9\u03B3\u03AF\u03C2'];
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule put in who() only, so the charter takes aegis as the
+// owner who allowed auto-posting. Invented names near a label stay allowed.
+test('refused: decided_by that reads as one of the outbox\'s own labels; allowed: a name near one', () => {
+  for (const by of LABEL_SPELLINGS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of NEAR_LABELS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});
+
+// Breaker r3 N3: a decided_by holding a control character, a line or paragraph separator or a bidirectional control (the
+// start log prints it in the reason); and invented names spelled with a zero-width non-joiner or joiner, which stay names.
+// The same lists as outbox.test.js, shortened.
+const CONTROL = ['tech-1\n2026-12-13T09:00:00.000Z owner', 'x\u001b[2K\rowner', '\u0000a', 'tech-1\u0085owner', 'tech-1\u2028owner', '\u202Enimda', '\u2066tech-1\u2069'];
+const JOINERS = ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF', '\u0D05\u0D28\u0D4D\u200D\u0D35\u0D30\u0D4D\u200D', '\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2'];
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule put in who() only, so the charter takes a decided_by with
+// a line break and the start log prints a second line under the owner's name. The joiner names stay allowed.
+test('refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner', () => {
+  for (const by of CONTROL) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of JOINERS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});
+
+// Breaker r3 N2b: a decided_by that is a label spelled with a run of spaces or a space separator inside; and invented names
+// with a no-break space or a double space, which are not labels. The same lists as outbox.test.js, shortened.
+const LABEL_SPACED = ['a  person (review post)', 'auto-post\u00A0\u00A0(owner charter)', 'a\u1680person (review post)', '  aegis  '];
+const SPACED_NAMES = ['Mary\u00A0Ann Lee', 'Jo  Ann Pike', '\u4F50\u3005\u6728\u3000\u30E6\u30A6'];
+
+// Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the charter takes a label
+// spelled with U+1680 as the owner who allowed auto-posting. The spaced names stay allowed.
+test('refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one', () => {
+  for (const by of LABEL_SPACED) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of SPACED_NAMES) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+206A to U+206F alone, so the charter takes a decided_by with an
+// interlinear annotation anchor (U+FFF9). The joiner names stay allowed.
+test('refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner', () => {
+  for (const by of ['tech\u206A1', '\uFFF9tech-1\uFFFAone\uFFFB', 'tech-1\u206F']) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of JOINERS) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, true, shown(by));
+  }
+});

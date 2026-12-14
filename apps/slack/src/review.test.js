@@ -358,3 +358,72 @@ test('a draft file copied under another id is refused by every command: nothing 
   assert.match(approve.err, new RegExp(`${vCopy}\\.json is not draft ${vCopy}: it holds draft "${v.draft.id}"`));
   assert.equal(v.outbox.get(v.draft.id).status, 'draft');
 });
+
+// Breaker r3, names: every command that records who, run with a name; refused means exit 1, the name rule's message, and
+// nothing written. A code point list for a reader of a failure.
+const cps = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+async function refusedEverywhere(w, by, rule) {
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  for (const args of [['approve', w.draft.id, '--by', by], ['edit', w.draft.id, '--reply', replyFile, '--by', by], ['clear', w.draft.id, '--by', by], ['reject', w.draft.id, '--by', by]]) {
+    const r = await w.run(args);
+    assert.equal(r.code, 1, `${args[0]} --by [${cps(by)}]: ${r.out}${r.err}`);
+    assert.match(r.err, rule, `${args[0]} --by [${cps(by)}]`);
+  }
+  assert.deepEqual(w.outbox.get(w.draft.id).history.map((h) => `${h.by} ${h.action}`), ['aegis drafted'], `[${cps(by)}]: nothing written`);
+}
+
+// Breaker r3 N1. Wrong implementation it catches: the rule added to the review page and the charter only, each entry point
+// fixed by hand, so review approve --by U+0640 run as a command still approves. A katakana name with U+30FC approves.
+test('review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing', async () => {
+  const w = world();
+  for (const by of ['\u0640', '\u07FA', '\u02D0', '\u30FC', '\u{16F93}']) await refusedEverywhere(w, by, /--by <name>: a name needs at least one letter or digit/);
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u30EB\u30FC\u30B7\u30FC']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u30EB\u30FC\u30B7\u30FC');
+});
+
+// Breaker r3 N2. Wrong implementation it catches: the label rule added to the review page and the charter only, so review
+// approve --by aegis run as a command still records the outbox as the one who approved. The invented Aegis Lee approves.
+test('review approve, edit, clear and reject --by one of the outbox\'s own labels, in any spelling, exit 1 and write nothing', async () => {
+  const w = world();
+  for (const by of ['aegis', 'AEGIS', 'auto-post (owner charter)', 'a person (review post)', '\uFF41\uFF45\uFF47\uFF49\uFF53']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
+  const ok = await w.run(['approve', w.draft.id, '--by', 'Aegis Lee']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Aegis Lee');
+});
+
+// Breaker r3 N3. Wrong implementation it catches: the control rule added to the review page and the charter only, so review
+// approve --by with a line break run as a command approves and review show prints a forged history line under it. After the
+// refusals, show prints the one true line, with no ESC or CR written; a Persian name with a zero-width non-joiner approves.
+test('review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line', async () => {
+  const w = world();
+  for (const by of ['tech-1\n2026-12-13T09:00:00.000Z owner approved', 'x\u001b[2K\r2026-12-14T00:00:00.000Z owner', '\u0000a', 'tech-1\u2028owner', '\u202Enimda']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
+  const show = await w.run(['show', w.draft.id]);
+  const history = show.out.split('History:\n')[1];
+  assert.match(history, /^\S+ aegis drafted\n\n?$/, JSON.stringify(history));
+  assert.ok(!/[\u001b\r]/.test(show.out), 'no ESC or CR written');
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u0639\u0644\u06CC\u200C\u0631\u0636\u0627']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0639\u0644\u06CC\u200C\u0631\u0636\u0627');
+});
+
+// Breaker r3 N2b. Wrong implementation it catches: refusing any name with a run of spaces or a space other than U+0020,
+// so review approve --by "Jo  Ann Pike" is refused. A label spelled with a run of spaces or U+1680 exits 1.
+test('review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves', async () => {
+  const w = world();
+  for (const by of ['a  person (review post)', 'auto-post \u3000(owner charter)', 'a\u1680person (review post)']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
+  const ok = await w.run(['approve', w.draft.id, '--by', 'Jo  Ann Pike']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Jo  Ann Pike');
+});
+
+// Breaker r3 N3b. Wrong implementation it catches: adding U+206A to U+206F alone, so review approve --by with U+FFFA run as a
+// command approves. A Sinhala name with a zero-width joiner approves.
+test('review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1', async () => {
+  const w = world();
+  for (const by of ['tech-1\u206E', 'tech\uFFFA1']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF');
+});

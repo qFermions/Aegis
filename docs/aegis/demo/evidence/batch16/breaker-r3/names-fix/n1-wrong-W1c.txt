@@ -1,0 +1,142 @@
+wrong implementation W1c: the modifier-letter rule put in who() only; named(), which the review page and the charter call, keeps the breaker r2 rule
+the test it is named in: charter.test.js "refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters" and launch.test.js "the review page refuses a name made only of modifier letters; a name holding one beside other letters approves"
+applied by hand on top of 19aa3cd2, never committed; restored afterward
+before: sha256 b0639de51118b627b5f9ca88a1a43ff7dd0db47633bd2d33b30166297fb26f57 apps/slack/src/outbox.js (git HEAD blob 7f43613d153143af5ba4a33b39e9eff2daaf2f5b)
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index 7f43613d..5ea80155 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -22,9 +22,9 @@ const newId = () => `${new Date().toISOString().replace(/[-:.]/g, '')}-${crypto.
+ // U+00AD, and the Hangul fillers (U+3164 and three more) are letters that show nothing, so default-ignorables do not count.
+ // Nor do modifier letters (breaker r3 N1, general category Lm): U+0640, U+02D0 or U+30FC alone reads as a mark; beside
+ // other letters, as an okina or a katakana long-vowel mark, they are part of a name and the other letters count.
+-const named = (v) => typeof v === 'string' && /(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v);
++const named = (v) => typeof v === 'string' && /(?!\p{DI})[\p{L}\p{N}]/u.test(v);
+ const who = (by) => {
+-  if (!named(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one');
++  if (!named(by) || !/(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(by)) throw new OutboxError('say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one');
+   return by.trim();
+ };
+ 
+
+--- $ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js ---
+✔ the committed charter is an open owner decision: auto-posting is refused (4.874459ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (21.551167ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (12.413583ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (5.926958ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (3.582166ms)
+✔ refused: a workspace that is not one Slack team id (26.56ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (7.060125ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (5.159416ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (22.237167ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (11.122042ms)
+✖ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (5.480042ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1933.895875ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1550.099834ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (332.998084ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (207.52675ms)
+✔ the launcher's options, its state folder and the browser it opens (47.594584ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (1167.570708ms)
+✖ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (757.455459ms)
+✔ add makes a draft with its first history entry; get and list read it back (12.595ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (18.119917ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (8.441ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (10.685333ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (5.907ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (4.425ms)
+✔ a real name in any script approves, and the history keeps it trimmed (33.817083ms)
+✖ refused: a name made only of modifier letters, for every change a person makes, and by named() (3.864334ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (10.535667ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (41.629875ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (30.216417ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (41.622125ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (108.554709ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (96.260209ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (574.275ms)
+✔ a post that fails with a bare value names that value, never undefined (13.1035ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (252.566709ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (33.99675ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (41.527083ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (45.979416ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 35
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6338.178208
+
+✖ failing tests:
+
+test at apps/slack/src/charter.test.js:192:1
+✖ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (5.480042ms)
+  AssertionError [ERR_ASSERTION]: "<U+0640>"
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/charter.test.js:196:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:354:1
+✖ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (757.455459ms)
+  AssertionError [ERR_ASSERTION]: approve by [U+0640]
+  + actual - expected
+  
+    [
+  +   409,
+  +   false
+  -   400,
+  -   true
+    ]
+  
+      at pageNames (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:340:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:355:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 409, false ],
+    expected: [ 400, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:185:1
+✖ refused: a name made only of modifier letters, for every change a person makes, and by named() (3.864334ms)
+  AssertionError [ERR_ASSERTION]: named("<U+0640>")
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:190:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit 1
+after:  sha256 b0639de51118b627b5f9ca88a1a43ff7dd0db47633bd2d33b30166297fb26f57 apps/slack/src/outbox.js
+git diff --quiet on the files after restore: exit 0 (0 means byte for byte the committed files)

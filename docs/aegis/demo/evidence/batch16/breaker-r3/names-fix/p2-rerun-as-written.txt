@@ -1,0 +1,46 @@
+p2 rerun as written: docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p2-entry-names.js.txt copied to a scratch folder with one change, SRC pointed at this worktree's apps/slack/src, run at a5c8116e (the N1, N2 and N3 fixes), node v24.21.0, TMPDIR=/private/tmp
+--- the change ---
+9c9
+< const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src';
+---
+> const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src';
+--- output ---
+(A) review approve <id> --by <name>, run as a command
+  tatweel U+0640 [U+0640]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  nko lajanyalan U+07FA [U+07FA]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  modifier letter triangular colon U+02D0 [U+02D0]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  katakana prolonged mark U+30FC [U+30FC]: exit 1; "review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the outbox actor aegis [U+0061 U+0065 U+0067 U+0069 U+0073]: exit 1; "review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the auto-post actor [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]: exit 1; "review: say who you are with --by <name>: \"auto-post (owner charter)\" is the outbox's own label for a change no person made, not a person's "; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the review post actor [U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U+0070 U+006F U+0073 U+0074 U+0029]: exit 1; "review: say who you are with --by <name>: \"a person (review post)\" is the outbox's own label for a change no person made, not a person's nam"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the word null [U+006E U+0075 U+006C U+006C]: exit 0; "approved 20261214T065055670Z-6d939abd by null"; status approved; last history by [U+006E U+0075 U+006C U+006C]
+  N/A [U+004E U+002F U+0041]: exit 0; "approved 20261214T065055879Z-9b8b0c57 by N/A"; status approved; last history by [U+004E U+002F U+0041]
+  a forged history line [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  RLO + nimda [U+202E U+006E U+0069 U+006D U+0064 U+0061]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  control: tech-1 BEL ESC[2K [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+0007 U+001B U+005B U+0032 U+004B]: exit 1; "review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control"; status draft; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  a person: tech-1 [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]: exit 0; "approved 20261214T065056991Z-ad129228 by tech-1"; status approved; last history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]
+(B) review reject, edit and clear with --by aegis (the outbox's own actor)
+  reject: exit 1; history [["aegis","drafted"]]
+  edit: exit 1; history [["aegis","drafted"]]
+  clear: exit 1; history [["aegis","drafted"],["tech-1","approved"],["a person (review post)","post unclear"]]
+(C) review show of a draft approved by the forged-line name: what a reader of the history sees
+<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:43
+  if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
+           ^
+
+OutboxError: say who you are with --by <name>: a name holds no control character, line break or bidirectional control
+    at who (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:43:18)
+    at Outbox.approve (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:112:18)
+    at Object.<anonymous> (<tmp>:54:31)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.21.0
+exit 1
+--- note ---
+The probe calls outbox.approve directly with a refused name and does not catch the refusal, so it stops there with the OutboxError above; p2-rerun-adapted.txt runs the rest.

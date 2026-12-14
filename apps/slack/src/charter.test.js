@@ -240,3 +240,22 @@ test('refused: decided_by holding a control character, a line separator or a bid
     assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
   }
 });
+
+// Breaker r3 N2b: a decided_by that is a label spelled with a run of spaces or a space separator inside; and invented names
+// with a no-break space or a double space, which are not labels. The same lists as outbox.test.js, shortened.
+const LABEL_SPACED = ['a  person (review post)', 'auto-post  (owner charter)', 'a person (review post)', '  aegis  '];
+const SPACED_NAMES = ['Mary Ann Lee', 'Jo  Ann Pike', '佐々木　ユウ'];
+
+// Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the charter takes a label
+// spelled with U+1680 as the owner who allowed auto-posting. The spaced names stay allowed.
+test('refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one', () => {
+  for (const by of LABEL_SPACED) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
+    assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));
+  }
+  for (const by of SPACED_NAMES) {
+    const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
+    assert.deepEqual(autoPostAllowed(dir, TEAM), { allowed: true, reason: `the owner allowed auto-posting (${by}, 2026-11-20)` }, shown(by));
+  }
+});

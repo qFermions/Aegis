@@ -407,3 +407,13 @@ test('review approve, edit, clear and reject --by a name with a control or bidir
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0639\u0644\u06CC\u200C\u0631\u0636\u0627');
 });
+
+// Breaker r3 N2b. Wrong implementation it catches: refusing any name with a run of spaces or a space other than U+0020,
+// so review approve --by "Jo  Ann Pike" is refused. A label spelled with a run of spaces or U+1680 exits 1.
+test('review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves', async () => {
+  const w = world();
+  for (const by of ['a  person (review post)', 'auto-post 　(owner charter)', 'a person (review post)']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
+  const ok = await w.run(['approve', w.draft.id, '--by', 'Jo  Ann Pike']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Jo  Ann Pike');
+});

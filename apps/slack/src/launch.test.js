@@ -366,3 +366,9 @@ test('the review page refuses a name that reads as one of the outbox\'s own labe
 test('the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
   await pageNames(t, ['tech-1\n2026-12-13T09:00:00.000Z owner approved', '\u0000a', 'x\u001b[2K\rowner', '\u202Enimda', 'tech-1\u2028owner'], ['\u0639\u0644\u06CC\u200C\u0631\u0636\u0627', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF']);
 });
+
+// Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the page, which shows any
+// run of spaces as one, takes a label typed with U+1680 inside. Names with a no-break space or a double space approve.
+test('the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
+  await pageNames(t, ['a  person (review post)', 'auto-post  (owner charter)', 'a person (review post)'], ['Mary Ann Lee', 'Jo  Ann Pike']);
+});

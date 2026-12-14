@@ -307,3 +307,38 @@ test('a name holding a zero-width joiner or non-joiner approves, in several scri
     assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
   }
 });
+
+// Breaker r3 N2b: a label spelled with a run of spaces, or with space separators inside (two no-break spaces, two
+// ideographic spaces, an em space beside a space, U+1680, which NFKC leaves as it is, a narrow no-break space beside a
+// space, U+200B between two spaces). The review page shows any such run as one space, so it reads as the label.
+const LABEL_SPACED = ['a  person (review post)', 'auto-post  (owner charter)', 'a person  (review  post)', '  aegis  ', 'a  person (review post)', 'auto-post  (owner charter)', 'a　　person (review post)', 'a  person (review post)', 'a person (review post)', 'a   person (review post)', 'auto-post  (owner charter)', 'auto-post (owner ​ charter)'];
+// Invented names with a no-break space, a double space, an ideographic space or an em space, none of them a label.
+const SPACED_NAMES = ['Mary Ann Lee', 'Jo  Ann Pike', 'Aegis Lee', 'Pat  (review lead)', '佐々木　ユウ', 'Leʻa Kai'];
+
+// Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so a label spelled with U+1680
+// (a space separator NFKC does not map) still records the outbox as the one who approved.
+test('refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named()', () => {
+  const { box } = outbox();
+  const { id } = box.add(DRAFT);
+  const refused = (e) => e instanceof OutboxError && isLabel.test(e.message);
+  for (const by of LABEL_SPACED) {
+    assert.equal(named(by), false, `named(${shown(by)})`);
+    assert.throws(() => box.edit(id, { askerReply: 'x' }, by), refused, `edit by ${shown(by)}`);
+    assert.throws(() => box.approve(id, by), refused, `approve by ${shown(by)}`);
+    assert.throws(() => box.reject(id, by), refused, `reject by ${shown(by)}`);
+    assert.throws(() => box.clearPost(id, by), refused, `clear by ${shown(by)}`);
+  }
+  const d = box.get(id);
+  assert.deepEqual([d.status, d.askerReply, d.history.map((h) => h.action)], ['draft', DRAFT.askerReply, ['drafted']]);
+});
+
+// Breaker r3 N2b, the honest control. Wrong implementation it catches: refusing any name with a run of spaces or a space
+// other than U+0020, so the invented Mary Ann Lee typed with a no-break space is refused. The name is kept as typed.
+test('a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed', () => {
+  const { box } = outbox();
+  for (const by of SPACED_NAMES) {
+    assert.equal(named(by), true, `named(${shown(by)})`);
+    const { id } = box.add(DRAFT);
+    assert.equal(box.approve(id, by).history.at(-1).by, by, shown(by));
+  }
+});

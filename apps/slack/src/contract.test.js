@@ -531,3 +531,12 @@ test('(d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST a
     for (const [kind, re] of Object.entries(NAMES)) assert.ok(phrases.some((p) => re.test(p)), `${where}: no name for the ${kind} lookup`);
   }
 });
+
+// Catches: a done check that maps only the two curly quotes, so every line in the first list passes; and one that judges
+// only the mapped text, which a no-word with another apostrophe could free (the union keeps the line as written too).
+test('(other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass', () => {
+  for (const s of ['Weʼve reset your password.', 'Your passwordʼs been reset.', 'Iʼve unlocked your account.', 'Weʹve reset your password.', 'We′ve reset your password.', 'Your account＇s been unlocked.']) isDone(s);
+  for (const s of ['Nothingʼs been changed on your account yet.', 'We donʼt reset passwords without your managerʼs approval.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

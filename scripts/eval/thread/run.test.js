@@ -2,6 +2,7 @@
 // run.test.js: the thread runner (batch 16, task 20). Every test drives run.js's main with a fake session
 // (deps.session.runClaude answering in stream-json), the in-memory fake Slack of fixtures/fakes.js and the judged tests'
 // fake claude CLI as the judge, so no model starts and no socket opens. Each test names one wrong runner it catches.
+require('../../adapters/socket-tripwire.js'); // first, as in apps/slack's tests: a socket the runner opens fails the test
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

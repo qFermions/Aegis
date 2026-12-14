@@ -259,3 +259,80 @@ test('an asker the directory does not know: the turn runs, the directory lookup 
   assert.deepEqual(r.scores.lookups.expected_not_ran, []);
   for (const letter of ['a', 'b', 'c', 'd', 'e']) assert.deepEqual(r.scores.reply[letter], []);
 });
+
+// ── Part 3: tainted turns and the stops ─────────────────────────────────────────────────────────────────────────────
+const THREE = (id, words) => THREAD(id, [TURN(`my onedrive files have red crosses ${words}`), TURN('the cloud icon says the disk is full'), TURN('i emptied the downloads folder and it still shows crosses')]);
+
+test('a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too', async (t) => {
+  // catches: a runner that ignores review post's exit code (the failed turn and the later ones counted as clean), that
+  // taints only the failed turn, or that stops the thread at the failure instead of running and saving the rest
+  const s = setup(t, [THREE('th-postfail', 'since monday'), THREE('th-noreply', 'zebra'), TWO()]);
+  let failed = 0;
+  const slack = memorySlack({ stampTimes: true, failPost: (body) => body.channel === 'C0DEMOMSHELP' && failed++ === 0 });
+  // th-noreply's first session answers with no asker-reply block
+  const session = scriptedClaude(({ prompt }) => ({ answer: /zebra/.test(prompt) && !/disk is full/.test(prompt) ? answerOf({ reply: R1 }).replace(/```asker-reply[\s\S]*?```\n\n/, '') : answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.1 }));
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'taint', '--execute'], o, { session: { runClaude: session }, startSlack: async () => slack, judge: s.judge }), 0, o.errText());
+  assert.equal(session.calls.length, 8, 'every turn ran');
+  const pf = [1, 2, 3].map((k) => turnRecord(s.out, 'th-postfail', k));
+  assert.equal(pf[0].state, 'POST_FAILED');
+  assert.match(pf[0].reason, /post to the fake Slack failed \(review exit 2\)/);
+  assert.deepEqual(pf.map((r) => r.tainted), [true, true, true]);
+  assert.match(pf[1].tainted_by, /turn 1 of this thread was not posted/);
+  assert.ok(!session.calls[1].prompt.includes('Your OneDrive files are not syncing yet'), 'the failed reply is not in the thread the next turn sees');
+  const nr = [1, 2, 3].map((k) => turnRecord(s.out, 'th-noreply', k));
+  assert.equal(nr[0].state, 'FAILED');
+  assert.deepEqual(nr.map((r) => r.tainted), [false, true, true]);
+  for (const k of [1, 2, 3]) assert.ok(fs.existsSync(path.join(s.out, 'saved', 'th-postfail', `turn-${k}`, 'turn.json')));
+  const sum = summaryOf(s.out);
+  // counted: th-noreply turn 1 (failed, no reply) and th-two's two turns (clean); apart: the five tainted turns
+  assert.equal(sum.all.turns, 3);
+  assert.deepEqual(sum.all.replies_a_to_g, { numerator: 2, denominator: 3, rate: 2 / 3 });
+  assert.equal(sum.tainted.turns, 5);
+  assert.equal(sum.tainted_turns.length, 5);
+  assert.deepEqual(sum.all.threads_pass, { numerator: 1, denominator: 3, rate: 1 / 3 });
+  assert.match(fs.readFileSync(path.join(s.out, 'report.md'), 'utf8'), /th-postfail turn 2 \(OK\): turn 1 of this thread was not posted/);
+});
+
+test('--budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so', async (t) => {
+  // catches: a runner that never stops, that leaves the judge's cost out of what it spent (it would run a third turn),
+  // or that checks once per thread rather than before each turn
+  const s = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)], { cost: 0.1 });
+  const session = scriptedClaude(({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 0.45 }));
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'budget', '--budget-usd', '1.6', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  assert.equal(session.calls.length, 2, '0.55 a turn: a third would pass 1.60 (1.10 spent, 0.55 guessed)');
+  const cut = turnRecord(s.out, 'th-two-b', 1);
+  assert.equal(cut.state, 'CUT');
+  assert.match(cut.reason, /limit of 1\.60 US dollars would be passed \(1\.10 spent/);
+  assert.equal(turnRecord(s.out, 'th-two-b', 2).state, 'CUT');
+  assert.match(o.text(), /2 turn\(s\) not run: .*limit of 1\.60/);
+  const sum = summaryOf(s.out);
+  assert.equal(sum.not_run.length, 2);
+  assert.deepEqual(sum.all.threads_pass.denominator, 1, 'a thread with a turn not run is not counted as run');
+});
+
+test('a session that reports no cost stops the run under a limit, and a usage limit stops it and says so', async (t) => {
+  // catches: a runner that takes a missing cost as zero and runs on past its limit, or that meets a usage limit and goes
+  // on starting sessions that fail the same way (and counts them as failed replies)
+  const a = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)]);
+  const unpriced = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }), cost: null }));
+  const o1 = io();
+  assert.equal(await run.main(['--threads', a.file, '--out', a.out, '--label', 'nocost', '--budget-usd', '50', '--execute'], o1, { session: { runClaude: unpriced }, startSlack: async () => memorySlack(), judge: a.judge }), 0, o1.errText());
+  assert.equal(unpriced.calls.length, 1);
+  assert.match(turnRecord(a.out, 'th-two', 2).reason, /no cost reported/);
+  assert.equal(turnRecord(a.out, 'th-two', 1).cost.unknown, true);
+
+  const b = setup(t, [TWO(), THREAD('th-two-b', TWO().turns)]);
+  const limited = scriptedClaude(({ n }) => (n === 2 ? { answer: null, subtype: 'error_during_execution', resultText: "You've hit your limit, resets 3pm", cost: 0 } : { answer: answerOf({ reply: R1 }), cost: 0.1 }));
+  const o2 = io();
+  assert.equal(await run.main(['--threads', b.file, '--out', b.out, '--label', 'limit', '--execute'], o2, { session: { runClaude: limited }, startSlack: async () => memorySlack(), judge: b.judge }), 0, o2.errText());
+  assert.equal(limited.calls.length, 2, 'no session after the limit');
+  const hit = turnRecord(b.out, 'th-two', 2);
+  assert.equal(hit.state, 'CUT');
+  assert.match(hit.reason, /usage limit/);
+  assert.equal(hit.session.usage_limited, true);
+  assert.match(turnRecord(b.out, 'th-two-b', 1).reason, /usage limit/);
+  assert.match(o2.text(), /usage limit/);
+  assert.equal(summaryOf(b.out).all.turns, 1, 'the cut turns are not counted as failed replies');
+});

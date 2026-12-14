@@ -380,3 +380,16 @@ test('a reply also sent to the channel (thread_broadcast) continues its thread a
   assert.deepEqual(w.threads.get(key).messages.map((m) => [m.user, m.text]), [['U0ASKER', 'My printer will not print.'], ['U0ASKER', 'It still does not print.'], ['U0ASKER', 'Nothing prints at all.'], ['U0TECH', 'I restarted the spooler.']]);
   assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER', 'U0ASKER']);
 });
+
+// Code review r1 F4. Wrong implementation it catches: an auto post whose IT note failed after the reply went out marked
+// posted with nothing said, so no person learns the IT team never got the note; or a warning that names neither the
+// draft nor the channel the note was for.
+test('an auto post whose IT note failed is marked posted and logged with the draft and the IT channel', async () => {
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: fakePoster({ failOn: 2 }) } });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700005000.000100', text: 'My printer will not print.' }));
+  const [d] = w.outbox.list();
+  assert.equal(d.status, 'posted', 'the reply went out');
+  assert.match(d.history.at(-1).result.noteError, /fake post failure/);
+  const warned = w.logger.said.filter(([level]) => level === 'warn').map(([, text]) => text);
+  assert.ok(warned.some((t) => t.includes(d.id) && t.includes('C0ITA') && /IT note/.test(t)), JSON.stringify(w.logger.said));
+});

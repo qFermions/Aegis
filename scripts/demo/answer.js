@@ -276,10 +276,11 @@ const DONE_CLAIMS = [
   /\byou now have\b/i,
   /\byou(?:'re| are) (?:now |all )?back (?:in|on)\b/i,
   /\b(?:is|are|'s|'re) (?:now |all )?(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b/i,
-  // breaker round 1 of batch 16, C2: "the team" or "our team" (not the asker's own) as the actor, and "gone ahead and"
-  /(?:\b(?:we|I|IT|Aegis)|(?<!\byour )\bteam)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
+  // breaker round 1 of batch 16, C2: "the team", "our team" or "the <name> team" as the actor (not the asker's team or a
+  // vendor's), and "gone ahead and"
+  /(?:\b(?:we|I|IT|Aegis)|\b(?:the|our)(?: [\w-]+)? team)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
   // C2: three more verbs, with no IT in the actor list: the text is lowercased, so IT would read "it cleared on its own"
-  /(?:\b(?:we|I|Aegis)|(?<!\byour )\bteam)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b/i,
+  /(?:\b(?:we|I|Aegis)|\b(?:the|our)(?: [\w-]+)? team)(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:cleared|sorted|put you (?:in|into|on|back))\b/i,
   // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
   /\b(?:access|account|permissions?) (?:is|are|'s|'re) (?:now |all )?back\b/i,
 ];

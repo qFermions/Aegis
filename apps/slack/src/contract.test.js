@@ -389,3 +389,15 @@ test('(d1) breaker r1 C5: a found record claimed through "turned up" or "agrees"
     assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
   }
 });
+
+// Found in this round's own review, not by the breaker. Catches: the passive past read for any subject, as the first C1
+// fix read it, so an error or an outage report ("the connection was reset", "service was restored") fails.
+test('(other) breaker r1 C1: the passive past is a done claim only of a password, account, MFA or access; an error or an outage report passes', () => {
+  for (const s of ['Your MFA was reset.', 'Your access was restored.']) {
+    const r = replyChecks(swap(s), ctx());
+    assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['The error says the connection was reset, which points to the proxy.', 'The vendor says service was restored overnight.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

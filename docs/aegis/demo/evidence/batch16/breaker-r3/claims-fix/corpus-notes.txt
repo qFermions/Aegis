@@ -103,3 +103,11 @@ eight demo drafts unchanged. A first version read the sentences through a Set, w
 seven recorded answers (the same problems, once each); it was replaced before the commit. The 95-row probe
 (K12-probe.txt) is identical to K11-probe.txt below its header; the round 4 probe goes from 18 to 16 not as wanted (#8
 and #10 held).
+
+K11b (self-review of K11; K11b-red.txt, K11b-green.txt, K11b-wrong.txt): K11 freed any "so" clause right after a
+not-found, so "Jamf has no record of your Mac, so it is enrolled." passed, as it did before K11. That clause is now freed
+only when it states no found state either: a no-word (no, not, never, nothing, none, n't) or an un- or non- form of a
+state claims.js knows ("unmanaged", "unenrolled"). From 7ffdb776 to the K11b fix (K11b-corpus.txt,
+K11b-corpus-extra.txt): 0 newly refused, 0 newly passed, 0 refused both ways with other reasons in every section; the
+95-row probe (K11b-probe.txt) is identical to K12-probe.txt below its header, and the round 4 probe stays at 16 not as
+wanted (no row has this shape).

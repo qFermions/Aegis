@@ -95,6 +95,10 @@ const NOT_FOUND = { test: (s) => {
 // clause that claims a read is still held to the log
 const CLAUSE = new RegExp(`${SPLIT_REASON.source}|\\s+and\\s+(?=(?:\\w+\\s+)?(?:no|not|never)\\b|\\w+n't\\b)`);
 
+// breaker round 4, K11b: that "so" clause is freed only when it states no found state either ("not managed yet",
+// "unmanaged"); "..., so it is enrolled" states what the read found
+const NEGATED = /\b(?:no|not|never|nothing|none)\b|n't\b|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b/i;
+
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
@@ -106,7 +110,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
     const notRun = lookupClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {

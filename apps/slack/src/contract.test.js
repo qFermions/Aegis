@@ -445,3 +445,12 @@ test('(other) breaker r3 K3: a done claim inside Slack markup (italic, bold, cod
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: the denial dropped, so "No authenticator was reset." fails; and the old denial, which takes any two words
+// after the no-word, so "No problem your password was reset." reads as a denial and passes.
+test('(other) breaker r3 K4: a no-word that opens another phrase ("No problem", "No worries") does not deny the claim after it; a denied subject passes', () => {
+  for (const s of ['No problem your password was reset.', 'No worries the account was unlocked.', 'No problem your MFA got reset.', 'Not a problem your access was restored.']) isDone(s);
+  for (const s of ['No authenticator was reset.', 'No other account was unlocked.', 'Nothing\'s been changed.', 'Not one account was unlocked.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

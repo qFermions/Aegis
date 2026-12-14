@@ -1,0 +1,8 @@
+staged for commit "a2a3-wrong" on wip/b16-br2-wall at parent ca20a4f4:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a2-wrong-devices-not-compared.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a3-wrong-directory-not-compared.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a3-wrong-missing-file-refused.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

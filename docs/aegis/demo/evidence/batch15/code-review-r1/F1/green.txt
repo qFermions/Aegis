@@ -1,0 +1,21 @@
+$ TMPDIR=/private/tmp node --test apps/slack/src/config.test.js
+at 6a104bab on wip/b15-cr1, 2026-12-14T00:11:43Z
+
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.21975ms)
+✔ two customers with one team id, or one customer id, are refused (0.656166ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.499917ms)
+✔ a state folder inside the repository is refused, also through a link (0.812459ms)
+✔ an IT channel that is a help channel is refused (0.311666ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.898042ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (2.676209ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (1.68275ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (2.167875ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.685542
+exit 0

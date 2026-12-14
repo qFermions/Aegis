@@ -75,7 +75,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   marker lines as `setupBlock` does, and it needs none of ask-aegis's lookalike table.
 - **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
   starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
-  or `file_share`, are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
+  `file_share`, or `thread_broadcast` (a reply posted with "Also send to channel", a reply like any other; code review r1,
+  F2) are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
   record, and a draft that says why. What the asker typed (the tool server's scope, and the ticket `askerReply` and
   `replyProblems` read) is the thread starter's own messages and the new message only; another person's reply is in the
   prompt, marked as theirs (breaker W2). Every file name goes through `protect()` as the text does: a credential in a
@@ -106,6 +107,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
   credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
   Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.
+  `loadConfig` refuses an `envPrefix` of another shape, and one Jamf or one Fleet prefix or host (letter case aside) for
+  two customers (code review r1, F1).
 - **Images:** `attachments.slackFiles({ token, apiUrl, fetch })` downloads a file. It sends the bot token only to
   `files.slack.com` (or the API's own origin, which is how the fake Slack works), follows no redirect, and stops reading
   just past 5 MB. The skipped list (`.skipped` on the array `fetchImages` returns) goes into the draft's problems. The
@@ -123,7 +126,9 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   thread to look in (breaker round 2, R2-S1). A lock left by a run cut after the reply went out stays too. Either one
   blocks the next post until a person has looked in the thread and, only if the reply is not there, runs
   `review.js clear <id> --by <name>`, which removes the mark and the lock and records who cleared it; removing the lock
-  file by hand is not enough while the mark stands. The Slack clients that post are built with no retry (`NO_RETRY`
+  file by hand is not enough while the mark stands. Clear refuses a lock with no mark while the process named in it
+  still runs: that is a post in flight, not a failed or cut one (code review r1, F3). Edit, approve and reject are
+  refused while the lock file is there, so no change lands between a post's read of the draft and its mark (F5). The Slack clients that post are built with no retry (`NO_RETRY`
   in `post.js`: `review.js`'s token and `--fake-slack` clients, and the Bolt client options `createApp` passes,
   whatever the caller's options say), so a client never sends a `chat.postMessage` again by itself after a reset. A
   rate-limited post (429) is then held as post unclear too, though Slack did not take it.

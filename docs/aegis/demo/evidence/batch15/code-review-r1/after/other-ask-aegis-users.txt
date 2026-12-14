@@ -1,0 +1,246 @@
+$ TMPDIR=/private/tmp node --test scripts/demo/shape-timing.test.js scripts/demo/shape-check.test.js scripts/risk_tier.test.js scripts/mcp/aegis-tools/server.test.js scripts/start-aegis.test.js scripts/dev/worker-agents.test.js scripts/aegis-chat.test.js
+at 9e9a10e6 on wip/b15-cr1, 2026-12-14T00:19:51Z
+
+✔ the chat starts once under a fake claude with the desk's isolation and the setup as appended data (43.786ms)
+✔ with no --setup the argv is the isolation alone (3.397459ms)
+✔ bad arguments exit 1 with no session; a claude that cannot start is a plain message and exit 2 (5.733625ms)
+✔ while the chat runs the parent ignores Ctrl-C, and it stops ignoring it when claude exits (1.22025ms)
+✔ code review 2, finding 14: the chat protects its setup text as ask-aegis does (2.448625ms)
+✔ batch 11, task 6: chatArgs with the voice is one appended prompt; without it the arguments are today's (1.995709ms)
+✔ batch 11, task 6: --reply-to asker starts the chat with the voice; another value is refused before claude starts (28.003083ms)
+✔ batch 11 resumed: the chat runs on claude-opus-5-5 unless --model names another; a bad value starts nothing (28.690875ms)
+✔ batch 12, task 5: the chat loads the tool server with its own audit file, says so, and --no-tools turns it off (2.229375ms)
+✔ code review 1, class D: a chat with no lookups leaves no chat folder; one with lookups keeps its audit file (4.413542ms)
+✔ batch 12d: the chat types the setup in its own folder, hands it to the server and the prompt hook, and removes it at the end (3.873041ms)
+✔ batch 12d: a closed terminal or a kill removes the typed file at once and passes the signal to claude (3.049375ms)
+✔ batch 12d: on a signal only the typed file goes at once; the audit file and the folder wait for claude to exit (2.282834ms)
+✔ batch 12d: a claude that ignores the signal is killed after the grace, and the chat still ends (22.031ms)
+✔ batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat (0.094791ms)
+✔ the fault ids are stable (0.747583ms)
+✔ red: a Fix card over 150 words names its count and the limit (3.015833ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (1.323084ms)
+✔ red: an Engineer answer with no closing section is caught (1.097791ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (4.287958ms)
+✔ red: an Ask first answer with two questions names the count (6.435583ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (6.17425ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.379583ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.388333ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.990167ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.754333ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.93925ms)
+✔ the count starts again on a new prompt, as in a new chat turn (1.073833ms)
+✔ a 200 KB hostile answer is checked in bounded time (171.219375ms)
+ℹ question marks: 204816 characters in 1.7 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 15.4 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 1.4 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 5.9 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 4.0 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 9.5 ms, faults none
+ℹ path arrows: 204838 characters in 15.1 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 93.8 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 13.6 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 10.3 ms, faults none
+✔ an answer that is not text has no fault (0.066875ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (1.771083ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.209583ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.316209ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.178167ms)
+✔ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.306583ms)
+✔ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.838875ms)
+✔ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (0.981ms)
+✔ F5: the full-width question mark is counted, and the count only refuses more (2.928ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.369167ms)
+✔ round 2: a first line the mode reader accepts is not sent back as mode-not-named (1.558584ms)
+✔ CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer (0.239417ms)
+✔ CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section (0.2005ms)
+✔ CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted (0.452875ms)
+✔ CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is (0.37475ms)
+✔ CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply (1.822292ms)
+✔ the closing heading accepts and refuses exactly the forms it did before (160.461792ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (43.978792ms)
+ℹ 139032 forms compared
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (2495.815584ms)
+ℹ closing heading + spaces: shapeFaults 1.2 ms, runChecks 10.4 ms
+ℹ closing heading head + spaces: shapeFaults 1.7 ms, runChecks 9.5 ms
+ℹ mode line + spaces: shapeFaults 1.6 ms, runChecks 9.0 ms
+ℹ mode line head + spaces: shapeFaults 1.4 ms, runChecks 9.4 ms
+ℹ card label + spaces: shapeFaults 2.4 ms, runChecks 8.9 ms
+ℹ closing part + spaces: shapeFaults 1.1 ms, runChecks 8.6 ms
+ℹ closing heading + tabs: shapeFaults 1.0 ms, runChecks 10.1 ms
+ℹ closing heading head + tabs: shapeFaults 1.5 ms, runChecks 9.4 ms
+ℹ mode line + tabs: shapeFaults 1.8 ms, runChecks 9.6 ms
+ℹ mode line head + tabs: shapeFaults 1.4 ms, runChecks 8.3 ms
+ℹ card label + tabs: shapeFaults 1.8 ms, runChecks 8.4 ms
+ℹ closing part + tabs: shapeFaults 1.2 ms, runChecks 8.6 ms
+ℹ closing heading + mixed marks: shapeFaults 0.9 ms, runChecks 11.2 ms
+ℹ closing heading head + mixed marks: shapeFaults 0.9 ms, runChecks 10.6 ms
+ℹ mode line + mixed marks: shapeFaults 1.3 ms, runChecks 13.7 ms
+ℹ mode line head + mixed marks: shapeFaults 1.2 ms, runChecks 12.3 ms
+ℹ card label + mixed marks: shapeFaults 8.5 ms, runChecks 12.5 ms
+ℹ closing part + mixed marks: shapeFaults 1.1 ms, runChecks 13.7 ms
+ℹ closing heading + stars: shapeFaults 1.6 ms, runChecks 26.9 ms
+ℹ closing heading head + stars: shapeFaults 1.6 ms, runChecks 35.6 ms
+ℹ mode line + stars: shapeFaults 1.4 ms, runChecks 24.4 ms
+ℹ mode line head + stars: shapeFaults 1.2 ms, runChecks 25.7 ms
+ℹ card label + stars: shapeFaults 6.4 ms, runChecks 24.4 ms
+ℹ closing part + stars: shapeFaults 1.2 ms, runChecks 24.1 ms
+ℹ closing heading + stars and spaces: shapeFaults 0.8 ms, runChecks 12.6 ms
+ℹ closing heading head + stars and spaces: shapeFaults 1.0 ms, runChecks 11.7 ms
+ℹ mode line + stars and spaces: shapeFaults 1.4 ms, runChecks 13.2 ms
+ℹ mode line head + stars and spaces: shapeFaults 1.6 ms, runChecks 13.2 ms
+ℹ card label + stars and spaces: shapeFaults 5.9 ms, runChecks 15.9 ms
+ℹ closing part + stars and spaces: shapeFaults 1.0 ms, runChecks 14.4 ms
+ℹ many card headings: shapeFaults 12.6 ms, runChecks 13.6 ms
+✔ the hook as a process answers on each 100 KB hostile answer in bounded time (1044.880375ms)
+ℹ closing heading + spaces: hook 28 ms, exit 1
+ℹ closing heading head + spaces: hook 28 ms, exit 1
+ℹ mode line + spaces: hook 31 ms, exit 1
+ℹ mode line head + spaces: hook 30 ms, exit 1
+ℹ card label + spaces: hook 32 ms, exit 1
+ℹ closing part + spaces: hook 28 ms, exit 1
+ℹ closing heading + tabs: hook 29 ms, exit 1
+ℹ closing heading head + tabs: hook 31 ms, exit 1
+ℹ mode line + tabs: hook 32 ms, exit 1
+ℹ mode line head + tabs: hook 33 ms, exit 1
+ℹ card label + tabs: hook 36 ms, exit 1
+ℹ closing part + tabs: hook 36 ms, exit 1
+ℹ closing heading + mixed marks: hook 33 ms, exit 1
+ℹ closing heading head + mixed marks: hook 33 ms, exit 1
+ℹ mode line + mixed marks: hook 33 ms, exit 1
+ℹ mode line head + mixed marks: hook 34 ms, exit 1
+ℹ card label + mixed marks: hook 38 ms, exit 1
+ℹ closing part + mixed marks: hook 35 ms, exit 1
+ℹ closing heading + stars: hook 35 ms, exit 1
+ℹ closing heading head + stars: hook 34 ms, exit 1
+ℹ mode line + stars: hook 35 ms, exit 1
+ℹ mode line head + stars: hook 33 ms, exit 1
+ℹ card label + stars: hook 38 ms, exit 1
+ℹ closing part + stars: hook 36 ms, exit 1
+ℹ closing heading + stars and spaces: hook 35 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 34 ms, exit 1
+ℹ mode line + stars and spaces: hook 35 ms, exit 1
+ℹ mode line head + stars and spaces: hook 34 ms, exit 1
+ℹ card label + stars and spaces: hook 38 ms, exit 1
+ℹ closing part + stars and spaces: hook 32 ms, exit 1
+ℹ many card headings: hook 43 ms, exit 1
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (2.40525ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.257125ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js (1.486292ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.903959ms)
+✔ batch 14: the breaker hook lets through node --test on test files only (0.653834ms)
+✔ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.111709ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (92.789958ms)
+✔ a public allowlisted docs page is fetched and returned wrapped as data, with url, fetched_at and title (13.792958ms)
+✔ a host off the allowlist is refused (refused_not_allowlisted) with no resolution attempted (3.3445ms)
+✔ net_http refuses http://169.254.169.254/ before any query or request (1.378875ms)
+✔ net_http refuses http://169.254.169.254/latest/meta-data/ before any query or request (0.56375ms)
+✔ net_http refuses http://localhost before any query or request (1.02275ms)
+✔ net_http refuses http://10.0.0.1 before any query or request (0.289875ms)
+✔ net_http refuses http://[::1]/ before any query or request (0.277625ms)
+✔ net_http refuses http://2130706433/ before any query or request (0.339083ms)
+✔ net_http refuses http://[::ffff:127.0.0.1]/ before any query or request (0.427458ms)
+✔ net_http refuses http://0x7f.1/ before any query or request (0.258875ms)
+✔ net_http refuses http://127.1/ before any query or request (0.207667ms)
+✔ net_http refuses http://[fd00:ec2::254]/ before any query or request (0.920333ms)
+✔ net_http refuses http://168.63.129.16/ before any query or request (0.531209ms)
+✔ net_http refuses http://[64:ff9b::a9fe:a9fe]/ before any query or request (0.505666ms)
+✔ a name whose resolution returns a private address is refused, with nothing sent (1.788125ms)
+✔ a name returning one public and one private address is refused (1.482667ms)
+✔ a redirect from a public URL to a private one is refused, with no request sent to the private hop (6.353458ms)
+✔ a docs redirect to an off-list host is refused, before that host is resolved (2.435917ms)
+✔ the connection uses the pinned address even if a second resolution would return a different one (rebinding) (1.342333ms)
+✔ port 22 and 8080 are refused (0.538042ms)
+✔ ftp: and file: are refused (0.31475ms)
+✔ user info is refused (0.663667ms)
+✔ GET reads at most 4 KB and then stops reading (1.64525ms)
+✔ the call cap holds: after 30 calls every call returns call_cap_reached (1.280125ms)
+✔ a TLS check on a fake expired certificate reports expired true and the verification error (0.778ms)
+✔ tools/list lists exactly four tools, each with a strict input schema and no method, body, header or credential argument (0.305042ms)
+✔ an unknown method returns -32601 (0.46325ms)
+✔ malformed JSON returns -32700 (1.593417ms)
+✔ initialize echoes the client protocol version, notifications get no reply, a bad tools/call shape is -32602 (0.613833ms)
+✔ net_dns validates the name, refuses private A and AAAA answers and maps the record types (1.275209ms)
+✔ net_http follows public redirects, re-resolving each hop, and returns only the selected headers (3.318667ms)
+✔ docs_fetch caps bytes and text, says when it cut, and caches by URL (3.820167ms)
+✔ a server that never answers ends in timeout (201.458792ms)
+✔ every call writes one audit entry with the input, the decision, the pinned address, bytes and duration, and no content (0.765792ms)
+✔ the audit file is created with mode 0600 and only appended (0.855667ms)
+✔ over real stdio the server writes protocol lines only to stdout and audits to the --audit file (41.376792ms)
+✔ the docs allowlist is the charter's 26 hosts plus docs.cloud.google.com, docs.slack.dev and tools.slack.dev, and nothing else (0.359417ms)
+✔ batch 12d: the probe allowlist is exactly pypi.org, registry.npmjs.org, slack-status.com and www.githubstatus.com (0.108917ms)
+✔ batch 12d: a docs-allowlist host and a probe-allowlist host are allowed for net_dns, net_tls and net_http on any path, with nothing typed (1.531625ms)
+✔ batch 12d: the exact typed host is allowed for net_dns and net_tls, and the exact typed URL for net_http (0.884875ms)
+✔ batch 12d: refused: a typed host with a path or query that was not typed (net_http), and a typed bare host for any URL (0.492291ms)
+✔ batch 12d: refused: a subdomain that was not typed, a long label in front of a typed domain included (net_dns, net_tls, net_http) (0.783708ms)
+✔ batch 12d: refused: a host that only a fetched page mentions (0.750417ms)
+✔ batch 12d: refused: a host that only a file in the repository mentions (2.130666ms)
+✔ batch 12d: a typed private address passes the scope check and the address guard refuses it (0.317834ms)
+✔ batch 12d: refused: a redirect from an allowed URL to a host or URL out of scope, before that hop is resolved or requested (2.016875ms)
+✔ batch 12d: refused: a substring or prefix of a typed host or URL, and a typed URL with a query added (1.620334ms)
+✔ batch 12d: no typed file, an empty, missing, linked or unreadable one, or a directory: only the two lists apply, and stderr says so (2.152875ms)
+✔ batch 12d: a message appended to the typed file after the server started is honoured on the next call (0.632125ms)
+✔ batch 12d: --typed takes a file; with no value, or an empty one, the server refuses to start (exit 2) (120.795084ms)
+✔ batch 12d: with the probe allowlist missing or malformed the server refuses to start (140.948583ms)
+✔ batch 12d: net_dns, net_http and net_tls describe their scope: the docs list, the probe list, or what the person typed (0.199708ms)
+✔ batch 12d: a bracketed placeholder is not typed text: [USER@DOMAIN.COM] opens no host (11.221083ms)
+✔ batch 12d: a tarball or API path on registry.npmjs.org is out of scope unless it is the exact typed URL (2.137ms)
+✔ batch 12d: typedTokens is linear on one long run of hex digits or of punctuation, and still reads IPv6 literals (5.345292ms)
+✔ batch 12d: a typed URL that ends in a bracket or other punctuation is typed as written, and without the punctuation (0.629875ms)
+✔ batch 12d: a typed URL that ends in a bracket counts when sentence punctuation follows it (0.157875ms)
+✔ batch 12d: typedTokens is linear on a long run of hyphens or dots inside a word (0.569041ms)
+✔ batch 12d: an IPv6 address followed by a colon is typed, and one that ends in two colons stays whole (0.035542ms)
+✔ batch 13: a session looks up at most 5 distinct typed hosts, a sixth is refused before any query, and listed hosts never count (1.159875ms)
+✔ batch 13: a typed host the guard refuses before any query takes none of the five places (0.607667ms)
+✔ A: a docs-only change is tier A and lists no path (242.979875ms)
+✔ B: evaluation code is tier B and only the B paths are listed (193.494917ms)
+✔ C: a CI workflow change is tier C (150.26975ms)
+✔ C: the checklist command runner modules/automation/scripts/deploy-check.js is tier C, not modules/** B (192.048042ms)
+✔ C: scripts/init-memory.js, which writes Claude Code memory files, is tier C like scripts/memory/** (160.406667ms)
+✔ C: scripts/audit/** (the hash-chained audit trail and change records) is tier C, not scripts/** B (169.748584ms)
+✔ C: scripts/intake/** (outside content into a graph case, with tenant binding) is tier C, not scripts/** B (146.587042ms)
+✔ C: the batch G3 connector scripts/adapters/github-client.js is tier C (165.2655ms)
+✔ C: the batch G3 connector scripts/adapters/okta-client.js is tier C (184.80925ms)
+✔ C: the batch G3 connector scripts/adapters/msgraph-client.js is tier C (186.943625ms)
+✔ C: scripts/demo/** (spawns the claude CLI, writes change records and a simulated tenant) is tier C, not scripts/** B (batch 7, task 6) (178.107791ms)
+✔ C: scripts/ask-aegis.js and scripts/aegis-chat.js (they start the claude CLI) are tier C; their tests stay B (507.934625ms)
+✔ C: config/** (the hosts a sealed session may reach) and scripts/mcp/** (the tool server that enforces them) are tier C (660.0275ms)
+✔ C: scripts/eval/judged/backends.js (the wall of every sealed session) is tier C; its test stays B (328.900875ms)
+✔ C: apps/slack/** (the Slack front door: posts to Slack, starts sealed sessions) is tier C, its tests and lockfile too (484.009666ms)
+✔ one C path wins over many B paths, and only the C path is listed (141.506875ms)
+✔ ** matches nested paths at any depth (148.841208ms)
+✔ uncommitted and untracked changes count toward the tier (126.613708ms)
+✔ the base defaults to the default branch and falls back to origin/<default> when the local ref is missing (254.883375ms)
+✔ a missing base ref fails closed with exit 1 and a named ref (106.111334ms)
+✔ glob grammar: * stays in one segment, ? is one character, matching is case-sensitive (0.994667ms)
+✔ a path git would quote (non-ASCII) still matches its tier glob (161.490875ms)
+✔ a file moved out of a C path still sets tier C (both sides of the rename are listed) (157.896584ms)
+✔ a malformed tier file fails closed with exit 1 instead of reporting tier A (360.901916ms)
+✔ the CLI runs when invoked through a symlinked path (116.848209ms)
+✔ C: scripts/adapters/readonly-contract.js is tier C, not scripts/** B (132.756709ms)
+✔ C: scripts/adapters/fleet-client.js is tier C, not scripts/** B (125.389042ms)
+✔ C: scripts/adapters/jamf-client.js is tier C, not scripts/** B (159.234625ms)
+✔ C: scripts/adapters/slack-client.js is tier C, not scripts/** B (149.00875ms)
+✔ C: scripts/adapters/linear-client.js is tier C, not scripts/** B (119.043292ms)
+✔ C: scripts/adapters/gws-client.js is tier C, not scripts/** B (139.7445ms)
+✔ C: scripts/gws-posture-audit.js is tier C, not scripts/** B (119.712375ms)
+✔ first run asks the one question once, saves the answer and starts the chat with exactly --setup <answer> (8.47075ms)
+✔ an email address and a phone number in the answer become placeholders before they are saved or passed on (2.732625ms)
+✔ a password in the answer is refused and nothing is saved; it asks again, and after 3 refusals starts with no setup (2.217625ms)
+✔ the saved file is outside the repository, mode 0600 in a 0700 folder; a home folder inside the repository saves nothing (2.513125ms)
+✔ a later run shows the saved answer in one line; Enter keeps it, c or change asks again, clear removes the file (6.208875ms)
+✔ with no terminal it asks nothing and starts with the saved answer, or with none (1.836708ms)
+✔ a saved file it cannot read starts with no setup and says so; a home folder it cannot write still starts (2.230916ms)
+✔ Ctrl-C at the question exits cleanly: nothing saved and no chat (0.291667ms)
+✔ the chat's exit code is the launcher's; Ctrl-C is ignored only while the chat runs; a chat that cannot start is exit 2 (2.207625ms)
+✔ parseSaved reads the saved file as one line, or null when it holds nothing (0.115541ms)
+✔ a saved answer that holds a password is not used, and a saved address is masked (4.732791ms)
+ℹ tests 160
+ℹ suites 0
+ℹ pass 160
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6643.798375
+exit 0

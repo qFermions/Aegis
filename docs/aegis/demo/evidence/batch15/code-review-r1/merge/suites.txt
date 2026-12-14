@@ -1,0 +1,8 @@
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+28 checks, 28 passed, 0 failed
+ℹ tests 232
+ℹ pass 232
+ℹ fail 0

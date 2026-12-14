@@ -1,0 +1,7 @@
+staged for commit "f8-fix" on wip/b15-cr1 at parent a50ce64e:
+M	apps/slack/src/app.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F8/green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

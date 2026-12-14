@@ -54,9 +54,20 @@ class Outbox {
     return d;
   }
 
+  // A person's change: refused while the draft's lock file is there (code review r1 F5), as a post in flight would find
+  // the draft changed after its reply went out, and a held post is looked at in its thread and cleared first.
+  // shortcut: the lock is checked, not taken, so a post that starts between the check and the write still races it; take
+  // the lock here if that is ever seen.
+  personChange(id, from, apply) {
+    return this.change(id, from, (d) => {
+      if (fs.existsSync(this.lockFile(d.id))) throw new OutboxError(`draft ${d.id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${d.id} --by <name>`);
+      return apply(d);
+    });
+  }
+
   edit(id, { askerReply, itNote } = {}, by) {
     const name = who(by);
-    return this.change(id, ['draft', 'approved'], (d) => {
+    return this.personChange(id, ['draft', 'approved'], (d) => {
       const fields = [];
       if (typeof askerReply === 'string') { d.askerReply = askerReply; fields.push('askerReply'); }
       if (typeof itNote === 'string') { d.itNote = itNote; fields.push('itNote'); }
@@ -68,7 +79,7 @@ class Outbox {
 
   approve(id, by) {
     const name = who(by);
-    return this.change(id, ['draft'], (d) => {
+    return this.personChange(id, ['draft'], (d) => {
       if (d.askerReply.trim() === '') throw new OutboxError(`draft ${id} has no reply to the asker; edit one in before approving`);
       d.status = 'approved';
       return { by: name, action: 'approved' };
@@ -77,7 +88,7 @@ class Outbox {
 
   reject(id, by) {
     const name = who(by);
-    return this.change(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
+    return this.personChange(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
   }
 
   lockFile(id) { return path.join(this.dir, `${id}.posting`); }
@@ -99,12 +110,27 @@ class Outbox {
     return this.change(id, ['draft', 'approved'], (d) => { d.postUnclear = why || 'unknown error'; return { by, action: 'post unclear', why: d.postUnclear }; });
   }
 
+  // The process that made the draft's lock file, while it runs: a lock with no mark is then a post in flight, not a failed
+  // or cut one (code review r1 F3). null with no lock, no pid in it (a lock written by hand), or no such process.
+  // shortcut: a cut run's pid the system has given to another process reads as running, so clear refuses until that
+  // process ends; remove the lock file by hand then, once the thread is looked at.
+  postingProcess(id) {
+    let text;
+    try { text = fs.readFileSync(this.lockFile(id), 'utf8'); } catch { return null; }
+    const pid = Number((/\bpid (\d+)\b/.exec(text) || [])[1]);
+    if (!pid) return null;
+    try { process.kill(pid, 0); } catch (e) { if (e.code !== 'EPERM') return null; }
+    return pid;
+  }
+
   // A person looked in the thread after a failed or cut post and the reply is not there: the mark and the lock file go, so
-  // the draft can be posted again.
+  // the draft can be posted again. A lock with no mark whose process still runs is a post in flight and stays.
   clearPost(id, by) {
     const name = who(by);
     const d = this.get(id);
     if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
+    const running = d && !d.postUnclear ? this.postingProcess(id) : null;
+    if (running) throw new OutboxError(`draft ${id} is being posted now by process ${running}: wait for that post to end; it marks the draft posted, or post unclear. If process ${running} is the Slack app and it logged this draft as held, stop the app first`);
     const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: 'cleared after a look in the thread' }; });
     fs.rmSync(this.lockFile(id), { force: true });
     return cleared;

@@ -1,0 +1,7 @@
+staged for commit "f4-test" on wip/b15-cr1 at parent 189d8a14:
+M	apps/slack/src/app.test.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F4/red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

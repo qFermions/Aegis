@@ -1,0 +1,43 @@
+$ TMPDIR=/private/tmp node --test --test-name-pattern=envPrefix apps/slack/src/config.test.js
+at f3ec39e1 on wip/b15-cr1, 2026-12-14T00:11:30Z
+
+✖ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (8.531834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.861583
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:156:1
+✖ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (8.531834ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'one Jamf envPrefix for two customers',
+  +   'one Fleet envPrefix for two customers',
+  +   'one Jamf host for two customers, letter case aside',
+  +   'one Fleet host for two customers',
+  +   'a Jamf envPrefix of the wrong shape',
+  +   'a Fleet envPrefix missing'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/config.test.js:170:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'one Jamf envPrefix for two customers', 'one Fleet envPrefix for two customers', 'one Jamf host for two customers, letter case aside', 'one Fleet host for two customers', 'a Jamf envPrefix of the wrong shape', 'a Fleet envPrefix missing' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

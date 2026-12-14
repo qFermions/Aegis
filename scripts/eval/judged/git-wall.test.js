@@ -440,3 +440,28 @@ test('breaker r4 F1: every path a deny rule names is denied under its /tmp, /var
   for (const f of [runbook, short(runbook), other]) assert.ok(!denied(f), `${f} stays readable`);
   for (const v of entries.filter((e) => !isBoot(e))) assert.ok(!defaults.some((r) => r === abs(v) || r.startsWith(`${abs(v).slice(0, -1)}/`)), `${v} stays readable`);
 });
+
+// Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
+// the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
+// holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of
+// them (two Ohm signs open as an Ohm sign then an Omega). Wrong implementations this catches: r3's check, which passes every
+// singleton; a list of the Ohm, Kelvin and Angstrom signs only, which passes the Greek ano teleia, the varia and a CJK
+// compatibility ideograph. A plain K, ; or ` (F2(ii), which opens under a singleton too) is the owner's decision: it builds.
+test('breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-single-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const singles = { 'Ohm signs': 'ΩΩ', 'Kelvin sign': 'Kilo', 'Angstrom sign': 'Ångstrom', 'Greek question mark': 'st;te', 'Greek ano teleia': 'a·b', 'Greek varia': 'a`b', 'CJK compatibility ideograph': 'x豈' };
+  const notRefused = [];
+  for (const [kind, name] of Object.entries(singles)) {
+    const p = path.join(root, name);
+    const builds = { 'a run folder': () => backends.readDenyRules(path.join(p, 'runs')), 'a case folder': () => backends.readDenyRules(null, [p]), 'a denied file': () => backends.readDenyRules(null, [], REPO_ROOT, [path.join(p, 'directory.json')]) };
+    for (const [where, build] of Object.entries(builds)) {
+      try { build(); notRefused.push(`${kind}, ${where}`); } catch (e) { if (!/a deny rule cannot hold this path \(its letters have more than one Unicode spelling/.test(e.message) || !e.message.includes(p)) notRefused.push(`${kind}, ${where}: ${e.message}`); }
+    }
+  }
+  assert.deepEqual(notRefused, [], 'each of these built its rules, or was refused for another reason');
+  // still built: letters with one spelling only, and the plain characters a singleton folds to
+  for (const one of ['ΩΩ', 'Straße', '豈', 'Kilo', 'st;te', 'a`b', 'a·b']) {
+    assert.ok(backends.readDenyRules(null, [path.join(root, one)]).includes(abs(path.join(root, one, '**'))), one);
+  }
+});

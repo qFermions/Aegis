@@ -425,6 +425,31 @@ test('breaker r3 W3: a folder or file the config names whose letters have an NFC
   assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, 'Stra\u00dfe')); c.customers[0].guidesDir = path.join(r, 'Stra\u00dfe'); c.stateDir = path.join(r, '\u6587\u6863'); return c; }).file).customers.length, 2);
 });
 
+// Batch 16, breaker r4 F2(i): a canonical singleton (the Ohm, Kelvin or Angstrom sign, U+037E, U+0387, U+1FEF, a CJK
+// compatibility ideograph) has one NFC and NFD form, both unlike it, so r3's check passed it: a guides folder of two Ohm
+// signs loaded (the breaker's p2 case 2.10), and the Mac opens it under a mix of Ohm signs and Omegas no rule names. Wrong
+// implementations it catches: r3's check (NFC compared with NFD), under which every case loads; the check made on the path
+// as given only, under which a state folder reached through a plain-named link loads.
+test('breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load', () => {
+  const cases = {
+    'a guides folder of two Ohm signs': [(c, root) => { fs.mkdirSync(path.join(root, '\u2126\u2126')); c.customers[0].guidesDir = path.join(root, '\u2126\u2126'); return c; }, /guides folder of cust-a has letters with more than one Unicode spelling.*\u2126\u2126/],
+    'a state folder through a plain-named link': [(c, root) => {
+      fs.mkdirSync(path.join(root, 'st\u037Ete'));
+      fs.symlinkSync(path.join(root, 'st\u037Ete'), path.join(root, 'state-link'));
+      c.stateDir = path.join(root, 'state-link');
+      return c;
+    }, /state folder \(stateDir\) has letters with more than one Unicode spelling.*state-link/],
+    'a directory file with the Kelvin sign': [(c, root) => { c.customers[1].directory.file = path.join(root, '\u212Ailo.json'); return c; }, /directory file of cust-b has letters with more than one Unicode spelling.*\u212Ailo/],
+    'a company folder with a CJK compatibility ideograph': [(c, root) => { fs.mkdirSync(path.join(root, 'x\uF900')); c.customers.push({ company: companyFolder(path.join(root, 'x\uF900'), 'C') }); return c; }, /company folder of company-c has letters with more than one Unicode spelling/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: a Greek Omega, and the plain characters a singleton folds to (F2(ii) is the owner's decision)
+  assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, '\u03A9\u03A9')); c.customers[0].guidesDir = path.join(r, '\u03A9\u03A9'); c.stateDir = path.join(r, 'st;te'); fs.mkdirSync(c.stateDir); c.customers[1].directory.file = path.join(r, 'Kilo.json'); return c; }).file).customers.length, 2);
+});
+
 // Batch 16, breaker r3 W4: the guide search resolves the guides folder at each search, so customer B's guides folder
 // replaced after load (by a link to customer A's, by A's folder moved into its place, or with its company folder swapped
 // for a link to A's) made B's next search quote A's page. The identity (device and inode) loadConfig records is checked at

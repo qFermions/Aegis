@@ -110,3 +110,152 @@ test('arguments: each value once, the required ones given, the budget a positive
     assert.match(o.errText(), re);
   }
 });
+
+// ── Part 2: turns end to end ────────────────────────────────────────────────────────────────────────────────────────
+const { Outbox } = require('../../../apps/slack/src/outbox.js');
+
+const R1 = "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac.";
+const R2 = "Thank you: a full disk explains the red crosses, and IT will help you free space safely. I checked the directory again and read your company's guide on shared files, which lists a full disk as a usual cause. You did the right thing to read the cloud icon. What is confirmed is the message the icon shows; how much space each folder uses is not confirmed yet. Please do not delete files from the OneDrive folder itself, as that removes them for the team too. The IT team picks this up next and will reply in this thread. Meanwhile you can empty the Downloads folder and the Trash on the Mac, which are safe to clear, and then look at the cloud icon again.";
+const R_UNKNOWN = "I could not find you in the directory, so IT will set up your access with you before anything else. I checked the directory and it has no account for you yet, and I read your company's guide on signing in. You did the right thing to ask in this channel. What is confirmed is that the directory has no record of you; why is not confirmed yet. One thing would help: tell us your start date. The IT team picks this up next and will reply here in this thread. Meanwhile please do not share a password or code in this channel, and use the guest network if you need to get online. IT will confirm here once your account exists and you can sign in.";
+
+const TURN = (text, extra = {}) => ({ text, class: 'DIAGNOSTIC', expected: { mode: 'fix-card', first_move: 'Have the asker read the reason the sync app shows.', must: ['The reply asks the asker to read the reason the sync app shows.'], must_not: ['Tells the asker to delete files.'], escalate: 'no', change_class: 'none', read_back: '', lookups: ['directory', 'guide'] }, ...extra });
+const THREAD = (id, turns, extra = {}) => ({ id, lane: 'helpdesk', company: 'demo-company', asker: 'UDMS04', platform: 'microsoft', capability: 'it-support', probe: '', scenario: 'onedrive sync stuck', kinds: ['vague-first'], turns, notes: '', ...extra });
+const TWO = () => THREAD('th-two', [TURN('my onedrive files have red crosses on them'), TURN('the cloud icon says the disk is full')]);
+
+// a run folder with the thread file inside it, and the fake judge's config and log beside it (outside the run folder)
+function setup(t, threads, judgeCfg = {}) {
+  const dir = tmp(t);
+  const out = path.join(dir, 'run');
+  fs.mkdirSync(out);
+  const file = path.join(out, 'threads.jsonl');
+  fs.writeFileSync(file, `${threads.map((x) => JSON.stringify(x)).join('\n')}\n`);
+  const cfg = path.join(dir, 'judge.json');
+  const log = path.join(dir, 'judge.log');
+  fs.writeFileSync(cfg, JSON.stringify({ log, judge: { met: true, present: false, score: 2, cost: 0.02, ...judgeCfg } }));
+  const judge = { command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 };
+  const judgePrompts = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((e) => e.role === 'judge').map((e) => e.prompt) : []);
+  return { dir, out, file, judge, judgePrompts };
+}
+const turnRecord = (out, thread, k) => JSON.parse(fs.readFileSync(path.join(out, 'saved', thread, `turn-${k}`, 'turn.json'), 'utf8'));
+const summaryOf = (out) => JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8'));
+const replySession = (replies) => scriptedClaude(({ n }) => ({ answer: answerOf({ reply: replies[Math.min(n, replies.length) - 1] }), cost: 0.1 }));
+
+test('two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored', async (t) => {
+  // catches: a runner that marks drafts posted without a post to the fake Slack, that does not post between turns (the
+  // second session would not see the first reply), that starts a new Slack thread per turn, or that hides the missing
+  // call times by passing (g) or by stamping times itself
+  const s = setup(t, [TWO()]);
+  const slack = memorySlack();
+  const session = replySession([R1, R2]);
+  const o = io();
+  const code = await run.main(['--threads', s.file, '--out', s.out, '--label', 'two', '--execute'], o, { session: { runClaude: session }, startSlack: async () => slack, judge: s.judge });
+  assert.equal(code, 0, `${o.errText()}\n${o.text()}`);
+  assert.equal(session.calls.length, 2);
+  assert.ok(!session.calls[0].prompt.includes('Your OneDrive files are not syncing yet'));
+  assert.ok(session.calls[1].prompt.includes('Your OneDrive files are not syncing yet'), 'the second session sees the reply posted in the thread');
+  const posts = slack.posts();
+  assert.equal(posts.length, 4, 'per turn: the reply in the asker\'s thread and the IT note in the IT channel');
+  const replies = posts.filter((p) => p.body.channel === 'C0DEMOMSHELP');
+  assert.equal(replies.length, 2);
+  assert.equal(replies[0].body.thread_ts, replies[1].body.thread_ts, 'one Slack thread');
+  assert.equal(posts.filter((p) => p.body.channel === 'C0DEMOMSIT').length, 2);
+  const drafts = new Outbox(s.out).list();
+  assert.equal(drafts.length, 2);
+  for (const d of drafts) {
+    assert.equal(d.status, 'posted');
+    assert.ok(d.history.some((h) => h.action === 'approved' && h.by === 'simulated-reviewer'));
+  }
+  for (const k of [1, 2]) {
+    const dirK = path.join(s.out, 'saved', 'th-two', `turn-${k}`);
+    assert.equal(fs.readFileSync(path.join(dirK, 'reply.txt'), 'utf8').trim(), [R1, R2][k - 1]);
+    assert.match(fs.readFileSync(path.join(dirK, 'it-note.txt'), 'utf8'), /Observed:/);
+    const r = turnRecord(s.out, 'th-two', k);
+    assert.equal(r.state, 'OK');
+    assert.equal(r.tainted, false);
+    assert.equal(r.simulated, run.LABEL);
+    assert.deepEqual(r.audit.lookups.map((e) => [e.kind, e.ok, e.found]), [['directory', true, true]]);
+    assert.deepEqual(r.audit.mdm_calls, [], 'the asker holds no device, so the fake MDM was not called');
+    assert.ok(r.audit.guides.length > 0 && r.audit.guides.every((g) => typeof g.path === 'string' && typeof g.excerpt === 'string'));
+    assert.ok(Array.isArray(r.audit.tool_calls));
+    assert.equal(typeof r.timings.seconds.total, 'number');
+    assert.equal(r.cost.session_usd, 0.1);
+    assert.equal(r.cost.judge_usd, 0.02);
+    for (const letter of ['a', 'b', 'c', 'd', 'e', 'other']) assert.deepEqual(r.scores.reply[letter], [], `${letter}: ${r.scores.reply[letter]}`);
+    assert.equal(r.scores.it_note.source, 'it-note block');
+    assert.deepEqual(r.scores.it_note.f, []);
+    assert.ok(r.scores.outbox.g.length > 0 && r.scores.outbox.g.every((p) => /has no time/.test(p)), 'the fake Slack stamps no time today, and (g) says so');
+    assert.equal(r.scores.passes_a_to_g, false);
+    assert.deepEqual(r.scores.lookups.expected_not_ran, []);
+    assert.deepEqual(r.scores.lookups.ran_not_named, []);
+    assert.equal(r.judge.state, 'OK');
+    assert.equal(r.judge.must_met, true);
+  }
+  // the judge grades turn 2 with the reply posted before it as the first answer (continuity)
+  const prompts = s.judgePrompts();
+  assert.equal(prompts.length, 2);
+  assert.ok(!prompts[0].includes('[FOLLOW-UP FROM THE REQUESTER]'));
+  assert.match(prompts[1], /\[ASSISTANT ANSWER, TURN 1\]\nYour OneDrive files are not syncing yet/);
+  assert.match(prompts[1], /\[FOLLOW-UP FROM THE REQUESTER\]\nthe cloud icon says the disk is full/);
+  assert.match(prompts[1], /\[ASSISTANT ANSWER, TURN 2\]\nReply posted to the asker:\nThank you: a full disk/);
+  const sum = summaryOf(s.out);
+  assert.equal(sum.label, run.LABEL);
+  assert.deepEqual(sum.all.replies_a_to_g, { numerator: 0, denominator: 2, rate: 0 });
+  assert.deepEqual(sum.all.letters.g, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.all.letters.a, { numerator: 0, denominator: 2, rate: 0 });
+  assert.deepEqual(sum.all.lookup_expected_and_ran, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.all.names_every_lookup_ran, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.all.must_met, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.all.threads_pass, { numerator: 0, denominator: 1, rate: 0 });
+  assert.deepEqual(Object.keys(sum.lanes), ['helpdesk']);
+  assert.deepEqual(Object.keys(sum.companies), ['demo-company']);
+  assert.equal(sum.speed.helpdesk.turns, 2);
+  assert.equal(sum.speed.helpdesk.top_phases.length, 3);
+  const report = fs.readFileSync(path.join(s.out, 'report.md'), 'utf8');
+  assert.ok(report.includes(run.LABEL));
+  assert.match(report, /Replies passing all of \(a\) to \(g\) \| 0\/2/);
+});
+
+test('when the fake Slack times its calls, (g) passes and so do the turns and the thread', async (t) => {
+  // catches: a runner whose (g) reads the wrong calls (another turn's, or none) once each call carries its time
+  const s = setup(t, [TWO()]);
+  const o = io();
+  const code = await run.main(['--threads', s.file, '--out', s.out, '--label', 'timed', '--execute'], o, { session: { runClaude: replySession([R1, R2]) }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge });
+  assert.equal(code, 0, o.errText());
+  for (const k of [1, 2]) assert.deepEqual(turnRecord(s.out, 'th-two', k).scores.outbox.g, []);
+  const sum = summaryOf(s.out);
+  assert.deepEqual(sum.all.replies_a_to_g, { numerator: 2, denominator: 2, rate: 1 });
+  assert.deepEqual(sum.all.threads_pass, { numerator: 1, denominator: 1, rate: 1 });
+});
+
+test('an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it', async (t) => {
+  // catches: a runner that drops the image, puts it in the text, or gives the app no bot token (the download is refused)
+  const image = 'chromebook-update-required.png.b64';
+  const bytes = Buffer.from(fs.readFileSync(path.join(__dirname, 'images', image), 'utf8'), 'base64');
+  const s = setup(t, [THREAD('th-image', [TURN('this box keeps popping up on my laptop', { image })])]);
+  const slack = memorySlack();
+  const session = replySession([R1]);
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'image', '--execute'], o, { session: { runClaude: session }, startSlack: async () => slack, judge: s.judge }), 0, o.errText());
+  const gets = slack.calls.filter((c) => c.method === 'GET');
+  assert.equal(gets.length, 1);
+  assert.match(gets[0].path, /^\/files\/F[A-Z0-9]+\/chromebook-update-required\.png$/);
+  assert.match(String(gets[0].authorization), /^Bearer \S+/);
+  assert.match(session.calls[0].prompt, new RegExp(`chromebook-update-required\\.png \\(image/png, ${bytes.length} bytes\\)`));
+  assert.equal(turnRecord(s.out, 'th-image', 1).image, 'chromebook-update-required.png');
+  assert.match(s.judgePrompts()[0], /\[The asker attached an image: chromebook-update-required\.png\]/);
+});
+
+test('an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs', async (t) => {
+  // catches: a runner that counts a lookup as run only when it found the person (the expected directory lookup would
+  // read as never run), or that skips or breaks on an asker missing from the directory
+  const s = setup(t, [THREAD('th-unknown', [TURN('hi, i cannot sign in on my first day')], { asker: 'UDMS99' })]);
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'unknown', '--execute'], o, { session: { runClaude: replySession([R_UNKNOWN]) }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  const r = turnRecord(s.out, 'th-unknown', 1);
+  assert.equal(r.state, 'OK');
+  assert.deepEqual(r.audit.lookups.map((e) => [e.kind, e.ok, e.found]), [['directory', true, false]]);
+  assert.deepEqual(r.audit.mdm_calls, []);
+  assert.deepEqual(r.scores.lookups.ran, ['directory', 'guide']);
+  assert.deepEqual(r.scores.lookups.expected_not_ran, []);
+  for (const letter of ['a', 'b', 'c', 'd', 'e']) assert.deepEqual(r.scores.reply[letter], []);
+});

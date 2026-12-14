@@ -67,12 +67,13 @@ function setup(tmp) {
   return { config: at('config.json'), autoConfig: at('config-auto.json') };
 }
 
-// A fake session whose reply names its turn, so each posted text can be traced to one draft. Batch 16: with the reply
-// contract's it-note block (contract.js), as SLACK_REQUEST asks; a draft without one has a problem and is never auto-posted.
+// A fake session whose reply names its turn, so each posted text can be traced to one draft. Batch 16: an answer the reply
+// contract passes (contract.js): the reply names the directory lookup that ran, and the it-note block is there; a draft
+// with any problem is never auto-posted.
 const NOTE = ['Observed: one stuck print job.', 'Likely cause: a stuck job, not confirmed.', 'Smallest check: read the first job\'s error.', 'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
 function numberedClaude() {
   let n = 0;
-  return fakeRunClaude(() => { n += 1; return answerWith(`Your printer is not broken: its queue is stuck on job ${n}.\n\nA technician will clear it next and will tell you once it prints again.`).replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk`); });
+  return fakeRunClaude(() => { n += 1; return answerWith(`Your printer is not broken: its queue is stuck on job ${n}.\n\nI found your account in the directory.\n\nA technician will clear it next and will tell you once it prints again.`).replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk`); });
 }
 
 async function draftsAndApproval(slack, files, tmp) {

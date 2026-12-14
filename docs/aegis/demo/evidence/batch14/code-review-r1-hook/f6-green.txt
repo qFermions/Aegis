@@ -23,8 +23,10 @@ the hook as a process, input on stdin as Claude Code sends it:
 $ command: TMPDIR=tasks node --test scripts/dev/claim.test.js
 breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<a path under /tmp or /private/tmp>), with no shell operators; report the input instead, and the boss turns it into a test
 exit 2
-$ command: TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js
+$ command: TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
 breaker-bash-hook: the breaker may run only `node --test` on .test.js files (optionally after TMPDIR=<a path under /tmp or /private/tmp>), with no shell operators; report the input instead, and the boss turns it into a test
 exit 2
 $ command: TMPDIR=/private/tmp node --test scripts/dev/claim.test.js
 exit 0
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

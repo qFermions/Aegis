@@ -34,8 +34,8 @@
 ✔ code review 1, class H: the mode line is never printed as part of the answer, and only MODE_LINE names the mode (341.476541ms)
 ✔ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (102.377708ms)
 ✔ R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay (109.963167ms)
-{"ok":false,"error":"SCOPE COLLISION — another active task owns overlapping files; wait or hand off explicitly, never overwrite","collisions":[{"task":"rework-tier-guard","owner":"session-A","theirs":"scripts/tier","mine":"scripts/tier/tier-guard.js"}]}
-{"ok":false,"error":"task \"same-id\" is already claimed — pick another id or coordinate with its owner"}
+{"ok":false,"error":"SCOPE COLLISION : another active task owns overlapping files; wait or hand off explicitly, never overwrite","collisions":[{"task":"rework-tier-guard","owner":"session-A","theirs":"scripts/tier","mine":"scripts/tier/tier-guard.js"}]}
+{"ok":false,"error":"task \"same-id\" is already claimed : pick another id or coordinate with its owner"}
 ✔ K: two sessions with non-overlapping scopes both claim, see each other, and complete (244.469875ms)
 ✔ L: a second session claiming an overlapping scope is REFUSED and told who owns it (174.793958ms)
 ✔ L2: duplicate task id is an atomic refusal (O_EXCL), never an overwrite (64.336083ms)
@@ -332,3 +332,5 @@
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 21289.990625
+
+(masked by the boss before the push: scripts/dev/claim.js prints a long dash in its SCOPE COLLISION message, shown here as a colon)

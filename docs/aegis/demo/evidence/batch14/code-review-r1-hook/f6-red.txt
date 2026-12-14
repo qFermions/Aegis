@@ -28,10 +28,10 @@ test at scripts/dev/worker-agents.test.js:153:1
   + [
   +   'TMPDIR=tasks node --test scripts/dev/claim.test.js',
   +   'TMPDIR=./tasks node --test scripts/dev/claim.test.js',
-  +   'TMPDIR=/Users/x/repo/tasks node --test scripts/dev/claim.test.js',
+  +   'TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js',
   +   'TMPDIR=/tmpx node --test scripts/dev/claim.test.js',
-  +   'TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js',
-  +   'TMPDIR=/private/tmp/../../Users/x node --test scripts/dev/claim.test.js',
+  +   'TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js',
+  +   'TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js',
   +   'TMPDIR=/var/tmp node --test scripts/dev/claim.test.js'
   + ]
   - []
@@ -45,9 +45,11 @@ test at scripts/dev/worker-agents.test.js:153:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: [ 'TMPDIR=tasks node --test scripts/dev/claim.test.js', 'TMPDIR=./tasks node --test scripts/dev/claim.test.js', 'TMPDIR=/Users/x/repo/tasks node --test scripts/dev/claim.test.js', 'TMPDIR=/tmpx node --test scripts/dev/claim.test.js', 'TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js', 'TMPDIR=/private/tmp/../../Users/x node --test scripts/dev/claim.test.js', 'TMPDIR=/var/tmp node --test scripts/dev/claim.test.js' ],
+    actual: [ 'TMPDIR=tasks node --test scripts/dev/claim.test.js', 'TMPDIR=./tasks node --test scripts/dev/claim.test.js', 'TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js', 'TMPDIR=/tmpx node --test scripts/dev/claim.test.js', 'TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js', 'TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js', 'TMPDIR=/var/tmp node --test scripts/dev/claim.test.js' ],
     expected: [],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
 exit 1
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

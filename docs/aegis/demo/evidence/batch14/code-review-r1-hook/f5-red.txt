@@ -25,9 +25,9 @@ test at scripts/dev/worker-agents.test.js:132:1
   + actual - expected
   
   + [
-  +   'node --test /Users/x/other-project/test/a.test.js',
+  +   'node --test <absolute path>/x/other-project/test/a.test.js',
   +   'node --test "/tmp/a.test.js"',
-  +   'node --test scripts/dev/claim.test.js /Users/x/a.test.js',
+  +   'node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js',
   +   "node --test '/Users/**/*.test.js'"
   + ]
   - []
@@ -41,9 +41,11 @@ test at scripts/dev/worker-agents.test.js:132:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: [ 'node --test /Users/x/other-project/test/a.test.js', 'node --test "/tmp/a.test.js"', 'node --test scripts/dev/claim.test.js /Users/x/a.test.js', "node --test '/Users/**/*.test.js'" ],
+    actual: [ 'node --test <absolute path>/x/other-project/test/a.test.js', 'node --test "/tmp/a.test.js"', 'node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js', "node --test '/Users/**/*.test.js'" ],
     expected: [],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
 exit 1
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

@@ -5,9 +5,9 @@ mutation: F5: the base TEST_FILE
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
   listed:
-    node --test /Users/x/other-project/test/a.test.js
+    node --test <absolute path>/x/other-project/test/a.test.js
     node --test "/tmp/a.test.js"
-    node --test scripts/dev/claim.test.js /Users/x/a.test.js
+    node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js
     node --test '/Users/**/*.test.js'
 mutation: F5: base TEST_FILE plus a raw-text check for " /" before quotes come off
   hook tests: pass 4, fail 1, exit 1
@@ -19,7 +19,7 @@ mutation: F5: base TEST_FILE plus a leading-/ check on the first path only
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
   listed:
-    node --test scripts/dev/claim.test.js /Users/x/a.test.js
+    node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js
 mutation: F5: a first character that refuses every leading . (so ./ fails)
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
@@ -46,24 +46,24 @@ mutation: F6: the base ENV and no .. check
   listed:
     TMPDIR=tasks node --test scripts/dev/claim.test.js
     TMPDIR=./tasks node --test scripts/dev/claim.test.js
-    TMPDIR=/Users/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
     TMPDIR=/tmpx node --test scripts/dev/claim.test.js
-    TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js
-    TMPDIR=/private/tmp/../../Users/x node --test scripts/dev/claim.test.js
+    TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js
     TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
 mutation: F6: a TMPDIR that only needs a / somewhere
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
   listed:
     TMPDIR=./tasks node --test scripts/dev/claim.test.js
-    TMPDIR=/Users/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
     TMPDIR=/tmpx node --test scripts/dev/claim.test.js
     TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
 mutation: F6: any absolute TMPDIR
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
   listed:
-    TMPDIR=/Users/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
     TMPDIR=/tmpx node --test scripts/dev/claim.test.js
     TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
 mutation: F6: a /tmp prefix with no segment boundary
@@ -75,8 +75,8 @@ mutation: F6: the right prefix but no .. check
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
   listed:
-    TMPDIR=/tmp/../Users/x/repo/tasks node --test scripts/dev/claim.test.js
-    TMPDIR=/private/tmp/../../Users/x node --test scripts/dev/claim.test.js
+    TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js
 mutation: F6: /tmp found anywhere in the path
   hook tests: pass 4, fail 1, exit 1
   failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
@@ -97,3 +97,5 @@ mutation: F6: a subfolder required
 
 mutations not caught (or the unmutated copy failing): 0
 exit 0
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

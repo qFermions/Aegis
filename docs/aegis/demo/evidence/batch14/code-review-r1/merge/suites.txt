@@ -1,5 +1,5 @@
-{"ok":false,"error":"SCOPE COLLISION — another active task owns overlapping files; wait or hand off explicitly, never overwrite","collisions":[{"task":"rework-tier-guard","owner":"session-A","theirs":"scripts/tier","mine":"scripts/tier/tier-guard.js"}]}
-{"ok":false,"error":"task \"same-id\" is already claimed — pick another id or coordinate with its owner"}
+{"ok":false,"error":"SCOPE COLLISION : another active task owns overlapping files; wait or hand off explicitly, never overwrite","collisions":[{"task":"rework-tier-guard","owner":"session-A","theirs":"scripts/tier","mine":"scripts/tier/tier-guard.js"}]}
+{"ok":false,"error":"task \"same-id\" is already claimed : pick another id or coordinate with its owner"}
 ✔ K: two sessions with non-overlapping scopes both claim, see each other, and complete (302.9055ms)
 ✔ L: a second session claiming an overlapping scope is REFUSED and told who owns it (212.484417ms)
 ✔ L2: duplicate task id is an atomic refusal (O_EXCL), never an overwrite (100.180167ms)
@@ -251,3 +251,5 @@
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 20602.513833
+
+(masked by the boss before the push: scripts/dev/claim.js prints a long dash in its SCOPE COLLISION message, shown here as a colon)

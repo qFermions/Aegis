@@ -1,0 +1,283 @@
+'use strict';
+// launch.test.js: the owner's no-token demo (batch 16, task 24): apps/slack/src/launch.js and its review page (page.js).
+// No socket tripwire here: the page and the fake Slack listen on 127.0.0.1 and these tests talk to them; loopback-only.js,
+// which launch.js requires first, refuses any other host, in this process and in the launcher child. Under the battery's
+// tripwire run (NODE_OPTIONS --require scripts/adapters/socket-tripwire.js), which refuses loopback too, every test here is
+// skipped with that reason; plain node --test (CI's Test suite step) runs them. No model starts: --fake-session, or an
+// injected session. No browser opens: --no-open, or an injected opener.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const test = require('node:test');
+
+const SKIP = process.env.AEGIS_NETWORK_TRIPWIRE === '1'
+  && 'the socket tripwire is loaded (the battery\'s tripwire run) and refuses the loopback sockets these tests need; plain node --test runs them';
+const REPO = path.resolve(__dirname, '..', '..', '..');
+const LAUNCH = path.join(__dirname, 'launch.js');
+const THREADS = path.join(REPO, 'scripts', 'eval', 'thread', 'dev-threads.jsonl');
+const OWNER = 'Owner on a test';
+
+// The first demo-company thread of the thread runner's set: its asker and first message.
+function firstDemoThread() {
+  return fs.readFileSync(THREADS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((t) => t.company === 'demo-company');
+}
+
+// One request to the page. host: the Host header to send instead of the right one; form: sent form-encoded.
+function request(base, pathname, { method = 'GET', form = null, host = null, type = 'application/x-www-form-urlencoded' } = {}) {
+  const { port } = new URL(base);
+  const body = form ? new URLSearchParams(form).toString() : null;
+  const headers = { ...(host ? { host } : {}), ...(body !== null ? { 'content-type': type, 'content-length': Buffer.byteLength(body) } : {}) };
+  return new Promise((resolve, reject) => {
+    const req = http.request({ hostname: '127.0.0.1', port, path: pathname, method, headers }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    if (body !== null) req.write(body);
+    req.end();
+  });
+}
+const post = (base, pathname, form, opts = {}) => request(base, pathname, { method: 'POST', form, ...opts });
+const stateOf = async (base) => JSON.parse((await request(base, '/api/state')).body);
+// the page's state once done(state) holds; a send runs after its POST has been answered
+async function settle(base, done, ms = 20000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const s = await stateOf(base);
+    if (done(s)) return s;
+    if (Date.now() > end) throw new Error(`timed out; state: ${JSON.stringify(s).slice(0, 600)}`);
+    await new Promise((r) => setTimeout(r, 40));
+  }
+}
+const tokenOf = (html) => (/name="csrf" value="([0-9a-f]{64})"/.exec(html) || [])[1];
+const flip = (token) => token.slice(0, -1) + (token.endsWith('0') ? '1' : '0');
+
+// The URL the launcher child prints, or its output so far when it exits or is too slow.
+function urlFrom(child) {
+  return new Promise((resolve, reject) => {
+    let out = '';
+    let err = '';
+    const timer = setTimeout(() => reject(new Error(`no URL within 20 s: ${out}${err}`)), 20000);
+    child.stderr.on('data', (d) => { err += d; });
+    child.stdout.on('data', (d) => {
+      out += d;
+      const m = /(http:\/\/127\.0\.0\.1:\d+)\//.exec(out);
+      if (m) { clearTimeout(timer); resolve(m[1]); }
+    });
+    child.on('exit', (code) => { clearTimeout(timer); reject(new Error(`the launcher exited (${code}): ${out}${err}`)); });
+  });
+}
+
+function tmpRoot(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-launch-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+// launch.js in this process, simulated sessions unless deps.session is given; returns the running launcher and its base URL
+async function started(t, argv = [], deps = {}) {
+  const { launch } = require('./launch.js');
+  const opened = [];
+  const running = await launch(['--state', path.join(tmpRoot(t), 'state'), ...argv], { open: (url) => opened.push(url), ...deps });
+  t.after(() => running.close());
+  const base = running.url.replace(/\/$/, '');
+  const csrf = tokenOf((await request(base, '/')).body);
+  return { running, base, csrf, opened };
+}
+const sendAndSettle = async (base, csrf, form) => {
+  const before = (await stateOf(base)).drafts.length;
+  assert.equal((await post(base, '/send', { csrf, thread: 'new', ...form })).status, 303);
+  return settle(base, (s) => s.pending.length === 0 && s.drafts.length > before);
+};
+
+// Wrong implementation it catches: a page that takes a change with no token, a wrong token, or a Host other than
+// 127.0.0.1 or localhost with its own port (another site's form, or a name of another site that resolves to this machine);
+// a post on approval or before it, to any Slack but the fake one, or with a token; a launcher wired to another company or to
+// a real session; a post that sends more or less than the reply in its thread and the IT note in the IT channel.
+test('(a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread\'s first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const root = tmpRoot(t);
+  const child = spawn(process.execPath, [LAUNCH, '--fake-session', '--no-open', '--state', path.join(root, 'state')], { stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => child.kill('SIGTERM'));
+  const base = await urlFrom(child);
+  const port = Number(new URL(base).port);
+
+  const page = await request(base, '/');
+  assert.equal(page.status, 200);
+  assert.match(page.body, /Simulated sessions/);
+  const csrf = tokenOf(page.body);
+  assert.ok(csrf, 'the page holds the token in its forms');
+
+  const thread = firstDemoThread();
+  const send = { user: thread.asker, thread: 'new', text: thread.turns[0].text };
+  const refused = [
+    ['no token', send, null],
+    ['another token', { ...send, csrf: flip(csrf) }, null],
+    ['another Host', { ...send, csrf }, 'demo.example.com'],
+    ['another port', { ...send, csrf }, `127.0.0.1:${port + 1}`],
+  ];
+  for (const [why, form, host] of refused) assert.equal((await post(base, '/send', form, { host })).status, 403, why);
+  let s = await stateOf(base);
+  assert.deepEqual([s.threads.length, s.drafts.length, s.pending.length, s.slack.length], [0, 0, 0, 0], 'a refused send starts nothing');
+
+  assert.equal((await post(base, '/send', { ...send, csrf })).status, 303);
+  s = await settle(base, (x) => x.pending.length === 0 && x.drafts.length === 1);
+  const [d] = s.drafts;
+  assert.deepEqual([d.customerId, d.status, d.channel], ['demo-company', 'draft', 'C0DEMOMSHELP']);
+  assert.equal(s.threads[0].messages[0].text, thread.turns[0].text);
+  assert.equal(s.threads[0].messages[0].user, thread.asker);
+  assert.match(d.askerReply, /simulated answer/);
+  assert.deepEqual(Object.keys(d.checks).sort(), ['a', 'b', 'c', 'd', 'e', 'f', 'other']);
+  assert.ok((await request(base, '/')).body.includes(`id="draft-${d.id}"`), 'the page shows the draft');
+
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, reply: d.askerReply, note: d.itNote })).status, 303);
+  for (const [why, form, host] of [['no token', {}, null], ['another token', { csrf: flip(csrf) }, null], ['another Host', { csrf }, `localhost.example.com:${port}`]]) {
+    assert.equal((await post(base, `/drafts/${d.id}/post`, form, { host })).status, 403, why);
+  }
+  s = await stateOf(base);
+  assert.equal(s.drafts[0].status, 'approved');
+  assert.deepEqual(s.drafts[0].history.map((h) => [h.action, h.by]), [['drafted', 'aegis'], ['approved', OWNER]], 'an unchanged text is approved with no edit');
+  assert.deepEqual(s.slack, [], 'nothing reached the fake Slack before the post');
+
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 303);
+  s = await stateOf(base);
+  assert.deepEqual(s.slack.map((c) => [c.path, c.body.channel, c.body.thread_ts || null, c.authorization]), [
+    ['/api/chat.postMessage', 'C0DEMOMSHELP', d.threadTs, false],
+    ['/api/chat.postMessage', 'C0DEMOMSIT', null, false],
+  ]);
+  assert.equal(s.drafts[0].status, 'posted');
+  const { outboxChecks } = require('./contract.js');
+  assert.deepEqual(outboxChecks({ calls: s.slack, drafts: s.drafts }).g, [], 'each post follows a person\'s approval (contract g)');
+});
+
+// Wrong implementation it catches: a page that shows a reply choice for a thread that does not exist (or sends the message
+// as a new thread), takes an unknown or malformed draft id as some other draft, records an approval or a rejection with no
+// name, accepts a GET or PUT for a change (a link or a prefetch would approve), answers an unknown path with the page, takes
+// a JSON body (a form of another site can send one), sends a message for a person not in the demo directory or with no
+// text, posts a draft that is not approved, approves a rejected one, or throws on a token of another length (a 500, not a
+// refusal).
+test('the page\'s empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const empty = await request(base, '/');
+  assert.match(empty.body, /No threads yet/);
+  let s = await stateOf(base);
+  assert.deepEqual([s.threads, s.drafts, s.pending, s.errors, s.slack], [[], [], [], [], []]);
+
+  const ask = { csrf, user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' };
+  const noThread = await post(base, '/send', { ...ask, thread: '1700000000.000100' });
+  assert.equal(noThread.status, 404);
+  assert.match(noThread.body, /no thread/i);
+  assert.equal((await post(base, '/send', { ...ask, thread: 'new', user: 'U0NOBODY99' })).status, 400, 'a person not in the demo directory');
+  assert.equal((await post(base, '/send', { ...ask, thread: 'new', text: '   ' })).status, 400, 'no text');
+  assert.equal((await post(base, '/send', { ...ask, thread: 'new' }, { type: 'application/json' })).status, 415, 'a JSON body');
+  assert.equal((await post(base, '/send', { ...ask, thread: 'new', csrf: 'short' })).status, 403, 'a token of another length');
+  s = await stateOf(base);
+  assert.deepEqual([s.drafts.length, s.pending.length], [0, 0], 'no refused send started a turn');
+
+  for (const id of ['20990101T000000000Z-deadbeef', 'not-a-draft-id']) {
+    const r = await post(base, `/drafts/${id}/approve`, { csrf, by: OWNER });
+    assert.equal(r.status, 404, id);
+    assert.match(r.body, /no draft/i);
+  }
+  const methods = [['GET', '/send', 'POST'], ['PUT', '/', 'GET'], ['DELETE', '/drafts/20990101T000000000Z-deadbeef/approve', 'POST'], ['GET', '/drafts/20990101T000000000Z-deadbeef/post', 'POST']];
+  for (const [method, where, allow] of methods) {
+    const r = await request(base, where, { method });
+    assert.deepEqual([r.status, r.headers.allow], [405, allow], `${method} ${where}`);
+  }
+  assert.equal((await request(base, '/nowhere')).status, 404);
+  assert.equal((await request(base, '/', { host: 'demo.example.com' })).status, 403, 'a GET with another Host too');
+
+  s = await sendAndSettle(base, csrf, { user: 'UDMS01', text: ask.text });
+  const [d] = s.drafts;
+  for (const by of ['', '   ']) assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by })).status, 400, `approve by "${by}"`);
+  assert.equal((await post(base, `/drafts/${d.id}/reject`, { csrf })).status, 400, 'reject with no name');
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { by: OWNER })).status, 403, 'approve with no token');
+  const early = await post(base, `/drafts/${d.id}/post`, { csrf });
+  assert.equal(early.status, 409);
+  assert.match(early.body, /not approved/);
+  s = await stateOf(base);
+  assert.deepEqual([s.drafts[0].status, s.drafts[0].history.length, s.slack.length], ['draft', 1, 0]);
+
+  assert.equal((await post(base, `/drafts/${d.id}/reject`, { csrf, by: OWNER })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER })).status, 409, 'a rejected draft is not approved');
+  s = await stateOf(base);
+  assert.deepEqual(s.drafts[0].history.map((h) => [h.action, h.by]), [['drafted', 'aegis'], ['rejected', OWNER]]);
+  assert.equal(running.slack.calls.length, 0);
+});
+
+// Wrong implementation it catches: a value put into the page unescaped (a message holding a tag or a quote would run as
+// markup or break out of an attribute), a simulated draft not labelled simulated, an edit lost on approval or approved with
+// no edit in the history, and a reply by another person in the thread shown as waiting for a draft it will never get.
+test('the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person\'s reply has no draft', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { base, csrf } = await started(t, ['--fake-session']);
+  const hostile = '<script>alert("x")</script> & \'it\' <b>breaks</b>';
+  let s = await sendAndSettle(base, csrf, { user: 'UDMS02', text: hostile });
+  const [d] = s.drafts;
+  let html = (await request(base, '/')).body;
+  assert.ok(!html.includes('<script>') && !html.includes('<b>breaks'), 'no tag from a message reaches the page');
+  assert.ok(html.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;it&#39; &lt;b&gt;breaks&lt;/b&gt;'));
+  assert.match(html.slice(html.indexOf(`id="draft-${d.id}"`)), /Simulated session/);
+
+  const edited = 'An edited reply, written by the owner.';
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, reply: edited, note: d.itNote.replace(/\n/g, '\r\n') })).status, 303);
+  s = await stateOf(base);
+  assert.equal(s.drafts[0].askerReply, edited);
+  assert.equal(s.drafts[0].itNote, d.itNote, 'a note sent back with the browser\'s line ends is not an edit');
+  assert.deepEqual(s.drafts[0].history.map((h) => [h.action, h.by, h.fields || null]), [['drafted', 'aegis', null], ['edited', OWNER, ['askerReply']], ['approved', OWNER, null]]);
+
+  assert.equal((await post(base, '/send', { csrf, user: 'UDMS03', thread: d.threadTs, text: 'Mine does the same.' })).status, 303);
+  s = await settle(base, (x) => x.pending.length === 0 && x.threads[0].messages.length === 2);
+  assert.equal(s.drafts.length, 1, 'another person\'s reply drafts nothing');
+  html = (await request(base, '/')).body;
+  assert.match(html, /No draft: only the person who started the thread gets a draft/);
+});
+
+// Wrong implementation it catches: a session that failed (the claude command line tool missing or not logged in) shown as
+// an empty reply with nothing said, or labelled simulated when the session was meant to be real.
+test('with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { fakeRunClaude } = require('./fakes.js');
+  const runClaude = fakeRunClaude('', { state: 'ERROR', reason: 'spawn failed (ENOENT)', stdout: '' });
+  const { base, csrf } = await started(t, [], { session: { runClaude } });
+  const s = await sendAndSettle(base, csrf, { user: 'UDMS04', text: 'Teams will not open.' });
+  assert.equal(runClaude.calls.length, 1);
+  assert.equal(s.simulated, false);
+  const html = (await request(base, '/')).body;
+  const card = html.slice(html.indexOf(`id="draft-${s.drafts[0].id}"`));
+  assert.match(card, /No model answer/);
+  assert.match(card, /claude command line tool/);
+  assert.match(html, /Real sessions/);
+  assert.doesNotMatch(html, /Simulated session/);
+});
+
+// Wrong implementation it catches: a launcher that opens no page or opens it twice, opens one with --no-open (a test or a
+// demo would start a browser), takes a typo of an option as nothing (--fake-sesion would start real, paid sessions),
+// accepts a state folder inside the repository or writes into it before the refusal (startSimulated writes its config file
+// first), does not make a named folder that is not there yet; and an opener with no command on macOS or Windows, or one that
+// hands the URL to a shell.
+test('the launcher\'s options, its state folder and the browser it opens', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { launch, openCommand } = require('./launch.js');
+  const { running, opened } = await started(t, ['--fake-session']);
+  assert.deepEqual(opened, [running.url]);
+  const root = tmpRoot(t);
+  const named = path.join(root, 'not', 'there', 'yet');
+  const quiet = [];
+  const second = await launch(['--fake-session', '--no-open', '--state', named], { open: (u) => quiet.push(u) });
+  t.after(() => second.close());
+  assert.deepEqual(quiet, []);
+  assert.ok(fs.statSync(named).isDirectory());
+
+  await assert.rejects(launch(['--fake-sesion'], { open() {} }), /unknown option --fake-sesion/);
+  await assert.rejects(launch(['--state'], { open() {} }), /--state needs a folder/);
+  const inside = path.join(REPO, `.launch-test-state-${process.pid}`);
+  await assert.rejects(launch(['--fake-session', '--state', inside], { open() {} }), /inside the Aegis folder/);
+  assert.equal(fs.existsSync(inside), false, 'nothing was written inside the repository');
+
+  const url = 'http://127.0.0.1:4321/';
+  assert.deepEqual(openCommand('darwin', url), { command: 'open', args: [url], options: {} });
+  assert.deepEqual(openCommand('win32', url), { command: 'cmd', args: ['/c', 'start', '""', url], options: { windowsVerbatimArguments: true } });
+  assert.equal(openCommand('linux', url), null);
+});

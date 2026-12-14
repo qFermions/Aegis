@@ -435,3 +435,13 @@ test('(other) breaker r3 K2: a change done by IT staff, in the passive with an I
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: markup taken off by deleting the words it wraps, so "We _reset_ your password." reads "We your password."
+// and passes; markup taken off a code span that names a thing, so "the lockfile's `resolved` line" reads "the
+// lockfile's resolved line" and fails as "is resolved"; and no unwrapping at all, so the first list passes.
+test('(other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass', () => {
+  for (const s of ['We _reset_ your password.', 'We `reset` your password.', 'We *reset* your password.', 'Your password was _reset_.', 'We *reset your password*.', 'We *reset your password.']) isDone(s);
+  for (const s of ['Use the `Reset password` page on your phone meanwhile.', 'Check that the lockfile\'s `resolved` line names the registry you expect.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

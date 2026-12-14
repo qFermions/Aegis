@@ -1,0 +1,27 @@
+$ node --test scripts/eval/thread/run.test.js
+(at 765d8875 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (43.998583ms)
+✔ --only picks threads, and an id the file does not hold is refused (38.885125ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (56.446167ms)
+✔ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (37.914958ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.334084ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (321.229833ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (154.475292ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (93.255083ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (105.948875ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (788.544042ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (177.218208ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (342.358958ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (474.431417ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (355.870667ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (263.88925ms)
+✔ running again after the thread file changed is refused (162.724625ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3466.024792
+exit 0

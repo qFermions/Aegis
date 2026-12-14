@@ -91,11 +91,11 @@ function parseArgs(argv) {
   return opts;
 }
 
-// Both forms of a path (as given, and with the links on the way followed) against both forms of a folder; macOS and
-// Windows fold case.
+// Both forms of a path (as given, and with the links on the way followed) against both forms of a folder, joined as the
+// volume joins them (paths.insideOnDisk: a pass may not join a folder the volume keeps apart, code review r2).
 function insideAny(p, dirs) {
-  const forms = [path.resolve(p), paths.effectivePath(p)].map(paths.foldCase);
-  return dirs.flatMap((d) => [path.resolve(d), paths.effectivePath(d)]).map(paths.foldCase).some((d) => forms.some((f) => paths.isInside(f, d)));
+  const forms = [path.resolve(p), paths.effectivePath(p)];
+  return dirs.flatMap((d) => [path.resolve(d), paths.effectivePath(d)]).some((d) => forms.some((f) => paths.insideOnDisk(f, d)));
 }
 
 // The run folder: outside the repository and not holding it (the retrieval runner's rule). Returns its effective path.

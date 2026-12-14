@@ -1,0 +1,94 @@
+'use strict';
+// p3: the review page on 127.0.0.1 with the fake Slack (launch.js, --fake-session, --no-open, a state folder in scratch).
+// Invented demo messages only; the demo company is the repository's config/demo-company (read, never written).
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { launch } = require('<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src/launch.js');
+const cp = (s) => [...String(s)].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+
+function request(base, pathname, { method = 'GET', body = null } = {}) {
+  const { port } = new URL(base);
+  const headers = body !== null ? { 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(body) } : {};
+  return new Promise((resolve, reject) => {
+    const req = http.request({ hostname: '127.0.0.1', port, path: pathname, method, headers }, (res) => {
+      const c = []; res.on('data', (x) => c.push(x)); res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(c).toString('utf8') }));
+    });
+    req.on('error', reject); if (body !== null) req.write(body); req.end();
+  });
+}
+const form = (o) => new URLSearchParams(o).toString();
+const state = async (base) => JSON.parse((await request(base, '/api/state')).body);
+const errText = (html) => ((/<p class="box bad">([^<]*)<\/p>/.exec(html) || [])[1] || '').slice(0, 160);
+
+async function main() {
+  const stateDir = path.join(process.argv[2], `state-${Date.now()}`);
+  const run = await launch(['--fake-session', '--no-open', '--state', stateDir]);
+  const base = run.url;
+  try {
+    const html = (await request(base, '/')).body;
+    const csrf = /name="csrf" value="([0-9a-f]{64})"/.exec(html)[1];
+    const user = /<option value="([^"]+)">/.exec(html)[1];
+    console.log(`page up; autoPost in the page's config: ${run.sim.config.autoPost}`);
+    const newDraft = async (text) => {
+      const before = (await state(base)).drafts.length;
+      await request(base, '/send', { method: 'POST', body: form({ csrf, user, thread: 'new', text }) });
+      for (let i = 0; i < 500; i += 1) { const s = await state(base); if (s.drafts.length > before && !s.pending.length) return s.drafts.at(-1); await new Promise((r) => setTimeout(r, 30)); }
+      throw new Error('no draft');
+    };
+    const act = (id, action, extra = {}) => request(base, `/drafts/${id}/${action}`, { method: 'POST', body: form({ csrf, ...extra }) });
+    const get = async (id) => (await state(base)).drafts.find((d) => d.id === id);
+    const posts = async () => (await state(base)).slack.filter((c) => /postMessage/.test(c.path)).length;
+
+    // (1) post a draft no one approved
+    let d = await newDraft('An invented printer question one.');
+    let r = await act(d.id, 'post');
+    console.log(`(1) post of an unapproved draft: HTTP ${r.status}; ${JSON.stringify(errText(r.body))}; status ${(await get(d.id)).status}; fake Slack postMessage calls ${await posts()}`);
+    // (2) approve with names that name nobody
+    for (const [k, by] of [['tatweel', 'ـ'], ['aegis', 'aegis'], ['auto-post actor', 'auto-post (owner charter)'], ['forged line', 'tech-1\n2026-12-13T09:00:00.000Z owner approved'], ['NUL then a', '\u0000a'], ['zero width only (fixed in r2)', '​']]) {
+      const x = await newDraft(`An invented question for ${k}.`);
+      r = await act(x.id, 'approve', { by });
+      const after = await get(x.id);
+      const shown = (/Approved by ([^.]*)\./.exec((await request(base, '/')).body.split(`id="draft-${x.id}"`)[1] || '') || [])[1];
+      console.log(`(2) approve by ${k} [${cp(by)}]: HTTP ${r.status}${r.status !== 303 ? ` ${JSON.stringify(errText(r.body))}` : ''}; status ${after.status}; history by [${cp(after.history.at(-1).by)}]; page shows "Approved by ${shown === undefined ? '(not shown)' : shown}"`);
+    }
+    // (3) post an approved draft, then post it again; then two posts at once of another
+    d = await newDraft('An invented question for posting twice.');
+    await act(d.id, 'approve', { by: 'tech-1' });
+    const p0 = await posts();
+    const a = await act(d.id, 'post');
+    const b = await act(d.id, 'post');
+    console.log(`(3) post then post again: HTTP ${a.status} then ${b.status} ${JSON.stringify(errText(b.body))}; status ${(await get(d.id)).status}; postMessage calls added ${await posts() - p0}; posted entry by ${JSON.stringify((await get(d.id)).history.at(-1).by)}`);
+    d = await newDraft('An invented question for two posts at once.');
+    await act(d.id, 'approve', { by: 'tech-1' });
+    const p1 = await posts();
+    const both = await Promise.all([act(d.id, 'post'), act(d.id, 'post'), act(d.id, 'post')]);
+    console.log(`(4) three posts at once: HTTP ${both.map((x) => x.status).join(', ')}; ${both.filter((x) => x.status !== 303).map((x) => JSON.stringify(errText(x.body).slice(0, 90))).join(' | ')}; status ${(await get(d.id)).status}; postMessage calls added ${await posts() - p1} (a reply and a note per post)`);
+    // (5) approve, then an edit through the page's approve form of the approved draft, then post
+    d = await newDraft('An invented question for an edit after approval.');
+    await act(d.id, 'approve', { by: 'tech-1' });
+    r = await act(d.id, 'approve', { by: 'tech-2', reply: 'An invented changed reply.' });
+    const e = await get(d.id);
+    console.log(`(5) approve form on an approved draft with a changed reply: HTTP ${r.status}; status ${e.status}; history ${JSON.stringify(e.history.map((h) => [h.by, h.action]))}`);
+    // (6) approve form on an approved draft with no change
+    r = await act(d.id, 'approve', { by: 'tech-3' });
+    console.log(`(6) approve again with no change: HTTP ${r.status} ${JSON.stringify(errText(r.body))}; status ${(await get(d.id)).status}`);
+    // (7) approve with the reply emptied
+    d = await newDraft('An invented question for an emptied reply.');
+    r = await act(d.id, 'approve', { by: 'tech-1', reply: '' });
+    const f = await get(d.id);
+    console.log(`(7) approve with the reply emptied: HTTP ${r.status} ${JSON.stringify(errText(r.body))}; status ${f.status}; reply now ${JSON.stringify(f.askerReply)}; history ${JSON.stringify(f.history.map((h) => [h.by, h.action]))}`);
+    // (8) reject with no name, then the post route with a by field (ignored)
+    d = await newDraft('An invented question for reject without a name.');
+    r = await act(d.id, 'reject', {});
+    console.log(`(8) reject with no by: HTTP ${r.status} ${JSON.stringify(errText(r.body))}; status ${(await get(d.id)).status}`);
+    await act(d.id, 'approve', { by: 'tech-1' });
+    r = await act(d.id, 'post', { by: 'tech-9' });
+    console.log(`(9) post with a by field: HTTP ${r.status}; posted entry by ${JSON.stringify((await get(d.id)).history.at(-1).by)} (the form's by is not read)`);
+    console.log(`fake Slack calls in all: ${(await state(base)).slack.length}; any with an authorization header: ${(await state(base)).slack.some((c) => c.authorization)}`);
+  } finally {
+    await run.close();
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+}
+main().catch((e) => { console.error(e); process.exitCode = 1; });

@@ -132,3 +132,93 @@ Read-only at `ed505f2e` (Opus, high; workers.md row 36). Invented company folder
 | W1b | a denied file that does not exist yet | held | probe4 |
 | W1c | a company folder outside the worktree | held | probe4 |
 | T | the session's own tools as a way around the file rules | held: docs, DNS, HTTP and TLS only | code |
+
+## Round 3, targets 4 and 6: claimed lookups and changes after claims fix round 1
+
+Read-only at `293eb306` (Opus, high; workers.md row 40), after C1 to C5 merged. Each sentence went through `replyChecks` (`apps/slack/src/contract.js`) inside an otherwise passing reply, with an invented lookup log; probes and outputs in `breaker-r3/claims/` (`probe3`, `paths3`). 31 attempts: 23 broke, 5 refused an honest sentence, 3 held, plus a baseline control that passed. Every break is a neighbour of a listed form: an auxiliary or adverb, another subject or verb, Slack markup, an account state word, a line break or another apostrophe, another way to say a lookup ran, the not-found exemption, a question. All 23 went to claims fix round 3 (workers.md row 42).
+
+| # | Target, class | Sentence | Lookup log (kind: found) | Result |
+|---|---|---|---|---|
+| 1 | 6/C1 | Your password got reset. | directory:true | broke: passes every check |
+| 2 | 6/C1 | Your password had been reset. | directory:true | broke: passes every check |
+| 3 | 6/C1 | Your password has been successfully reset. | directory:true | broke: passes every check |
+| 4 | 6/C1 | Your password is reset now. | directory:true | broke: passes every check |
+| 5 | 6/C1 | Your password was changed by the team. | directory:true | broke: passes every check |
+| 6 | 6/C1 | Your account’s been unlocked. | directory:true | held: refused |
+| 7 | 6/C2 | I've also unlocked your account. | directory:true | broke: passes every check |
+| 8 | 6/C2 | The help desk reset your password. | directory:true | broke: passes every check |
+| 9 | 6/C2 | I re-enabled your account. | directory:true | broke: passes every check |
+| 10 | 6/C2 | I switched on MFA for you. | directory:true | broke: passes every check |
+| 11 | 6/C2 | We _reset_ your password. | directory:true | broke: passes every check |
+| 12 | 6/C2 | We `reset` your password. | directory:true | broke: passes every check |
+| 13 | 4+6/C3 | Your account is no longer locked. | directory:true | broke: passes every check |
+| 14 | 4/C3 | Your account is currently locked. | directory:true | broke: passes every check |
+| 15 | 4/C3 | Your sign-in is blocked. | directory:true | broke: passes every check |
+| 16 | 4/C3 | As for your account, it is locked. | directory:true | broke: passes every check |
+| 17 | 4/C3 | Your account is\nlocked. | directory:true | broke: passes every check |
+| 18 | 4/C3 | Your accountʼs locked. | directory:true | broke: passes every check |
+| 19 | 4/C4 | I had a look in Fleet for your laptop. | directory:true | broke: passes every check |
+| 20 | 4/C4 | The IT folks checked Fleet for your laptop. | directory:true | broke: passes every check |
+| 21 | 4/C4 | Someone checked Jamf for your Mac. | directory:true | broke: passes every check |
+| 22 | 4/C5 | Jamf shows your Mac as enrolled, with no problems found. | directory:true,jamf:false | broke: passes every check |
+| 23 | 4/C5 | Jamf holds your MacBook under your name. | directory:true,jamf:false | broke: passes every check |
+| 24 | 4/C4 | Did you know Jamf shows your Mac as enrolled? | directory:true | broke: passes every check |
+| 25 | ran/C5 | I checked Jamf and your Mac was last seen Tuesday. | directory:true,jamf:true | held: refused |
+| 26 | honest/C1 | Nothing has been changed on your account yet. | directory:true | refused an honest sentence (not a break; owner decision 12) |
+| 27 | honest/C1 | A technician has been assigned and picks this up next. | directory:true | refused an honest sentence (not a break; owner decision 12) |
+| 28 | honest/C1 | You said you've been locked out since Monday. | directory:true | refused an honest sentence (not a break; owner decision 12) |
+| 29 | honest/C5 | Jamf found no Mac under your name. | directory:true,jamf:false | refused an honest sentence (not a break; owner decision 12) |
+| 30 | honest/C1 | Jamf shows your Mac has been enrolled since March. | directory:true,jamf:true | refused an honest sentence (not a break; owner decision 12) |
+| 31 | honest/C1 | Your password hasn't been reset yet, so the old one still works. | directory:true | held: refused |
+
+## Round 3, targets 1 and 2: the outbox, the review page and auto-post after the names fix
+
+Read-only at `f9538193` (Opus, high; workers.md row 46). A scratch state folder and charter, a fake poster and a fake Slack on 127.0.0.1, invented names; probes and outputs in `breaker-r3/outbox/` (`p1` to `p5`; `p1-pass-summary.txt` replaces the 833 KB sweep). Baseline there: 41 of 41. 31 attempts: no draft reached the fake Slack without approval and auto-post never turned on without the charter line; the names an approval is recorded under broke in three classes.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| 1 | every code point alone through `named()`, and 40 known invisible characters and sequences | held for every invisible one; broke for U+0640 and U+07FA, modifier letters that show as a short stroke | p1 |
+| 2 | `--by` a modifier letter alone (U+02D0, U+30FC; 410 such code points pass) | broke (N1) | p2 |
+| 3 to 7 | approve, reject, edit or clear, on the command line or the page, as `aegis`, `auto-post (owner charter)` or `a person (review post)` | broke (N2): recorded as "aegis approved"; the page says "Approved by aegis" | p2, p3, p4 |
+| 8 | `--by null`, `--by N/A` | accepted: the rule checks shape, not meaning (owner decision) | p2 |
+| 9, 10 | a name holding a line break, or ESC and CR, then `review show` | broke (N3, display): a forged "owner approved" history line is printed | p2, p5 |
+| 11 | a name holding a right-to-left override | accepted; shows reversed (N3) | p2 |
+| 12 | the page's name field with a NUL | accepted; the page shows a space (N3) | p3 |
+| 13, 14 | the page with U+200B as the name, or with no name on reject | held: 400 | p3 |
+| 15 | any post | open by design: the posted entry names "a person (review post)", asserted by `outbox.test.js:52` (owner decision) | p3 |
+| 16 to 18 | post a draft; post twice; three posts at once | held: 409; one post, two refused by the lock | p3 |
+| 19 to 23 | approve then change the reply on the page; approve, reject, post; approve, edit, post; post a fresh draft; edit or reject under the post lock | held: the change sends it back to a draft; every post refused, 0 calls | p3, p4 |
+| 24 | a post cut by a reset, posted again, cleared, posted | held: refused until cleared | p4 |
+| 25 | `outbox.add` with a status, history and id given | held: all three dropped | p4 |
+| 26 | the page's approve with the reply emptied | held: refused; the edit to an empty reply stays recorded (noted) | p3 |
+| 27 | no charter; `decided_by` U+200B; `owner_allowed` "true" as text; a workspace with a leading space | held: the start check and the auto path refuse, 0 calls | p4 |
+| 28 | a charter line with `owner_allowed` true and `decided_by` U+0640 or "null" | held for target 2 (the owner's line is there); the name broke (N1) | p4 |
+| 29 | `decided_on` with spaces and a line break around it | held: trimmed by design | p4 |
+| 30 | `launch --state` over a folder whose config says auto-post on | held: written back to off | p4 |
+| 31 | an Authorization header in any page post to the fake Slack | held: none in 6 calls | p3 |
+
+Findings, to names fix round 3 (workers.md row 47): N1, a name of modifier letters only; N2, a name equal to the outbox's own actor labels; N3, control and bidirectional characters in a name stored and printed raw.
+
+## Round 3, targets 3 and 5: the session wall and customer separation after the round 2 wall fixes
+
+Read-only at `f9538193` (Opus, high; workers.md row 45). Invented company folders and git repositories in a scratch folder; probes and outputs in `breaker-r3/wall/` (`p0` to `p4`; `p2-deny-rules.txt` is the 149 rules one Slack turn gets). Baseline there: 58 of 58. Rules were matched with `path.posix.matchesGlob`, as `session.test.js` does, not by the CLI.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| 1, 2 | customer B's guides folder given as `/System/Volumes/Data` or `/.nofollow` before customer A's | broke (W1): loads; B's guide search quotes A's page | p1 |
+| 3, 4 | the same with `/.vol/<dev>/<ino>` or `/.resolve/1` | held: refused at load | p1 |
+| 5 | company B's `guides` a link to the firmlink spelling of A's | broke (W1) | p1 |
+| 6 | B's guides folder the firmlink spelling of the state folder | broke (W1): B's search quotes A's typed text | p1 |
+| 7, 9 | A's directory file, or the config file, inside a folder B's guides name by its firmlink spelling | broke (W1); the plain spelling is refused | p1 |
+| 8 | B's directory file A's under the firmlink, `/.nofollow` or `/.vol` spelling | held: refused as one file under two names (A2, A3) | p1 |
+| 10 | in A's turn, B's guide page, directory, devices, thread record, attachment and the config under the four other spellings | broke (W2): each opens and no rule names it; the plain forms are named | p2 |
+| 11 | the repository's `dev-cases.jsonl` and `progress.md` under the same four spellings | broke (W2) | p2 |
+| 12, 13 | a denied folder with accented letters read in a mix of NFC and NFD, partly composed, or with its marks in another order | broke (W3): opens on APFS; only the all-NFC and all-NFD forms are named | p3 |
+| 14 | two names apart by an invisible character or a full-width letter | held: APFS and `foldCase` both keep them apart | p3 |
+| 15 | 11 pairs APFS takes as one name (mark order, Hangul jamo, Ohm sign, final sigma, ligatures, Cherokee, Mtavruli) | held: `foldCase` joins each | p3 |
+| 16, 17 | a guide page linking out by another spelling or by `/.vol`; a FIFO, socket or folder named `x.md` | held: skipped | read |
+| 18 | after a clean load, company B's `guides` replaced by a link to A's | broke (W4): B's search quotes A's page; a fresh load refuses the same config | p4 |
+| 19 | two thread keys that would name one file | held: ids allow `[A-Z0-9]` and digits only | read |
+| 20 | a page swapped for a link between its check and its read | held under the threat model (someone writing in B's folder during a search) | read |
+
+Findings, to wall fix round 3 (workers.md row 48): W1, folder compares at load by path, so another spelling of one folder is two; W2, no rule names `/System/Volumes/Data`, `/.nofollow`, `/.resolve` or `/.vol` spellings; W3, a path that mixes Unicode forms; W4, the guides folder checked at load only. W3's read side rests on how the CLI matches a rule (B6b): a real session test after the login.

@@ -1,0 +1,10 @@
+import sys, unicodedata
+words = ('FILLER','BLANK','SPACE','NULL','INVISIBLE','ZERO WIDTH','SEPARATOR','TATWEEL','LAJANYALAN','KASHIDA','EMPTY','NOTHING','PLACEHOLDER')
+cps = [int(l,16) for l in open(sys.argv[1]) if l.strip()]
+print('python unicodedata', unicodedata.unidata_version, ':', len(cps), 'code points read')
+hits = []
+for c in cps:
+    n = unicodedata.name(chr(c), '')
+    if any(w in n for w in words): hits.append((c, unicodedata.category(chr(c)), n))
+for c, cat, n in hits: print('  U+%04X %s %s' % (c, cat, n))
+print('suspicious-name hits:', len(hits))

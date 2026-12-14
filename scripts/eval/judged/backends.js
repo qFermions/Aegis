@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { REPO_ROOT, effectivePath, isInside, repoRoots, foldCase } = require('./paths.js');
+const { REPO_ROOT, effectivePath, isInside, repoRoots, foldCase, insideOnDisk } = require('./paths.js');
 const { systemTempDir } = require('../../temp-dir.js');
 const aegisTools = require('../../mcp/aegis-tools/session.js');
 const shapeCheck = require('../../demo/shape-check.js');
@@ -127,7 +127,8 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   // holds the repository would (paths.caseFolders), so each other entry of that folder is denied whole instead.
   // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
   // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
-  const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+  // code review r2: a skip joins no more paths than the volume does (insideOnDisk), so a dotless-i twin is no skip
+  const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => insideOnDisk(r, f)));
   // every linked worktree git lists in <gitDir>/worktrees but those skip() names, whole, wherever it sits, as given and as
   // resolved: <gitDir>/worktrees/<name>/gitdir names the worktree's .git file
   const denyListed = (gitDir, skip) => {

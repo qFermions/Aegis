@@ -66,6 +66,24 @@ function refuseInsideRepo(file, label, { repoRoot = REPO_ROOT } = {}) {
 // run on such a volume is refused wrongly.
 const foldCase = (p) => (process.platform === 'darwin' || process.platform === 'win32' ? p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC') : p);
 
+// For a decision that allows (code review r2 of batch 16): child is parent or below it, joining no more paths than the
+// file system does. Spelled alike (compared as strings, since path.win32 folds case), or one of child's folders, walking
+// up, is parent's own entry by device and inode (lstat: a link is an entry of its own, as a spelled compare does not
+// follow it either). So a name the volume opens in another case or Unicode form joins, and one it keeps apart (a dotless
+// i on APFS, any case on a case-sensitive volume, an NTFS name its upcase table keeps apart) does not; a path that does
+// not exist joins only as spelled. An inode of 0 (some network and FAT volumes give every file one) names no entry.
+const entryId = (p) => { try { const s = fs.lstatSync(p, { bigint: true }); return s.ino ? `${s.dev}:${s.ino}` : null; } catch { return null; } };
+function insideOnDisk(child, parent) {
+  const [c, p] = [path.resolve(child), path.resolve(parent)];
+  if (c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep)) return true;
+  const id = entryId(p);
+  for (let a = c; id; a = path.dirname(a)) {
+    if (entryId(a) === id) return true;
+    if (a === path.dirname(a)) break;
+  }
+  return false;
+}
+
 // The folders a case file is read from, which the system under test is denied (batch 11, task 7): the folder
 // of the path as given and the folder the file really sits in (they differ when the file is a link). Throws
 // PathRefused when one of them, as given or resolved, is the repository or holds it (the home folder, the
@@ -138,4 +156,4 @@ function defaultResultsDir(runId, repoRoot = REPO_ROOT) {
   return path.join(repoRoot, '.aegis-state', 'evals', runId);
 }
 
-module.exports = { REPO_ROOT, PathRefused, isInside, repoRoots, foldCase, refuseInsideRepo, caseFolders, checkResultsDir, effectivePath, newRunId, defaultResultsDir };
+module.exports = { REPO_ROOT, PathRefused, isInside, repoRoots, foldCase, insideOnDisk, refuseInsideRepo, caseFolders, checkResultsDir, effectivePath, newRunId, defaultResultsDir };

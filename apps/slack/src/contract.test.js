@@ -516,3 +516,18 @@ test('(d1) breaker r3 K8: a question that takes a read as known ("Did you know J
     assert.deepEqual(replyChecks(swap(s), dirOnly).d, [], s); // d only: a second question is c's concern
   }
 });
+
+// Catches: a request that names a lookup in words d2 does not take ("their device records", "a probe"), so a session that
+// follows it word for word fails d2; and a fix to the request alone, so reply-contract.md's list still fails. The guide is
+// left out: d2 requires no guide name (the comment above NAMES says why).
+test('(d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one', () => {
+  const { NAMES } = require('./contract.js');
+  const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../../docs/aegis/slack/reply-contract.md'), 'utf8').replace(/\s+/g, ' ');
+  const lists = { SLACK_REQUEST: /naming each lookup that ran in plain words: ([^.]*)\./.exec(SLACK_REQUEST), 'reply-contract.md': /each lookup by a plain name \(([^)]*)\)/.exec(doc) };
+  for (const [where, m] of Object.entries(lists)) {
+    assert.ok(m, `${where}: the list of names is not where the test looks`);
+    const phrases = m[1].replace(/\([^)]*\)/g, '').split(/,\s*|\s+or\s+/).map((p) => p.trim()).filter((p) => p && !/\bguide\b/.test(p));
+    for (const p of phrases) assert.ok(Object.values(NAMES).some((re) => re.test(p)), `${where}: "${p}" is no name d2 takes`);
+    for (const [kind, re] of Object.entries(NAMES)) assert.ok(phrases.some((p) => re.test(p)), `${where}: no name for the ${kind} lookup`);
+  }
+});

@@ -1,0 +1,28 @@
+staged for commit "reviewer-corrections" on wip/b15-boss at parent ed875277:
+M	checks.md
+A	docs/aegis/demo/evidence/batch15/records/code-review-r1-findings.md
+A	docs/aegis/demo/evidence/batch15/records/diffstat-9f8de1d2-9145aeb0.txt
+A	docs/aegis/demo/evidence/batch15/records/merge-commits.txt
+A	docs/aegis/demo/evidence/batch15/records/pr24-ci.txt
+A	docs/aegis/demo/evidence/batch15/records/pr24.json
+A	docs/aegis/demo/evidence/batch15/records/review-r2-notes.md
+A	docs/aegis/demo/evidence/batch15/records/risk-tier.txt
+M	docs/aegis/demo/evidence/batch15/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: docs/aegis/demo/evidence/batch15/records/merge-commits.txt
+    🔴 BLOCK  Line 6: Real email address detected (use [USER@DOMAIN.COM] placeholder)
+      Guidance: Replace the value with the canonical placeholder for this data category.
+    🔴 BLOCK  Line 13: Real email address detected (use [USER@DOMAIN.COM] placeholder)
+      Guidance: Replace the value with the canonical placeholder for this data category.
+
+🔴 COMMIT BLOCKED - 2 critical issue(s) found.
+   Fix the issues above, then re-stage and commit.
+
+exit 1

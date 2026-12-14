@@ -1,0 +1,22 @@
+Answers to quiz.txt (batch 16, breaker round 5, wall follow-up).
+
+1. loadConfig records, when the app loads, the file identity (device and inode) of every company customer's
+   company.json and adds it to the pages each guide search skips, so that file is never read or quoted from any
+   customer's guides, under any name or subfolder; every other page still reads.
+
+2. idOf(c.company.dir) is the folder's identity, which no page ever has, so the moved file is still quoted
+   (r5-wrong-folder-not-file.txt: all three cases quoted). A check on the name misses a rename such as setup.md,
+   notes/company.txt or own-setup.md (r5-wrong-skip-by-name.txt: all three quoted). The identity must also be taken
+   at load, not at the first search, or a file moved before the first search is missed
+   (r5-wrong-identity-at-first-search.txt: all three quoted).
+
+3. A copy is a new file with a new identity, not on the skip list, so B's guide search reads it and can quote A's text,
+   team id and channels. It is the same known limit as the out-of-scope items (a file with a new identity made after
+   load) and stays with the owner. A hard link keeps the identity and would be skipped; that was not tested.
+
+4. git revert f9a8891d takes out only the config.js line; the test from a0df715c then fails, so revert it too or
+   expect that red. What comes back is the breaker's p4 case 4.1: A's company.json renamed into B's guides is quoted
+   by B's guide search.
+
+5. Any of: no real Slack or CLI session was run; Windows and Linux were not run, so file identity there is unchecked;
+   a copied company.json and an editor's save-by-rename after load were not tested; a hard link was not tested.

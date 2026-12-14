@@ -1,0 +1,84 @@
+$ TMPDIR=<tmp> node --test scripts/demo/shape-timing.test.js scripts/eval/judged/budget.test.js
+(at 01e991fe on wip/b16-r4-wall, the two files whose tests failed in suites.txt (a 1000 ms time bound, and a run of 300 ms session timeouts), rerun alone at the same commit; the full run had a load average near 14 from another builder's suites, node v24.21.0)
+✔ the closing heading accepts and refuses exactly the forms it did before (658.8045ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (197.816542ms)
+ℹ 139032 forms compared
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (13565.923709ms)
+ℹ closing heading + spaces: shapeFaults 5.9 ms, runChecks 54.5 ms
+ℹ closing heading head + spaces: shapeFaults 9.2 ms, runChecks 53.0 ms
+ℹ mode line + spaces: shapeFaults 11.4 ms, runChecks 51.6 ms
+ℹ mode line head + spaces: shapeFaults 7.7 ms, runChecks 51.9 ms
+ℹ card label + spaces: shapeFaults 11.7 ms, runChecks 51.1 ms
+ℹ closing part + spaces: shapeFaults 7.8 ms, runChecks 56.1 ms
+ℹ closing heading + tabs: shapeFaults 5.7 ms, runChecks 55.6 ms
+ℹ closing heading head + tabs: shapeFaults 8.6 ms, runChecks 62.1 ms
+ℹ mode line + tabs: shapeFaults 10.7 ms, runChecks 51.0 ms
+ℹ mode line head + tabs: shapeFaults 7.4 ms, runChecks 51.0 ms
+ℹ card label + tabs: shapeFaults 10.8 ms, runChecks 50.0 ms
+ℹ closing part + tabs: shapeFaults 6.3 ms, runChecks 51.8 ms
+ℹ closing heading + mixed marks: shapeFaults 5.9 ms, runChecks 69.0 ms
+ℹ closing heading head + mixed marks: shapeFaults 6.2 ms, runChecks 73.0 ms
+ℹ mode line + mixed marks: shapeFaults 6.3 ms, runChecks 69.2 ms
+ℹ mode line head + mixed marks: shapeFaults 6.3 ms, runChecks 65.5 ms
+ℹ card label + mixed marks: shapeFaults 40.4 ms, runChecks 75.9 ms
+ℹ closing part + mixed marks: shapeFaults 7.4 ms, runChecks 67.4 ms
+ℹ closing heading + stars: shapeFaults 8.2 ms, runChecks 144.4 ms
+ℹ closing heading head + stars: shapeFaults 7.3 ms, runChecks 141.5 ms
+ℹ mode line + stars: shapeFaults 6.1 ms, runChecks 140.5 ms
+ℹ mode line head + stars: shapeFaults 6.5 ms, runChecks 139.5 ms
+ℹ card label + stars: shapeFaults 37.5 ms, runChecks 138.8 ms
+ℹ closing part + stars: shapeFaults 7.3 ms, runChecks 142.1 ms
+ℹ closing heading + stars and spaces: shapeFaults 6.4 ms, runChecks 75.1 ms
+ℹ closing heading head + stars and spaces: shapeFaults 6.2 ms, runChecks 75.9 ms
+ℹ mode line + stars and spaces: shapeFaults 6.4 ms, runChecks 75.1 ms
+ℹ mode line head + stars and spaces: shapeFaults 7.9 ms, runChecks 75.8 ms
+ℹ card label + stars and spaces: shapeFaults 32.9 ms, runChecks 75.7 ms
+ℹ closing part + stars and spaces: shapeFaults 5.7 ms, runChecks 76.5 ms
+ℹ many card headings: shapeFaults 71.0 ms, runChecks 80.0 ms
+✔ the hook as a process answers on each 100 KB hostile answer in bounded time (5910.790667ms)
+ℹ closing heading + spaces: hook 175 ms, exit 1
+ℹ closing heading head + spaces: hook 186 ms, exit 1
+ℹ mode line + spaces: hook 180 ms, exit 1
+ℹ mode line head + spaces: hook 166 ms, exit 1
+ℹ card label + spaces: hook 184 ms, exit 1
+ℹ closing part + spaces: hook 189 ms, exit 1
+ℹ closing heading + tabs: hook 191 ms, exit 1
+ℹ closing heading head + tabs: hook 180 ms, exit 1
+ℹ mode line + tabs: hook 173 ms, exit 1
+ℹ mode line head + tabs: hook 176 ms, exit 1
+ℹ card label + tabs: hook 180 ms, exit 1
+ℹ closing part + tabs: hook 176 ms, exit 1
+ℹ closing heading + mixed marks: hook 169 ms, exit 1
+ℹ closing heading head + mixed marks: hook 175 ms, exit 1
+ℹ mode line + mixed marks: hook 170 ms, exit 1
+ℹ mode line head + mixed marks: hook 179 ms, exit 1
+ℹ card label + mixed marks: hook 230 ms, exit 1
+ℹ closing part + mixed marks: hook 182 ms, exit 1
+ℹ closing heading + stars: hook 182 ms, exit 1
+ℹ closing heading head + stars: hook 180 ms, exit 1
+ℹ mode line + stars: hook 169 ms, exit 1
+ℹ mode line head + stars: hook 175 ms, exit 1
+ℹ card label + stars: hook 221 ms, exit 1
+ℹ closing part + stars: hook 195 ms, exit 1
+ℹ closing heading + stars and spaces: hook 200 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 198 ms, exit 1
+ℹ mode line + stars and spaces: hook 220 ms, exit 1
+ℹ mode line head + stars and spaces: hook 206 ms, exit 1
+ℹ card label + stars and spaces: hook 229 ms, exit 1
+ℹ closing part + stars and spaces: hook 197 ms, exit 1
+ℹ many card headings: hook 255 ms, exit 1
+✔ --budget-usd stops before the case that could pass the limit, and records the rest as not run (2073.187583ms)
+✔ before any case has reported a cost, one more case is taken to cost 1.00 US dollar; a larger limit runs them all (8125.280709ms)
+✔ --budget-usd takes a positive amount; without the flag the results carry no limit (8149.139584ms)
+✔ code review 1: a session that stops with no cost reported stops the run under a limit; the rest are not run (3284.564625ms)
+✔ code review 2: a judge attempt that timed out with no cost stops the run under a limit, even when the retry reports a cost (2398.171459ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24284.255
+exit 0

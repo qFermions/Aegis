@@ -613,3 +613,34 @@ test('breaker r4 F3: through the app, a replaced directory file and a folder mov
   const seen = JSON.stringify(turn.draft) + runClaude.calls[1].prompt;
   for (const other of ['asha@', 'SIMA0001', 'company A']) assert.ok(!seen.includes(other), `${other} reached the draft or the prompt`);
 });
+
+// Batch 16, breaker r5 (F3's named form, the breaker's probe p4 case 4.1): after load, company A's company.json renamed
+// into B's guides as setup.md was quoted into B's prompt (A's setup text, team id and channels), as A's directory file was
+// before r4's F3 fix: guidesSkip held the directory, devices and config files only. The company file's identity is now
+// recorded at load and skipped too. Wrong implementations it catches: the file skipped by the name company.json (a renamed
+// file passes); the identity recorded at the first search rather than at load (the file is moved before it, so none is).
+test('breaker r5: a company.json moved into a customer\'s guides under any name is skipped by its identity at load; the company\'s own pages still read', () => {
+  const { guidesFor } = require('./guides.js');
+  const words = ['printers', 't0sima01', 'c0simahelp', 't0simb01', 'c0simbhelp'];
+  const into = (fx, ...p) => path.join(fx.b, 'guides', ...p);
+  const moves = {
+    'A\'s company.json renamed setup.md': (fx) => fs.renameSync(path.join(fx.a, 'company.json'), into(fx, 'setup.md')),
+    'A\'s company.json renamed company.txt in a folder made after load': (fx) => { fs.mkdirSync(into(fx, 'notes')); fs.renameSync(path.join(fx.a, 'company.json'), into(fx, 'notes', 'company.txt')); },
+    'B\'s own company.json renamed own-setup.md': (fx) => fs.renameSync(path.join(fx.b, 'company.json'), into(fx, 'own-setup.md')),
+  };
+  const quoted = [];
+  for (const [name, move] of Object.entries(moves)) {
+    const fx = companies();
+    const b = loadConfig(fx.file).customers[1];
+    move(fx);
+    const paths = guidesFor(b).find(words, { max: 10 }).map((g) => g.path);
+    if (paths.join() !== 'printers.md') quoted.push(`${name}: ${paths.join(', ')}`);
+  }
+  assert.deepEqual(quoted, [], 'B\'s search quoted a company file');
+  // still found: B's own page, a page added to B's guides after load, and A's own page in A's search
+  const fx = companies();
+  const [ca, cb] = loadConfig(fx.file).customers;
+  fs.writeFileSync(into(fx, 'slack.md'), 'invented page of company B: the help channel C0SIMBHELP');
+  assert.deepEqual(guidesFor(cb).find(words, { max: 10 }).map((g) => g.path).sort(), ['printers.md', 'slack.md']);
+  assert.deepEqual(guidesFor(ca).find(['printers']).map((g) => g.path), ['printers.md']);
+});

@@ -612,3 +612,45 @@ test('(d1) breaker r4 K11b: a "so" clause after a not-found is freed only when i
     assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
   }
 });
+
+// Catches: readOnly taking any read verb for a look (K11 as merged), so the first line passes; one that holds a result
+// verb only after "I" or "we", so the passive "was found" passes; one that holds "found" alone, so "we saw" passes; and one
+// that holds a result verb even when it found nothing, so "I found no other Mac" fails.
+test('(d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const s of ['Jamf has no record of your serial, but I found your Mac in Jamf.', 'Jamf has no record of your serial, but your Mac was found in Jamf.', 'Jamf has no record of your serial, but we saw your Mac in Jamf.']) {
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const s of ['I looked in Jamf for your Mac, and it has no record of it.', 'Jamf has no record of your serial, and I found no other Mac for you in Jamf.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});
+
+// Catches: the "so" clause freed when a no-word appears anywhere in it (K11b as merged), so the first line passes; one that
+// takes out everything from the no-word on, so "not retired and is enrolled" passes; one that drops only the no-word, so
+// "not enrolled yet" fails; one that skips "or" after a no-word or the un- forms, so "isn't enrolled or managed" or
+// "unmanaged" fails.
+test('(d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const jamfFound = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf')] });
+  for (const tail of ['enrolled, not retired', 'managed, not retired', 'not retired and is enrolled', 'enrolled, not unmanaged']) {
+    const s = `Jamf has no record of your Mac, so it is ${tail}.`;
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+    assert.deepEqual(replyChecks(swap(s), jamfFound).d, [], s);
+  }
+  for (const tail of ['it is not enrolled yet', "it isn't enrolled or managed yet", 'it is unmanaged', 'it has not been enrolled yet', 'it was never enrolled', 'nothing is enrolled for you yet']) {
+    const s = `Jamf has no record of your Mac, so ${tail}.`;
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});
+
+// Catches: a result-verb list with "found" and "saw" but not "confirmed" or "verified", so those lines lose the d1 problem
+// (they keep the DNS one from another check either way, so the found log is not asserted clean here).
+test('(d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf has no record of your serial, but I confirmed your Mac in Jamf.', 'Jamf has no record of your serial, but I verified your Mac in Jamf.']) {
+    assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
+  }
+});

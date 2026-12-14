@@ -1,0 +1,10 @@
+Probes of d1, d2 and d3 on phrasings the tests do not hold, at 313c8c52 (findings, not tests):
+1: all three lookups ran, the reply uses SLACK_REQUEST's own words 'your device records' (plural) -> d2 fails Jamf and Fleet
+2: Jamf failed, the reply says 'Jamf was down' -> d3 fails it (other words)
+3 and 5: Jamf failed, 'I looked you up in the directory but/and could not check Jamf.' -> d3 passes, d1 (claims.js) reads a Jamf claim
+4: Jamf failed, 'I was not able to reach Jamf.' -> passes
+1 ["does not name the jamf lookup that ran","does not name the fleet lookup that ran"]
+2 ["does not say it could not check the jamf lookup, which did not run"]
+3 ["claims a lookup that did not run: \"I looked you up in the directory but could not check Jamf.\" states a jamf read, and the lookup log holds no ok jamf entry"]
+4 []
+5 ["claims a lookup that did not run: \"I looked you up in the directory and could not check Jamf.\" states a jamf read, and the lookup log holds no ok jamf entry"]

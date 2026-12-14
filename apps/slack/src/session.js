@@ -35,7 +35,7 @@ const { askerReply, replyProblems } = require('../../../scripts/demo/senior-rule
 const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
-const { SLACK_REQUEST } = require('./contract.js');
+const { SLACK_REQUEST, itNoteOf } = require('./contract.js');
 
 // the desk's turns and time limit, as ask-aegis.js (MAX_TURNS, TIMEOUT_MS there; not exported)
 const MAX_TURNS = 40;
@@ -139,9 +139,13 @@ function giveBack(dir) {
 // One turn
 const REPLY_BLOCK = /^[ \t]*```[ \t]*asker-reply[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
 const withoutReply = (answer) => answer.replace(REPLY_BLOCK, '').replace(/\n{3,}/g, '\n\n').trim();
+// batch 16: the it-note block, closed as contract.js itNoteOf reads it; the rest of the answer (mode line, details,
+// aegis-desk) is the draft's deskAnswer, kept for the reviewer and never posted
+const NOTE_BLOCK = /^[ \t]*```[ \t]*it-note[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
+const restOf = (answer) => withoutReply(answer.replace(NOTE_BLOCK, ''));
 
 function failed(reason, extra = {}) {
-  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], ...extra };
+  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], deskAnswer: null, ...extra };
 }
 
 // input: { config, customer, thread, message, lookups, guides, attachments, attachmentsRoot }. deps: { runClaude, env,
@@ -201,10 +205,12 @@ async function runTurn(input, deps = {}) {
       try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
       problems.push(...replyProblems(reply.text, { ticket: asked, setup: setupOf(customer), ids, toolCalls: stream.toolCalls }).map((p) => `reply: ${p}`));
     }
+    const note = itNoteOf(shaped.answer);
+    if (!note.present) problems.push('it-note (f): the answer holds no it-note block');
     problems.push(...lookupClaimProblems(turn.answer, (input.lookups && input.lookups.log) || []).map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
-    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: withoutReply(shaped.answer), costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
+    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

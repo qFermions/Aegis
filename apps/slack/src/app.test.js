@@ -20,6 +20,12 @@ const { fakePoster, charterRoot, answerWith, fakeRunClaude, InjectingReceiver, m
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 const keep = (d) => { made.push(d); return d; };
+// Batch 16, task 24 phase 2: the reply contract's it-note block, and an answer that passes every check (a draft with any
+// problem is never auto-posted, so the auto-post tests need one)
+const NOTE = ['Observed: one stuck job.', 'Likely cause: a stuck job, not confirmed.', 'Smallest check: read the first job\'s error.', 'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
+const withNote = (answer, note = NOTE) => answer.replace('```aegis-desk', `\`\`\`it-note\n${note}\n\`\`\`\n\n\`\`\`aegis-desk`);
+const CLEAN_REPLY = REPLY;
+const CLEAN = withNote(answerWith(CLEAN_REPLY));
 
 const TEAM_A = 'T0AAAA1';
 const TEAM_B = 'T0BBBB2';
@@ -159,10 +165,10 @@ test('the auto-post switch: createApp throws AutoPostRefused first, with the cha
 // Wrong implementation it catches: an auto post that skips postDraft (no charter check at post time, no record), or one
 // that posts a draft whose reply failed its checks.
 test('auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits', async () => {
-  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)) });
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), runClaude: fakeRunClaude(CLEAN) });
   await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000200.000100', text: 'My printer will not print.' }));
-  assert.equal(w.poster.calls.length, 2);
-  assert.deepEqual(w.poster.calls[0], { channel: 'C0HELPA', thread_ts: '1700000200.000100', text: REPLY });
+  assert.equal(w.poster.calls.length, 2, JSON.stringify(w.outbox.list().map((d) => d.problems)));
+  assert.deepEqual(w.poster.calls[0], { channel: 'C0HELPA', thread_ts: '1700000200.000100', text: CLEAN_REPLY });
   assert.equal(w.poster.calls[1].channel, 'C0ITA');
   const [d] = w.outbox.list();
   assert.equal(d.status, 'posted');
@@ -293,7 +299,7 @@ test('an address in a file name is masked in the prompt, the saved name and the 
 test('auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person\'s', async () => {
   const lockOf = (w, id) => path.join(w.config.stateDir, 'outbox', `${id}.posting`);
   const held = [];
-  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: { postMessage: async () => {
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), runClaude: fakeRunClaude(CLEAN), deps: { poster: { postMessage: async () => {
     held.push(fs.existsSync(lockOf(w, w.outbox.list().at(-1).id)));
     return { ok: true, ts: `1800000000.00000${held.length}` };
   } } } });
@@ -308,7 +314,7 @@ test('auto-post takes the post lock, keeps it after a failure that may have reac
   assert.ok(!prompt.includes('by a person after review'));
 
   const calls = [];
-  const u = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: { postMessage: async (m) => {
+  const u = world({ autoPost: true, repoRoot: keep(charterRoot(true)), runClaude: fakeRunClaude(CLEAN), deps: { poster: { postMessage: async (m) => {
     calls.push(m);
     const e = new Error('socket hang up'); e.code = 'ECONNRESET'; throw e; // Slack took the reply; the answer was lost
   } } } });
@@ -322,7 +328,7 @@ test('auto-post takes the post lock, keeps it after a failure that may have reac
   assert.ok(u.logger.said.some(([level, text]) => level === 'warn' && /may have been auto-posted/.test(text) && /review clear/.test(text)), JSON.stringify(u.logger.said));
 
   const withdrawn = keep(charterRoot(true));
-  const v = world({ autoPost: true, repoRoot: withdrawn });
+  const v = world({ autoPost: true, repoRoot: withdrawn, runClaude: fakeRunClaude(CLEAN) });
   fs.writeFileSync(path.join(withdrawn, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { owner_allowed: false, decided_by: null, decided_on: null } }));
   await v.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700001100.000100', text: 'My printer will not print.' }));
   const [r] = v.outbox.list();
@@ -469,8 +475,6 @@ test('each draft records seconds per phase in its record, not in the reply or th
 });
 
 // Batch 16, task 24 phase 2, item 2.
-const NOTE = ['Observed: one stuck job.', 'Likely cause: a stuck job, not confirmed.', 'Smallest check: read the first job\'s error.', 'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
-const withNote = (answer, note = NOTE) => answer.replace('```aegis-desk', `\`\`\`it-note\n${note}\n\`\`\`\n\n\`\`\`aegis-desk`);
 
 // Wrong implementation it catches: the session's it-note dropped on the way to the outbox (the IT channel gets the whole
 // answer), the app's first line left off it, and the rest of the answer not stored on the draft.

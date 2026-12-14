@@ -339,6 +339,13 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
         else for (const e of fs.readdirSync(area).map((n) => path.join(area, n)).filter((x) => !holdsThis(x))) mainRules.push(abs(e), abs(path.join(e, '**')));
       }
     }
+    // and every linked worktree git lists but this one, whole: <main>/.git/worktrees/<name>/gitdir names its .git file
+    const listed = path.join(dirs[2], 'worktrees');
+    for (const name of fs.existsSync(listed) ? fs.readdirSync(listed) : []) {
+      const gitFile = fs.existsSync(path.join(listed, name, 'gitdir')) ? fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim() : '';
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (tree && !holdsThis(tree)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
+    }
   }
   const mainOnly = new Set(mainRules.filter((r) => !pinned.includes(r)));
   // the old list, whole and in its order, plus exactly the main checkout's rules, each once: an old rule gone, a rule

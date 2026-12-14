@@ -1,0 +1,47 @@
+# item 2 red: git-wall.test.js (a listed worktree outside <main>/.claude/worktrees) and the pinned list in backends.test.js, against backends.js at d43ec60a (unchanged), from this linked worktree, TMPDIR=/private/tmp
+# TMPDIR=/private/tmp node --test scripts/eval/judged/git-wall.test.js
+✔ the deny rules name .git itself and everything under it (5.439125ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (15.811292ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.441417ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (6.229ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (3.594875ms)
+✖ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (4.214292ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.842583ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (15.308083ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (12.611ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (10.955042ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.8805
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:147:1
+✖ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (4.214292ms)
+  AssertionError [ERR_ASSERTION]: given: the listed worktree
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b13-r3wall/scripts/eval/judged/git-wall.test.js:158:63)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+# exit 1
+
+# TMPDIR=/private/tmp node --test --test-name-pattern 'the read limits' scripts/eval/judged/backends.test.js  (every worktree git lists here is already in <main>/.claude/worktrees, so the pin's new part adds no rule on this machine)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (29.6245ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

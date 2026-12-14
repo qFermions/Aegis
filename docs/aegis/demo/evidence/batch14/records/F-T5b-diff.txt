@@ -1,0 +1,9 @@
+$ git diff 7ef2bd62 9f8de1d2 -- .claude/agents/atlas.md .claude/agents/forge.md .claude/agents/tier1-support.md .claude/agents/tier2-support.md .claude/agents/warden.md .claude/agents/zac.md | wc -c
+       0
+$ git grep -c -i fable 9f8de1d2 -- .claude/agents/atlas.md .claude/agents/forge.md .claude/agents/tier1-support.md .claude/agents/tier2-support.md .claude/agents/warden.md .claude/agents/zac.md
+9f8de1d2:.claude/agents/atlas.md:1
+9f8de1d2:.claude/agents/forge.md:1
+9f8de1d2:.claude/agents/tier1-support.md:1
+9f8de1d2:.claude/agents/tier2-support.md:1
+9f8de1d2:.claude/agents/warden.md:1
+9f8de1d2:.claude/agents/zac.md:1

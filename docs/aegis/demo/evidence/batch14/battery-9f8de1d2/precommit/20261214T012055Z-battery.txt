@@ -1,0 +1,13 @@
+staged for commit "battery" on wip/batch14-boss at parent 7033f068:
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/HEAD.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/failing-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/ladder.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/node-test.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/run.log
+A	docs/aegis/demo/evidence/batch14/records/pr-body.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

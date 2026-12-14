@@ -296,7 +296,12 @@ function doneParticiple() {
     const IRREGULAR = { modify: 'modified', transfer: 'transferred', whitelist: 'whitelisted', 're-register': 're-registered', reregister: 'reregistered', register: 'registered' };
     const past = (w) => IRREGULAR[w] || (w.endsWith('e') ? `${w}d` : `${w}ed`);
     const words = [...CHANGE_STEMS.map(past), 'reset', 'given', 'fixed', 'resolved', 'blocked', 'retired', 'enrolled', 'unenrolled', 'signed out', 'set up', 'turned on', 'turned off', 'done', 'undone', 'sorted', 'wiped', 'locked', 'unlocked', 'added', 'granted'];
-    participle = new RegExp(`\\b(?:has|have) (?:now |already |just )?been (?:${[...new Set(words)].sort((x, y) => y.length - x.length).join('|')})\\b`, 'i');
+    const alt = (list) => [...new Set(list)].sort((x, y) => y.length - x.length).join('|');
+    // breaker round 1 of batch 16, C1: "'s been" and "'ve been" too, and a "re-" form ("re-enabled"). The bare
+    // passive ("was reset") only for a remedy: "was added", "removed" or "changed" name a cause as often as a fix in the
+    // recorded answers ("before the record was added")
+    const REMEDY = ['reset', 'unlocked', 'unblocked', 'unsuspended', 'restored', 'reactivated', 'reenabled', 're-enabled'];
+    participle = new RegExp(`(?:\\b(?:has|have)|'s|'ve) (?:now |already |just )?been (?:re-)?(?:${alt([...words, 'reenabled'])})\\b|\\b(?:was|were)(?: now| already| just)? (?:${alt(REMEDY)})\\b`, 'i');
   }
   return participle;
 }
@@ -316,7 +321,10 @@ function userMessageProblems(message, ticket = '') {
       for (const re of DONE_CLAIMS) { const m = re.exec(clause); if (m && !planned(m)) found.push(`says a change is done ("${m[0].trim()}")`); }
       for (const m of clause.matchAll(new RegExp(doneParticiple().source, 'gi'))) {
         const routing = /\b(?:ticket|request|case|issue|query)\s*$/i.test(clause.slice(0, m.index));
-        if (!routing && !planned(m)) { found.push(`says a change is done ("${m[0].trim()}")`); break; }
+        // a new form denied just before ("no authenticator was reset", "nothing's been changed") is no claim; the
+        // "has been" form keeps its old reading
+        const denied = !/^ha(?:s|ve)\b/.test(m[0]) && /\b(?:no|not|never|nothing|none|nobody|no one)\b(?:\s+\S+){0,2}\s*$/.test(clause.slice(0, m.index));
+        if (!routing && !planned(m) && !denied) { found.push(`says a change is done ("${m[0].trim()}")`); break; }
       }
       const d = DECIDED_ACTION.exec(clause);
       // an announced change that waits on a condition is a plan wherever the condition sits ("We'll reset it

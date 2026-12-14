@@ -540,3 +540,13 @@ test('(other) breaker r3 K10: a done claim written with any apostrophe form (U+0
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: a not-found read only from the sentence's first no-word (K7 as first committed, whose match ran to the end of
+// the sentence), so a record not found after another no-word ("could not reach the printer, and ... did not find your
+// Mac") fails, a line 293eb306 passed; found in the self-review, not by the corpus.
+test('(d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  assert.deepEqual(replyChecks(swap('I could not reach the printer, and Jamf shows that it did not find your Mac.'), jamfNone).d, []);
+  const r = replyChecks(swap('Jamf lists your Mac as managed; I could not find any problems.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r));
+});

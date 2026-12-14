@@ -1,0 +1,54 @@
+THE BREAKER'S PATHS on the fix: review approve --by an invisible name as a command, and the charter reader with an invisible decided_by (the script is a scratch copy, not committed; its text follows the run)
+worktree <home>/Code/Aegis/.claude/worktrees/b16-br2-names, branch wip/b16-br2-names, HEAD 20e4886a, 2026-12-14T02:21:43Z, node v24.21.0
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/repro.js
+(1) review approve <id> --by <name>, run as a command
+  --by [U+200B]: exit 1; stderr: "review: say who you are with --by <name>: a name needs at least one letter or digit"; draft now draft, history [["drafted","U+0061 U+0065 U+0067 U+0069 U+0073"]]
+  --by [U+2060]: exit 1; stderr: "review: say who you are with --by <name>: a name needs at least one letter or digit"; draft now draft, history [["drafted","U+0061 U+0065 U+0067 U+0069 U+0073"]]
+  --by [U+00AD]: exit 1; stderr: "review: say who you are with --by <name>: a name needs at least one letter or digit"; draft now draft, history [["drafted","U+0061 U+0065 U+0067 U+0069 U+0073"]]
+  --by [U+3164]: exit 1; stderr: "review: say who you are with --by <name>: a name needs at least one letter or digit"; draft now draft, history [["drafted","U+0061 U+0065 U+0067 U+0069 U+0073"]]
+  --by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]: exit 0; stderr: ""; draft now approved, history [["drafted","U+0061 U+0065 U+0067 U+0069 U+0073"],["approved","U+0074 U+0065 U+0063 U+0068 U+002D U+0031"]]
+(2) autoPostAllowed with owner_allowed true, decided_on 2026-11-20, workspace T0AAAA1, asked about T0AAAA1
+  decided_by [U+200B]: {"allowed":false,"reason":"owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"}
+  decided_by [U+2060]: {"allowed":false,"reason":"owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"}
+  decided_by [U+00AD]: {"allowed":false,"reason":"owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"}
+  decided_by [U+3164]: {"allowed":false,"reason":"owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit"}
+  decided_by [U+005B U+0041 U+0044 U+004D U+0049 U+004E U+005F U+004E U+0041 U+004D U+0045 U+005D]: {"allowed":true,"reason":"the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)"}
+exit 0
+--- repro.js ---
+'use strict';
+// repro.js: the breaker's two paths on the fixed code. (1) review approve <id> --by U+200B, run as a command; (2) a charter
+// with owner_allowed true, a real date, the right workspace and decided_by U+200B, U+2060 or U+00AD, read by
+// autoPostAllowed. Run from the worktree root with TMPDIR set.
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const SRC = path.resolve('apps/slack/src');
+const { Outbox } = require(path.join(SRC, 'outbox.js'));
+const { autoPostAllowed } = require(path.join(SRC, 'charter.js'));
+const cp = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-names-repro-'));
+try {
+  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] };
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(config));
+  const outbox = new Outbox(config.stateDir);
+  const draft = outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your printer is not broken.', itNote: 'Mode: Fix card', lookups: [], problems: [] });
+  console.log('(1) review approve <id> --by <name>, run as a command');
+  for (const by of ['​', '⁠', '­', 'ㅤ', 'tech-1']) {
+    const r = spawnSync(process.execPath, [path.join(SRC, 'review.js'), 'approve', draft.id, '--by', by, '--config', file], { encoding: 'utf8' });
+    const d = outbox.get(draft.id);
+    console.log(`  --by [${cp(by)}]: exit ${r.status}; stderr: ${JSON.stringify(r.stderr.trim())}; draft now ${d.status}, history ${JSON.stringify(d.history.map((h) => [h.action, cp(h.by)]))}`);
+  }
+  console.log('(2) autoPostAllowed with owner_allowed true, decided_on 2026-11-20, workspace T0AAAA1, asked about T0AAAA1');
+  fs.mkdirSync(path.join(root, 'config'));
+  for (const by of ['​', '⁠', '­', 'ㅤ', '[ADMIN_NAME]']) {
+    fs.writeFileSync(path.join(root, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { owner_allowed: true, decided_by: by, decided_on: '2026-11-20', workspace: 'T0AAAA1', note: 'repro' } }));
+    console.log(`  decided_by [${cp(by)}]: ${JSON.stringify(autoPostAllowed(root, 'T0AAAA1'))}`);
+  }
+} finally {
+  fs.rmSync(root, { recursive: true, force: true });
+}

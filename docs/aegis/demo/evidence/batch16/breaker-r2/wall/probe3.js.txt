@@ -1,0 +1,63 @@
+'use strict';
+// Breaker r2 probe 3: customer separation through the real app on two invented company folders, fake Slack events in,
+// a fake claude that only records its prompt and settings. Run: node probe3.js <repo>
+const fs = require('node:fs');
+const path = require('node:path');
+const REPO = process.argv[2];
+const S = path.join(REPO, 'apps/slack/src');
+require(path.join(REPO, 'scripts/adapters/socket-tripwire.js'));
+const { startSimulated } = require(path.join(S, 'simulated.js'));
+const fakes = require(path.join(S, 'fakes.js'));
+const { effectivePath } = require(path.join(REPO, 'scripts/eval/judged/paths.js'));
+
+const out = (k, v) => console.log(`${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '')})`;
+const globOf = (r) => r.slice('Read('.length, -1);
+const denies = (rules, file) => rules.some((r) => path.posix.matchesGlob(globOf(abs(file)), globOf(r)));
+const base = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR, 'p3-')));
+const A = fakes.companyFolder(base, 'A');
+// B: same person id as A's U0SIMA01 (another account), the same guide file name with other text
+const B = fakes.companyFolder(base, 'B', (f) => ({ ...f, 'directory.json': { ...f['directory.json'], U0SIMA01: { account: 'otherb@[@Aegion_DOMAIN]', display: 'Oak', deviceSerials: ['SIMB0001'] } } }));
+const stateDir = path.join(base, 'state'); fs.mkdirSync(stateDir);
+const runClaude = fakes.fakeRunClaude();
+const adapters = fakes.fakeAdapters();
+const sim = startSimulated({ companyDirs: [A, B], stateDir, deps: { session: { runClaude, lookupClaimProblems: () => [] }, fetchImages: adapters.fetchImages } });
+const B_ONLY = ['otherb@', 'Oak', 'SIMB0001', 'company B', 'birchb', 'ashb@'];
+const A_ONLY = ['asha@', 'SIMA0001', 'company A', 'birch' + 'a@'];
+const leak = (text, words) => words.filter((w) => text.includes(w));
+
+(async () => {
+  const cA = sim.config.customers.find((c) => c.id === 'company-a');
+  const cB = sim.config.customers.find((c) => c.id === 'company-b');
+  // C1: team A's envelope in B's help channel
+  const n0 = runClaude.calls.length;
+  await sim.receiver.send(fakes.messageBody(cA.teamId, { channel: cB.helpChannels[0], user: 'U0SIMA01', text: 'printer broken', ts: '1700000001.000100' }));
+  out('C1 team A in B help channel: sessions started / drafts', [runClaude.calls.length - n0, sim.outbox.list().length]);
+  // C2/C3/C5: U0SIMA01 asks in A, then in B
+  const tA = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'my printer queue is stuck' });
+  const pA = runClaude.calls.at(-1).prompt;
+  out('C2/C3/C5 A turn: B-only strings in the prompt', leak(pA, B_ONLY)); out('C2 sanity: A-only strings present in A prompt', leak(pA, A_ONLY));
+  out('C2/C3/C5 A turn: B-only strings in the draft (reply, IT note, lookups)', leak(JSON.stringify(tA.draft), B_ONLY));
+  out('C5 A turn: calls on B\'s fake MDM', cB.company.lookupDeps.transport.calls.length);
+  const tB = await sim.send({ companyId: 'company-b', user: 'U0SIMA01', text: 'my printer queue is stuck' });
+  const pB = runClaude.calls.at(-1).prompt;
+  out('C2/C3 B turn: A-only strings in the prompt', leak(pB, A_ONLY));
+  out('C2/C3 B turn: lookups', tB.lookups.map((e) => e.summary));
+  // C4: a reply in A's thread carrying team B's envelope, in A's channel and in B's channel
+  const n1 = runClaude.calls.length; const d1 = sim.outbox.list().length;
+  await sim.receiver.send(fakes.messageBody(cB.teamId, { channel: cA.helpChannels[0], user: 'U0SIMA01', text: 'any news?', ts: '1700000002.000100', thread_ts: tA.ts }));
+  await sim.receiver.send(fakes.messageBody(cB.teamId, { channel: cB.helpChannels[0], user: 'U0SIMA01', text: 'any news?', ts: '1700000003.000100', thread_ts: tA.ts }));
+  await sim.receiver.send(fakes.messageBody(cB.teamId, { channel: cB.helpChannels[0], subtype: 'thread_broadcast', user: 'U0SIMA01', text: 'any news?', ts: '1700000004.000100', root: { thread_ts: tA.ts } }));
+  out('C4 team B replies into A\'s thread: sessions started / drafts added', [runClaude.calls.length - n1, sim.outbox.list().length - d1]);
+  // C6: an image in A's turn: the deny rules of that session for B's attachments folder
+  const tI = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'screen attached', files: [{ name: 'screen.png', mimetype: 'image/png', size: 10, url_private_download: 'http://127.0.0.1:1/f' }] });
+  const call = runClaude.calls.at(-1);
+  const deny = JSON.parse(call.args[call.args.indexOf('--settings') + 1]).permissions.deny;
+  const own = adapters.calls.images.at(-1).destDir;
+  const root = path.dirname(path.dirname(own));
+  out('C6 image path in A\'s prompt is A\'s own turn folder', call.prompt.includes(path.join(own, 'screen.png')));
+  out('C6 A\'s own image readable under the rules', !denies(deny, path.join(own, 'screen.png')));
+  out('C6 B\'s attachments folder denied, given / resolved', [denies(deny, path.join(root, 'company-b', 'turn-x', '1.png')), deny.includes(abs(path.join(effectivePath(path.join(root, 'company-b')), '**')))]);
+  out('C6 attachments root under the system temp folder, outside the state folder', !root.startsWith(stateDir));
+  out('C6 drafts: A turn / image turn ok', [Boolean(tA.draft), Boolean(tI.draft)]);
+})().catch((e) => { console.error('probe error', e); process.exit(1); });

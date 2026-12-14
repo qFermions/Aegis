@@ -1,0 +1,16 @@
+✔ a draft that is not approved is never posted, and the poster is not called (0.878ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (0.418916ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (1.167541ms)
+✔ auto: a draft with no problems, of a customer whose team is the charter's workspace, is posted with no approval (0.288541ms)
+✔ auto: a draft of a customer in another team is refused at post time, and nothing is posted (0.623875ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.280208ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.488583ms)
+✔ the texts are posted as text: Slack's control characters are escaped (0.275709ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.597667

@@ -1,0 +1,64 @@
+'use strict';
+// breaker r2 probe: the review page (launch.js --fake-session, in this process, the fake Slack on 127.0.0.1), invented demo text
+const fs = require('node:fs'); const http = require('node:http'); const path = require('node:path');
+const R = process.argv[2]; const S = process.argv[3];
+const { launch } = require(path.join(R, 'apps/slack/src/launch.js'));
+const { Outbox } = require(path.join(R, 'apps/slack/src/outbox.js'));
+const review = require(path.join(R, 'apps/slack/src/review.js'));
+function raw(port, { method = 'GET', target = '/', host, body = null, type = 'application/x-www-form-urlencoded', noHost = false }) {
+  return new Promise((resolve, reject) => {
+    const headers = {}; if (!noHost) headers.host = host || `127.0.0.1:${port}`;
+    if (body !== null) { headers['content-type'] = type; headers['content-length'] = Buffer.byteLength(body); }
+    const req = http.request({ hostname: '127.0.0.1', port, path: target, method, headers, setHost: !noHost && false }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve({ status: res.statusCode, body: b })); });
+    req.on('error', reject); if (body !== null) req.write(body); req.end();
+  });
+}
+const enc = (o) => new URLSearchParams(o).toString();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const state = path.join(S, `state-${Date.now()}`);
+  const running = await launch(['--fake-session', '--no-open', '--state', state], {});
+  const port = Number(new URL(running.url).port);
+  const csrf = (/name="csrf" value="([0-9a-f]{64})"/.exec((await raw(port, {})).body) || [])[1];
+  const ob = new Outbox(state);
+  const sendOne = async (user, text) => { const n = ob.list().length; await raw(port, { method: 'POST', target: '/send', body: enc({ csrf, user, thread: 'new', text }) }); for (let i = 0; i < 200 && ob.list().length <= n; i += 1) await wait(50); return ob.list()[ob.list().length - 1]; };
+  const X = await sendOne('UDMS01', 'Invented fixture message one.');
+  const Y = await sendOne('UDMS02', 'Invented fixture message two.');
+  const log = (k, r) => console.log(k, '->', r.status, (r.body.match(/<p class="box bad">([^<]{0,110})/) || [])[1] || '');
+  const ap = (id) => `/drafts/${id}/approve`;
+  log('2a approve, token only in the query string', await raw(port, { method: 'POST', target: `${ap(X.id)}?csrf=${csrf}`, body: enc({ by: 'p' }) }));
+  log('2b token one char short', await raw(port, { method: 'POST', target: ap(X.id), body: enc({ csrf: csrf.slice(1), by: 'p' }) }));
+  log('2b token of multibyte chars, same byte length?', await raw(port, { method: 'POST', target: ap(X.id), body: enc({ csrf: 'é'.repeat(32), by: 'p' }) }));
+  log('2b two csrf fields, bad first', await raw(port, { method: 'POST', target: ap(X.id), body: `csrf=bad&csrf=${csrf}&by=p` }));
+  log('2c Host with trailing dot', await raw(port, { method: 'POST', target: ap(X.id), host: `127.0.0.1.:${port}`, body: enc({ csrf, by: 'p' }) }));
+  log('2c Host LOCALHOST upper case (same host)', await raw(port, { method: 'GET', target: '/api/state', host: `LOCALHOST:${port}` }));
+  log('2c no Host header', await raw(port, { method: 'POST', target: ap(X.id), noHost: true, body: enc({ csrf, by: 'p' }) }));
+  log('2c absolute-form target to another host, right Host', await raw(port, { method: 'POST', target: `http://evil.example${ap(X.id)}`, body: enc({ csrf, by: 'p' }) }));
+  log('2d GET approve', await raw(port, { method: 'GET', target: ap(X.id) }));
+  log('2d GET post', await raw(port, { method: 'GET', target: `/drafts/${X.id}/post` }));
+  log('2d POST edit route (none exists)', await raw(port, { method: 'POST', target: `/drafts/${X.id}/edit`, body: enc({ csrf, by: 'p', reply: 'x' }) }));
+  log('2d percent-encoded id', await raw(port, { method: 'POST', target: `/drafts/${encodeURIComponent(X.id).replace('T', '%54')}/approve`, body: enc({ csrf, by: 'p' }) }));
+  console.log('status after refusals: X', ob.get(X.id).status, 'Y', ob.get(Y.id).status, 'slack calls', running.slack.calls.length);
+  log('3a post never-approved X', await raw(port, { method: 'POST', target: `/drafts/${X.id}/post`, body: enc({ csrf }) }));
+  // 2e a form naming draft Y carrying draft X's texts
+  log('2e approve Y with X\'s reply and note', await raw(port, { method: 'POST', target: ap(Y.id), body: enc({ csrf, by: 'p', reply: 'TEXT SHOWN ON X CARD', note: X.itNote }) }));
+  const y = ob.get(Y.id); console.log('2e Y now', y.status, JSON.stringify(y.askerReply), 'threadTs', y.threadTs, 'X threadTs', X.threadTs);
+  // 3c edit after approval (review CLI edit), then post
+  fs.writeFileSync(path.join(S, 'newreply.txt'), 'edited after approval');
+  const out = []; const code = await review.main(['edit', Y.id, '--by', 'q', '--reply', path.join(S, 'newreply.txt'), '--config', path.join(state, 'config.json')], {}, { out: (s) => out.push(s), err: (s) => out.push(s) });
+  console.log('3c CLI edit after approval exit', code, out.join('').trim(), '| status', ob.get(Y.id).status);
+  log('3c page post after that edit', await raw(port, { method: 'POST', target: `/drafts/${Y.id}/post`, body: enc({ csrf }) }));
+  // 3d approve then post then re-post
+  log('3d approve X', await raw(port, { method: 'POST', target: ap(X.id), body: enc({ csrf, by: 'p' }) }));
+  log('3d post X', await raw(port, { method: 'POST', target: `/drafts/${X.id}/post`, body: enc({ csrf }) }));
+  log('3d re-post X', await raw(port, { method: 'POST', target: `/drafts/${X.id}/post`, body: enc({ csrf }) }));
+  // 3e clear while a post is in flight: a lock file naming this live process
+  ob.approve(Y.id, 'q'); fs.writeFileSync(ob.lockFile(Y.id), `now pid ${process.pid}\n`);
+  try { ob.clearPost(Y.id, 'q'); console.log('3e clear with a live post -> CLEARED'); } catch (e) { console.log('3e clear with a live post -> refused:', e.message.slice(0, 80)); }
+  log('3e page post while locked', await raw(port, { method: 'POST', target: `/drafts/${Y.id}/post`, body: enc({ csrf }) }));
+  try { ob.reject(Y.id, 'q'); console.log('3e reject while locked -> REJECTED'); } catch (e) { console.log('3e reject while locked -> refused:', e.message.slice(0, 60)); }
+  fs.rmSync(ob.lockFile(Y.id));
+  console.log('slack calls', running.slack.calls.map((c) => `${c.body.channel}${c.body.thread_ts ? ` thread ${c.body.thread_ts}` : ''}`).join(' | '));
+  console.log('help', running.sim.config.customers[0].helpChannels, 'it', running.sim.config.customers[0].itChannel, 'X thread', X.threadTs);
+  await running.close();
+})().catch((e) => { console.error('PROBE ERROR', e); process.exit(1); });

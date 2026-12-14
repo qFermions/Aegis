@@ -1,0 +1,32 @@
+B1 the variant names the same folder: true
+B1 effectivePath(variant) keeps the variant case: true
+B1 main twin of company folder denied (given-case form): false
+B1 worktree own company folder, canonical spelling, denied (node matcher): false
+B1 control: canonical spelling gets the main twin: true
+B2 from main: sibling worktree y/config/demo-company/directory.json denied: false
+B2 from main: sibling worktree y/progress.md denied: false
+B2 from main: agent worktree x/progress.md denied (control): true
+B2 control from x: sibling y denied whole: true
+B3 ruleUnsafe bang: false
+B3 ruleUnsafe bangFirst: false
+B3 ruleUnsafe hash: false
+B3 ruleUnsafe hashFirst: false
+B3 ruleUnsafe tilde: false
+B3 ruleUnsafe dotEnd: false
+B3 ruleUnsafe nel: false
+B3 ruleUnsafe lsepMid: false
+B3 ruleUnsafe nbspEnd: true
+B3 ruleUnsafe zwsp: false
+B3 ruleUnsafe c1: false
+B3 ruleUnsafe plus: false
+B3 ruleUnsafe at: false
+B3 ruleUnsafe extglobBang: false
+B3 node matcher /x/!acme: own file / sibling acme: [true,false]
+B3 node matcher /x/#acme: own file / sibling acme: [true,false]
+B3 node matcher /x/~acme: own file / sibling acme: [true,false]
+B3 node matcher /x/acme.: own file / sibling acme: [true,false]
+B4 claudeMdExcludes holds the home path unrefused: true
+B4 node matcher: that exclusion matches the literal file: false
+B6/B7 acme session view: {"otherFileDenied":true,"otherFileDeniedResolved":true,"otherFileLowercaseDenied":false,"otherFolderEntryDenied":false,"rootDenied":false,"rootListing":["Globex","acme"],"ownFolderMode":"300","ownFolderListing":"EACCES","otherFolderMode":"755"}
+B7 acme folder mode after the session: 700
+B5 TMPDIR with "(": readDenyRules: threw: a deny rule cannot hold this path (it has * ? [ ] { } ( ), a backslash, a contro

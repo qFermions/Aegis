@@ -1,0 +1,4 @@
+"​" -> approved, history by = "​"
+"⁠" -> approved, history by = "⁠"
+"­" -> approved, history by = "­"
+"﻿" -> refused: say who you are with --by <name>

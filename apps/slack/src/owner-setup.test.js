@@ -69,7 +69,8 @@ test('owner-setup.md: at most 15 numbered steps, the double-click first, each st
 });
 
 const FAKE_NODE = '#!/bin/sh\nif [ "$1" = "-p" ]; then echo "$FAKE_NODE_MAJOR"; exit 0; fi\necho "fake node ran: $*"\n';
-const FAKE_NPM = '#!/bin/sh\necho "fake npm ran: $*"\nmkdir -p apps/slack/node_modules/@slack/bolt\n';
+// /bin/mkdir by its full path: the PATH the .command runs with holds only dirname, node and npm
+const FAKE_NPM = '#!/bin/sh\necho "fake npm ran: $*"\n/bin/mkdir -p apps/slack/node_modules/@slack/bolt\n';
 
 // The .command copied into a folder of its own, run by bash with a PATH holding only dirname and, as asked, a made-up node
 // (answering FAKE_NODE_MAJOR to -p) and npm. Returns { code, out }.

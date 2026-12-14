@@ -1,0 +1,16 @@
+$ TMPDIR=<tmp> node p1-config.js
+(the breaker's probe ../wall/p1-config.js.txt rerun unchanged but for two lines: W points at this worktree and its scratch folder is made under <tmp>; at 9e359aa1 on wip/b16-r3-wall, node v24.21.0)
+(the copy run equals the saved probe with those two lines changed)
+attempt 1 firmlink: B guidesDir = A guidesDir spelled 1 firmlink: refused: the guides folders of acme and bravo are the same folder or one is inside the other
+attempt 2 /.nofollow: B guidesDir = A guidesDir spelled 2 /.nofollow: refused: the guides folders of acme and bravo are the same folder or one is inside the other
+attempt 3 /.vol: B guidesDir = A guidesDir spelled 3 /.vol: refused: the guides folder of bravo does not exist: /.vol/16777232/23763250
+attempt 4 /.resolve/1: B guidesDir = A guidesDir spelled 4 /.resolve/1: refused: the guides folder of bravo does not exist: /.resolve/1<fx>/case4/a/guides
+attempt 5: refused: the guides folders of acme and bravo are the same folder or one is inside the other
+attempt 6: B guidesDir = stateDir spelled by firmlink: refused: the state folder (stateDir) and the guides folder of bravo are the same folder or one is inside the other; a guide search would read the thread records
+attempt 7: A directory file p/people.txt; B guidesDir = p spelled by firmlink: refused: the directory file of acme is inside the guides folder of bravo; a guide search would quote it
+attempt 7 control: same, B guidesDir plain: refused: the directory file of acme is inside the guides folder of bravo; a guide search would quote it
+attempt 8a firmlink: B directory file = A's spelled 8a firmlink: refused: two customers have the same directory file (one file under two names): /System/Volumes/Data<fx>/case8/a/dir.json
+attempt 8b /.nofollow: B directory file = A's spelled 8b /.nofollow: refused: two customers have the same directory file (one file under two names): /.nofollow<fx>/case9/a/dir.json
+attempt 8c /.vol: B directory file = A's spelled 8c /.vol: refused: two customers have the same directory file (one file under two names): /.vol/16777232/23763351
+attempt 9: refused: the config file is inside the guides folder of bravo; a guide search would quote it
+exit 0

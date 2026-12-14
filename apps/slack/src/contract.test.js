@@ -401,3 +401,11 @@ test('(other) breaker r1 C1: the passive past is a done claim only of a password
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Found in this round's own review, not by the breaker. Catches: any "<someone>'s team" read as the actor, as the first
+// C2 fix read it, so a vendor's report ("The vendor's team released a fix overnight.") fails.
+test('(other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor\'s team is not', () => {
+  const r = replyChecks(swap('The identity team reset your password.'), ctx());
+  assert.ok(r.other.some((p) => /change is done/.test(p)), JSON.stringify(r));
+  assert.deepEqual(replyChecks(swap('The vendor\'s team released a fix overnight.'), ctx()), CLEAN);
+});

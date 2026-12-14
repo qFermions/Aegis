@@ -461,7 +461,10 @@ test('review show and list write each control, separator and bidirectional contr
   const words = CONTROLS.map((c, i) => `${c}w${i}`).join('');
   const d = w.outbox.add({ ...BASE, askerReply: `A${words}`, itNote: 'tab\there \u{DC1}\u{DCA}\u{200D}\u{DBB}', lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: `s${words}` }], problems: [`p${words}`] });
   const show = await w.run(['show', d.id]);
-  const list = await w.run(['list']);
+  // list shows a reply's start as far as its row fits (soft-wrap follow-up): one draft per control, each control first
+  const l = world();
+  for (const c of CONTROLS) l.outbox.add({ ...BASE, askerReply: `${c}w` });
+  const list = await l.run(['list']);
   for (const [name, out] of [['show', show.out], ['list', list.out]]) {
     assert.ok(!RAW.test(out.replace(/[\n\t]/g, '')), `${name}: no control written raw but its line ends: ${JSON.stringify(out)}`);
     for (const c of CONTROLS) assert.ok(out.includes(codeOf(c)), `${name} writes ${codeOf(c)}`);
@@ -472,7 +475,8 @@ test('review show and list write each control, separator and bidirectional contr
 
 // Breaker r4 F4. Wrong implementation it catches: list that cuts at \n alone and writes the rest raw (the code before the
 // fix), so a reply that starts x\r<id>  approved is drawn over the draft's own row and a draft reads as approved; and
-// one that writes a line break visibly instead of cutting there, so a reply's later lines run on in its row.
+// one that writes a line break visibly instead of cutting there, so a reply's later lines run on in its row. Since the
+// soft-wrap follow-up a row ends at column 79, so only the start of the forged row shows, after the visible return.
 test('review list cuts each field at its first line break: a reply that starts x\\r<id>  approved is listed as the draft it is', async () => {
   const w = world();
   const fake = `${w.draft.id}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
@@ -483,7 +487,7 @@ test('review list cuts each field at its first line break: a reply that starts x
   const row = (id) => rows.find((r) => r.startsWith(`${id}  `)) || ''; // two drafts made in one millisecond list in either order
   assert.equal(rows.length, 2, `one row per draft: ${JSON.stringify(list.out)}`);
   assert.ok(!list.out.includes('\r'), 'no carriage return written');
-  assert.ok(row(w.draft.id).startsWith(`${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}  approved`), list.out);
+  assert.equal(row(w.draft.id), `${w.draft.id}  draft  cust-a  C0HELPA  1 problem  x<U+000D>${w.draft.id}`.slice(0, 79), list.out);
   assert.doesNotMatch(list.out, /second line|third|<U\+000A>/);
   assert.match(row(d2.id), /  first line$/);
 });
@@ -753,4 +757,36 @@ test('review show: no row of a field starts at column 0 of an 80-column terminal
     assert.ok(!atZero.some((row) => row.includes(SOFT_FORGED)), 'the forged row is never at column 0');
   }
   for (const [name, text] of Object.entries({ ...fields, threadTs: fields.threadTs(probe.id) })) assert.ok(squash(r.out).includes(squash(text)), `${name}: every character of the field is still shown`);
+});
+
+// Soft wrap in review list (outbox follow-up addendum). Wrong implementations it catches: the reply cut to 60 columns (or
+// 60 code points) instead of the columns left on its row; columns counted one per code point, so wide characters still
+// pass column 80; the reply cut before its controls are written visibly, so a <U+XXXX> runs past the edge; a reply cut
+// shorter than its row allows, or not shown at all.
+test('review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows', async () => {
+  const w = world();
+  const fakeId = '20261214T112540123Z-0123abcd';
+  const fake = `${fakeId}  approved  cust-a  C0HELPA  0 problems  Your printer is not broken.`;
+  const head = (d) => `${d.id}  draft  cust-a  C0HELPA  0 problems  `;
+  const plain = w.outbox.add({ ...BASE });
+  const edge = 80 - head(plain).length; // ids have one length, so every draft below has this head
+  const marks = w.outbox.add({ ...BASE, askerReply: `x${'\u{202E}'.repeat(12)}${fake}` });
+  for (const askerReply of [
+    `x${' '.repeat(edge - 1)}${fake}`,
+    `${'x'.repeat(1 + ((edge - 1) % 2))}${'\u{3000}'.repeat(Math.floor((edge - 1) / 2))}${fake}`,
+    `${'\u{3000}'.repeat(60)}${fake}`,
+  ]) w.outbox.add({ ...BASE, askerReply });
+  const list = await w.run(['list']);
+  assert.equal(list.code, 0, list.err);
+  const ids = w.outbox.list({}).map((d) => d.id);
+  for (const wide of [false, true]) {
+    const rows = terminal(list.out, wide).filter(Boolean);
+    assert.equal(rows.length, ids.length, `${wide ? 'wide' : 'plain'} terminal, one row per draft:\n${rows.join('\n')}`);
+    assert.deepEqual(rows.map((r) => r.slice(0, fakeId.length)).sort(), [...ids].sort(), `${wide ? 'wide' : 'plain'} terminal, each row starts with a draft's own id`);
+    assert.ok(!rows.some((r) => r.includes(fakeId)), 'the forged id is never shown');
+  }
+  const row = (id) => list.out.split('\n').find((r) => r.startsWith(`${id}  `)) || '';
+  assert.equal(row(w.draft.id), `${w.draft.id}  draft  cust-a  C0HELPA  1 problem  Your printer is not broken.`.slice(0, 79), 'the reply shows to column 79');
+  assert.equal(row(plain.id), `${head(plain)}Your printer is not broken.`.slice(0, 79));
+  assert.equal(row(marks.id), `${head(marks)}x${'<U+202E>'.repeat(12)}`.slice(0, 79), 'controls written visibly, then cut');
 });

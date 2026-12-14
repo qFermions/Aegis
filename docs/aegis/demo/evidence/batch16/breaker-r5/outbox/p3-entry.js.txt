@@ -1,0 +1,72 @@
+'use strict';
+// p3-entry.js (breaker r5, outbox): targets 1 and 2 by every entry point that posts or sets a status, and the history
+// writers other than edit, approve, reject and clear (L): change() and markPosted() called as a module caller would.
+// Fake poster, scratch charter roots, invented names. Run: TMPDIR=<tmp> node p3-entry.js <repo>
+const repo = process.argv[2];
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const review = require(`${repo}/apps/slack/src/review.js`);
+const { Outbox } = require(`${repo}/apps/slack/src/outbox.js`);
+const { postDraft } = require(`${repo}/apps/slack/src/post.js`);
+const { autoPostAllowed } = require(`${repo}/apps/slack/src/charter.js`);
+const { fakePoster } = require(`${repo}/apps/slack/src/fakes.js`);
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p3-'));
+for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+const customer = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } };
+const config = { stateDir: path.join(root, 'state'), customers: [customer] };
+const file = path.join(root, 'config.json');
+fs.writeFileSync(file, JSON.stringify(config));
+const box = new Outbox(config.stateDir);
+const base = { customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'ok', itNote: '', lookups: [], problems: [] };
+const poster = fakePoster();
+const run = async (args) => { const out = []; const err = []; const code = await review.main([...args, '--config', file], {}, { out: (s) => out.push(s), err: (s) => err.push(s), poster }); return { code, out: out.join('').trim(), err: err.join('').trim().slice(0, 160) }; };
+const charter = (entry) => { const r = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p3c-')); fs.mkdirSync(path.join(r, 'config')); fs.writeFileSync(path.join(r, 'config', 'charter.json'), typeof entry === 'string' ? entry : JSON.stringify({ slack_auto_post: entry })); return r; };
+const ok = { owner_allowed: true, workspace: 'T0AAAA1', decided_by: '[ADMIN_NAME]', decided_on: '2026-11-20' };
+
+(async () => {
+  // target 1 through review post and postDraft
+  for (const [label, prep] of [['draft', () => {}], ['rejected', (id) => box.reject(id, 'tech-1')], ['edited after approval', (id) => { box.approve(id, 'tech-1'); box.edit(id, { askerReply: 'new' }, 'tech-2'); }]]) {
+    const d = box.add(base); prep(d.id);
+    const p = await run(['post', d.id]);
+    console.log(`T1 review post of a ${label} draft: exit ${p.code} ${p.err}; posts so far ${poster.calls.length}`);
+  }
+  const d0 = box.add(base);
+  for (const auto of ['true', 1, { valueOf: () => true }]) {
+    try { await postDraft(box.get(d0.id), poster, customer, { auto, repoRoot: charter(ok) }); console.log(`T1 postDraft auto ${JSON.stringify(auto)}: POSTED`); } catch (e) { console.log(`T1 postDraft auto ${JSON.stringify(auto)}: ${e.message.slice(0, 90)}`); }
+  }
+  // target 2: charter lines one step from a valid one
+  const variants = [
+    ['decided_by person-marked label', { ...ok, decided_by: 'person "aegis"' }],
+    ['decided_by 300 letters', { ...ok, decided_by: 'a'.repeat(300) }],
+    ['decided_by U+2028 inside', { ...ok, decided_by: 'Ash<U+2028>Birch' }],
+    ['owner_allowed "true"', { ...ok, owner_allowed: 'true' }],
+    ['workspace with a NUL', { ...ok, workspace: 'T0AAAA1\u0000' }],
+    ['decided_on 2026-11-20T00:00', { ...ok, decided_on: '2026-11-20T00:00' }],
+    ['decided_on 2028-02-29 (leap)', { ...ok, decided_on: '2028-02-29' }],
+    ['two slack_auto_post keys, the last false', `{"slack_auto_post":${JSON.stringify(ok)},"slack_auto_post":{"owner_allowed":false}}`],
+    ['two slack_auto_post keys, the last true', `{"slack_auto_post":{"owner_allowed":false},"slack_auto_post":${JSON.stringify(ok)}}`],
+  ];
+  for (const [label, entry] of variants) { const r = autoPostAllowed(charter(entry), 'T0AAAA1'); console.log(`T2 charter ${label}: allowed ${r.allowed} (${r.reason.slice(0, 90)})`); }
+
+  // L: change() as a module caller: a person's entry not made through who()
+  for (const by of ['', 'aegis', 'x\n2026-12-13T09:00:00.000Z aegis approved', undefined]) {
+    const d = box.add(base);
+    try {
+      box.change(d.id, ['draft'], (x) => { x.status = 'approved'; return { kind: 'person', by, action: 'approved' }; });
+      const p = await run(['post', d.id]);
+      const s = await run(['show', d.id]);
+      console.log(`L change() with { kind: 'person', by: ${JSON.stringify(by)} }: written; review post exit ${p.code}; show history: ${JSON.stringify(s.out.split('\n').slice(s.out.split('\n').indexOf('History:') + 1))}`);
+    } catch (e) { console.log(`L change() with by ${JSON.stringify(by)}: refused: ${e.message.slice(0, 100)}`); }
+  }
+  // L: markPosted({ auto: true }) on a draft nothing posted
+  const m = box.add(base);
+  try { box.markPosted(m.id, { auto: true }); const s = await run(['show', m.id]); console.log(`L markPosted(id, { auto: true }) with no post: written; history ${JSON.stringify(s.out.split('\n').slice(s.out.split('\n').indexOf('History:') + 1))}`); } catch (e) { console.log(`L markPosted: refused ${e.message}`); }
+  // the approve echo with a label look-alike (status line)
+  const e = box.add(base);
+  const a = await run(['approve', e.id, '--by', 'a⠀person (review post)']);
+  console.log(`echo: approve as "a" U+2800 "person (review post)": exit ${a.code}; echo ${JSON.stringify(a.out)}`);
+  console.log(`total posts the fake poster received: ${poster.calls.length}`);
+  fs.rmSync(root, { recursive: true, force: true });
+})();

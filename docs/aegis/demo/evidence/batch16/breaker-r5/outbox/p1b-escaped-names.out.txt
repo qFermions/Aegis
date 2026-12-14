@@ -1,0 +1,20 @@
+name "a\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"... (80 units): approve exit 0 
+   |History:   [8 cols]
+   |2026-12-14T12:13:02.459Z aegis drafted   [38 cols]
+   |2026-12-14T12:13:02.479Z person "a\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\   [79 cols]
+   |    "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"   [79 cols]
+   |    \"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"" approved   [52 cols]
+   |   [0 cols]
+name "a\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\... (80 units): approve exit 0 
+   |History:   [8 cols]
+   |2026-12-14T12:13:02.492Z aegis drafted   [38 cols]
+   |2026-12-14T12:13:02.507Z person "a\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\   [79 cols]
+   |    \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\   [79 cols]
+   |    \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\" approved   [52 cols]
+   |   [0 cols]
+name "a\" approved\" approved\" approved\" ap... (71 units): approve exit 0 
+   |History:   [8 cols]
+   |2026-12-14T12:13:02.516Z aegis drafted   [38 cols]
+   |2026-12-14T12:13:02.524Z person "a\" approved\" approved\" approved\" approved\   [79 cols]
+   |    " approved\" approved\" approved" approved   [46 cols]
+   |   [0 cols]

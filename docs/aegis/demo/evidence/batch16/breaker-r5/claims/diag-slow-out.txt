@@ -1,0 +1,3 @@
+30002 chars: {"formsOf":3,"lookupClaimProblems":30,"replyProblems":624,"claimsWithoutCalls":0,"checkObservedOutput":0} ms cpu
+60002 chars: {"formsOf":0,"lookupClaimProblems":8,"replyProblems":967,"claimsWithoutCalls":0,"checkObservedOutput":0} ms cpu
+120002 chars: {"formsOf":1,"lookupClaimProblems":15,"replyProblems":1883,"claimsWithoutCalls":1,"checkObservedOutput":1} ms cpu

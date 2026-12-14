@@ -377,3 +377,21 @@ test('no reply: the reply checks are null, not run, and the it-note is still che
   const failedTurn = await runTurn(input(w), { runClaude: fakeRunClaude(answerWith(), { state: 'ERROR', reason: 'spawn failed (ENOENT)', stdout: '' }), lookupClaimProblems: () => [] });
   assert.equal(failedTurn.checks, null);
 });
+
+// Code review r1 F7. Wrong implementation it catches: session.js with copies of ask-aegis.js's turn and time limits, which
+// drift apart the day ask-aegis.js's change (whatever values the copies hold today); and ask-aegis.js not exporting them.
+test('a turn runs with ask-aegis.js\'s own MAX_TURNS and TIMEOUT_MS, read from it', async () => {
+  const ask = require('../../../scripts/ask-aegis.js');
+  assert.deepEqual([typeof ask.MAX_TURNS, typeof ask.TIMEOUT_MS], ['number', 'number'], 'ask-aegis.js exports both');
+  const saved = [ask.MAX_TURNS, ask.TIMEOUT_MS];
+  const runClaude = fakeRunClaude();
+  try {
+    [ask.MAX_TURNS, ask.TIMEOUT_MS] = [7, 1234];
+    await runTurn(input(world()), { runClaude, lookupClaimProblems: () => [] });
+  } finally {
+    [ask.MAX_TURNS, ask.TIMEOUT_MS] = saved;
+  }
+  const [call] = runClaude.calls;
+  assert.equal(call.args[call.args.indexOf('--max-turns') + 1], '7');
+  assert.equal(call.timeoutMs, 1234);
+});

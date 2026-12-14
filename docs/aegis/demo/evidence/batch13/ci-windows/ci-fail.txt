@@ -1,0 +1,9 @@
+CI run 49180388682 (Release Gate, head aeec0afa), job Tests and full-tree scan (windows-latest), the failing lines (gh run view --log-failed):
+-13T23:49:36.2031250Z ✖ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (3.1479ms)
+-13T23:49:36.2330999Z ℹ tests 2717
+-13T23:49:36.2331206Z ℹ pass 2714
+-13T23:49:36.2331292Z ℹ fail 1
+-13T23:49:36.2331841Z ✖ failing tests:
+-13T23:49:36.2332448Z ✖ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (3.1479ms)
+-13T23:49:36.2332618Z   Error: ENOENT: no such file or directory, lstat 'D:\tmp'
+-13T23:49:36.2333040Z       at TestContext.<anonymous> (D:\a\Aegis\Aegis\scripts\eval\judged\shape-wall.test.js:178:91)

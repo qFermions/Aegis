@@ -1,0 +1,6 @@
+staged for commit "dev-suites" on wip/b14-hookfix at parent 9da6c20e:
+A	docs/aegis/demo/evidence/batch14/security-r1/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

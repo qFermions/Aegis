@@ -92,15 +92,67 @@ function gitDirs(repoRoot = REPO_ROOT) {
 }
 
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
-// folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7).
-function readDenyRules(runRoot = null, caseDirs = []) {
-  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(REPO_ROOT, p)));
+// folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
+// the session starts in; every caller passes none (git-wall.test.js passes a simulated one).
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
+  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(repoRoot, p)));
+  const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
-  for (const dir of gitDirs()) {
+  const dirs = gitDirs(repoRoot);
+  for (const dir of dirs) {
     for (const form of [dir, effectivePath(dir)]) {
       for (const rule of [absoluteReadRule(form), absoluteReadRule(path.join(form, '**'))]) if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  // a linked worktree (batch 13, wall r3): the main checkout, the parent of the shared .git folder, holds the same records
+  // and case files, so each pattern is denied there too, as given and as resolved. A pattern whose folder holds this
+  // worktree (.claude/worktrees/** for an agent worktree) would deny the session its own runbooks, as a case folder that
+  // holds the repository would (paths.caseFolders), so each other entry of that folder is denied whole instead.
+  // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
+  // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
+  if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
+    const main = path.dirname(dirs[2]);
+    const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+    for (const form of [main, effectivePath(main)]) {
+      for (const p of READ_DENIED) {
+        const area = path.join(form, p.split('*')[0]);
+        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, p))); continue; }
+        let names = [];
+        try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
+        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
+          add(absoluteReadRule(entry));
+          add(absoluteReadRule(path.join(entry, '**')));
+        }
+      }
+    }
+    // and every linked worktree git lists but this one, whole, wherever it sits: <main>/.git/worktrees/<name>/gitdir names
+    // the worktree's .git file, so one outside <main>/.claude/worktrees holds the same records and is denied too
+    const listed = path.join(dirs[2], 'worktrees');
+    let trees = [];
+    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
+    for (const name of trees) {
+      let gitFile = '';
+      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (!tree || holdsRepo(tree)) continue;
+      for (const form of [tree, effectivePath(tree)]) {
+        add(absoluteReadRule(form));
+        add(absoluteReadRule(path.join(form, '**')));
+      }
+    }
+  }
+  // every session's shape state folder, not only this session's own (the batch 15 breaker's R2-W1): another sealed session
+  // running at the same time keeps its last full answer there. Under each temporary folder a state folder is made in
+  // (os.tmpdir(), makeTempDir's fallback, macOS's /tmp and /private/tmp), in every form shapeDirForms gives a folder; the
+  // hook is a process of its own, outside these rules, and still reads and writes its file
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp', '/private/tmp']) {
+    for (const form of shapeCheck.shapeDirForms(path.join(root, 'state.json'))) {
+      const rule = absoluteReadRule(path.join(form, 'aegis-shape-*', '**'));
+      if (!rules.includes(rule)) rules.push(rule);
+    }
+  }
+  // /proc (R2-W1b): on Linux a concurrent session's command line there holds its prompt (-p), and its environ its settings
+  rules.push('Read(//proc)', 'Read(//proc/**)');
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {
@@ -213,7 +265,9 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
-  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile) : {}) };
+  // every session but the chat (the one that takes the prompt hook) answers one ticket, so its shape hook is told so and
+  // an answer there with no mode line is sent back (code review 3, finding 5); the chat keeps the plain reply
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook }) : {}) };
   // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
   const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];

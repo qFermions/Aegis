@@ -1,0 +1,56 @@
+$ TMPDIR=/private/tmp node --test apps/slack/src/session.test.js scripts/ask-aegis.test.js
+at 12176fae on wip/b15-cr1, 2026-12-14T00:17:23Z
+
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.139042ms)
+✔ a forged block marker in a message does not break the framing (0.463208ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.902208ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (52.21075ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (35.192792ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (23.822041ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.669667ms)
+✔ a turn runs with ask-aegis.js's own MAX_TURNS and TIMEOUT_MS, read from it (15.043417ms)
+✔ the session argv is backends.sutArgs plus the budget, and nothing else (63.670416ms)
+✔ the ticket goes in as pasted evidence and the setup as data above it (115.893791ms)
+✔ it prints the Fix card and the user lines, and saves the answer and the result under the home folder (101.820291ms)
+✔ a results folder inside the repository is refused before any session, also an ignored one or one through a link (1.291292ms)
+✔ no ticket text: the usage and exit 1, with no session (28.725375ms)
+✔ --max-budget-usd passes through, in the desk's two-decimal form (51.10925ms)
+✔ a session that fails or runs past its time: a plain message, exit 2, nothing saved (327.238125ms)
+✔ code review 1, finding 3: emails and phone numbers become placeholders, and a credential stops the ask before any session (54.152917ms)
+✔ code review 1, finding 15: a budget that rounds to 0.00 is refused before any session (0.88425ms)
+✔ code review 2: a password or key stops the ask; error codes and bracket tokens pass unchanged (0.924333ms)
+✔ security review 3: only a known placeholder is kept in brackets; every phone form the intake masks is masked (0.675958ms)
+✔ code review 3, finding 1: a ticket about a password passes; a password written in it stops the ask (0.723167ms)
+✔ final security review: any written password stops the ask; a status word or a whole placeholder does not (0.570833ms)
+✔ batch 10, task 6: no-space and punctuated password spellings stop the ask; ordinary tickets about passwords pass (3.083ms)
+✔ code review 1, class C (batch 10): ordinary password tickets pass; invisible characters, plurals and split tokens stop the ask (0.515417ms)
+✔ security review 1 (batch 10): every form batch 9 blocked still stops the ask (0.36725ms)
+✔ code review 2, class C2 (batch 10): letter-only passwords after an arrow, "'s" or " - " stop the ask; ordinary phrasings pass (0.425ms)
+✔ code review 3, class C3 (batch 10): digits after "'s" or " - " stop the ask in mid-sentence; menu paths and subject lines pass (0.707709ms)
+✔ batch 11, task 6: --reply-to takes asker and nothing else; without it the prompt is byte for byte today's (0.82125ms)
+✔ batch 11, task 6: with the flag, stdout is only the reply; the tech answer and the reply are saved side by side (106.6585ms)
+✔ batch 11, task 6: a reply that fails its check is printed with the reasons and exit 3; no reply at all is exit 3 with the answer saved (132.532ms)
+✔ batch 11, tasks 4 and 6: an ask-first answer is the one question: it is the reply with the flag, and is shown as a question without it (227.754875ms)
+✔ batch 11, task 6: without the flag the output is exactly today's, whole (50.061125ms)
+✔ batch 11: a setup that holds a marker line cannot close its own data block (0.201708ms)
+✔ batch 11 resumed: the session runs on claude-opus-5-5 unless --model names another, and init.json records the model (105.154167ms)
+✔ code review 1: the ask-first printout is the question without the aegis-desk block (106.945458ms)
+✔ code review 1: a setup line with a marker's words is bracketed whatever its dashes (0.251667ms)
+✔ code review 2: a setup line that starts with a marker's words, or spells one with look-alike letters, is bracketed (0.042958ms)
+✔ code review 3: zero-width, accented and capital look-alike markers, and markers after other line separators, are bracketed (0.0635ms)
+✔ batch 12, tasks 2 and 3: a claimed check needs its call; an Engineer answer prints under its mode (259.004291ms)
+✔ batch 12, task 5: the tool server is on with an audit file beside the answer; --no-tools turns it off (109.121833ms)
+✔ batch 12d: the typed file holds the setup and ticket as sent, after protect(), and goes when the ask ends (133.269791ms)
+✔ code review 1, class C: a failed ask removes its empty audit file and folder, and keeps and names one that holds calls (52.548667ms)
+✔ code review 1, class H: the mode line is never printed as part of the answer, and only MODE_LINE names the mode (173.456541ms)
+✔ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (50.253458ms)
+✔ R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay (67.646625ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2372.408958
+exit 0

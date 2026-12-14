@@ -1,0 +1,21 @@
+staged for commit "adopt-backups" on feat/batch13-answer-shape at parent 6fe77a6f:
+A	docs/aegis/demo/evidence/batch16/backups/pushes.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-feat_batch13-answer-shape.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b13-r2fix.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b14-keyword.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b14-lane.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b14-replay.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b14-rules.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b14-runner.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b15-adapters.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b15-boss.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b15-core.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b15-fix1.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_b15-fix2.txt
+A	docs/aegis/demo/evidence/batch16/backups/scan-wip_batch14-boss.txt
+A	docs/aegis/demo/evidence/batch16/tools/commit.sh
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

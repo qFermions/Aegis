@@ -1,0 +1,29 @@
+$ TMPDIR=/private/tmp node --test --test-name-pattern=IT note failed apps/slack/src/app.test.js
+at 189d8a14 on wip/b15-cr1, 2026-12-14T00:14:07Z
+
+✖ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (59.221041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.900833
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:387:1
+✖ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (59.221041ms)
+  AssertionError [ERR_ASSERTION]: [["debug","initialized"]]
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:394:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

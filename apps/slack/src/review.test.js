@@ -5,6 +5,7 @@ require('../../../scripts/adapters/socket-tripwire.js');
 // Run: node --test apps/slack/src/review.test.js
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -230,4 +231,77 @@ test('a post that fails with a bare value names that value, never undefined', as
   assert.equal(r.code, 2);
   assert.match(r.err, /the post failed \(socket hang up\)/);
   assert.doesNotMatch(r.err, /undefined/);
+});
+
+// Code review r1 F3. Wrong implementation it catches: clear that removes the lock of a post still running (no mark, its
+// process alive), which a second person runs because the lock's refusal says to when the reply is not in the thread yet,
+// so the next post puts the reply in the thread twice; and the fix made by refusing every lock with no mark, so a lock
+// left by a run that was cut (its process gone) can never be cleared.
+test('clear refuses the lock of a post still running, and still clears one left by a run that is gone', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const calls = [];
+  const poster = { postMessage: async (m) => { calls.push(m); if (calls.length === 1) await gate; return { ok: true, ts: `1700000001.00000${calls.length}` }; } };
+  const first = w.run(['post', w.draft.id], {}, { poster }); // its reply is in flight until the gate opens
+  for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
+  const refused = await w.run(['post', w.draft.id], {}, { poster });
+  assert.match(refused.err, /review clear/, 'the refusal names clear');
+  const clear = await w.run(['clear', w.draft.id, '--by', 'tech-2']); // the reply is not in the thread yet
+  const again = await w.run(['post', w.draft.id], {}, { poster });
+  open();
+  const done = await first;
+  assert.equal(calls.filter((m) => m.thread_ts).length, 1, 'the reply reached the thread once');
+  assert.equal(clear.code, 1, 'a post still running is not cleared');
+  assert.match(clear.err, /being posted now/);
+  assert.equal(again.code, 1);
+  assert.equal(done.code, 0, done.err);
+  assert.equal(w.outbox.get(w.draft.id).status, 'posted');
+
+  const cut = world();
+  await cut.run(['approve', cut.draft.id, '--by', 'tech-1']);
+  const gone = spawnSync(process.execPath, ['-e', ''], { stdio: 'ignore' }).pid; // a process that has ended
+  assert.ok(gone > 0);
+  fs.mkdirSync(path.join(cut.root, 'state', 'outbox'), { recursive: true });
+  fs.writeFileSync(path.join(cut.root, 'state', 'outbox', `${cut.draft.id}.posting`), `2026-12-13T00:00:00.000Z pid ${gone}\n`);
+  const cleared = await cut.run(['clear', cut.draft.id, '--by', 'tech-2']);
+  assert.equal(cleared.code, 0, `a lock left by a run that is gone is cleared: ${cleared.err}`);
+  assert.equal((await cut.run(['post', cut.draft.id], {}, { poster: fakePoster() })).code, 0);
+});
+
+// Code review r1 F5. Wrong implementation it catches: edit, approve and reject that take no notice of the post lock, so a
+// person's change while a post is in flight (an edit or a rejection during a review post, an approval during an auto
+// post) makes markPosted throw after the reply went out, and a draft whose reply is in Slack stays recorded as a draft or
+// rejected, with other text; and a refusal that changes the draft anyway.
+test('edit, approve and reject are refused while a post holds the draft\'s lock, and the post is then marked posted', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const post = w.run(['post', w.draft.id], {}, { poster: { postMessage: async () => { await gate; return { ok: true, ts: '1700000001.000001' }; } } });
+  for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
+  const edit = await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2']);
+  const reject = await w.run(['reject', w.draft.id, '--by', 'tech-2']);
+  open();
+  const done = await post;
+  assert.equal(done.code, 0, `the post is marked posted: ${done.err}`);
+  const d = w.outbox.get(w.draft.id);
+  assert.equal(d.status, 'posted');
+  assert.equal(d.askerReply, 'Your printer is not broken.', 'the text that was posted');
+  assert.deepEqual([edit.code, reject.code], [1, 1]);
+  assert.match(edit.err, /being posted/);
+  assert.match(reject.err, /being posted/);
+
+  // an auto post holds the lock of a draft no person approved
+  const a = world();
+  const unlock = a.outbox.lockPost(a.draft.id);
+  const approve = await a.run(['approve', a.draft.id, '--by', 'tech-1']);
+  assert.equal(approve.code, 1);
+  assert.match(approve.err, /being posted/);
+  assert.equal(a.outbox.get(a.draft.id).status, 'draft');
+  unlock();
+  assert.equal((await a.run(['approve', a.draft.id, '--by', 'tech-1'])).code, 0, 'approved once the lock is gone');
 });

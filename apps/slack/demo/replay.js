@@ -33,6 +33,11 @@ const OUT = FAKE > 0 ? path.resolve(process.argv[FAKE + 1]) : path.join(REPO_ROO
 const SESSION_CAP = 1.5;
 const at = process.argv.indexOf('--max-usd');
 const MAX_USD = at > 0 ? Number(process.argv[at + 1]) : 10;
+// NaN (a word, or no value) or Infinity would turn the total off, as spent plus a cap is never above it (code review r1 F6)
+if (!Number.isFinite(MAX_USD) || MAX_USD <= 0) {
+  process.stderr.write('replay: --max-usd takes a number of US dollars above 0\n');
+  process.exit(1);
+}
 const TOKEN = 'demo-fake-' + 'bot-token';
 const HOME = os.homedir();
 const mask = (s) => String(s).split(REPO_ROOT).join('<repo>').split(HOME).join('<home>')

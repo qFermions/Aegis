@@ -2,7 +2,7 @@ at fc61c4b2 on wip/b14-rules: TMPDIR=<tmp> node --test scripts/lint/*.test.js
 ✔ live command surface: every operational/troubleshooting command satisfies the GUI-first structural contract (60.407208ms)
 ✔ live docs carrying portal paths are fresh and uncorrupted (6.707417ms)
 ✔ a compliant synthetic command passes every rule (the lint is not vacuously strict) (0.163416ms)
-✔ an unclassified command is a finding — new commands must be classified (0.099875ms)
+✔ an unclassified command is a finding - new commands must be classified (0.099875ms)
 ✔ gui-before-powershell: a PowerShell fence ahead of the first breadcrumb fails (0.106833ms)
 ✔ powershell-collapsed / powershell-commented: uncollapsed or uncommented PowerShell fails (0.109ms)
 ✔ one-final-checklist / paste-ready-note / checklist-before-note (0.151208ms)

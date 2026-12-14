@@ -1,0 +1,7 @@
+staged for commit "cr3-6-red" on batch13-cr3-fixes at parent b4135da4:
+A	docs/aegis/demo/evidence/batch13/code-review-3/cr3-6-closing-values-red.txt
+M	scripts/eval/judged/closing-reader.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

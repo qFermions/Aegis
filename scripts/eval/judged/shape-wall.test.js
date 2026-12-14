@@ -49,18 +49,22 @@ function fake(t, sut = {}) {
 }
 const quiet = { out: () => {}, err: () => {} };
 
-// The one Stop hook a session's arguments carry, checked whole; returns its state file.
-function assertShapeHook(args, name) {
+// The one Stop hook a session's arguments carry, checked whole; returns its state file. ticket: the session answers a
+// ticket (every entry point but the chat), so the hook's command carries --ticket (code review 3, finding 5). fallback: the
+// run fell back to the system temporary folder (a stale TMPDIR, CR1-7); only then is a folder there accepted (code review
+// 3, finding 12).
+function assertShapeHook(args, name, ticket = true, { fallback = false } = {}) {
   const s = settingsOf(args);
   assert.ok(s.hooks && Array.isArray(s.hooks.Stop), `${name}: a Stop hook`);
   const file = s.hooks.Stop[0].hooks[0].args[1];
-  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file).Stop, `${name}: the shape hook, exec form, with its time limit`);
+  assert.equal(s.hooks.Stop[0].hooks[0].args.includes('--ticket'), ticket, `${name}: the hook is ${ticket ? '' : 'not '}told every answer answers a ticket`);
+  assert.deepEqual(s.hooks.Stop, shape.shapeHooks(file, { ticket }).Stop, `${name}: the shape hook, exec form, with its time limit`);
   assert.equal(path.basename(file), 'state.json', name);
   assert.match(path.basename(path.dirname(file)), /^aegis-shape-/, name);
   // under os.tmpdir(), or under the system temporary folder makeTempDir falls back to (a stale TMPDIR; code review 2,
   // finding 2: the fallback folder is not under the macOS default TMPDIR, /var/folders/.../T)
   const parent = fs.realpathSync(path.dirname(path.dirname(file)));
-  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || isInside(parent, fs.realpathSync(systemTempDir())), `${name}: under the system temporary folder`);
+  assert.ok(isInside(parent, realTmp()) || isInside(path.dirname(file), os.tmpdir()) || (fallback && isInside(parent, fs.realpathSync(systemTempDir()))), `${name}: under the system temporary folder`);
   assert.ok(s.permissions.deny.includes(abs(path.join(path.dirname(file), '**'))), `${name}: the state folder is denied to the session's reads`);
   return file;
 }
@@ -133,7 +137,7 @@ test('every entry point carries the hook: judged first turn and follow-up, ask-a
     seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
   }
   const files = {};
-  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name);
+  for (const [name, args] of Object.entries(seen)) files[name] = assertShapeHook(args, name, !name.startsWith('chat'));
   assert.equal(new Set(Object.values(files)).size, Object.keys(files).length, 'one state file per session and per turn');
   for (const [name, file] of Object.entries(files)) assert.equal(fs.existsSync(path.dirname(file)), false, `${name}: the state folder is removed when the session ends`);
   assert.ok('UserPromptSubmit' in settingsOf(seen.chat).hooks, 'the chat keeps its prompt hook');
@@ -154,11 +158,11 @@ test('CR1-10: the dry runs print the session command the run uses, the shape hoo
   const cli = require('../judged-eval.js');
   assert.equal(await cli.main(['run', '--cases', file], { out: (s) => out.push(s), err: () => {} }, {}), 4);
   const judged = out.find((l) => l.startsWith('system under test: claude '));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '--include-partial-messages', '"Stop"', '"--ticket"']) assert.ok(judged.includes(want), `judged preview: ${want}`);
   const lines = [];
   await desk.main(['--only', 'T7'], { HOME: tempDir(t, 'shape-wall-desk-') }, { out: (s) => lines.push(s), err: () => {} });
   const session = lines.join('').split('\n').find((l) => l.startsWith('Each session:'));
-  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"']) assert.ok(session.includes(want), `desk preview: ${want}`);
+  for (const want of ['shape-hook.js', 'aegis-shape-<id>', '"Stop"', '"--ticket"']) assert.ok(session.includes(want), `desk preview: ${want}`);
   assert.ok(!session.includes('--include-partial-messages'), 'the desk asks for no per-call usage');
 });
 
@@ -171,7 +175,9 @@ test('F8: the state folder is denied in both forms, whichever form the temporary
   fs.symlinkSync(real, link);
   const saved = process.env.TMPDIR;
   t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
-  for (const [name, tmp] of [['given through a link', link], ['the real form of /tmp', fs.realpathSync('/tmp')]]) {
+  // /tmp exists only on macOS and Linux (Windows CI has none: ENOENT lstat 'D:\tmp'), and so does the F8 case it stands for
+  const cases = [['given through a link', link], ...(fs.existsSync('/tmp') ? [['the real form of /tmp', fs.realpathSync('/tmp')]] : [])];
+  for (const [name, tmp] of cases) {
     process.env.TMPDIR = tmp;
     const file = shape.newShapeFile();
     t.after(() => shape.dropShapeFile(file));
@@ -199,7 +205,7 @@ test('CR1-7: a stale TMPDIR still gets a state folder and a hook', (t) => {
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
   const args = backends.sutArgs({ prompt: 'P', shapeFile: file });
   if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved;
-  assertShapeHook(args, 'stale TMPDIR');
+  assertShapeHook(args, 'stale TMPDIR', true, { fallback: true });
 });
 
 // The breaker's round 2 on F8. Wrong implementation this catches: only /tmp known as a link, so a state folder under
@@ -214,4 +220,105 @@ test('round 2: a state folder under /private/var is denied in its /var form too'
   assert.ok(forms.includes('/private/var/folders/zz/abc/T/aegis-shape-test01'), 'the form given');
   assert.ok(forms.includes('/var/folders/zz/abc/T/aegis-shape-test01'), 'the form through the /var link');
   return undefined;
+});
+
+// Code review 3, finding 12 (CR3-12). The folder check of assertShapeHook took the system temporary folder for every
+// entry point, so a state folder made outside the TMPDIR given passed it. Wrong implementation this catches: the fallback
+// form accepted where the run did not fall back to it (only the stale-TMPDIR test, CR1-7, makes it there).
+test('CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check', (t) => {
+  const saved = process.env.TMPDIR;
+  t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
+  process.env.TMPDIR = tempDir(t, 'shape-wall-tmpdir-');
+  const args = backends.sutArgs({ prompt: 'P', shapeFile: path.join(systemTempDir(), 'aegis-shape-elsewhere', 'state.json') });
+  assert.throws(() => assertShapeHook(args, 'elsewhere'), /elsewhere: under the system temporary folder/);
+});
+
+// The batch 15 breaker's round 2, R2-W1. Another live session's state file (aegis-shape-*/state.json) holds that session's
+// last full answer, and only a session's own folder was denied, so two sealed sessions running at once could read each
+// other's answers. Every sealed session, whatever launched it and whether or not it has a state file of its own, is denied
+// every aegis-shape-* folder under each form of the temporary folders: os.tmpdir() as given and as resolved, /tmp and
+// /private/tmp. Wrong implementations this catches: only the session's own folder denied (the code the breaker read);
+// only os.tmpdir() as given, missing its resolved form (/var/folders against /private/var/folders on macOS); /tmp left out,
+// where makeTempDir puts the folder under a stale TMPDIR; the rule added only with a state file of the session's own, so
+// the chat in the asker's voice, or a session whose own folder could not be made, reads the others.
+test('R2-W1: every sealed session is denied every session\'s shape folder, in every form of the temporary folders', async (t) => {
+  // the other session's live state file, made and written the way newShapeFile and shape-hook.js make them
+  const others = [shape.newShapeFile()];
+  if (process.platform !== 'win32') others.push(path.join(fs.mkdtempSync(path.join(systemTempDir(), 'aegis-shape-')), 'state.json'));
+  for (const file of others) {
+    t.after(() => shape.dropShapeFile(file));
+    shape.writeShapeState(file, { key: 'k', sends: 0, faults: [[]], first_stop_at: Date.now(), last: 'THE OTHER SESSION\'S ANSWER' });
+  }
+  // each path a session could read the file by: as made, as resolved, and through the macOS /tmp and /var links
+  const formsOf = (file) => {
+    const real = fs.realpathSync(file);
+    return [...new Set([file, real, ...(real.startsWith('/private/') ? [real.slice('/private'.length)] : [])])];
+  };
+  const glob = (rule) => rule.slice('Read('.length, -1);
+  const covered = (deny, p) => deny.some((rule) => path.posix.matchesGlob(glob(abs(p)), glob(rule)));
+  // every entry point, launched for real with a fake CLI that logs its arguments
+  const seen = {};
+  const j = fake(t);
+  const sut = await backends.runSut({ id: 'W1', ticket: 'The meeting room screen shows no picture.', evidence: '', follow_up: 'Still nothing.', setup: '' }, { command: j.backend.command, prefixArgs: j.backend.prefixArgs, repoRoot: path.join(__dirname, '..', '..', '..'), env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 });
+  assert.equal(sut.state, 'OK', sut.reason);
+  [seen['judged first turn'], seen['judged follow-up']] = j.calls().map((c) => c.args);
+  const a = fake(t);
+  const home = tempDir(t, 'shape-wall-home-');
+  assert.equal(await ask.main(['The meeting room screen shows no picture.'], { ...process.env, HOME: home, USERPROFILE: home }, { ...quiet, backend: a.backend, timeoutMs: 20000, graceMs: 200 }), 0);
+  seen['ask-aegis'] = a.calls()[0].args;
+  const d = fake(t);
+  const deskHome = tempDir(t, 'shape-wall-desk-');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(deskHome, 'run')], { PATH: process.env.PATH, HOME: deskHome }, { ...quiet, backend: d.backend });
+  seen.desk = d.calls()[0].args;
+  for (const [name, argv] of [['chat', []], ['chat with no tool server', ['--no-tools']], ['chat in the asker\'s voice', ['--reply-to', 'asker']]]) {
+    const dir = tempDir(t);
+    const logger = path.join(dir, 'argv.js');
+    const log = path.join(dir, 'argv.json');
+    fs.writeFileSync(logger, "require('node:fs').writeFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+    const chatHome = path.join(dir, 'home');
+    assert.equal(await chat.main(argv, { ...process.env, HOME: chatHome, USERPROFILE: chatHome }, { ...quiet, backend: { command: process.execPath, prefixArgs: [logger, log] } }), 0);
+    seen[name] = JSON.parse(fs.readFileSync(log, 'utf8'));
+  }
+  // a session whose own state folder could not be made runs with no state file
+  seen['a session with no state file of its own'] = backends.sutArgs({ prompt: 'P' });
+  assert.equal(Object.keys(seen).length, 8, Object.keys(seen).join(", "));
+  for (const [name, args] of Object.entries(seen)) {
+    const deny = settingsOf(args).permissions.deny;
+    for (const file of others) for (const form of formsOf(file)) assert.ok(covered(deny, form), `${name}: the other session's state file ${form} is denied`);
+    // each form of the temporary folders by itself, so a form no file above sits under is still pinned
+    const roots = [os.tmpdir(), realTmp(), ...(process.platform === 'win32' ? [] : ['/tmp', '/private/tmp'])];
+    for (const root of roots) assert.ok(deny.includes(abs(path.join(root, 'aegis-shape-*', '**'))), `${name}: ${root}/aegis-shape-*/** is denied`);
+  }
+});
+
+// R2-W1b (reported by another builder, not shown by a real session): the prompt goes to the CLI as a -p argument, so on
+// Linux a sealed session could read a concurrent session's /proc/<pid>/cmdline, that asker's prompt, and its environ.
+// Simulated only: the settings each launcher builds are read, and no other process is. Every sealed session is denied
+// /proc itself and everything under it, in the CLI's absolute form. Wrong implementations this catches: no /proc rule
+// (the code as it stood); Read(/proc/**), which the CLI reads relative to the project and so names <repo>/proc; /proc/**
+// without /proc itself, which leaves the list of running process ids; the rule on the first turn only, or only with a
+// state file of the session's own.
+test('R2-W1b: every sealed session is denied /proc and everything under it', async (t) => {
+  const glob = (rule) => rule.slice('Read('.length, -1);
+  const covered = (deny, p) => deny.some((rule) => path.posix.matchesGlob(glob(abs(p)), glob(rule)));
+  const file = path.join(os.tmpdir(), 'aegis-shape-x', 'state.json');
+  const seen = {
+    'judged first turn': backends.sutArgs({ prompt: 'P', shapeFile: file, partialMessages: true }),
+    'judged follow-up': backends.sutArgs({ prompt: 'F', resume: 'sess-1', shapeFile: file, partialMessages: true }),
+    'ask-aegis': ask.askArgs('P', os.tmpdir(), '1', null, { shapeFile: file }),
+    chat: chat.chatArgs(null, os.tmpdir(), null, null, { typedFile: '/x/typed.txt', shapeFile: file }),
+    'chat with no tool server': chat.chatArgs(null, os.tmpdir(), null, null, { tools: false, shapeFile: file }),
+    'chat in the asker\'s voice': chat.chatArgs(null, os.tmpdir(), 'asker'),
+    'a session with no state file of its own': backends.sutArgs({ prompt: 'P' }),
+  };
+  // the desk builds its arguments inside main: launched for real with the fake CLI
+  const d = fake(t);
+  const deskHome = tempDir(t, 'shape-wall-desk-');
+  await desk.main(['run', '--only', 'T7', '--execute', '--results-dir', path.join(deskHome, 'run')], { PATH: process.env.PATH, HOME: deskHome }, { ...quiet, backend: d.backend });
+  seen.desk = d.calls()[0].args;
+  for (const [name, args] of Object.entries(seen)) {
+    const deny = settingsOf(args).permissions.deny;
+    for (const rule of ['Read(//proc)', 'Read(//proc/**)']) assert.ok(deny.includes(rule), `${name}: ${rule}`);
+    for (const p of ['/proc', '/proc/4242/cmdline', '/proc/4242/environ', '/proc/self/cmdline', '/proc/4242/task/4243/cmdline']) assert.ok(covered(deny, p), `${name}: ${p} is denied`);
+  }
 });

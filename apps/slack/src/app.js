@@ -4,8 +4,8 @@
 // A message in a configured help channel (top level) starts a thread record; a reply in that thread continues it. The
 // customer is the one whose team id the event's envelope carries, the only tenant guard. Nothing at all happens (no lookup,
 // no session, no file) for a team no customer has, a channel that is not that customer's help channel, a bot message, an
-// edit or any other subtype (a file share is a message), a reply in a thread this app never started, an event seen
-// before, or an empty message. A reply by someone other than the person who started the thread is kept in the thread
+// edit or any other subtype (a file share is a message, and a thread reply also sent to the channel is a reply), a reply
+// in a thread this app never started, an event seen before, or an empty message. A reply by someone other than the person who started the thread is kept in the thread
 // record as data and starts nothing else.
 // For each new message: protect() on its text and on every file name (a credential stops the turn, nothing is stored or
 // sent; emails and phone numbers become placeholders), the thread record, the lookups keyed by the envelope (team and user id), guide excerpts, the images
@@ -48,6 +48,8 @@ function timingsOf({ received, lookupsAt = null, lookupsDone = null, answered = 
     seconds: { messageToLookups: span(received, lookupsDone), lookupsToAnswer: span(lookupsDone, answered), checks: span(answered, checked), store: span(last, stored), total: span(received, stored) },
   };
 }
+// a person's message: no subtype, a file share, or a thread reply posted with "Also send to channel" (code review r1 F2)
+const PERSON = new Set([undefined, 'file_share', 'thread_broadcast']);
 
 // deps: Bolt's auth (token, or authorize), clientOptions (Bolt's Web API client: the e2e points it at a fake Slack),
 // logger, poster (Slack's chat.postMessage, else the event's client), the adapters (runLookups, guidesFor, fetchImages,
@@ -74,13 +76,17 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     const timed = (id, marks) => {
       try { outbox.setTimings(id, timingsOf({ received, ...marks, stored: now() })); } catch (e) { logger.warn(`the timings of draft ${id} were not written (${why(e)})`); }
     };
-    if (!event || event.bot_id || (event.subtype !== undefined && event.subtype !== 'file_share') || typeof event.user !== 'string') return;
+    if (!event || event.bot_id || !PERSON.has(event.subtype) || typeof event.user !== 'string') return;
     const teamId = body && body.team_id;
     const customer = customerForTeam(config, teamId);
     if (!customer || !customer.helpChannels.includes(event.channel)) return;
-    const reply = typeof event.thread_ts === 'string' && event.thread_ts !== event.ts;
+    // a broadcast is a reply: @slack/types marks its thread_ts optional and its root's required; with neither it is dropped
+    const broadcast = event.subtype === 'thread_broadcast';
+    const threadTs = typeof event.thread_ts === 'string' ? event.thread_ts : (broadcast && event.root ? event.root.thread_ts : undefined);
+    const reply = typeof threadTs === 'string' && threadTs !== event.ts;
+    if (broadcast && !reply) return;
     let key;
-    try { key = threadKey({ teamId, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts }); } catch { return; }
+    try { key = threadKey({ teamId, channel: event.channel, threadTs: reply ? threadTs : event.ts }); } catch { return; }
     const thread = threads.get(key);
     if (reply && !thread) return;
     if (thread && thread.messages.some((m) => m.kind === 'asker' && m.ts === event.ts)) return;
@@ -96,7 +102,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       threads.appendAsker(key, { ts: event.ts, user: event.user, text: kept.blocked ? NOT_STORED : kept.text });
       return;
     }
-    const base = { customerId: customer.id, threadKey: key, channel: event.channel, threadTs: reply ? event.thread_ts : event.ts, messageTs: event.ts };
+    const base = { customerId: customer.id, threadKey: key, channel: event.channel, threadTs: reply ? threadTs : event.ts, messageTs: event.ts };
     // every file name is read as the message is (breaker W3): a credential in one takes the credential path, and otherwise
     // only the protected name is used (the prompt, the saved file's name, the problems, the outbox)
     const safe = protect(text);
@@ -156,7 +162,12 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       keep = true;
       outbox.markPosted(draft.id, posted);
       keep = false;
-      threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply });
+      // the reply is out and the note is not (code review r1 F4): a person posts it, as review post tells one to
+      if (posted.noteError) logger.warn(`draft ${draft.id} was auto-posted but its IT note was not (${posted.noteError}): post the note in ${customer.itChannel} by hand`);
+      // posted and marked: a failed thread record is only that, never "not auto-posted" (code review r1 F8)
+      try { threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply }); } catch (e) {
+        logger.warn(`draft ${draft.id} was auto-posted and marked posted, but its thread record was not written (${why(e)}): the next turn in thread ${draft.threadTs} of ${draft.channel} will not see this reply`);
+      }
     } catch (e) {
       if (keep) logger.warn(`draft ${draft.id} may have been auto-posted (${why(e)}): look in thread ${draft.threadTs} of ${draft.channel}; it is held until a person runs review clear`);
       else logger.warn(`draft ${draft.id} was not auto-posted: ${why(e)}; it waits in the outbox for a person`);

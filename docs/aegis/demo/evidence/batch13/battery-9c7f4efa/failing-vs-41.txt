@@ -1,0 +1,11 @@
+failing in this run: 41; in the baseline list: 41
+failing now and not in the baseline: 0
+in the baseline and passing now: 0
+SAME 41 NAMES
+ℹ tests 2721
+ℹ pass 2679
+ℹ fail 41
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1

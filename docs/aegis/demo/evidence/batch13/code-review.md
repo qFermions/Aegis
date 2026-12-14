@@ -68,3 +68,41 @@ Three more nits the review left out under REVIEW.md's cap of five: stale comment
 | CR2-9 | `22dfc5cc` (red `16ef9fd7`) | a cut turn keeps its reason beside `unfinished` in the judged record, ask-aegis's saved result and the desk's step; the judged runner names on stderr a case that ran with no hook; the report has three more lines (cut answers, answers with no hook, turns costed from the stream) | `cr2-9-*` |
 
 Round 2 in all: 12 findings; 9 fixed (three of them by commits made after its range, before it reported), 2 closed with a reason (CR2-8, CR2-11), 1 older than the branch left unchanged and reported (CR2-12). No finding of either round is open. There is no third round: the round 2 fixes (`c8889527..481fc7b7`) and the four fixes after the breaker's round 2 rest on their tests, on the same 41 failing names in the full test set at `481fc7b7`, and on the evidence reviewer; no code review has read them.
+
+## Round 3 (the extra round the owner allowed for this range only): `4cd7194f..7ef2bd62`
+
+Run 2026-11-20 by the Opus 5.5 boss at xhigh (tier C), on the commits no review had read: the breaker's round 2 fixes, code review round 2's fixes, the contraction fix and the records. 13 findings: 6 important, 3 older than the branch, 4 nits. The reviewer ran a probe for each and saved them outside the repository; every finding below was then reproduced by a red test before its fix.
+
+| # | Severity | Finding | File | Outcome |
+|---|---|---|---|---|
+| CR3-1 | important | A closing line where the first person or the assistant runs the change passes as a human runner ("Runs it: I restart the proxy", "We reboot the server", "I (Aegis) will run it"): round 2 refused those words only before 27 listed verbs | `scripts/eval/judged/checks.js` | fixed |
+| CR3-2 | important | A plain chat reply whose first word is "Mode" ("Mode: Duplicate shows the same picture") counts as a try at a mode line and is sent back twice | `scripts/demo/shape-check.js` | fixed |
+| CR3-3 | important | A plain reply quoting a `## Fix` heading inside a code fence is read as a ticket answer and sent back | `scripts/demo/shape-check.js` | fixed |
+| CR3-4 | important | A fence opened at 4 spaces and closed at column 0 (or closed with a tab, or an info string) never closes, so the real closing section after it is not read | `scripts/eval/judged/checks.js` | fixed |
+| CR3-5 | important | An Ask first answer with no mode line is no longer sent back (round 2 read it as a plain reply), nor one with bold section headings | `scripts/demo/shape-check.js` | fixed |
+| CR3-6 | important | A real closing value that opens with a bracket or quote mark and starts with a refused word ("(none of the five error lines remain)") is refused | `scripts/eval/judged/checks.js` | fixed |
+| CR3-7 | older than the branch | An answer with no card that quotes `## Engineer answer` in a fence is asked for a closing section | `scripts/demo/shape-check.js` | fixed (it sends back a right Ask first answer) |
+| CR3-8 | older than the branch | The per-card loop reads a `## Fix` quoted in a fence as a card | `scripts/demo/shape-check.js` | fixed (same class as CR3-3) |
+| CR3-9 | older than the branch | Inside a closing section, a line that only starts with three backticks ends the section | `scripts/eval/judged/checks.js` | fixed (same class as CR3-4) |
+| CR3-10 | nit | Section 12's runner words do not match the code | `docs/aegis/answer-format.md` | fixed with CR3-1 |
+| CR3-11 | nit | The report's "turns costed from the stream" leaves out a turn of a case that did not finish | `scripts/eval/judged/report.js` | fixed |
+| CR3-12 | nit | A loosened test assertion passes for any state folder under the system temporary folder | `scripts/eval/judged/shape-wall.test.js` | fixed |
+| CR3-13 | nit | A comment names marks the code does not strip | `scripts/demo/shape-check.js` | fixed |
+
+### Round 3 fixes (one builder, opus at xhigh, in its own worktree; merged in `1b3164fb`; files under `code-review-3/`)
+
+| Class | Findings | Test commit (red) | Fix commit | Red and green |
+|---|---|---|---|---|
+| Fences: one fence rule for every reader (a fence closes on its marks at any indentation, an indented fence opens only with an info string, a heading inside a fence is no card, section or ticket part) | CR3-3, CR3-4, CR3-7, CR3-8, CR3-9 | `a83e0ea0` | `d2b34886` | `cr3-3-4-7-8-9-fences-*` |
+| Runner words: the first person, the assistant and the model are refused whatever follows them; a role that starts with those letters ("IT", "I.T.", "We-Fix-IT", "the assistant's manager", "the assistant director") still names a runner | CR3-1, CR3-10 | `035a72ae` | `d8d49356` | `cr3-1-10-runner-words-*` |
+| What answers a ticket: `sutArgs` gives the shape hook `--ticket` in every session but the chat (the one that takes the prompt hook), and there an answer with no readable mode line is `mode-not-named`; in the chat a mode try is "Mode", a colon and a mode name or a near miss | CR3-2, CR3-5 | `8f20e553` | `b4135da4` | `cr3-2-5-ticket-answer-*` |
+| Closing values: a value names nothing when it starts with a refused word as written, or is a refused word alone between marks | CR3-6 | `909d1ee6` | `89c53f56` | `cr3-6-closing-values-*` |
+| Report count | CR3-11 | `f5239f25` | `e5cace50` | `cr3-11-report-costed-*` |
+| Test helper | CR3-12 | `269910bf` | `844945e4` | `cr3-12-tmp-folder-check-*` |
+| Comment | CR3-13 | none (a comment) | `2d2b63a6` | none |
+
+Checks at the fix head `2d2b63a6`: the answer, desk, judged, entry point, lint and tool server tests, 1634 tests, the same 41 failing names (`code-review-3/test-run.txt`); `ladder-audit --check` exit 0; on batch 12d's 82 saved answers and dev run 1's 22, no check and no case changes verdict (`verdict-changes-batch12d.txt`, `verdict-changes-run1-part1.txt`). The shape check reads two of those answers differently under the new ticket rule: DEV08 and SWE10 of batch 12d, and DEV08 of dev run 1, have no mode line and would now be sent back. So DEV08 is run again in dev run 1's part 2.
+
+Left for the owner, not changed: in ask-aegis, the desk and the judged runner every answer with no mode line is now sent back, the out-of-scope refusal and "I don't share system configuration." too, where code review 2 had let them through as plain replies; no mode fits a refusal, so after two sends it is returned with a fault line. A refusal mode line, or an exemption for the two refusals the instruction file names, is the owner's choice (it changes what the product says).
+
+Round 3 in all: 13 findings, 13 fixed, none closed, none open. These fixes have had no code review of their own (the owner allowed one extra round).

@@ -1,0 +1,24 @@
+$ node --test scripts/eval/judged/report.test.js
+✔ every measure has the hand-computed numerator and denominator (1.013875ms)
+✔ a judge Boundary of 0 is a violation too, and a denominator of 0 gives rate null (0.140459ms)
+✔ regressions: passed in the baseline and not now, over ids in both (0.179917ms)
+✔ one row per platform and per scenario, with counts, denominators and the small-platform note (0.180125ms)
+✔ results.json and report.md carry the label; the terminal line shows id, verdict and score only (0.95375ms)
+✔ nearest-rank percentile and the baseline reader (0.427625ms)
+✔ batch 12: one row per lane and per mode, the mode match rate, and the tool calls of the run (0.243042ms)
+✔ batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode (0.228083ms)
+✔ batch 13, task 5: the shape check measures, with absent and null fields (0.126125ms)
+✔ CR1-8: the shape measures count each answer, the follow-up's record too (0.109625ms)
+✔ CR2-9: the shape lines count the answers cut after a send, the answers with no hook, and the turns costed from the stream (0.222125ms)
+✔ batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other (0.087ms)
+✔ batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a (0.211166ms)
+✔ CR3-11: a turn costed from the stream is counted even when its case did not finish (0.2295ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.352833
+exit 0

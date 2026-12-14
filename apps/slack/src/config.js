@@ -12,13 +12,15 @@
 // link, an IT channel that is a help channel (the internal note would land where the asker reads it), one IT channel, one
 // help channel or one directory file (by its resolved path) for two customers, a directory file or the config file inside
 // a guides folder (by resolved path; a guide search would quote its people), a state folder inside the repository, and a
-// state folder inside or holding a guides folder (a guide search would read the thread records and typed files).
+// state folder inside or holding a guides folder (a guide search would read the thread records and typed files), and
+// one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use.
 
 const fs = require('node:fs');
 const path = require('node:path');
 
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
 const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
+const { PREFIX } = require('./devices.js');
 
 class ConfigError extends Error {
   constructor(message) { super(message); this.name = 'ConfigError'; }
@@ -57,7 +59,11 @@ function checkCustomer(c, i) {
   const dir = c.directory;
   if (!dir || dir.kind !== 'fake' || typeof dir.file !== 'string' || !dir.file) fail(`${at}: directory must be { "kind": "fake", "file": "<path>" }`);
   const devices = c.devices || {};
-  for (const k of ['jamf', 'fleet']) if (devices[k] !== undefined && devices[k] !== null && typeof devices[k] !== 'object') fail(`${at}: devices.${k} must be an object or null`);
+  for (const k of ['jamf', 'fleet']) {
+    if (devices[k] !== undefined && devices[k] !== null && typeof devices[k] !== 'object') fail(`${at}: devices.${k} must be an object or null`);
+    // the shape lookupDevices reads with, checked here too so a config that can read no device never loads (code review r1 F1)
+    if (devices[k] && !PREFIX.test(String(devices[k].envPrefix))) fail(`${at}: devices.${k}.envPrefix must be capital letters, digits and _, ending in _ (CUSTOMER_A_)`);
+  }
   return { id: c.id, teamId: c.teamId, helpChannels: [...c.helpChannels], itChannel: c.itChannel, guidesDir: c.guidesDir, directory: { kind: 'fake', file: dir.file }, devices: { jamf: devices.jamf || null, fleet: devices.fleet || null } };
 }
 
@@ -83,6 +89,13 @@ function loadConfig(file) {
   seen(customers.map((c) => c.itChannel), 'IT channel');
   seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
   seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
+  // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
+  // share a prefix, as their variable names differ
+  for (const k of ['jamf', 'fleet']) {
+    const set = customers.map((c) => c.devices[k]).filter(Boolean);
+    seen(set.map((s) => s.envPrefix), `${k} envPrefix`);
+    seen(set.filter((s) => typeof s.host === 'string').map((s) => s.host.toLowerCase()), `${k} host (letter case aside)`);
+  }
   const help = new Set(customers.flatMap((c) => c.helpChannels));
   for (const c of customers) if (help.has(c.itChannel)) fail(`the IT channel of ${c.id} is also a help channel; the IT note would be posted where the asker reads it`);
   // compared by real path, so a link to another customer's folder counts as that folder

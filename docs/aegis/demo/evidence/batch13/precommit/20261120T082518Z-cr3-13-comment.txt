@@ -1,0 +1,6 @@
+staged for commit "cr3-13-comment" on batch13-cr3-fixes at parent 844945e4:
+M	scripts/demo/shape-check.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

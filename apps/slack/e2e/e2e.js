@@ -4,7 +4,7 @@
 // apps/slack/DESIGN.md). Run: node apps/slack/e2e/e2e.js (CI runs it as its own step; npm run e2e --prefix apps/slack).
 // Not a *.test.js file and in no folder named test: the battery runs every test under the socket tripwire, which
 // refuses loopback too. No model starts (a fake runClaude answers), no token or workspace is real, and loopback-only.js
-// refuses any socket to another host, in this process and in the review.js and main.js children.
+// refuses any socket to another host, in this process and in the review.js, main.js and replay.js children.
 //
 // The app is started as main.js starts it (a bot token, so Bolt calls auth.test), with its Web API client pointed at the
 // fake Slack. Events go in through src/fakes.js's InjectingReceiver. Each check prints PASS or FAIL with its name; the
@@ -30,6 +30,7 @@ const { startFakeSlack } = require('./fake-slack.js');
 const GUARD = path.join(__dirname, 'loopback-only.js');
 const REVIEW = path.join(__dirname, '..', 'src', 'review.js');
 const MAIN = path.join(__dirname, '..', 'src', 'main.js');
+const REPLAY = path.join(__dirname, '..', 'demo', 'replay.js');
 const PNG = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'images', 'one-pixel.png.b64'), 'utf8'), 'base64');
 // a made-up value, not a Slack token: the fake Slack only checks that one is sent
 const TOKEN = 'e2e-fake-' + 'bot-token';
@@ -200,6 +201,27 @@ async function autoPostSwitch(slack, files, tmp) {
   }
 }
 
+// Code review r1 F6: the demo's total budget, run with --fake (src/fakes.js's session, no model), each run in a folder of
+// its own. Wrong implementation it catches: --max-usd read with Number() alone, so "abc" or a missing value (NaN) or
+// Infinity turns the budget off (spent plus a session's cap is never above NaN) and every thread runs a paid session; and
+// a check that refuses every value, so the demo cannot run with a budget at all.
+async function demoBudget(tmp) {
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp' };
+  const notRefused = [];
+  for (const value of [['abc'], ['Infinity'], ['0'], ['-1'], []]) {
+    const out = fs.mkdtempSync(path.join(tmp, 'demo-'));
+    const r = await run(REPLAY, ['--fake', out, '--max-usd', ...value], env, 20000);
+    const wrote = fs.readdirSync(out).length;
+    if (!(r.code === 1 && /--max-usd/.test(r.stderr) && wrote === 0)) notRefused.push(`${value[0] === undefined ? '(no value)' : value[0]}: ${JSON.stringify({ code: r.code, wrote, stdout: r.stdout.slice(-160) })}`);
+  }
+  check('the demo refuses a --max-usd that is not a number above 0 (abc, Infinity, 0, -1, no value) before it starts', notRefused.length === 0, notRefused.join('\n     '));
+  const out = fs.mkdtempSync(path.join(tmp, 'demo-'));
+  // 2 dollars: some sessions run (each fake one costs 0.12) and the rest are skipped, as each would pass the total
+  const ok = await run(REPLAY, ['--fake', out, '--max-usd', '2'], env, 20000);
+  const rows = ok.code === 0 ? JSON.parse(fs.readFileSync(path.join(out, 'rows.json'), 'utf8')) : null;
+  check('the demo runs with --max-usd 2 and skips the sessions that would pass it', Boolean(rows) && rows.sessions.length > 0 && rows.skipped.length > 0, JSON.stringify({ code: ok.code, stderr: ok.stderr.slice(0, 200), sessions: rows && rows.sessions.length, skipped: rows && rows.skipped.length }));
+}
+
 async function main() {
   const watchdog = setTimeout(() => { process.stdout.write('FAIL the run did not finish within 120 seconds\n'); process.exit(1); }, 120000);
   watchdog.unref();
@@ -213,6 +235,8 @@ async function main() {
     await droppedPost(files, drafts);
     process.stdout.write('-- the auto-post switch --\n');
     await autoPostSwitch(slack, files, tmp);
+    process.stdout.write('-- the demo\'s budget --\n');
+    await demoBudget(tmp);
     process.stdout.write('-- what the fake Slack received, in order --\n');
     for (const c of slack.calls) process.stdout.write(`${c.method} ${c.path.replace(/\/files\/.*/, '/files/<id>/<name>')}${c.body && c.body.channel ? ` channel ${c.body.channel}` : ''}${c.body && c.body.thread_ts ? ` thread ${c.body.thread_ts}` : ''}${c.authorization ? ' (with a token)' : ''}${c.body && c.body.text ? `: ${c.body.text.split('\n')[0].slice(0, 70)}` : ''}\n`);
   } catch (e) {

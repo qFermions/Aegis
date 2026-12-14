@@ -1,0 +1,8 @@
+staged for commit "r2o2-fix" on wip/b13-r2fix at parent 7bde35e6:
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/o2-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/time-protect.js
+M	scripts/ask-aegis.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -399,3 +399,71 @@ test('round 2: a first line the mode reader accepts is not sent back as mode-not
   for (const line of ['Mode: Fix card (short)', '## Mode: Fix card', 'Mode - Fix card', 'Shape check: none.']) assert.ok(ids(`${line}\n${body}`).includes('mode-not-named'), line);
   assert.deepEqual(ids(`**Mode: Fix card**\nNo card here, only this line.\n`), ['card-not-found']);
 });
+
+// Code review 3, findings 3, 7 and 8 (CR3-3, CR3-7, CR3-8). EXPECTED DECISION (written before the fix): a heading inside a
+// code fence is quoted text, never a part of the answer, in every reader of the shape check: it makes no reply a ticket
+// answer (3), it makes no answer an Engineer or Incident answer whose closing section is then missing (7), and it opens
+// no Fix card whose words or slots are then counted (8). A fix that drops a real card, a real section or a real ticket
+// part fails the last line of each test.
+// Wrong implementation this catches: the ticket test reading answer.js fixCard, which sees a "## Fix" line inside a fence.
+test('CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer', () => {
+  const reply = 'The card always starts like this:\n\n```markdown\n## Fix\n**What\'s wrong:** one sentence.\n```\n\nThe rest follows the same order.';
+  assert.deepEqual(ids(reply), [], 'a plain reply quoting a card heading');
+  assert.equal(shape.stopDecision(input(reply), null, 1).output, null, 'not sent back');
+  assert.deepEqual(ids(reply.replace('```markdown\n', '').replace('\n```\n', '\n')), ['mode-not-named'], 'a real card heading still makes a ticket answer');
+});
+// Wrong implementation this catches: the closing check's kind taken from the mode reader's shown mode, whose section
+// reader (expert-rules.js sectionOf) has no fence rule.
+test('CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section', () => {
+  const askFirst = 'Mode: Ask first\nWhich exact error does the label server show, and since when?\n\n```text\n## Engineer answer\n```\n';
+  assert.deepEqual(ids(askFirst), [], 'an Ask first answer quoting an Engineer heading');
+  assert.deepEqual(ids(askFirst.replace('Engineer', 'Incident')), [], 'an Ask first answer quoting an Incident heading');
+  assert.deepEqual(ids('Mode: Ask first\nWhich exact error does the label server show, and since when?\n\n## Engineer answer\nx\n'), ['closing-block-missing'], 'a real Engineer section still needs its closing section');
+});
+// Wrong implementation this catches: the per-card loop testing the card heading on every line, inside fences too.
+test('CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted', () => {
+  const eng = read('engineer-right.md');
+  const quotedCard = eng.replace('**Ask next:**', `\`\`\`markdown\n## Fix\n**What's wrong:** ${'word '.repeat(30)}\n\`\`\`\n**Ask next:**`);
+  assert.deepEqual(ids(quotedCard), [], 'an Engineer answer quoting a card template');
+  const quotedLong = eng.replace('**Ask next:**', `\`\`\`markdown\n## Fix\n${'**Do this:** word word word.\n'.repeat(60)}\`\`\`\n**Ask next:**`);
+  assert.deepEqual(ids(quotedLong), [], 'a quoted card over 150 words');
+  assert.deepEqual(ids(eng.replace('**Ask next:**', `## Fix\n**What's wrong:** ${'word '.repeat(30)}\n**Ask next:**`)), ['card-slot-over-budget'], 'a real second card is still read');
+});
+
+// Code review 3, finding 2 (CR3-2). EXPECTED DECISION (written before the fix): a first line tries to name a mode only when
+// "Mode" is followed by a colon and a mode name or a near miss of one (its first word Fix, Engineer, Incident or Ask, in
+// any form after that), or when it imitates the launcher's line; marks before it, backticks and underscores too, do not
+// hide it. A plain reply whose first word is "Mode" is a plain reply. Wrong implementations this catches: the word "Mode"
+// alone counted, so a reply about a display mode is sent back twice; an attempt test so narrow that a near miss of a mode
+// line over a body with no ticket part gets through.
+test('CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is', () => {
+  const replies = ['Mode: Duplicate means the laptop shows the same picture on both screens.', 'Mode 2 of the dock is the one with two screens.', 'mode switching happens when the dock restarts.', '**Mode:** Extend gives each screen its own picture.'];
+  assert.deepEqual(Object.fromEntries(replies.map((r) => [r, { ids: ids(r), sent: sent(shape.stopDecision(input(r), null, 1).output) }])), Object.fromEntries(replies.map((r) => [r, { ids: [], sent: false }])));
+  const body = '\nThe dock needs its newest firmware; the screen then shows the picture again.';
+  const misses = ['Mode: Engineer answer (networking)', 'Mode: Engineering answer', 'Mode: Fix', '**Mode:** Incident', '`Mode: Engineer answer`', '_Mode: Ask first_', '## Mode: Fix card', 'Shape check: none.'];
+  assert.deepEqual(Object.fromEntries(misses.map((l) => [l, ids(`${l}${body}`)])), Object.fromEntries(misses.map((l) => [l, ['mode-not-named']])));
+});
+
+// Code review 3, finding 5 (CR3-5). EXPECTED DECISION (written before the fix): where every answer answers a ticket
+// (ask-aegis, the desk, the judged runner's first turn and follow-up), an answer with no mode line the mode reader reads is
+// mode-not-named whatever it holds: an Ask first question with no mode line, an Engineer answer with a bold section
+// heading, a plain reply. The chat keeps code review 2's rule (finding 1): a plain reply there gets no fault. The hook is
+// told by a flag in its command; the launchers' own check is the ticket check. Wrong implementations this catches: the
+// ticket rule left out (these answers are returned with no mode line and no fault); the ticket rule applied in the chat
+// too (every plain chat reply sent back twice); the flag in the hook's command and not in the launcher's own check.
+const ASK_NO_MODE = 'Which laptop is it, and since when does the screen stay black?';
+const BOLD_SECTION = ENG_NO.replace('Mode: Engineer answer\n## Engineer answer\n', '## **Engineer answer**\n').replace(/```aegis-desk[\s\S]*$/, '');
+test('CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply', () => {
+  const answers = { 'an Ask first question with no mode line': ASK_NO_MODE, 'an Engineer answer with a bold section heading': BOLD_SECTION, ...PLAIN_REPLIES };
+  const read = (ticket) => Object.fromEntries(Object.entries(answers).map(([n, a]) => [n, { ids: shape.shapeFaults(a, ticket ? { ticket } : undefined).map((f) => f.id), sent: sent(shape.stopDecision(input(a), null, 1, ticket ? { ticket } : undefined).output) }]));
+  assert.deepEqual(read(true), Object.fromEntries(Object.keys(answers).map((n) => [n, { ids: ['mode-not-named'], sent: true }])), 'where every answer answers a ticket');
+  assert.deepEqual(read(false), Object.fromEntries(Object.keys(answers).map((n) => [n, { ids: [], sent: false }])), 'in the chat');
+  // the launchers' own check is the ticket check: the fault line names it and the record keeps it
+  const done = shape.finishAnswer({ file: null, answer: ASK_NO_MODE });
+  assert.match(done.answer.split('\n')[0], /^Shape check: .*mode-not-named/);
+  assert.deepEqual(done.shape.left, ['mode-not-named']);
+  // the hook's command carries the flag only when asked
+  const file = path.resolve('/x/aegis-shape-1/state.json');
+  assert.deepEqual(shape.shapeHooks(file, { ticket: true }).Stop[0].hooks[0].args, [shape.HOOK_PATH, file, '--ticket']);
+  assert.deepEqual(shape.shapeHooks(file).Stop[0].hooks[0].args, [shape.HOOK_PATH, file]);
+});

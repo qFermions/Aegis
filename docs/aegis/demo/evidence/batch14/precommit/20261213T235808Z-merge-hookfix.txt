@@ -1,0 +1,27 @@
+staged for commit "merge-hookfix" on wip/batch14-boss at parent 91cc39b5:
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/baseline.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f5-green.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f5-red.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-green.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-red.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/mutation.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/precommit/20261213T235417Z-f5-red.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/precommit/20261213T235452Z-f5-fix.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/precommit/20261213T235511Z-f6-red.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/precommit/20261213T235537Z-f6-fix.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/precommit/20261213T235644Z-dev-suites.txt
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/suites.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/green.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/mutation.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/precommit/20261213T235023Z-test-reporter-red.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/precommit/20261213T235112Z-test-reporter-fix.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/precommit/20261213T235145Z-dev-suites.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/premise.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/red.txt
+A	docs/aegis/demo/evidence/batch14/security-r1/suites.txt
+M	scripts/dev/breaker-bash-hook.js
+M	scripts/dev/worker-agents.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

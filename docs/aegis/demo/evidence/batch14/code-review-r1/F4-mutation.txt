@@ -1,0 +1,18 @@
+mutation 1: the temporary folders compared in their given form only (flatMap gives path.resolve(d) alone)
+1
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.472834ms)
+ℹ pass 11
+ℹ fail 1
+✖ failing tests:
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.472834ms)
+  AssertionError [ERR_ASSERTION]: /private/var/folders/7k/7l8yml8s0vb6d0g58ttx0kzh0000gn/T
+
+mutation 2: the results folder compared in its given form only (for (const form of [abs]))
+2
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.5825ms)
+ℹ pass 11
+ℹ fail 1
+✖ failing tests:
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.5825ms)
+  AssertionError [ERR_ASSERTION]: /var/folders/7k/7l8yml8s0vb6d0g58ttx0kzh0000gn/T/aegis-replay-test-wXbRt9/link-to-tmp
+note on mutation 2: the sed matched the same line in outsideRepo() too (2 lines changed); the failing case is the link to the temporary folder, which is outside the repository in both forms, so the failure is checkResultsDir's given-form-only check. The fixed file was restored after each mutation.

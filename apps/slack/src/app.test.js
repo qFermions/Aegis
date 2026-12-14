@@ -530,3 +530,62 @@ test('the draft holds its contract checks by letter; an answer that passes them 
   assert.deepEqual(b.checks.b, ['it has a list']);
   assert.ok(b.problems.includes('reply (b): it has a list') && b.problems.includes('it-note (f): has no "Prevention:" part'), b.problems.join(' / '));
 });
+
+// Code review r1 F2. Wrong implementation it catches: a thread reply posted with "Also send to channel" (subtype
+// thread_broadcast) dropped as any other subtype, so the asker's follow-up gets no draft; one taken as a top-level message,
+// so a reply opens a new thread; and one by another person run as the asker's.
+test('a reply also sent to the channel (thread_broadcast) continues its thread as any reply does', async () => {
+  const w = world();
+  const root = '1700004000.000100';
+  const key = threadKey({ teamId: TEAM_A, channel: 'C0HELPA', threadTs: root });
+  const broadcast = (fields) => messageBody(TEAM_A, { channel: 'C0HELPA', subtype: 'thread_broadcast', root: { ts: root, thread_ts: root, user: 'U0ASKER' }, ...fields });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: root, text: 'My printer will not print.' }));
+  await w.receiver.send(broadcast({ ts: '1700004010.000100', thread_ts: root, text: 'It still does not print.' }));
+  assert.equal(w.runClaude.calls.length, 2, 'the broadcast reply ran a session');
+  assert.ok(w.runClaude.calls[1].prompt.includes('--- Earlier message 1 of 1, from the asker ---\n| My printer will not print.'), w.runClaude.calls[1].prompt);
+  // with no thread_ts of its own, its root's (@slack/types marks the event's optional and the root's required)
+  await w.receiver.send(broadcast({ ts: '1700004020.000100', text: 'Nothing prints at all.' }));
+  assert.equal(w.runClaude.calls.length, 3);
+  assert.deepEqual(w.outbox.list().map((d) => d.threadKey), [key, key, key]);
+  // by another person: kept as data, no session; with no thread at all: nothing
+  await w.receiver.send(broadcast({ ts: '1700004030.000100', thread_ts: root, text: 'I restarted the spooler.', user: 'U0TECH' }));
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', subtype: 'thread_broadcast', ts: '1700004040.000100', text: 'a broadcast with no thread' }));
+  assert.equal(w.runClaude.calls.length, 3);
+  assert.equal(w.outbox.list().length, 3);
+  assert.deepEqual(w.threads.get(key).messages.map((m) => [m.user, m.text]), [['U0ASKER', 'My printer will not print.'], ['U0ASKER', 'It still does not print.'], ['U0ASKER', 'Nothing prints at all.'], ['U0TECH', 'I restarted the spooler.']]);
+  assert.deepEqual(w.adapters.calls.lookups.map((c) => c.slackUserId), ['U0ASKER', 'U0ASKER', 'U0ASKER']);
+});
+
+// Code review r1 F4. Wrong implementation it catches: an auto post whose IT note failed after the reply went out marked
+// posted with nothing said, so no person learns the IT team never got the note; or a warning that names neither the
+// draft nor the channel the note was for.
+test('an auto post whose IT note failed is marked posted and logged with the draft and the IT channel', async () => {
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), deps: { poster: fakePoster({ failOn: 2 }) } });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700005000.000100', text: 'My printer will not print.' }));
+  const [d] = w.outbox.list();
+  assert.equal(d.status, 'posted', 'the reply went out');
+  assert.match(d.history.at(-1).result.noteError, /fake post failure/);
+  const warned = w.logger.said.filter(([level]) => level === 'warn').map(([, text]) => text);
+  assert.ok(warned.some((t) => t.includes(d.id) && t.includes('C0ITA') && /IT note/.test(t)), JSON.stringify(w.logger.said));
+});
+
+// Code review r1 F8. Wrong implementation it catches: a failure after the draft was posted and marked posted (the thread
+// record's write) logged as "was not auto-posted ... waits in the outbox for a person", so a person reading the log posts
+// the reply again by hand; and that failure leaving the draft unmarked or its lock in place.
+test('an auto post whose thread record fails after the post is logged as posted, with only the record failed', async () => {
+  const real = ThreadStore.prototype.appendPosted;
+  ThreadStore.prototype.appendPosted = () => { throw new Error('fake disk full'); };
+  try {
+    const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)) });
+    await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700006000.000100', text: 'My printer will not print.' }));
+    const [d] = w.outbox.list();
+    assert.equal(w.poster.calls.length, 2, 'the reply and the IT note went out');
+    assert.equal(d.status, 'posted');
+    assert.ok(!fs.existsSync(path.join(w.config.stateDir, 'outbox', `${d.id}.posting`)), 'the lock went');
+    const warned = w.logger.said.filter(([level]) => level === 'warn').map(([, text]) => text);
+    assert.ok(!warned.some((t) => /not auto-posted|waits in the outbox/.test(t)), JSON.stringify(warned));
+    assert.ok(warned.some((t) => t.includes(d.id) && /auto-posted/.test(t) && /thread record/.test(t) && /fake disk full/.test(t)), JSON.stringify(warned));
+  } finally {
+    ThreadStore.prototype.appendPosted = real;
+  }
+});

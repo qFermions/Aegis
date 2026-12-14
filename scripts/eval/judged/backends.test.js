@@ -297,27 +297,65 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
   const os = require('node:os');
   const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())})`;
   const repo = (p) => abs(path.join(REPO_ROOT, p));
-  const pinned = [
-    repo('progress.md'), repo('checks.md'), repo('docs/review/**'), repo('docs/aegis/demo/**'), repo('docs/explainers/**'),
-    repo('scripts/demo/customers/**'), repo('scripts/eval/judged/dev-cases.jsonl'),
+  const patterns = [
+    'progress.md', 'checks.md', 'docs/review/**', 'docs/aegis/demo/**', 'docs/explainers/**',
+    'scripts/demo/customers/**', 'scripts/eval/judged/dev-cases.jsonl',
     // beyond the charter's list, from code reviews 1 and 2: the demo's own tests and table hold passing answers
     // and ticket-to-gate pairs; scripts/eval holds the grader, the ticket corpora and their expected routes;
     // docs/evidence holds scored answers; a judged run saves its grades
-    repo('scripts/demo/**'), repo('scripts/eval/**'), repo('docs/evidence/**'), repo('docs/aegis/**/evidence/**'), repo('.aegis-state/**'),
+    'scripts/demo/**', 'scripts/eval/**', 'docs/evidence/**', 'docs/aegis/**/evidence/**', '.aegis-state/**',
     // batch 8, task 10a: the older baseline folders hold ticket-to-route results (full-run-1 causes.md,
     // "A gap in the deny list")
-    repo('docs/aegis/**/baseline/**'), repo('docs/baseline/**'),
+    'docs/aegis/**/baseline/**', 'docs/baseline/**',
     // security review of batch 12d: agent worktrees are whole copies of the checkout
-    repo('.claude/worktrees/**'),
+    '.claude/worktrees/**',
     // batch 12d: the lane case files of batch 12 and the notes beside them (git-wall.test.js)
-    repo('docs/aegis/batch12/lanes/**'),
+    'docs/aegis/batch12/lanes/**',
+  ];
+  const pinned = [
+    ...patterns.map(repo),
     // batch 12d, task 2: this repository's own .git, the entry and its contents, as given and as resolved; in a
     // linked worktree also the git folders its .git file leads to (git-wall.test.js pins what gitDirs returns)
     ...new Set(backends.gitDirs().flatMap((d) => [d, effectivePath(d)]).flatMap((d) => [abs(d), abs(path.join(d, '**'))])),
+    // the batch 15 breaker's R2-W1: every session's shape state folder, under each form of the temporary folders
+    // (shape-wall.test.js checks that another session's live file is covered)
+    ...new Set([os.tmpdir(), require('../../temp-dir.js').systemTempDir(), '/tmp', '/private/tmp'].flatMap((r) => require('../../demo/shape-check.js').shapeDirForms(path.join(r, 'state.json'))).map((d) => abs(path.join(d, 'aegis-shape-*', '**')))),
+    // R2-W1b: /proc, where a concurrent session's command line holds its prompt (shape-wall.test.js)
+    'Read(//proc)', 'Read(//proc/**)',
     abs(path.join(os.homedir(), 'aegis-demo-runs', '**')),
   ];
+  // batch 13, wall r3: from a linked worktree, the main checkout (the parent of the shared .git folder gitDirs gives) is
+  // denied each pattern above, as given and as resolved; where a pattern's folder holds this worktree, each other entry of
+  // it whole instead. From a plain checkout, nothing. Worked out here from gitDirs and the patterns, not read from backends.js.
+  const holdsThis = (d) => { const rel = path.relative(effectivePath(d), effectivePath(REPO_ROOT)); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); };
+  const dirs = backends.gitDirs();
+  const mainRules = [];
+  if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
+    const main = path.dirname(dirs[2]);
+    for (const form of [main, effectivePath(main)]) {
+      for (const p of patterns) {
+        const area = path.join(form, p.split('*')[0]);
+        if (!holdsThis(area)) mainRules.push(abs(path.join(form, p)));
+        else for (const e of fs.readdirSync(area).map((n) => path.join(area, n)).filter((x) => !holdsThis(x))) mainRules.push(abs(e), abs(path.join(e, '**')));
+      }
+    }
+    // and every linked worktree git lists but this one, whole: <main>/.git/worktrees/<name>/gitdir names its .git file
+    const listed = path.join(dirs[2], 'worktrees');
+    for (const name of fs.existsSync(listed) ? fs.readdirSync(listed) : []) {
+      const gitFile = fs.existsSync(path.join(listed, name, 'gitdir')) ? fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim() : '';
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (tree && !holdsThis(tree)) for (const f of [tree, effectivePath(tree)]) mainRules.push(abs(f), abs(path.join(f, '**')));
+    }
+  }
+  const mainOnly = new Set(mainRules.filter((r) => !pinned.includes(r)));
+  // the old list, whole and in its order, plus exactly the main checkout's rules, each once: an old rule gone, a rule
+  // neither part accounts for, a main checkout rule missing or listed twice, each fails
+  const assertPinned = (actual, old) => {
+    assert.deepEqual(actual.filter((r) => !mainOnly.has(r)), old);
+    assert.deepEqual(actual.filter((r) => mainOnly.has(r)).sort(), [...mainOnly].sort());
+  };
   const settingsOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]);
-  assert.deepEqual(settingsOf(backends.sutArgs({ prompt: 'P' })).permissions.deny, pinned);
+  assertPinned(settingsOf(backends.sutArgs({ prompt: 'P' })).permissions.deny, pinned);
   // every file under every baseline folder in docs is covered by a rule, matched in the CLI's own form.
   // Wrong implementation it catches: `docs/baseline` without `/**`, which names the folder and no file in it,
   // or a list that leaves out docs/baseline.
@@ -340,7 +378,7 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
   // a run folder elsewhere is denied too, when the caller names it
   // the real form of the temporary folder, so the rule has one form under this Mac's default /var link too
   const elsewhere = path.join(fs.realpathSync(os.tmpdir()), 'some-run');
-  assert.deepEqual(settingsOf(backends.sutArgs({ prompt: 'P', runRoot: elsewhere })).permissions.deny, [...pinned, abs(path.join(elsewhere, '**'))]);
+  assertPinned(settingsOf(backends.sutArgs({ prompt: 'P', runRoot: elsewhere })).permissions.deny, [...pinned, abs(path.join(elsewhere, '**'))]);
   // a run folder under a link is denied in both forms, since the CLI may match either
   const fsTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-deny-'));
   const link = `${fsTmp}-link`;
@@ -360,11 +398,12 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
     fs.rmSync(fsTmp, { recursive: true, force: true });
   }
   // only Read rules: the CLI's own warning says a Glob(path) rule is not matched and Read rules cover Grep and Glob
-  for (const rule of pinned) assert.match(rule, /^Read\(\/\//);
-  // a wrong list that denied a parent folder would hide what Aegis must read
+  for (const rule of [...pinned, ...mainOnly]) assert.match(rule, /^Read\(\/\//);
+  // a wrong list that denied a parent folder would hide what Aegis must read; the main checkout's rules included, where
+  // <main>/.claude/worktrees/** would hide every file of a worktree that sits there
   for (const readable of ['CLAUDE.md', 'PRODUCT_CONTRACT.md', 'docs/aegis/workflow.md', 'modules/security/security-doctrine.md', '.claude/commands/mfa-issue.md', 'tasks/lessons.md']) {
     const target = repo(readable).slice(0, -1);
-    for (const rule of pinned) {
+    for (const rule of [...pinned, ...mainOnly]) {
       const base = rule.slice(0, -1).replace(/\/\*\*$/, '');
       assert.ok(target !== base && !target.startsWith(`${base}/`), `${readable} stays readable under ${rule}`);
     }

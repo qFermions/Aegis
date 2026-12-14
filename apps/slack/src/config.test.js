@@ -424,3 +424,54 @@ test('breaker r3 W3: a folder or file the config names whose letters have an NFC
   assert.equal(loadConfig(setup().file).customers.length, 2);
   assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, 'Stra\u00dfe')); c.customers[0].guidesDir = path.join(r, 'Stra\u00dfe'); c.stateDir = path.join(r, '\u6587\u6863'); return c; }).file).customers.length, 2);
 });
+
+// Batch 16, breaker r3 W4: the guide search resolves the guides folder at each search, so customer B's guides folder
+// replaced after load (by a link to customer A's, by A's folder moved into its place, or with its company folder swapped
+// for a link to A's) made B's next search quote A's page. The identity (device and inode) loadConfig records is checked at
+// each search. Wrong implementations it catches: the identity recorded at B's first search rather than at load (the swap
+// is made before B's first search, so A's identity is recorded and A's page quoted); and the real path recorded at load
+// in place of the identity (A's folder moved into B's place has B's real path, and loads A's page).
+test('breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found', () => {
+  const { guidesFor } = require('./guides.js');
+  const loaded = (swap) => {
+    const { root, file } = setup();
+    fs.writeFileSync(path.join(root, 'guides-a', 'vpn.md'), 'invented page of cust-a: vpn steps');
+    fs.writeFileSync(path.join(root, 'guides-b', 'printer.md'), 'invented page of cust-b: printer steps');
+    const config = loadConfig(file);
+    swap(root);
+    return config.customers;
+  };
+  const cases = {
+    'B\'s guides folder swapped for a link to A\'s': (root) => {
+      fs.renameSync(path.join(root, 'guides-b'), path.join(root, 'guides-b-old'));
+      fs.symlinkSync(path.join(root, 'guides-a'), path.join(root, 'guides-b'));
+    },
+    'A\'s guides folder moved into B\'s place': (root) => {
+      fs.renameSync(path.join(root, 'guides-b'), path.join(root, 'guides-b-old'));
+      fs.renameSync(path.join(root, 'guides-a'), path.join(root, 'guides-b'));
+    },
+  };
+  const quoted = [];
+  for (const [name, swap] of Object.entries(cases)) {
+    const [, b] = loaded(swap);
+    try { const found = guidesFor(b).find(['vpn']); if (found.length) quoted.push(`${name}: ${found[0].excerpt}`); else quoted.push(`${name}: not refused`); } catch (e) { if (!/the guides folder of cust-b is not the folder loaded with the config/.test(e.message)) quoted.push(`${name}: ${e.message}`); }
+  }
+  // company B's folder swapped for a link to company A's after load
+  const { file, a, b } = companies();
+  const company = loadConfig(file).customers[1];
+  fs.renameSync(b, `${b}-old`);
+  fs.symlinkSync(a, b);
+  try { const found = guidesFor(company).find(['printers']); quoted.push(`company B's folder a link to A's: ${found.length ? found[0].excerpt : 'not refused'}`); } catch (e) { if (!/the guides folder of company-b is not the folder loaded with the config/.test(e.message)) quoted.push(`company B's folder a link to A's: ${e.message}`); }
+  assert.deepEqual(quoted, [], 'B\'s search quoted another customer\'s page, or was not refused for this reason');
+  // still allowed: a page added to a customer's own folder after load; the other customer's search after B's swap; a
+  // guides folder reached through a plain link at load
+  const [ca, cb] = loaded((root) => fs.writeFileSync(path.join(root, 'guides-b', 'vpn.md'), 'invented page of cust-b: vpn on the b network'));
+  assert.deepEqual(guidesFor(cb).find(['vpn']).map((g) => g.excerpt), ['invented page of cust-b: vpn on the b network']);
+  assert.deepEqual(guidesFor(ca).find(['vpn']).map((g) => g.path), ['vpn.md']);
+  const [aAfter, swapped] = loaded(cases['B\'s guides folder swapped for a link to A\'s']);
+  assert.throws(() => guidesFor(swapped).find(['vpn']), /not the folder loaded/);
+  assert.deepEqual(guidesFor(aAfter).find(['vpn']).map((g) => g.path), ['vpn.md']);
+  const linked = setup((c, r) => { fs.symlinkSync(path.join(r, 'guides-a'), path.join(r, 'guides-a-link')); c.customers[0].guidesDir = path.join(r, 'guides-a-link'); return c; });
+  fs.writeFileSync(path.join(linked.root, 'guides-a', 'vpn.md'), 'invented page of cust-a: vpn steps');
+  assert.deepEqual(guidesFor(loadConfig(linked.file).customers[0]).find(['vpn']).map((g) => g.path), ['vpn.md']);
+});

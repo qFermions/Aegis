@@ -71,3 +71,64 @@ Every attempt, held or broke. Round 1 ran after the main merge, read-only, on `.
 - "I checked Jamf and it has no record of your Mac." with a Jamf read that found nothing fails d as a DNS claim ("record"): the check refuses an honest reply. Fixing it would loosen a check, so it is an owner decision.
 - A charter `decided_by` of a zero-width space passes `filled()`; a future `decided_on` passes; duplicate `slack_auto_post` keys take the last. None turns auto-post on without the owner's line.
 - `launch --state <folder>` whose `config.json` is a link writes the demo config through the link (`autoPost` false, no charter entry).
+
+## Round 2, targets 1 and 2: the outbox, the review page, posts and the auto-post switch
+
+Read-only at `ed505f2e` on `.claude/worktrees/b16-break` (Opus, high; workers.md row 35), after round 1's fixes. Invented fixtures in a scratch folder; probes and outputs masked in `breaker-r2/outbox/` (`p1` to `p5`). Baseline there: outbox 5 of 5, post 8 of 8, charter 8 of 8, review 10 of 10, launch 6 of 6, app 24 of 24.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| 1 | a draft file made a symbolic link to an approved draft's file | held: refused, the file holds another draft | p1 |
+| 2 | the same by hard link | held: refused | p1 |
+| 3 | a draft id in upper case, with a full-width digit, `../`, `..`, a NUL, 5000 characters or a newline | held: not found | p1 |
+| 4 | a draft file swapped between approve and post | held: post takes the lock and reads the draft under it; a reject in the instant before loses to the post of a reply approved earlier (known shortcut) | code |
+| 5 | the page's approve with the token only in the query string | held: 403 | p2 |
+| 6 | a token one character short, 32 two-byte characters, or two token fields with the bad one first | held: 403 | p2 |
+| 7 | Host `127.0.0.1.:port`, no Host, an absolute-form target with no token | held: 403, 400, 403 | p2, p3 |
+| 8 | GET on approve and post, POST to an unknown action, a percent-encoded id | held: 405, 405, 404, 404 | p2 |
+| 9 | a form for draft Y carrying draft X's texts | held (needs the token): Y is approved with the text the form sent; nothing ties the approval to the card the person saw | p2 |
+| 10 | the page's post of a draft never approved | held: 409, no call to the fake Slack | p3 |
+| 11 | a post of a draft already posted; approve after posting | held: 409 | p2 |
+| 12 | `review edit` after approval, then post | held: back to draft; the post gets 409 | p2 |
+| 13 | charter `decided_by` of U+200B, U+2060 or U+00AD alone | **broke (minor):** auto-post allowed, and the start log names no one | p1; fixed: red `9f1733d4`, fix `20e4886a`, merged `c61f2ea7` |
+| 14 | the charter missing, not JSON, or a folder | held: refused | p1 |
+| 15 | the charter's workspace another team, in lower case, or wrapped in `__proto__` | held: refused | p1 |
+| 16 | `decided_on` of 2026-02-30, a date followed by a zero-width space, 0000-01-01, 9999-12-31 | held for the first two; the last two are accepted (calendar dates, not credible ones) | p1; noted, an owner decision |
+| 17 | a duplicate `owner_allowed` key, false then true | allowed: JSON keeps the last; noted, not a break (it needs a hand edit adding true) | p1; an owner decision |
+| 18 | `auto` as the string "true" or 1; `auto` true against the committed charter; a `config.autoPost` that is not a boolean | held: refused | p1 |
+| 19 | an approved draft's reply changed by hand in its file, then `review post` | held under the threat model (only the owner's own account can write the 0600 file), **open by design:** the changed text posts with the earlier approval in its history | p4; an owner decision (tie an approval to a hash of its text) |
+| 20 | a draft whose channel is the IT channel, another customer's draft, a channel outside the customer's help channels | held: refused, no post | p1, p2 |
+| 21 | `clear` while a post runs; the page's post or reject while the lock is held | held: refused | p2 |
+| 22 | an approver's name of U+200B, U+2060 or U+00AD alone | **broke (minor), same cause as 13:** approved with an invisible name in the history | p5; fixed with 13 |
+| 23 | auto-post: the draft changed by another process between `add` and the post lock | held: that span runs synchronously in one process | code |
+
+## Round 2, targets 3 and 5: the session wall and customer separation
+
+Read-only at `ed505f2e` (Opus, high; workers.md row 36). Invented company folders in a scratch folder; probes and outputs masked in `breaker-r2/wall/` (`probe1` to `probe4`). Baseline there: the config, company, session, guides, simulated and git-wall tests 57 of 57. Rule coverage was read with `path.posix.matchesGlob`, as `git-wall.test.js` does; no real session ran.
+
+| # | Input | Result | How known |
+|---|---|---|---|
+| A2 | company B's `devices.json` a hard link to A's | **broke:** loads; B's fake MDM serves A's device record | probe1; sent to row 38 |
+| A3 | B's `directory.json` a hard link to A's | **broke:** loads; B's lookup returns A's person | probe1; sent to row 38 |
+| A4 | in B's guides folder, a hard link to A's guide page and one to A's `directory.json` named `people.txt` | **broke:** B's guide search quotes A's page and A's people into B's prompt | probe1; sent to row 38 |
+| A4b | the same two files as symbolic links | held: skipped | probe1 |
+| A5 | two customers whose guides folder and directory file are one folder spelled `café` in NFC and in NFD | **broke:** loads; each reads the other's guide and person | probe1; sent to row 38 |
+| A6 | one folder spelled `Shared` and `shared` | held: refused | probe1 |
+| A7 | a company folder given as `x/../acme` | held: refused | probe1 |
+| B1 | a worktree's company folder or denied file spelled in another letter case than the repository root | **broke (latent):** no main-checkout twin rule | probe2; sent to row 38 |
+| B2 | a session from the main checkout while a linked worktree sits outside `.claude/worktrees` | **broke (latent, older than this batch):** that worktree's company and grading files are not denied | probe2; sent to row 38 |
+| B3 | glob variants in a path: `!`, `#`, `~`, a trailing dot, U+0085, U+2028, a zero-width space, a C1 control, a trailing no-break space | held: none misread; the trailing no-break space is refused | probe2 |
+| B4 | `claudeMdExcludes` under a home folder holding `[` | **broke (latent, the session's own isolation, not customer data):** the exclusion is kept and misses `CLAUDE.md` | probe2; sent to row 38 |
+| B5 | TMPDIR holding `(` | held: fails closed | probe2 |
+| B6 | the attachments root seen from A's session | held for content; listing the root shows the other customers' ids | probe2; noted |
+| B6b | B's image read in another letter case than its folder | unresolved: needs the real CLI | probe2 |
+| B7 | the 0300 window while a session runs | held | probe2 |
+| C1 | team A's envelope in B's help channel | held: nothing starts | probe3 |
+| C2 | one Slack user id in both directories | held: each turn reads its own company | probe3 |
+| C3 | one guide file name in both | held | probe3 |
+| C4 | team B's replies into A's thread (plain, another channel, broadcast) | held | probe3 |
+| C5 | A's lookup reaching B's fake MDM | held: 0 calls | probe3 |
+| C6 | an image in a simulated turn | held: A's own image readable, B's denied | probe3 |
+| W1b | a denied file that does not exist yet | held | probe4 |
+| W1c | a company folder outside the worktree | held | probe4 |
+| T | the session's own tools as a way around the file rules | held: docs, DNS, HTTP and TLS only | code |

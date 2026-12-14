@@ -77,3 +77,17 @@ freed. Both membership checks use a Set: the same sentences, so nothing changes 
 the K7c fix (K7c-corpus.txt, K7c-corpus-extra.txt): 0 in every section, the eight demo drafts unchanged; the 95-row probe
 (K7c-probe.txt) is identical to probe-after.txt below its header. The test's red was amended once (f51056b7): with one
 2 s limit the fixed lines row took 1.7 s of CPU when the Mac was busy; the rows now have 6 s and 3 s limits.
+
+K11 (breaker round 4, #15 and #16; K11-red.txt, K11-red2.txt, K11-green.txt, K11-wrong.txt, K11-probe-r4.txt): a
+not-found freed the whole sentence, so a clause beside it that states what the read found went unchecked. The sentence
+is now split where claims.js splits clauses (SPLIT_REASON) and at "and" before a no-word ("... as enrolled and did not
+show it ..."); a clause is held to the log unless it is itself a not-found, a "so" clause right after one (its
+consequence: "..., so it is not managed yet"), or a clause that only says a read was made, in every form, stating nothing
+it found ("I looked you up in the directory"). The old refusal stands as it was, so nothing is freed. From e3f3594c to
+the K11 fix (K11-corpus.txt, K11-corpus-extra.txt): newly refused 0 and newly passed 0 in every section, the eight demo
+drafts unchanged against their own logs; two lines refused both ways gain this reason under the "every read found
+nothing" log ("The directory lookup found the asker's account but no devices ...", a found-claim under that log, and a
+measures.md line). The 95-row probe (K11-probe.txt) is identical to K7c-probe.txt below its header; the round 4 probe
+goes from 20 to 18 not as wanted (#15 and #16 held; #21 and #22, the same lines with a Jamf read that found the Mac,
+still pass). The red was amended once (1e0822d9) with controls a first fix failed: it held "I looked you up in the
+directory" beside "found no account", which the suites caught (an existing test) and the corpus did not.

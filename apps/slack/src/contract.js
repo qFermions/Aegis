@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -89,6 +89,12 @@ const NOT_FOUND = { test: (s) => {
   return false;
 } };
 
+// breaker round 4, K11: a not-found frees only its own clause; the clauses are claims.js's finest split, and "and" before a
+// no-word ("... as enrolled and did not show it ..."); a "so" clause right after it is its consequence ("..., so it is
+// not managed yet") and a clause that only says a read was made states nothing found (claims.js readOnly); any other
+// clause that claims a read is still held to the log
+const CLAUSE = new RegExp(`${SPLIT_REASON.source}|\\s+and\\s+(?=(?:\\w+\\s+)?(?:no|not|never)\\b|\\w+n't\\b)`);
+
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
@@ -100,7 +106,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
     const notRun = lookupClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {

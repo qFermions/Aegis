@@ -374,3 +374,18 @@ test('(d1) breaker r1 C3: an account or password state in a contraction or with 
     assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
   }
 });
+
+// Here, not in claims.test.js: "Jamf has no record ..." passes only through replyChecks, which lets a found-nothing read
+// back a sentence that says so. Catches: "turned up" read as a report with no guard for "turned up nothing", which no
+// found-nothing wording covers, so that honest sentence fails; and the old verb list, with no "turned up" or "agrees".
+test('(d1) breaker r1 C5: a found record claimed through "turned up" or "agrees" fails d when the Jamf read found nothing; saying it found nothing passes', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf turned up your Mac under your name.', 'You said your laptop is enrolled, and Jamf agrees.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.equal(r.d.length, 1, `${s}\n${JSON.stringify(r)}`);
+    assert.match(r.d[0], /read found nothing/, s);
+  }
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf holds no computer for your serial.', 'Jamf turned up nothing for your serial.']) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
+  }
+});

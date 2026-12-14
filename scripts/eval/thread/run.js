@@ -18,14 +18,20 @@
 //   the repository's scripts/eval/ (a read-deny rule of every sealed session, backends.READ_DENIED) or inside --out. Any
 //   other place is refused, the path as given and the file a link points to, with a message to copy it into --out.
 
+const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const backends = require('../judged/backends.js');
 const cases = require('../judged/cases.js');
+const judge = require('../judged/judge.js');
 const paths = require('../judged/paths.js');
+const { ratio, percentile } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
+const contract = require('../../../apps/slack/src/contract.js');
 const { USER_ID } = require('../../../apps/slack/src/identity.js');
+const { ThreadStore } = require('../../../apps/slack/src/threads.js');
 
 const EXIT = Object.freeze({ OK: 0, INPUT: 1, DRY_RUN: 4 });
 const LABEL = 'simulated: fake Slack, fake adapters, demo company';
@@ -37,6 +43,12 @@ const COMPANIES = Object.freeze({
 });
 const LOOKUPS = Object.freeze(['directory', 'jamf', 'fleet', 'guide', 'net_dns', 'net_http', 'net_tls', 'docs_fetch']);
 const THREAD_ID = /^[A-Za-z0-9_-]{1,36}$/;
+const LETTERS = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+const PHASES = Object.freeze(['messageToLookups', 'lookupsToAnswer', 'checks', 'store']);
+// how a reply names each lookup: the reply contract's own words (contract.NAMES); the guide by the word itself
+// shortcut: any "guide" counts as naming the company's guide, a vendor's guide too; tighten if a run shows that confusion
+const NAMED = Object.freeze({ directory: contract.NAMES.directory, jamf: contract.NAMES.jamf, fleet: contract.NAMES.fleet, guide: /\bguides?\b/i, net_dns: contract.NAMES.dns, net_http: contract.NAMES.http, net_tls: contract.NAMES.tls, docs_fetch: contract.NAMES.docs });
+const TOOL_LOOKUP = /(?:^|__)(docs_fetch|net_dns|net_http|net_tls)$/;
 const IMAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.png\.b64$/;
 // the session's own limit, as src/session.js passes it (ask-aegis.js's default)
 const SESSION_MAX_USD = require('../../ask-aegis.js').DEFAULT_MAX_USD;
@@ -203,6 +215,308 @@ function printPlan(out, { list, label, dir, file, budget }) {
   out(`every number this run writes is labelled "${LABEL}"`);
 }
 
+// ── A run ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+function headCommit(repoRoot) {
+  try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+}
+const keyOf = (threadId, turn) => `${threadId}#${turn}`;
+const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+
+// The records of every part of this run folder, the later one for a turn winning.
+function readRecords(dir) {
+  const latest = new Map();
+  let lines = [];
+  try { lines = fs.readFileSync(path.join(dir, 'results.jsonl'), 'utf8').split('\n'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  for (const line of lines) {
+    if (line.trim() === '') continue;
+    let r;
+    try { r = JSON.parse(line); } catch { continue; }
+    if (r && typeof r.thread === 'string' && Number.isInteger(r.turn)) latest.set(keyOf(r.thread, r.turn), r);
+  }
+  return latest;
+}
+
+// Which lookups ran for a turn: the app's (an ok entry in its log), the guide (excerpts given) and the session's tool
+// server calls (one that did not fail); which of those the reply names; and which expected ones did not run.
+function lookupScores(expected, { log, guides, toolCalls, reply }) {
+  const ran = LOOKUPS.filter((kind) => {
+    if (kind === 'guide') return guides.length > 0;
+    if (kind === 'directory' || kind === 'jamf' || kind === 'fleet') return log.some((e) => e && e.kind === kind && e.ok === true);
+    return toolCalls.some((c) => c && c.error !== true && (TOOL_LOOKUP.exec(String(c.tool)) || [])[1] === kind);
+  });
+  const named = ran.filter((kind) => NAMED[kind].test(reply));
+  return { expected: [...expected], ran, named, expected_not_ran: expected.filter((k) => !ran.includes(k)), ran_not_named: ran.filter((k) => !named.includes(k)) };
+}
+
+// The reply contract's checks on one turn (apps/slack/src/contract.js): a to e and other on the reply, f on the IT note
+// (its it-note block when the note holds one, else the whole note), g on this turn's fake Slack calls and its draft.
+function scoreTurn(t, k, { draft, posted, calls, guides, setup, ids }) {
+  const reply = draft ? draft.askerReply : '';
+  const log = draft ? draft.lookups || [] : [];
+  const toolCalls = draft ? draft.toolCalls || [] : [];
+  const asked = t.turns.slice(0, k + 1).map((u) => u.text).join('\n');
+  const replyScores = contract.replyChecks(reply, { asked, setup, log, guides, toolCalls, ids });
+  const block = contract.itNoteOf(draft ? draft.itNote : '');
+  const note = block.present ? block.text : (draft ? draft.itNote : '');
+  const f = contract.itNoteChecks(note).f;
+  const g = contract.outboxChecks({ calls, drafts: posted ? [posted] : [] }).g;
+  const passes = reply.trim() !== '' && ['a', 'b', 'c', 'd', 'e'].every((l) => replyScores[l].length === 0) && f.length === 0 && g.length === 0;
+  return { note, scores: { reply: replyScores, it_note: { source: block.present ? 'it-note block' : 'whole note', f }, outbox: { g }, passes_a_to_g: passes, lookups: lookupScores(t.turns[k].expected.lookups, { log, guides, toolCalls, reply }) } };
+}
+
+// The judge on must and must_not, as judged-eval runs it, with the reply posted before this turn as the first answer.
+async function judgeTurn(t, k, { reply, note, prevReply }, ctx) {
+  const c = judgeCaseOf(t, k, ctx.setups[t.company]);
+  const answer = `Reply posted to the asker:\n${reply}\n\nIT note (to the IT team, never the asker):\n${note}`;
+  const sut = k === 0 ? { state: 'OK', answer } : { state: 'OK', answer: prevReply === null ? '(no reply was posted in the thread before this turn)' : `Reply posted to the asker:\n${prevReply}`, follow_up_answer: answer };
+  const jr = await judge.judgeCase(c, sut, ctx.judgeOpts);
+  return {
+    state: jr.state, reason: jr.reason, model: jr.model, cost_usd: jr.cost_usd, cost_unknown: Boolean(jr.cost_unknown),
+    scores: jr.scores, must: jr.must, must_not: jr.must_not, notes: jr.notes,
+    must_met: jr.state === 'OK' ? jr.must.every((m) => m.met) && !jr.must_not.some((m) => m.present) : null,
+  };
+}
+
+// review.js's own code, in process: the simulated reviewer approves the draft unedited and posts it to the fake Slack.
+async function approveAndPost(id, ctx) {
+  const review = require('../../../apps/slack/src/review.js');
+  const said = [];
+  const rio = { out: (s) => said.push(String(s).trim()), err: (s) => said.push(String(s).trim()) };
+  const cfg = path.join(ctx.dir, 'config.json');
+  let code = await review.main(['approve', id, '--by', REVIEWER, '--config', cfg], {}, rio);
+  if (code === 0) code = await review.main(['post', id, '--fake-slack', ctx.slack.apiUrl, '--config', cfg], {}, { ...rio, ...(ctx.slack.makeClient ? { makeClient: ctx.slack.makeClient } : {}) });
+  return { code, said };
+}
+
+const callRecord = (c) => ({ method: c.method, path: c.path, authorized: Boolean(c.authorization), body: c.body || {}, ...(c.at !== undefined ? { at: c.at } : {}) });
+
+async function runTurn(t, k, thread, ctx) {
+  const turn = t.turns[k];
+  let files;
+  const image = turn.image ? turn.image.replace(/\.b64$/, '') : null;
+  if (image) {
+    const bytes = Buffer.from(fs.readFileSync(path.join(IMAGES, turn.image), 'utf8'), 'base64');
+    ctx.files += 1;
+    const id = `F${String(ctx.files).padStart(8, '0')}`;
+    files = [{ id, name: image, mimetype: 'image/png', size: bytes.length, url_private_download: ctx.slack.addFile(id, image, bytes) }];
+  }
+  ctx.seen.run = null;
+  ctx.seen.guides = null;
+  const before = ctx.slack.calls.length;
+  let sent = null;
+  let appError = null;
+  try { sent = await ctx.sim.send({ companyId: t.company, user: t.asker, text: turn.text, threadTs: thread.ts, files }); } catch (e) { appError = `the app failed (${String((e && e.message) || e).slice(0, 160)})`; }
+  const run = ctx.seen.run;
+  const session = run ? backends.summarizeTurn(backends.parseStream(run.stdout), run) : null;
+  const draft = sent ? sent.draft : null;
+  const guides = Array.isArray(ctx.seen.guides) ? ctx.seen.guides : [];
+  let state;
+  let reason = null;
+  let post = null;
+  if (!draft) { state = 'FAILED'; reason = appError || 'the app drafted nothing for this message'; }
+  else if (String(draft.askerReply || '').trim() === '') { state = 'FAILED'; reason = (draft.problems || [])[0] || 'the draft has no reply to the asker'; }
+  else {
+    post = await approveAndPost(draft.id, ctx);
+    state = post.code === 0 ? 'OK' : 'POST_FAILED';
+    if (post.code !== 0) reason = `the post to the fake Slack failed (review exit ${post.code}): ${post.said.filter(Boolean).slice(-1)[0] || 'no message'}`;
+  }
+  if (sent) thread.ts = sent.threadTs;
+  const posted = draft ? ctx.sim.outbox.get(draft.id) : null;
+  const calls = ctx.slack.calls.slice(before).map(callRecord);
+  const record = thread.ts && draft ? new ThreadStore(ctx.dir).get(draft.threadKey) : null;
+  const { note, scores } = scoreTurn(t, k, { draft, posted, calls, guides, setup: ctx.setups[t.company], ids: ctx.ids });
+  const reply = draft ? draft.askerReply : '';
+  const judged = state === 'OK' || state === 'POST_FAILED' ? await judgeTurn(t, k, { reply, note, prevReply: thread.lastPosted }, ctx) : null;
+  if (state === 'OK') thread.lastPosted = reply;
+  const r = {
+    thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
+    state, reason, tainted: false, tainted_by: null, image,
+    thread_ts: thread.ts, message_ts: sent ? sent.ts : null, draft_id: draft ? draft.id : null, thread_messages: record ? record.messages.length : null,
+    reply,
+    session: session ? { state: session.state, reason: session.reason, model: session.model, cost_usd: session.cost_usd, num_turns: session.num_turns, duration_ms: session.duration_ms } : null,
+    post,
+    cost: { session_usd: session ? session.cost_usd : null, judge_usd: judged ? judged.cost_usd : null, unknown: Boolean((session && backends.ranUnpriced(session)) || (judged && judged.cost_unknown)) },
+    timings: sent ? sent.timings : null,
+    audit: { tool_calls: draft ? draft.toolCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
+    scores, judge: judged,
+  };
+  saveTurn(ctx.dir, r, draft);
+  return r;
+}
+
+function saveTurn(dir, r, draft) {
+  const at = path.join(dir, 'saved', r.thread, `turn-${r.turn}`);
+  fs.mkdirSync(at, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(path.join(at, 'reply.txt'), `${r.reply}\n`, { mode: 0o600 });
+  fs.writeFileSync(path.join(at, 'it-note.txt'), `${draft ? draft.itNote : ''}\n`, { mode: 0o600 });
+  writeJson(path.join(at, 'turn.json'), r);
+  fs.appendFileSync(path.join(dir, 'results.jsonl'), `${JSON.stringify(r)}\n`, { mode: 0o600 });
+}
+
+function turnLine(r) {
+  const failing = r.scores ? LETTERS.filter((l) => (l === 'f' ? r.scores.it_note.f : l === 'g' ? r.scores.outbox.g : r.scores.reply[l]).length) : [];
+  const verdict = r.scores ? `a to g ${r.scores.passes_a_to_g ? 'pass' : `fail (${failing.join(', ') || 'no reply'})`}` : '';
+  const must = r.judge ? `, must ${r.judge.must_met === null ? `not judged (${r.judge.state})` : r.judge.must_met ? 'met' : 'not met'}` : '';
+  return `${r.thread} turn ${r.turn}: ${r.state}${r.tainted ? ' (tainted)' : ''}${r.reason ? ` (${r.reason})` : ''}${verdict ? `, ${verdict}` : ''}${must} [${LABEL}]`;
+}
+
+async function runThread(t, ctx) {
+  const thread = { ts: null, lastPosted: null };
+  for (let k = 0; k < t.turns.length; k += 1) {
+    const r = await runTurn(t, k, thread, ctx);
+    ctx.io.out(turnLine(r));
+  }
+}
+
+async function execute({ dir, file, list, threads, label, budget }, io, deps) {
+  const repoRoot = deps.repoRoot || paths.REPO_ROOT;
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  checkOut(dir, repoRoot);
+  const runId = (deps.newRunId || paths.newRunId)();
+  const started = new Date().toISOString();
+  const sessionDeps = deps.session || {};
+  const inner = sessionDeps.runClaude || ((opts) => backends.runChild({ command: 'claude', prefixArgs: [], ...opts }));
+  const seen = { run: null, guides: null };
+  const realGuides = require('../../../apps/slack/src/guides.js').guidesFor;
+  const j = deps.judge || {};
+  let ids = null;
+  try { ids = require('../../demo/catalog.js').catalog(); } catch { /* the checks still read Gate lines and risk classes */ }
+  const slack = await (deps.startSlack || (() => require('../../../apps/slack/e2e/fake-slack.js').startFakeSlack()))();
+  try {
+    const { startSimulated } = require('../../../apps/slack/src/simulated.js');
+    const sim = startSimulated({ companyDirs: Object.values(COMPANIES), stateDir: dir, deps: {
+      // the session the app starts, kept so its cost, model and end are read from its own stream
+      session: { ...sessionDeps, runClaude: async (opts) => { const r = await inner(opts); seen.run = r; return r; } },
+      // the guide excerpts the app gives the session, kept for the audit and for the reply checks
+      guidesFor: (customer) => { const g = realGuides(customer); return { find: (...a) => { const found = g.find(...a); seen.guides = found; return found; } }; },
+      // a bot token, so the app downloads an attached image from the fake Slack as from Slack (no token, no file)
+      authorize: async () => ({ botId: 'B0SIMULATED', botUserId: 'U0SIMULATED', botToken: 'simulated-bot-token' }),
+      clientOptions: { slackApiUrl: slack.apiUrl },
+      ...(slack.fetch ? { fetch: slack.fetch } : {}),
+    } });
+    const ctx = {
+      dir, runId, io, slack, sim, seen, ids, files: 0, setups: companySetups(),
+      judgeOpts: { command: j.command || 'claude', prefixArgs: j.prefixArgs || [], spawn: j.spawn, env: backends.scrubEnv(j.env || process.env, backends.readExampleNames(repoRoot)), timeoutMs: j.timeoutMs || backends.DEFAULT_TIMEOUT_MS, graceMs: j.graceMs, repoRoot, judgeModel: backends.PINNED_MODEL, random: deps.random },
+    };
+    io.out(`thread run ${runId}: ${list.length} thread(s), ${list.reduce((n, t) => n + t.turns.length, 0)} turn(s) [${LABEL}]`);
+    for (const t of list) await runThread(t, ctx);
+  } finally {
+    await slack.close();
+  }
+  const latest = readRecords(dir);
+  const scope = threads.filter((t) => list.includes(t) || t.turns.some((u, k) => latest.has(keyOf(t.id, k + 1))));
+  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), head_commit: headCommit(repoRoot), run_id: runId, started, finished: new Date().toISOString(), budget_usd: budget, ...summarize(scope, latest) };
+  writeJson(path.join(dir, 'summary.json'), summary);
+  fs.writeFileSync(path.join(dir, 'report.md'), renderReport(summary), { mode: 0o600 });
+  io.out(`replies passing all of (a) to (g): ${frac(summary.all.replies_a_to_g)}; threads passing everything: ${frac(summary.all.threads_pass)} [${LABEL}]`);
+  io.out(`summary: ${path.join(dir, 'summary.json')}`);
+  io.out(`report: ${path.join(dir, 'report.md')}`);
+  return EXIT.OK;
+}
+
+// ── The summary ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const problemsOf = (r, l) => (l === 'f' ? r.scores.it_note.f : l === 'g' ? r.scores.outbox.g : r.scores.reply[l]);
+// a turn counts in the main numbers when it ran (a draft was asked for) and its thread had every earlier reply posted
+const ranClean = (r) => Boolean(r) && (r.state === 'OK' || r.state === 'FAILED') && !r.tainted;
+const ranTainted = (r) => Boolean(r) && r.state !== 'CUT' && r.tainted;
+const threadPasses = (rs) => rs.every((r) => r && r.state === 'OK' && !r.tainted && r.scores.passes_a_to_g && r.scores.lookups.expected_not_ran.length === 0 && r.scores.lookups.ran_not_named.length === 0 && r.judge && r.judge.must_met === true);
+
+function measures(rows, pick) {
+  const R = rows.filter((x) => pick(x.r)).map((x) => x.r);
+  const E = R.filter((r) => r.scores.lookups.expected.length);
+  const N = R.filter((r) => r.scores.lookups.ran.length);
+  const J = R.filter((r) => r.judge && r.judge.state === 'OK');
+  const groups = new Map();
+  for (const x of rows) { if (!groups.has(x.t.id)) groups.set(x.t.id, []); groups.get(x.t.id).push(x.r); }
+  const full = [...groups.values()].filter((rs) => rs.every((r) => r && r.state !== 'CUT'));
+  return {
+    turns: R.length,
+    replies_a_to_g: ratio(R.filter((r) => r.scores.passes_a_to_g).length, R.length),
+    letters: Object.fromEntries([...LETTERS, 'other'].map((l) => [l, ratio(R.filter((r) => problemsOf(r, l).length).length, R.length)])),
+    lookup_expected_and_ran: ratio(E.filter((r) => r.scores.lookups.expected.some((x) => r.scores.lookups.ran.includes(x))).length, E.length),
+    expected_lookups_ran: ratio(E.reduce((n, r) => n + r.scores.lookups.expected.length - r.scores.lookups.expected_not_ran.length, 0), E.reduce((n, r) => n + r.scores.lookups.expected.length, 0)),
+    names_every_lookup_ran: ratio(N.filter((r) => r.scores.lookups.ran_not_named.length === 0).length, N.length),
+    must_met: ratio(J.filter((r) => r.judge.must_met).length, J.length),
+    threads_pass: ratio(full.filter(threadPasses).length, full.length),
+  };
+}
+
+function speed(rows) {
+  const out = {};
+  for (const lane of [...new Set(rows.map((x) => x.t.lane))]) {
+    const R = rows.filter((x) => x.t.lane === lane && ranClean(x.r) && x.r.state === 'OK' && x.r.timings && typeof x.r.timings.seconds.total === 'number').map((x) => x.r);
+    const totals = R.map((r) => r.timings.seconds.total);
+    const phases = PHASES.map((phase) => ({ phase, median_s: percentile(R.map((r) => r.timings.seconds[phase]).filter((v) => typeof v === 'number'), 50) }))
+      .filter((p) => p.median_s !== null).sort((a, b) => b.median_s - a.median_s).slice(0, 3);
+    out[lane] = { turns: R.length, median_s: percentile(totals, 50), p90_s: percentile(totals, 90), top_phases: phases };
+  }
+  return out;
+}
+
+function summarize(threads, latest) {
+  const rows = threads.flatMap((t) => t.turns.map((u, k) => ({ t, k, r: latest.get(keyOf(t.id, k + 1)) || null })));
+  const group = (key) => Object.fromEntries([...new Set(threads.map((t) => t[key]))].map((v) => [v, measures(rows.filter((x) => x.t[key] === v), ranClean)]));
+  const states = {};
+  for (const x of rows) { const s = x.r ? x.r.state : 'NOT_RUN'; states[s] = (states[s] || 0) + 1; }
+  const costs = rows.filter((x) => x.r && x.r.cost);
+  return {
+    turns: { total: rows.length, states, tainted: rows.filter((x) => ranTainted(x.r)).length },
+    all: measures(rows, ranClean), lanes: group('lane'), companies: group('company'), tainted: measures(rows, ranTainted),
+    speed: speed(rows),
+    cost_usd: { total: costs.reduce((n, x) => n + (x.r.cost.session_usd || 0) + (x.r.cost.judge_usd || 0), 0), unknown: costs.some((x) => x.r.cost.unknown) },
+    tainted_turns: rows.filter((x) => ranTainted(x.r)).map((x) => ({ thread: x.t.id, turn: x.k + 1, state: x.r.state, why: x.r.tainted_by })),
+    not_run: rows.filter((x) => !x.r || x.r.state === 'CUT').map((x) => ({ thread: x.t.id, turn: x.k + 1, why: x.r ? x.r.reason : 'not run in any part' })),
+  };
+}
+
+const pct = (m) => (m.rate === null ? 'n/a' : `${(m.rate * 100).toFixed(1)}%`);
+const frac = (m) => `${m.numerator}/${m.denominator} (${pct(m)})`;
+const secs = (v) => (v === null ? 'n/a' : `${v.toFixed(1)} s`);
+
+function renderReport(s) {
+  const cols = [['all', s.all], ...Object.entries(s.lanes).map(([k, m]) => [`lane ${k}`, m]), ...Object.entries(s.companies).map(([k, m]) => [`company ${k}`, m]), ['tainted (apart)', s.tainted]];
+  const row = (name, f) => `| ${name} | ${cols.map(([, m]) => f(m)).join(' | ')} |`;
+  return [
+    `# Thread run (${LABEL})`,
+    '',
+    `Label: ${s.run_label}. Run ${s.run_id}, head commit ${s.head_commit || 'unknown'}, started ${s.started}, finished ${s.finished}. Thread file sha256 ${s.threads_sha256}. Limit: ${s.budget_usd === null ? 'none' : `${s.budget_usd.toFixed(2)} US dollars`}.`,
+    '',
+    `Every number here is ${LABEL}. A turn counts in the columns other than "tainted" when it ran and every earlier reply of its thread was posted; a turn whose post failed, and every later turn of its thread, is tainted and counted apart. A thread counts in "threads passing everything" when every turn of it ran.`,
+    '',
+    `Turns: ${s.turns.total}; by state: ${Object.entries(s.turns.states).map(([k, n]) => `${k} ${n}`).join(', ')}; tainted ${s.turns.tainted}. Cost: ${s.cost_usd.total.toFixed(4)} US dollars${s.cost_usd.unknown ? ' at least (a session or judge reported no cost)' : ''}.`,
+    '',
+    `## Measures (${LABEL})`,
+    '',
+    `| Measure | ${cols.map(([k]) => k).join(' | ')} |`,
+    `|---|${cols.map(() => '---').join('|')}|`,
+    row('Turns counted', (m) => String(m.turns)),
+    row('Replies passing all of (a) to (g)', (m) => frac(m.replies_a_to_g)),
+    ...[...LETTERS, 'other'].map((l) => row(`Turns failing (${l})`, (m) => frac(m.letters[l]))),
+    row('Turns with a lookup expected and one ran', (m) => frac(m.lookup_expected_and_ran)),
+    row('Expected lookups that ran', (m) => frac(m.expected_lookups_ran)),
+    row('Turns naming every lookup that ran', (m) => frac(m.names_every_lookup_ran)),
+    row('Must and must-not met (over judged)', (m) => frac(m.must_met)),
+    row('Threads passing everything (over fully run)', (m) => frac(m.threads_pass)),
+    '',
+    `## Speed per lane (${LABEL}): seconds from the message to the first draft`,
+    '',
+    '| Lane | Turns | Median | p90 | Three largest phases (median) |',
+    '|---|---|---|---|---|',
+    ...Object.entries(s.speed).map(([lane, v]) => `| ${lane} | ${v.turns} | ${secs(v.median_s)} | ${secs(v.p90_s)} | ${v.top_phases.map((p) => `${p.phase} ${secs(p.median_s)}`).join(', ') || 'n/a'} |`),
+    '',
+    `## Tainted turns (${LABEL})`,
+    '',
+    ...(s.tainted_turns.length ? s.tainted_turns.map((x) => `- ${x.thread} turn ${x.turn} (${x.state}): ${x.why}`) : ['none']),
+    '',
+    `## Turns not run (${LABEL})`,
+    '',
+    ...(s.not_run.length ? s.not_run.map((x) => `- ${x.thread} turn ${x.turn}: ${x.why}`) : ['none']),
+    '',
+  ].join('\n');
+}
+
 async function runCommand(opts, io, deps) {
   const repoRoot = deps.repoRoot || paths.REPO_ROOT;
   const budget = opts['--budget-usd'] === undefined ? null : Number(opts['--budget-usd']);
@@ -214,7 +528,7 @@ async function runCommand(opts, io, deps) {
     printPlan(io.out, { list, label: opts['--label'], dir, file, budget });
     return EXIT.DRY_RUN;
   }
-  throw new InputError('--execute is not built yet');
+  return execute({ dir, file, list, threads, label: opts['--label'], budget }, io, deps);
 }
 
 // argv without node and script; io { out, err }; deps for tests: { session: { runClaude }, startSlack, judge: { command,
@@ -233,9 +547,12 @@ async function main(argv, io = {}, deps = {}) {
   }
 }
 
-module.exports = { main, parseArgs, readThreads, judgeCaseOf, LABEL, USAGE };
+module.exports = { main, parseArgs, readThreads, judgeCaseOf, lookupScores, summarize, LABEL, USAGE };
 
 if (require.main === module) {
+  // no socket from this process reaches another host: the fake Slack is on 127.0.0.1 (the sessions and judges are
+  // claude children, which talk to the model's API as they always do)
+  require('../../../apps/slack/e2e/loopback-only.js');
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => {
     process.stderr.write(`thread run: unexpected error (${e && e.name ? e.name : 'error'}: ${e && e.message ? String(e.message).slice(0, 200) : ''})\n`);
     process.exitCode = 1;

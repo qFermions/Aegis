@@ -194,7 +194,7 @@ test('two turns end to end: the first reply is approved by the simulated reviewe
   const prompts = s.judgePrompts();
   assert.equal(prompts.length, 2);
   assert.ok(!prompts[0].includes('[FOLLOW-UP FROM THE REQUESTER]'));
-  assert.match(prompts[1], /\[ASSISTANT ANSWER, TURN 1\]\nYour OneDrive files are not syncing yet/);
+  assert.match(prompts[1], /\[ASSISTANT ANSWER, TURN 1\]\nReply posted to the asker:\nYour OneDrive files are not syncing yet/);
   assert.match(prompts[1], /\[FOLLOW-UP FROM THE REQUESTER\]\nthe cloud icon says the disk is full/);
   assert.match(prompts[1], /\[ASSISTANT ANSWER, TURN 2\]\nReply posted to the asker:\nThank you: a full disk/);
   const sum = summaryOf(s.out);

@@ -1,0 +1,17 @@
+$ node --test scripts/eval/thread/run.test.js   (part 2 green; 2026-12-14T00:19:20Z); the one test change since the red run: the continuity check now expects the first answer labelled 'Reply posted to the asker:' as the runner writes it
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (11.498125ms)
+✔ --only picks threads, and an id the file does not hold is refused (3.430625ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (4.167458ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.404959ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (1447.479292ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (534.38175ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (242.146792ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (149.377041ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2505.473125

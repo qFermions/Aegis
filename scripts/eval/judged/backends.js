@@ -392,7 +392,7 @@ function toolServerRecord(file) {
 // pattern names an outside folder; upgrade when a real session shows such a call returning outside files.
 function outsideReads(calls, repoRoot = REPO_ROOT) {
   const roots = repoRoots(repoRoot);
-  const inside = (p) => isInside(foldCase(p), foldCase(roots.given)) || isInside(foldCase(p), foldCase(roots.real));
+  const inside = (p) => insideOnDisk(p, roots.given) || insideOnDisk(p, roots.real);
   const found = [];
   for (const call of calls) {
     if (!['Read', 'Grep', 'Glob'].includes(call.tool) || typeof call.path !== 'string' || call.error) continue;

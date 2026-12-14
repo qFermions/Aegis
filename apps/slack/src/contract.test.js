@@ -425,3 +425,13 @@ test('(other) breaker r3 K1: a done claim with had, got, is, or any run of adver
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: a staff phrase read as the actor before any word, so a noun ("An admin reset needs ...") fails; an agent
+// after "by" read as anyone, so "reset by the server" fails; "someone" as an actor, so a report of an attack fails;
+// and the old lists (we, I, IT, the team; no re- form, no switched on), so every phrasing in the first list passes.
+test('(other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass', () => {
+  for (const s of ['The help desk reset your password.', 'Your password was changed by the team.', 'I re-enabled your account.', 'I switched on MFA for you.', 'The service desk unlocked your account.', 'Support re-enabled your account.', 'A technician reset your password.', 'The IT folks removed the old device.', 'Our admins reactivated your account.', 'Your MFA was switched off by the help desk.', 'We toggled on MFA for you.', 'I turned MFA back on for you.']) isDone(s);
+  for (const s of ['The help desk can reset your password once your manager approves.', 'The vendor support team released a fix overnight.', 'Your ticket was moved by the help desk to the identity queue.', 'A technician picks this up next and will reset your password once your manager approves.', 'An admin reset needs your manager\'s approval first.', 'The error says the connection was reset by the server.', 'Someone reset your password at 3 in the morning, which you did not ask for.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});

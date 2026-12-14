@@ -8,7 +8,7 @@ Aegis advises; humans execute (`PRODUCT_CONTRACT.md`). `main` is at `16bc70f6` (
 |---|---|---|---|---|
 | 13, answer shape and honest checkers | `feat/batch13-answer-shape`, #22 to `main` | `81e197a3` | 2721 tests, 41 fail | green, ubuntu and windows |
 | 14, worker cards, retrieval, rules register | `feat/batch14-team-and-retrieval`, #23 to batch 13 | `aec8bd8a` | 2766 tests, 41 fail | green, ubuntu and windows |
-| 15, Slack front door | `feat/batch15-slack-front-door`, #24 to batch 14 | `25039410` | 2879 tests, 41 fail | see #24 |
+| 15, Slack front door | `feat/batch15-slack-front-door`, #24 to batch 14 | `25039410` | 2879 tests, 41 fail | green, ubuntu and windows |
 | 16, Slack help threads | `feat/batch16-thread-ready`, to batch 15 | see its pull request | see its pull request | see its pull request |
 
 The 41 failures are the same names at every head and in batch 12's baseline (`docs/aegis/demo/evidence/batch12/baseline/failing-names.txt`): each needs PowerShell 7, which this Mac lacks (38 say "PowerShell is required", 3 fail in `runPowerShell` with no path). CI installs PowerShell and runs them.
@@ -18,7 +18,7 @@ The 41 failures are the same names at every head and in batch 12's baseline (`do
 - Development-plane worker cards with pinned models; the breaker's Bash runs only `node --test` (141); the rules register (143); the wording replay test (144).
 - The Slack front door in simulation: every reply and IT note is a draft in a local outbox until a person approves it; the auto-post switch is off and refuses to turn on without a charter line in `config/charter.json` naming one test workspace (145, 153); read-only lookups run before the answer; guides and attachments stay with their customer; the Google stack through the same path with scripted sessions (146).
 - The reply contract, checks (a) to (g), on every draft (147); 30 invented threads and the thread runner (148); the demo company and the review page drafted through the launcher's entry point (151, partial: the `.cmd` file was never double-clicked on Windows).
-- Five breaker rounds on the front door: no draft left the outbox without approval and auto-post never turned on without the charter line; every other break was fixed with a red test first or is an owner decision (154, partial).
+- Five breaker rounds on the front door: no draft left the outbox without approval while auto-post was off, and auto-post never turned on without the charter line; every other break was fixed with a red test first or is an owner decision (154, partial).
 
 **Not verified, waiting on the owner's `claude auth login`** (the CLI login ended on 2026-12-13, so every model session fails):
 - Batch 13's judged dev runs, part 2: run 1 stands at 10 PASS of 36 judged, run 2 at 6 of 35, of 82 cases (140).

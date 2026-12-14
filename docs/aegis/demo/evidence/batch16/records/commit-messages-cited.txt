@@ -1,0 +1,30 @@
+# Commit messages that the batch 16 report and workers.md cite, read with git log -1 --format='%h %cI%n%B' <id> on 2026-12-14T12:55Z.
+# Each message's Co-Authored-By trailer line is left out here: it holds an email address, which the pre-commit scan refuses in a file.
+
+== 9f522b6a
+9f522b6a 2026-12-13T15:53:56-08:00
+merge(batch 16, task 18): the Slack reply contract from wip/b16-contract into the batch 16 boss branch (cut from wip/b15-boss at 8d09e95b)
+
+contract.js (replyChecks a to e and other, itNoteOf, itNoteChecks f, outboxChecks g, SLACK_REQUEST), its 23 tests, docs/aegis/slack/reply-contract.md and the task 18 evidence. At the merged tree, with batch 15's claims rounds 2 and 3: Slack unit 128 of 128, e2e 26 of 26.
+
+
+
+== 211dae2c
+211dae2c 2026-12-13T18:03:37-08:00
+docs(batch 16, task 27): checks.md section for batch 16 (19 rows: 13 pass, 6 unresolved, the thread runs, fix rounds, speed and the run-level check-first acceptance waiting on the CLI login, and the breaker row until C1 to C5 are merged) and the owner's explainer docs/explainers/batch16.md (50 lines)
+
+H-BASE names the baseline's 42nd failure as it is: a test name with a long dash in the batch 14 capture task7/register/suite.txt at e3dbcb7f, not the cause the baseline commit's message gave.
+
+
+
+== adf3ac0a
+adf3ac0a 2026-12-13T21:40:46-08:00
+docs(batch 16): breaker round 3 on the claims after fix round 1 (31 attempts: 19 broke, 5 refused honest sentences, 7 held; probes and outputs masked) and security review round 2 part 1 (no finding above the bar); worker rows 40 to 42
+
+
+
+== 588dac94
+588dac94 2026-12-14T04:23:35-08:00
+docs(batch 16): checks.md H-T23f (every finding fixed: unresolved, the owner decisions named) and H-SR2 (security review round 2, five parts, none above the bar); H-T23d's count corrected to 11; the code review round 2 record names what breaker round 5 found that it missed
+
+

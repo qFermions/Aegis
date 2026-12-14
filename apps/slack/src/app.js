@@ -135,7 +135,10 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       keep = false;
       // the reply is out and the note is not (code review r1 F4): a person posts it, as review post tells one to
       if (posted.noteError) logger.warn(`draft ${draft.id} was auto-posted but its IT note was not (${posted.noteError}): post the note in ${customer.itChannel} by hand`);
-      threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply });
+      // posted and marked: a failed thread record is only that, never "not auto-posted" (code review r1 F8)
+      try { threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply }); } catch (e) {
+        logger.warn(`draft ${draft.id} was auto-posted and marked posted, but its thread record was not written (${why(e)}): the next turn in thread ${draft.threadTs} of ${draft.channel} will not see this reply`);
+      }
     } catch (e) {
       if (keep) logger.warn(`draft ${draft.id} may have been auto-posted (${why(e)}): look in thread ${draft.threadTs} of ${draft.channel}; it is held until a person runs review clear`);
       else logger.warn(`draft ${draft.id} was not auto-posted: ${why(e)}; it waits in the outbox for a person`);

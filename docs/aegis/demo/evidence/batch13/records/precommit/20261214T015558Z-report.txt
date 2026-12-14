@@ -1,0 +1,14 @@
+staged for commit "report" on feat/batch13-answer-shape at parent b5329e02:
+M	checks.md
+A	docs/aegis/demo/evidence/batch13/records/diffstat-16bc70f6-9c7f4efa.txt
+A	docs/aegis/demo/evidence/batch13/records/model-sessions.md
+A	docs/aegis/demo/evidence/batch13/records/pr22-ci.txt
+A	docs/aegis/demo/evidence/batch13/records/pr22.json
+A	docs/aegis/demo/evidence/batch13/records/predictions-at-0543a60c.txt
+A	docs/aegis/demo/evidence/batch13/report.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -67,3 +67,13 @@ All classes at once (all-corpus.txt, all-corpus-extra.txt, all-corpus-tilde.txt)
 refused, the two lines above (K1's when-done line, K6's Jamf line); newly passed, none in any section. The extra delta's
 "~" rows are answers refused before and after with reasons added: all-corpus-tilde.txt lists each problem claims.js adds
 to them (72 with an empty log): K5's 71 joined-line reasons (judged under K5) and K6's Jamf line.
+
+K7c (code review round 2; K7c-red.txt, K7c-red2.txt, K7c-green.txt, K7c-wrong.txt, K7c-timing.txt): the not-found check
+K7b made copied the rest of the sentence once per no-word and built every match before it stopped, and the joined-lines
+pass (K5) checked membership with Array.includes, so both grew with the square of the input. The not-found object is now
+read within 200 characters of the verb, one match at a time, and exempts only when it ends there (at , : ( ), a STOP
+word or the sentence's end); an object that exempts is then the one K7b read, word for word, so nothing K7b refused is
+freed. Both membership checks use a Set: the same sentences, so nothing changes in what is refused. From a445ecb4 to
+the K7c fix (K7c-corpus.txt, K7c-corpus-extra.txt): 0 in every section, the eight demo drafts unchanged; the 95-row probe
+(K7c-probe.txt) is identical to probe-after.txt below its header. The test's red was amended once (f51056b7): with one
+2 s limit the fixed lines row took 1.7 s of CPU when the Mac was busy; the rows now have 6 s and 3 s limits.

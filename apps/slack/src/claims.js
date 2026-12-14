@@ -144,7 +144,7 @@ const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r
   .flatMap((line) => line.split(/(?<=[.!?])\s+(?=\S)/))
   .map((s) => s.trim())
   .filter(Boolean);
-const sentencesOf = (text) => { const lines = linesOf(text); return [...lines, ...linesOf(softJoined(text)).filter((s) => !lines.includes(s))]; };
+const sentencesOf = (text) => { const lines = linesOf(text), seen = new Set(lines); return [...lines, ...linesOf(softJoined(text)).filter((s) => !seen.has(s))]; };
 
 // A hedge shields a clause only when it stands before the end of the stretch that holds the first word stating a read:
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is

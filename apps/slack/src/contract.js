@@ -70,16 +70,24 @@ const NOT_FOUND_RECORD = /\bno (?:record|account|entry|match|person|device|host|
 // words between the no-word and the verb, and the verb's object up to a preposition, are record, product, pronoun, name or
 // function words ("Jamf did not find your Mac", "No Mac with your serial is listed"); "with no problems found", "no
 // errors were found" and "could not find any problems" say nothing of the record. Each match is one the old pattern
-// made, so this exempts no sentence the old one did not; every no-word is tried, not only the first (K7b).
-const NOT_FOUND_AT = /(?=\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]*))/gi;
+// made, so this exempts no sentence the old one did not; every no-word is tried, not only the first (K7b). K7c: matches
+// are read one at a time, and the object only within 200 characters of the verb: one that does not end there (at , :
+// ( ), a STOP word or the sentence's end; a word cut at the edge is dropped) exempts nothing, so the time grows with
+// the sentence's length, and an object that exempts is the one K7b read, word for word: this frees nothing K7b refused.
+const NOT_FOUND_AT = /(?=\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]{0,201}))/gi;
 const RECORD_WORD = /^(?:records?|accounts?|entr(?:y|ies)|match(?:es)?|persons?|people|users?|devices?|hosts?|computers?|macs?|macbooks?|imacs?|laptops?|machines?|pcs?|desktops?|workstations?|phones?|iphones?|ipads?|tablets?|endpoints?|serials?|numbers?|names?|jamf|fleet(?:dm)?|directory|staff|list|a|an|the|any|anything|anyone|anybody|one|single|such|matching|this|that|these|those|your|you|my|our|their|his|her|its|it|them|him|i|we|aegis|they|of|for|under|in|on|with|by|from|at|to|was|were|is|are|be|been|being|could|can|did|do|does|has|have|had|able|still|yet|ever|even|there)$/i;
 const STOP = /^(?:in|on|for|under|with|by|from|at|to|that|matching|so|and|but|because|which|when|after|since|yet|or)$/i;
 const ofRecord = (words) => words.every((w) => RECORD_WORD.test(w) || /^[A-Z]/.test(w));
-const NOT_FOUND = { test: (s) => NOT_FOUND_RECORD.test(s) || [...s.matchAll(NOT_FOUND_AT)].some((m) => {
-  const object = [];
-  for (const w of m[2].split(/[,:()]/)[0].split(/[\s"]+/).filter(Boolean)) { if (STOP.test(w)) break; object.push(w); }
-  return ofRecord(m[1].split(/[\s,:()"]+/).filter(Boolean)) && ofRecord(object);
-}) };
+const NOT_FOUND = { test: (s) => {
+  if (NOT_FOUND_RECORD.test(s)) return true;
+  for (const m of s.matchAll(NOT_FOUND_AT)) {
+    const cut = m[2].length > 200, [head, ...after] = (cut ? m[2].replace(/\S*$/, '') : m[2]).split(/[,:()]/);
+    const object = []; let stop = false;
+    for (const w of head.split(/[\s"]+/).filter(Boolean)) { if (STOP.test(w)) { stop = true; break; } object.push(w); }
+    if ((stop || after.length || !cut) && ofRecord(m[1].split(/[\s,:()"]+/).filter(Boolean)) && ofRecord(object)) return true;
+  }
+  return false;
+} };
 
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
@@ -94,7 +102,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
     else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
-  const said = sentencesOf(reply);
+  const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {
     const lookup = has(SLACK_OBJECT, s);
     const guide = has(COMPANY_GUIDE, s);
@@ -114,7 +122,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     for (const u of claimsWithoutCalls(masked, toolCalls)) if (u.kinds.length) out.push(`claims a check with no matching call: "${s.slice(0, 100)}" (${u.kinds.join(', ')})`);
   }
   // K5: a sentence broken across lines ("Your account is" + "locked.") is read joined too, for the lookup claims only
-  for (const s of sentencesOf(softJoined(reply))) if (!said.includes(s)) lookupProblems(s);
+  for (const s of sentencesOf(softJoined(reply))) if (!seen.has(s)) lookupProblems(s);
   return out;
 }
 

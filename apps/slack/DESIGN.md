@@ -75,7 +75,8 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
   marker lines as `setupBlock` does, and it needs none of ask-aegis's lookalike table.
 - **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
   starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
-  or `file_share`, are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
+  `file_share`, or `thread_broadcast` (a reply posted with "Also send to channel", a reply like any other; code review r1,
+  F2) are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
   record, and a draft that says why. What the asker typed (the tool server's scope, and the ticket `askerReply` and
   `replyProblems` read) is the thread starter's own messages and the new message only; another person's reply is in the
   prompt, marked as theirs (breaker W2). Every file name goes through `protect()` as the text does: a credential in a

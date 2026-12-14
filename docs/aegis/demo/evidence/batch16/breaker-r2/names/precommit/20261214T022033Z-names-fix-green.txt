@@ -1,0 +1,9 @@
+staged for commit "names-fix-green" on wip/b16-br2-names at parent 9f1733d4:
+M	apps/slack/src/charter.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/page.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

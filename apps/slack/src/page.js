@@ -17,7 +17,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const review = require('./review.js');
-const { OutboxError } = require('./outbox.js');
+const { OutboxError, named } = require('./outbox.js');
 
 const MAX_BODY = 64 * 1024;
 const MAX_TEXT = 4000;
@@ -213,7 +213,7 @@ function draftOf(ctx, id) {
 }
 function nameOf(form) {
   const by = String(form.get('by') || '').trim();
-  if (!by) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
+  if (!named(by)) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
   return by;
 }
 

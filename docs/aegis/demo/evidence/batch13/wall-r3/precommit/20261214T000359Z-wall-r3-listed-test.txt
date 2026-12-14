@@ -1,0 +1,8 @@
+staged for commit "wall-r3-listed-test" on wip/b13-r3wall at parent d43ec60a:
+A	docs/aegis/demo/evidence/batch13/wall-r3/listed-red.txt
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,8 @@
+staged for commit "wall-r3-fix" on wip/b13-r3wall at parent 2c18f3cc:
+A	docs/aegis/demo/evidence/batch13/wall-r3/green.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/suites.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

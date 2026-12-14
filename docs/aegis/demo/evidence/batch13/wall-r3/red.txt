@@ -1,0 +1,83 @@
+# red: the new tests in git-wall.test.js against backends.js at 948e6c72 (unchanged), TMPDIR=/private/tmp
+# TMPDIR=/private/tmp node --test scripts/eval/judged/git-wall.test.js
+✔ the deny rules name .git itself and everything under it (0.736667ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (2.296958ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.623209ms)
+✖ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (1.907541ms)
+✖ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (1.29725ms)
+✖ a plain checkout (.git a folder) gets rules for its own folder and no other (0.740542ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (1.06225ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (1.971125ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (9.603166ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.847209
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:105:1
+✖ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (1.907541ms)
+  AssertionError [ERR_ASSERTION]: the main checkout's scripts/eval/judged/dev-cases.jsonl
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b13-r3wall/scripts/eval/judged/git-wall.test.js:110:104)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:124:1
+✖ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (1.29725ms)
+  AssertionError [ERR_ASSERTION]: given: scripts/eval/judged/dev-cases.jsonl
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b13-r3wall/scripts/eval/judged/git-wall.test.js:134:130)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:141:1
+✖ a plain checkout (.git a folder) gets rules for its own folder and no other (0.740542ms)
+  AssertionError [ERR_ASSERTION]: its own records
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b13-r3wall/scripts/eval/judged/git-wall.test.js:144:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+# exit 1
+
+# probe of this real linked worktree (its commondir names <home>/Code/Aegis/.git): is each pattern denied under the main checkout?
+scripts/eval/judged/dev-cases.jsonl: false
+progress.md: false
+docs/aegis/demo/**: false
+.git/**: true
+rules: 29

@@ -1,0 +1,32 @@
+# green: git-wall.test.js with the fix in backends.js (uncommitted, on parent 2c18f3cc), TMPDIR=/private/tmp
+# TMPDIR=/private/tmp node --test scripts/eval/judged/git-wall.test.js
+✔ the deny rules name .git itself and everything under it (4.581208ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (13.947833ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.361958ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (5.769208ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (2.646084ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.596708ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (12.023208ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (11.063833ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (10.802542ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.013833
+# exit 0
+
+# probe of this real linked worktree (its commondir names <home>/Code/Aegis/.git), run from its root: is each pattern denied under the main checkout?
+scripts/eval/judged/dev-cases.jsonl: true
+progress.md: true
+docs/aegis/demo/**: true
+.git/**: true
+.claude/worktrees/**: false
+this worktree (b13-r3wall) denied whole (entry or entry/**): false
+this worktree own progress.md denied: true
+other entries of <main>/.claude/worktrees: 34, each denied whole (entry and entry/**): 34
+the run worktree b13-runs denied whole: true
+rules: 112, each once: true

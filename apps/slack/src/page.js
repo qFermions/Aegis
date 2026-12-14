@@ -17,7 +17,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const review = require('./review.js');
-const { OutboxError, named } = require('./outbox.js');
+const { OutboxError, named, shownBy } = require('./outbox.js');
 
 const MAX_BODY = 64 * 1024;
 const MAX_TEXT = 4000;
@@ -105,11 +105,11 @@ function draftCard(ctx, d) {
 ${nameField}<p>Approve saves any change you made as an edit first. Nothing is posted until you press Post.</p>
 <button>Approve</button><button formaction="/drafts/${esc(d.id)}/reject">Reject</button></form>`;
   } else if (d.status === 'approved') {
-    actions = `<p>Approved by ${esc(decided && decided.by)}. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
+    actions = `<p>Approved by ${esc(decided ? shownBy(decided) : '')}. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
 <form method="post" action="/drafts/${esc(d.id)}/post">${hidden}<button>Post to the fake Slack</button></form>
 <form method="post" action="/drafts/${esc(d.id)}/reject">${hidden}${nameField}<button>Reject instead</button></form>`;
   } else {
-    actions = `<p>${d.status === 'posted' ? 'Posted to the fake Slack.' : `Rejected by ${esc(decided && decided.by)}.`}</p>`;
+    actions = `<p>${d.status === 'posted' ? 'Posted to the fake Slack.' : `Rejected by ${esc(decided ? shownBy(decided) : '')}.`}</p>`;
   }
   return `<div class="box" id="draft-${esc(d.id)}">
 <h4>Draft ${esc(d.id)}: ${esc(d.status)}${d.postUnclear ? ' (a post of it failed and may have reached the fake Slack: look below before you post again)' : ''}</h4>
@@ -121,7 +121,7 @@ ${failure ? `<p class="box bad"><strong>No model answer.</strong> The Aegis sess
 <h5>Lookups the app ran</h5>${(d.lookups || []).length ? `<ul>${d.lookups.map((e) => `<li>${esc(e.kind)} ${esc(e.query)}: ${e.ok ? 'ok' : 'failed'}: ${esc(e.summary)}</li>`).join('')}</ul>` : '<p>None ran.</p>'}
 <h5>Reply contract checks</h5>${checksTable(d.checks)}
 <h5>Problems (read these before you approve)</h5>${(d.problems || []).length ? `<ul>${d.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : '<p>None.</p>'}
-<h5>History</h5><ul>${d.history.map((h) => `<li>${esc(h.at)} ${esc(h.by)}: ${esc(h.action)}${h.fields ? ` (${esc(h.fields.join(', '))})` : ''}</li>`).join('')}</ul>
+<h5>History</h5><ul>${d.history.map((h) => `<li>${esc(h.at)} ${esc(shownBy(h))}: ${esc(h.action)}${h.fields ? ` (${esc(h.fields.join(', '))})` : ''}</li>`).join('')}</ul>
 ${actions}</div>`;
 }
 
@@ -212,7 +212,10 @@ function draftOf(ctx, id) {
   return d;
 }
 function nameOf(form) {
-  const by = String(form.get('by') || '').trim();
+  const raw = String(form.get('by') || '');
+  // breaker r4 W: what the name field takes (maxlength 80), held here for a form sent without the page
+  if (raw.length > 80) throw new Refused(400, 'A name is at most 80 characters, as the name field takes.');
+  const by = raw.trim();
   if (!named(by)) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
   return by;
 }

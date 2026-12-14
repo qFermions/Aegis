@@ -667,7 +667,7 @@ test('review show cuts a history row before column 80, so no name wraps into a r
     const rows = wrapped(show.split('\nHistory:\n')[1]).filter(Boolean);
     for (const row of rows) assert.ok(row.startsWith('    ') || ats.some((at) => row.startsWith(`${at} `)), `[${cps(by)}] a row of its own: ${JSON.stringify(row)}`);
     assert.equal(rows.filter((row) => !row.startsWith('    ')).length, ats.length, `[${cps(by)}] one row starts each entry`);
-    assert.ok(show.split('\n').every((l) => [...l].length <= 80), 'no printed row is wider than 80 characters');
+    assert.ok(show.split('\nHistory:\n')[1].split('\n').every((l) => [...l].length <= 80), 'no printed history row is wider than 80 characters');
     assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, by, 'stored as typed');
   }
   const w = world();

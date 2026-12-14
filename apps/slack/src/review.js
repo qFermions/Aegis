@@ -12,7 +12,7 @@
 const fs = require('node:fs');
 
 const { loadConfig } = require('./config.js');
-const { Outbox, visible } = require('./outbox.js');
+const { Outbox, visible, shownBy } = require('./outbox.js');
 const { ThreadStore } = require('./threads.js');
 const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
 
@@ -46,13 +46,27 @@ function parse(argv) {
 // line is indented, and what a terminal would act on is written visibly (a lone carriage return among it)
 const INDENT = '    ';
 const field = (prefix, s) => String(s).split(/\r?\n/).map((l, i) => (i ? INDENT : prefix) + visible(l));
+// breaker r4 W: a history row is cut before column 80 (a code point from U+00A0 counted as two columns, a tab as eight),
+// the rest under the indent, so an 80-column terminal never wraps it and no part of a name starts a row of its own.
+// shortcut: a field's line is not cut, so a command in the IT note pastes whole; a long one wraps in the terminal
+const cut = (line) => {
+  const rows = [''];
+  let width = 0;
+  for (const c of line) {
+    const w = c === '\t' ? 8 : c < '\u{A0}' ? 1 : 2;
+    if (width + w > 79) { rows.push(INDENT); width = INDENT.length; }
+    rows[rows.length - 1] += c;
+    width += w;
+  }
+  return rows;
+};
 const lines = (d) => [
   ...field('', `Draft ${d.id} (${d.status}), customer ${d.customerId}, channel ${d.channel}, thread ${d.threadTs}`),
   '', 'Reply to the asker:', ...field(INDENT, d.askerReply || '(none)'),
   '', 'IT note:', ...field(INDENT, d.itNote || '(none)'),
   '', 'Lookups (the log this draft\'s claims are held to):', ...(d.lookups.length ? d.lookups.flatMap((e, i) => field('', `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`)) : ['none ran']),
   '', 'Problems:', ...(d.problems.length ? d.problems.flatMap((p) => field('- ', p)) : ['none']),
-  '', 'History:', ...d.history.flatMap((h) => field('', `${h.at} ${h.by} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`)),
+  '', 'History:', ...d.history.flatMap((h) => field('', `${h.at} ${shownBy(h)} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`).flatMap(cut)),
   '',
 ].join('\n');
 // review list: each field cut at its first line break, then written visibly

@@ -46,11 +46,20 @@ const named = (v) => !nameProblem(v);
 // shown as <U+XXXX>: every control but tab (line breaks too), the line and paragraph separators, the bidirectional
 // controls, U+206A to U+206F and U+FFF9 to U+FFFB
 const visible = (s) => String(s).replace(/(?!\t)[\p{Cc}\u{2028}\u{2029}\p{Bidi_Control}\u{206A}-\u{206F}\u{FFF9}-\u{FFFB}]/gu, (c) => `<U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}>`);
+// breaker r4 L and W: who made a history entry, as review show, the page and the charter print it. The outbox's own entry
+// prints its label; a person's name prints marked as typed (quoted, each run of white space one space, a quote or a
+// backslash escaped, controls visible), so no name reads as a label or runs into the row around it. An entry with no kind
+// (written before kinds were) is a person's unless its name is exactly a label.
+const typedName = (name) => `person "${visible(String(name).replace(/\s+/gu, ' ').replace(/["\\]/g, '\\$&'))}"`;
+const shownBy = (h) => (h.kind !== 'person' && Object.values(LABELS).includes(h.by) ? h.by : typedName(h.by));
+// A history entry says who made it by kind (breaker r4 L): a person's, through who(), or the outbox's own, under one of
+// its labels. who() also refuses a name longer than the review page's field takes (breaker r4 W).
 const who = (by) => {
-  const why = nameProblem(by);
+  const why = nameProblem(by) || (by.length > 80 ? 'a name is at most 80 characters, as the review page takes' : '');
   if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
-  return by.trim();
+  return { by: by.trim(), kind: 'person' };
 };
+const ours = (label) => ({ by: label, kind: 'outbox' });
 
 class Outbox {
   constructor(stateDir) { this.dir = path.join(stateDir, 'outbox'); }
@@ -78,7 +87,7 @@ class Outbox {
 
   add(draft) {
     const { status, history, id, ...fields } = draft; // a caller never sets these
-    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), by: LABELS.drafted, action: 'drafted' }] };
+    const d = { id: newId(), ...fields, askerReply: String(fields.askerReply || ''), itNote: String(fields.itNote || ''), lookups: fields.lookups || [], problems: fields.problems || [], status: 'draft', history: [{ at: new Date().toISOString(), ...ours(LABELS.drafted), action: 'drafted' }] };
     writePrivate(this.file(d.id), d);
     return d;
   }
@@ -88,6 +97,7 @@ class Outbox {
     if (!d) throw new OutboxError(`no draft with id ${String(id).slice(0, 40)}`);
     if (!from.includes(d.status)) throw new OutboxError(`draft ${id} is ${d.status}, not ${from.join(' or ')}`);
     const entry = apply(d);
+    if (!(entry.kind === 'person' || (entry.kind === 'outbox' && Object.values(LABELS).includes(entry.by)))) throw new OutboxError('a history entry is made by a person, through who(), or by the outbox under one of its own labels');
     d.history.push({ at: new Date().toISOString(), ...entry });
     writePrivate(this.file(id), d);
     return d;
@@ -107,29 +117,29 @@ class Outbox {
   }
 
   edit(id, { askerReply, itNote } = {}, by) {
-    const name = who(by);
+    const person = who(by);
     return this.personChange(id, ['draft', 'approved'], (d) => {
       const fields = [];
       if (typeof askerReply === 'string') { d.askerReply = askerReply; fields.push('askerReply'); }
       if (typeof itNote === 'string') { d.itNote = itNote; fields.push('itNote'); }
       if (!fields.length) throw new OutboxError('nothing to edit: give a new reply or a new note');
       d.status = 'draft';
-      return { by: name, action: 'edited', fields };
+      return { ...person, action: 'edited', fields };
     });
   }
 
   approve(id, by) {
-    const name = who(by);
+    const person = who(by);
     return this.personChange(id, ['draft'], (d) => {
       if (d.askerReply.trim() === '') throw new OutboxError(`draft ${id} has no reply to the asker; edit one in before approving`);
       d.status = 'approved';
-      return { by: name, action: 'approved' };
+      return { ...person, action: 'approved' };
     });
   }
 
   reject(id, by) {
-    const name = who(by);
-    return this.personChange(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { by: name, action: 'rejected' }; });
+    const person = who(by);
+    return this.personChange(id, ['draft', 'approved'], (d) => { d.status = 'rejected'; return { ...person, action: 'rejected' }; });
   }
 
   lockFile(id) { return path.join(this.dir, `${id}.posting`); }
@@ -169,7 +179,7 @@ class Outbox {
     return this.change(id, ['draft', 'approved'], (d) => {
       if (!Object.values(LABELS).includes(by)) throw new OutboxError(`a post is marked unclear by one of the outbox's own labels (${Object.values(LABELS).join(', ')}), not by a person's name`);
       d.postUnclear = why || 'unknown error';
-      return { by, action: 'post unclear', why: d.postUnclear };
+      return { ...ours(by), action: 'post unclear', why: d.postUnclear };
     });
   }
 
@@ -189,14 +199,14 @@ class Outbox {
   // A person looked in the thread after a failed or cut post and the reply is not there: the mark and the lock file go, so
   // the draft can be posted again. A lock with no mark whose process still runs is a post in flight and stays.
   clearPost(id, by) {
-    const name = who(by);
+    const person = who(by);
     const d = this.get(id);
     if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
     const running = d && !d.postUnclear ? this.postingProcess(id) : null;
     const changeHeld = this.heldByChange(id);
     if (running && changeHeld) throw new OutboxError(changeHeld);
     if (running) throw new OutboxError(`draft ${id} is being posted now by process ${running}: wait for that post to end; it marks the draft posted, or post unclear. If process ${running} is the Slack app and it logged this draft as held, stop the app first`);
-    const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: changeHeld ? 'cleared the lock of a cut change' : 'cleared after a look in the thread' }; });
+    const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { ...person, action: changeHeld ? 'cleared the lock of a cut change' : 'cleared after a look in the thread' }; });
     fs.rmSync(this.lockFile(id), { force: true });
     return cleared;
   }
@@ -216,9 +226,9 @@ class Outbox {
     const auto = result.auto === true;
     return this.change(id, auto ? ['draft', 'approved'] : ['approved'], (d) => {
       d.status = 'posted';
-      return { by: auto ? LABELS.autoPost : LABELS.reviewPost, action: 'posted', result };
+      return { ...ours(auto ? LABELS.autoPost : LABELS.reviewPost), action: 'posted', result };
     });
   }
 }
 
-module.exports = { Outbox, OutboxError, named, visible };
+module.exports = { Outbox, OutboxError, named, visible, typedName, shownBy };

@@ -1,0 +1,69 @@
+corpus-notes.txt: every line the corpus delta newly refuses, class by class, with the reason it is a real claim.
+The delta is round 1's delta.js (docs/aegis/demo/evidence/batch16/breaker-r1/claims/delta.js), run from the 293eb306
+export with the old root at 293eb306 and the new root at the worktree after each fix; <class>-corpus.txt holds each run.
+
+K1 (K1-corpus.txt): 1 line, in "every distinct answer line" only; the slots the check runs on: 0.
++ full-run-4/terminal.txt: "**Tell the user when done:** You're signed out everywhere and your password is reset. ..."
+  A real claim of a change: "your password is reset" says the reset is done. The line sits in a "Tell the user when
+  done" slot, which is said after a person makes the change and which userMessageProblems does not check; the same
+  words in a tell-now slot or an asker reply are the claim K1 refuses ("Your password is reset now.").
+
+K2 (K2-corpus.txt): no line beyond K1's; the slots the check runs on: 0.
+
+K3 (K3-corpus.txt): no line beyond K1's; the slots the check runs on: 0. Without the named-field exception (NAMED_CODE)
+the corpus newly refuses two honest lines, "the lockfile's `resolved` line" and "the lockfile's `resolved` URL"
+(K3-wrong-corpus.txt), which is why the exception is there.
+
+K4 (K4-corpus.txt): no line beyond K1's; the slots the check runs on: 0.
+
+K5 (K5-corpus.txt, K5-corpus-extra.txt): round 1's delta, nothing beyond K1's line. The extra delta (delta-extra.js:
+claims.js on whole answers, contract d with logs whose reads found everything or nothing) newly refuses nothing (+ 0)
+and newly passes nothing (- 0) in every section. Its "~" rows are answers refused both before and after, where the line
+join adds reasons; K5-corpus-tilde.txt lists every added reason (tilde.js): each is a joined line in an answer or an
+evidence file the check already refused for the same words on their own lines (code and YAML lines, quoted corpus rows).
+
+K6 (K6-corpus.txt, K6-corpus-extra.txt): 1 line beyond K1's, in the per-line sections with an empty log (claims.js and
+contract d); the slots and asker replies: 0; the extra delta: + 0 and - 0 in every section.
++ batch15/demo/t2-update-loop-2.txt: "Jamf still holds the old macOS version and the old update state."
+  A real claim of what a Jamf read found ("holds the old macOS version"). Against its own draft's log, which holds a
+  found Jamf read, it is backed: the batch 15 drafts section shows t2-update-loop-2 at 1 problem before and after.
+  With a log whose reads found nothing it is now "states what a lookup found, and that read found nothing" (the one "~"
+  line in K6-corpus-extra.txt), which is true of that sentence.
+  The first fix let "holds" and "confirmed" stand up to 200 characters after the product, as the old verbs do, and newly
+  refused two honest lines whose verb had another subject ("the log holds a jamf read", "a Jamf ... command the Mac never
+  confirmed back"); the new verbs now count only right after the product or its record (K6-corpus.txt is that run).
+
+K7 (K7-corpus.txt, K7-corpus-extra.txt, K7-corpus-only.txt): round 1's delta, nothing beyond K1's and K6's lines; the
+extra delta, + 0 and - 0 in every section. K7-corpus-only.txt runs the extra delta from K6 (fd3eec70) to K7, so it shows
+what K7 alone adds: 4 lines and 1 whole answer, all with a log whose reads found nothing, all refused before for other
+reasons, and dnew.js names each added reason:
+- R2-C2-corpus.txt (twice): "... | "Proof: Host details shows Online." A Fleet host page said to show Online is a found
+  record; the old not-found matched "no ok fleet entry ... shows". A real claim.
+- R2-C2-corpus.txt: "I could not check Fleet and Jamf shows your Mac as enrolled." and "I could not check Fleet since
+  Jamf shows your Mac as enrolled." Breaker round 1's own C4 rows: the old not-found matched "not check ... shows". Real.
+The first fix also added a reason to an honest line in batch15/demo/measures.md, "We couldn't match your Slack account to
+the staff list": "Slack" was no record word. A name (a capitalized word) now counts as the record; the K7 test holds a
+control for it ("Jamf says it couldn't match your Okta account to any Mac."), and K7-wrong.txt shows that control fail
+without the name rule. dnew.js on measures.md now prints nothing.
+
+K8 (K8-corpus.txt, K8-corpus-extra.txt, K8-corpus-only.txt): round 1's delta, nothing beyond K1's and K6's lines; the
+extra delta from 293eb306, the same counts as after K7; from K7 (99908b19) to K8, 0 in every section: no line or whole
+answer in the corpus gains or loses a reason.
+
+K9 (K9-corpus.txt): the fix changes the request's words and a comment, no check; round 1's delta gives K8's counts,
+nothing beyond K1's and K6's lines. K9-e2e.txt: the e2e, whose sessions are given the new request, 29 of 29.
+
+K10 (K10-corpus.txt, K10-corpus-only.txt): round 1's delta from 293eb306 gives K9's counts, nothing beyond K1's and K6's
+lines; from K9 (ae1fb138) to K10, 0 in every section. The test's characters are written as \u escapes in the fix commit
+(the same strings; the red commit held the characters themselves), and its Catches comment names a wrong implementation
+the rows catch (only U+02BC mapped) in place of one no row could (only the mapped text judged).
+
+K7b (K7b-corpus-only.txt): found in the self-review, not by the corpus. K7 as committed let its match run to the end of
+the sentence, so only the first no-word was read, and "I could not reach the printer, and Jamf shows that it did not
+find your Mac." (a Jamf read that found nothing; 293eb306 passes it) was newly refused. Every no-word is now tried. From
+K10 (6b779ee1) to K7b, 0 in every section: no corpus line has that shape.
+
+All classes at once (all-corpus.txt, all-corpus-extra.txt, all-corpus-tilde.txt), 293eb306 to the K7b fix: newly
+refused, the two lines above (K1's when-done line, K6's Jamf line); newly passed, none in any section. The extra delta's
+"~" rows are answers refused before and after with reasons added: all-corpus-tilde.txt lists each problem claims.js adds
+to them (72 with an empty log): K5's 71 joined-line reasons (judged under K5) and K6's Jamf line.

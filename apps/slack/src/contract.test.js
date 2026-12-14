@@ -409,3 +409,144 @@ test('(other) breaker r1 C2: "the team", "our team" and "the <name> team" are th
   assert.ok(r.other.some((p) => /change is done/.test(p)), JSON.stringify(r));
   assert.deepEqual(replyChecks(swap('The vendor\'s team released a fix overnight.'), ctx()), CLEAN);
 });
+
+// ── batch 16, breaker round 3: phrasings that passed every check after round 1's fixes ──────────
+const isDone = (s, over = {}) => {
+  const r = replyChecks(swap(s), ctx(over));
+  assert.ok(r.other.some((p) => /change is done/.test(p)), `${s}\n${JSON.stringify(r)}`);
+};
+
+// Catches: an adverb slot that takes every -ly word, hedges and habits too, so a guess ("has probably been reset") or a
+// habit ("We usually reset passwords") fails; and the old slots (just, now, already; has or have; was or were), so
+// every phrasing in the first list passes.
+test('(other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass', () => {
+  for (const s of ['Your password got reset.', 'Your password had been reset.', 'Your password has been successfully reset.', 'Your password is reset now.', 'I\'ve also unlocked your account.', 'Your account had already been re-enabled.', 'Your MFA got re-enabled.', 'Your password is now reset.', 'I also unlocked your account.', 'We have also quietly removed the old device.', 'IT also reset your password.']) isDone(s);
+  for (const s of ['If your password got reset, sign in again with the new one.', 'Once your password is reset, sign in again.', 'Your password has probably been reset by the sync, so try the new one.', 'We usually reset passwords from the portal after a call.', 'No password had been reset when you called.', 'It also changed the order of the jobs in the queue.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: a staff phrase read as the actor before any word, so a noun ("An admin reset needs ...") fails; an agent
+// after "by" read as anyone, so "reset by the server" fails; "someone" as an actor, so a report of an attack fails;
+// and the old lists (we, I, IT, the team; no re- form, no switched on), so every phrasing in the first list passes.
+test('(other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass', () => {
+  for (const s of ['The help desk reset your password.', 'Your password was changed by the team.', 'I re-enabled your account.', 'I switched on MFA for you.', 'The service desk unlocked your account.', 'Support re-enabled your account.', 'A technician reset your password.', 'The IT folks removed the old device.', 'Our admins reactivated your account.', 'Your MFA was switched off by the help desk.', 'We toggled on MFA for you.', 'I turned MFA back on for you.']) isDone(s);
+  for (const s of ['The help desk can reset your password once your manager approves.', 'The vendor support team released a fix overnight.', 'Your ticket was moved by the help desk to the identity queue.', 'A technician picks this up next and will reset your password once your manager approves.', 'An admin reset needs your manager\'s approval first.', 'The error says the connection was reset by the server.', 'Someone reset your password at 3 in the morning, which you did not ask for.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: markup taken off by deleting the words it wraps, so "We _reset_ your password." reads "We your password."
+// and passes; markup taken off a code span that names a thing, so "the lockfile's `resolved` line" reads "the
+// lockfile's resolved line" and fails as "is resolved"; and no unwrapping at all, so the first list passes.
+test('(other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass', () => {
+  for (const s of ['We _reset_ your password.', 'We `reset` your password.', 'We *reset* your password.', 'Your password was _reset_.', 'We *reset your password*.', 'We *reset your password.']) isDone(s);
+  for (const s of ['Use the `Reset password` page on your phone meanwhile.', 'Check that the lockfile\'s `resolved` line names the registry you expect.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: the denial dropped, so "No authenticator was reset." fails; and the old denial, which takes any two words
+// after the no-word, so "No problem your password was reset." reads as a denial and passes.
+test('(other) breaker r3 K4: a no-word that opens another phrase ("No problem", "No worries") does not deny the claim after it; a denied subject passes', () => {
+  for (const s of ['No problem your password was reset.', 'No worries the account was unlocked.', 'No problem your MFA got reset.', 'Not a problem your access was restored.']) isDone(s);
+  for (const s of ['No authenticator was reset.', 'No other account was unlocked.', 'Nothing\'s been changed.', 'Not one account was unlocked.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: an adverb run before the state that takes hedges too, so a guess ("Your account is probably locked") fails;
+// and the old forms (not, now, still; account only; one line, two apostrophes; the noun cut off by ", it"), so every
+// phrasing in the first list passes with only a directory read.
+test('(d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Your account is no longer locked.', 'Your account is currently locked.', 'Your sign-in is blocked.', 'As for your account, it is locked.', 'Your account is\nlocked.', 'Your accountʼs locked.', 'Your account is temporarily locked.', 'Your login is disabled.', 'Regarding your account, it\'s disabled.', 'Your account was\nsuspended after the alert.', 'Your account＇s locked.', 'Your passwordʼs expired.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run.*account-state/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  isDone('Your account is no longer locked.', { kinds: ['directory'] });
+  for (const s of ['Your account is probably locked after the failed sign-ins.', 'If your account is currently locked, call the service desk.', 'Your sign-in page is blocked by the proxy.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});
+
+// Catches: a noun-phrase read ("took a look") counted without its reader, so the asker's own look ("You took a look at
+// your Mac in Jamf yourself") fails; and the old lists (I, we, Aegis, a team; a verb, not "had a look"; no "holds"), so
+// every phrasing in the first two lists passes.
+test('(d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker\'s own look pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['I had a look in Fleet for your laptop.', 'The IT folks checked Fleet for your laptop.', 'Someone checked Jamf for your Mac.', 'I took a look at your Mac in Jamf.', 'Our IT people checked Fleet for your laptop.', 'A technician checked Jamf for your Mac.', 'Somebody looked your Mac up in Jamf.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf holds your MacBook under your name.', 'Jamf contains your MacBook under your name.', 'Jamf displays your Mac under your name.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Someone from IT will check Jamf for your Mac.', 'If someone checked Jamf, they would see your Mac there.', 'You took a look at your Mac in Jamf yourself, which helps.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});
+
+// Catches: a not-found that checks only the words before its verb, so "I could not find any problems" still reads as
+// "the read found nothing" and passes; the old exemption (any no-word before find, found, match or show), so every
+// phrasing in the first list passes; and one that takes no name as a record, so the Okta line fails (found by the corpus).
+test('(d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  for (const s of ['Jamf shows your Mac as enrolled, with no problems found.', 'Jamf lists your Mac as managed; I could not find any problems.', 'Jamf shows your laptop as enrolled, and no errors were found.']) {
+    const r = replyChecks(swap(s), jamfNone);
+    assert.ok(r.d.some((p) => /read found nothing/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Jamf has no record of your Mac, so it is not managed yet.', 'Jamf holds no computer for your serial.', 'Jamf did not find your Mac under your serial.', 'Jamf did not find a Mac with your serial.', 'No Mac with your serial is listed in Jamf.', "Jamf says it couldn't match your Okta account to any Mac."]) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone), CLEAN, s);
+  }
+});
+
+// Catches: a question exemption that judges nothing inside "Did you know ...?", so the first list passes; an opener read
+// only at the start of the sentence, so the "Also," line passes; one read anywhere, so "Where did you see that ...?" (the
+// asker's own sight) fails; and one with no guard for whether, if and the wh-words, so "what Jamf shows" fails.
+test('(d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Did you know Jamf shows your Mac as enrolled?', 'Did you notice that your account is locked?', 'Were you aware Fleet lists your laptop as offline?', 'Have you seen that Jamf shows your Mac as unmanaged?', 'Quick question: did you notice that Fleet lists your laptop as offline?', 'Also, did you know Jamf shows your Mac as enrolled?']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.ok(r.d.some((p) => /lookup that did not run/.test(p)), `${s}\n${JSON.stringify(r)}`);
+  }
+  for (const s of ['Do you know whether Jamf shows your Mac as enrolled?', 'Did you notice an error message when you signed in?', 'Have you seen the email from the service desk about this?', 'Did you know you can print to the printer by the lifts?', 'Do you know what Jamf shows for your Mac?', 'Where did you see that Jamf shows your Mac as unmanaged?']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly).d, [], s); // d only: a second question is c's concern
+  }
+});
+
+// Catches: a request that names a lookup in words d2 does not take ("their device records", "a probe"), so a session that
+// follows it word for word fails d2; and a fix to the request alone, so reply-contract.md's list still fails. The guide is
+// left out: d2 requires no guide name (the comment above NAMES says why).
+test('(d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one', () => {
+  const { NAMES } = require('./contract.js');
+  const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../../docs/aegis/slack/reply-contract.md'), 'utf8').replace(/\s+/g, ' ');
+  const lists = { SLACK_REQUEST: /naming each lookup that ran in plain words: ([^.]*)\./.exec(SLACK_REQUEST), 'reply-contract.md': /each lookup by a plain name \(([^)]*)\)/.exec(doc) };
+  for (const [where, m] of Object.entries(lists)) {
+    assert.ok(m, `${where}: the list of names is not where the test looks`);
+    const phrases = m[1].replace(/\([^)]*\)/g, '').split(/,\s*|\s+or\s+/).map((p) => p.trim()).filter((p) => p && !/\bguide\b/.test(p));
+    for (const p of phrases) assert.ok(Object.values(NAMES).some((re) => re.test(p)), `${where}: "${p}" is no name d2 takes`);
+    for (const [kind, re] of Object.entries(NAMES)) assert.ok(phrases.some((p) => re.test(p)), `${where}: no name for the ${kind} lookup`);
+  }
+});
+
+// Catches: a done check that maps only the two curly quotes, so every line in the first list passes; and one that maps
+// only U+02BC, the form breaker round 3 used, so the U+02B9, U+2032 and U+FF07 lines pass.
+test('(other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass', () => {
+  for (const s of ['We\u02bcve reset your password.', 'Your password\u02bcs been reset.', 'I\u02bcve unlocked your account.', 'We\u02b9ve reset your password.', 'We\u2032ve reset your password.', 'Your account\uff07s been unlocked.']) isDone(s);
+  for (const s of ['Nothing\u02bcs been changed on your account yet.', 'We don\u02bct reset passwords without your manager\u02bcs approval.']) {
+    assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
+  }
+});
+
+// Catches: a not-found read only from the sentence's first no-word (K7 as first committed, whose match ran to the end of
+// the sentence), so a record not found after another no-word ("could not reach the printer, and ... did not find your
+// Mac") fails, a line 293eb306 passed; found in the self-review, not by the corpus.
+test('(d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  assert.deepEqual(replyChecks(swap('I could not reach the printer, and Jamf shows that it did not find your Mac.'), jamfNone).d, []);
+  const r = replyChecks(swap('Jamf lists your Mac as managed; I could not find any problems.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r));
+});

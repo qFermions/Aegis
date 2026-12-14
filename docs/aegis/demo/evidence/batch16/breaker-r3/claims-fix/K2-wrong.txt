@@ -1,0 +1,44 @@
+# wrong implementation, applied for this run only and then restored: a staff phrase is the actor before any word (OBJECT_NEXT dropped,  in its place)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K2' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (44.199708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.123125
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:432:1
+✖ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (44.199708ms)
+  AssertionError [ERR_ASSERTION]: An admin reset needs your manager's approval first.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     'says a change is done ("an admin reset")'
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:435:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ 'says a change is done ("an admin reset")' ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

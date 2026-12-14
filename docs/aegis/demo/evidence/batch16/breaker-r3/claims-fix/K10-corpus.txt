@@ -1,0 +1,22 @@
+# node <tmp>/base/docs/aegis/demo/evidence/batch16/breaker-r1/claims/delta.js <tmp>/base <repo>   (old root 293eb306, new root after the K10 fix)
+corpus: 2533 files under docs/aegis/demo/evidence (this round's folder left out), 482 answers in 234 files
+=== answer.js userMessageProblems, the slots it runs on (tell-now, asker-reply): 166 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== answer.js userMessageProblems, every distinct answer line (wider than where it runs): 12120 distinct; newly refused (+) 1, newly passed (-) 0, refused both ways for other reasons (~) 0
++ full-run-4/terminal.txt: "**Tell the user when done:** You're signed out everywhere and your password is reset. Sign in with the new one."
+    new: says a change is done ("your password is reset")
+=== claims.js lookupClaimProblems, every distinct answer line, empty log: 12120 distinct; newly refused (+) 1, newly passed (-) 0, refused both ways for other reasons (~) 0
++ batch15/demo/t2-update-loop-2.txt: "- So the Mac is on the network but has not reached Jamf. Jamf still holds the old macOS version and the old update state. Software Update on the Mac says it ..."
+    new: "Jamf still holds the old macOS version and the old update state." states a jamf read, and the lookup log holds no ok jamf entry
+=== contract.js replyChecks, every asker reply, empty log (all letters): 23 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every distinct answer line, empty log (d only): 12120 distinct; newly refused (+) 1, newly passed (-) 0, refused both ways for other reasons (~) 0
++ batch15/demo/t2-update-loop-2.txt: "- So the Mac is on the network but has not reached Jamf. Jamf still holds the old macOS version and the old update state. Software Update on the Mac says it ..."
+    new: d: claims a lookup that did not run: "Jamf still holds the old macOS version and the old update state." states a jamf read, and the lookup log holds no ok jamf entry
+=== batch 15 demo drafts (reply and IT note), lookupClaimProblems against each draft's own log; then replyChecks on each reply: old -> new
+t1-label-printer-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t2-update-loop-1 log=directory:true,jamf:true,fleet:true claims old=0 new=0; replyChecks old=3 new=3
+t2-update-loop-2 log=directory:true,jamf:true,fleet:true claims old=1 new=1; replyChecks old=4 new=4
+t3-guest-wifi-1 log=directory:false claims old=3 new=3; replyChecks old=0 new=0
+t4-shared-folder-1 log=directory:true claims old=1 new=1; replyChecks old=2 new=2
+t5-wired-desks-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t6-code-read-out-1 log=directory:false claims old=3 new=3; replyChecks old=2 new=2
+t7-month-end-test-1 log=directory:false claims old=0 new=0; replyChecks old=3 new=3

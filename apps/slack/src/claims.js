@@ -37,16 +37,20 @@ const FLEET = /\bFleet(?:DM)?\b/;
 // an account state after the noun ("your account is locked") or before it ("you have an active account"), and a
 // password's expiry ("your password expired"); "Passwords expire every 90 days" is a rule, not a read
 const ACCOUNT_STATE = String.raw`(?:active|enabled|disabled|locked(?: out)?|suspended|blocked|deactivated|deleted|expired|licensed|unlicensed)`;
+// breaker round 3 of batch 16, K5: a run of adverbs before a state ("is no longer locked", "is currently locked",
+// "temporarily"), each with its space; not a hedge or a habit, so "is probably locked" stays a guess. "never" only where
+// it was (after "your"): "the account is never locked" can be a rule
+const STATE_ADVERBS = String.raw`(?:(?:not|now|still|already|just|also|currently|no longer|(?!(?:probab|possib|(?:un)?like|apparent|supposed|presumab|seeming|reported|alleged|usual|normal|typical|general|rare|occasional|regular|routine|on|hard|bare|scarce|near|dai|week|month|year|hour)ly\b)[a-z]+ly)\s+)*`;
 // breaker round 1 of batch 16, C3: the asker's own account or password in a contraction or with "never" ("Your account
 // isn't locked.", "Your account's active.", "Your password hasn't expired.", "Your account was never locked."), and "you
 // aren't locked out"; after "your" only, as R3-C1, so a check to come on another's account ("the manager's account
 // isn't Active") stays as it was
 // "account's" before a bare state only where the state ends the clause ("Your account's active sessions" is a
 // possessive), and "has" or "had" only before "been" ("Your account has active sessions" names no state)
-const YOUR_STATE_CLAIM = String.raw`(?<=\byour\s+)account(?:\s+(?:is|was)n't|\s+(?:is|was)\s+never|(?:'s|\s+(?:has|had)(?:n't)?)(?:\s+(?:not|never))?\s+been)(?:\s+(?:now|still|already|just))?\s+${ACCOUNT_STATE}\b|(?<=\byour\s+)account's(?:\s+(?:not|now|still|already|just))?\s+${ACCOUNT_STATE}(?=\s*(?:[.,;:!?)]|$)|\s+(?:and|but|so|again|since|until|because|in|on|for|after|at|from|by)\b)|(?<=\byour\s+)password(?:'s|\s+(?:has|had|is|was)(?:n't)?)?(?:\s+(?:not|now|already|just|never|been)){0,3}\s+(?:expired|expires|expiring)\b|\byou(?: are| were)n't\s+(?:now\s+|still\s+)?locked out\b|\byou(?: are|'re| were| have been|'ve been| haven't been)\s+never\s+locked out\b`;
+const YOUR_STATE_CLAIM = String.raw`(?<=\byour\s+)account(?:\s+(?:is|was)n't|\s+(?:is|was)\s+never|(?:'s|\s+(?:has|had)(?:n't)?)(?:\s+(?:not|never))?\s+been)\s+${STATE_ADVERBS}${ACCOUNT_STATE}\b|(?<=\byour\s+)account's\s+${STATE_ADVERBS}${ACCOUNT_STATE}(?=\s*(?:[.,;:!?)]|$)|\s+(?:and|but|so|again|since|until|because|in|on|for|after|at|from|by)\b)|(?<=\byour\s+)password(?:'s|\s+(?:has|had|is|was)(?:n't)?)?(?:\s+(?:not|now|already|just|never|been)){0,3}\s+${STATE_ADVERBS}(?:expired|expires|expiring)\b|\byou(?: are| were)n't\s+(?:now\s+|still\s+)?locked out\b|\byou(?: are|'re| were| have been|'ve been| haven't been)\s+never\s+locked out\b|(?<=\byour\s+)(?:sign-?ins?|log-?ins?|logons?)(?:'s|\s+(?:is|was|are|were)(?:n't)?|\s+(?:has|have|had)(?:n't)?\s+been)\s+${STATE_ADVERBS}${ACCOUNT_STATE}\b`;
 // an account (or its status) or a password said to be in a state; R3-C1: also the asker said to be locked out ("You are
 // locked out of your account."), not a rule ("You get locked out after ...")
-const ACCOUNT_STATE_CLAIM = new RegExp(String.raw`\baccount(?: status)? (?:is|was|has been|shows(?: as)?|looks)\s+(?:not\s+|now\s+|still\s+)?${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?(?:not\s+|now\s+|already\s+|just\s+)?(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+(?:not\s+|now\s+|still\s+|already\s+)?locked out\b|${YOUR_STATE_CLAIM}`, 'i');
+const ACCOUNT_STATE_CLAIM = new RegExp(String.raw`\baccount(?: status)? (?:is|was|has been|shows(?: as)?|looks)\s+${STATE_ADVERBS}${ACCOUNT_STATE}\b|\b(?:you have|you've got|you still have|your)\s+(?:an?\s+)?${ACCOUNT_STATE}\s+(?:[\w-]+\s+){0,2}?accounts?\b|\bpassword\s+(?:(?:has|had|is|was)\s+(?:been\s+)?)?${STATE_ADVERBS}(?:expired|expires|expiring)\b|\byou(?: are|'re| were| have been|'ve been| got)\s+${STATE_ADVERBS}locked out\b|${YOUR_STATE_CLAIM}`, 'i');
 // an account's status or state, a licence, or a password's expiry (R2-C2: no batch 15 read holds one)
 const ACCOUNT_CLAIM = new RegExp(String.raw`\b(?:account status|licen[cs](?:e|es|ed)|unlicensed)\b|${ACCOUNT_STATE_CLAIM.source}`, 'i');
 const DIRECTORY_TERM = new RegExp(String.raw`\bdirectory\b|${ACCOUNT_CLAIM.source}`, 'i');
@@ -59,13 +63,20 @@ const IN_PRODUCT = /\b(?:is|are|was|were|isn't|aren't|wasn't|weren't)\s+(?:not\s
 const SERIAL_VALUE = /\b[Ss]erial(?: [Nn]umber)?(?:\s+(?:is|was|matches|reads)|:)?\s+[A-Z0-9]{5,40}\b/;
 const DEVICE_STATUS = /\b(?:online|offline)\b/i;
 // breaker round 1 of batch 16, C5: "turned up" (not "turned up nothing" or "no ...") and "agrees" report a read too
-const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
-const ACTOR = /\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged)\b/i;
+// breaker round 3 of batch 16, K6: "holds", "contains", "displays", "indicates", "confirms" and "has your" report a read
+// too, right after the product or its record ("Jamf still holds the old version"); further off, their subject is often
+// another ("the log holds a jamf read", "a Jamf command the Mac never confirmed")
+const PRODUCT_REPORT = /\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?[^;]{0,200}?\b(?:shows?|showed|showing|lists?|listed|listing|reports?|reported|says|said|records?|recorded|returned|returns|found|finds|has no|had no|knows?|see|sees|saw|agrees?|agreed|turn(?:s|ed)? up(?!\s+(?:nothing|no)\b))\b|\b(?:[Jj]amf|JAMF|Fleet)\b(?:'s)?(?:\s+(?:still|also|now|already|currently|only|records?|inventory|entry))*\s+(?:holds|held|contains|contained|displays|displayed|indicates|indicated|confirms|confirmed|ha[sd] (?:your|you))\b|\b[Aa]ccording to (?:[Jj]amf|JAMF|Fleet|the directory)\b/;
+// K6: a read said as a noun ("had a look", "took a quick look", "gave it a check"), in the past only, after its reader
+const NOUN_READ = String.raw`(?:had|took|gave(?: it| them)?|did|made)\s+(?:(?:a|an|another|one more|some)\s+)?(?:(?:quick|brief|closer|fresh|second|first|proper)\s+)?(?:look|peek|glance|check|search|lookup|query|scan|review|read)`;
+const ACTOR = new RegExp(String.raw`\b(?:I|I've|I have|I'm|we|we've|we have|Aegis|Aegis has)\s+(?:(?:also|just|already|now|first|then|quickly|briefly|can|could|was able to|were able to|have)\s+){0,2}(?:checked|looked|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled|found|see|saw|searched|ran|tested|scanned|pinged|${NOUN_READ})\b`, 'i');
 // a read in the passive, or by a named team or tool; the names are case-sensitive, so "it checked in" is not IT
 const READ_VERB = String.raw`(?:checked(?![- ]in\b)|looked(?: up| at| into)?|read|re-?read|reviewed|queried|inspected|confirmed|verified|pulled(?: up)?|found|searched|ran|tested|scanned|pinged)`;
 const PASSIVE = new RegExp(String.raw`\b(?:was|were|has been|have been|had been)\s+(?:(?:also|just|already|now|first|then)\s+)?${READ_VERB}\b`, 'i');
-// breaker round 1 of batch 16, C4: a bare team too ("The team checked Fleet", "Our team checked Jamf"), not the asker's own
-const NAMED_ACTOR = new RegExp(String.raw`(?:\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?|(?<!\b[Yy]our )\b[Tt]eam)\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw)\b`);
+// breaker round 1 of batch 16, C4: a bare team too ("The team checked Fleet", "Our team checked Jamf"), not the asker's own;
+// round 3, K6: IT staff with "the", "our", "a" or "one of" ("The IT folks", "A technician"), and someone or somebody
+const STAFF_READER = String.raw`\b(?:[Tt]he|[Oo]ur|[Aa]n?|[Oo]ne of (?:the|our))\s+(?:IT\s+)?(?:folks|people|crew|guys|technicians?|techs?|admins?|administrators?|engineers?|staff|colleagues?)|\bIT\s+(?:folks|people|crew|guys)|\b[Ss]ome(?:one|body)`;
+const NAMED_ACTOR = new RegExp(String.raw`(?:\b(?:IT|Jamf|JAMF|Fleet(?:DM)?|[Hh]elp ?desk|[Ss]ervice desk|[Ss]upport)(?: (?:team|staff|department|desk))?|(?<!\b[Yy]our )\b[Tt]eam|${STAFF_READER})\s+(?:(?:also|just|already|now|first|then|can|could|was able to|were able to|has|have|had)\s+){0,2}(?:${READ_VERB}|see|sees|saw|${NOUN_READ})\b`);
 
 const NEG = String.raw`(?:could not|couldn't|cannot|can't|can not|did not|didn't|do not|don't|does not|doesn't|have not|haven't|has not|hasn't|had not|hadn't|was not able to|wasn't able to|were not able to|weren't able to|am not able to|am unable to|was unable to|were unable to|unable to|not able to|never|have no way to|had no way to)`;
 const NOT_MADE_VERB = String.raw`(?:check(?:ed)?(?![- ]in\b)|look(?:ed)?|read|access(?:ed)?|reach(?:ed)?|quer(?:y|ied)|confirm(?:ed)?|verif(?:y|ied)|run|ran|pull(?:ed)?|open(?:ed)?|search(?:ed)?|say|tell|know)`;
@@ -110,14 +121,30 @@ const SPLIT_PRODUCT = new RegExp(`${SPLIT.source}|\\s+and\\s+(?=(?:Jamf|JAMF|Fle
 // frees nothing the other two catch ("Jamf Pro and Fleet for Macs, as the lookups show" keeps "Jamf" with its verb).
 const SPLIT_REASON = new RegExp(`${SPLIT_PRODUCT.source}|\\s+(?=(?:since|until)\\b|as\\s+(?:the|you|your|it|its|this|that|I|we|they|their)\\b)`);
 
+// breaker round 3 of batch 16, K5: a line break inside a sentence (a line not ending in . ! ? : or ; before a line that
+// opens lowercase) joined, so "Your account is" + "locked." is read whole; the lines are read as they are too
+const softJoined = (text) => String(text || '').replace(/([^\s.!?:;])[ \t]*\r?\n[ \t]*(?=[a-z])/g, '$1 ');
+// K5: every apostrophe form as "'" (U+02BC, U+FF07 ...), and "it" after an account, sign-in or login noun read as that
+// noun ("As for your account, it is locked"; the clause split cuts at ", it"); a sentence is judged as written too, so
+// neither reading frees one that failed before
+const APOSTROPHES = /[\u2018\u2019\u201b\u2032\u2035\u02b9\u02bb\u02bc\u02bd\u00b4\uff07]/g;
+const IT_STATE = /\b(account|sign-?in|log-?in|logon)(s?\b[^.;!?,]{0,40}),\s*it(?=(?:\s+(?:is|was|has|had|isn't|wasn't|hasn't|hadn't)|'s)\b)/gi;
+// K8: a question that takes its complement as known ("Did you know Jamf shows ...?", "Were you aware ...?") states it;
+// only at the start of a sentence or clause ("Where did you see that ...?" asks what the asker saw); "whether", "if" and
+// the wh-words after it ask, so they are left as questions
+const FACTIVE = /(?<=^[^A-Za-z]*|[:;,(]\s*)(?:(?:did|do|does|have|has|had)\s+(?:you|they|we)\s+(?:(?:already|ever|also|even|just)\s+)?(?:know|notice|noticed|see|seen|saw|reali[sz]e|reali[sz]ed|hear|heard|spot|spotted|learn|learned|learnt|find out|found out|catch|caught)|(?:were|are)\s+(?:you|they)\s+(?:already\s+)?aware(?:\s+of)?)\s+(?:that\s+)?(?!(?:whether|if|how|why|what|when|where|who|whom|which)\b)/gi;
+const statedIn = (s) => { const t = s.replace(FACTIVE, ''); return t === s ? s : t.replace(/\?(\s*)$/, '.$1'); };
+const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, plain, plain.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
+
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
-const sentencesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
+const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
   .map((line) => line.replace(/\s+/g, ' '))
   .filter((line) => !CHECKLIST.test(line) && !FUTURE.test(line))
   .map((line) => line.replace(BULLET, '').replace(/[*`]/g, '').replace(/(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, '').trim())
   .flatMap((line) => line.split(/(?<=[.!?])\s+(?=\S)/))
   .map((s) => s.trim())
   .filter(Boolean);
+const sentencesOf = (text) => { const lines = linesOf(text); return [...lines, ...linesOf(softJoined(text)).filter((s) => !lines.includes(s))]; };
 
 // A hedge shields a clause only when it stands before the end of the stretch that holds the first word stating a read:
 // "may" in "may not be enrolled", "Jamf may show ...", "FileVault off means the disk can be read"; not "may" in "is
@@ -203,30 +230,32 @@ function lookupClaimProblems(text, log) {
   const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
   const out = [];
-  for (const sentence of sentencesOf(text)) {
-    const head = sentence.replace(LABEL, '').replace(LEAD, '');
-    // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
-    // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
-    const condition = CONDITION_FIRST.exec(head);
-    const judged = [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]].filter(([part]) => part);
+  for (const said of sentencesOf(text)) {
     const missing = new Set();
-    const check = FUTURE.test(sentence);
-    for (const [part, opener] of judged) {
-      for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
-        let carry = false;
-        for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
-          const { needs, actor } = needsOf(clause, carry, opener);
-          carry = actor;
-          for (const need of needs) if (!backed(need) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
+    for (const sentence of formsOf(said)) {
+      const head = sentence.replace(LABEL, '').replace(LEAD, '');
+      // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
+      // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
+      const condition = CONDITION_FIRST.exec(head);
+      const judged = [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]].filter(([part]) => part);
+      const check = FUTURE.test(sentence);
+      for (const [part, opener] of judged) {
+        for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
+          let carry = false;
+          for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
+            const { needs, actor } = needsOf(clause, carry, opener);
+            carry = actor;
+            for (const need of needs) if (!backed(need) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
+          }
         }
       }
     }
     if (missing.size) {
       const kinds = [...missing].join(', ');
-      out.push(`"${sentence.slice(0, 120)}" states a ${kinds} read, and the lookup log holds no ok ${kinds} entry`);
+      out.push(`"${said.slice(0, 120)}" states a ${kinds} read, and the lookup log holds no ok ${kinds} entry`);
     }
   }
   return out;
 }
 
-module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM };
+module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf };

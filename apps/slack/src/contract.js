@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -65,22 +65,40 @@ const CONDITION = /^(?:if|unless|in case|when|once|after|before|until|whether)\b
 const GUIDE_READ = /\b(?:I|we|Aegis)(?:'ve| have| has)?\s+(?:(?:also|just|already|first|then|quickly)\s+){0,2}(?:checked|read|looked (?:at|in|into|through)|reviewed|went through|found|searched|opened|consulted)\b/i;
 const GUIDE_REPORT = /\bguides?\b[^.!?;]{0,40}?\b(?:says|said|shows|covers|recommends|describes|explains|lists|tells|asks|notes|states|mentions)\b|\b(?:does|did)(?:n't| not) (?:say|cover|mention|list)\b|\baccording to\b/i;
 // a sentence that reports the read found nothing
-const NOT_FOUND = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b[^.;!?]{0,40}\b(?:find|found|match|matched|listed|show|shows)\b|\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
+const NOT_FOUND_RECORD = /\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i;
+// breaker round 3 of batch 16, K7: "not ... found" says the read found nothing only when it is said of a record: the
+// words between the no-word and the verb, and the verb's object up to a preposition, are record, product, pronoun, name or
+// function words ("Jamf did not find your Mac", "No Mac with your serial is listed"); "with no problems found", "no
+// errors were found" and "could not find any problems" say nothing of the record. Each match is one the old pattern
+// made, so this exempts no sentence the old one did not; every no-word is tried, not only the first (K7b).
+const NOT_FOUND_AT = /(?=\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]*))/gi;
+const RECORD_WORD = /^(?:records?|accounts?|entr(?:y|ies)|match(?:es)?|persons?|people|users?|devices?|hosts?|computers?|macs?|macbooks?|imacs?|laptops?|machines?|pcs?|desktops?|workstations?|phones?|iphones?|ipads?|tablets?|endpoints?|serials?|numbers?|names?|jamf|fleet(?:dm)?|directory|staff|list|a|an|the|any|anything|anyone|anybody|one|single|such|matching|this|that|these|those|your|you|my|our|their|his|her|its|it|them|him|i|we|aegis|they|of|for|under|in|on|with|by|from|at|to|was|were|is|are|be|been|being|could|can|did|do|does|has|have|had|able|still|yet|ever|even|there)$/i;
+const STOP = /^(?:in|on|for|under|with|by|from|at|to|that|matching|so|and|but|because|which|when|after|since|yet|or)$/i;
+const ofRecord = (words) => words.every((w) => RECORD_WORD.test(w) || /^[A-Z]/.test(w));
+const NOT_FOUND = { test: (s) => NOT_FOUND_RECORD.test(s) || [...s.matchAll(NOT_FOUND_AT)].some((m) => {
+  const object = [];
+  for (const w of m[2].split(/[,:()]/)[0].split(/[\s"]+/).filter(Boolean)) { if (STOP.test(w)) break; object.push(w); }
+  return ofRecord(m[1].split(/[\s,:()"]+/).filter(Boolean)) && ofRecord(object);
+}) };
 
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
   const ranAll = entries.map((e) => (e && e.ok === true ? { ...e, found: true } : e));
-  for (const s of sentencesOf(reply)) {
+  // breaker round 1 of batch 16, C3: an account state with no lookup word ("Your password hasn't expired.") is held to
+  // the log too, and a sentence with no lookup word still gets the checks below; breaker round 3, K5: in any of the
+  // forms claims.js reads (any apostrophe, "it" after an account noun)
+  const lookupProblems = (s) => {
+    if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
+    const notRun = lookupClaimProblems(s, ranAll);
+    if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
+    else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+  };
+  const said = sentencesOf(reply);
+  for (const s of said) {
     const lookup = has(SLACK_OBJECT, s);
     const guide = has(COMPANY_GUIDE, s);
-    // breaker round 1 of batch 16, C3: an account state with no lookup word ("Your password hasn't expired.") is held to
-    // the log too, and a sentence with no lookup word still gets the checks below
-    if ((lookup || ACCOUNT_STATE_CLAIM.test(s)) && lookupClaimProblems(s, entries).length) {
-      const notRun = lookupClaimProblems(s, ranAll);
-      if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-      else if (!NOT_FOUND.test(s)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
-    }
+    lookupProblems(s);
     if (!lookup && !guide) {
       // reading-claims and the observed-output check, as replyProblems runs them
       for (const u of claimsWithoutCalls(s, toolCalls)) out.push(`claims a check with no matching call or lookup: "${u.sentence.slice(0, 100)}"${u.kinds.length ? ` (${u.kinds.join(', ')})` : ''}`);
@@ -95,6 +113,8 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     const masked = s.replace(COMPANY_GUIDE, 'item').replace(SLACK_OBJECT, 'item');
     for (const u of claimsWithoutCalls(masked, toolCalls)) if (u.kinds.length) out.push(`claims a check with no matching call: "${s.slice(0, 100)}" (${u.kinds.join(', ')})`);
   }
+  // K5: a sentence broken across lines ("Your account is" + "locked.") is read joined too, for the lookup claims only
+  for (const s of sentencesOf(softJoined(reply))) if (!said.includes(s)) lookupProblems(s);
   return out;
 }
 
@@ -127,7 +147,7 @@ function ranKinds(log, toolCalls) {
 // sentence, so a sentence that says one lookup could not be checked and names another as looked at counts for both;
 // backward is judged per clause, so "I could not check your account's groups" fails when the directory read ran. Upgrade
 // to a judged row if the thread runs show either. Its own names, beside d2's: plural "device records" and "devices" name
-// Jamf and Fleet here, as SLACK_REQUEST's own wording.
+// Jamf and Fleet here, as replies say them (SLACK_REQUEST asks for the singular, which d2 takes; breaker r3 K9).
 const DEVICE_RECORDS = /\b(?:mac|macbook|laptop|computer|device|machine|host)(?:'s|s'|s)? (?:records?|inventory|management|status|check-?ins?|reports?)\b|\bdevices\b/i;
 const UNCHECKED_NAMES = {
   directory: [/\b(?:directory|accounts?|user records?|staff list|look(?:ed)? (?:you|them) up)\b/i],
@@ -296,7 +316,7 @@ const SLACK_REQUEST = [
   'Also write two fenced blocks, in this order, after the rest of your answer and just before the closing aegis-desk block, which stays last.',
   'First, the reply to the person who asked, in one fenced block labeled asker-reply (docs/aegis/answer-format.md section 8, and docs/aegis/slack/reply-contract.md):',
   '- Its first sentence is the answer, or says whose problem this is and what it covers.',
-  '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device records, your company\'s guide (call it that), a documentation page or a probe. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
+  '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device record, your company\'s guide (call it that), a documentation page, the DNS records, the web page or the certificate. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
   // batch 16, task 21
   '- The lookups block ends with one line for each lookup the company has set up. Say plainly that you could not check each one it marks could not be checked (it failed, was refused or never ran), and why in a few plain words. Never say you could not check a lookup that ran.',
   '- Say what the asker already did right. If they offered a theory that does not fit, say so and why.',

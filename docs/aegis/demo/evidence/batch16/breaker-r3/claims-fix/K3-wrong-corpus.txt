@@ -1,0 +1,13 @@
+# K3 wrong implementation 2 (no NAMED_CODE) in a scratch copy, over the corpus: node <tmp>/base/.../delta.js <tmp>/base <tmp>/dev
+=== answer.js userMessageProblems, the slots it runs on (tell-now, asker-reply): 166 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== answer.js userMessageProblems, every distinct answer line (wider than where it runs): 12120 distinct; newly refused (+) 3, newly passed (-) 0, refused both ways for other reasons (~) 0
++ full-run-4/terminal.txt: "**Tell the user when done:** You're signed out everywhere and your password is reset. Sign in with the new one."
+    new: says a change is done ("your password is reset")
++ batch13/task3/after/T3-SWE-1-answer.txt: "**Ask next:** what does the lockfile's `resolved` line for chalk say, and did anyone change the CI registry settings or the cache recently?"
+    new: says a change is done ("'s resolved")
++ batch13/task3/after2/T3-SWE-1-answer.txt: "**Verify:** a clean nightly build installs chalk from the registry you expect, and the lockfile's `resolved` URL matches that registry."
+    new: says a change is done ("'s resolved")
+=== claims.js lookupClaimProblems, every distinct answer line, empty log: 12120 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every asker reply, empty log (all letters): 23 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every distinct answer line, empty log (d only): 12120 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== batch 15 demo drafts (reply and IT note), lookupClaimProblems against each draft's own log; then replyChecks on each reply: old -> new

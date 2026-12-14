@@ -550,3 +550,17 @@ test('(d1) breaker r3 K7b: a record not found after another no-word in the same 
   const r = replyChecks(swap('Jamf lists your Mac as managed; I could not find any problems.'), jamfNone);
   assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r));
 });
+
+// Catches: a not-found object read only within a 200-character window and taken as whole there (the bound without its
+// "the object ended in the window" condition), so "problems" past the window is never read and the first line passes,
+// a line K7b refused; and a window that exempts nothing once it is cut, so the two long lines whose record object ends
+// inside it (at "under", at a comma) fail.
+test('(d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does', () => {
+  const jamfNone = ctx({ kinds: ['directory', 'jamf'], log: [DIR, entry('jamf', { found: false })] });
+  const r = replyChecks(swap('Jamf lists your Mac as managed, and I could not find ' + 'any of the '.repeat(20) + 'problems.'), jamfNone);
+  assert.ok(r.d.some((p) => /read found nothing/.test(p)), JSON.stringify(r.d));
+  const tail = 'so the next step is to enroll it from the Self Service app and '.repeat(3) + 'check again.';
+  for (const s of ['Jamf shows that it did not find your Mac under your name, ' + tail, 'Jamf shows that it did not find your Mac, ' + tail]) {
+    assert.deepEqual(replyChecks(swap(s), jamfNone).d, [], s);
+  }
+});

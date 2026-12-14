@@ -45,10 +45,9 @@ function parse(argv) {
 // breaker r4 F: no line of a field starts a line of review show: its first line follows the code's own prefix, each later
 // line is indented, and what a terminal would act on is written visibly (a lone carriage return among it)
 const INDENT = '    ';
-const field = (prefix, s) => String(s).split(/\r?\n/).map((l, i) => (i ? INDENT : prefix) + visible(l));
-// breaker r4 W: a history row is cut before column 80 (a code point from U+00A0 counted as two columns, a tab as eight),
-// the rest under the indent, so an 80-column terminal never wraps it and no part of a name starts a row of its own.
-// shortcut: a field's line is not cut, so a command in the IT note pastes whole; a long one wraps in the terminal
+// breaker r4 W and the soft-wrap follow-up: every row show prints is cut before column 80 (a code point from U+00A0
+// counted as two columns, a tab as eight), the rest under the indent, so an 80-column terminal never wraps a row and only
+// the code's own text starts at column 0. A long IT note command is cut too: it is posted whole and shown whole on the page.
 const cut = (line) => {
   const rows = [''];
   let width = 0;
@@ -60,13 +59,14 @@ const cut = (line) => {
   }
   return rows;
 };
+const field = (prefix, s) => String(s).split(/\r?\n/).flatMap((l, i) => cut((i ? INDENT : prefix) + visible(l)));
 const lines = (d) => [
   ...field('', `Draft ${d.id} (${d.status}), customer ${d.customerId}, channel ${d.channel}, thread ${d.threadTs}`),
   '', 'Reply to the asker:', ...field(INDENT, d.askerReply || '(none)'),
   '', 'IT note:', ...field(INDENT, d.itNote || '(none)'),
   '', 'Lookups (the log this draft\'s claims are held to):', ...(d.lookups.length ? d.lookups.flatMap((e, i) => field('', `${i + 1}. ${e.kind} ${e.query}: ${e.ok ? 'ok' : 'failed'}: ${e.summary}`)) : ['none ran']),
   '', 'Problems:', ...(d.problems.length ? d.problems.flatMap((p) => field('- ', p)) : ['none']),
-  '', 'History:', ...d.history.flatMap((h) => field('', `${h.at} ${shownBy(h)} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`).flatMap(cut)),
+  '', 'History:', ...d.history.flatMap((h) => field('', `${h.at} ${shownBy(h)} ${h.action}${h.fields ? ` (${h.fields.join(', ')})` : ''}`)),
   '',
 ].join('\n');
 // review list: each field cut at its first line break, then written visibly

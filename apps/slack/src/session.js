@@ -32,10 +32,6 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 
-// the desk's turns and time limit, as ask-aegis.js (MAX_TURNS, TIMEOUT_MS there; not exported)
-const MAX_TURNS = 40;
-const TIMEOUT_MS = 1500000;
-
 // The prompt
 const LINE_SEPARATORS = /\r\n|[\r\n\u2028\u2029\u0085\u000b\u000c]/;
 const asData = (text) => String(text === undefined || text === null ? '' : text).split(LINE_SEPARATORS).map((l) => `| ${l}`).join('\n');
@@ -160,8 +156,8 @@ async function runTurn(input, deps = {}) {
     const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
     const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...others];
     const files = [...config.customers.map((c) => c.directory && c.directory.file), config.configFile].filter((f) => typeof f === 'string' && f);
-    const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
-    const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || TIMEOUT_MS });
+    const args = [...denyFiles(backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), files), '--max-budget-usd', ask.DEFAULT_MAX_USD];
+    const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS });
     const endedAt = Date.now();
     const stream = backends.parseStream(run.stdout);
     const turn = backends.summarizeTurn(stream, run);
@@ -193,4 +189,4 @@ async function runTurn(input, deps = {}) {
   }
 }
 
-module.exports = { buildTurnPrompt, runTurn, MAX_TURNS, TIMEOUT_MS };
+module.exports = { buildTurnPrompt, runTurn };

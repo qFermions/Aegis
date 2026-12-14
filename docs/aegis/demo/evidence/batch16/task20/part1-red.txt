@@ -1,0 +1,29 @@
+$ node --test scripts/eval/thread/run.test.js   (part 1 red: dry run, --only, paths, arguments; run.js does not exist yet; 2026-12-14T00:12:48Z, at 4724b626)
+Error: Cannot find module './run.js'
+✖ scripts/eval/thread/run.test.js (29.707417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.382708
+✖ failing tests:
+✖ scripts/eval/thread/run.test.js (29.707417ms)
+
+$ node --test scripts/eval/thread/run.test.js   (part 1 red again, against a stub run.js whose main returns 0 at once; the stub is not committed; 2026-12-14T00:12:54Z)
+✖ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (0.876417ms)
+✖ --only picks threads, and an id the file does not hold is refused (0.263708ms)
+✖ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (0.362459ms)
+✖ arguments: each value once, the required ones given, the budget a positive number (0.243459ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.45175
+✖ failing tests:
+✖ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (0.876417ms)

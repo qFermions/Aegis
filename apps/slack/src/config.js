@@ -167,9 +167,9 @@ function loadConfig(file) {
   });
   // breaker r3 W3: a name whose letters have an NFC and an NFD spelling opens under every mix of them, which no deny rule
   // names, so the rule builder refuses it and every turn would stop; it is refused here, by name. Checked last, so a config
-  // the checks above refuse keeps their message.
+  // the checks above refuse keeps their message. breaker r4 F2(i): formsDiffer refuses a canonical singleton too.
   for (const [what, p] of named) {
-    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
   }
   // breaker r3 W4: each guides folder's identity as loaded; the guide search refuses a folder that is no longer it
   customers.forEach((c, i) => { c.guidesId = guideIds[i]; });

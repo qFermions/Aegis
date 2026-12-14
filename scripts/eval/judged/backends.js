@@ -82,11 +82,13 @@ const RULE_UNSAFE = /[*?[\]{}()\\\u0000-\u001f\u007f]|\s$/;
 const rulePath = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase()).replace(/\/+$/, '');
 const ruleUnsafe = (p) => RULE_UNSAFE.test(rulePath(p));
 // breaker r3 W3 (batch 16): the Mac opens a name under its NFC and its NFD spelling and under every mix of the two (one
-// letter composed, another not), and a rule names characters; so no list of rules holds such a path, and it is refused too
-const formsDiffer = (p) => p.normalize('NFC') !== p.normalize('NFD');
+// letter composed, another not), and a rule names characters; so no list of rules holds such a path, and it is refused too.
+// breaker r4 F2(i): a canonical singleton (the Ohm sign, U+037E, a CJK compatibility ideograph) has one NFC and NFD form,
+// both unlike it, so a path is refused unless it is already in both forms
+const formsDiffer = (p) => p.normalize('NFC') !== p || p.normalize('NFD') !== p;
 function absoluteReadRule(p, glob = '') {
   if (ruleUnsafe(p)) throw new Error(`a deny rule cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${p}`);
-  if (formsDiffer(p)) throw new Error(`a deny rule cannot hold this path (its letters have more than one Unicode spelling, NFC and NFD, and the Mac opens every mix of them): ${p}`);
+  if (formsDiffer(p)) throw new Error(`a deny rule cannot hold this path (its letters have more than one Unicode spelling: it is not already in both NFC and NFD, and the Mac opens every mix of them): ${p}`);
   return `Read(//${[rulePath(p), glob].filter(Boolean).join('/')})`;
 }
 // a READ_DENIED pattern under a folder: the path before its first * is checked, the rest is the glob

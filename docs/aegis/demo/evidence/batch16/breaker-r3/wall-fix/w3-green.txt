@@ -1,0 +1,16 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=W3|A5 apps/slack/src/config.test.js scripts/eval/judged/git-wall.test.js
+(at eaa7a104 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the fix: backends.js formsDiffer in absoluteReadRule, config.js the same check at the end of load; controls in the same tests)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (33.859208ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (35.692167ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (45.016458ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (1266.332167ms)
+✔ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (276.138375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1796.806
+exit 0

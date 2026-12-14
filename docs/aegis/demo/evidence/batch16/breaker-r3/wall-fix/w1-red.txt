@@ -1,0 +1,46 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W1 apps/slack/src/config.test.js
+(at 72149d06 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the new test only, before the fix: config.js unchanged)
+✖ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (61.554542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.51125
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:349:1
+✖ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (61.554542ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   "B's guides folder that is A's by its firmlink spelling",
+  +   "B's guides folder that is A's by its /.nofollow spelling",
+  +   "B's guides folder inside A's, by its firmlink spelling",
+  +   "B's guides folder that is the state folder by its firmlink spelling",
+  +   "a state folder inside A's guides folder by its firmlink spelling",
+  +   "a state folder inside A's guides folder by its /.vol spelling",
+  +   "A's directory file in a folder that is B's guides folder by its firmlink spelling",
+  +   "A's directory file a link to a file in B's guides folder by its firmlink spelling",
+  +   "company B's guides a link to A's by firmlink",
+  +   "the config file in B's guides by firmlink"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:380:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "B's guides folder that is A's by its firmlink spelling", "B's guides folder that is A's by its /.nofollow spelling", "B's guides folder inside A's, by its firmlink spelling", "B's guides folder that is the state folder by its firmlink spelling", "a state folder inside A's guides folder by its firmlink spelling", "a state folder inside A's guides folder by its /.vol spelling", "A's directory file in a folder that is B's guides folder by its firmlink spelling", "A's directory file a link to a file in B's guides folder by its firmlink spelling", "company B's guides a link to A's by firmlink", "the config file in B's guides by firmlink" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

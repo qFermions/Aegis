@@ -300,6 +300,37 @@ test('breaker r1 W3: a company folder whose path holds a glob character refuses 
   assert.match(String(outcome.e && outcome.e.message), /deny rule cannot hold this path/);
 });
 
+// Batch 16, breaker r3 W2: macOS opens every file under other spellings too: /System/Volumes/Data<path> (the data volume
+// behind its firmlinks), /.nofollow<path>, /.resolve/<n><path> and /.vol/<dev>/<ino>, and no rule built from a path named
+// them, so in customer A's turn B's guide page, directory file, a thread record, B's image and the config file opened under
+// any of them. Wrong implementation it catches: rules for the two spellings that keep a path whole (/System/Volumes/Data
+// and /.nofollow) only, so a read under /.resolve or /.vol is not denied.
+test('breaker r3 W2: on macOS a turn is denied every read under the other spellings of a path; its own runbooks and image stay readable', { skip: process.platform === 'darwin' ? false : 'macOS spellings only' }, async () => {
+  const w = world();
+  const att = path.join(w.root, 'att');
+  for (const id of ['cust-a', 'cust-b']) { fs.mkdirSync(path.join(att, id, 'turn-x'), { recursive: true }); fs.writeFileSync(path.join(att, id, 'turn-x', '1-screen.png'), `invented image of ${id}`); }
+  fs.writeFileSync(path.join(w.b.guidesDir, 'vpn.md'), 'invented page of cust-b');
+  fs.mkdirSync(path.join(w.config.stateDir, 'threads'));
+  fs.writeFileSync(path.join(w.config.stateDir, 'threads', 'T0BBBB2-C0HELPB-1.2.json'), '{"invented":"thread of cust-b"}');
+  const runClaude = fakeRunClaude();
+  await runTurn(input(w, { attachmentsRoot: att }), { runClaude, lookupClaimProblems: () => [] });
+  const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
+  // each rule read as a glob in the CLI's absolute form, as the CLI reads it
+  const denied = (f) => deny.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+  const spellings = (f) => { const s = fs.statSync(f); return { firmlink: `/System/Volumes/Data${f}`, nofollow: `/.nofollow${f}`, resolve: `/.resolve/1${f}`, vol: `/.vol/${s.dev}/${s.ino}` }; };
+  const open = [];
+  for (const f of [path.join(w.b.guidesDir, 'vpn.md'), w.b.directory.file, path.join(w.config.stateDir, 'threads', 'T0BBBB2-C0HELPB-1.2.json'), path.join(att, 'cust-b', 'turn-x', '1-screen.png'), w.config.configFile]) {
+    assert.ok(denied(f), `${f} is denied by its own spelling`);
+    for (const [kind, other] of Object.entries(spellings(f))) {
+      assert.equal(fs.readFileSync(other, 'utf8'), fs.readFileSync(f, 'utf8'), `the ${kind} spelling opens ${f}`);
+      if (!denied(other)) open.push(`${kind}: ${path.relative(w.root, f)}`);
+    }
+  }
+  assert.deepEqual(open, [], 'readable in customer A\'s turn under another spelling');
+  // still readable: the session's own runbooks and the customer's own image, by the paths a session is given
+  for (const f of [path.join(REPO_ROOT, 'CLAUDE.md'), path.join(REPO_ROOT, 'docs', 'aegis', 'workflow.md'), path.join(att, 'cust-a', 'turn-x', '1-screen.png')]) assert.ok(!denied(f), `${f} stays readable`);
+});
+
 // Batch 16, task 24, item 3: the company setup in the turn. A customer given as a company folder carries
 // customer.company.setup; a batch 15 customer has none.
 const withSetup = (w, setup) => ({ ...w.a, company: { dir: w.root, label: 'Test company A', stack: 'microsoft', setup, devicesFile: path.join(w.root, 'devices-a.json'), lookupDeps: {} } });

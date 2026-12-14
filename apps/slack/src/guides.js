@@ -19,6 +19,10 @@ const MAX_DEPTH = 8;
 const MAX_BYTES = 256 * 1024;
 const EXCERPT = 240;
 
+// a file's or folder's identity, its device and inode, following links (breaker r3 W1); null when it cannot be read, or
+// on a volume that gives no inode (0), where it would name every file alike
+const idOf = (p) => { try { const s = fs.statSync(p, { bigint: true }); return s.ino ? `${s.dev}:${s.ino}` : null; } catch { return null; } };
+
 function realFolder(dir) {
   if (typeof dir !== 'string' || !dir) return null;
   try {
@@ -70,6 +74,11 @@ function guidesFor(customer) {
       const limit = Number.isInteger(max) ? Math.min(Math.max(max, 1), 10) : 3;
       const root = terms.length ? realFolder(dir) : null;
       if (!root) return [];
+      // breaker r3 W4: the folder is resolved at each search, so one replaced after load (a link to another customer's
+      // folder, another folder moved into its place) is refused when its identity is not the one loadConfig recorded.
+      // shortcut: checked once, before the walk; a link swapped in during one search is still caught (each page's real path
+      // must sit under root), a folder moved into place during one search is not; check each folder walked if that matters.
+      if (customer.guidesId && idOf(root) !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
       const scored = [];
       for (const page of pagesUnder(root)) {
         let text;
@@ -91,4 +100,4 @@ function guidesFor(customer) {
   });
 }
 
-module.exports = { guidesFor };
+module.exports = { guidesFor, idOf };

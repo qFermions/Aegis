@@ -1,0 +1,12 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W4 apps/slack/src/config.test.js
+(at 3cd114c9 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the fix: config.js records each guides folder's identity at load, guides.js refuses another at each search; controls in the same test)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (56.809334ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 339.586042
+exit 0

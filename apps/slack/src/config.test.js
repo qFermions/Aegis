@@ -278,8 +278,9 @@ test('breaker r2 A5: one folder or file spelled in NFC and in NFD is one place t
     try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
   }).map(([name]) => name);
   assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
-  // still allowed: a guides folder with an accent, spelled one way, beside the other customer's
-  assert.equal(loadConfig(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file).customers.length, 2);
+  // a guides folder with an accent, spelled one way, beside the other customer's: allowed by A5, refused since breaker r3
+  // W3, since its name opens under spellings no deny rule names (the W3 test below)
+  refused(setup((c, root) => { fs.mkdirSync(path.join(root, nfd)); c.customers[0].guidesDir = path.join(root, nfd); return c; }).file, /guides folder of cust-a has letters with more than one Unicode spelling/);
 });
 
 // Batch 16, breaker r1 W3: every folder and file the config names goes into a session's deny rules as given and as
@@ -336,4 +337,141 @@ test('two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of
   // still allowed: each customer with its own settings (one prefix for its own Jamf and Fleet), and a customer with none
   assert.equal(loadConfig(setup(both((c) => c)).file).customers[1].devices.fleet.envPrefix, 'CUSTOMER_B_');
   assert.equal(loadConfig(setup(both((c) => { c.customers[1].devices = { jamf: null, fleet: null }; return c; })).file).customers.length, 2);
+});
+
+// Batch 16, breaker r3 W1: macOS opens one folder under other spellings that no path compare joins, and realpath keeps
+// them as given: /System/Volumes/Data<path> (the data volume behind its firmlinks) and /.nofollow<path>; /.vol/<dev>/<ino>
+// has no real path at all. So customer B's guides folder given as another spelling of A's loaded, and B's guide search
+// quoted A's page; the same for the state folder, the folder holding a directory file and the config file. Wrong
+// implementation it catches: the device and inode compared for the guides folders themselves only, not for each folder on
+// a path's way up, so a guides folder inside another, a state folder or a directory file inside a guides folder, or the
+// config file in one, each by another spelling, loads. A second: the walk up made along the path as given only, so a
+// directory file that is a link to a file in B's guides folder by its firmlink spelling loads.
+test('breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load', (t) => {
+  const DATA = '/System/Volumes/Data';
+  if (!fs.existsSync(DATA + tmp())) { t.skip('no /System/Volumes/Data spelling on this system (not macOS)'); return; }
+  const firm = (p) => DATA + p;
+  const vol = (p) => { const s = fs.statSync(p); return `/.vol/${s.dev}/${s.ino}`; };
+  const people = (root, dir) => { fs.mkdirSync(path.join(root, dir), { recursive: true }); fs.writeFileSync(path.join(root, dir, 'people.txt'), '{}'); return path.join(root, dir, 'people.txt'); };
+  const cases = {
+    'B\'s guides folder that is A\'s by its firmlink spelling': [(c) => { c.customers[1].guidesDir = firm(c.customers[0].guidesDir); return c; }, /guides folders of cust-a and cust-b/],
+    'B\'s guides folder that is A\'s by its /.nofollow spelling': [(c) => { c.customers[1].guidesDir = `/.nofollow${c.customers[0].guidesDir}`; return c; }, /guides folders of cust-a and cust-b/],
+    'B\'s guides folder inside A\'s, by its firmlink spelling': [(c, root) => { fs.mkdirSync(path.join(root, 'guides-a', 'inner')); c.customers[1].guidesDir = firm(path.join(root, 'guides-a', 'inner')); return c; }, /guides folders of cust-a and cust-b/],
+    'B\'s guides folder that is the state folder by its firmlink spelling': [(c, root) => { c.customers[1].guidesDir = firm(path.join(root, 'state')); return c; }, /state folder \(stateDir\) and the guides folder of cust-b/],
+    'a state folder inside A\'s guides folder by its firmlink spelling': [(c, root) => { c.stateDir = firm(path.join(root, 'guides-a', 'state')); return c; }, /state folder \(stateDir\) and the guides folder of cust-a/],
+    'a state folder inside A\'s guides folder by its /.vol spelling': [(c, root) => { fs.mkdirSync(path.join(root, 'guides-a', 'inner')); c.stateDir = vol(path.join(root, 'guides-a', 'inner')); return c; }, /state folder \(stateDir\)/],
+    'A\'s directory file in a folder that is B\'s guides folder by its firmlink spelling': [(c, root) => { c.customers[0].directory.file = people(root, 'p'); c.customers[1].guidesDir = firm(path.join(root, 'p')); return c; }, /directory file of cust-a .*guides folder of cust-b/],
+    'A\'s directory file a link to a file in B\'s guides folder by its firmlink spelling': [(c, root) => {
+      fs.symlinkSync(firm(people(root, 'guides-b')), path.join(root, 'people-link.json'));
+      c.customers[0].directory.file = path.join(root, 'people-link.json');
+      return c;
+    }, /directory file of cust-a .*guides folder of cust-b/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // company B's guides folder a link to company A's by its firmlink spelling (the breaker's attempt 5)
+  const linked = companies((c, root, { a, b }) => { fs.rmSync(path.join(b, 'guides'), { recursive: true }); fs.symlinkSync(firm(path.join(a, 'guides')), path.join(b, 'guides')); return c; });
+  try { loadConfig(linked.file); notRefused.push('company B\'s guides a link to A\'s by firmlink'); } catch (e) { if (!(e instanceof ConfigError && /guides folders of company-a and company-b/.test(e.message))) notRefused.push('company B\'s guides a link to A\'s by firmlink'); }
+  // the config file kept in B's guides folder, which the config names by its firmlink spelling (attempt 9)
+  const { root, file } = setup((c, r) => { c.customers[1].guidesDir = firm(path.join(r, 'guides-b')); return c; });
+  const inGuides = path.join(root, 'guides-b', 'config.txt');
+  fs.copyFileSync(file, inGuides);
+  try { loadConfig(inGuides); notRefused.push('the config file in B\'s guides by firmlink'); } catch (e) { if (!(e instanceof ConfigError && /config file is inside the guides folder of cust-b/.test(e.message))) notRefused.push('the config file in B\'s guides by firmlink'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: two customers beside each other; a guides folder reached through a plain link to its own folder; two
+  // companies; the repository's own demo company with a state folder outside the repository
+  assert.equal(loadConfig(setup().file).customers.length, 2);
+  assert.equal(loadConfig(setup((c, r) => { fs.symlinkSync(path.join(r, 'guides-a'), path.join(r, 'guides-a-link')); c.customers[0].guidesDir = path.join(r, 'guides-a-link'); return c; }).file).customers.length, 2);
+  assert.equal(loadConfig(companies().file).customers.length, 2);
+  const own = tmp();
+  fs.mkdirSync(path.join(own, 'state'));
+  fs.writeFileSync(path.join(own, 'config.json'), JSON.stringify({ stateDir: path.join(own, 'state'), customers: [{ company: path.join(REPO_ROOT, 'config', 'demo-company') }] }));
+  assert.equal(loadConfig(path.join(own, 'config.json')).customers.length, 1);
+});
+
+// Batch 16, breaker r3 W3: a name with two composed letters opens on the Mac under every mix of their NFC and NFD forms,
+// and every folder and file the config names becomes a deny rule, which cannot name them all; so such a path is refused at
+// load, by name, as given and as resolved, as breaker r1 W3 refuses a glob character. Wrong implementation it catches: the
+// check made on the path as typed only, so a state folder reached through a plain-named link loads; and a check for a path
+// not already in NFC only, so a name typed in NFC (most tools write that form) loads.
+test('breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link', () => {
+  const nfc = (s) => s.normalize('NFC');
+  const nfd = (s) => s.normalize('NFD');
+  const cases = {
+    'a state folder in NFC': [(c, root) => { c.stateDir = path.join(root, nfc('\u00e9tat')); return c; }, /state folder \(stateDir\) has letters with more than one Unicode spelling/],
+    'a state folder through a plain-named link': [(c, root) => {
+      fs.mkdirSync(path.join(root, nfc('\u00e9tat-old')));
+      fs.symlinkSync(path.join(root, nfc('\u00e9tat-old')), path.join(root, 'state-link'));
+      c.stateDir = path.join(root, 'state-link');
+      return c;
+    }, /state folder \(stateDir\) has letters with more than one Unicode spelling/],
+    'a guides folder in NFD': [(c, root) => { fs.mkdirSync(path.join(root, nfd('guides-\u00e9'))); c.customers[0].guidesDir = path.join(root, nfd('guides-\u00e9')); return c; }, /guides folder of cust-a has letters with more than one Unicode spelling/],
+    'a directory file in NFC': [(c, root) => { c.customers[1].directory.file = path.join(root, nfc('people-\u00fc.json')); return c; }, /directory file of cust-b has letters with more than one Unicode spelling/],
+    'a company folder in NFC': [(c, root) => { fs.mkdirSync(path.join(root, nfc('soci\u00e9t\u00e9'))); c.customers.push({ company: companyFolder(path.join(root, nfc('soci\u00e9t\u00e9')), 'C') }); return c; }, /company folder of company-c has letters with more than one Unicode spelling/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // the config file itself kept in such a folder
+  const { root, file } = setup();
+  fs.mkdirSync(path.join(root, nfc('r\u00e9glages')));
+  const moved = path.join(root, nfc('r\u00e9glages'), 'config.json');
+  fs.copyFileSync(file, moved);
+  try { loadConfig(moved); notRefused.push('the config file'); } catch (e) { if (!(e instanceof ConfigError && /config file has letters with more than one Unicode spelling/.test(e.message))) notRefused.push('the config file'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: plain names, and names whose letters have one spelling only (no composed form)
+  assert.equal(loadConfig(setup().file).customers.length, 2);
+  assert.equal(loadConfig(setup((c, r) => { fs.mkdirSync(path.join(r, 'Stra\u00dfe')); c.customers[0].guidesDir = path.join(r, 'Stra\u00dfe'); c.stateDir = path.join(r, '\u6587\u6863'); return c; }).file).customers.length, 2);
+});
+
+// Batch 16, breaker r3 W4: the guide search resolves the guides folder at each search, so customer B's guides folder
+// replaced after load (by a link to customer A's, by A's folder moved into its place, or with its company folder swapped
+// for a link to A's) made B's next search quote A's page. The identity (device and inode) loadConfig records is checked at
+// each search. Wrong implementations it catches: the identity recorded at B's first search rather than at load (the swap
+// is made before B's first search, so A's identity is recorded and A's page quoted); and the real path recorded at load
+// in place of the identity (A's folder moved into B's place has B's real path, and loads A's page).
+test('breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found', () => {
+  const { guidesFor } = require('./guides.js');
+  const loaded = (swap) => {
+    const { root, file } = setup();
+    fs.writeFileSync(path.join(root, 'guides-a', 'vpn.md'), 'invented page of cust-a: vpn steps');
+    fs.writeFileSync(path.join(root, 'guides-b', 'printer.md'), 'invented page of cust-b: printer steps');
+    const config = loadConfig(file);
+    swap(root);
+    return config.customers;
+  };
+  const cases = {
+    'B\'s guides folder swapped for a link to A\'s': (root) => {
+      fs.renameSync(path.join(root, 'guides-b'), path.join(root, 'guides-b-old'));
+      fs.symlinkSync(path.join(root, 'guides-a'), path.join(root, 'guides-b'));
+    },
+    'A\'s guides folder moved into B\'s place': (root) => {
+      fs.renameSync(path.join(root, 'guides-b'), path.join(root, 'guides-b-old'));
+      fs.renameSync(path.join(root, 'guides-a'), path.join(root, 'guides-b'));
+    },
+  };
+  const quoted = [];
+  for (const [name, swap] of Object.entries(cases)) {
+    const [, b] = loaded(swap);
+    try { const found = guidesFor(b).find(['vpn']); if (found.length) quoted.push(`${name}: ${found[0].excerpt}`); else quoted.push(`${name}: not refused`); } catch (e) { if (!/the guides folder of cust-b is not the folder loaded with the config/.test(e.message)) quoted.push(`${name}: ${e.message}`); }
+  }
+  // company B's folder swapped for a link to company A's after load
+  const { file, a, b } = companies();
+  const company = loadConfig(file).customers[1];
+  fs.renameSync(b, `${b}-old`);
+  fs.symlinkSync(a, b);
+  try { const found = guidesFor(company).find(['printers']); quoted.push(`company B's folder a link to A's: ${found.length ? found[0].excerpt : 'not refused'}`); } catch (e) { if (!/the guides folder of company-b is not the folder loaded with the config/.test(e.message)) quoted.push(`company B's folder a link to A's: ${e.message}`); }
+  assert.deepEqual(quoted, [], 'B\'s search quoted another customer\'s page, or was not refused for this reason');
+  // still allowed: a page added to a customer's own folder after load; the other customer's search after B's swap; a
+  // guides folder reached through a plain link at load
+  const [ca, cb] = loaded((root) => fs.writeFileSync(path.join(root, 'guides-b', 'vpn.md'), 'invented page of cust-b: vpn on the b network'));
+  assert.deepEqual(guidesFor(cb).find(['vpn']).map((g) => g.excerpt), ['invented page of cust-b: vpn on the b network']);
+  assert.deepEqual(guidesFor(ca).find(['vpn']).map((g) => g.path), ['vpn.md']);
+  const [aAfter, swapped] = loaded(cases['B\'s guides folder swapped for a link to A\'s']);
+  assert.throws(() => guidesFor(swapped).find(['vpn']), /not the folder loaded/);
+  assert.deepEqual(guidesFor(aAfter).find(['vpn']).map((g) => g.path), ['vpn.md']);
+  const linked = setup((c, r) => { fs.symlinkSync(path.join(r, 'guides-a'), path.join(r, 'guides-a-link')); c.customers[0].guidesDir = path.join(r, 'guides-a-link'); return c; });
+  fs.writeFileSync(path.join(linked.root, 'guides-a', 'vpn.md'), 'invented page of cust-a: vpn steps');
+  assert.deepEqual(guidesFor(loadConfig(linked.file).customers[0]).find(['vpn']).map((g) => g.path), ['vpn.md']);
 });

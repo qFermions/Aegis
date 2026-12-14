@@ -336,6 +336,9 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
     ...new Set([os.tmpdir(), require('../../temp-dir.js').systemTempDir(), '/tmp', '/private/tmp'].flatMap((r) => require('../../demo/shape-check.js').shapeDirForms(path.join(r, 'state.json'))).map((d) => abs(path.join(d, 'aegis-shape-*', '**')))),
     // R2-W1b: /proc, where a concurrent session's command line holds its prompt (shape-wall.test.js)
     'Read(//proc)', 'Read(//proc/**)',
+    // breaker r3 W2: on macOS, every read under the other spellings the system gives a path, whole: the data volume behind
+    // its firmlinks, /.nofollow, /.resolve and /.vol (session.test.js reads a turn's files under each)
+    ...(process.platform === 'darwin' ? ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol'].flatMap((d) => [abs(d), abs(path.join(d, '**'))]) : []),
     abs(path.join(os.homedir(), 'aegis-demo-runs', '**')),
   ];
   // batch 13, wall r3: from a linked worktree, the main checkout (the parent of the shared .git folder gitDirs gives) is

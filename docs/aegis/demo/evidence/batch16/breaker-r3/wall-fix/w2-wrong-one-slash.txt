@@ -1,0 +1,77 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed; the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index a94641b8..a921ebb5 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -194,7 +194,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+   // volume behind its firmlinks (/System/Volumes/Data<path>), /.nofollow<path>, /.resolve/<n><path> and /.vol/<dev>/<ino>.
+   // A session never needs them to read its own files, so each is denied whole
+   if (process.platform === 'darwin') {
+-    for (const alias of ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol']) { add(absoluteReadRule(alias)); add(absoluteReadRule(alias, '**')); }
++    for (const alias of ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol']) { add(`Read(${alias})`); add(`Read(${alias}/**)`); }
+   }
+   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
+   // folder that exists, so a dry run lists what the real run will
+--- the run ---
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W2|the deny list is pinned apps/slack/src/session.test.js scripts/eval/judged/backends.test.js
+(at f76cc301 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the wrong implementation above applied)
+✔ breaker r3 W2: on macOS a turn is denied every read under the other spellings of a path; its own runbooks and image stay readable (821.164166ms)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (410.861667ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1496.456458
+
+✖ failing tests:
+
+test at scripts/eval/judged/backends.test.js:310:1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (410.861667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/progress.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/checks.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/review/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/demo/**)',
+  ...
+      'Read(//proc/**)',
+  +   'Read(/System/Volumes/Data)',
+  +   'Read(/System/Volumes/Data/**)',
+  +   'Read(/.nofollow)',
+  +   'Read(/.nofollow/**)',
+  +   'Read(/.resolve)',
+  +   'Read(/.resolve/**)',
+  +   'Read(/.vol)',
+  +   'Read(/.vol/**)',
+  -   'Read(//System/Volumes/Data)',
+  -   'Read(//System/Volumes/Data/**)',
+  -   'Read(//.nofollow)',
+  -   'Read(//.nofollow/**)',
+  -   'Read(//.resolve)',
+  -   'Read(//.resolve/**)',
+  -   'Read(//.vol)',
+  -   'Read(//.vol/**)',
+      'Read(/<home>/aegis-demo-runs/**)'
+    ]
+  
+      at assertPinned (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/backends.test.js:384:12)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/backends.test.js:388:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/progress.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/checks.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/review/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/explainers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/demo/customers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/**/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.aegis-state/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/**/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.claude/worktrees/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/batch12/lanes/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.git)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.git/**)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-r3-wall)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-r3-wall/**)', 'Read(/<home>/Code/Aegis/.git)', 'Read(/<home>/Code/Aegis/.git/**)', 'Read(/<tmp>/aegis-shape-*/**)', 'Read(//tmp/aegis-shape-*/**)', 'Read(//proc)', 'Read(//proc/**)', 'Read(/System/Volumes/Data)', 'Read(/System/Volumes/Data/**)', 'Read(/.nofollow)', 'Read(/.nofollow/**)', 'Read(/.resolve)', 'Read(/.resolve/**)', 'Read(/.vol)', 'Read(/.vol/**)', 'Read(/<home>/aegis-demo-runs/**)' ],
+    expected: [ 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/progress.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/checks.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/review/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/explainers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/demo/customers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/**/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.aegis-state/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/**/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.claude/worktrees/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/docs/aegis/batch12/lanes/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.git)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/.git/**)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-r3-wall)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-r3-wall/**)', 'Read(/<home>/Code/Aegis/.git)', 'Read(/<home>/Code/Aegis/.git/**)', 'Read(/<tmp>/aegis-shape-*/**)', 'Read(//tmp/aegis-shape-*/**)', 'Read(//proc)', 'Read(//proc/**)', 'Read(//System/Volumes/Data)', 'Read(//System/Volumes/Data/**)', 'Read(//.nofollow)', 'Read(//.nofollow/**)', 'Read(//.resolve)', 'Read(//.resolve/**)', 'Read(//.vol)', 'Read(//.vol/**)', 'Read(/<home>/aegis-demo-runs/**)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte for byte: yes (git diff of scripts/eval/judged/backends.js after restoring is empty)

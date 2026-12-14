@@ -359,3 +359,18 @@ test('(other) breaker r1 C2: a change done by the team or with a verb the list l
     assert.deepEqual(replyChecks(swap(s), ctx()), CLEAN, s);
   }
 });
+
+// Catches: claims.js reading the new phrasings while replyChecks still holds only a sentence with a lookup word to the
+// log, so "Your password hasn't expired." (no lookup word) passes with no account-state read; and the old pattern.
+test('(d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass', () => {
+  const dirOnly = ctx({ kinds: ['directory'] });
+  for (const s of ['Your account is not locked.', 'Your account isn\'t locked.', 'Your account\'s active.', 'Your password hasn\'t expired.', 'Your account was never locked.']) {
+    const r = replyChecks(swap(s), dirOnly);
+    assert.equal(r.d.length, 1, `${s}\n${JSON.stringify(r)}`);
+    assert.match(r.d[0], /lookup that did not run.*account-state/, s);
+    assert.deepEqual(only(r, 'd'), [], s);
+  }
+  for (const s of ['If your account isn\'t locked, the next step is the printer queue.', 'You get locked out after five failed sign-ins.']) {
+    assert.deepEqual(replyChecks(swap(s), dirOnly), CLEAN, s);
+  }
+});

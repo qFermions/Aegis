@@ -350,3 +350,17 @@ test('long runs of spaces, tabs, separators or repeated words are judged in well
     assert.ok(Date.now() - started < 1000, `${text.length} characters took ${Date.now() - started} ms`);
   }
 });
+
+// ── batch 16, breaker round 1: phrasings that passed every check ────────────────────────────────
+// Catches: the contractions and "never" read for anyone's account, so a check to come about another person's account
+// ("the manager's account isn't Active") fails; and the old pattern, which reads only is, was and has been with not, now
+// or still, so every phrasing in the first list passes.
+test('breaker r1 C3: the asker\'s account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another\'s account pass', () => {
+  for (const s of ['Your account isn\'t locked.', 'Your account\'s active.', 'Your password hasn\'t expired.', 'Your account was never locked.', 'You aren\'t locked out.']) {
+    assert.ok(fails(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+    assert.match(lookupClaimProblems(s, DIRECTORY)[0], /account-state/);
+  }
+  for (const s of ['If your account isn\'t locked, the next step is the printer queue.', 'You get locked out after five failed sign-ins.', 'Stop if the manager\'s account isn\'t Active.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+});

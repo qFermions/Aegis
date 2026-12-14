@@ -498,3 +498,119 @@ test('review approve names the problems on one line, with each control written v
   assert.equal(r.out.split('\n').filter(Boolean).length, 1, JSON.stringify(r.out));
   assert.ok(r.out.includes('x<U+000A>History:<U+000A>2026-12-13T09:00:00.000Z owner approved<U+000A> (not an image)'), r.out);
 });
+
+// Breaker r4 R: a person's change made in a child process (the review tool or the page run by another person), held inside
+// the change, after the draft was read and changed and before it is written, until the go file appears or the child is
+// killed: what a second person, a post or a cut run meets while a change is half way.
+function heldChange(w, call) {
+  const [held, go] = [path.join(w.root, 'held'), path.join(w.root, 'go')];
+  const code = `
+    const fs = require('node:fs');
+    const { Outbox } = require(${JSON.stringify(require.resolve('./outbox.js'))});
+    const box = new Outbox(${JSON.stringify(path.join(w.root, 'state'))});
+    const change = box.change.bind(box);
+    const tick = new Int32Array(new SharedArrayBuffer(4));
+    box.change = (id, from, apply) => change(id, from, (d) => {
+      const entry = apply(d);
+      fs.writeFileSync(${JSON.stringify(held)}, '');
+      for (let i = 0; i < 500 && !fs.existsSync(${JSON.stringify(go)}); i += 1) Atomics.wait(tick, 0, 0, 20);
+      return entry;
+    });
+    box.${call};`;
+  const child = require('node:child_process').spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', (b) => { stderr += b; });
+  const exited = new Promise((resolve) => child.on('exit', (c, signal) => resolve({ code: c, signal, stderr })));
+  return {
+    child,
+    exited,
+    held: async () => { for (let i = 0; i < 500 && !fs.existsSync(held); i += 1) await new Promise((r) => setTimeout(r, 20)); assert.ok(fs.existsSync(held), `the child's change began: ${stderr}`); },
+    release: () => fs.writeFileSync(go, ''),
+  };
+}
+const locks = (w) => fs.readdirSync(path.join(w.root, 'state', 'outbox')).filter((n) => n.endsWith('.posting'));
+
+// Breaker r4 R1. Wrong implementation it catches: a person's change that checks the lock and does not take it (the code
+// before the fix), so a second person's edit made while the first is half way is written, then lost under the first
+// one's, with no history entry; and one that takes the lock and leaves it, so the draft is held after a change ends.
+test('two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left', async () => {
+  const w = world();
+  const first = heldChange(w, `edit(${JSON.stringify(w.draft.id)}, { askerReply: 'The reply tech-1 wrote.' }, 'tech-1')`);
+  await first.held();
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'The reply tech-2 wrote.\n');
+  const second = await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2']);
+  const approve = await w.run(['approve', w.draft.id, '--by', 'tech-2']);
+  first.release();
+  const done = await first.exited;
+  assert.equal(done.code, 0, done.stderr);
+  assert.deepEqual([second.code, approve.code], [1, 1], `${second.out}${approve.out}`);
+  assert.match(second.err, /being changed by a person now \(process \d+\)/);
+  const d = w.outbox.get(w.draft.id);
+  assert.equal(d.askerReply, 'The reply tech-1 wrote.');
+  assert.deepEqual(d.history.map((h) => `${h.by} ${h.action}`), ['aegis drafted', 'tech-1 edited']);
+  assert.deepEqual(locks(w), [], 'the change removed its lock');
+  assert.equal((await w.run(['edit', w.draft.id, '--by', 'tech-2'])).code, 1, 'a change refused by its own check');
+  assert.deepEqual(locks(w), [], 'a refused change removes its lock too');
+  assert.equal((await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2'])).code, 0, 'the second person, once the first is done');
+});
+
+// Breaker r4 R2 and R3. Wrong implementation it catches: a change that holds no lock while it writes, so a post that
+// starts while an edit or a rejection of the approved draft is half way posts it, and the change then writes its stale
+// copy over "posted": the draft reads as a draft (posted twice after a new approval) or rejected though its reply is in
+// the thread.
+test('a post while a person\'s edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once', async () => {
+  for (const [call, after] of [['edit', 'draft'], ['reject', 'rejected']]) {
+    const w = world();
+    await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+    const poster = fakePoster();
+    const change = heldChange(w, call === 'edit' ? `edit(${JSON.stringify(w.draft.id)}, { askerReply: 'T2.' }, 'tech-2')` : `reject(${JSON.stringify(w.draft.id)}, 'tech-2')`);
+    await change.held();
+    const post = await w.run(['post', w.draft.id], {}, { poster });
+    change.release();
+    const done = await change.exited;
+    assert.equal(done.code, 0, done.stderr);
+    assert.equal(post.code, 1, `${call}: ${post.out}`);
+    assert.match(post.err, /being changed by a person now/);
+    assert.equal(poster.calls.length, 0, `${call}: nothing sent`);
+    assert.equal(w.outbox.get(w.draft.id).status, after);
+    if (call === 'edit') {
+      await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+      assert.equal((await w.run(['post', w.draft.id], {}, { poster })).code, 0);
+    }
+    const d = w.outbox.get(w.draft.id);
+    const sent = poster.calls.filter((m) => m.thread_ts);
+    assert.equal(d.history.filter((h) => h.action === 'posted').length, sent.length, `${call}: each reply in the thread is recorded once`);
+    if (sent.length) assert.deepEqual([d.status, sent.map((m) => m.text)], ['posted', [d.askerReply]]);
+    assert.deepEqual(locks(w), []);
+  }
+});
+
+// Breaker r4 R, a change that was cut. Wrong implementation it catches: clear that only knows a post's lock (it refuses,
+// or says the change's process is posting), so a draft whose change was killed is held for good; and a refusal that does
+// not say how to free it.
+test('a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft', async () => {
+  const w = world();
+  await w.run(['approve', w.draft.id, '--by', 'tech-1']);
+  const change = heldChange(w, `edit(${JSON.stringify(w.draft.id)}, { askerReply: 'T2.' }, 'tech-2')`);
+  await change.held();
+  change.child.kill('SIGKILL');
+  assert.equal((await change.exited).signal, 'SIGKILL');
+  const replyFile = path.join(w.root, 'reply.txt');
+  fs.writeFileSync(replyFile, 'A changed reply.\n');
+  const poster = fakePoster();
+  const edit = await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-1']);
+  const post = await w.run(['post', w.draft.id], {}, { poster });
+  for (const r of [edit, post]) {
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.err, /a person's change that was cut/);
+    assert.match(r.err, new RegExp(`review clear ${w.draft.id} --by <name>`));
+  }
+  assert.equal(poster.calls.length, 0);
+  assert.equal(w.outbox.get(w.draft.id).askerReply, 'Your printer is not broken.', 'the cut change wrote nothing');
+  const clear = await w.run(['clear', w.draft.id, '--by', 'tech-1']);
+  assert.equal(clear.code, 0, clear.err);
+  assert.deepEqual(locks(w), []);
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).action, 'cleared the lock of a cut change');
+  assert.equal((await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-1'])).code, 0);
+});

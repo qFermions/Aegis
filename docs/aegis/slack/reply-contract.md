@@ -19,6 +19,9 @@ card's word budget whenever the card is followed by its `## Details` section, as
 - The first sentence is the answer, or says whose problem this is and what it covers.
 - It says what Aegis checked, and only what ran: each lookup by a plain name (the directory, the
   device records, your company's guide, a documentation page, a probe).
+- It says plainly which lookups it could not check, and why in a few words: each lookup the company
+  has set up that the lookups block marks could not be checked (it failed, was refused or never
+  ran). It never says it could not check a lookup that ran.
 - It confirms what the asker already did right, and rules out a wrong theory with a reason.
 - It keeps what is confirmed apart from what is not.
 - It asks for one thing at most, and only for something that changes the diagnosis or speeds up IT.
@@ -33,10 +36,25 @@ A pattern, with placeholders:
 ```asker-reply
 [ANSWER IN ONE SENTENCE]. [WHAT THE ASKER DID RIGHT], and it rules out [WRONG THEORY], because [REASON].
 
-I looked up [LOOKUP THAT RAN] and [WHAT IT FOUND]. I have not confirmed [WHAT IS STILL OPEN].
+I looked up [LOOKUP THAT RAN] and [WHAT IT FOUND]. I could not check [LOOKUP THAT COULD NOT RUN], because [WHY]. I have not confirmed [WHAT IS STILL OPEN].
 
 [ONE QUESTION, IF IT CHANGES THE DIAGNOSIS]? [WHO] picks this up next. Meanwhile, [WHAT THE ASKER CAN DO].
 ```
+
+## Check first, and say what was checked
+
+Read-only lookups run before the answer, inside the allowlists that exist (batch 16, task 21). The
+app runs the directory read, then Jamf and Fleet for each serial the directory assigns, before the
+session starts; the session runs any read-only lookup of its own before it answers, with the tools
+it has. The reply names each lookup that ran and never claims one that did not. When a lookup the
+company has set up could not run, the reply says it could not check that thing. A lookup that would
+need a host no allowlist holds goes in the it-note as a decision for the owner: Aegis never adds a
+host to an allowlist.
+
+The lookups block the session reads ends with one line for each lookup the company has set up:
+checked and what it found, or could not be checked and why, from the log's own summaries (which
+hold no secret and no local path). A lookup the company has not set up is named on a line of its
+own, never as could not be checked.
 
 ## The IT note
 

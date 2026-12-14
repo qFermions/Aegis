@@ -32,4 +32,38 @@ async function runLookups({ customer, slackUserId }, deps = {}) {
   return { log, identity, devices };
 }
 
-module.exports = { runLookups };
+// Batch 16, task 21: the lookup kinds a customer has set up, and one line per kind for the lookups block the session
+// reads: checked and what it found, or could not be checked and why (the log's own summaries, which hold no secret and
+// no local path). A kind the customer has not set up is named apart, never as could not be checked.
+const LABELS = { directory: 'the directory', jamf: 'Jamf', fleet: 'Fleet' };
+const DEVICE_KINDS = ['jamf', 'fleet'];
+// every customer has a directory (config.js); a device kind is set up when its settings are present, as devices.js reads
+const setUpKinds = (customer) => ['directory', ...DEVICE_KINDS.filter((k) => Boolean(customer && customer.devices && customer.devices[k]))];
+
+// Why a kind has no entry at all. devices.js logs every serial for every kind set up, so a device kind with no entry
+// after a directory read that found the person means the directory assigned no serial.
+function neverRan(kind, log) {
+  const dir = log.find((e) => e.kind === 'directory');
+  if (kind === 'directory' || !dir) return 'no read of it is in the log';
+  if (!dir.ok) return 'the directory could not be read, so no device serial was known';
+  if (!dir.found) return 'the directory holds no record of this person, so no device serial was known';
+  return 'the directory assigns this person no device serial';
+}
+
+function kindLines(customer, log) {
+  const entries = Array.isArray(log) ? log : [];
+  const kinds = setUpKinds(customer);
+  const lines = kinds.map((kind) => {
+    const mine = entries.filter((e) => e.kind === kind);
+    const ok = mine.filter((e) => e.ok);
+    const failed = mine.filter((e) => !e.ok).map((e) => e.summary).join('; ');
+    if (!ok.length) return `${LABELS[kind]}: could not be checked: ${failed || neverRan(kind, entries)}`;
+    const found = ok.every((e) => e.found) ? 'found the record' : ok.some((e) => e.found) ? 'found some records and not others' : 'found no record';
+    const others = mine.length - ok.length;
+    return `${LABELS[kind]}: checked, ${found}${others ? `; ${others} other read${others > 1 ? 's' : ''} could not be checked: ${failed}` : ''}`;
+  });
+  const absent = DEVICE_KINDS.filter((k) => !kinds.includes(k)).map((k) => LABELS[k]);
+  return absent.length ? [...lines, `Not set up for this company, so not checked: ${absent.join(', ')}`] : lines;
+}
+
+module.exports = { runLookups, setUpKinds, kindLines };

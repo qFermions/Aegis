@@ -261,12 +261,14 @@ const SLACK_REQUEST = [
   'First, the reply to the person who asked, in one fenced block labeled asker-reply (docs/aegis/answer-format.md section 8, and docs/aegis/slack/reply-contract.md):',
   '- Its first sentence is the answer, or says whose problem this is and what it covers.',
   '- Say what you checked, naming each lookup that ran in plain words: the directory (their account), their device records, your company\'s guide (call it that), a documentation page or a probe. Never name one that did not run, and never state what a lookup found unless its log line shows it.',
+  // batch 16, task 21
+  '- The lookups block ends with one line for each lookup the company has set up. Say plainly that you could not check each one it marks could not be checked (it failed, was refused or never ran), and why in a few plain words. Never say you could not check a lookup that ran.',
   '- Say what the asker already did right. If they offered a theory that does not fit, say so and why.',
   '- Keep what is confirmed apart from what is not.',
   '- Ask for one thing at most, and only something that changes the diagnosis or speeds up IT.',
   '- Say who picks this up next and what the asker can do meanwhile. Give no time or duration unless the asker or the company setup gave it.',
   '- About 110 to 150 words in short plain paragraphs, with no headings, lists or bold. Address the asker by first name only when the directory lookup found them and shows one; never invent a name.',
-  'Second, the note for the IT team, in one fenced block labeled it-note, with five parts in this order, each starting its own line with its label: Observed:, Likely cause:, Smallest check:, Fix (a person runs it): holding Scope:, Rollback: and Read-back:, then Prevention:. A person runs every change; say what is not confirmed.',
+  'Second, the note for the IT team, in one fenced block labeled it-note, with five parts in this order, each starting its own line with its label: Observed:, Likely cause:, Smallest check:, Fix (a person runs it): holding Scope:, Rollback: and Read-back:, then Prevention:. A person runs every change; say what is not confirmed. Run any read-only lookup of your own before you answer, with the tools you have; if one would need a host that no allowlist holds, do not reach it another way: name it in the it-note as a decision for the owner, who alone adds a host.',
 ].join('\n');
 
 module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES };

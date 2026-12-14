@@ -175,7 +175,9 @@ test('F8: the state folder is denied in both forms, whichever form the temporary
   fs.symlinkSync(real, link);
   const saved = process.env.TMPDIR;
   t.after(() => { if (saved === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = saved; });
-  for (const [name, tmp] of [['given through a link', link], ['the real form of /tmp', fs.realpathSync('/tmp')]]) {
+  // /tmp exists only on macOS and Linux (Windows CI has none: ENOENT lstat 'D:\tmp'), and so does the F8 case it stands for
+  const cases = [['given through a link', link], ...(fs.existsSync('/tmp') ? [['the real form of /tmp', fs.realpathSync('/tmp')]] : [])];
+  for (const [name, tmp] of cases) {
     process.env.TMPDIR = tmp;
     const file = shape.newShapeFile();
     t.after(() => shape.dropShapeFile(file));

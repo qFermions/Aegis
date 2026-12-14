@@ -1,0 +1,23 @@
+staged for commit "merge-wall-r3" on feat/batch13-answer-shape at parent 133e77ff:
+A	docs/aegis/demo/evidence/batch13/wall-r3/baseline-suites.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/green.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/listed-green.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/listed-red.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/merge/suites.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/pin-check.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/pin-red.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/precommit/20261213T235617Z-wall-r3-test.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/precommit/20261213T235847Z-wall-r3-fix.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/precommit/20261214T000301Z-wall-r3-pin.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/precommit/20261214T000359Z-wall-r3-listed-test.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/precommit/20261214T000504Z-wall-r3-listed-fix.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/red.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/suites-2.txt
+A	docs/aegis/demo/evidence/batch13/wall-r3/suites.txt
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

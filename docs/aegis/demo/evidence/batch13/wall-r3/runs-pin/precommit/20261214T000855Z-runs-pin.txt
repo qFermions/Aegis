@@ -1,0 +1,7 @@
+staged for commit "runs-pin" on HEAD at parent 24f1b4c3:
+A	docs/aegis/demo/evidence/batch13/wall-r3/runs-pin/probe.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

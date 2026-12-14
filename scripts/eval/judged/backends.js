@@ -93,12 +93,45 @@ function gitDirs(repoRoot = REPO_ROOT) {
 
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
 // folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7).
-function readDenyRules(runRoot = null, caseDirs = []) {
-  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(REPO_ROOT, p)));
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
+  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(repoRoot, p)));
+  const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
-  for (const dir of gitDirs()) {
+  const dirs = gitDirs(repoRoot);
+  for (const dir of dirs) {
     for (const form of [dir, effectivePath(dir)]) {
       for (const rule of [absoluteReadRule(form), absoluteReadRule(path.join(form, '**'))]) if (!rules.includes(rule)) rules.push(rule);
+    }
+  }
+  // run pin (batch 13): only the linked-worktree block of wall round 3 (46826f8c), taken onto 24f1b4c3 so dev run part 2
+  // from this worktree is denied the main checkout's grading files as part 1 was; nothing else of round 2 or 3 is here.
+  if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
+    const main = path.dirname(dirs[2]);
+    const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+    for (const form of [main, effectivePath(main)]) {
+      for (const p of READ_DENIED) {
+        const area = path.join(form, p.split('*')[0]);
+        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, p))); continue; }
+        let names = [];
+        try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
+        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
+          add(absoluteReadRule(entry));
+          add(absoluteReadRule(path.join(entry, '**')));
+        }
+      }
+    }
+    const listed = path.join(dirs[2], 'worktrees');
+    let trees = [];
+    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
+    for (const name of trees) {
+      let gitFile = '';
+      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (!tree || holdsRepo(tree)) continue;
+      for (const form of [tree, effectivePath(tree)]) {
+        add(absoluteReadRule(form));
+        add(absoluteReadRule(path.join(form, '**')));
+      }
     }
   }
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest

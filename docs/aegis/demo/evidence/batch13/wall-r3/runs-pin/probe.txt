@@ -1,0 +1,9 @@
+rules 110
+main dev-cases denied true
+main progress.md denied true
+sibling b14-boss denied true
+own worktree denied whole false
+ℹ tests 229
+ℹ pass 228
+ℹ fail 1
+The one failure: backends.test.js 'the read limits: the deny list is pinned...' expects the old exact list; from this linked worktree it sees the main-checkout and sibling-worktree rules added between the .git rules and the run root rules, only added. The pin's update (d43ec60a on wip/b13-r3wall) is not taken here: this worktree takes the rule block only, so part 2's sessions run part 1's code plus refuse-only reads.

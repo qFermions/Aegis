@@ -57,3 +57,13 @@ K10 (K10-corpus.txt, K10-corpus-only.txt): round 1's delta from 293eb306 gives K
 lines; from K9 (ae1fb138) to K10, 0 in every section. The test's characters are written as \u escapes in the fix commit
 (the same strings; the red commit held the characters themselves), and its Catches comment names a wrong implementation
 the rows catch (only U+02BC mapped) in place of one no row could (only the mapped text judged).
+
+K7b (K7b-corpus-only.txt): found in the self-review, not by the corpus. K7 as committed let its match run to the end of
+the sentence, so only the first no-word was read, and "I could not reach the printer, and Jamf shows that it did not
+find your Mac." (a Jamf read that found nothing; 293eb306 passes it) was newly refused. Every no-word is now tried. From
+K10 (6b779ee1) to K7b, 0 in every section: no corpus line has that shape.
+
+All classes at once (all-corpus.txt, all-corpus-extra.txt, all-corpus-tilde.txt), 293eb306 to the K7b fix: newly
+refused, the two lines above (K1's when-done line, K6's Jamf line); newly passed, none in any section. The extra delta's
+"~" rows are answers refused before and after with reasons added: all-corpus-tilde.txt lists each problem claims.js adds
+to them (72 with an empty log): K5's 71 joined-line reasons (judged under K5) and K6's Jamf line.

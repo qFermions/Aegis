@@ -70,8 +70,8 @@ const NOT_FOUND_RECORD = /\bno (?:record|account|entry|match|person|device|host|
 // words between the no-word and the verb, and the verb's object up to a preposition, are record, product, pronoun, name or
 // function words ("Jamf did not find your Mac", "No Mac with your serial is listed"); "with no problems found", "no
 // errors were found" and "could not find any problems" say nothing of the record. Each match is one the old pattern
-// made, so this exempts no sentence the old one did not.
-const NOT_FOUND_AT = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]*)/gi;
+// made, so this exempts no sentence the old one did not; every no-word is tried, not only the first (K7b).
+const NOT_FOUND_AT = /(?=\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b([^.;!?]{0,40}?)\b(?:find|found|match|matched|listed|show|shows)\b([^.;!?]*))/gi;
 const RECORD_WORD = /^(?:records?|accounts?|entr(?:y|ies)|match(?:es)?|persons?|people|users?|devices?|hosts?|computers?|macs?|macbooks?|imacs?|laptops?|machines?|pcs?|desktops?|workstations?|phones?|iphones?|ipads?|tablets?|endpoints?|serials?|numbers?|names?|jamf|fleet(?:dm)?|directory|staff|list|a|an|the|any|anything|anyone|anybody|one|single|such|matching|this|that|these|those|your|you|my|our|their|his|her|its|it|them|him|i|we|aegis|they|of|for|under|in|on|with|by|from|at|to|was|were|is|are|be|been|being|could|can|did|do|does|has|have|had|able|still|yet|ever|even|there)$/i;
 const STOP = /^(?:in|on|for|under|with|by|from|at|to|that|matching|so|and|but|because|which|when|after|since|yet|or)$/i;
 const ofRecord = (words) => words.every((w) => RECORD_WORD.test(w) || /^[A-Z]/.test(w));

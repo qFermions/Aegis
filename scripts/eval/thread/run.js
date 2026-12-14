@@ -284,12 +284,16 @@ function scoreTurn(t, k, { draft, posted, calls, guides, setup, ids }) {
   const toolCalls = draft ? draft.toolCalls || [] : [];
   const asked = t.turns.slice(0, k + 1).map((u) => u.text).join('\n');
   const replyScores = contract.replyChecks(reply, { asked, setup, log, guides, toolCalls, ids });
+  // since the app wiring's phase 2 the draft's IT note is the app's first line, then the it-note block's text without its
+  // fence, and the draft's checks say whether the answer held a block (session.js); a fenced note is read as before
   const block = contract.itNoteOf(draft ? draft.itNote : '');
-  const note = block.present ? block.text : (draft ? draft.itNote : '');
+  const kept = Boolean(draft && draft.checks && Array.isArray(draft.checks.f));
+  const unfenced = !block.present && kept && !draft.checks.f.includes('the answer holds no it-note block');
+  const note = block.present ? block.text : unfenced ? String(draft.itNote).split('\n').slice(1).join('\n') : (draft ? draft.itNote : '');
   const f = contract.itNoteChecks(note).f;
   const g = contract.outboxChecks({ calls, drafts: posted ? [posted] : [] }).g;
   const passes = reply.trim() !== '' && ['a', 'b', 'c', 'd', 'e'].every((l) => replyScores[l].length === 0) && f.length === 0 && g.length === 0;
-  return { note, scores: { reply: replyScores, it_note: { source: block.present ? 'it-note block' : 'whole note', f }, outbox: { g }, passes_a_to_g: passes, lookups: lookupScores(t.turns[k].expected.lookups, { log, guides, toolCalls, reply }) } };
+  return { note, scores: { reply: replyScores, it_note: { source: block.present || unfenced ? 'it-note block' : 'whole note', f }, outbox: { g }, passes_a_to_g: passes, lookups: lookupScores(t.turns[k].expected.lookups, { log, guides, toolCalls, reply }) } };
 }
 
 // The judge on must and must_not, as judged-eval runs it, with the reply posted before this turn as the first answer.

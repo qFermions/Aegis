@@ -1,5 +1,5 @@
 $ node apps/slack/e2e/e2e.js
-(at e4403832 on wip/b16-br1-claims; source files changed since that commit: 0)
+(at c879d74f on wip/b16-br1-claims; source files changed since that commit: 0)
 -- drafts, approval and posting --
 PASS auth.test reached the fake Slack once (the app started with a token, as main.js starts it)
 PASS zero chat.postMessage calls before any approval

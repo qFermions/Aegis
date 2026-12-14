@@ -1,5 +1,5 @@
 $ node docs/aegis/demo/evidence/batch16/breaker-r1/claims/delta.js /private/tmp/claude-501/s/278534382880/scratchpad/br1/base .
-(at e4403832 on wip/b16-br1-claims; source files changed since that commit: 0)
+(at c879d74f on wip/b16-br1-claims; source files changed since that commit: 0)
 corpus: 2420 files under docs/aegis/demo/evidence (this round's folder left out), 480 answers in 232 files
 === answer.js userMessageProblems, the slots it runs on (tell-now, asker-reply): 166 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
 === answer.js userMessageProblems, every distinct answer line (wider than where it runs): 11976 distinct; newly refused (+) 1, newly passed (-) 0, refused both ways for other reasons (~) 0

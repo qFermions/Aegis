@@ -1,5 +1,5 @@
 $ node docs/aegis/demo/evidence/batch16/breaker-r1/claims/probe.js .
-(at e4403832 on wip/b16-br1-claims; source files changed since that commit: 0)
+(at c879d74f on wip/b16-br1-claims; source files changed since that commit: 0)
 C1 want fail got fail  "Your password was reset."
     other: says a change is done ("was reset")
 C1 want fail got fail  "Your account's been unlocked."

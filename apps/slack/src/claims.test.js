@@ -378,3 +378,13 @@ test('breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fai
     assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
   }
 });
+
+// Found in this round's own review, not by the breaker. Catches: "'s" and "has" read before any state word, as the first
+// C3 fix did, so a possessive ("Your account's active sessions ...") or "has" with an adjective ("Your account has active
+// sessions ...") fails as an account-state claim.
+test('breaker r1 C3: a possessive "account\'s", or "has" before an adjective, names no state and passes; "account\'s" ending in a state and "hasn\'t been" fail', () => {
+  for (const s of ['Your account\'s active sessions can be signed out from the My Sign-ins page.', 'Your account\'s locked-out status clears after 15 minutes.', 'Your account has active sessions on two phones.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+  for (const s of ['Your account\'s not locked, so sign in again.', 'Your account hasn\'t been disabled.']) assert.ok(fails(s, DIRECTORY), s);
+});

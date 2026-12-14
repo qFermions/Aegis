@@ -370,11 +370,11 @@ test('the review page refuses a name holding a control character or a bidirectio
 // Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the page, which shows any
 // run of spaces as one, takes a label typed with U+1680 inside. Names with a no-break space or a double space approve.
 test('the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves', { skip: SKIP, timeout: 60000 }, async (t) => {
-  await pageNames(t, ['a  person (review post)', 'auto-post  (owner charter)', 'a person (review post)'], ['Mary Ann Lee', 'Jo  Ann Pike']);
+  await pageNames(t, ['a  person (review post)', 'auto-post\u00A0\u00A0(owner charter)', 'a\u1680person (review post)'], ['Mary\u00A0Ann Lee', 'Jo  Ann Pike']);
 });
 
 // Breaker r3 N3b. Wrong implementation it catches: adding U+FFF9 to U+FFFB alone, so the page takes a name with U+206A.
 // A Bengali name with a zero-width joiner approves.
 test('the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves', { skip: SKIP, timeout: 60000 }, async (t) => {
-  await pageNames(t, ['tech⁪1', '￹tech-1￺one￻'], ['র‍্যাচেল']);
+  await pageNames(t, ['tech\u206A1', '\uFFF9tech-1\uFFFAone\uFFFB'], ['\u09B0\u200D\u09CD\u09AF\u09BE\u099A\u09C7\u09B2']);
 });

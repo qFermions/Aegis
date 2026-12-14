@@ -311,9 +311,9 @@ test('a name holding a zero-width joiner or non-joiner approves, in several scri
 // Breaker r3 N2b: a label spelled with a run of spaces, or with space separators inside (two no-break spaces, two
 // ideographic spaces, an em space beside a space, U+1680, which NFKC leaves as it is, a narrow no-break space beside a
 // space, U+200B between two spaces). The review page shows any such run as one space, so it reads as the label.
-const LABEL_SPACED = ['a  person (review post)', 'auto-post  (owner charter)', 'a person  (review  post)', '  aegis  ', 'a  person (review post)', 'auto-post  (owner charter)', 'a　　person (review post)', 'a  person (review post)', 'a person (review post)', 'a   person (review post)', 'auto-post  (owner charter)', 'auto-post (owner ​ charter)'];
+const LABEL_SPACED = ['a  person (review post)', 'auto-post  (owner charter)', 'a person  (review  post)', '  aegis  ', 'a\u00A0 person (review post)', 'auto-post\u00A0\u00A0(owner charter)', 'a\u3000\u3000person (review post)', 'a\u2003 person (review post)', 'a\u1680person (review post)', 'a \u1680 person (review post)', 'auto-post\u202F (owner charter)', 'auto-post (owner \u200B charter)'];
 // Invented names with a no-break space, a double space, an ideographic space or an em space, none of them a label.
-const SPACED_NAMES = ['Mary Ann Lee', 'Jo  Ann Pike', 'Aegis Lee', 'Pat  (review lead)', '佐々木　ユウ', 'Leʻa Kai'];
+const SPACED_NAMES = ['Mary\u00A0Ann Lee', 'Jo  Ann Pike', 'Aegis\u00A0Lee', 'Pat  (review lead)', '\u4F50\u3005\u6728\u3000\u30E6\u30A6', 'Le\u02BBa\u2003Kai'];
 
 // Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so a label spelled with U+1680
 // (a space separator NFKC does not map) still records the outbox as the one who approved.
@@ -346,7 +346,7 @@ test('a name with a no-break space, a double space or another space separator th
 // Breaker r3 N3b: the deprecated format characters U+206A to U+206F and the interlinear annotation characters U+FFF9 to
 // U+FFFB, inside or around an invented name, and inside a label (refused for the character before it is read as a label).
 // The honest control is the joiner test above: names with a zero-width joiner or non-joiner still approve.
-const FORMAT_CONTROL = ['tech⁪1', 'tech-1⁫', '⁬tech-1', 'te⁭ch-1', 'tech-1⁮', '⁯tech-1', '￹tech-1￺one￻', 'tech-1￹', 'tech￺1', 'tech-1￻', 'ae⁪gis'];
+const FORMAT_CONTROL = ['tech\u206A1', 'tech-1\u206B', '\u206Ctech-1', 'te\u206Dch-1', 'tech-1\u206E', '\u206Ftech-1', '\uFFF9tech-1\uFFFAone\uFFFB', 'tech-1\uFFF9', 'tech\uFFFA1', 'tech-1\uFFFB', 'ae\u206Agis'];
 
 // Breaker r3 N3b. Wrong implementations it catches: adding U+206A to U+206F alone, so an interlinear annotation anchor
 // (U+FFF9) still goes into the history; and adding U+FFF9 to U+FFFB alone, so U+206A does.

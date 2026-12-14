@@ -243,8 +243,8 @@ test('refused: decided_by holding a control character, a line separator or a bid
 
 // Breaker r3 N2b: a decided_by that is a label spelled with a run of spaces or a space separator inside; and invented names
 // with a no-break space or a double space, which are not labels. The same lists as outbox.test.js, shortened.
-const LABEL_SPACED = ['a  person (review post)', 'auto-post  (owner charter)', 'a person (review post)', '  aegis  '];
-const SPACED_NAMES = ['Mary Ann Lee', 'Jo  Ann Pike', '佐々木　ユウ'];
+const LABEL_SPACED = ['a  person (review post)', 'auto-post\u00A0\u00A0(owner charter)', 'a\u1680person (review post)', '  aegis  '];
+const SPACED_NAMES = ['Mary\u00A0Ann Lee', 'Jo  Ann Pike', '\u4F50\u3005\u6728\u3000\u30E6\u30A6'];
 
 // Breaker r3 N2b. Wrong implementation it catches: collapsing runs of the ASCII space only, so the charter takes a label
 // spelled with U+1680 as the owner who allowed auto-posting. The spaced names stay allowed.
@@ -263,7 +263,7 @@ test('refused: decided_by that is a label spelled with a run of spaces or a spac
 // Breaker r3 N3b. Wrong implementation it catches: adding U+206A to U+206F alone, so the charter takes a decided_by with an
 // interlinear annotation anchor (U+FFF9). The joiner names stay allowed.
 test('refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner', () => {
-  for (const by of ['tech⁪1', '￹tech-1￺one￻', 'tech-1⁯']) {
+  for (const by of ['tech\u206A1', '\uFFF9tech-1\uFFFAone\uFFFB', 'tech-1\u206F']) {
     const dir = root(entry({ ...decided, workspace: TEAM, decided_by: by }));
     assert.equal(autoPostAllowed(dir, TEAM).allowed, false, shown(by));
     assert.throws(() => requireAutoPostAllowed(dir, TEAM), AutoPostRefused, shown(by));

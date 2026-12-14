@@ -412,7 +412,7 @@ test('review approve, edit, clear and reject --by a name with a control or bidir
 // so review approve --by "Jo  Ann Pike" is refused. A label spelled with a run of spaces or U+1680 exits 1.
 test('review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves', async () => {
   const w = world();
-  for (const by of ['a  person (review post)', 'auto-post 　(owner charter)', 'a person (review post)']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
+  for (const by of ['a  person (review post)', 'auto-post \u3000(owner charter)', 'a\u1680person (review post)']) await refusedEverywhere(w, by, /--by <name>: .*the outbox's own label/);
   const ok = await w.run(['approve', w.draft.id, '--by', 'Jo  Ann Pike']);
   assert.equal(ok.code, 0, ok.err);
   assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'Jo  Ann Pike');
@@ -422,8 +422,8 @@ test('review approve, edit, clear and reject --by a label spelled with a run of 
 // command approves. A Sinhala name with a zero-width joiner approves.
 test('review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1', async () => {
   const w = world();
-  for (const by of ['tech-1⁮', 'tech￺1']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
-  const ok = await w.run(['approve', w.draft.id, '--by', 'ශ්‍රීමා']);
+  for (const by of ['tech-1\u206E', 'tech\uFFFA1']) await refusedEverywhere(w, by, /--by <name>: a name holds no control character, line break or bidirectional control/);
+  const ok = await w.run(['approve', w.draft.id, '--by', '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF']);
   assert.equal(ok.code, 0, ok.err);
-  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, 'ශ්‍රීමා');
+  assert.equal(w.outbox.get(w.draft.id).history.at(-1).by, '\u0DC1\u0DCA\u200D\u0DBB\u0DD3\u0DB8\u0DCF');
 });

@@ -1,0 +1,44 @@
+Mutations at a876dd27: each line is one wrong implementation put into one file of apps/slack/src, then
+node --test apps/slack/src/charter.test.js apps/slack/src/post.test.js apps/slack/src/app.test.js apps/slack/src/main.test.js run (TMPDIR=/private/tmp), and the file restored.
+caught: the batch 15 reader: workspace and team never read (both workspace lines removed) (charter.js; fail 6)
+    ✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace
+    ✖ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about
+    ✖ refused: a workspace that is not one Slack team id
+    ✖ scoped: allowed only for the team the charter names; another team, or no team, is refused
+    ✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver
+    ✖ auto: a draft of a customer in another team is refused at post time, and nothing is posted
+caught: workspace optional: only the bare equality entry.workspace !== teamId, no shape check (charter.js; fail 2)
+    ✖ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about
+    ✖ refused: a workspace that is not one Slack team id
+caught: workspace checked only for being filled (any non-empty string) (charter.js; fail 1)
+    ✖ refused: a workspace that is not one Slack team id
+caught: team compared after trimming and case folding (charter.js; fail 1)
+    ✖ scoped: allowed only for the team the charter names; another team, or no team, is refused
+caught: team-first reader: a team equal to the workspace allowed before owner_allowed is read (charter.js; fail 7)
+    ✖ the committed charter is an open owner decision: auto-posting is refused
+    ✖ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when
+    ✖ refused: decided_on that is not a calendar date written YYYY-MM-DD
+    ✖ allowed: owner_allowed exactly true with decided_by and decided_on filled
+    ✖ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about
+    ✖ refused: a workspace that is not one Slack team id
+    ✖ the committed charter refuses every team asked about, and postDraft with its default root posts nothing
+caught: start check of the first customer only (charter.js; fail 2)
+    ✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace
+    ✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver
+caught: start check satisfied when any customer is the workspace (charter.js; fail 2)
+    ✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace
+    ✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver
+caught: start check with no customer reads nothing (empty list allowed) (charter.js; fail 2)
+    ✖ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned
+    ✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace
+caught: post time asks about the customer id instead of its team id (post.js; fail 4)
+    ✖ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits
+    ✖ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's
+    ✖ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it
+    ✖ auto: a draft with no problems, of a customer whose team is the charter's workspace, is posted with no approval
+caught: post time with no scope: asks about the charter's own workspace (the team never compared) (post.js; fail 2)
+    ✖ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it
+    ✖ auto: a draft of a customer in another team is refused at post time, and nothing is posted
+caught: main.js without its start check (only createApp checks, after the tokens and the receiver) (main.js; fail 2)
+    ✖ checks the charter first: with autoPost on and the charter refusing, AutoPostRefused whatever the tokens
+    ✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver

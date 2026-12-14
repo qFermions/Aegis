@@ -64,7 +64,8 @@ function setup(tmp) {
   const customer = (id, teamId, c, x) => ({ id, teamId, helpChannels: [c.help], itChannel: c.it, guidesDir: at(`guides-${x}`), directory: { kind: 'fake', file: at(`dir-${x}.json`) }, devices: { jamf: null, fleet: null } });
   const customers = [customer('cust-a', TEAM_A, A, 'a'), customer('cust-b', TEAM_B, B, 'b')];
   fs.writeFileSync(at('config.json'), JSON.stringify({ stateDir: at('state'), autoPost: false, customers }));
-  fs.writeFileSync(at('config-auto.json'), JSON.stringify({ stateDir: at('state-auto'), autoPost: true, customers }));
+  // with autoPost on, every customer must be in the charter's one workspace (batch 16, task 26): customer A only
+  fs.writeFileSync(at('config-auto.json'), JSON.stringify({ stateDir: at('state-auto'), autoPost: true, customers: customers.slice(0, 1) }));
   return { config: at('config.json'), autoConfig: at('config-auto.json') };
 }
 
@@ -184,7 +185,7 @@ async function autoPostSwitch(slack, files, tmp) {
   check('switch, refused: main.js with the same config exits 1 before it opens any socket', start.code === 1 && /auto-post/i.test(start.stderr) && !/loopback-only: refused/.test(start.stderr) && slack.calls.length === before, JSON.stringify(start));
 
   // a temporary repository root whose charter allows it: an auto post reaches the fake Slack through the app's own client
-  const allowedRoot = charterRoot(true);
+  const allowedRoot = charterRoot(true, TEAM_A);
   try {
     const mark = slack.calls.length;
     const auto = new InjectingReceiver();

@@ -43,7 +43,9 @@ function FakeDirectory(file, { expected, who = 'this customer' } = {}) {
       if (typeof slackUserId !== 'string' || !USER_ID.test(slackUserId)) throw new Error('the lookup key is not a Slack user id; only the event envelope\'s user id is accepted');
       const p = Object.hasOwn(people, slackUserId) ? people[slackUserId] : null;
       if (!p || typeof p !== 'object') return null;
-      const serials = Array.isArray(p.deviceSerials) ? p.deviceSerials.filter((s) => typeof s === 'string') : [];
+      // a serial listed twice, in any case (devices.js compares them so), is one device
+      const serials = (Array.isArray(p.deviceSerials) ? p.deviceSerials.filter((s) => typeof s === 'string') : [])
+        .filter((s, i, all) => all.findIndex((x) => x.toUpperCase() === s.toUpperCase()) === i);
       return Object.freeze({ account: text(p.account), display: text(p.display), deviceSerials: Object.freeze(serials) });
     },
   });

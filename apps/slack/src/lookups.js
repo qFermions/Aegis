@@ -77,33 +77,42 @@ function kindLines(customer, log) {
 // Jamf is no fault on Windows or ChromeOS, so the line says what Jamf is for ("lists" there reads as a claim). lookups.test.js
 // runs it on every log runLookups can make.
 const list = (items, word) => (items.length > 2 ? `${items.slice(0, -1).join(', ')} ${word} ${items[items.length - 1]}` : items.join(` ${word} `));
-const yours = (n, all) => (all === 1 ? 'your device' : n === all ? `your ${n} devices` : `${n} of your ${all} devices`);
+const yours = (n, all, short) => (all === 1 ? 'your device' : n === all ? `your ${n} devices` : short || `${n} of your ${all} devices`);
+// two kinds hold some of the devices, and not the same ones (breaker CL2)
+const apart = (groups) => groups.filter(([n, all]) => n < all).length > 1;
 function checkedLine(customer, log) {
   const entries = Array.isArray(log) ? log : [];
   const kinds = setUpKinds(customer).filter((k) => k !== 'directory');
   const dir = entries.find((e) => e.kind === 'directory');
   const unread = kinds.filter((k) => !entries.some((e) => e.kind === k)).map((k) => LABELS[k]);
-  // [words for how many devices, the kinds with that many reads that pass the test], one pair per count
-  const byCount = (test, say, order = kinds) => {
+  // [how many devices, of how many, the kinds whose reads of them pass the test]: two kinds share a group only when it is
+  // the same devices, or all of them
+  const byDevices = (test, order = kinds) => {
     const groups = new Map();
     for (const kind of order) {
       const all = entries.filter((e) => e.kind === kind);
-      const n = all.filter(test).length;
-      if (n) groups.set(say(n, all.length), [...(groups.get(say(n, all.length)) || []), LABELS[kind]]);
+      const mine = all.filter(test);
+      const which = mine.length === all.length ? 'all' : mine.map((e) => e.query).join(' ');
+      if (mine.length) groups.set(which, [mine.length, all.length, [...(groups.get(which) || [0, 0, []])[2], LABELS[kind]]]);
     }
-    return [...groups];
+    return [...groups.values()];
   };
+  // each group in words: where its kinds are apart the second count is said short, and with short the first too
+  const say = (groups, words, short) => groups.map(([n, all, labels], i) => words(n, all, labels, i && apart(groups) ? (all === 2 ? 'the other' : `${n}`) : short && `${n}`));
   if (!dir) return `I could not look you up in ${list(['the directory', ...unread], 'or')} because the lookups did not run.`;
   const so = unread.length ? `, so I could not check ${list(unread, 'or')}` : '';
   if (!dir.ok) return `I could not look you up in the directory because the lookup failed${so}.`;
   if (!dir.found) return `I could not find you on the staff list${so}.`;
-  const found = byCount((e) => e.ok && e.found, yours).map(([what, labels]) => `${what} in ${list(labels, 'and')}`);
+  const inMdm = byDevices((e) => e.ok && e.found);
   // Jamf last, so that "which is for Apple devices" can only be read of Jamf
-  const missing = byCount((e) => e.ok && !e.found, yours, [...kinds].reverse()).map(([what, labels]) => `${what} in ${list(labels, 'or')}`);
-  const apple = entries.some((e) => e.kind === 'jamf' && e.ok && !e.found) ? ', which is for Apple devices' : '';
+  const notInMdm = byDevices((e) => e.ok && !e.found, [...kinds].reverse());
   // a kind with only some reads failed comes first, so its count is not read as the next kind's too
-  const failed = byCount((e) => !e.ok, (n, all) => (n === all ? '' : ` for ${n} of the ${all}`))
-    .sort(([a], [b]) => b.length - a.length).map(([what, labels]) => `${list(labels, 'or')}${what}`);
+  const unreadable = byDevices((e) => !e.ok).sort((a, b) => (a[0] === a[1]) - (b[0] === b[1]));
+  const found = say(inMdm, (n, all, labels, short) => `${yours(n, all, short)} in ${list(labels, 'and')}`);
+  const counted = inMdm.some(([n, all]) => n < all) && [inMdm, notInMdm, unreadable].some(apart);
+  const missing = say(notInMdm, (n, all, labels, short) => `${yours(n, all, short)} in ${list(labels, 'or')}`, counted);
+  const apple = entries.some((e) => e.kind === 'jamf' && e.ok && !e.found) ? ', which is for Apple devices' : '';
+  const failed = say(unreadable, (n, all, labels, short) => `${list(labels, 'or')}${n === all ? '' : ` for ${short || `${n} of the ${all}`}`}`);
   const rest = [
     ...(missing.length ? [`could not find ${list(missing, 'or')}${apple}`] : []),
     ...(failed.length ? [`could not check ${list(failed, 'or')} because the lookup failed`] : []),

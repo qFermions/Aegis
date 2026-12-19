@@ -159,7 +159,7 @@ If it fails, read Reports → System Log for `[UPN]` before anything else and ne
 
 ## Phase C: Clear user sessions
 
-**Purpose:** sign the user out everywhere (lost device, leave of absence, or as a triage step).
+**Purpose:** sign the user out everywhere (lost device, leave of absence).
 
 **Before the click:** write the current UTC time in the ticket as `[NOT_BEFORE]` (same rule as Phase B: a later time misses the clear, an older one can match an earlier clear).
 

@@ -185,7 +185,7 @@ gam info user "[USER@DOMAIN.COM]"
 
 - **Social engineering is the threat model of this ticket.** A reset without an identity check hands the account to whoever asked.
 - **Under Okta SSO the Google password is not what the user types.** Reset the Okta password in the Okta procedure; resetting here changes nothing for the SSO sign-in, and with password push on it is overwritten when the user signs in to Okta.
-- **Cookie reset under SSO:** the Okta session may still let the user (or the attacker) straight back in — end the Okta session first.
+- **Cookie reset under SSO:** the Okta session may still let the user straight back in, so it ends before the cookies are reset. When an attacker may be the one signed in, close the way in at Okta first: reset the Okta password or suspend the Okta user, then end the Okta session, then reset the cookies (`/identity-compromise`, Phases B and C).
 - **The temporary password never goes into Jira.** Hand it over out of band; the user must change it at next sign-in.
 - Suspected compromise (sign-ins from elsewhere, forwarding rules, app passwords) is a security-alert ticket, not a plain reset — the reset is step one of that triage, not its end.
 

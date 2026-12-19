@@ -538,3 +538,12 @@ test('task 22: a ticket with nothing to go on still gets both blocks, said right
   const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
   assert.match(head, /the one question is the whole answer and the reply\. Both fenced blocks still follow it: the asker-reply block holds the question and the checked line, and the it-note block its five parts\./);
 });
+
+// Batch 16, task 22, fix round 2. Wrong implementation it catches: round 1's framing, which left the note of a ticket with
+// nothing to go on to the rule "written now even when it waits for an answer", so it guessed three causes and a change; and a
+// reply that asks a list of questions, over 60 words.
+test('task 22, round 2: with nothing to go on, one short question, and a note with no cause and no change until it is answered', () => {
+  const prompt = buildTurnPrompt(input(world()));
+  const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
+  assert.match(head, /the it-note block its five parts\. Ask it in one short sentence, what they see and since when, never a list, in at most 60 words with the line\. In the note the likely cause is not known yet, the smallest check is the asker's answer and the last ticket like it, and no change is made until then; each part says so\./);
+});

@@ -175,13 +175,13 @@ const use = (id) => line('assistant', { type: 'tool_use', id, name: 'mcp__aegis-
 const done = (id) => line('user', { type: 'tool_result', tool_use_id: id, is_error: false, content: 'ok' });
 // The CLI has written the finished answer when it runs the hook, so it is put at the end of the folder's stream; rest: what
 // is put there instead, 400 ms after the hook started, as by an app that was busy ('' for an answer that never comes).
-function hook(answer, dir, { state = path.join(tmp(), 'state.json'), rest = null } = {}) {
+function hook(answer, dir, { state = path.join(tmp(), 'state.json'), rest = null, flags = ['--ticket', '--reply', dir] } = {}) {
   const stream = path.join(dir, 'stream.jsonl');
   if (rest === null && fs.existsSync(stream)) fs.appendFileSync(stream, said(answer));
   if (rest) childProcess.spawn(process.execPath, ['-e', 'setTimeout(() => require("node:fs").appendFileSync(process.argv[1], process.argv[2]), 400)', stream, rest], { stdio: 'ignore' });
   const event = { hook_event_name: 'Stop', session_id: 's-1', prompt_id: 'p-1', stop_hook_active: false, transcript_path: '', cwd: REPO_ROOT, last_assistant_message: answer };
   const started = Date.now();
-  const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, '--ticket', '--reply', dir], { input: JSON.stringify(event), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 20000 });
+  const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, ...flags], { input: JSON.stringify(event), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 20000 });
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, ms: Date.now() - started, state: fs.existsSync(state), text: r.stdout ? (JSON.parse(r.stdout).hookSpecificOutput || {}).additionalContext : undefined };
 }
 
@@ -240,6 +240,18 @@ test('SB8, SB9: the hook waits for the finished answer in the stream, and takes 
   const state = path.join(tmp(), 'state.json');
   assert.match(hook(claim, dir, { state }).text, /dns check that did not run/);
   assert.deepEqual(hook(claim, dir, { state, rest: whole }).stdout, '');
+});
+
+// The breaker's SB19. Wrong implementation it catches: --reply read only where it stands after --ticket, so the hook of a
+// command without it (shapeHooks with a turn folder and no ticket) holds the answer to no contract and says nothing.
+test('SB19: the hook finds its flags by name, whatever the order', () => {
+  const dir = folder();
+  const own = shape.shapeHooks(path.join(tmp(), 'state.json'), { replyDir: dir }).Stop[0].hooks[0].args.slice(2);
+  assert.equal(own.includes('--ticket'), false);
+  for (const flags of [own, ['--reply', dir, '--ticket']]) assert.match(String(hook(full(LONG), dir, { flags }).text), /reply \(a\)/, flags[0]);
+  // --ticket after the folder still counts: an answer with no mode line is a fault of a ticket session only
+  assert.match(hook('You are next.', dir, { flags: ['--reply', dir, '--ticket'] }).text, /mode-not-named/);
+  assert.doesNotMatch(hook('You are next.', dir, { flags: own }).text, /mode-not-named/);
 });
 
 // Wrong implementation it catches: a contract check that holds the session past the hook's time limit.

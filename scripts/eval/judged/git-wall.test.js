@@ -494,6 +494,25 @@ test('breaker fr1 W6: each entry of the volumes folder that opens / adds one cop
   assert.deepEqual([count('A'), count('A', 'B'), count('A', 'B', 'C')], [2 * plain, 3 * plain, 4 * plain]);
 });
 
+// Batch 16, fix round 1 (breaker W8). The CLI follows the links of a rule's folder (the test on the boot volume above), so a
+// rule on a link in the agent worktrees folder is a rule on what it leads to. Wrong implementations this catches: an entry
+// compared by its own path only, so a link to this worktree's knowledge is denied and every search there finds nothing;
+// every link skipped, so one to another worktree or to a folder outside stays readable.
+test('breaker fr1 W8: a link in the agent worktrees folder that leads into the session\'s own worktree is not denied; one that leads elsewhere is', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const trees = path.join(main, '.claude', 'worktrees');
+  const x = worktree(path.join(trees, 'x'), 'x');
+  const y = worktree(path.join(trees, 'y'), 'y');
+  fs.mkdirSync(path.join(x, 'knowledge'));
+  fs.mkdirSync(path.join(root, 'outside'));
+  try {
+    for (const [name, to] of [['own', path.join(x, 'knowledge')], ['other', y], ['away', path.join(root, 'outside')]]) fs.symlinkSync(to, path.join(trees, name));
+  } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; t.skip('this system needs a privilege to make a link'); return; }
+  const rules = backends.readDenyRules(null, [], x);
+  const named = (p) => rules.includes(abs(p)) || rules.includes(abs(path.join(p, '**')));
+  assert.deepEqual(['own', 'other', 'away', 'y'].filter((n) => named(path.join(trees, n))), ['other', 'away', 'y']);
+});
+
 // Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
 // the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
 // holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of

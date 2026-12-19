@@ -220,6 +220,7 @@ test('TF4 to TF7: a left turn folder that cannot be removed stops no start and n
   assert.deepEqual(fs.readdirSync(turns), ['kept-by-hand']);
 });
 
+const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
 // The hook on its own, with a turn folder a test made: what it prints and the state it leaves.
 const GIVEN = { asked: 'My printer will not print.', setup: '', log: LOG, guides: [], kinds: ['directory'], ids: [] };
 function folder({ given = GIVEN, stream = '' } = {}) {
@@ -302,6 +303,50 @@ test('SB8, SB9: the hook waits for the finished answer in the stream, and takes 
   assert.deepEqual(hook(claim, dir, { state, rest: whole }).stdout, '');
 });
 
+// Breaker round 7, HW2, HW3 and HW11. Wrong implementations it catches: the answer compared with one event's text, or with the
+// line breaks between its blocks as they happen to be joined (5 seconds lost and nothing checked); every text since the
+// last stop joined, so a word before the answer hides it; and the first line that equals the answer taken, so the calls
+// made before the session said it again do not count for it.
+test('HW2, HW3, HW11: an answer in several blocks is found however they come, and one said twice at its last line', () => {
+  const bad = full(LONG);
+  const at = bad.indexOf('## Details');
+  const [a, b] = [bad.slice(0, at), bad.slice(at)];
+  const two = `${JSON.stringify({ type: 'assistant', message: { content: [a, b].map((text) => ({ type: 'text', text })) } })}\n`;
+  for (const [name, stream, given] of [['two events, joined with a line break', said(a.trimEnd()) + said(b), `${a.trimEnd()}\n${b}`], ['one event of two blocks', two, bad], ['a word of the session before them', said('Let me look.') + said(a) + said(b), bad]]) {
+    const r = hook(given, folder({ stream }), { rest: '' });
+    assert.match(String(r.text), /reply \(a\)/, `${name}: ${r.stderr}`);
+    assert.ok(r.ms < 3000, `${name}: ${r.ms} ms`);
+  }
+  const claim = full(`${LONG} I also checked the DNS records for the printer.`);
+  const stream = said(claim) + use('t1') + done('t1') + said(claim);
+  const state = path.join(tmp(), 'state.json');
+  assert.doesNotMatch(hook(claim, folder({ stream }), { rest: '', state }).text, /reply \(d\)/);
+  assert.equal(JSON.parse(fs.readFileSync(state, 'utf8')).reads[0].end, stream.length - 1);
+});
+
+// Breaker round 7, HW9. Wrong implementations it catches: the shape check, which needs no stream, dropped with the reply
+// checks; a reply judged without the stream (a true claim is then sent back); and, once such a send is out, a session cut
+// with no answer the app can hold to its calls that crashes the turn, or stores an answer nobody checked.
+test('HW9: when the answer never reaches the stream, its shape is still checked, and a session cut then ends as a failed turn', async () => {
+  const card = full(LONG).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const alone = hook(card, folder(), { rest: '' });
+  assert.equal(alone.code, 0, alone.stderr);
+  assert.match(alone.text, /\n- card-slot-over-budget: /);
+  assert.doesNotMatch(alone.text, /reply \(/);
+  // whole turns whose stream file cannot be written: from the start, or from the second answer on
+  const noStream = (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl'));
+  const cut = (await turn({ answers_seq: [card], ...CUT }, { before: noStream })).result;
+  assert.deepEqual([cut.answer, cut.askerReply, cut.sendBack], [null, '', null]);
+  assert.match(cut.problems.join(), /^the session did not finish \(ERROR: result error_max_turns\)$/);
+  const ended = (await turn({ answers_seq: [card, full(RIGHT)] }, { before: noStream })).result;
+  assert.deepEqual([ended.askerReply, ended.sendBack.sent, ended.problems], [RIGHT, [['card-slot-over-budget']], []]);
+  let dir = null;
+  const spawn = (...x) => { const c = childProcess.spawn(...x); c.stdout.on('data', (d) => { if (String(d).includes('a test page prints a test page')) { fs.rmSync(path.join(dir, 'stream.jsonl')); fs.mkdirSync(path.join(dir, 'stream.jsonl')); } }); return c; };
+  const half = (await turn({ answers_seq: [full(LONG), card], cut_after_send: { sends: 2, end: 'error_max_turns' } }, { spawn, before: (seen) => { dir = folderOf(seen); } })).result;
+  assert.deepEqual([half.askerReply, half.sendBack.sent], [LONG, [['a'], ['card-slot-over-budget']]]);
+  assert.ok(half.problems.some((p) => /cut after a send-back/.test(p) && !/last complete answer/.test(p)), half.problems.join(' / '));
+});
+
 // The breaker's SB19. Wrong implementation it catches: --reply read only where it stands after --ticket, so the hook of a
 // command without it (shapeHooks with a turn folder and no ticket) holds the answer to no contract and says nothing.
 test('SB19: the hook finds its flags by name, whatever the order', () => {
@@ -336,7 +381,6 @@ test('a session cut after a send-back still gives its last complete answer', asy
 // implementations it catches: every call of the stream counted (the one the send asked for, made after the answer, then
 // backs the claim the answer was sent back for, ended or not), no call counted (the last two rows), and a draft whose
 // record of calls still backs the claim where the thread runner scores it again.
-const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
 const beforeResult = (events) => (stdout) => { const at = stdout.lastIndexOf('{"type":"result"'); return `${stdout.slice(0, at)}${events}${stdout.slice(at)}`; };
 const DNS_SAID = 'I also checked the DNS records for the printer.';
 test('SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none', async () => {

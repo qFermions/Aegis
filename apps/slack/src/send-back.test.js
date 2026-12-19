@@ -289,6 +289,19 @@ test('the sentences the text offers for each lookup pass the checks', () => {
   }
 });
 
+// The breaker's SB20. Wrong implementations it catches: "did not find it there" offered when another read of the kind failed
+// (the device it could not read may be there), and never offered any more.
+test('SB20: "did not find it there" is offered only when every read of the kind ran and found nothing', () => {
+  const { checked } = require('./send-back.js');
+  const log = (...states) => states.map((s) => ({ kind: 'jamf', summary: '', ok: s !== 'failed', found: s === 'failed' ? null : s === 'found' }));
+  const rows = [[['nothing', 'failed'], false], [['failed', 'nothing'], false], [['nothing', 'nothing'], true], [['found', 'nothing'], false], [['nothing'], true]];
+  for (const [states, offered] of rows) {
+    const said = checked('jamf', log(...states));
+    assert.equal(said, `I checked your computer in Jamf${offered ? ' and did not find it there' : ''}`, states.join());
+    assert.deepEqual(contract.replyChecks(`${said} for you.`, { log: log(...states), kinds: ['directory', 'jamf'] }).d.filter((p) => !/directory/.test(p)), [], states.join());
+  }
+});
+
 // Wrong implementation it catches: a problem of replyProblems or of contract.js the table has no words for, so the session
 // is told only that a check failed (a problem added to those files later fails here).
 test('every problem the reply checks can state has its own words', () => {

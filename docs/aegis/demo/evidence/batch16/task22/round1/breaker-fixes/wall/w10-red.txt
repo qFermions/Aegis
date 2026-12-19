@@ -1,0 +1,70 @@
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (2.027083ms)
+✔ two customers with one team id, or one customer id, are refused (0.64825ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.709542ms)
+✔ a state folder inside the repository is refused, also through a link (0.553333ms)
+✔ an IT channel that is a help channel is refused (0.288583ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.86125ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (3.822875ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (2.734334ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (3.049041ms)
+✔ a company customer keeps every check of the config (9.219125ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (0.892375ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (1.051ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (2.595584ms)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (2.366833ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (3.859917ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (2.704333ms)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (8.945666ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (4.819916ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (3.219667ms)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (5.171709ms)
+✔ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (8.632625ms)
+✔ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (9.18775ms)
+✔ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (206.926458ms)
+✔ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (5.143459ms)
+✖ breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is refused at load; the demo companies still load (6.849834ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 400.522958
+
+✖ failing tests:
+
+test at src/config.test.js:653:1
+✖ breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is refused at load; the demo companies still load (6.849834ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'guides that are knowledge/',
+  +   'guides inside knowledge/',
+  +   'guides that are the runbooks',
+  +   'guides that hold docs/aegis/',
+  +   'guides inside modules/',
+  +   'guides that are the repository',
+  +   'guides that hold the repository',
+  +   'guides a link to knowledge/',
+  +   'a state folder that holds the repository',
+  +   'a company folder that holds the repository'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/apps/slack/src/config.test.js:681:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'guides that are knowledge/', 'guides inside knowledge/', 'guides that are the runbooks', 'guides that hold docs/aegis/', 'guides inside modules/', 'guides that are the repository', 'guides that hold the repository', 'guides a link to knowledge/', 'a state folder that holds the repository', 'a company folder that holds the repository' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

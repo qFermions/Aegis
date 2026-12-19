@@ -1,0 +1,117 @@
+'use strict';
+// containment-order.test.js: on an account someone else may be using, the way in is closed before the sessions
+// are ended (batch 16, task 22, fix round 2).
+//
+// EXPECTED DECISION (written before the knowledge and the runbooks were turned round)
+// - Whoever holds the password signs straight back in after a session end. So the credential is reset (or the
+//   sign-in is blocked, disabled or suspended) first, and the sessions and tokens are ended straight after.
+//   Vendor pages: knowledge/security/sources.md, "Read on 2026-12-19".
+// - Steps: in tree 4, in the method, in the identity table of the safe changes and in every runbook about a
+//   compromise, the first step that closes the way in comes before the first step that ends sessions. A step is a
+//   heading, a numbered or bulleted line or a table row. The gate ids the steps name are compared on their own.
+// - Sentences: no sentence of the security knowledge or of a runbook puts the session end before the reset.
+// - One wrong implementation this catches: the tree and the phase titles are turned round, but the table under
+//   "Close the way in" still names the session gates. The words read right and the tech clicks in the old order.
+// shortcut: it reads words, so a step in words it does not know ("kick them out") is not seen; add the words here.
+// Run: node --test scripts/containment-order.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const mdIn = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.md')).sort().map((f) => `${dir}/${f}`);
+const KNOWLEDGE = mdIn('knowledge/security');
+const RUNBOOKS = mdIn('.claude/commands');
+// a runbook that contains a compromise says so in its description; okta-mfa-reset names one only to send it elsewhere,
+// and its own session clear is the step for a sign-in loop
+const COMPROMISE = RUNBOOKS.filter((f) => /^description:.*(?:compromis|security alert)/im.test(read(f)) && !f.endsWith('/okta-mfa-reset.md'));
+
+const WORDS = {
+  ends: /\b(?:end|clear|revok|invalidat|kill)\w*\b[^.;:|]{0,45}\b(?:sessions?|refresh tokens)\b|\bsessions? (?:end|clear|revocation)\b/i,
+  closes: /\breset\w*\b[^.;:|]{0,30}\b(?:passwords?|credentials?)\b|\bpassword reset\b|\b(?:block|suspend|disabl)\w*\b[^.;:|]{0,30}\b(?:accounts?|sign-ins?)\b/i,
+};
+const GATES = {
+  ends: /\b[a-z0-9-]*(?:session-revoke|clear-sessions|revoke-sessions|reset-cookies)(?:-portal)?\b/,
+  closes: /\b(?:password-reset-(?:cloud|synced)-portal|[a-z0-9-]*(?:reset-password|reset-password-portal|containment-password-portal|account-block|ad-disable|suspend-portal))\b/,
+};
+// the same order as a bare list: "capture, sessions, password"
+const LIST = /\bsessions?(?: and tokens)?,? (?:then |and )?(?:the )?(?:password|credential)\b/i;
+// a gate's fields other than its effect: its words belong to the gate and are no order of steps
+const FIELD = /^- \*\*(?:Target|Scope|Reversibility|Required confirmation|Failure behavior|Read-back):\*\*/;
+const at = (re, text) => { const m = re.exec(text); return m ? m.index : -1; };
+
+// The steps of a text in reading order. A preview authorizes nothing, and a fenced block is the twin of a step.
+function stepsOf(text) {
+  let fenced = false;
+  return text.split('\n').map((line, i) => ({ line: i + 1, text: line })).filter(({ text: l }) => {
+    if (/^\s*```/.test(l)) { fenced = !fenced; return false; }
+    if (fenced || /PREVIEW ONLY/.test(l) || FIELD.test(l)) return false;
+    return /^(?:#{2,6} |\s*(?:\d+[.)]|[-*]) |\| |<!-- SAFETY GATE |\*\*\d+\. )/.test(l);
+  });
+}
+
+// '' when the order holds, 'not both' when the text does not give both steps, else the step that comes too early.
+function tooEarly(text, kind) {
+  const steps = stepsOf(text);
+  const ends = steps.find((s) => at(kind.ends, s.text) >= 0);
+  const closes = steps.find((s) => at(kind.closes, s.text) >= 0);
+  if (!ends || !closes) return 'not both';
+  if (closes.line < ends.line || (closes.line === ends.line && at(kind.closes, ends.text) < at(kind.ends, ends.text))) return '';
+  return `line ${ends.line} ends the sessions before line ${closes.line} closes the way in: ${ends.text.trim().slice(0, 120)}`;
+}
+
+// The sentences that put the session end before the reset. The known limit of the session read-back names a
+// revocation and a reset as two things that move one time stamp; it is no order of steps.
+function turned(text) {
+  return text.split('\n').flatMap((l, i) => (FIELD.test(l) ? [] : l.split(/(?<=[.;:!?])\s+|\s\|\s/))
+    .filter((s) => (LIST.test(s) || (at(WORDS.ends, s) >= 0 && at(WORDS.closes, s) > at(WORDS.ends, s))) && !/signInSessionsValidFromDateTime/.test(s))
+    .map((s) => `line ${i + 1}: ${s.trim().slice(0, 140)}`));
+}
+
+function section(file, heading) {
+  const part = read(file).split(/^(?=## )/m).find((s) => s.startsWith(heading));
+  assert.ok(part, `${file} has no section "${heading}"`);
+  return part;
+}
+
+test('tree 4, the method and the safe changes close the way in before they end the sessions', () => {
+  const tree = section('knowledge/security/decision-trees.md', '## 4. The identity revocation order');
+  assert.equal(tooEarly(tree, WORDS), '', 'tree 4');
+  assert.equal(tooEarly(read('knowledge/security/method.md'), WORDS), '', 'method.md');
+  const changes = section('knowledge/security/safe-changes.md', '## Identity');
+  assert.equal(tooEarly(changes, WORDS), '', 'safe-changes.md, the words');
+  assert.equal(tooEarly(changes, GATES), '', 'safe-changes.md, the gates');
+});
+
+test('every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates', () => {
+  for (const name of ['identity-compromise', 'security-alert-triage', 'incident-triage', 'phishing-bec', 'gws-account-containment']) {
+    assert.ok(COMPROMISE.includes(`.claude/commands/${name}.md`), `${name} is read as a runbook about a compromise`);
+  }
+  const bad = COMPROMISE.flatMap((f) => [['words', WORDS], ['gates', GATES]]
+    .map(([what, kind]) => ({ f, what, why: tooEarly(read(f), kind) }))).filter((x) => x.why && x.why !== 'not both')
+    .map((x) => `${x.f} (${x.what}): ${x.why}`);
+  assert.deepEqual(bad, []);
+  // the two that hold the session gates must give both steps, or the comparison above says nothing about them
+  for (const name of ['identity-compromise', 'security-alert-triage']) {
+    assert.equal(tooEarly(read(`.claude/commands/${name}.md`), GATES), '', `${name} names both gates`);
+  }
+});
+
+test('no sentence of the security knowledge or of a runbook puts the session end before the reset', () => {
+  assert.deepEqual([...KNOWLEDGE, ...RUNBOOKS].flatMap((f) => turned(read(f)).map((l) => `${f} ${l}`)), []);
+});
+
+test('the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in', () => {
+  const half = ['## Phase B: Close the way in: reset the credential', '| Entra | `security-session-revoke-portal` |', '## Phase C: End the sessions', '| Entra | `password-reset-cloud-portal` |'].join('\n');
+  assert.equal(tooEarly(half, WORDS), '', 'the titles alone read right');
+  assert.match(tooEarly(half, GATES), /^line 2 ends the sessions before line 4/);
+  assert.match(tooEarly('1. End the sessions and tokens.\n2. Reset the password.', WORDS), /^line 1 /);
+  assert.equal(tooEarly('1. Block the sign-in.\n2. Revoke the sessions.\n3. Reset the password.', WORDS), '');
+  assert.equal(tooEarly('| suspend | `gws-account-containment-suspend-portal` |\n| cookies | `gws-password-reset-cookies-portal` |', GATES), '');
+  assert.equal(turned('Contain it (end sessions, then reset the password).').length, 1);
+  assert.equal(turned('Contain it (capture, sessions, password, then its rules).').length, 1);
+  assert.equal(turned('Contain it (reset the password, then end sessions).').length, 0);
+});

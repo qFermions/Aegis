@@ -77,7 +77,7 @@ const AND_CHECK = new RegExp(String.raw`\s+and\s+(?=(?:(?:also|then|just)\s+)?${
 // call) holds for it. The words between its "my" and its verb come first ("on your account I checked ..."), so what they
 // name or state is still judged. Aegis's subject ("my", "our", "Aegis's", "the app's") may have any two words before its noun; a bare
 // one ("the", "this", "all" ...) only those of a list, as "the weekly checks" are often another's.
-// Left as they are: one check in the present with no owner, a negated one or one to come ("did not cover", "will cover", "may cover": the verb has to follow the
+// Left as they are: one check in the present with no owner ("This check covers X"), a negated one or one to come ("did not cover", "will cover", "may cover": the verb has to follow the
 // subject), "none of my checks covered", and a question ("Did my checks cover ...?").
 // shortcut: four nouns, five verbs, and between them only words of place, time and whose ("for you", "on your account",
 // "today", "that I ran"), so "My queries covered X", "My checks, all three, covered X", "X was covered by my checks" and
@@ -91,13 +91,14 @@ const NOUN_CLAIM = (() => {
   const done = String.raw`(?:covered|included|taken\s+in|extended\s+to|reached)`;
   const bare = String.raw`(?:cover|include|take\s+in|extend\s+to|reach)`;
   const now = String.raw`(?:covers?|includes?|takes?\s+in|extends?\s+to|reach(?:es)?)`;
-  return new RegExp(String.raw`(?<!\b(?:did|do|does|have|has|had|will|would|could|can|should|may|might|must)\s+)(?<!\b(?:none|neither|nor|no|not)\s+(?:(?:all|any|one)\s+)?(?:of\s+)?)\b${subject}${after}${adverbs}\s+(?:(?<past>${past}|(?:did|(?:was|were)\s+able\s+to|managed\s+to)${adverbs}\s+${bare})|(?:have|has|had)${adverbs}\s+${done}|(?<now>(?:(?:do|does)${adverbs}\s+)?${now}))\b`, 'gi');
+  return new RegExp(String.raw`(?<!\b(?:did|do|does|have|has|had|will|would|could|can|should|may|might|must)\s+)(?<!\b(?:none|neither|nor|no|not)\s+(?:(?:all|any|one)\s+)?(?:of\s+)?)\b${subject}${after}(?<adv>${adverbs})\s+(?:(?<past>${past}|(?:did|(?:was|were)\s+able\s+to|managed\s+to)${adverbs}\s+${bare})|(?:have|has|had)${adverbs}\s+${done}|(?<now>(?:(?:do|does)${adverbs}\s+)?${now}))\b`, 'gi');
 })();
-// One check in the present with no owner is most often a product's own ("This search covers only the folder you have open").
+// One check in the present with no owner, and nothing between it and its verb, is most often a product's own ("This search
+// covers only the folder you have open"); with words that tie it to a run or the asker ("for you", "also") it is Aegis's.
 const ONE = /^(?:check|look-?up|search|read)$/i;
 const asRead = (sentence) => sentence.replace(NOUN_CLAIM, (...m) => {
-  const { own, noun, after, past, now } = m.at(-1);
-  if (own === undefined && now && ONE.test(noun) && !/\b(?:I|we|Aegis)\b/.test(after)) return m[0];
+  const { own, noun, after, adv, past, now } = m.at(-1);
+  if (own === undefined && now && ONE.test(noun) && !`${after}${adv}`.trim()) return m[0];
   return `${own || ''}${after.trim()} ${past ? 'I checked' : 'I have checked'}`.trim();
 });
 

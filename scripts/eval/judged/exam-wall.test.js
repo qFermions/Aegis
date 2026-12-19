@@ -72,11 +72,16 @@ test('the case folder joins the deny list in its given and resolved forms, after
   // comes its rule under that spelling (none elsewhere, where these are no links)
   const short = (p) => (process.platform === 'darwin' ? p.replace(/^\/private(?=\/(?:tmp|var|etc)\/)/, '') : p);
   const linked = (dirs) => dirs.filter((d) => short(d) !== d).map((d) => rule(short(d)));
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), [...base, rule(real), ...linked([real])], 'one form when the folder has no link in it');
-  assert.deepEqual(backends.readDenyRules(null, [real]), [...backends.readDenyRules(), rule(real), ...linked([real])]);
+  // and on macOS, after those, every rule again under the boot volume's link in /Volumes (git-wall.test.js)
+  const boot = process.platform !== 'darwin' ? [] : fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+  const plain = base.filter((r) => !boot.some((v) => r.startsWith(`Read(/${v}/`)));
+  const all = (list) => [...list, ...boot.flatMap((v) => list.map((r) => r.replace('Read(/', `Read(/${v}`)))];
+  assert.deepEqual(base, all(plain), 'the pinned rules, then each under the boot volume');
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), all([...plain, rule(real), ...linked([real])]), 'one form when the folder has no link in it');
+  assert.deepEqual(backends.readDenyRules(null, [real]), all([...plain, rule(real), ...linked([real])]));
   // with a results folder too: the pinned rules, the results folder, then the case folder
   const results = path.join(real, 'results');
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), [...base, rule(results), rule(real), ...linked([results, real])]);
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), all([...plain, rule(results), rule(real), ...linked([results, real])]));
   // a resumed turn carries it too
   assert.ok(denyOf(backends.sutArgs({ prompt: 'F', resume: 'sess-1', caseDirs: [real] })).includes(rule(real)));
   // the judge has no tools and gets no case folder rule

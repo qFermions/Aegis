@@ -128,6 +128,13 @@ function linkPairs() {
   return pairs;
 }
 
+// the entries of the Mac's volumes folder that open / (the boot volume's link)
+function bootLinks(volumes) {
+  let entries = [];
+  try { entries = fs.readdirSync(volumes).map((n) => path.join(volumes, n)); } catch { /* no volumes folder */ }
+  return entries.filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } }); // not mounted: it opens nothing
+}
+
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
 // folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
 // the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
@@ -218,15 +225,6 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   // A session never needs them to read its own files, so each is denied whole
   if (process.platform === 'darwin') {
     for (const alias of ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol']) { add(absoluteReadRule(alias)); add(absoluteReadRule(alias, '**')); }
-    // breaker r4 F1: and under /Volumes/<boot volume name>, a link to /. Found by its real path, never by its name (the
-    // owner may rename it); every other entry is another volume, which a customer's folder may sit on, and stays readable
-    let entries = [];
-    try { entries = fs.readdirSync(volumes).map((n) => path.join(volumes, n)); } catch { /* no volumes folder */ }
-    for (const v of entries) {
-      let real = null;
-      try { real = fs.realpathSync(v); } catch { /* not mounted: it opens nothing */ }
-      if (real === '/') { add(absoluteReadRule(v)); add(absoluteReadRule(v, '**')); }
-    }
   }
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
@@ -249,6 +247,11 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
     const at = rule.slice('Read(//'.length, -1);
     for (const [a, b] of pairs) for (const [from, to] of [[a, b], [b, a]]) if (at === from || at.startsWith(`${from}/`)) add(`Read(//${to}${at.slice(from.length)})`);
   }
+  // breaker r4 F1: and under /Volumes/<boot volume name>, a link to /. Found by its real path, never by its name (the owner
+  // may rename it); every other entry is another volume, which a customer's folder may sit on, and stays readable. Each rule
+  // is written under the link, never the link denied whole: for Grep the CLI follows the links of a rule's folder, so a rule
+  // on the link is a rule on / and every search finds nothing (found by a real session, 2026-12-18)
+  for (const v of process.platform === 'darwin' ? bootLinks(volumes) : []) for (const rule of [...rules]) add(`Read(//${rulePath(v)}/${rule.slice('Read(//'.length)}`);
   // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
   // rule whose path changes under either form is written in both (rules only grow)
   for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));

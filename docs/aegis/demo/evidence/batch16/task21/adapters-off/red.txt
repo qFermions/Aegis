@@ -34,7 +34,7 @@ test at scripts/eval/thread/run.test.js:122:1
   
   'thread run: unknown argument --adapters (see --help)'
   
-      at TestContext.<anonymous> (/Users/thordsoul/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:134:12)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:134:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -56,7 +56,7 @@ test at scripts/eval/thread/run.test.js:464:1
   -   'does not say it could not check the fleet lookup, which did not run'
   - ]
   
-      at TestContext.<anonymous> (/Users/thordsoul/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:473:67)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:473:67)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -74,7 +74,7 @@ test at scripts/eval/thread/run.test.js:477:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (/Users/thordsoul/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:483:10)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:483:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -92,7 +92,7 @@ test at scripts/eval/thread/run.test.js:497:1
   
   'thread run: unknown argument --adapters (see --help)'
   
-      at TestContext.<anonymous> (/Users/thordsoul/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:506:10)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/thread/run.test.js:506:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

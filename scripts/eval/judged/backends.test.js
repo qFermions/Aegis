@@ -339,14 +339,14 @@ test('the read limits: the deny list is pinned, the rules are absolute, and what
     // breaker r3 W2: on macOS, every read under the other spellings the system gives a path, whole: the data volume behind
     // its firmlinks, /.nofollow, /.resolve and /.vol (session.test.js reads a turn's files under each)
     ...(process.platform === 'darwin' ? ['/System/Volumes/Data', '/.nofollow', '/.resolve', '/.vol'].flatMap((d) => [abs(d), abs(path.join(d, '**'))]) : []),
-    // breaker r4 F1: and under every /Volumes entry whose real path is / (the boot volume's link), whole
-    ...(process.platform === 'darwin' ? fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } }).flatMap((v) => [abs(v), abs(path.join(v, '**'))]) : []),
     abs(path.join(os.homedir(), 'aegis-demo-runs', '**')),
   ];
   // breaker r4 F1: on macOS, after every rule, each rule under /private/tmp, /private/var or /private/etc written under
   // /tmp, /var or /etc, and the reverse (no such links elsewhere)
   const linkForms = (r) => (process.platform !== 'darwin' ? [] : [r.replace(/^Read\(\/\/private\/(tmp|var|etc)(?=[/)])/, 'Read(//$1'), r.replace(/^Read\(\/\/(tmp|var|etc)(?=[/)])/, 'Read(//private/$1')].filter((x) => x !== r));
-  const linked = (list) => [...list, ...list.flatMap(linkForms)];
+  // and each of those under the boot volume's link in /Volumes (real path /), never the link whole (git-wall.test.js)
+  const boot = process.platform !== 'darwin' ? [] : fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+  const linked = (list) => { const l = [...new Set([...list, ...list.flatMap(linkForms)])]; return [...l, ...boot.flatMap((v) => l.map((r) => r.replace('Read(/', `Read(/${v}`)))]; };
   // batch 13, wall r3: from a linked worktree, the main checkout (the parent of the shared .git folder gitDirs gives) is
   // denied each pattern above, as given and as resolved; where a pattern's folder holds this worktree, each other entry of
   // it whole instead. From a plain checkout, nothing. Worked out here from gitDirs and the patterns, not read from backends.js.

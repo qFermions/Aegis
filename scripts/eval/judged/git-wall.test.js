@@ -390,7 +390,7 @@ test('every tracked case file is under a deny rule, the lane case files of batch
 // otherwise open; every /Volumes entry denied, which refuses an honest page on another volume; the swap made one way only,
 // long to short as shapeDirForms does, which leaves a repository given in its short spelling open by its long one; the
 // links shapeDirForms lists (/tmp and /var) without /etc.
-test('breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume\'s /Volumes link whole; another volume stays readable', { skip: process.platform === 'darwin' ? false : 'macOS links only (/tmp, /var, /etc and /Volumes)' }, (t) => {
+test('breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and under the boot volume\'s /Volumes link; another volume stays readable', { skip: process.platform === 'darwin' ? false : 'macOS links only (/tmp, /var, /etc and /Volumes)' }, (t) => {
   // under /private/tmp, whatever TMPDIR says, so each file has a long and a short spelling
   const root = fs.mkdtempSync(path.join(fs.realpathSync('/tmp'), 'git-wall-r4-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -430,15 +430,42 @@ test('breaker r4 F1: every path a deny rule names is denied under its /tmp, /var
   // a file given under /private/etc gets its /etc rule too (none is made: the rule is read, not a file)
   const etc = '/private/etc/aegis-invented-r4/directory.json';
   if (!backends.readDenyRules(null, [], REPO_ROOT, [etc], vols).includes(abs(short(etc)))) open.push('short: /etc spelling of a file given under /private/etc');
-  // this Mac's own boot volume, found by its real path, is denied whole by the default rules
+  // this Mac's own boot volume, found by its real path: what the default rules deny is denied under it (never the link whole:
+  // the next test)
   const entries = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n));
   const isBoot = (v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } };
   const defaults = backends.readDenyRules();
-  for (const v of entries.filter(isBoot)) if (!defaults.includes(abs(v)) || !defaults.includes(abs(path.join(v, '**')))) open.push(`boot volume: ${v}`);
+  const deniedByDefault = (f) => defaults.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+  for (const v of entries.filter(isBoot)) for (const f of ['progress.md', 'scripts/eval/judged/dev-cases.jsonl', '.git/HEAD'].map((p) => path.join(REPO_ROOT, p))) if (!deniedByDefault(path.join(v, f))) open.push(`boot volume: ${path.join(v, f)}`);
   assert.deepEqual(open, [], 'readable under another spelling');
   // still readable: the repository's runbook by both its spellings, a page on another volume, this Mac's other volumes
   for (const f of [runbook, short(runbook), other]) assert.ok(!denied(f), `${f} stays readable`);
   for (const v of entries.filter((e) => !isBoot(e))) assert.ok(!defaults.some((r) => r === abs(v) || r.startsWith(`${abs(v).slice(0, -1)}/`)), `${v} stays readable`);
+});
+
+// Batch 16, found by a real session (2026-12-18): r4 F1 denied the boot volume's link whole. The CLI resolves a rule's folder
+// before it hands it to Grep and Glob, so Read(//Volumes/Macintosh HD/**), a link to /, read as a rule on / and every search a
+// sealed session made found nothing, in the repository too. Wrong implementations this catches: that rule; any rule whose
+// folder, with its links followed, holds what a session must read.
+test('no deny rule, with the links of its folder followed, holds the knowledge, the runbooks or the docs a session searches', (t) => {
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'git-wall-blind-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const vols = path.join(root, 'Volumes');
+  fs.mkdirSync(vols);
+  fs.symlinkSync('/', path.join(vols, 'Boot Disk'));
+  const needed = ['knowledge', '.claude/commands', 'docs/aegis/answer-format.md', 'CLAUDE.md'].map((p) => fs.realpathSync(path.join(REPO_ROOT, p)));
+  const blind = [];
+  for (const rules of [backends.readDenyRules(), backends.readDenyRules(path.join(root, 'run'), [], REPO_ROOT, [], vols)]) {
+    for (const rule of rules) {
+      const at = rule.slice('Read(/'.length, -1).replace(/\/\*\*$/, '');
+      if (at.includes('*')) continue; // a pattern inside a folder, not the folder whole
+      const folder = at || '/';
+      let real;
+      try { real = fs.realpathSync(folder); } catch { continue; } // it opens nothing
+      if (needed.some((n) => n === real || n.startsWith(real === '/' ? '/' : `${real}/`))) blind.push(rule);
+    }
+  }
+  assert.deepEqual(blind, []);
 });
 
 // Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from

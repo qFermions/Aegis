@@ -1,60 +1,83 @@
-Each wrong implementation put into a throwaway copy of the change, one at a time, and the new tests that fail on it.
+Each wrong implementation put into a throwaway copy of the corrected change, one at a time, and the new tests that fail on it.
 
 == nothing changed
 ℹ pass 83
 ℹ fail 0
 == line: the failed part left out
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.415334ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.194209ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (32.990334ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.19825ms)
    ℹ fail 2
 == line: not found said as a claim on the directory
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (34.442625ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.281666ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (32.788833ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.330292ms)
    ℹ fail 2
 == line: the reason in the same clause
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.747958ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.299333ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.308417ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.312042ms)
    ℹ fail 2
 == line: your 2 devices beside a failed read
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (39.584792ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.23175ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (37.482708ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.252167ms)
    ℹ fail 2
 == line: a read that found nothing said as found
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.0935ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.223ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.54075ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.235958ms)
    ℹ fail 2
 == line: the log summary copied in
-✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.701625ms)
-✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.287084ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.852375ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.321584ms)
    ℹ fail 2
 == block: the line made without the customer
-✖ task 22: the lookups block ends with the checked line for this company, as data (0.847583ms)
+✖ task 22: the lookups block ends with the checked line for this company, as data (0.965541ms)
    ℹ fail 1
 == block: the line before the lines per kind
-✖ task 22: the lookups block ends with the checked line for this company, as data (0.717333ms)
+✖ task 22: the lookups block ends with the checked line for this company, as data (0.77575ms)
    ℹ fail 1
 == framing: the one question is the whole answer, nothing more
-✖ task 22: a ticket with nothing to go on still gets both blocks, said right after the one-question line (0.745292ms)
+✖ task 22: a ticket with nothing to go on still gets both blocks, said right after the one-question line (0.7415ms)
    ℹ fail 1
 == request: the steps after the checked line
-✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.270417ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.259667ms)
    ℹ fail 1
 == request: no approver, role or class in the Fix
-✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.268916ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.271792ms)
    ℹ fail 1
 == request: containment resets before it ends the sessions
-✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.431709ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.43025ms)
    ℹ fail 1
 == request: a thread's own words
-✖ task 22: no rule, pattern or example shares six words in a row with a thread case (20.827334ms)
-✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.504208ms)
+✖ task 22: no rule, pattern or example shares six words in a row with a thread case (20.10275ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.389625ms)
    ℹ fail 2
 == contract: the old pattern's placeholders
-✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.088709ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.261666ms)
    ℹ fail 1
 == contract: the checked line reworded in an example
-✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.677417ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.7985ms)
    ℹ fail 1
 == contract: an example note with no Rollback
-✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.009125ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.96075ms)
+   ℹ fail 1
+== line: nothing said of what Jamf is for
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (30.490958ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.289ms)
+   ℹ fail 2
+== line: the Apple words also when the Jamf read failed
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.542458ms)
+   ℹ fail 1
+== line: the Apple words left beside Fleet
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (38.49375ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.191792ms)
+   ℹ fail 2
+== request: what the asker did right left out
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.349333ms)
+   ℹ fail 1
+== request: the old length
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.268917ms)
+   ℹ fail 1
+== contract: no place in the pattern for what the asker did right
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.191208ms)
+   ℹ fail 1
+== contract: a full example under 110 words
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.590833ms)
    ℹ fail 1

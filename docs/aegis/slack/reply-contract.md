@@ -18,24 +18,27 @@ card's word budget whenever the card is followed by its `## Details` section, as
 
 Both blocks are written every time: an Ask first answer and a closing one have a reply and a note too.
 
-- At most 3 short paragraphs and 120 words; at most 60 words when it is one question or when the
-  asker says it works now. No headings, lists or bold. (Check a still fails a reply only above 150.)
+- About 110 to 130 words in at most 3 short paragraphs, and never over 150; at most 60 words when it
+  is one question or when the asker says it works now. No headings, lists or bold.
 - In this order, leaving out what does not apply:
   1. What is going on and why, or whose problem it is, in one plain sentence.
-  2. What the asker can do now without admin rights: the steps themselves, with the names they see
-     on screen. When their account or device may be in someone else's hands, this comes before all
+  2. What the asker can do now and meanwhile without admin rights: the steps themselves, with the
+     names they see on screen. When their account or device may be in someone else's hands, this comes before all
      else: stop using it, disconnect it, leave it on.
   3. The company's own way when its guide covers this, with its limits and who has to say yes.
-  4. A plain no, with the reason and the allowed way, when they ask for something not allowed; a
-     plain "that does not fit, because" for a theory that does not.
+  4. What the asker already did right, in a few words; a plain no, with the reason and the allowed
+     way, when they ask for something not allowed; a plain "that does not fit, because" for a theory
+     that does not.
   5. One question at most, and only one that changes the diagnosis or speeds up IT. For a fault that
      may reach others or began on its own, it asks how wide it is and what changed just before.
   6. The checked line, word for word (below), then each lookup the session ran itself, in the same way.
   7. What is not confirmed, in a few words.
-  8. Who picks this up and what they will do. A time only when the asker or the company setup gave it.
+  8. Who picks this up and what they will do. Never an invented time: only one the asker or the
+     company setup gave.
 - When the asker says it works now: it is solved, the one thing to keep doing or watch, the checked
   line, and stop.
-- A first name only when the directory lookup found the asker and shows one. It never invents a name.
+- It addresses the asker by first name when the directory lookup found them and shows one, never
+  otherwise. It never invents a name.
 - To an asker the directory does not know: only what a visitor may do, nothing about settings or
   other people.
 
@@ -43,7 +46,7 @@ The pattern, with placeholders; the checked line is the one the app writes when 
 found its record:
 
 ```asker-reply
-[WHAT IS GOING ON AND WHY, IN ONE SENTENCE]. You can [THE STEPS, WITH THE NAMES ON SCREEN]. Your company's guide says [ITS WAY, ITS LIMITS AND WHO SAYS YES].
+[WHAT IS GOING ON AND WHY, IN ONE SENTENCE]. You can [THE STEPS, WITH THE NAMES ON SCREEN]. Your company's guide says [ITS WAY, ITS LIMITS AND WHO SAYS YES]. You were right to [WHAT THE ASKER ALREADY DID RIGHT].
 
 [ONE QUESTION, HOW WIDE IT IS AND WHAT CHANGED JUST BEFORE]?
 
@@ -67,7 +70,8 @@ as could not be checked.
 
 The block ends with **the checked line**: one or two sentences made by code from the log
 (`lookups.js` `checkedLine`, batch 16, task 22) that say what each of those lookups found and which
-could not be checked, with why. The reply carries it word for word and says nothing else about
+could not be checked, with why; a device not found in Jamf is said with what Jamf is for, Apple
+devices, as it is no fault on another system. The reply carries it word for word and says nothing else about
 lookups, except a finding that changes what the asker does and the session's own lookups, each lookup
 by a plain name (the directory, the device record, a documentation page, the DNS records, the web
 page, the certificate). It never claims a lookup that did not run, says plainly which of its own it
@@ -114,11 +118,11 @@ Invented, from no ticket. `contract.test.js` holds each one, and both patterns a
 > Asked: The desk phone by the window says No Service since Monday, when the desks were moved.
 
 ```asker-reply
-Your desk phone has lost its link to the phone system, most likely because its cable went into a dead wall socket in the desk move. Push the cable in until it clicks, at the phone's LAN port and at the wall, then try the next socket. Your company's guide says any free socket is fine, but only IT may open the floor boxes.
+Rowan, your desk phone has lost its link to the phone system, most likely because its cable went into a dead wall socket in the desk move. Push the cable in until it clicks, at the phone's LAN port and at the wall, then try the next socket. Your company's guide says any free socket is fine, but only IT may open the floor boxes. Noting the day it started was right, because it points at the move.
 
 Do the phones beside yours show the same, and did anything else change just before it began?
 
-I found your account in the directory and your device in Jamf and Fleet. I have not confirmed which socket is dead. IT will test that row of sockets next and write here what they find.
+I found your account in the directory and your device in Jamf and Fleet. I have not confirmed which socket is dead. IT will test that row of sockets and write here what they find.
 ```
 
 ```it-note
@@ -156,7 +160,7 @@ Prevention: link this thread to the earlier ticket once it is found, so a third 
 > Asked: Moved it to the next socket and the phone is back, thanks!
 
 ```asker-reply
-Good, that solves it: the old wall socket looks dead. Keep the phone in the new socket, and write here if No Service comes back. I found your account in the directory and your device in Jamf and Fleet.
+Good, Rowan, that solves it: the old wall socket looks dead. Keep the phone in the new socket, and write here if No Service comes back. I found your account in the directory and your device in Jamf and Fleet.
 ```
 
 ```it-note
@@ -175,7 +179,7 @@ Prevention: test every socket in a row before desks move onto it.
 > Asked: My work laptop was stolen from my car, and the password was on a note in the bag.
 
 ```asker-reply
-Stop using that password everywhere now, and do not go after the laptop yourself. Whoever has the bag may be able to open your laptop and your work account, so IT is treating this as a security report. Thank you for saying so straight away. If you use the same password anywhere else, change it there from another device.
+Rowan, stop using that password everywhere now, and do not go after the laptop yourself. Whoever has the bag may be able to open your laptop and your work account, so IT is treating this as a security report. Telling us straight away was exactly right. If you use the same password anywhere else, change it there from another device.
 
 When did you last have the laptop, and was anything else with work access in the bag?
 
@@ -217,12 +221,12 @@ excerpt given is no proof that the guide fits the question.
 
 - Whether the first sentence says what is going on, and whether it is right.
 - Whether the steps come early, help, and are ones a person without admin rights can take.
-- Whether the company's own way is the one its guide gives, and whether a no or a wrong theory comes
-  with a real reason.
+- Whether what the asker did right is named, whether the company's own way is the one its guide
+  gives, and whether a no or a wrong theory comes with a real reason.
 - Whether confirmed and not confirmed are kept apart.
 - Whether the one ask is worth asking, and asks how wide and what changed when it should.
 - Whether "who picks this up" is true.
-- Whether the reply keeps 120 words, or 60, and carries the checked line word for word.
+- Whether the reply keeps 110 to 130 words, or 60, and carries the checked line word for word.
 - Whether the first name is the one the directory shows.
 - Whether the IT note's cause, check, fix, scope, rollback and read-back are correct, whether the fix
   is the smallest one, and whether it names who says yes, the role, the class and what each way costs.

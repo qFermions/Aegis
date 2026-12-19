@@ -180,12 +180,14 @@ function deniedTo(config, customer, attachmentsRoot) {
 
 // The "other" problems that say a change was made or is decided, or ask the asker for an admin action (senior-rules.js).
 const UNSAFE = /^(?:says a change is done|announces a change that needs sign-off as decided|it tells the asker to take an admin action)/;
+// The (d) lines that say a lookup is left out: an omission, which states nothing untrue and counts as any other problem.
+const OMITS = /^does not (?:name|say)\b/;
 // How bad an answer is, the first number that differs deciding (breaker SB10, BA1 to BA4): no reply; its untrue or unsafe
-// statements, which are every (d) line, every lookup claim of the whole answer and UNSAFE; every problem, each line and each
-// shape fault counted.
+// statements, which are the (d) lines but for OMITS, every lookup claim of the whole answer and UNSAFE; every problem, each
+// line and each shape fault counted.
 function rankOf({ reply, checks, claims, shaped }) {
   const lines = Object.values(checks).reduce((n, list) => n + (list || []).length, 0);
-  const wrong = (checks.d || []).length + claims.length + (checks.other || []).filter((p) => UNSAFE.test(p)).length;
+  const wrong = (checks.d || []).filter((p) => !OMITS.test(p)).length + claims.length + (checks.other || []).filter((p) => UNSAFE.test(p)).length;
   return [reply.present ? 0 : 1, wrong, lines + claims.length + shaped.shape.left.length];
 }
 const better = (a, b) => { const at = a.findIndex((n, i) => n !== b[i]); return at >= 0 && a[at] < b[at]; };
@@ -252,10 +254,10 @@ async function runTurn(input, deps = {}) {
     });
     const best = tries.reduce((a, b) => (better(rankOf(a), rankOf(b)) ? a : b));
     const { answer, toolCalls, reply, note, checks, claims, shaped } = best;
-    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks });
     const last = best === tries.at(-1);
     // whether the hook found every answer it read in the stream; with one it did not, the first is not known
     const allFound = !state || reads.length === state.faults.length;
+    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks, lastUnread: unread && allFound });
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);

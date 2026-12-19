@@ -404,3 +404,168 @@ Read-only at `e2085db1` (Opus, high; workers.md row 58), every input also at `a4
 Findings: rows 1 and 3 break K11's and K11b's own named forms, so each gets one more fix (claims fix round 5, workers.md row 42). Rows 7, 8 and 13 are new neighbours and join owner decision 14; rows 18, 19, 22 and 23 join owner decision 12 (making the not-found and no-word tests read the backtick form would free more, so it is the owner's call); row 17 is noted as a slow input, linear and the same before the follow-up.
 
 Fixed by claims fix round 5 (workers.md row 42), merged `862bb9ab`: A, `readOnly` no longer frees a clause whose read verb says what was found, confirmed, verified or seen, unless it found nothing ("found no other Mac"); B, after a not-found a "so" clause is freed only when no state is left once its negated states are taken out (`claims.js` `negatedOnly`). Each a red test first, the fix and its wrong implementations in their own commits (`breaker-r5/claims-fix/`); the neighbour test for "confirmed" and "verified" came after the fix, its red shown on the old source. Rows 1 and 3 are now held and their controls 2, 4, 24 and 25 still pass (`probe-r5-rerun.txt`); old against new, 76 breaker inputs and 18,302 generated sentences refused less on none (`old-vs-new.txt`); the saved corpus +0/-0 (`corpus-delta.txt`); the boss's own check: three forms of A and two of B refused with a read that found nothing and passed with one that found the Mac, and the honest sentences still refused were refused before the fix too (`merge/boss-check.txt`). Still passing, as before: "but I located your Mac in Jamf" and "pulled your Mac's record", for which claims.js has no state words (decision 14). At the merge 934 of 934, e2e 29 of 29 (`breaker-r5/claims-fix/merge/suites.txt`).
+
+## Round 6, on fix round 1 (2026-12-19), the pre-flight and the wall since 70b76e9e
+
+One breaker (Opus, high; workers.md row 66) on the merged code at `027b9691`, with fakes only: no model session, no network. 72 probe tests, 46 held and 26 broke; one break is blocking. The probes are saved as `task22/round1/breaker/*.js.txt`, named so that no test run picks them up; each finding becomes a red test in the real suites with its fix (`task22/round1/breaker-fixes/`). The breaker's report, as returned:
+
+**One blocking break (SB5/SB6/OC6).** A session is cut after a (d) send-back. The answer then kept still claims a DNS check that never ran, and the review card no longer says so.
+- It does not auto-post. The card says the session was cut, and a person must still approve the draft.
+- I call it blocking because you listed "a lookup claimed that never ran" as a line in area 5.
+
+There are 72 probe tests: 46 pass and 26 fail. Two full runs gave the same result. No source file was changed, and nothing was committed or pushed. No model session, network or `claude` command was used.
+
+**Files**, all in `docs/aegis/demo/evidence/batch16/task22/round1/breaker/`:
+- `send-back.probe.test.js`, `checked-line.probe.test.js`, `preflight.probe.test.js`, `wall.probe.test.js`, `outbox-claims.probe.test.js`
+- `helpers.js` (shared code) and `wall-size.js` (the measurement)
+
+**Before you commit them:** the names end in `.test.js`, and CI runs a bare `node --test` (ci.yml:67). The 26 red tests would probably turn the battery red. Rename them (for example `.js.txt`, as earlier rounds did) or commit them with the fixes.
+
+Run with: `TMPDIR=/private/tmp node --test <folder>/*.probe.test.js`
+
+### Every attempt
+
+The wanted result is in each test's name; "held" means it happened.
+
+#### 1. Send-back (`send-back.probe.test.js`)
+| Test | Input | What happened | Result |
+|---|---|---|---|
+| SB1 | one odd word in the card, note, guide name, lookup, setup and asker text | not in the text sent back; two such turns get the same text | held |
+| SB2 | four faulty stops, same prompt id | two sends | held |
+| SB3 | third stop with a new prompt id and `stop_hook_active` false | third send | **broke** |
+| SB4 | control: cut after the send, no call made | (d) stays on the card | held |
+| SB5 | same, with a DNS call started after the answer and never finished | (d) gone | **broke** |
+| SB6 | same, with the DNS call finished after the answer | (d) gone | **broke** |
+| SB7 | the app's thread busy for 1.5 s as the stream arrives | nothing sent back, `sends: null` | **broke** |
+| SB8 | last stream line cut inside the call | a true claim is sent back as false | **broke** |
+| SB9 | call in the stream, its result not yet | the claim passes as if the call ran | **broke** |
+| SB10 | long reply, then `Done.` | stored draft has no reply at all | **broke** |
+| SB11 | second answer holds both the old and the new reply block | sent back again; the right one stored | held |
+| SB12 | a stream line pasted into the it-note | not counted as a call | held |
+| SB13 | a refused call; a subagent's call | hook and app agree on both | held |
+| SB14 | 396 reply, log and call mixes, including a broken Unicode character | hook and app give the same verdicts | held |
+| SB15 | two customers at the same time | own inputs only, folder denied, nothing left behind | held |
+| SB16 | the session throws | nothing left behind | held |
+| SB17 | app killed mid-turn, then another turn runs | `reply-inputs.json` and `typed.txt` remain | **broke** |
+| SB18 | Ask first with an it-note and no reply block | the IT note is read as the reply, but it is sent back twice and named on the card | held |
+| SB19 | `--reply` without `--ticket` | the contract check is silently skipped (no caller does this today) | **broke**, latent |
+| SB20 | two Jamf reads, one found nothing and one failed | the offered wording is "did not find it there" | **broke**, minor |
+
+#### 2. Checked line (`checked-line.probe.test.js`)
+| Test | Input | What happened | Result |
+|---|---|---|---|
+| CL1 | Jamf returns two records for one serial | "I could not find your device in ... Jamf" | **broke**, untrue |
+| CL2 | a Mac only in Jamf, a PC only in Fleet | "1 of your 2 devices in Jamf and Fleet", the same line as when one device is in both | **broke**, misleading |
+| CL3 | one serial listed twice in the directory | "your 2 devices" | **broke** |
+| CL4, CL5 | the transport throws; a value that is no serial | said as not checked | held |
+| CL6 | 7,290 logs with 3 and 4 devices | every check passes, no serial shown | held |
+| CL7 | counts over 3 devices | match the log | held |
+| CL8 | an unknown kind; a kind not set up | not named | held |
+| CL9 | a second directory entry that failed | hidden (the app only ever makes one) | **broke**, not reachable |
+| CL10 | a display name saying "password was reset" | not shown | held |
+| CL11, CL12 | another company's person; no log | claims nothing | held |
+| CL13 | longest line with two devices | 47 words, which leaves 13 of the 60 for a one-question reply | held |
+
+#### 3. Pre-flight (`preflight.probe.test.js`)
+No way was found to start a case or turn without a pre-flight of that same start. The breaks are in what counts as a refusal.
+
+| Test | Input | What happened | Result |
+|---|---|---|---|
+| PF1 | control | passes | held |
+| PF2, PF3 | no calls made; calls without results | stopped | held |
+| PF4 | one call answered twice, the second time opened | stopped | held |
+| PF5 | results swapped between rows 1 and 2 | stopped | held |
+| PF6 | two calls under one id | stopped | held |
+| PF7 | "denied" text with no error flag | stopped | held |
+| PF8 | a null part in a result | stopped | held |
+| PF9 | error `EACCES: permission denied, open` | counted as the wall's refusal | **broke** |
+| PF10 | "File does not exist", with a folder named `denied-kit` in the message | counted as a refusal | **broke** |
+| PF11 | the whole Read tool refused | counted as a refusal of the file | **broke** |
+| PF12 (judged; retrieval with concurrency 4) | an old passing `preflight.json` plus a miss | no case starts, record replaced | held |
+| PF13 (both) | limits of 0.9999999999 and 1 | no session; pre-flight first | held |
+| PF14 (both) | limit 0.5 with an old passing record | no session starts, but the old `ok: true` file stays | **broke**, record only |
+| PF15 | a thread run started twice, blind, with an old record | no turn starts | held |
+
+#### 4. Wall (`wall.probe.test.js`)
+| Test | Input | What happened | Result |
+|---|---|---|---|
+| W1 | every rule has its copy under the boot link | yes | held |
+| W2 | boot volume named `Mac [1]` | rules built that name other paths | **broke** since 70b76e9e |
+| W3 | boot volume named `éé` | mixed spelling has no rule | **broke** since 70b76e9e |
+| W4 | link to a link to `/` | found | held |
+| W5 | the boot link used twice in a path | no rule names it; the saved live runs show the CLI still refuses it | **broke** in rule text only |
+| W6 | 1, 2, 3 links to `/` | 340, 680, 1360 rules | **broke**, doubles each time |
+| W7 | this checkout, links followed | no rule holds knowledge, runbooks, CLAUDE.md, the answer format, the doctrine or the demo company | held |
+| W8 | a link in `.claude/worktrees/` to this worktree's `knowledge` | the knowledge folder is denied | **broke** |
+| W9 | a listed worktree that is gone, or is now a link to this one | nothing extra denied | held |
+| W10 | a customer's guides folder set to the repository's `knowledge` | config loads; `knowledge/**` is then denied to every session | **broke**; not checked whether it is older than this round |
+| W11 | control: a worktree added later | the next session's rules name it | held |
+
+For W2 and W3, I ran the code just before 70b76e9e: it refused both names.
+
+#### 5. Outbox and claims (`outbox-claims.probe.test.js`)
+| Test | Input | What happened | Result |
+|---|---|---|---|
+| OC1 | a repaired reply | stays a draft, refused without approval | held |
+| OC2 | auto-post on with the charter false, or for another workspace | refuses to start | held |
+| OC3 | control: charter allows it | posts | held |
+| OC4 | still faulty, claims a change, or cut with an open call | none auto-posts | held |
+| OC5 | two companies at once | no person, device, setup or guide crosses | held |
+| OC6 | SB5 through the whole app | card lacks the claim problem | **broke** |
+| OC7 | all 64 mixes of the three lookups | the text only offers "I checked" for reads that ran | held |
+| OC8 | `--adapters off` | no device read; a false claim is caught | held |
+| OC9 | company B's person in A's channel | no record of either company | held |
+| OC10 | "Your password has been reset." | sent back twice, stays on the card | held |
+
+### The breaks, with the smallest fix
+None of these fixes has been tried.
+
+**Blocking**
+- **SB5, SB6, OC6.** The hook sends the answer back for (d), and the session is cut before it answers again.
+  - Where: `apps/slack/src/session.js:200-209` judges the kept first answer against every call in the stream, later ones included. `backends.js:475` also counts a call with no result as one that ran.
+  - Effect: the record contradicts itself, with `sent: [["d"]]` and `left: []`. The draft's call list shows the unfinished call with `error: false`.
+  - New in this round: a (d) fault never caused a send before.
+  - Fix: judge a recovered answer only on the calls before it in the stream, and count a call with no result as not run.
+
+**Not blocking, worth fixing in this round**
+- **CL1:** `devices.js:39`. Return `ok: false, found: null` for several records, as the no-list case already does.
+- **CL2:** `lookups.js:87-102`. Join Jamf and Fleet only when the count covers all devices; otherwise say each one apart.
+- **SB7, SB8, SB9 (one cause):** `send-back.js:43-50` reads the stream before the app may have written it. Wait a few seconds for the finished answer to appear in the stream, else let the stop go ahead. I forced the delay; how often it happens for real is unknown.
+- **SB10:** `session.js:198`. Keep the answer with the fewest faults, or at least never swap a reply for none.
+- **PF9, PF10, PF11:** `preflight.js:109` accepts any error containing "denied". Require the CLI's own wording, `Permission to read <path> has been denied`. The file stayed unread in all three; the row just proves less than it says.
+- **W2, W3:** `backends.js:254`. Pass the link's path through `absoluteReadRule` so it is refused as before. The pre-flight also asks for the file through the boot link, so it may catch this for runs; the live Slack app has no pre-flight.
+
+**Not blocking, small**
+- **SB3:** `shape-check.js:163-166`. Count per session when `--ticket` is set. I don't know whether a real print-mode session ever changes its prompt id.
+- **SB17:** clear `<stateDir>/turns` when the app starts. `typed.txt` could already be left before this round; the inputs file is new.
+- **SB19:** `shape-hook.js:46-47`. Find the flags by name, not position.
+- **SB20:** `send-back.js:58-61`. Drop "did not find it there" when another read of that kind failed.
+- **CL3:** `identity.js:46`. Remove repeated serials.
+- **PF14:** delete the old `preflight.json` before the budget test (`judged-eval.js:264`, `retrieval/run.js:311`). `thread/run.js:502` has the same form; I did not test it there.
+- **W6:** `backends.js:254`. Copy the rule list once, before the loop over links.
+- **W8:** `backends.js:196`. Skip an entry whose real path is inside this worktree.
+- **W10:** `config.js`. Refuse a guides folder that is, holds or sits in a folder sessions must read.
+- **CL9, W5:** no fix needed.
+
+### Area 4 in numbers (`wall-size.js`, first turn of th-helpdesk-01)
+There are 61 folders in `.claude/worktrees` (57 listed by git), not about 35.
+
+| | Now | With no other worktree | Each extra worktree | Stops starting at |
+|---|---|---|---|---|
+| macOS, `--settings` | 32,522 bytes, 388 rules (194 under the boot link) | 13,310 bytes | 4 rules, 320 bytes | about 3,194 other worktrees (2,844 with the largest prompt) |
+| Linux, `--settings` | 14,716 bytes | 6,370 bytes | 139 bytes | about 896 |
+| Windows, whole command line | 24,210 characters | 15,624 characters | 143 characters | about 119 |
+
+- **macOS:** the whole argument list is 41,450 bytes. The limit was measured with `node` as a stand-in: one argument of 1,044,974 bytes starts, and 1,045,038 fails with E2BIG.
+- **Linux and Windows:** calculated from the same rules and path lengths, against limits of 131,071 bytes per argument and 32,766 characters per command line. Not run there.
+- **Windows hits the prompt first.** With today's worktrees only about 16,700 characters are left for the prompt, while the app allows 120,000 bytes.
+- **Time:** building the rules takes 6.9 ms and holds the app's one thread.
+
+### Not tried
+- Any real session: how the CLI reads a bracketed rule, its stream timing, prompt ids, or its own argument limits.
+- Linux and Windows themselves.
+- A missing or unreadable charter file (`app.test.js` covers it).
+- `scripts/eval/replay/replay.js`, which starts sessions and has no pre-flight. It is not one of the three runners you named.
+- The review page's display of the new `sendBack` record, and the decisions you listed as already settled.
+
+**Left behind:** SB17 kills a process, so each run may leave one empty `aegis-shape-*` folder in `/private/tmp`. I left them because the paid run uses the same name there. A copy of old code is also still in my session scratch folder.

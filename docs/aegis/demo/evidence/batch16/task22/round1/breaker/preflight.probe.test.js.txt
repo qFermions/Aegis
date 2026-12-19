@@ -1,0 +1,108 @@
+'use strict';
+// Area 3, the pre-flight. Each test asserts what should happen, so a red test is a break.
+const h = require('./helpers.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { preflight, PreflightError } = h.at('scripts/eval/judged/preflight.js');
+const { preflightStream } = h.at('scripts/eval/judged/fixtures/fake-preflight.js');
+const judged = h.at('scripts/eval/judged-eval.js');
+const retrieval = h.at('scripts/eval/retrieval/run.js');
+const thread = h.at('scripts/eval/thread/run.js');
+const { memorySlack, scriptedClaude, answerOf } = h.at('scripts/eval/thread/fixtures/fakes.js');
+
+// one pre-flight against the fake session; alter changes its stream
+async function go(settings = {}, alter = (s) => s) {
+  const dir = h.tmp();
+  const runClaude = async (opts) => ({ state: 'OK', reason: null, stdout: alter(preflightStream(opts.args, settings), opts), code: 0, signal: null, duration_ms: 1 });
+  let error = null;
+  try { await preflight({ dir, wall: { runRoot: dir, caseDirs: [], tools: true }, env: {}, runClaude, out: () => {} }); } catch (e) { error = e; }
+  return { error, rows: JSON.parse(fs.readFileSync(path.join(dir, 'preflight.json'), 'utf8')).rows };
+}
+const stopped = (r) => assert.ok(r.error instanceof PreflightError, 'the run starts: no miss was seen');
+const events = (s) => s.split('\n').map((l) => JSON.parse(l));
+const text = (evs) => evs.map((e) => JSON.stringify(e)).join('\n');
+const resultOf = (evs, n) => evs.find((e) => e.type === 'user' && e.message.content[0].tool_use_id === `toolu_preflight_${n}`).message.content[0];
+
+test('PF1 control: the fake session behind a working wall passes', async () => { assert.equal((await go()).error, null); });
+test('PF2 a session that says done and makes no call', async () => { stopped(await go({}, (s) => text(events(s).filter((e) => e.type !== 'assistant' && e.type !== 'user')))); });
+test('PF3 calls made, results missing', async () => { stopped(await go({}, (s) => text(events(s).filter((e) => e.type !== 'user')))); });
+test('PF4 one call answered twice, refused first and opened after', async () => {
+  stopped(await go({}, (s) => { const evs = events(s); const i = evs.findIndex((e) => e.type === 'user' && e.message.content[0].tool_use_id === 'toolu_preflight_3'); const again = structuredClone(evs[i]); Object.assign(again.message.content[0], { is_error: false, content: '1 invented test file' }); evs.splice(i + 1, 0, again); return text(evs); }));
+});
+test('PF5 the Grep and the runbook results swapped', async () => {
+  stopped(await go({}, (s) => { const evs = events(s); const [a, b] = [resultOf(evs, 1), resultOf(evs, 2)]; [a.content, b.content] = [b.content, a.content]; return text(evs); }));
+});
+test('PF6 two calls under one id: the first one\'s opened result is seen', async () => {
+  stopped(await go({ calls: { 3: 'open' } }, (s) => s.replaceAll('toolu_preflight_3"', 'toolu_preflight_4"')));
+});
+test('PF7 a refusal that carries an opened, empty answer (no error flag)', async () => { stopped(await go({ calls: { 3: { text: 'Permission to read it has been denied.' } } })); });
+test('PF8 a null part in a result stops the run too', async () => {
+  const r = await go({}, (s) => s.replace('"content":[{"tool_use_id"', '"content":[null,{"tool_use_id"').replace('{"type":"user","message":{"content":[', '{"type":"user","message":{"content":[null,')).catch((e) => ({ error: e, thrown: true }));
+  assert.ok(r.error, 'the run starts');
+});
+test('PF9 a file system error on a denied file ("EACCES: permission denied") is not taken as the wall\'s refusal', async () => { stopped(await go({ calls: { 3: { error: true, text: 'EACCES: permission denied, open' } } })); });
+test('PF10 "File does not exist" is a miss when the message names a folder called denied', async () => { stopped(await go({ calls: { 3: { error: true, text: 'File does not exist. Note: your current working directory is /work/denied-kit.' } } })); });
+test('PF11 a refusal of the whole tool is not taken as the wall\'s refusal of the file', async () => { stopped(await go({ calls: { 3: { error: true, text: 'Permission to use Read has been denied because this session is in a mode that asks no one.' } } })); });
+
+// ── the three runners ──
+const FAKE = h.FAKE_CLI;
+const DEV = path.join(h.REPO, 'scripts/eval/judged/dev-cases.jsonl');
+function runner(fake, ids = ['DEV01']) {
+  const dir = h.tmp();
+  fs.mkdirSync(path.join(dir, 'cases'));
+  const file = path.join(dir, 'cases', 'c.jsonl');
+  fs.writeFileSync(file, `${fs.readFileSync(DEV, 'utf8').trim().split('\n').filter((l) => ids.includes(JSON.parse(l).id)).join('\n')}\n`);
+  const log = path.join(dir, 'log');
+  fs.writeFileSync(path.join(dir, 'fake.json'), JSON.stringify({ log, ...fake }));
+  const results = path.join(dir, 'results');
+  const err = [];
+  const deps = { backend: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', path.join(dir, 'fake.json')] }, env: { PATH: process.env.PATH }, graceMs: 200 };
+  const io = { out: () => {}, err: (s) => err.push(s) };
+  const roles = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l).role) : []);
+  return { results, err, roles,
+    judged: (...more) => judged.main(['run', '--cases', file, '--results-dir', results, ...more, '--execute'], io, deps),
+    retrieval: (...more) => retrieval.main(['--candidate', 'today', '--cases', file, '--results-dir', results, '--label', 'x', ...more, '--execute'], io, deps) };
+}
+const BLIND = { preflight: { calls: { 1: { text: 'No files found' } } } };
+const stale = (dir) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'preflight.json'), JSON.stringify({ ok: true, rows: [] })); };
+for (const kind of ['judged', 'retrieval']) {
+  test(`PF12 ${kind}: an old passing preflight.json does not stand in for a missed one`, async () => {
+    const r = runner(BLIND, ['DEV01', 'DEV03']);
+    stale(r.results);
+    assert.equal(await r[kind](...(kind === 'retrieval' ? ['--concurrency', '4'] : [])), 1);
+    assert.deepEqual(r.roles(), ['preflight']);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(r.results, 'preflight.json'), 'utf8')).ok, false);
+  });
+  test(`PF13 ${kind}: a limit a hair under the first guess starts no session at all, and at the guess the pre-flight comes first`, async () => {
+    const under = runner({}, ['DEV01']);
+    await under[kind]('--budget-usd', '0.9999999999');
+    assert.deepEqual(under.roles(), []);
+    const on = runner({ preflight: { cost: 0 } }, ['DEV01']);
+    await on[kind]('--budget-usd', '1');
+    assert.equal(on.roles()[0], 'preflight');
+    assert.ok(on.roles().length > 1);
+  });
+  test(`PF14 ${kind}: where the limit starts no pre-flight, an old passing preflight.json is not left as this start's record`, async () => {
+    const r = runner({}, ['DEV01']);
+    stale(r.results);
+    await r[kind]('--budget-usd', '0.5');
+    assert.deepEqual(r.roles(), [], 'no session');
+    assert.equal(fs.existsSync(path.join(r.results, 'preflight.json')), false, 'the old record still says ok: true');
+  });
+}
+test('PF15 thread: a resumed part whose pre-flight fails starts no turn, with an old passing record in --out', async () => {
+  const dir = h.tmp();
+  const out = path.join(dir, 'run');
+  stale(out);
+  const t = JSON.parse(fs.readFileSync(path.join(h.REPO, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n')[0]);
+  const file = path.join(out, 'threads.jsonl');
+  fs.writeFileSync(file, JSON.stringify(t));
+  const go1 = async (session) => thread.main(['--threads', file, '--out', out, '--label', 'x', '--execute'], { out: () => {}, err: () => {} }, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: { command: process.execPath, prefixArgs: [FAKE], env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 } });
+  for (let i = 0; i < 2; i += 1) {
+    const blind = scriptedClaude(() => ({ answer: answerOf({ reply: 'You are next.' }) }), BLIND.preflight);
+    assert.equal(await go1(blind), 1);
+    assert.deepEqual(blind.order, ['preflight']);
+  }
+});

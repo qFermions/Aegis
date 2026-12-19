@@ -1,0 +1,71 @@
+'use strict';
+// wall-size.js: measures a session's argument list from this checkout (area 4). Starts no session: the arguments are taken
+// from session.js through a fake runClaude. Then it finds where this Mac refuses to start a program, with node itself as the
+// stand-in program. Run: TMPDIR=/private/tmp node wall-size.js
+const h = require('./helpers.js');
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { startSimulated } = h.at('apps/slack/src/simulated.js');
+const { scriptedClaude, answerOf } = h.at('scripts/eval/thread/fixtures/fakes.js');
+const { sessionEnv } = h.at('scripts/ask-aegis.js');
+
+const bytes = (s) => Buffer.byteLength(s, 'utf8');
+const total = (args) => args.reduce((n, a) => n + bytes(a) + 1, 0);
+// how Node writes one argument on Windows (libuv): quotes round it, a quote or the backslashes before it escaped
+const win = (a) => (a !== '' && !/[\s"]/.test(a) ? a : `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1')}"`).length + 1;
+
+async function main() {
+  const stateDir = h.tmp();
+  const claude = scriptedClaude(() => ({ answer: answerOf({ reply: 'You are next.' }) }));
+  const companyDirs = ['config/demo-company', 'scripts/eval/thread/companies/google-stack'].map((d) => path.join(h.REPO, d));
+  const sim = startSimulated({ companyDirs, stateDir, deps: { attachmentsRoot: h.tmp(), session: { runClaude: claude } } });
+  const t = JSON.parse(fs.readFileSync(path.join(h.REPO, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n')[0]);
+  await sim.send({ companyId: t.company, user: t.asker, text: t.turns[0].text });
+  const args = claude.calls[0].args;
+  const at = args.indexOf('--settings') + 1;
+  const deny = h.settingsOf(args).permissions.deny;
+  const main0 = path.dirname(h.backends.gitDirs()[2]);
+  const own = path.basename(h.REPO);
+  const trees = fs.readdirSync(path.join(main0, '.claude', 'worktrees'));
+  const listed = fs.readdirSync(path.join(main0, '.git', 'worktrees'));
+  const ofTrees = deny.filter((r) => { const m = /\/\.claude\/worktrees\/([^/)]+)(?:\/\*\*)?\)$/.exec(r); return m && m[1] !== own && m[1] !== '**'; });
+  const jsonBytes = (rules) => rules.reduce((n, r) => n + bytes(JSON.stringify(r)) + 1, 0);
+  const per = jsonBytes(ofTrees) / trees.filter((n) => n !== own).length;
+  const boot = deny.filter((r) => r.startsWith('Read(//Volumes/'));
+  const prompt = args[args.indexOf('-p') + 1];
+  const env = sessionEnv(process.env);
+  const envBytes = Object.entries(env).reduce((n, [k, v]) => n + bytes(k) + bytes(v) + 2, 0);
+  console.log(`worktree folders in .claude/worktrees: ${trees.length}; listed by git: ${listed.length}`);
+  console.log(`first turn of ${t.id}: prompt ${bytes(prompt)} bytes; --settings ${bytes(args[at])} bytes; deny rules ${deny.length} (under the boot link ${boot.length}, for the other worktrees ${ofTrees.length})`);
+  console.log(`argument list: ${args.length} arguments, ${total(args)} bytes; environment ${Object.keys(env).length} names, ${envBytes} bytes`);
+  console.log(`one more worktree: ${ofTrees.length / trees.filter((n) => n !== own).length} rules, ${per.toFixed(1)} bytes of --settings with the boot link, ${(jsonBytes(ofTrees.filter((r) => !boot.includes(r))) / trees.filter((n) => n !== own).length).toFixed(1)} without`);
+  const base = bytes(args[at]) - jsonBytes(ofTrees);
+  console.log(`--settings with no other worktree: ${base} bytes`);
+
+  // the Mac: the largest argument list that starts, found by halving, with the session's environment
+  const starts = (n) => childProcess.spawnSync(process.execPath, ['-e', '0', 'x'.repeat(n)], { env }).error === undefined;
+  let [lo, hi] = [1000, 4 * 1024 * 1024];
+  while (hi - lo > 64) { const mid = (lo + hi) >> 1; if (starts(mid)) lo = mid; else hi = mid; }
+  console.log(`this Mac: one argument of ${lo} bytes starts, ${hi} does not (${(childProcess.spawnSync(process.execPath, ['-e', '0', 'x'.repeat(hi)], { env }).error || {}).code})`);
+  const rest = total(args) - bytes(args[at]) - bytes(prompt);
+  const n = (room, each) => Math.floor(room / each);
+  console.log(`macOS: ${n(lo - base - rest - bytes(prompt), per)} other worktrees with this prompt, ${n(lo - base - rest - h.backends.MAX_PROMPT_BYTES, per)} with the largest prompt the app sends (${h.backends.MAX_PROMPT_BYTES})`);
+
+  // Linux and Windows, worked out from the same rules: no boot link, none of the Mac's four aliases, no /private twins
+  const plain = deny.filter((r) => !boot.includes(r) && !/^Read\(\/\/(?:System\/Volumes\/Data|\.nofollow|\.resolve|\.vol|private\/)/.test(r));
+  const perPlain = jsonBytes(ofTrees.filter((r) => plain.includes(r))) / trees.filter((x) => x !== own).length;
+  const settings = JSON.stringify({ ...h.settingsOf(args), permissions: { deny: plain } });
+  const basePlain = bytes(settings) - jsonBytes(ofTrees.filter((r) => plain.includes(r)));
+  console.log(`Linux (one argument at most 131071 bytes; the same path lengths): --settings now ${bytes(settings)} bytes, ${basePlain} with no other worktree, ${perPlain.toFixed(1)} per worktree: ${n(131071 - basePlain, perPlain)} other worktrees`);
+  const winArgs = args.map((a, i) => (i === at ? settings : a));
+  const winAll = winArgs.reduce((m, a) => m + win(a), 0);
+  const perWin = ofTrees.filter((r) => plain.includes(r)).reduce((m, r) => m + JSON.stringify(r).length + 1 + 2, 0) / trees.filter((x) => x !== own).length;
+  const none = winAll - perWin * trees.filter((x) => x !== own).length;
+  console.log(`Windows (a command line of at most 32766 characters): now ${winAll}, of it the prompt ${win(prompt)} and --settings ${win(settings)}; with no other worktree ${Math.round(none)}; ${perWin.toFixed(1)} per worktree: ${n(32766 - none, perWin)} other worktrees`);
+
+  const times = [];
+  for (let i = 0; i < 20; i += 1) { const s = process.hrtime.bigint(); h.backends.readDenyRules(stateDir, companyDirs); times.push(Number(process.hrtime.bigint() - s) / 1e6); }
+  console.log(`building the rules holds the app's one thread ${times.sort((a, b) => a - b)[10].toFixed(1)} ms (median of 20)`);
+}
+main().finally(() => fs.readdirSync('/private/tmp').filter((d) => d.startsWith('aegis-breaker-fr1-')).forEach((d) => fs.rmSync(path.join('/private/tmp', d), { recursive: true, force: true })));

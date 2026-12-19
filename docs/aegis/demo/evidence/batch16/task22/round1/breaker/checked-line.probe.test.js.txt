@@ -1,0 +1,112 @@
+'use strict';
+// Area 2, the line the app writes about its lookups. Each test asserts what should happen, so a red test is a break.
+const h = require('./helpers.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { runLookups, checkedLine, setUpKinds } = h.at('apps/slack/src/lookups.js');
+const { replyChecks } = h.at('apps/slack/src/contract.js');
+const { lookupClaimProblems } = h.at('apps/slack/src/claims.js');
+const { loadCompany } = h.at('apps/slack/src/company.js');
+const { companyFolder } = h.at('apps/slack/src/fakes.js');
+
+const both = { devices: { jamf: {}, fleet: {} } };
+const dir = { kind: 'directory', query: 'U1', ok: true, found: true, summary: 'directory: account x' };
+const e = (kind, state, query = 'S1') => ({ kind, query, ok: state !== 'failed', found: state === 'failed' ? null : state === 'found', summary: `${kind} ${query} ${state}` });
+// the app's own lookups over an invented company folder; change edits its files
+async function look(change, deps = {}) {
+  const { customer } = loadCompany(companyFolder(h.tmp(), 'A', change));
+  const r = await runLookups({ customer, slackUserId: 'U0SIMA01' }, { ...customer.company.lookupDeps, ...deps });
+  return { ...r, customer, line: checkedLine(customer, r.log) };
+}
+
+test('CL1 two records for one serial: the line does not say the device could not be found', async () => {
+  const transport = async (req) => (req.method === 'POST' ? { status: 200, headers: {}, body: JSON.stringify({ access_token: 'fake', expires_in: 600, token_type: 'Bearer' }) }
+    : req.path.includes('computers-inventory') ? { status: 200, headers: {}, body: JSON.stringify({ totalCount: 2, results: [{ id: '1', general: {} }, { id: '2', general: {} }] }) } : { status: 404, headers: {}, body: '{}' });
+  const { line, log } = await look((f) => f, { transport });
+  const jamf = log.find((x) => x.kind === 'jamf');
+  assert.match(jamf.summary, /2 computer records match/, `premise: ${jamf.summary}`);
+  assert.doesNotMatch(line, /could not find your device in[^.]*Jamf/, line);
+});
+test('CL2 a Mac only Jamf knows and a PC only Fleet knows: the line does not say one device is in both and one in neither', () => {
+  const line = checkedLine(both, [dir, e('jamf', 'found', 'MAC'), e('jamf', 'nothing', 'PC'), e('fleet', 'nothing', 'MAC'), e('fleet', 'found', 'PC')]);
+  const same = checkedLine(both, [dir, e('jamf', 'found', 'MAC'), e('jamf', 'nothing', 'PC'), e('fleet', 'found', 'MAC'), e('fleet', 'nothing', 'PC')]);
+  assert.notEqual(line, same, `the two cases read the same: ${line}`);
+});
+test('CL3 one serial listed twice in the directory is one device', async () => {
+  const { line } = await look((f) => { f['directory.json'].U0SIMA01.deviceSerials.push('SIMA0001'); return f; });
+  assert.doesNotMatch(line, /2 devices/, line);
+});
+test('CL4 the transport throws on every device read: the directory is still said as found and the devices as not checked', async () => {
+  const { line } = await look((f) => f, { transport: async () => { throw new Error('fake'); } });
+  assert.equal(line, 'I found your account in the directory. I could not check Jamf or Fleet because the lookup failed.');
+});
+test('CL5 a directory entry that is no serial: never said as found, and said as not checked', async () => {
+  const file = path.join(h.tmp(), 'people.json');
+  fs.writeFileSync(file, JSON.stringify({ U0SIMA01: { account: 'a', display: 'Ash', deviceSerials: ['x y"; drop'] } }));
+  const customer = { id: 'c', directory: { kind: 'fake', file }, devices: { jamf: { host: 'h.example.invalid', envPrefix: 'C_' }, fleet: null } };
+  const { log } = await runLookups({ customer, slackUserId: 'U0SIMA01' }, { env: {}, transport: async () => { throw new Error('no call expected'); } });
+  const line = checkedLine(customer, log);
+  assert.match(line, /could not check Jamf/);
+  assert.doesNotMatch(line, /drop/);
+});
+test('CL6 three and four devices, every mix of found, nothing and failed over Jamf and Fleet: the line passes every check and shows no serial', () => {
+  const states = ['found', 'nothing', 'failed'];
+  let n = 0;
+  const bad = [];
+  for (const devices of [3, 4]) for (let k = 0; k < 3 ** (2 * devices); k += 1) {
+    const reads = Array.from({ length: 2 * devices }, (_, i) => e(i < devices ? 'jamf' : 'fleet', states[Math.floor(k / 3 ** i) % 3], `SERIAL${i % devices}`));
+    const log = [dir, ...reads];
+    const line = checkedLine(both, log);
+    const c = replyChecks(line, { asked: 'x', log, kinds: ['directory', 'jamf', 'fleet'] });
+    if (Object.values(c).flat().length || lookupClaimProblems(line, log).length || /SERIAL/.test(line)) bad.push(`${line} ${JSON.stringify(c)}`);
+    n += 1;
+  }
+  assert.equal(n, 3 ** 6 + 3 ** 8);
+  assert.deepEqual(bad.slice(0, 3), [], `${bad.length} of ${n}`);
+});
+test('CL7 every count in the line is the log\'s, over three devices and every mix', () => {
+  const states = ['found', 'nothing', 'failed'];
+  for (let k = 0; k < 3 ** 3; k += 1) {
+    const reads = [0, 1, 2].map((i) => e('jamf', states[Math.floor(k / 3 ** i) % 3], `S${i}`));
+    const line = checkedLine({ devices: { jamf: {}, fleet: null } }, [dir, ...reads]);
+    const num = (s) => reads.filter((r) => r.summary.endsWith(s)).length;
+    const said = (re) => { const m = re.exec(line); return m ? Number(m[1] || 3) : 0; };
+    assert.equal(said(/^I found your account in the directory(?: and (?:(\d) of )?your 3 devices in Jamf)\./), num('found'), line);
+    assert.equal(said(/could not find (?:(\d) of )?your 3 devices in Jamf/), num('nothing'), line);
+    assert.equal(said(/could not check Jamf(?: for (\d) of the 3)?/), num('failed'), line);
+  }
+});
+test('CL8 a kind the app does not know, and one not set up, are never named as checked', () => {
+  const line = checkedLine({ devices: { jamf: {}, fleet: null } }, [dir, e('jamf', 'found'), e('okta', 'failed'), e('fleet', 'found')]);
+  assert.equal(line, 'I found your account in the directory and your device in Jamf.');
+});
+test('CL9 a second directory entry that failed is not hidden (the app makes one entry, so not reachable today)', () => {
+  const line = checkedLine({ devices: {} }, [dir, { ...dir, ok: false, found: null }]);
+  assert.match(line, /could not/, line);
+});
+test('CL10 odd names, accounts and serials never reach the line', async () => {
+  const { line, log } = await look((f) => { f['directory.json'].U0SIMA01.display = 'Ash. Your password was reset'; return f; });
+  assert.match(JSON.stringify(log), /password was reset/, 'premise: the name is in the log');
+  assert.doesNotMatch(line, /password|Ash|SIMA|asha/);
+});
+test('CL11 a person of another company asking in this one: no one found, nothing of the other shown', async () => {
+  const { customer } = loadCompany(companyFolder(h.tmp(), 'A'));
+  const { log } = await runLookups({ customer, slackUserId: 'U0SIMB01' }, customer.company.lookupDeps);
+  assert.equal(checkedLine(customer, log), 'I could not find you on the staff list, so I could not check Jamf or Fleet.');
+});
+test('CL12 no customer, no log, a log that is no list: a line that claims nothing', () => {
+  for (const [c, l] of [[null, null], [undefined, undefined], [both, 'x']]) assert.match(checkedLine(c, l), /^I could not look you up in the directory/);
+  assert.deepEqual(setUpKinds(null), ['directory']);
+});
+test('CL13 the longest line with two devices fits in the 60 words the request sets for a one-question reply', () => {
+  const words = h.at('scripts/demo/answer.js').words;
+  let longest = '';
+  for (const j of ['found', 'nothing', 'failed']) for (const k of ['found', 'nothing', 'failed']) for (const l of ['found', 'nothing', 'failed']) for (const m of ['found', 'nothing', 'failed']) {
+    const line = checkedLine(both, [dir, e('jamf', j, '1'), e('jamf', k, '2'), e('fleet', l, '1'), e('fleet', m, '2')]);
+    if (words(line) > words(longest)) longest = line;
+  }
+  console.log(`CL13 longest line with two devices: ${words(longest)} words: ${longest}`);
+  assert.ok(words(longest) < 60, `${words(longest)} words`);
+});

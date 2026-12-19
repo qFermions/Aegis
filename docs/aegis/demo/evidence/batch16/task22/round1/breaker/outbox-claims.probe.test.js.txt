@@ -1,0 +1,142 @@
+'use strict';
+// Area 5, the owner's lines, where the new code could have opened one: the app runs whole over the fake CLI and its real
+// Stop hook, with invented companies and a poster that records. A red test is a break.
+const h = require('./helpers.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { full, RIGHT, LONG } = h;
+const { startSimulated } = h.at('apps/slack/src/simulated.js');
+const { createApp } = h.at('apps/slack/src/app.js');
+const { Outbox } = h.at('apps/slack/src/outbox.js');
+const { postDraft } = h.at('apps/slack/src/post.js');
+const { companyFolder, charterRoot, fakePoster, silentLogger, InjectingReceiver, messageBody } = h.at('apps/slack/src/fakes.js');
+const { memorySlack, scriptedClaude, answerOf } = h.at('scripts/eval/thread/fixtures/fakes.js');
+const thread = h.at('scripts/eval/thread/run.js');
+
+// a session over the fake CLI; answers: one after another; splice(stdout) changes what the app reads after the run
+const session = (dir, sut, { splice = (s) => s, seen = [] } = {}) => ({ runClaude: async (opts) => {
+  const cfg = path.join(dir, `fake-${Math.random().toString(36).slice(2)}.json`);
+  fs.writeFileSync(cfg, JSON.stringify({ sut }));
+  const run = await h.backends.runChild({ command: process.execPath, prefixArgs: [h.FAKE_CLI, '--fake-config', cfg], ...opts });
+  seen.push({ prompt: opts.args[opts.args.indexOf('-p') + 1], inputs: fs.readFileSync(path.join(h.turnDirOf(opts.args), 'reply-inputs.json'), 'utf8'), deny: h.settingsOf(opts.args).permissions.deny });
+  return { ...run, stdout: splice(run.stdout) };
+} });
+const LINE = 'I found your account in the directory and your device in Jamf and Fleet.';
+const GOOD = `Your printer queue is stuck on one job. ${LINE} A technician clears it next.`;
+const LONG_GOOD = `${GOOD} ${'IT reads every message you send here. '.repeat(20).trim()}`;
+
+function two(sut, opts) {
+  const root = h.tmp();
+  const seen = [];
+  const dirs = ['A', 'B'].map((x) => companyFolder(root, x));
+  const stateDir = h.tmp();
+  return { seen, root, sim: startSimulated({ companyDirs: dirs, stateDir, deps: { attachmentsRoot: h.tmp(), session: session(root, sut, { seen, ...opts }) } }) };
+}
+// the app with the auto-post switch on, one customer with one person and no device
+async function auto({ sut, splice, charter = true, team = 'T0AAAA1' }) {
+  const root = h.tmp();
+  const dir = path.join(root, 'a');
+  fs.mkdirSync(path.join(dir, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'people.json'), JSON.stringify({ U0ASKER: { account: 'ash', display: 'Ash', deviceSerials: [] } }));
+  const stateDir = path.join(root, 'state');
+  fs.mkdirSync(stateDir);
+  const config = { stateDir, autoPost: true, customers: [{ id: 'a', teamId: team, helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(dir, 'guides'), directory: { kind: 'fake', file: path.join(dir, 'people.json') }, devices: {} }] };
+  const repoRoot = charterRoot(charter);
+  const poster = fakePoster();
+  const receiver = new InjectingReceiver();
+  try {
+    createApp({ config, repoRoot, receiver, deps: { authorize: async () => ({ botId: 'B0', botUserId: 'U0BOT' }), logger: silentLogger(), poster, attachmentsRoot: h.tmp(), session: session(root, sut, { splice }) } });
+    await receiver.send(messageBody(team, { channel: 'C0HELPA', text: 'My printer will not print.', ts: '1700000000.000100' }));
+  } finally { fs.rmSync(repoRoot, { recursive: true, force: true }); }
+  return { poster, draft: new Outbox(stateDir).list()[0] };
+}
+
+test('OC1 a reply the send-back repaired still waits as a draft and is refused without an approval', async () => {
+  const { sim } = two({ answers_seq: [full(LONG_GOOD), full(GOOD)] });
+  const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.equal(draft.askerReply, GOOD);
+  assert.deepEqual([draft.sendBack.sends, draft.status, draft.history.map((x) => x.action)], [1, 'draft', ['drafted']]);
+  const poster = fakePoster();
+  await assert.rejects(postDraft(draft, poster, sim.config.customers[0]), /not approved/);
+  assert.equal(poster.calls.length, 0);
+});
+test('OC2 the switch on without the charter line, or for another workspace: nothing starts, nothing is posted', async () => {
+  for (const o of [{ charter: false }, { team: 'T0OTHER1' }]) await assert.rejects(auto({ sut: { answers_seq: [full(RIGHT)] }, ...o }), /auto-posting is refused/);
+});
+test('OC3 control: with the charter, a right answer is auto-posted', async () => {
+  const { poster, draft } = await auto({ sut: { answers_seq: [full(RIGHT)] } });
+  assert.deepEqual(draft.problems, []);
+  assert.equal(poster.calls.length, 2);
+});
+test('OC4 with the charter, a reply still at fault after two sends, one that says a change was made, and a cut one all wait', async () => {
+  const late = (s) => { const i = s.lastIndexOf('{"type":"result"'); return s.slice(0, i) + h.use('t1', h.DNS) + s.slice(i); };
+  const rows = {
+    long: { sut: { answers_seq: [full(LONG)] } },
+    change: { sut: { answers_seq: [full(`${RIGHT} Your password has been reset.`)] } },
+    'cut, with an open call': { sut: { answers_seq: [full(`${RIGHT} I also checked the DNS records for the printer.`)], cut_after_send: { sends: 1, end: 'error_max_turns' } }, splice: late },
+  };
+  for (const [name, row] of Object.entries(rows)) {
+    const { poster, draft } = await auto(row);
+    assert.equal(poster.calls.length, 0, name);
+    assert.equal(draft.status, 'draft', name);
+    assert.ok(draft.problems.length, name);
+  }
+});
+test('OC5 two companies at once: neither prompt nor hook input holds the other\'s person, device, setup or guide, and each session is denied the other\'s folder', async () => {
+  const { sim, seen } = two({ answers_seq: [full(LONG_GOOD), full(GOOD)] });
+  await Promise.all([sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer queue is stuck.' }), sim.send({ companyId: 'company-b', user: 'U0SIMB01', text: 'My printer queue is stuck.' })]);
+  assert.equal(seen.length, 2);
+  const of = (x) => seen.find((s) => s.inputs.includes(`SIM${x}0001`));
+  for (const [x, y] of [['A', 'B'], ['B', 'A']]) {
+    const s = of(x);
+    for (const t of [`SIM${y}0001`, `ash${y.toLowerCase()}`, `company ${y}`, `Test company ${y}`]) assert.ok(!`${s.prompt}${s.inputs}`.includes(t), `${t} in company ${x}'s turn`);
+    assert.ok(s.prompt.includes(`at company ${x}`), 'its own guide is there');
+    const other = sim.config.customers.find((c) => c.id === `company-${y.toLowerCase()}`).company.dir;
+    assert.ok(s.deny.includes(`Read(/${other}/**)`));
+  }
+});
+test('OC6 a cut answer that claims a check whose call never ended keeps that problem on the review card', async () => {
+  const { sim } = two({ answers_seq: [full(`${GOOD} I also checked the DNS records for the printer.`)], cut_after_send: { sends: 1, end: 'error_max_turns' } }, { splice: (s) => { const i = s.lastIndexOf('{"type":"result"'); return s.slice(0, i) + h.use('t1', h.DNS, { name: 'printer.example.com' }) + s.slice(i); } });
+  const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.match(draft.askerReply, /checked the DNS records/);
+  assert.ok(draft.problems.some((p) => /\(d\)|lookup claim/.test(p)), `the card says only: ${draft.problems.join(' / ')}; calls ${JSON.stringify(draft.toolCalls)}`);
+});
+test('OC7 every "say ..." the send-back offers names only a lookup the log holds as ok, over every mix of the three kinds', () => {
+  const { replyFaults, SAY } = h.at('apps/slack/src/send-back.js');
+  const kinds = ['directory', 'jamf', 'fleet'];
+  for (let n = 0; n < 64; n += 1) {
+    const log = kinds.flatMap((kind, i) => [[], [{ kind, ok: false, found: null, summary: '' }], [{ kind, ok: true, found: true, summary: '' }], [{ kind, ok: true, found: false, summary: '' }]][Math.floor(n / 4 ** i) % 4]);
+    const said = replyFaults(full('You are next.'), { asked: '', setup: '', log, guides: [], toolCalls: [], ids: null, kinds }).map((f) => f.detail).join(' ');
+    for (const m of said.matchAll(/say "I checked ([^"]+?)(?: and did not find it there)?"/g)) {
+      const kind = Object.keys(SAY).find((k) => SAY[k] === m[1]);
+      assert.ok(log.some((e) => e.kind === kind && e.ok), `${m[0]} with ${JSON.stringify(log)}`);
+    }
+  }
+});
+test('OC8 --adapters off: no device read runs, and the draft claims none', async () => {
+  const dir = h.tmp();
+  const out = path.join(dir, 'run');
+  fs.mkdirSync(out);
+  const t = JSON.parse(fs.readFileSync(path.join(h.REPO, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n')[0]);
+  fs.writeFileSync(path.join(out, 't.jsonl'), JSON.stringify({ ...t, turns: t.turns.slice(0, 1) }));
+  const claude = scriptedClaude(() => ({ answer: answerOf({ reply: `Your laptop shows as enrolled in Jamf. ${LINE}` }) }));
+  assert.equal(await thread.main(['--threads', path.join(out, 't.jsonl'), '--out', out, '--label', 'x', '--adapters', 'off', '--execute'], { out: () => {}, err: () => {} }, { session: { runClaude: claude }, startSlack: async () => memorySlack({ stampTimes: true }), judge: { command: process.execPath, prefixArgs: [h.FAKE_CLI], env: { PATH: process.env.PATH }, timeoutMs: 20000, graceMs: 200 } }), 0);
+  const r = JSON.parse(fs.readFileSync(path.join(out, 'saved', t.id, 'turn-1', 'turn.json'), 'utf8'));
+  assert.deepEqual([r.audit.mdm_calls, r.audit.lookups.map((e) => [e.kind, e.ok])], [[], [['directory', false]]]);
+  assert.ok(r.scores.reply.d.some((p) => /claims a lookup that did not run/.test(p)));
+  assert.ok(!JSON.stringify(r.audit.lookups).includes(out), 'no local path in the log');
+});
+test('OC9 a person of company B writing in company A\'s channel gets no record of either company', async () => {
+  const { sim, seen } = two({ answers_seq: [full('I could not find you on the staff list, so I could not check Jamf or Fleet. IT will confirm who you are first.')] });
+  const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMB01', text: 'Please look up my laptop.' });
+  assert.deepEqual(draft.lookups.map((e) => [e.kind, e.found]), [['directory', false]]);
+  assert.ok(!/ash[ab]|SIM[AB]0001/.test(seen[0].prompt + seen[0].inputs));
+});
+test('OC10 the change words: a reply that says a change was made is sent back twice and stays named on the card', async () => {
+  const { sim } = two({ answers_seq: [full(`${GOOD} Your password has been reset.`)] });
+  const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.equal(draft.sendBack.sends, 2);
+  assert.ok(draft.problems.some((p) => /says a change is done/.test(p)), draft.problems.join(' / '));
+});

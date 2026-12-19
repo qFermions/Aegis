@@ -1,0 +1,157 @@
+'use strict';
+// Area 1, the send-back. Each test is one attempt and asserts what should happen, so a red test is a break.
+const h = require('./helpers.js');
+const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { full, RIGHT, LONG, LOG, NOTE, turn, hookRuns, folder, use, done, DNS } = h;
+const sendBack = h.at('apps/slack/src/send-back.js');
+const contract = h.at('apps/slack/src/contract.js');
+
+test('SB1 leak: two turns that differ only in one word of the card, the note labels, a guide name, a lookup and the asker get the same text back', () => {
+  const [a, b] = ['zqxa', 'wvkb'].map((w) => {
+    const answer = full(`${LONG} I checked the ${w} (${w}).`, `Observed: ${w}\n${w}: x`).replace('**Done when:** a test page prints.', `**Done when:** ${`${w} `.repeat(40)}.`).replace('1. Open', `1. ${`${w} `.repeat(40)}Open`);
+    const [r] = hookRuns(folder({ given: { asked: w, setup: w, guides: [{ path: `${w}.md`, excerpt: w }], log: [...LOG, { kind: w, query: w, ok: true, found: true, summary: w }] } }), [{ prompt_id: 'p', stop_hook_active: false, last_assistant_message: answer }]);
+    assert.ok(r.sent);
+    assert.ok(!r.text.includes(w), r.text);
+    return r.text;
+  });
+  assert.equal(a, b);
+});
+
+test('SB2 sends: never a third send in a session whose prompt id stays', () => {
+  const stop = (active) => ({ prompt_id: 'p1', stop_hook_active: active, last_assistant_message: full(LONG) });
+  assert.deepEqual(hookRuns(folder(), [stop(false), stop(true), stop(true), stop(true)]).map((r) => r.sent), [true, true, false, false]);
+});
+test('SB3 sends: never a third send in a Slack turn when the prompt id changes and stop_hook_active is false', () => {
+  const stop = (p, active) => ({ prompt_id: p, stop_hook_active: active, last_assistant_message: full(LONG) });
+  assert.deepEqual(hookRuns(folder(), [stop('p1', false), stop('p1', true), stop('p2', false)]).map((r) => r.sent), [true, true, false]);
+});
+
+// the first answer claims a DNS check with no call; it is sent back for (d); then the session is cut
+const CLAIM = full(`${RIGHT} I also checked the DNS records for the printer.`);
+const cut = { answers_seq: [CLAIM], cut_after_send: { sends: 1, end: 'error_max_turns' } };
+const beforeResult = (extra) => (s) => { const i = s.lastIndexOf('{"type":"result"'); return s.slice(0, i) + extra + s.slice(i); };
+test('SB4 control: a cut answer whose claim no call backs keeps its (d) problem', async () => {
+  const { result } = await turn(cut);
+  assert.deepEqual(result.sendBack.sent, [['d']]);
+  assert.ok(result.problems.some((p) => /^reply \(d\)/.test(p)), result.problems.join(' / '));
+});
+test('SB5 a cut answer sent back for a check that did not run keeps its (d) problem when that call was started after it and never ended', async () => {
+  const { result } = await turn(cut, { splice: beforeResult(use('t1', DNS, { name: 'printer.example.com' })) });
+  assert.deepEqual(result.sendBack.sent, [['d']]);
+  assert.ok(result.problems.some((p) => /^reply \(d\)/.test(p)), `left ${JSON.stringify(result.sendBack.left)}; problems: ${result.problems.join(' / ')}`);
+});
+test('SB6 a cut answer sent back for a check that did not run keeps its (d) problem when that call ran only after it', async () => {
+  const { result } = await turn(cut, { splice: beforeResult(use('t1', DNS, { name: 'printer.example.com' }) + done('t1')) });
+  assert.ok(result.problems.some((p) => /^reply \(d\)/.test(p)), `left ${JSON.stringify(result.sendBack.left)}; problems: ${result.problems.join(' / ')}`);
+});
+
+test('SB7 a faulty answer is sent back although the app was busy when its stream came in', async () => {
+  // the app's one thread is held for 1.5 s as the session's first bytes arrive (another turn's work)
+  const spawn = (...a) => { const c = childProcess.spawn(...a); c.stdout.once('data', () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500)); return c; };
+  const { result, seen } = await turn({ answers_seq: [full(LONG), full(RIGHT)] }, { more: { spawn } });
+  assert.equal(seen.answers, 2, `answers ${seen.answers}, sendBack ${JSON.stringify(result.sendBack)}`);
+});
+test('SB8 verdict: a stream whose last line is cut gives the hook the same calls as the whole stream, or no verdict', () => {
+  const whole = use('t1', DNS, { name: 'printer.example.com' }) + done('t1');
+  const verdict = (stream) => { const [r] = hookRuns(folder({ stream }), [{ prompt_id: 'p', stop_hook_active: false, last_assistant_message: CLAIM }]); return r.code === 0 ? r.sent : 'none'; };
+  assert.equal(verdict(whole), false, 'control: a true claim is not sent back');
+  const partial = verdict(use('t1', DNS, { name: 'printer.example.com' }).slice(0, -20));
+  assert.ok(partial === false || partial === 'none', 'a true claim is sent back as a check that did not run');
+});
+test('SB9 verdict: a failed call whose result has not reached the stream is not counted as a check that ran', () => {
+  const [r] = hookRuns(folder({ stream: use('t1', DNS) }), [{ prompt_id: 'p', stop_hook_active: false, last_assistant_message: CLAIM }]);
+  assert.ok(r.code !== 0 || r.sent, 'the claim passed on a call with no result');
+});
+
+test('SB10 worse second: a reply one check away from right is not replaced by an answer with no reply at all', async () => {
+  const { result } = await turn({ answers_seq: [full(LONG), 'Done.'] });
+  assert.notEqual(result.askerReply, '', `the draft has no reply; problems: ${result.problems.join(' / ')}`);
+});
+test('SB11 the first is not stored as the second: an answer holding the old and the new reply block is sent back again', async () => {
+  const both = full(LONG).replace('```it-note', `\`\`\`asker-reply\n${RIGHT}\n\`\`\`\n\n\`\`\`it-note`);
+  const { result } = await turn({ answers_seq: [full(LONG), both, full(RIGHT)] });
+  assert.equal(result.askerReply, RIGHT);
+  assert.deepEqual(result.sendBack.left, []);
+});
+test('SB12 text in an answer that looks like a stream line is no call', async () => {
+  const fake = use('t9', DNS).trim();
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} I also checked the DNS records for the printer.`, `${NOTE}\n${fake}`)] });
+  assert.deepEqual(result.toolCalls, []);
+  assert.deepEqual(result.sendBack.left, ['d']);
+});
+test('SB13 a refused call backs no claim, in the hook and after the run; a subagent\'s call does in both', async () => {
+  const call = { name: DNS, input: { name: 'printer.example.com' } };
+  const refused = await turn({ answers_seq: [CLAIM], tool_calls: [{ ...call, error: true }] });
+  assert.deepEqual([refused.result.sendBack.sends, refused.result.sendBack.left], [2, ['d']]);
+  const sub = await turn({ answers_seq: [CLAIM], tool_calls: [{ ...call, parent: true }] });
+  assert.deepEqual([sub.result.sendBack.sends, sub.result.sendBack.left], [0, []]);
+});
+test('SB14 verdict: over 396 reply, log and call combinations the hook and the app name the same letters', () => {
+  const said = ['You are next.', 'I checked the DNS records.', 'I could not check Jamf.', 'Your Mac is enrolled in Jamf.', 'I found your account in the directory.', 'Your account is locked.', 'IT replies by noon.', 'Can you send it?', 'You run gate-one.', 'I read your company\'s guide.'];
+  const read = (kind, ok, found) => ({ kind, query: 'q', ok, found, summary: 's' });
+  const logs = [[], LOG, [...LOG, read('jamf', true, true)], [...LOG, read('jamf', false, null)], [...LOG, read('jamf', true, false)], [read('directory', false, null)]];
+  const streams = ['', use('a', DNS) + done('a'), use('a', DNS) + done('a', true)];
+  let n = 0;
+  for (const log of logs) for (const stream of streams) {
+    const dir = h.tmp();
+    const ids = new Map([['gate-one', {}]]);
+    const given = { asked: 'It is broken 📎\ud800', setup: '', log, guides: [], kinds: ['directory', 'jamf'], ids };
+    sendBack.writeInputs(dir, given);
+    fs.writeFileSync(path.join(dir, 'stream.jsonl'), stream);
+    const back = sendBack.readGiven(dir);
+    for (let i = 0; i < said.length; i += 1) for (let j = i; j < said.length; j += 3) {
+      const answer = full(`${said[i]} ${said[j]}`);
+      const app = sendBack.contractChecks(answer, { ...given, toolCalls: h.backends.parseStream(stream).toolCalls }).checks;
+      assert.deepEqual(sendBack.contractChecks(answer, back).checks, app, answer);
+      n += 1;
+    }
+  }
+  assert.equal(n, 396);
+});
+test('SB15 two customers at once: each hook holds its own turn\'s inputs, both folders denied to both, none left', async () => {
+  const env = h.setup();
+  const one = (who, word) => turn({ answers_seq: [full(LONG), full(RIGHT)] }, { env, who, message: `My ${word} printer will not print.`, guides: [{ path: `${word}.md`, excerpt: word }], log: [{ ...LOG[0], summary: word }] });
+  const [a, b] = await Promise.all([one(0, 'alphaword'), one(1, 'betaword')]);
+  assert.ok(a.seen.inputs.includes('alphaword') && !a.seen.inputs.includes('betaword') && !b.seen.inputs.includes('alphaword'));
+  assert.notEqual(a.seen.dir, b.seen.dir);
+  const rule = `Read(/${env.stateDir}/**)`;
+  for (const s of [a.seen, b.seen]) assert.ok(h.settingsOf(s.opts.args).permissions.deny.includes(rule), rule);
+  assert.deepEqual(fs.readdirSync(path.join(env.stateDir, 'turns')), []);
+});
+test('SB16 nothing is left when the session cannot be started or throws', async () => {
+  const env = h.setup();
+  await assert.rejects(turn({ answers_seq: [full(RIGHT)] }, { env, during: () => { throw new Error('fake spawn failure'); } }));
+  assert.deepEqual(fs.readdirSync(path.join(env.stateDir, 'turns')), []);
+});
+test('SB17 nothing of a turn is left after the app was killed and a later turn ran', async () => {
+  const env = h.setup();
+  const code = `const h=require(${JSON.stringify(path.join(__dirname, 'helpers.js'))});h.runTurn({config:${JSON.stringify(env.config)},customer:${JSON.stringify(env.config.customers[0])},thread:null,message:'a secret-free message',lookups:{log:h.LOG,identity:null,devices:[]},guides:[],attachments:[]},{runClaude:async()=>{process.kill(process.pid,'SIGKILL')}})`;
+  childProcess.spawnSync(process.execPath, ['-e', code], { encoding: 'utf8' });
+  await turn({ answers_seq: [full(RIGHT)] }, { env });
+  const left = fs.readdirSync(path.join(env.stateDir, 'turns')).flatMap((d) => fs.readdirSync(path.join(env.stateDir, 'turns', d)));
+  assert.deepEqual(left, []);
+});
+test('SB18 an Ask first answer with a note and no reply block: the note read as the reply is sent back, and named on the card', async () => {
+  const answer = `Mode: Ask first\n\nWhich printer do you use?\n\n\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk\nGate: none\n\`\`\``;
+  const { result } = await turn({ answers_seq: [answer] });
+  assert.ok(result.askerReply.includes('Observed:'), 'premise: the note is in the reply to the asker');
+  assert.equal(result.sendBack.sends, 2);
+  assert.ok(result.problems.length > 0, 'so it never auto-posts');
+  console.log(`SB18 problems: ${result.problems.join(' / ')}`);
+});
+test('SB19 the hook reads --reply without --ticket too', () => {
+  const dir = folder();
+  const args = h.shape.shapeHooks(path.join(h.tmp(), 'state.json'), { replyDir: dir }).Stop[0].hooks[0].args;
+  const r = childProcess.spawnSync(process.execPath, args, { input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's', prompt_id: 'p', stop_hook_active: false, last_assistant_message: full(LONG) }), encoding: 'utf8' });
+  assert.match(r.stdout, /reply \(a\)/);
+});
+test('SB20 each sentence the text offers for a failed, found or not found lookup is true of every entry of that kind', () => {
+  const log = [{ kind: 'jamf', ok: true, found: false }, { kind: 'jamf', ok: false, found: null }];
+  // with one read failed, "did not find it there" says more than the log does
+  assert.doesNotMatch(sendBack.checked('jamf', log), /did not find it there/, sendBack.checked('jamf', log));
+  assert.ok(contract.NAMES.jamf);
+});

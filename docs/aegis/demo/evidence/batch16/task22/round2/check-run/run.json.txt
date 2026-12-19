@@ -1,0 +1,21 @@
+{
+  "threads_sha256": "8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994",
+  "adapters": "on",
+  "parts": [
+    {
+      "run_id": "20261219T154335Z-ce5f6e8d",
+      "label": "batch 16 check run 2 at 07662f4c, after both fix rounds",
+      "started": "2026-12-19T15:43:35.815Z",
+      "finished": "2026-12-19T16:17:54.875Z",
+      "budget_usd": 25,
+      "spent_usd": 12.37570396,
+      "stopped": null,
+      "preflight": {
+        "cost_usd": 0.00747336,
+        "model": "claude-haiku-5-5",
+        "cli_version": "2.1.330",
+        "spellings": 15
+      }
+    }
+  ]
+}

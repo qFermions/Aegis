@@ -4,10 +4,11 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 
 ## The short version
 
-- A person asks in a Slack help thread. Aegis is asked to draft a short reply that answers first, says what it checked, keeps confirmed apart from not confirmed, asks one thing at most and says who picks it up next, with a separate IT note. Code checks every draft against that pattern; how real drafts do waits on the thread runs.
+- A person asks in a Slack help thread. Aegis is asked to draft a short reply that answers first, says what it checked, keeps confirmed apart from not confirmed, asks one thing at most and says who picks it up next, with a separate IT note. Code checks every draft against that pattern, and sends a faulty one back to its session at most twice.
 - Every reply and IT note is a draft in the outbox until a person approves it. The auto-post switch stays off; only a line in `config/charter.json`, which this run does not edit, can turn it on, and only for one named test workspace.
 - Everything here ran against a fake Slack, fake adapters and an invented company. No real workspace, tenant or person was touched.
-- Not measured yet: the two thread runs. Every model session waits on the CLI login, which only you can renew.
+- The first run over 30 invented threads: 10 of 78 replies passed every check. After two rounds of fixes, on 20 of those threads: 50 of 52. The replies still miss about a third of what each thread wanted, and no thread is right in everything yet.
+- Still to come, after your weekly limit resets on 2026-12-22: the two final runs and the speed table.
 
 ## What a reply must do (task 18)
 
@@ -25,7 +26,7 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 ## Demo company, one double-click, your setup page (task 24)
 
 - `config/demo-company/`: 12 invented people, their devices in a fake MDM, 6 short guides. An IT note's first line says when its lookups ran against the demo company.
-- `Start Aegis Slack.command` (Mac) or `.cmd` (Windows): one double-click starts Aegis against the fake Slack and opens a local review page. You type as the asker and approve drafts. No token. The Mac file was run end to end here; the Windows file has never been run on Windows.
+- `Start Aegis Slack.command` (Mac) or `.cmd` (Windows): one double-click starts Aegis against the fake Slack and opens a local review page. You type as the asker and approve drafts. No token. The Mac file was used here with a real session: 42 seconds from the question to the draft, then approved and posted to the fake Slack. The Windows file has never been run on Windows.
 - `docs/aegis/slack/owner-setup.md`: 15 steps for creating your own test workspace, checked against Slack's docs with the date each page was read. I did none of the steps.
 
 ## Auto-post, if you ever want it (task 26)
@@ -34,13 +35,16 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 
 ## Attacks tried (task 23)
 
-- Five rounds of breakers on the six targets: the first after the main merge, each later one after a fix round. Each attack was a small test on invented inputs; none touched a real system.
+- Seven rounds of breakers on the six targets: the first after the main merge, each later one after a round of fixes. Each attack was a small test on invented inputs; none touched a real system.
 - Held in every round: while auto-post was off, no draft left the outbox without a person's approval, and auto-post never turned on without the charter line. Two gaps left for you: an approved draft changed by hand in its file posts under the old approval (by design today, decision 10), and with auto-post allowed by a charter, a draft rejected a moment before can still be sent (a race, decision 28).
 - Fixed, each with a failing test first: a copied draft posted twice; a name that hid itself or read as the outbox's own label; a reply or file name that drew a fake "approved" row on the review screen; two changes at once losing one; another customer's files read through a hard link, another spelling of a path, or a file moved in after start; many ways to word a check that never ran or a change that was made.
-- Round 5, the last: one flaw in the wall fix and two in the claims fix's own logic were fixed; the rest it found are new variations, left for you.
-- Left for you (report decisions 12, 14, 23, 26 to 28): the claim checks are word lists, and each round found the next word; some spellings the Mac accepts for a path depend on how the CLI matches its rules, which one real session can test; a page moved into a customer's guides folder after start is still read; two people clearing the same stuck post at the same moment can post it twice.
+- Rounds 6 and 7 attacked the two fix rounds. One serious break each, both fixed: a cut answer credited with checks made after it, and a reply that claimed a check by saying "my checks covered it". A fresh reviewer then read all the code no review had read: eight findings, all fixed.
+- One of my own rules made every search in the sealed sessions find nothing, and nothing said so. Every measured run now starts with a live check that searches work and denied files stay shut; a miss stops the run before its first case.
+- Left for you (report decisions 12, 14, 27, 28): the claim checks are word lists, and each round found the next word; a page moved into a customer's guides folder after start is still read; two people clearing the same stuck post at the same moment can post it twice.
 
 ## What is still open
 
-- The two thread runs, the fix rounds after them and the speed table: they wait on your login.
-- The decisions listed in the report, each with a recommendation.
+- The two final thread runs, one run with the lookups switched off, and the speed table: after 2026-12-22.
+- The replies seldom name your company's own guide now, though the first run's did (decision 31, with a one-line fix ready).
+- Seven of 25 turns were sent back only because the internal desk answer was too long, which nobody in Slack reads: 14 to 33 seconds each (decision 30).
+- The other decisions in the report, each with a recommendation.

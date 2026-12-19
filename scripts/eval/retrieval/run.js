@@ -9,8 +9,9 @@
 // Usage:
 //   node scripts/eval/retrieval/run.js --candidate <name> --cases <file outside the repository>
 //        --results-dir <folder outside the repository> --label <text> [--concurrency N] [--budget-usd N] [--execute]
-// Without --execute it prints the plan and starts no process. Exit codes: 0 run written, 4 dry run, 1 input error or
-// refused path.
+// Without --execute it prints the plan and starts no process. With it, one pre-flight session (../judged/preflight.js) asks
+// the run's own copy and wall before the first case; on a miss no case starts. Exit codes: 0 run written, 4 dry run, 1 input
+// error, refused path or a pre-flight miss.
 //
 // The judged runner's rules (scripts/eval/judged-eval.js), copied: the case file outside the repository in a folder of its
 // own, denied to the session with the results folder; a case's setup through ask-aegis's privacy step; a per-case audit
@@ -29,6 +30,7 @@ const path = require('node:path');
 const backends = require('../judged/backends.js');
 const cases = require('../judged/cases.js');
 const paths = require('../judged/paths.js');
+const { preflight, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
 const { ratio } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
 const { protect } = require('../../ask-aegis.js');
@@ -50,7 +52,9 @@ const USAGE = `Usage:
 Runs each case once with the candidate's words above the ticket and the follow-up dropped, and scores the files its
 session read against scripts/eval/retrieval/evaluator.jsonl. The case file goes in a folder of its own outside the
 repository (copy scripts/eval/judged/dev-cases.jsonl out first). Without --execute it is a dry run that starts no process.
-Exit codes: 0 run written, 4 dry run, 1 input error or refused path.`;
+With it, one sealed pre-flight session comes before the first case (a known string found, a runbook opened, an invented
+denied file refused under each spelling); on a miss no case starts and the runner ends with exit 1.
+Exit codes: 0 run written, 4 dry run, 1 input error, refused path or a pre-flight miss.`;
 
 class InputError extends Error {}
 
@@ -228,6 +232,8 @@ function renderMarkdown(p) {
     '',
     'A case counts in the rates, medians and totals when its session finished (state OK) on the pinned model ("Ran"). The right-file rate leaves out the cases whose evaluator line has no primary file.',
     '',
+    reportLine(p.preflight),
+    '',
     `Cases whose session read a path outside the repository (the paths are in results.json; look at them before the rate is used): ${outside.length}${outside.length ? ` (${outside.join(', ')})` : ''}.`,
     '',
     '## Measures',
@@ -259,6 +265,7 @@ function printPlan(out, { cand, list, evaluator, words, config, label, dir }) {
   out(`cases: ${list.length} (${list.map((c) => c.id).join(', ')}); scored for the right file: ${list.filter((c) => evaluator.map.get(c.id).primary.length).length}; follow-ups dropped: ${list.filter((c) => c.follow_up !== '').length}`);
   out(`candidate's words: ${given.length} of ${list.length} case(s) get words above the ticket (longest ${Math.max(0, ...given.map((w) => w.length))} characters)`);
   out(`system under test: claude ${sut} (cwd: the repository root; timeout ${config.timeout_ms} ms per case)`);
+  out(PLAN_LINE);
   out(`concurrency: ${config.concurrency}; limit: ${config.budget_usd === null ? 'none' : `${config.budget_usd.toFixed(2)} US dollars; it stops before a case that could pass it`}`);
   out(`results: ${dir} (outside the repository; made when the run starts)`);
 }
@@ -300,19 +307,23 @@ async function runCommand(opts, io, deps) {
   const env = backends.scrubEnv(deps.env || process.env, backends.readExampleNames(repoRoot));
   const backend = { command: (deps.backend && deps.backend.command) || 'claude', prefixArgs: (deps.backend && deps.backend.prefixArgs) || [], spawn: deps.spawn, env, timeoutMs: config.timeout_ms, graceMs: deps.graceMs };
   const started = new Date().toISOString();
+  // a limit under the first guess holds no case: the guard below leaves every one out, so no pre-flight starts either
+  const pre = config.budget_usd !== null && FIRST_CASE_GUESS_USD > config.budget_usd ? null
+    : await preflight({ dir, wall: { runRoot: dir, caseDirs: config.case_dirs, tools: true, web: false }, env, runClaude: (o) => backends.runChild({ ...backend, ...o }), out: io.err, repoRoot });
   io.out(`retrieval run ${runId}: candidate ${cand.name}, ${list.length} case(s), concurrency ${config.concurrency}`);
   const caseLine = (r) => `${r.id} ${r.off_model ? 'OK on another model' : r.state} right file ${yesNo(r, 'right_file')}`;
-  // what the run has spent, its dearest case, the cases in flight, and why the later cases do not start (once set)
-  let spent = 0;
+  // what the run has spent (the pre-flight first), its dearest case, the cases in flight, and why the later cases do not
+  // start (once set)
+  let spent = (pre && pre.cost_usd) || 0;
   let dearest = 0;
   let inFlight = 0;
-  let costUnknown = false;
+  let costUnknown = Boolean(pre) && pre.cost_usd === null;
   let stopped = null;
   const records = await runPool(list, config.concurrency, async (c, i) => {
     // a results folder used before: this case's audit and typed files go before anything is decided (as judged-eval)
     for (const name of ['tool-audit.jsonl', 'typed.txt']) { try { fs.rmSync(path.join(dir, `${c.id}-${name}`), { force: true }); } catch { /* left as it is */ } }
     const guess = dearest > 0 ? dearest : FIRST_CASE_GUESS_USD;
-    if (!stopped && config.budget_usd !== null && (costUnknown || spent + (inFlight + 1) * guess > config.budget_usd + 1e-9)) {
+    if (!stopped && config.budget_usd !== null && (!pre || costUnknown || spent + (inFlight + 1) * guess > config.budget_usd + 1e-9)) {
       stopped = costUnknown
         ? `not run: a session before this case stopped with no cost reported, so what the run spent is unknown and its limit of ${config.budget_usd.toFixed(2)} US dollars cannot be held`
         : `not run: the run's limit of ${config.budget_usd.toFixed(2)} US dollars would be passed (${spent.toFixed(2)} spent, ${inFlight} case(s) running, each case taken to cost ${guess.toFixed(2)})`;
@@ -341,7 +352,7 @@ async function runCommand(opts, io, deps) {
     run_id: runId, candidate: { name: cand.name, description: cand.description, files: [...cand.files] }, label, head_commit: headCommit(repoRoot),
     started, finished: new Date().toISOString(),
     config: { model: config.model, max_turns: config.max_turns, timeout_ms: config.timeout_ms, tools: true, web: false, follow_up: 'dropped', concurrency: config.concurrency, budget_usd: config.budget_usd, evaluator_sha256: config.evaluator_sha256 },
-    spent_usd: spent, summary: summarize(records), cases: records,
+    spent_usd: spent, preflight: pre, summary: summarize(records), cases: records,
   };
   fs.writeFileSync(path.join(dir, 'results.json'), `${JSON.stringify(payload, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'report.md'), renderMarkdown(payload));
@@ -362,6 +373,7 @@ async function main(argv, io = {}, deps = {}) {
     return await runCommand(opts, { out, err }, deps);
   } catch (e) {
     if (e instanceof InputError || e instanceof paths.PathRefused || e instanceof cases.CaseFileError) { err(`retrieval run: ${e.message}`); return EXIT.INPUT; }
+    if (e instanceof PreflightError) { err(`retrieval run: ${e.message}: no case was started`); return EXIT.INPUT; }
     if (e && e.code && /^E[A-Z]+$/.test(e.code)) { err(`retrieval run: a file could not be read or written (${e.code})`); return EXIT.INPUT; }
     throw e;
   }

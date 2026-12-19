@@ -505,3 +505,69 @@ test('running again with the adapters set the other way is refused; with them on
   assert.equal(other.code, 1);
   assert.match(other.err, /adapters on.*use a new --out/i);
 });
+
+// ── Part 5: the pre-flight ──────────────────────────────────────────────────────────────────────────────────────────
+// The change named in the incidents.md row of 2026-12-18: no thread run starts without a passing pre-flight
+// (scripts/eval/judged/preflight.js; its own rows are in preflight.test.js).
+const denyOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny.map((r) => r.replace(/aegis-shape-[A-Za-z0-9]{6}(?=\/|\))/, 'aegis-shape-X'));
+const BLIND = { calls: { 1: { text: 'No files found' } } };
+
+test('with a failing pre-flight no turn session starts and no turn is recorded, on a new run and on a resumed one, and the exit code is 1', async (t) => {
+  // catches: a runner that prints the miss and goes on; one that saves the turns as CUT or adds a part for a run that did
+  // not start; one that checks a new run only (the copy may have changed since the first part)
+  const s = setup(t, [TWO()]);
+  const go = async (session, extra = []) => { const o = io(); return { code: await run.main(['--threads', s.file, '--out', s.out, '--label', 'x', ...extra, '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), err: o.errText() }; };
+  const blind = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }) }), BLIND);
+  const first = await go(blind);
+  assert.equal(first.code, 1);
+  assert.deepEqual(blind.order, ['preflight']);
+  for (const name of ['results.jsonl', 'run.json', 'summary.json', 'saved']) assert.equal(fs.existsSync(path.join(s.out, name)), false, name);
+  assert.equal(fs.existsSync(path.join(s.out, 'preflight.json')), true);
+  assert.match(first.err, /pre-flight.*knowledge/);
+  assert.match(first.err, /no turn was started/);
+  assert.deepEqual(s.judgePrompts(), []);
+  assert.match(run.USAGE, /pre-flight[^.]*miss[^.]*exit 1/is);
+  // a first part under a limit of one turn, then a resume whose pre-flight misses
+  const one = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }), cost: 0.9 }));
+  assert.equal((await go(one, ['--budget-usd', '1.5'])).code, 0);
+  assert.deepEqual(one.order, ['preflight', 'turn']);
+  const before = ['results.jsonl', 'run.json'].map((n) => fs.readFileSync(path.join(s.out, n), 'utf8'));
+  const again = scriptedClaude(() => ({ answer: answerOf({ reply: R2 }) }), BLIND);
+  assert.equal((await go(again)).code, 1);
+  assert.deepEqual(again.order, ['preflight']);
+  assert.deepEqual(['results.jsonl', 'run.json'].map((n) => fs.readFileSync(path.join(s.out, n), 'utf8')), before);
+});
+
+test('a passing pre-flight comes once, before the first turn, behind every deny rule of a turn of either company; its cost counts in the run and its limit', async (t) => {
+  // catches: a pre-flight per thread; one behind a list copied from the app that lacks what the app adds (a company's
+  // folder, guides, directory and device files, the other company's attachments); its cost left out of the part's spend
+  // or of the limit, or unknown and taken as free; a limit too small for one turn that skips the pre-flight and then lets
+  // one start (a hair under 1.00)
+  const s = setup(t, [TWO(), THREAD('th-google', [TURN('my drive files do not open')], { company: 'google-stack', asker: 'UDGW02', platform: 'google' })]);
+  const session = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }), cost: 0.1 }), { cost: 0.5 });
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'x', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  assert.deepEqual(session.order, ['preflight', 'turn', 'turn', 'turn']);
+  const deny = new Set(denyOf(session.preflights[0]));
+  for (const call of session.calls) assert.deepEqual(denyOf(call.args).filter((r) => !deny.has(r)), []);
+  const { parts } = JSON.parse(fs.readFileSync(path.join(s.out, 'run.json'), 'utf8'));
+  assert.equal(parts[0].preflight.cost_usd, 0.5);
+  assert.equal(Number(parts[0].spent_usd.toFixed(6)), 0.86);
+  assert.match(fs.readFileSync(path.join(s.out, 'report.md'), 'utf8'), /Pre-flight: .*0\.5000 US dollars/);
+  const ranUnder = async (cost, limit = '2') => {
+    const b = setup(t, [TWO()], { cost: 0 });
+    const fake = scriptedClaude(({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 1 }), { cost });
+    await run.main(['--threads', b.file, '--out', b.out, '--label', 'x', '--budget-usd', limit, '--execute'], io(), { session: { runClaude: fake }, startSlack: async () => memorySlack(), judge: b.judge });
+    return fake.calls.length;
+  };
+  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null), await ranUnder(0, '0.9999999999')], [2, 1, 0, 0]);
+});
+
+test('the dry run names the pre-flight and starts none', async (t) => {
+  // catches: a plan that leaves out a session the run starts and pays for
+  const o = io();
+  const { started, deps } = inert();
+  assert.equal(await run.main(['--threads', DEV, '--out', path.join(tmp(t), 'run'), '--label', 'dry'], o, deps), 4);
+  assert.match(o.text(), /^pre-flight: one sealed session .*exit 1/m);
+  assert.deepEqual(started, []);
+});

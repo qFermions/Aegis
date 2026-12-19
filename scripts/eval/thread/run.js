@@ -6,8 +6,10 @@
 // Usage:
 //   node scripts/eval/thread/run.js --threads <file> --out <folder outside the repository> --label <text>
 //        [--budget-usd N] [--only <thread id,...>] [--adapters on|off] [--execute]
-// Without --execute it prints the plan and starts nothing. Exit codes: 0 run written, 4 dry run, 1 input error or refused
-// path. Every number it writes is labelled "simulated: fake Slack, fake adapters, demo company".
+// Without --execute it prints the plan and starts nothing. With it, one pre-flight session (../judged/preflight.js), denied
+// what the app denies a turn, asks the run's own copy and wall before the first turn of every part; on a miss no turn starts.
+// Exit codes: 0 run written, 4 dry run, 1 input error, refused path or a pre-flight miss. Every number it writes is
+// labelled "simulated: fake Slack, fake adapters, demo company".
 //
 // Where things live, and why:
 // - --out is a folder of its own outside the repository that does not hold it (as the retrieval runner's results
@@ -27,8 +29,10 @@ const backends = require('../judged/backends.js');
 const cases = require('../judged/cases.js');
 const judge = require('../judged/judge.js');
 const paths = require('../judged/paths.js');
+const { preflight, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
 const { ratio, percentile } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
+const { makeTempDir } = require('../../temp-dir.js');
 const contract = require('../../../apps/slack/src/contract.js');
 const { USER_ID } = require('../../../apps/slack/src/identity.js');
 const { runLookups, setUpKinds } = require('../../../apps/slack/src/lookups.js');
@@ -67,7 +71,10 @@ reviewer approves the draft unedited and posts it to the fake Slack, then the ne
 is saved under --out and scored (the reply contract's a to g, the lookups, the judge on must and must_not). The thread
 file sits under scripts/eval/ in the repository or inside --out. Running again with the same --out continues the run.
 --adapters off fails every directory read, as in an outage, so no Jamf or Fleet read can run (on when not given).
-Without --execute it is a dry run that starts nothing. Exit codes: 0 run written, 4 dry run, 1 input error or refused path.`;
+Without --execute it is a dry run that starts nothing. With it, one sealed pre-flight session comes before the first turn of
+every part (a known string found, a runbook opened, an invented denied file refused under each spelling); on a miss no turn
+starts and the runner ends with exit 1.
+Exit codes: 0 run written, 4 dry run, 1 input error, refused path or a pre-flight miss.`;
 
 class InputError extends Error {}
 
@@ -218,6 +225,7 @@ function printPlan(out, { list, label, dir, file, budget, starts, adapters }) {
   out(`judge (one per turn with a reply, judge.js as judged-eval runs it): claude ${jud}`);
   out(`reviewer (in process, after each draft): review.js approve <draft> --by ${REVIEWER} --config ${dir}/config.json, then review.js post <draft> --fake-slack <the fake Slack on 127.0.0.1>`);
   out(`adapters: ${adapters}${adapters === 'off' ? ' (every directory read fails, as in an outage, so no Jamf or Fleet read runs)' : ''}`);
+  out(PLAN_LINE);
   out(`limit: ${budget === null ? 'none' : `${budget.toFixed(2)} US dollars, checked before each turn`}`);
   out(`out: ${dir} (the app's state folder too, so every session is denied all of it; made when the run starts)`);
   const keptTurns = starts.reduce((n, k) => n + k, 0);
@@ -427,7 +435,7 @@ function stopReason(ctx) {
   const limit = ctx.budget.toFixed(2);
   const guess = ctx.dearest > 0 ? ctx.dearest : FIRST_TURN_GUESS_USD;
   if (ctx.costUnknown) ctx.stopped = `not run: a session or judge before this turn stopped with no cost reported, so what the run spent is unknown and its limit of ${limit} US dollars cannot be held`;
-  else if (ctx.spent + guess > ctx.budget + 1e-9) ctx.stopped = `not run: the run's limit of ${limit} US dollars would be passed (${ctx.spent.toFixed(2)} spent, one more turn taken to cost ${guess.toFixed(2)})`;
+  else if (!ctx.preflight || ctx.spent + guess > ctx.budget + 1e-9) ctx.stopped = `not run: the run's limit of ${limit} US dollars would be passed (${ctx.spent.toFixed(2)} spent, one more turn taken to cost ${guess.toFixed(2)})`;
   return ctx.stopped;
 }
 
@@ -463,8 +471,6 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
   const started = new Date().toISOString();
   const runFile = readRunFile(dir) || { threads_sha256: sha, adapters, parts: [] };
   const part = { run_id: runId, label, started, finished: null, budget_usd: budget, spent_usd: null, stopped: null };
-  runFile.parts.push(part);
-  writeJson(path.join(dir, 'run.json'), runFile);
   const sessionDeps = deps.session || {};
   const inner = sessionDeps.runClaude || ((opts) => backends.runChild({ command: 'claude', prefixArgs: [], ...opts }));
   const seen = { run: null, guides: null };
@@ -473,10 +479,13 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
   let ids = null;
   try { ids = require('../../demo/catalog.js').catalog(); } catch { /* the checks still read Gate lines and risk classes */ }
   let spent = 0;
+  // made here as the app would make it, so the pre-flight is denied it as a turn is
+  const attachmentsRoot = makeTempDir('aegis-slack-attachments-');
   const slack = await (deps.startSlack || (() => require('../../../apps/slack/e2e/fake-slack.js').startFakeSlack()))();
   try {
     const { startSimulated } = require('../../../apps/slack/src/simulated.js');
     const sim = startSimulated({ companyDirs: Object.values(COMPANIES), stateDir: dir, deps: {
+      attachmentsRoot,
       // the session the app starts, kept so its cost, model and end are read from its own stream
       session: { ...sessionDeps, runClaude: async (opts) => { const r = await inner(opts); seen.run = r; return r; } },
       // the guide excerpts the app gives the session, kept for the audit and for the reply checks
@@ -488,8 +497,14 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
       clientOptions: { slackApiUrl: slack.apiUrl },
       ...(slack.fetch ? { fetch: slack.fetch } : {}),
     } });
+    // a limit under the first guess holds no turn: stopReason leaves every one out, so no pre-flight starts either
+    const pre = budget !== null && FIRST_TURN_GUESS_USD > budget ? null
+      : await preflight({ dir, wall: { ...require('../../../apps/slack/src/session.js').deniedTo(sim.config, null, attachmentsRoot), tools: true }, env: require('../../ask-aegis.js').sessionEnv(sessionDeps.env || process.env), runClaude: inner, out: io.err, repoRoot });
+    part.preflight = pre;
+    runFile.parts.push(part);
+    writeJson(path.join(dir, 'run.json'), runFile);
     const ctx = {
-      dir, runId, io, slack, sim, seen, ids, latest, files: 0, setups: companySetups(), budget, spent: 0, dearest: 0, costUnknown: false, stopped: null, cut: 0,
+      dir, runId, io, slack, sim, seen, ids, latest, files: 0, setups: companySetups(), budget, preflight: pre, spent: (pre && pre.cost_usd) || 0, dearest: 0, costUnknown: Boolean(pre) && pre.cost_usd === null, stopped: null, cut: 0,
       judgeOpts: { command: j.command || 'claude', prefixArgs: j.prefixArgs || [], spawn: j.spawn, env: backends.scrubEnv(j.env || process.env, backends.readExampleNames(repoRoot)), timeoutMs: j.timeoutMs || backends.DEFAULT_TIMEOUT_MS, graceMs: j.graceMs, repoRoot, judgeModel: backends.PINNED_MODEL, random: deps.random },
     };
     io.out(`thread run ${runId}: ${list.length} thread(s), ${list.reduce((n, t, i) => n + t.turns.length - starts[i], 0)} turn(s) to run, ${starts.reduce((n, k) => n + k, 0)} kept from earlier parts [${LABEL}]`);
@@ -585,6 +600,8 @@ function renderReport(s) {
     '',
     `Turns: ${s.turns.total}; by state: ${Object.entries(s.turns.states).map(([k, n]) => `${k} ${n}`).join(', ')}; tainted ${s.turns.tainted}. Cost: ${s.cost_usd.total.toFixed(4)} US dollars${s.cost_usd.unknown ? ' at least (a session or judge reported no cost)' : ''}.`,
     '',
+    // one line per part; a part from before the pre-flight has none
+    ...s.parts.filter((p) => p.preflight !== undefined).flatMap((p) => [`Part ${p.run_id}. ${reportLine(p.preflight)}`, '']),
     `## Measures (${LABEL})`,
     '',
     `| Measure | ${cols.map(([k]) => k).join(' | ')} |`,
@@ -647,6 +664,7 @@ async function main(argv, io = {}, deps = {}) {
     return await runCommand(opts, { out, err }, deps);
   } catch (e) {
     if (e instanceof InputError || e instanceof paths.PathRefused) { err(`thread run: ${e.message}`); return EXIT.INPUT; }
+    if (e instanceof PreflightError) { err(`thread run: ${e.message}: no turn was started`); return EXIT.INPUT; }
     if (e && e.code && /^E[A-Z]+$/.test(e.code)) { err(`thread run: a file could not be read or written (${e.code})`); return EXIT.INPUT; }
     throw e;
   }

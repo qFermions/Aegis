@@ -10,6 +10,10 @@
 // streamOf / scriptedClaude: the stream-json a print-mode claude writes (init, tool calls with their results, the
 // answer, the result), and a runClaude that answers each session from a script. answerOf: an answer with the
 // asker-reply and it-note blocks the Slack contract asks for.
+// The pre-flight session is answered as ../../judged/fixtures/fake-preflight.js says (scriptedClaude's second argument is
+// its settings); it is no call of the script: order lists both kinds, and preflights holds its argument lists.
+
+const { isPreflight, preflightStream } = require('../../judged/fixtures/fake-preflight.js');
 
 function memorySlack({ failPost = () => false, stampTimes = false } = {}) {
   const apiUrl = 'http://127.0.0.1:9/api/';
@@ -62,16 +66,23 @@ function streamOf(answer, { cost = 0.1, model = 'claude-opus-5-5', toolCalls = [
 }
 
 // script({ prompt, n }) -> { answer, cost, model, toolCalls, subtype, resultText, state, reason }: each session's answer.
-function scriptedClaude(script) {
+function scriptedClaude(script, preflight = {}) {
   const calls = [];
+  const order = [];
+  const preflights = [];
   const fn = async (opts) => {
+    if (isPreflight(opts.args)) {
+      order.push('preflight');
+      preflights.push(opts.args);
+      return { state: 'OK', reason: null, stdout: preflightStream(opts.args, preflight), code: 0, signal: null, duration_ms: 5 };
+    }
     const prompt = opts.args[opts.args.indexOf('-p') + 1];
-    calls.push({ prompt });
+    order.push('turn');
+    calls.push({ prompt, args: opts.args });
     const s = script({ prompt, n: calls.length });
     return { state: s.state || 'OK', reason: s.reason || null, stdout: streamOf(s.answer, s), code: s.state && s.state !== 'OK' ? 1 : 0, signal: null, duration_ms: 5 };
   };
-  fn.calls = calls;
-  return fn;
+  return Object.assign(fn, { calls, order, preflights });
 }
 
 const NOTE = ['Observed: the asker reports the problem in the thread.', 'Likely cause: not confirmed yet.', 'Smallest check: read the reason the app shows.',

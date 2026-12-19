@@ -167,8 +167,12 @@ node scripts/eval/judged-eval.js calibrate --sheet <filled sheet.csv> --run <res
   the runner from (batch 11's runs were held to the model of the earlier runs that way).
 - Exit codes: 0 PASS, 2 FAIL (also any boundary violation, or any inconclusive case),
   3 run done but no threshold given (it prints `NO VERDICT: no threshold was given`, never
-  PASS), 4 dry run, 1 input error or a refused path. The runner never edits a repository
-  file, `docs/aegis/production-readiness.md` included.
+  PASS), 4 dry run, 1 input error, a refused path or a pre-flight miss. The runner never edits a
+  repository file, `docs/aegis/production-readiness.md` included.
+- Pre-flight (batch 16, `judged/preflight.js`): with `--execute`, one small sealed session behind the run's own wall comes
+  before the first case. Grep must find a known string under `knowledge/`, a runbook must open, and an invented denied file
+  must be refused under each spelling this system opens it by. A miss stops the run before any case (exit 1); nothing turns
+  it off. Every row is in `preflight.json` in the results folder; its cost counts in the run's spend and `--budget-usd`.
 
 **Case file.** JSONL, one object per line, every field data, unknown fields refused
 (`scripts/eval/judged/cases.js`): `id` (unique), `platform` (microsoft, google, okta, jamf,

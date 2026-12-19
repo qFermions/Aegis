@@ -137,6 +137,17 @@ function failed(reason, extra = {}) {
   return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, ...extra };
 }
 
+// What a session of this app is denied beside the wall's own rules, as sutArgs's runRoot, caseDirs and deniedFiles. For no
+// customer (null: the thread runner's pre-flight, scripts/eval/thread/run.js) it is what any customer's session is denied.
+function deniedTo(config, customer, attachmentsRoot) {
+  const others = attachmentsRoot ? config.customers.filter((c) => !customer || c.id !== customer.id).map((c) => path.join(attachmentsRoot, c.id)) : [];
+  // a company folder (batch 16) holds that company's people, devices, setup and guides: the folder and both data files
+  const companies = config.customers.filter((c) => c.company);
+  const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];
+  const files = [...config.customers.map((c) => c.directory && c.directory.file), ...companies.map((c) => c.company.devicesFile), config.configFile].filter((f) => typeof f === 'string' && f);
+  return { runRoot: config.stateDir, caseDirs: denied, deniedFiles: files };
+}
+
 // input: { config, customer, thread, message, lookups, guides, attachments, attachmentsRoot }. deps: { runClaude, env,
 // timeoutMs, lookupClaimProblems }; runClaude({ args, cwd, env, timeoutMs }) resolves as backends.runChild does.
 // deps.now (ms, Date.now by default) marks when the session answered and when the draft checks were done (batch 16):
@@ -166,14 +177,9 @@ async function runTurn(input, deps = {}) {
       try { closeToListing(dir); } catch (e) { return failed(`was not started: the customer's attachment folder could not be closed to listing (${e.code || 'error'})`); }
       ownAttachments = dir;
     }
-    const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
-    // a company folder (batch 16) holds that company's people, devices, setup and guides: the folder and both data files
-    const companies = config.customers.filter((c) => c.company);
-    const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];
-    const files = [...config.customers.map((c) => c.directory && c.directory.file), ...companies.map((c) => c.company.devicesFile), config.configFile].filter((f) => typeof f === 'string' && f);
     // the files go to the wall builder, which denies each as given and as resolved, and at its main checkout twin when this
     // runs from a linked worktree (breaker r1 W1)
-    const args = [...backends.sutArgs({ prompt, runRoot: config.stateDir, caseDirs: denied, deniedFiles: files, maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
+    const args = [...backends.sutArgs({ prompt, ...deniedTo(config, customer, input.attachmentsRoot), maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS });
     const endedAt = Date.now();
     const answered = now();
@@ -213,4 +219,4 @@ async function runTurn(input, deps = {}) {
   }
 }
 
-module.exports = { buildTurnPrompt, runTurn };
+module.exports = { buildTurnPrompt, runTurn, deniedTo };

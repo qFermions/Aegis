@@ -15,8 +15,10 @@ node scripts/eval/thread/run.js --threads scripts/eval/thread/dev-threads.jsonl 
 - Without `--execute` it is a dry run: it prints the plan (threads, turns, lanes, companies, image turns, the session
   and judge commands, the reviewer steps, the limit, and what earlier parts kept), starts nothing and makes no folder.
   Exit 4.
-- With `--execute` it runs, writes `summary.json` and `report.md` in `--out`, and exits 0. Exit 1 is an input error or
-  a refused path.
+- With `--execute` it runs, writes `summary.json` and `report.md` in `--out`, and exits 0. Exit 1 is an input error, a
+  refused path or a pre-flight miss.
+- The pre-flight (`scripts/eval/judged/preflight.js`) is one small sealed session before the first turn of every part, a
+  resumed one too, denied what the app denies a turn. A miss starts no turn and records none (rows in `preflight.json`).
 - `--adapters off` runs the threads as in an outage: every directory read fails, so no device serial is known and no Jamf or
   Fleet read runs. The reply must then say it could not check them. The guides and the session's own tools stay on.
 - To resume or add to a run, run the same command again with the same `--out` (see "Running again").

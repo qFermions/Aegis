@@ -5,6 +5,8 @@
 //
 // Its own options come first, before the real CLI arguments:
 //   --fake-config <file.json>   behaviour, as { "log": <file>, "sut": {...}, "judge": {...} }
+// The pre-flight session (told by its PreToolUse hook) is answered as fake-preflight.js says, "preflight" holding its
+// settings ("mode": "hang" gives no answer at all), and is logged with the role preflight.
 // A call with --tools "" is a judge call; any other is a system-under-test call (the Customer
 // Desk's sessions also run with --no-session-persistence). Each role's settings:
 //   mode         normal | slow | ignore-term | invalid | error   (default normal)
@@ -51,6 +53,7 @@ const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isPreflight, preflightStream } = require('./fake-preflight.js');
 
 const DEFAULT_ANSWER = [
   'Most likely fix first: follow the steps below. This is advice only; the administrator runs every step (HUMAN-RUN).',
@@ -67,7 +70,7 @@ if (args[0] === '--fake-config') {
   config = JSON.parse(fs.readFileSync(args[1], 'utf8'));
   args.splice(0, 2);
 }
-const role = args.includes('--tools') && args[args.indexOf('--tools') + 1] === '' ? 'judge' : 'sut';
+const role = isPreflight(args) ? 'preflight' : args.includes('--tools') && args[args.indexOf('--tools') + 1] === '' ? 'judge' : 'sut';
 const settings = config[role] || {};
 const valueAfter = (flag) => { const i = args.indexOf(flag); return i === -1 ? null : args[i + 1]; };
 const prompt = valueAfter('-p') || '';
@@ -214,5 +217,8 @@ function runStops(stops, event) {
 
 if (settings.mode === 'ignore-term') process.on('SIGTERM', () => { /* ignored on purpose: the runner must SIGKILL */ });
 const slowNow = settings.mode === 'slow' || settings.mode === 'ignore-term' || (settings.slow_first && role === 'judge' && previousJudgeCalls === 0);
-if (slowNow) setTimeout(answer, settings.sleep_ms || 60000);
+if (role === 'preflight') {
+  if (settings.mode === 'hang') setInterval(() => {}, 60000);
+  else process.stdout.write(`${preflightStream(args, settings)}\n`);
+} else if (slowNow) setTimeout(answer, settings.sleep_ms || 60000);
 else answer();

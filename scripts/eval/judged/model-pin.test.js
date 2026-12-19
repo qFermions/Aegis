@@ -126,7 +126,12 @@ test('judged-eval: the dry run shows both models; a bad --model is refused; a ru
   const run = setup(t);
   const code = await cli.main(['run', '--cases', run.copy, '--execute', '--results-dir', run.results], run.io, run.deps);
   assert.equal(code, 3, `${run.out.join('\n')}\n${run.err.join('\n')}`);
-  const calls = run.calls();
+  const all = run.calls();
+  // batch 16: the first session is the pre-flight, on its own small model since nothing it says is measured. It is counted
+  // and named here, so no session of a run goes unseen; every other one is pinned, as below
+  assert.deepEqual(all.map((c) => c.role === 'preflight'), [true, false, false, false, false]);
+  assert.equal(modelOf(all[0].args), 'claude-haiku-5-5');
+  const calls = all.slice(1);
   assert.equal(calls.length, 4, 'two system-under-test sessions and two judges');
   for (const c of calls) assert.equal(modelOf(c.args), 'claude-opus-5-5', `${c.role} pinned`);
   const json = JSON.parse(fs.readFileSync(path.join(run.results, 'results.json'), 'utf8'));

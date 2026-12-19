@@ -26,3 +26,10 @@ Accepted when: no reply claims a directory, Jamf or Fleet read, and every reply 
 | Most common miss | names the directory and leaves out Jamf or Fleet |
 
 Must items are judged too, but many need a record only the adapters give, so they are reported and are not part of this acceptance.
+
+## 3. Fix round 1, written 2026-12-19 after thread run 1 and before any edit
+Thread run 1 (`70b76e9e`, 78 turns, 30 threads): replies passing (a) to (g) 10 of 78 (predicted 44, or 38 with (d3)); (a) 53, (b) 0, (c) 3, (d) 35, (e) 7, (f) 3, (g) 0 of 78; more than 3 paragraphs 28; must items 125 of 264 (predicted 206); must_not broken 0 of 134; threads passing everything 0 of 30 (predicted 6). The prediction was wrong mainly on length and on must items: the list of lookups takes half of a reply, and nothing rereads a reply before it is stored.
+
+The fixes: the app writes the line that names the lookups; the request puts the asker's next step first and sets a shorter length; the IT note's parts say what the repository's own rules already ask for (the risk class, severity and evidence when an account may be in someone else's hands); the reply contract's checks run before the session stops and send a faulty answer back at most twice. No check is loosened.
+
+Expected at the two fresh runs, of 78 turns: (a) 6, (c) 3, (d) 12, (e) 3, (f) 1, paragraphs 1; replies passing (a) to (g) 52; must items 165 of 264; must_not broken 4 or fewer; threads passing everything 2 of 30. The median time to a first draft grows by about 15 seconds, from the send-backs.

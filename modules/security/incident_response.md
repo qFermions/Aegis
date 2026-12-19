@@ -33,7 +33,7 @@ Detection and evidence collection are read-only. Every containment, credential, 
 - **Failure behavior:** Empty, declined, `yes`, or any other response means stop; no change is made.
 **PORTAL ACTION [ir-session-revoke]:** From the user's **Overview** action bar, only the exact match authorizes Revoke sessions for `[UPN]`; verify after propagation.
 
-3. **Request Entra session revocation** only after the block (step 1) or the reset (step 2) has been run and read back; a step that is only prepared does not count
+3. **Request Entra session revocation** only after the block (step 1) or the reset (step 2) has been run and read back; a step that is only prepared does not count. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back
    - Entra → Users → [UPN] → Revoke sessions
 
 ### Eradicate
@@ -164,7 +164,7 @@ Ticket: [JIRA-###]
 - **Failure behavior:** Empty, declined, `yes`, or any other response means stop; no change is made.
 **PORTAL ACTION [ir-intune-device-delete]:** Only after wipe completion and the separate exact match, delete that one Intune record. Wipe approval does not authorize deletion.
 2. **Delete from Intune** after wipe completes → Devices → [DEVICE_NAME] → Delete
-3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; a wipe phrase does not authorize identity changes.
+3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; a wipe phrase does not authorize identity changes. Do it at once: the wait in IR-01 is for an account whose password may be in other hands. If that may be so here, work IR-01.
 4. **Document** device name, serial, last sync date, data exposure risk
 
 ### BYOD (Personal Device)
@@ -178,7 +178,7 @@ Ticket: [JIRA-###]
 **PORTAL ACTION [ir-byod-retire]:** Verify Personal ownership and the displayed device ID. Only the exact match authorizes Retire; it never authorizes Full Wipe.
 
 1. **Retire** (removes company data only, preserves personal) — Intune → [DEVICE_NAME] → Retire
-2. **Request Entra session revocation** only through the separate `REVOKE ENTRA SESSIONS FOR [UPN]` gate in IR-01; propagation and app-specific limitations still apply.
+2. **Request Entra session revocation** only through the separate `REVOKE ENTRA SESSIONS FOR [UPN]` gate in IR-01; propagation and app-specific limitations still apply. Do it at once: the wait in IR-01 is for an account whose password may be in other hands. If that may be so here, work IR-01.
 3. No wipe of personal data — do not Full Wipe a BYOD device
 
 ### Document
@@ -216,7 +216,7 @@ Ticket: [JIRA-###]
 1. **Isolate the device** from the network if Defender for Endpoint is licensed
    - security.microsoft.com → Endpoints → Devices → [DEVICE_NAME] → Isolate device
 2. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 2, or a password reset through `/password-reset`, has been run and read back; verify after propagation.
+3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 2, or a password reset through `/password-reset`, has been run and read back; verify after propagation. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back.
 4. **Identify blast radius** — which shares/OneDrive folders were mapped at time of infection?
 
 ### Eradicate
@@ -280,7 +280,7 @@ Ticket: [JIRA-###]
 2. **Remove unauthorized assignments**
    - Entra → Roles & admins → [role] → Assignments → remove unauthorized entry
 3. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 3, or a password reset through `/password-reset`, has been run and read back; verify after propagation.
+4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 3, or a password reset through `/password-reset`, has been run and read back; verify after propagation. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back.
 
 ### Eradicate
 5. **Audit Conditional Access changes** — Entra ID → Monitoring & health → Audit logs → filter by CA

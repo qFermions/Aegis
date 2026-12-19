@@ -135,10 +135,10 @@ test('a playbook does not leave the sessions open while a synced account waits f
 
 // Wrong implementation it catches: IR-03 sends the reader to IR-01's session gate, whose step now waits for a block or a
 // reset, and says nothing of it, so a lost device's sessions stay open for a wait that is not theirs.
-test('a lost device\'s sessions end at once, and a password someone else may hold goes to IR-01', () => {
+test('a lost device\'s sessions end at once, and a password that may be in other hands goes to IR-01', () => {
   const steps = sessionSteps(PLAYBOOKS.find((p) => p.id === 'IR-03'));
   assert.equal(steps.length, 2);
-  for (const l of steps) assert.match(l, /\bat once\b[^.]*\bwait\b[^.]*\bpassword someone else may hold\b[^.]*\. If that may be so here, work IR-01\b/i);
+  for (const l of steps) assert.match(l, /\bat once\b[^.]*\bwait\b[^.]*\bpassword may be in other hands\. If that may be so here, work IR-01\b/i);
 });
 
 // Wrong implementation it catches: the reset moved up in the list while the session gate still stands above it.

@@ -197,4 +197,41 @@ function sendBackRecord({ state, shapeLeft, reply, checks }) {
   };
 }
 
-module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, callsIn, awaitAnswer, replyFaults, sendBackRecord, SAY, checked, couldNot, UNNAMED };
+// ── Where the session's time went (batch 16, task 25) ──────────────────────────────────────────
+// Six numbers in seconds that add up to the whole session, or null where one is not known: start, to the first event; tools,
+// with at least one call open (calls at the same time count once); deciding, the rest up to the last tool result ahead of
+// the first finished answer; writing, from there to that answer; sendBacks, to the last finished answer, whatever ran in
+// between; end, to the end of the process. run: what runChild returns; ends: where each answer the hook read ends in stdout;
+// unread: the session ended on one the hook did not read, its last text. Only times come out, never a word of the stream.
+function sessionSeconds({ stdout, arrivals, duration_ms: total }, ends, unread) {
+  if (!arrivals || !arrivals.length || arrivals.at(-1).end !== Buffer.byteLength(stdout)) return null;
+  const answers = [], spans = [], open = new Map();
+  let at = 0, bytes = 0, part = 0, first = null, result = null, text = null;
+  for (const line of stdout.split('\n')) {
+    // a line came when the last of its bytes did
+    while (arrivals[part].end < bytes + Buffer.byteLength(line)) part += 1;
+    const { ms } = arrivals[part];
+    const { events, toolCalls, done, lastAssistantText } = parseStream(line);
+    if (events && first === null) first = ms;
+    if (lastAssistantText !== null) text = ms;
+    if (ends.includes(at + line.length)) answers.push(ms);
+    if (!answers.length) {
+      for (const c of toolCalls) open.set(c.id, ms);
+      for (const id of done) { spans.push([open.has(id) ? open.get(id) : ms, ms]); open.delete(id); result = ms; }
+    }
+    at += line.length + 1;
+    bytes += Buffer.byteLength(line) + 1;
+  }
+  if (unread) answers.push(text);
+  if (!answers.length || answers.length !== ends.length + (unread ? 1 : 0) || answers.includes(null)) return null;
+  const ready = result === null ? first : result;
+  let tools = 0, until = first;
+  for (const [from, to] of [...spans, ...[...open.values()].map((ms) => [ms, ready])].sort((a, b) => a[0] - b[0])) {
+    tools += Math.max(0, to - Math.max(from, until));
+    until = Math.max(until, to);
+  }
+  const ms = { start: first, tools, deciding: ready - first - tools, writing: answers[0] - ready, sendBacks: answers.at(-1) - answers[0], end: total - answers.at(-1) };
+  return Object.values(ms).every((n) => n >= 0) ? Object.fromEntries(Object.entries(ms).map(([k, n]) => [k, n / 1000])) : null;
+}
+
+module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, callsIn, awaitAnswer, replyFaults, sendBackRecord, sessionSeconds, SAY, checked, couldNot, UNNAMED };

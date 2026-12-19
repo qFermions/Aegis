@@ -143,7 +143,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     try {
       const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, { now, ...(deps.session || {}) }), null);
       const turn = result || { askerReply: '', itNote: 'The turn failed before a session answered; read the thread and answer it by hand.', problems: [], costUsd: null, toolCalls: [] };
-      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], deskAnswer: turn.deskAnswer || null, checks: turn.checks || null, sendBack: turn.sendBack || null, costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord), laterCalls: (turn.laterCalls || []).map(backends.toolCallRecord) });
+      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], deskAnswer: turn.deskAnswer || null, checks: turn.checks || null, sendBack: turn.sendBack || null, sessionSeconds: turn.sessionSeconds || null, costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord), laterCalls: (turn.laterCalls || []).map(backends.toolCallRecord) });
       timed(draft.id, { lookupsAt, lookupsDone, ...(turn.marks || {}) });
     } finally {
       if (turnDir) fs.rmSync(turnDir, { recursive: true, force: true });

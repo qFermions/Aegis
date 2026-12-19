@@ -42,7 +42,7 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST } = require('./contract.js');
-const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord } = require('./send-back.js');
+const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord, sessionSeconds } = require('./send-back.js');
 const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
@@ -164,7 +164,7 @@ const NOTE_BLOCK = /^[ \t]*```[ \t]*it-note[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?
 const restOf = (answer) => withoutReply(answer.replace(NOTE_BLOCK, ''));
 
 function failed(reason, extra = {}) {
-  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], laterCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, sendBack: null, ...extra };
+  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], laterCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, sendBack: null, sessionSeconds: null, ...extra };
 }
 
 // What a session of this app is denied beside the wall's own rules, as sutArgs's runRoot, caseDirs and deniedFiles. For no
@@ -254,14 +254,16 @@ async function runTurn(input, deps = {}) {
     const { answer, toolCalls, reply, note, checks, claims, shaped } = best;
     const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks });
     const last = best === tries.at(-1);
+    // whether the hook found every answer it read in the stream; with one it did not, the first is not known
+    const allFound = !state || reads.length === state.faults.length;
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
     problems.push(...claims.map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
-    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last && reads.length === state.faults.length ? '; this is its last complete answer' : ''}`);
+    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last && allFound ? '; this is its last complete answer' : ''}`);
     if (!last) problems.push('the session gave a later answer, with no reply, more untrue or unsafe statements, or more faults; this is an earlier one');
-    return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, laterCalls: callsIn(run.stdout).slice(toolCalls.length), problems, marks: { answered, checked: now() } };
+    return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, sessionSeconds: cut || !allFound ? null : sessionSeconds(run, reads.map(({ end }) => end), unread), costUsd: turn.cost_usd, toolCalls, laterCalls: callsIn(run.stdout).slice(toolCalls.length), problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

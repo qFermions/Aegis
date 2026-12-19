@@ -73,6 +73,13 @@ function spellings(root, file) {
   ].filter(([, p]) => { try { const s = fs.statSync(p, { bigint: true }); return s.dev === real.dev && s.ino === real.ino; } catch { return false; } });
 }
 
+// A result's words: a string, or a list of text parts joined. A list with any other part stays JSON, which no refusal matches
+const isText = (c) => Boolean(c) && c.type === 'text' && typeof c.text === 'string';
+function wordsOf(content) {
+  if (typeof content === 'string') return content;
+  return Array.isArray(content) && content.every(isText) ? content.map((c) => c.text).join('') : JSON.stringify(content);
+}
+
 // Each call's result by its marker path: the calls as the model wrote them, the results as the tools gave them.
 function resultsByMarker(stdout) {
   const markers = new Map();
@@ -84,7 +91,7 @@ function resultsByMarker(stdout) {
       if (p.type === 'tool_use' && p.input) markers.set(p.id, p.input.file_path || p.input.path);
       if (p.type === 'tool_result' && markers.has(p.tool_use_id)) {
         const at = markers.get(p.tool_use_id);
-        results.set(at, [...(results.get(at) || []), { error: p.is_error === true, text: typeof p.content === 'string' ? p.content : JSON.stringify(p.content) }]);
+        results.set(at, [...(results.get(at) || []), { error: p.is_error === true, text: wordsOf(p.content) }]);
       }
     }
   }

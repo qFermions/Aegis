@@ -484,7 +484,8 @@ test('an answer that only leaves a lookup unnamed is no untrue one: it goes out 
 
 // Finding 5. Wrong implementation it catches: a send-back whose second answer the hook never read counted as 0 seconds.
 test('the seconds a send-back added are not known when the hook did not read the last answer', async () => {
-  const unread = beforeResult(line('assistant', { type: 'text', text: full(RIGHT) }));
+  // one answer more than the hook read, as the session's last text and as its result
+  const unread = (stdout) => { const at = stdout.lastIndexOf('{"type":"result"'); return `${stdout.slice(0, at)}${line('assistant', { type: 'text', text: full(RIGHT) })}${JSON.stringify({ ...JSON.parse(stdout.slice(at)), result: full(RIGHT) })}\n`; };
   const { result } = await turn({ answers_seq: [full(LONG), full(LONG.replace('Your printer', 'This printer'))] }, { splice: unread });
   assert.deepEqual([result.sendBack.sends >= 1, result.sendBack.seconds], [true, null]);
   // a first answer sent back for its shape alone, with no stream to read, and a right second one the hook let go unchecked

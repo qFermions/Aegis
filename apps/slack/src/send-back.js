@@ -186,14 +186,16 @@ function replyFaults(answer, given) {
 // ── The turn's record ───────────────────────────────────────────────────────────────────────────
 // state: the hook's saved state, or null when it saved none (sends null: its check never ran). sends: 0, 1 or 2; sent: for
 // each send, the letters and shape faults it named; left: those of the answer that goes out, by the app's own checks;
-// seconds: from the first finished answer to the last, or null when the hook has no record of the last one (lastUnread).
+// seconds: from the first finished answer to the last, or null when the hook has no record of the last one (unread: the answer
+// the session ended on, when the hook did not find it in the stream; the hook may have saved it all the same).
 const letterOf = (id) => (/^(?:reply|it-note) \((\w+)\)$/.exec(id) || [id, id])[1];
-function sendBackRecord({ state, shapeLeft, reply, checks, lastUnread = false }) {
+function sendBackRecord({ state, shapeLeft, reply, checks, unread = null }) {
+  const timed = state && (unread === null || squeezed(state.last || '') === squeezed(unread));
   return {
     sends: state ? state.sends : null,
     sent: state ? state.faults.slice(0, state.sends).map((ids) => ids.map(letterOf)) : [],
     left: [...shapeLeft, ...(reply.present ? [] : ['missing']), ...Object.keys(checks).filter((k) => (checks[k] || []).length)],
-    seconds: state && !lastUnread ? (state.last_stop_at - state.first_stop_at) / 1000 : null,
+    seconds: timed ? (state.last_stop_at - state.first_stop_at) / 1000 : null,
   };
 }
 

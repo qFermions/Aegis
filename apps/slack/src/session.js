@@ -257,7 +257,7 @@ async function runTurn(input, deps = {}) {
     const last = best === tries.at(-1);
     // whether the hook found every answer it read in the stream; with one it did not, the first is not known
     const allFound = !state || reads.length === state.faults.length;
-    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks, lastUnread: unread && allFound });
+    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks, unread: unread ? turn.answer : null });
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);

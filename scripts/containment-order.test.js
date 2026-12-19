@@ -152,6 +152,71 @@ test('a line about an attacker or a triage step says how the way in is closed be
   assert.equal(unshut('**Purpose:** sign the user out everywhere, or as a triage step.').length, 1);
 });
 
+// ── The identity check in a takeover (breaker round 7, CO6 and CO7) ──
+// The Okta and Google reset gates wait for an identity check, because they hand a new password to whoever asked. That
+// stays, word for word. In a takeover worked from /identity-compromise the new password goes to nobody, so there, and
+// nowhere else, the check comes before the hand-over instead of before the reset. One pinned sentence outside the gate
+// says so in each reset runbook; any other sentence that lifts the check is a failure.
+const ONE_CASE = '**One case only: a takeover worked from `/identity-compromise` Phase B.** There the new password goes to nobody and stays in the password manager, security has been told and the ticket says so, and the identity check comes before the hand-over, not before the reset. Every other reset, however urgent, waits for the identity check.';
+const RESETS = [
+  { file: '.claude/commands/okta-user-lifecycle.md', gate: 'okta-user-lifecycle-reset-password-portal', waits: '**PORTAL ACTION [okta-user-lifecycle-reset-password-portal]:** Only after identity is verified out of band and the exact match:', also: [] },
+  { file: '.claude/commands/gws-password-reset.md', gate: 'gws-password-reset-password-portal', waits: '**PORTAL ACTION [gws-password-reset-password-portal]:** Only after Phase A and the exact match:', also: ['- Verify the requester before Phase B:', '- Verify the requester through the agreed channel;', '[ ] requester verified'] },
+];
+const CHECK = /\bidentity (?:check|proof|is)\b|\brequester\b|\bwaits? for the person\b|\bwho (?:is asking|asked)\b/i;
+const LIFTS = /\b(?:does|do|need|needs|must) not (?:wait|need|apply)\b|\bneed not\b|\bno need\b|\bnot needed\b|\bwithout\b|\bskip\w*\b|\bwaive\w*\b|\bexcept\w*\b|\bunless\b|\bnot before\b|\bafter the reset\b|\bbefore the hand-over\b/i;
+// the one sentence there today that names a reset without the check, as a warning
+const WARNING = 'A reset without an identity check hands the account to whoever asked.';
+const frees = (text) => text.split('\n').flatMap((l, i) => l.split(/(?<=[.;!?](?:\*\*)?)\s+/).filter((s) => s !== WARNING && CHECK.test(s) && LIFTS.test(s)).map((s) => `line ${i + 1} lifts the identity check: ${s.slice(0, 140)}`));
+
+function looseReset(text, { gate, waits, also }) {
+  const lines = text.split('\n');
+  const mark = lines.indexOf(`<!-- SAFETY GATE [${gate}] -->`);
+  const start = lines.slice(0, mark).findLastIndex((l) => l.startsWith('## Phase B'));
+  const said = lines.flatMap((l, i) => (l === ONE_CASE ? [i] : []));
+  return [
+    ...(lines.includes(waits) ? [] : ['the gate no longer waits for the identity check']),
+    ...also.filter((w) => !text.includes(w)).map((w) => `gone: ${w}`),
+    ...(said.length === 1 && said[0] > start && said[0] < mark ? [] : ['the one case is missing, reworded or not in Phase B before the gate']),
+    ...frees(lines.filter((l) => l !== ONE_CASE).join('\n')),
+  ];
+}
+
+// Wrong implementation it catches: the exception is written for "a suspected compromise" or "an urgent reset", so an
+// ordinary reset asked for by the attacker goes through with no identity check.
+test('a takeover moves the identity check to the hand-over, and no ordinary reset is freed from it', () => {
+  assert.deepEqual(RESETS.flatMap((r) => looseReset(read(r.file), r).map((p) => `${r.file}: ${p}`)), []);
+  for (const r of RESETS) {
+    const good = [...(r.also.map((w) => w)), '## Phase B', ONE_CASE, `<!-- SAFETY GATE [${r.gate}] -->`, r.waits].join('\n');
+    assert.deepEqual(looseReset(good, r), [], 'the reader passes the pinned sentence');
+    for (const [what, bad] of [
+      ['widened by a manager', good.replace('Phase B.**', 'Phase B, or a reset the manager vouches for.**')],
+      ['widened to any suspicion', good.replace('a takeover worked from `/identity-compromise` Phase B', 'a suspected compromise')],
+      ['the last sentence dropped', good.replace(' Every other reset, however urgent, waits for the identity check.', '')],
+      ['a second exception', `${good}\nAn urgent reset does not wait for the identity check.`],
+      ['the check skipped for a known voice', `${good}\nSkip the identity check when the tech knows the person.`],
+      ['the gate itself reworded', good.replace('Only after', 'After')],
+      ['said after the gate only', good.replace(`${ONE_CASE}\n`, '') + `\n${ONE_CASE}`],
+    ]) assert.notDeepEqual(looseReset(bad, r), [], `${r.gate}: ${what}`);
+  }
+});
+
+// Wrong implementation it catches: the takeover runbook only says "do not wait for the person", with no word on who
+// holds the password, who was told and when the check is done.
+test('the takeover runbook says what holds in place of the identity check, and that the check is still done', () => {
+  const b = section('.claude/commands/identity-compromise.md', '## Phase B: Close the way in').split('\n');
+  const here = b.filter((l) => l.startsWith('**The identity check, in a takeover worked from this runbook only.**'));
+  assert.equal(here.length, 1, 'one paragraph in Phase B says it');
+  for (const [what, re] of [
+    ['why the gates wait', /wait for an identity check, because an ordinary reset hands a new password to whoever asked/],
+    ['the password goes to nobody', /the new password goes to nobody and stays in the password manager, so the reset does not wait for the person/],
+    ['security was told and the ticket says so', /security has been told, and the ticket says who was told and when/],
+    ['the check is done before the hand-over', /the identity check is done before the hand-over, after Phase C/],
+    ['nothing is sent by email', /never an emailed link or password/],
+    ['it fails closed', /If any of these does not hold, the gate waits for the identity check, as it says\./],
+  ]) assert.match(here[0], re, what);
+  assert.deepEqual(frees(read('.claude/commands/identity-compromise.md').split('\n').filter((l) => l !== here[0]).join('\n')), []);
+});
+
 test('the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in', () => {
   const half = ['## Phase B: Close the way in: reset the credential', '| Entra | `security-session-revoke-portal` |', '## Phase C: End the sessions', '| Entra | `password-reset-cloud-portal` |'].join('\n');
   assert.equal(tooEarly(half, WORDS), '', 'the titles alone read right');

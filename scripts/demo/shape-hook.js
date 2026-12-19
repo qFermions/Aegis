@@ -11,7 +11,8 @@
 // names any fault still in the answer in its first line, whatever happened here. The answer is data: it is never echoed,
 // never run, never used as a path.
 // --reply (batch 16, task 22): a Slack session's hook also holds the answer to the reply contract
-// (apps/slack/src/send-back.js), with what the app put in the turn's folder; a folder it cannot read is an error as above.
+// (apps/slack/src/send-back.js), with what the app put in the turn's folder; a folder it cannot read, or whose stream does
+// not come to hold the finished answer, is an error as above.
 
 const path = require('node:path');
 const fs = require('node:fs');
@@ -33,18 +34,22 @@ function decide(file, raw) {
   }
   const now = Date.now();
   const slack = replyDir ? require('../../apps/slack/src/send-back.js') : null;
+  // where each answer read so far ends in the session's stream, this one last; the app may still be writing it
+  const reads = prev && prev.reads ? prev.reads : [];
+  if (slack) reads.push(slack.awaitAnswer(replyDir, input.last_assistant_message, reads.at(-1)));
   const replyFaults = slack ? slack.replyFaults(input.last_assistant_message, slack.readGiven(replyDir)) : [];
   const { state, output } = stopDecision(input, prev, now, { ticket, replyFaults });
-  writeShapeState(file, state);
+  writeShapeState(file, slack ? { ...state, reads } : state);
   if (output) process.stdout.write(JSON.stringify(output));
   return undefined;
 }
 
 const file = process.argv[2];
-// --ticket after the state file: every answer of the session answers a ticket (ask-aegis, the desk, the judged runner),
-// so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
-const ticket = process.argv[3] === '--ticket';
-const replyDir = process.argv[4] === '--reply' ? process.argv[5] : null;
+// the flags after the state file, by name. --ticket: every answer of the session answers a ticket (ask-aegis, the desk, the
+// judged runner), so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
+const flags = process.argv.slice(3);
+const ticket = flags.includes('--ticket');
+const replyDir = flags.includes('--reply') ? flags[flags.indexOf('--reply') + 1] : null;
 if (!file || !path.isAbsolute(file)) failOpen('no state file');
 else {
   const chunks = [];

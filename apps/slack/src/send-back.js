@@ -6,9 +6,9 @@
 // The hook is given the turn's own folder, under the state folder every session is denied: INPUTS_FILE, which the app
 // writes before the session starts, and STREAM_FILE, the session's output as the app receives it. The session's own calls
 // are read from that stream with the parser the app uses after the run (backends.parseStream), so they come out the same,
-// errors included: every call and its result is in it before the answer that follows them. No other source holds them: a
-// session with no persistence writes no transcript (docs/aegis/demo/evidence/batch15/demo/canary.txt), and the tool
-// server's audit file has no Read, Grep or Glob, which a "read our runbook" claim is held to.
+// errors included: every call and its result is in it before the answer that follows them, which the hook waits for. No
+// other source holds them: a session with no persistence writes no transcript (docs/aegis/demo/evidence/batch15/demo/
+// canary.txt), and the tool server's audit file has no Read, Grep or Glob, which a "read our runbook" claim is held to.
 //
 // The text sent back is fixed words: a check's letter, a count, a sentence's number and a lookup's kind from KINDS. The
 // problem lines of contract.js quote the reply, so none is passed on: TEXTS has the words for each, and a line it does not
@@ -17,6 +17,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { parseStream } = require('../../../scripts/eval/judged/backends.js');
 const { askerReply } = require('../../../scripts/demo/senior-rules.js');
 const { MAX_INPUT_BYTES } = require('../../../scripts/demo/shape-check.js');
 const { replyChecks, itNoteOf, itNoteChecks, sentencesOf, asksOf } = require('./contract.js');
@@ -45,8 +46,36 @@ function readGiven(dir) {
   if (fs.statSync(file).size > MAX_INPUT_BYTES) throw new Error('the inputs file is too large');
   const g = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!['asked', 'setup'].every((k) => typeof g[k] === 'string') || !['log', 'guides', 'kinds'].every((k) => Array.isArray(g[k])) || !(g.ids === null || Array.isArray(g.ids))) throw new Error('the inputs file is not one the app wrote');
-  const { parseStream } = require('../../../scripts/eval/judged/backends.js');
-  return { ...g, ids: g.ids && new Set(g.ids), toolCalls: parseStream(fs.readFileSync(path.join(dir, STREAM_FILE), 'utf8')).toolCalls };
+  return { ...g, ids: g.ids && new Set(g.ids), toolCalls: callsIn(fs.readFileSync(path.join(dir, STREAM_FILE), 'utf8')) };
+}
+
+// The session's own calls in its stream, or in a part of it, as the checks take them: one with no result there counts as
+// failed, since nothing came back that a reply could state (breaker SB9).
+function callsIn(stream) {
+  const { toolCalls, done } = parseStream(stream);
+  return toolCalls.map((c) => ({ ...c, error: c.error || !done.has(c.id) }));
+}
+
+// The app writes the stream as it reads it, so it can be behind the session when the hook runs (breaker SB7, SB8). Waits
+// for the line of the finished answer, past the answer an earlier stop read (from), and returns where it ends: every call
+// before it is then there with its result. The CLI gives the hook the text of its last message, trimmed. Throws when the
+// line does not come in WAIT_MS, well under the hook's own limit: the stop then goes ahead.
+const WAIT_MS = 5000;
+function awaitAnswer(dir, answer, from = 0) {
+  const want = String(answer).trim();
+  const until = Date.now() + WAIT_MS;
+  let at = from;
+  while (Date.now() < until) {
+    let stream = '';
+    try { stream = fs.readFileSync(path.join(dir, STREAM_FILE), 'utf8'); } catch { /* nothing written yet */ }
+    for (let end = stream.indexOf('\n', at); end >= 0; end = stream.indexOf('\n', at)) {
+      const text = parseStream(stream.slice(at, end)).lastAssistantText;
+      if (text !== null && text.trim() === want) return end;
+      at = end + 1;
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); // 50 ms between reads
+  }
+  throw new Error('the finished answer is not in the stream');
 }
 
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────
@@ -56,8 +85,11 @@ function readGiven(dir) {
 const SAY = { directory: 'your account in the directory', jamf: 'your computer in Jamf', fleet: 'your computer in Fleet', docs: 'a documentation page', dns: 'the DNS records', http: 'the web page', tls: 'the certificate' };
 const couldNot = (kind) => `I could not check ${SAY[kind]}`;
 const checked = (kind, log) => {
-  const mine = log.filter((e) => e && e.kind === kind && e.ok === true);
-  return `I checked ${SAY[kind]}${mine.length && !mine.some((e) => e.found === true) ? ' and did not find it there' : ''}`;
+  const mine = log.filter((e) => e && e.kind === kind);
+  const ran = mine.filter((e) => e.ok === true);
+  // with another read of the kind failed, the device it was for may be there (breaker SB20)
+  const what = ran.length < mine.length ? 'one of your devices' : 'it';
+  return `I checked ${SAY[kind]}${ran.length && !ran.some((e) => e.found === true) ? ` and did not find ${what} there` : ''}`;
 };
 // every kind the checks name (claims.js, reading-claims.js, contract.js)
 const KINDS = new Set([...Object.keys(SAY), 'jamf or fleet', 'directory account-state', 'device compliance', 'device supervision', 'runbook', 'docs_fetch', 'net_dns', 'net_http', 'net_tls']);
@@ -144,4 +176,4 @@ function sendBackRecord({ state, shapeLeft, reply, checks }) {
   };
 }
 
-module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, replyFaults, sendBackRecord, SAY, checked, couldNot, UNNAMED };
+module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, callsIn, awaitAnswer, replyFaults, sendBackRecord, SAY, checked, couldNot, UNNAMED };

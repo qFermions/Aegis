@@ -150,9 +150,9 @@ function faultLine(faults, sends) {
 const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(faults, sends)}\n${answer}` : answer);
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
-// hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
-// no prompt id; stop_hook_active only keeps an existing count, it never starts one or adds a send. Returns
-// { state, output }: output null lets the stop go ahead. A send uses
+// hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session for a ticket session,
+// which answers one message (batch 16, breaker SB3), and when the CLI gives no prompt id; stop_hook_active only keeps an
+// existing count, it never starts one or adds a send. Returns { state, output }: output null lets the stop go ahead. A send uses
 // hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
 // the person as a hook problem. opts: shapeFaults' own ({ ticket }), and replyFaults, the reply contract's faults in this
@@ -160,7 +160,7 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 const MAX_CHECKS_KEPT = 10;
 const MAX_LAST_CHARS = 256 * 1024;
 function stopDecision(input, prev, now = Date.now(), opts = {}) {
-  const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
+  const key = !opts.ticket && typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
   // while the turn continues (stop_hook_active), a changed or missing prompt id never resets an existing count (the
   // breaker's F7); the first stop of a new message has it false, so a chat's next message still starts at zero
   const keep = prev && Number.isInteger(prev.sends) && Array.isArray(prev.faults) && (prev.key === key || input.stop_hook_active === true);

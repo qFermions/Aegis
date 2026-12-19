@@ -1,0 +1,46 @@
+After the fixes, 2026-12-19T11:56:05Z, at f8c9a485 with the last test, comments and DESIGN.md of this commit, node v24.21.0
+
+apps/slack: TMPDIR=/private/tmp node --test src/*.test.js (before: 296 tests, 296 passed)
+ℹ tests 307
+ℹ pass 307
+ℹ fail 0
+ℹ skipped 0
+exit 0
+
+apps/slack: TMPDIR=/private/tmp node e2e/e2e.js
+29 checks, 29 passed, 0 failed
+exit 0
+
+root: TMPDIR=/private/tmp node --test scripts/demo/*.test.js scripts/eval/*/*.test.js scripts/*.test.js (before: 1622 tests, 1580 passed, 41 failed, 1 skipped)
+ℹ tests 1623
+ℹ pass 1581
+ℹ fail 41
+ℹ skipped 1
+exit 1
+failing names: the same 41 as before (diff empty)
+
+Each wrong implementation the tests name, put into the code one at a time (caught: the tests that went red):
+caught   SB7/8: the stream read once | red: SB7, SB8,
+caught   SB9: a call with no result taken as run | red: SB8,
+caught   SB8: the same answer found where an earlier stop read it | red: SB8,
+caught   SB8: waits for a whole last line, not for the answer | red: SB8,
+caught   SB5/6/OC6: a cut answer held to every call | red: OC6, SB10, SB5,
+caught   SB5/6: a cut answer held to no call | red: SB5,
+caught   SB10: the last answer kept | red: SB10
+caught   SB10: the first answer kept | red: SB10
+caught   SB10: faults counted before the reply is looked for | red: SB10
+caught   SB10: the card does not say it | red: SB10
+caught   SB3: the count per prompt | red: SB3
+caught   SB3: the count per session in the chat too | red: F7, the
+caught   SB19: --reply by its position | red: SB19
+caught   SB19: --ticket by its position | red: SB19
+caught   SB17: another user's process taken for one that is gone | red: SB17
+caught   SB17: a running turn cleared too | red: SB17
+caught   SB17: everything under turns/ of a dead or unknown process | red: SB17
+caught   SB17: cleared only by a turn | red: SB17
+caught   SB20: offered when another read failed | red: SB20
+caught   SB20: nothing said in its place | red: SB20
+caught   CL2: joined by the count | red: CL2
+caught   CL2: never joined | red: CL2, task
+caught   CL2: the whole count each time | red: CL2, task
+caught   CL3: only the same spelling | red: CL3

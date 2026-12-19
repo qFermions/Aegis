@@ -17,7 +17,8 @@ const shape = require('../../../scripts/demo/shape-check.js');
 const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const contract = require('./contract.js');
 const { runTurn } = require('./session.js');
-const { answerWith } = require('./fakes.js');
+const { startSimulated } = require('./simulated.js');
+const { answerWith, companyFolder } = require('./fakes.js');
 
 const FAKE_CLI = path.join(REPO_ROOT, 'scripts', 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const made = [];
@@ -35,8 +36,9 @@ const RIGHT = 'Your printer is not broken: its queue is stuck on one job.\n\nI c
 const LONG = `${RIGHT} ${'You can keep working on your files while you wait for that. '.repeat(13).trim()}`;
 
 // One turn over the fake CLI. sut: its settings (answers_seq, tool_calls, cut_after_send ...); before(opts) runs before the
-// session starts, after(opts, run) once it ended and before the app removes the turn's folder.
-async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {} } = {}) {
+// session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own;
+// splice(stdout): what the app reads of it.
+async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s } = {}) {
   const root = tmp();
   const stateDir = path.join(root, 'state');
   fs.mkdirSync(stateDir);
@@ -50,10 +52,10 @@ async function turn(sut, { message = 'My printer will not print.', log = LOG, gu
   const runClaude = async (opts) => {
     Object.assign(seen, { opts, hook: JSON.parse(opts.args[opts.args.indexOf('--settings') + 1]).hooks.Stop[0].hooks[0] });
     await before(seen);
-    const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts });
+    const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts, spawn });
     seen.stdout = run.stdout;
     await after(seen);
-    return run;
+    return { ...run, stdout: splice(run.stdout) };
   };
   const result = await runTurn({ config, customer, thread: null, message, lookups: { log, identity: null, devices: [] }, guides, attachments: [] }, { runClaude });
   // how many answers the session gave: one more than the sends it got
@@ -158,6 +160,39 @@ test('the hook\'s inputs and the session\'s calls sit in the turn\'s own folder,
   assert.ok(!seen.opts.args[seen.opts.args.indexOf('-p') + 1].includes(dir), 'the prompt does not name it');
 });
 
+// The breaker's SB17: a killed app leaves its turn's folder, with the asker's words in it. Wrong implementations it catches:
+// nothing cleared; everything under turns/ cleared (another process's running turn then loses the files its hook reads, and
+// a file that is not the app's own is removed); a process of another user taken for one that is gone; and cleared only by a
+// turn, so an app that starts and gets no message keeps it.
+test('SB17: the app\'s start clears what a killed app left of its turns, never a running turn\'s folder or another file', async (t) => {
+  const root = tmp();
+  const stateDir = tmp();
+  const turns = path.join(stateDir, 'turns');
+  fs.mkdirSync(path.join(root, 'guides'));
+  const customer = { id: 'cust-a', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: {} };
+  // a turn in a process of its own; body: what its session does
+  const turnIn = (body) => ['-e', `require(${JSON.stringify(path.join(__dirname, 'session.js'))}).runTurn({ config: ${JSON.stringify({ stateDir, customers: [customer] })}, customer: ${JSON.stringify(customer)}, thread: null, message: 'My printer will not print.', lookups: { log: [] }, guides: [], attachments: [] }, { runClaude: () => { ${body} } })`];
+  const start = () => startSimulated({ companyDirs: [companyFolder(tmp(), 'A')], stateDir, deps: { attachmentsRoot: tmp() } });
+  const running = childProcess.spawn(process.execPath, turnIn('return new Promise(() => setInterval(() => {}, 1000))'), { stdio: 'ignore' });
+  t.after(() => running.kill('SIGKILL'));
+  for (let i = 0; i < 200 && !fs.existsSync(turns); i += 1) await new Promise((r) => setTimeout(r, 25));
+  const [live] = fs.readdirSync(turns);
+  assert.ok(live, 'premise: another process runs a turn');
+  childProcess.spawnSync(process.execPath, turnIn('process.kill(process.pid, "SIGKILL")'));
+  const [left] = fs.readdirSync(turns).filter((n) => n !== live);
+  assert.ok(fs.existsSync(path.join(turns, left, 'reply-inputs.json')), 'premise: the killed turn left its inputs');
+  // process 1 always runs, as another user (not on Windows)
+  const kept = ['kept-by-hand', ...(process.platform === 'win32' ? [] : ['1-0123456789abcdef'])];
+  for (const name of kept) fs.mkdirSync(path.join(turns, name));
+  start();
+  assert.deepEqual(fs.readdirSync(turns).sort(), [live, ...kept].sort());
+  const gone = new Promise((r) => running.on('exit', r));
+  running.kill('SIGKILL');
+  await gone;
+  start();
+  assert.deepEqual(fs.readdirSync(turns).sort(), [...kept].sort());
+});
+
 // The hook on its own, with a turn folder a test made: what it prints and the state it leaves.
 const GIVEN = { asked: 'My printer will not print.', setup: '', log: LOG, guides: [], kinds: ['directory'], ids: [] };
 function folder({ given = GIVEN, stream = '' } = {}) {
@@ -166,11 +201,20 @@ function folder({ given = GIVEN, stream = '' } = {}) {
   if (stream !== null) fs.writeFileSync(path.join(dir, 'stream.jsonl'), stream);
   return dir;
 }
-function hook(answer, dir) {
-  const state = path.join(tmp(), 'state.json');
+// lines of the session's stream, as the CLI writes them: a finished answer, a DNS check and its result
+const line = (type, part) => `${JSON.stringify({ type, message: { content: [part] } })}\n`;
+const said = (answer) => line('assistant', { type: 'text', text: answer });
+const use = (id) => line('assistant', { type: 'tool_use', id, name: 'mcp__aegis-tools__net_dns', input: { name: 'printer.example.com' } });
+const done = (id) => line('user', { type: 'tool_result', tool_use_id: id, is_error: false, content: 'ok' });
+// The CLI has written the finished answer when it runs the hook, so it is put at the end of the folder's stream; rest: what
+// is put there instead, 400 ms after the hook started, as by an app that was busy ('' for an answer that never comes).
+function hook(answer, dir, { state = path.join(tmp(), 'state.json'), rest = null, flags = ['--ticket', '--reply', dir] } = {}) {
+  const stream = path.join(dir, 'stream.jsonl');
+  if (rest === null && fs.existsSync(stream)) fs.appendFileSync(stream, said(answer));
+  if (rest) childProcess.spawn(process.execPath, ['-e', 'setTimeout(() => require("node:fs").appendFileSync(process.argv[1], process.argv[2]), 400)', stream, rest], { stdio: 'ignore' });
   const event = { hook_event_name: 'Stop', session_id: 's-1', prompt_id: 'p-1', stop_hook_active: false, transcript_path: '', cwd: REPO_ROOT, last_assistant_message: answer };
   const started = Date.now();
-  const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, '--ticket', '--reply', dir], { input: JSON.stringify(event), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 20000 });
+  const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, ...flags], { input: JSON.stringify(event), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 20000 });
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, ms: Date.now() - started, state: fs.existsSync(state), text: r.stdout ? (JSON.parse(r.stdout).hookSpecificOutput || {}).additionalContext : undefined };
 }
 
@@ -202,6 +246,47 @@ test('a bad, missing or huge inputs file, or no stream, lets the stop go ahead w
   assert.deepEqual(result.sendBack, { sends: null, sent: [], left: ['a'], seconds: null });
 });
 
+// The breaker's SB7, SB8 and SB9: the app writes the session's output down as it reads it, so the hook can run before the
+// finished answer, and the calls before it, are there. Wrong implementations the two tests catch: the stream read once, as
+// it stands (nothing checked while the app is busy, or a true claim sent back as a check that did not run); one read again
+// until its last line is whole (the second row below); a call with no result taken for a check that ran; the same answer
+// found where the session gave it the time before (the last case); and a wait with no end.
+test('SB7: a faulty answer is sent back although the app was busy when the session\'s output came in', async () => {
+  const spawn = (...a) => { const c = childProcess.spawn(...a); c.stdout.once('data', () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500)); return c; };
+  const { result, seen } = await turn({ answers_seq: [full(LONG), full(RIGHT)] }, { spawn });
+  assert.equal(seen.answers, 2);
+  assert.deepEqual([result.askerReply, result.sendBack.sent], [RIGHT, [['a']]]);
+});
+test('SB8, SB9: the hook waits for the finished answer in the stream, and takes a call with no result as one that did not run', () => {
+  const claim = full(`${RIGHT} I also checked the DNS records for the printer.`);
+  const whole = `${use('t1')}${done('t1')}${said(claim)}`;
+  for (const at of [whole.length - 1, use('t1').length, use('t1').length - 20, 0]) {
+    const r = hook(claim, folder({ stream: whole.slice(0, at) }), { rest: whole.slice(at) });
+    assert.deepEqual([r.code, r.stdout], [0, ''], `a true claim, with ${at} characters there when the hook starts: ${r.stderr}`);
+  }
+  assert.match(hook(claim, folder({ stream: use('t1') })).text, /it claims a dns check that did not run/);
+  const never = hook(claim, folder({ stream: `${use('t1')}${done('t1')}` }), { rest: '' });
+  assert.deepEqual([never.code, never.stdout, never.state], [1, '', false]);
+  assert.ok(never.ms < 10000, `${never.ms} ms`);
+  // sent back for the check; the session then runs it and gives the same answer again
+  const dir = folder();
+  const state = path.join(tmp(), 'state.json');
+  assert.match(hook(claim, dir, { state }).text, /dns check that did not run/);
+  assert.deepEqual(hook(claim, dir, { state, rest: whole }).stdout, '');
+});
+
+// The breaker's SB19. Wrong implementation it catches: --reply read only where it stands after --ticket, so the hook of a
+// command without it (shapeHooks with a turn folder and no ticket) holds the answer to no contract and says nothing.
+test('SB19: the hook finds its flags by name, whatever the order', () => {
+  const dir = folder();
+  const own = shape.shapeHooks(path.join(tmp(), 'state.json'), { replyDir: dir }).Stop[0].hooks[0].args.slice(2);
+  assert.equal(own.includes('--ticket'), false);
+  for (const flags of [own, ['--reply', dir, '--ticket']]) assert.match(String(hook(full(LONG), dir, { flags }).text), /reply \(a\)/, flags[0]);
+  // --ticket after the folder still counts: an answer with no mode line is a fault of a ticket session only
+  assert.match(hook('You are next.', dir, { flags: ['--reply', dir, '--ticket'] }).text, /mode-not-named/);
+  assert.doesNotMatch(hook('You are next.', dir, { flags: own }).text, /mode-not-named/);
+});
+
 // Wrong implementation it catches: a contract check that holds the session past the hook's time limit.
 test('a hook past its time limit lets the stop go ahead', async () => {
   const { result, seen } = await turn({ answers_seq: [full(LONG)], hook_timeout_ms: 1 });
@@ -218,6 +303,70 @@ test('a session cut after a send-back still gives its last complete answer', asy
   assert.equal(result.askerReply, LONG);
   assert.ok(result.problems.some((p) => /cut after a send-back/.test(p)), result.problems.join(' / '));
   assert.deepEqual(result.sendBack, { sends: 1, sent: [['a']], left: ['a'], seconds: 0 });
+});
+
+// The breaker's SB5, SB6 and OC6: the answer of a session cut after a send is held to the calls made before it. Wrong
+// implementations it catches: every call of the stream counted (the one the send asked for, made after the answer, then
+// backs the claim the answer was sent back for, ended or not), no call counted (the last two rows), and a draft whose
+// record of calls still backs the claim where the thread runner scores it again.
+const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
+const beforeResult = (events) => (stdout) => { const at = stdout.lastIndexOf('{"type":"result"'); return `${stdout.slice(0, at)}${events}${stdout.slice(at)}`; };
+const DNS_SAID = 'I also checked the DNS records for the printer.';
+test('SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none', async () => {
+  const dns = { name: 'mcp__aegis-tools__net_dns', input: { name: 'printer.example.com' } };
+  const rows = [
+    ['started after the answer, never ended', full(`${RIGHT} ${DNS_SAID}`), [], use('t1'), ['d'], 0],
+    ['ran only after the answer', full(`${RIGHT} ${DNS_SAID}`), [], use('t1') + done('t1'), ['d'], 0],
+    ['ran before the answer', full(`${LONG} ${DNS_SAID}`), [dns], '', ['a'], 1],
+    ['ran before the answer, and again after it', full(`${LONG} ${DNS_SAID}`), [dns], use('t1') + done('t1'), ['a'], 1],
+  ];
+  for (const [name, answer, toolCalls, later, left, calls] of rows) {
+    const { result } = await turn({ answers_seq: [answer], tool_calls: toolCalls, ...CUT }, { splice: beforeResult(later) });
+    assert.deepEqual([result.sendBack.sent, result.sendBack.left], [[left], left], name);
+    assert.equal(result.problems.some((p) => /^reply \(d\): /.test(p)), left.includes('d'), `${name}: ${result.problems.join(' / ')}`);
+    assert.equal(result.toolCalls.length, calls, name);
+  }
+});
+test('OC6: the review card of a cut answer names the check that never ran, and its draft holds no call that backs it', async () => {
+  const reply = `Your printer queue is stuck on one job. I found your account in the directory and your device in Jamf and Fleet. A technician clears it next. ${DNS_SAID}`;
+  for (const [name, later] of [['never ended', use('t1')], ['ran after the answer', use('t1') + done('t1')]]) {
+    const root = tmp();
+    const cfg = path.join(root, 'fake.json');
+    fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [full(reply)], ...CUT } }));
+    const runClaude = async (opts) => {
+      const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts });
+      return { ...run, stdout: beforeResult(later)(run.stdout) };
+    };
+    const sim = startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude } } });
+    const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+    assert.equal(draft.askerReply, reply);
+    assert.ok(draft.problems.some((p) => /^reply \(d\): claims a check with no matching call/.test(p)), `${name}: ${draft.problems.join(' / ')}`);
+    assert.ok(contract.replyChecks(reply, { log: draft.lookups, toolCalls: draft.toolCalls, kinds: ['directory', 'jamf', 'fleet'] }).d.length, `${name}: the thread runner's own score of the draft`);
+  }
+});
+
+// The breaker's SB10. Wrong implementations it catches: the last answer stored whatever it holds (a reply swapped for none,
+// or one fault for two); the first one always kept (the second and third rows); faults counted before the reply is looked
+// for (the third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say
+// the answer is not the last.
+test('SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike', async () => {
+  const two = full(`${LONG} ${DNS_SAID}`);
+  const rows = [
+    ['a reply, then none', [full(LONG), 'Done.'], {}, LONG, ['a'], true],
+    ['one fault, then another', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, `${RIGHT} ${DNS_SAID}`, ['d'], false],
+    ['no reply and one fault, then a reply with two', [full(null), two], {}, `${LONG} ${DNS_SAID}`, ['a', 'd'], false],
+    ['one fault, then two', [full(LONG), two], {}, LONG, ['a'], true],
+    ['a reply, then none, and cut', [full(LONG), 'Done.'], { cut_after_send: { sends: 2, end: 'error_max_turns' } }, LONG, ['a'], true],
+  ];
+  for (const [name, answers, more, reply, left, kept] of rows) {
+    const { result } = await turn({ answers_seq: answers, ...more });
+    assert.equal(result.askerReply, reply, name);
+    assert.deepEqual([result.sendBack.sends, result.sendBack.left], [2, left], name);
+    assert.equal(result.itNote, NOTE, name);
+    assert.equal(result.problems.some((p) => /gave a later answer with no reply or with more faults/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
+  }
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`), 'Done.'] }, { splice: beforeResult(use('t1') + done('t1')) });
+  assert.deepEqual([result.askerReply, result.sendBack.left, result.toolCalls], [`${RIGHT} ${DNS_SAID}`, ['d'], []]);
 });
 
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────
@@ -286,6 +435,21 @@ test('the sentences the text offers for each lookup pass the checks', () => {
     const log = kinds.map((kind, i) => ({ kind, summary: '', ...[{ ok: false, found: null }, { ok: true, found: true }, { ok: true, found: false }][Math.floor(n / 3 ** i) % 3] }));
     const reply = log.map((e) => `${e.ok ? checked(e.kind, log) : couldNot(e.kind)}.`).join(' ');
     assert.deepEqual(contract.replyChecks(reply, { log, kinds }).d, [], reply);
+  }
+});
+
+// The breaker's SB20. Wrong implementations it catches: "did not find it there" offered when another read of the kind failed
+// (the device it could not read may be there), never offered any more, and nothing said of it in its place (the checks send
+// "I checked your computer in Jamf" back when no read found one).
+test('SB20: "did not find it there" is offered only when every read of the kind ran and found nothing', () => {
+  const { checked } = require('./send-back.js');
+  const log = (...states) => [...LOG, ...states.map((s) => ({ kind: 'jamf', summary: '', ok: s !== 'failed', found: s === 'failed' ? null : s === 'found' }))];
+  const one = ' and did not find one of your devices there';
+  const rows = [[['nothing', 'failed'], one], [['failed', 'nothing'], one], [['nothing', 'nothing'], ' and did not find it there'], [['found', 'nothing'], ''], [['found', 'failed'], ''], [['nothing'], ' and did not find it there']];
+  for (const [states, end] of rows) {
+    const said = checked('jamf', log(...states));
+    assert.equal(said, `I checked your computer in Jamf${end}`, states.join());
+    assert.deepEqual(contract.replyChecks(`I checked your account in the directory. ${said}.`, { log: log(...states), kinds: ['directory', 'jamf'] }).d, [], states.join());
   }
 });
 

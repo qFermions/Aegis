@@ -7,6 +7,7 @@ require('../../../scripts/adapters/socket-tripwire.js');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { runLookups, setUpKinds, kindLines } = require('./lookups.js');
@@ -210,4 +211,56 @@ test('task 22: the checked line says what each lookup found, and why one could n
   assert.equal(said([read('directory', 'nothing')]), 'I could not find you on the staff list, so I could not check Jamf or Fleet.');
   assert.equal(said([read('directory', 'failed')]), 'I could not look you up in the directory because the lookup failed, so I could not check Jamf or Fleet.');
   assert.equal(said([]), 'I could not look you up in the directory, Jamf or Fleet because the lookups did not run.');
+});
+
+// The breaker's CL1. Catches: two records for one serial logged as a read that found nothing (the summary says two match
+// and none is shown), so the line tells a person whose device is there twice that it could not be found.
+test('CL1: two Jamf records for one serial are a read that could not be used, never a device not found', async () => {
+  const transport = vendors();
+  const twice = async (req) => {
+    const r = await transport(req);
+    if (!req.path.includes('FAKEA1MAC0001')) return r;
+    const body = JSON.parse(r.body);
+    return { ...r, body: JSON.stringify({ ...body, results: [...body.results, ...body.results] }) };
+  };
+  const customer = companyWith('jamf');
+  const { log } = await runLookups({ customer, slackUserId: 'UA0000001' }, deps(twice));
+  assert.match(log[1].summary, /2 computer records match/);
+  assert.deepEqual(log.map((e) => [e.kind, e.ok, e.found]), [['directory', true, true], ['jamf', false, null], ['jamf', true, false]]);
+  assert.equal(checkedLine(customer, log), 'I found your account in the directory. I could not find 1 of your 2 devices in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 because the lookup failed.');
+});
+
+// The breaker's CL3. Catches: a serial the directory lists twice counted as two devices, also when it is dropped from the
+// line only (the second read still runs, and the prompt and the log still say two), or only when written the same way
+// (devices.js takes a serial in any case).
+test('CL3: a serial the directory lists twice is one device, read once', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-lookups-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'people.json');
+  fs.writeFileSync(file, JSON.stringify({ UA0000001: { account: 'person-a1@example.com', display: 'Ash', deviceSerials: ['FAKEA1WIN0002', 'FAKEA1WIN0002', 'fakea1win0002'] } }));
+  const customer = { ...companyWith('fleet'), directory: { kind: 'fake', file } };
+  const transport = vendors();
+  const { log, identity } = await runLookups({ customer, slackUserId: 'UA0000001' }, deps(transport));
+  assert.deepEqual(identity.deviceSerials, ['FAKEA1WIN0002']);
+  assert.match(log[0].summary, /1 device serial/);
+  assert.equal(transport.calls.length, 1);
+  assert.equal(checkedLine(customer, log), 'I found your account in the directory and your device in Fleet.');
+});
+
+// The breaker's CL2. Catches: kinds joined by how many devices they hold and not by which, so a Mac only Jamf has and a PC
+// only Fleet has read as one device in both and one in neither; kinds never joined (two lines above would change); and a
+// split that gives the whole count each time (the line then passes 37 words, the limit above).
+test('CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them', () => {
+  const both = companyWith('jamf', 'fleet');
+  const dir = read('directory', 'found');
+  const line = (...states) => checkedLine(both, [dir, ...states.map((s, i) => read(i < 2 ? 'jamf' : 'fleet', s, i % 2))]);
+  assert.equal(line('found', 'nothing', 'found', 'nothing'), 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices.');
+  assert.equal(line('found', 'nothing', 'nothing', 'found'), 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.');
+  assert.equal(line('failed', 'nothing', 'failed', 'nothing'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices, and could not check Jamf or Fleet for 1 of the 2 because the lookup failed.');
+  assert.equal(line('failed', 'nothing', 'nothing', 'failed'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or the other in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.');
+  assert.equal(line('found', 'found', 'found', 'found'), 'I found your account in the directory and your 2 devices in Jamf and Fleet.');
+  // three devices: the same number in each, and not the same devices
+  const three = (jamf, fleet) => checkedLine(both, [dir, ...[jamf, fleet].flatMap((set, k) => ['A', 'B', 'C'].map((q) => ({ ...read(k ? 'fleet' : 'jamf', set.includes(q) ? 'found' : 'nothing'), query: q })))]);
+  assert.match(three('AB', 'AB'), / and 2 of your 3 devices in Jamf and Fleet\./);
+  assert.match(three('AB', 'BC'), /, 2 of your 3 devices in Jamf and 2 in Fleet\./);
 });

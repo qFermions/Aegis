@@ -1,0 +1,10 @@
+SB17, green run at f8c9a485 with these files changed, 2026-12-19T11:52:32Z:
+apps/slack/src/send-back.js
+apps/slack/src/send-back.test.js
+scripts/demo/shape-check.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB17" apps/slack/src/send-back.test.js
+✔ SB17: the app's start clears what a killed app left of its turns, never a running turn's folder or another file (149.495625ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

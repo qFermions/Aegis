@@ -26,7 +26,7 @@ const { customerForTeam } = require('./config.js');
 const { requireAutoPostForCustomers } = require('./charter.js');
 const { threadKey, ThreadStore } = require('./threads.js');
 const { Outbox } = require('./outbox.js');
-const { runTurn } = require('./session.js');
+const { runTurn, clearLeftTurns } = require('./session.js');
 const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
 const { slackFiles } = require('./attachments.js');
 
@@ -65,6 +65,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const fetchImages = adapter('fetchImages', './attachments.js');
   const outbox = new Outbox(config.stateDir);
   const threads = new ThreadStore(config.stateDir);
+  clearLeftTurns(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
   const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
   // every client Bolt builds from these options posts with no retry, whatever the caller's options say

@@ -460,9 +460,9 @@ function outsideReads(calls, repoRoot = REPO_ROOT) {
 }
 
 // Parses a stream-json event stream. toolCalls: every tool call in it, in order (see toolCall); a call whose
-// tool_result part says is_error has error true.
+// tool_result part says is_error has error true. done: the ids of the calls whose result is in it.
 function parseStream(text) {
-  const out = { init: null, result: null, lastAssistantText: null, events: 0, invalidLines: 0, toolCalls: [] };
+  const out = { init: null, result: null, lastAssistantText: null, events: 0, invalidLines: 0, toolCalls: [], done: new Set() };
   const failed = new Set();
   for (const line of String(text).split('\n')) {
     if (line.trim() === '') continue;
@@ -477,7 +477,11 @@ function parseStream(text) {
       if (text.trim() !== '') out.lastAssistantText = text;
       for (const p of ev.message.content) if (p && p.type === 'tool_use') out.toolCalls.push(toolCall(p, Boolean(ev.parent_tool_use_id)));
     } else if (ev.type === 'user' && ev.message && Array.isArray(ev.message.content)) {
-      for (const p of ev.message.content) if (p && p.type === 'tool_result' && p.is_error === true && typeof p.tool_use_id === 'string') failed.add(p.tool_use_id);
+      for (const p of ev.message.content) {
+        if (!p || p.type !== 'tool_result' || typeof p.tool_use_id !== 'string') continue;
+        out.done.add(p.tool_use_id);
+        if (p.is_error === true) failed.add(p.tool_use_id);
+      }
     }
   }
   for (const call of out.toolCalls) if (call.id !== null && failed.has(call.id)) call.error = true;

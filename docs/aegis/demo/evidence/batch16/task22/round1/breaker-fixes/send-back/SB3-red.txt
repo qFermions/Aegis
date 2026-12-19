@@ -1,0 +1,24 @@
+SB3, red run at 92c2d847 with these files changed, 2026-12-19T11:47:42Z:
+apps/slack/src/send-back.test.js
+scripts/demo/shape-check.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB3" scripts/demo/shape-check.test.js
+✖ SB3: in a ticket session a new prompt id never starts the count again (2.7295ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at scripts/demo/shape-check.test.js:199:1
+✖ SB3: in a ticket session a new prompt id never starts the count again (2.7295ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:206:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

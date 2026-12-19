@@ -1,0 +1,8 @@
+CL1, green run at 635e61ea with these files changed, 2026-12-19T11:38:49Z:
+apps/slack/src/devices.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL1" apps/slack/src/lookups.test.js
+✔ CL1: two Jamf records for one serial are a read that could not be used, never a device not found (2.621666ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

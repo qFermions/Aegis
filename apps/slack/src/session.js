@@ -27,7 +27,8 @@
 // check's with its letter, shown on review.
 //
 // The same checks by letter run in the session's Stop hook first (send-back.js; batch 16, task 22): an answer that fails one
-// goes back to its session, at most twice and in one send with any shape fault. sendBack says what the hook did.
+// goes back to its session, at most twice and in one send with any shape fault. sendBack says what the hook did. The answer
+// that goes out is the best of those the session gave, and toolCalls holds the calls made before it, which it is held to.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -40,7 +41,7 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST } = require('./contract.js');
-const { STREAM_FILE, contractChecks, writeInputs, sendBackRecord } = require('./send-back.js');
+const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord } = require('./send-back.js');
 const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
@@ -131,6 +132,22 @@ function giveBack(dir) {
   try { fs.chmodSync(dir, 0o700); } catch { /* removed meanwhile */ }
 }
 
+// Breaker SB17: a turn's own folder, under the state folder, holds the asker's words and is removed when the turn ends; an app
+// that was killed leaves it. Its name starts with the process that runs the turn, so the app's start (app.js) and each turn
+// clear the folders of processes that are gone, and nothing else there.
+// shortcut: a folder whose process id the system has given to another process stays until that process ends.
+const turnsDir = (stateDir) => path.join(stateDir, 'turns');
+const newTurnDir = (stateDir) => path.join(turnsDir(stateDir), `${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
+function clearLeftTurns(stateDir) {
+  let names = [];
+  try { names = fs.readdirSync(turnsDir(stateDir)); } catch { /* no turn ran yet */ }
+  for (const name of names) {
+    const pid = Number((/^(\d+)-[0-9a-f]{16}$/.exec(name) || [])[1]);
+    if (!pid) continue;
+    try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); }
+  }
+}
+
 // One turn
 const REPLY_BLOCK = /^[ \t]*```[ \t]*asker-reply[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
 const withoutReply = (answer) => answer.replace(REPLY_BLOCK, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -174,7 +191,8 @@ async function runTurn(input, deps = {}) {
   let ids = null;
   try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
   const given = { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], kinds: setUpKinds(customer), ids };
-  const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
+  clearLeftTurns(config.stateDir);
+  const turnDir = newTurnDir(config.stateDir);
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
   let ownAttachments = null;
@@ -193,28 +211,35 @@ async function runTurn(input, deps = {}) {
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS, streamFile: path.join(turnDir, STREAM_FILE) });
     const endedAt = Date.now();
     const answered = now();
-    const stream = backends.parseStream(run.stdout);
-    const turn = backends.summarizeTurn(stream, run);
-    let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+    const turn = backends.summarizeTurn(backends.parseStream(run.stdout), run);
+    const state = shapeFile && shapeCheck.readShapeState(shapeFile);
     // a session cut after a send still has the last complete answer the hook read (as ask-aegis.js)
-    const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: shapeCheck.cutReason(turn) });
-    if (recovered) {
-      turn.answer = recovered.answer;
-      shaped = { answer: recovered.answer_returned, shape: recovered.shape };
-    }
-    if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: stream.toolCalls, marks: { answered, checked: null } });
+    const cut = turn.state !== 'OK';
+    if (cut && !shapeCheck.recoverTurn({ file: shapeFile, endedAt })) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: callsIn(run.stdout), marks: { answered, checked: null } });
 
+    // Every answer the hook read, then the one the session ended on, each held to the calls made before it: those its
+    // send-back asked for came after it (breaker SB5, SB6). The one with a reply and the fewest faults goes out, the later of
+    // two alike, so a send-back never swaps a reply for none (breaker SB10).
     // batch 16: the reply contract's checks (contract.js), kept by letter on the draft; replyChecks runs replyProblems and
     // keeps every item but its two check-claim items, which its (d) replaces for the Slack lookups (contract.js header)
-    const { reply, note, checks } = contractChecks(turn.answer, { ...given, toolCalls: stream.toolCalls });
+    const readParts = (state ? state.reads : []).map((end) => run.stdout.slice(0, end));
+    const tries = [...readParts.map((part) => [backends.parseStream(part).lastAssistantText, part]), ...(cut ? [] : [[turn.answer, run.stdout]])].map(([answer, part]) => {
+      const toolCalls = callsIn(part);
+      const read = contractChecks(answer, { ...given, toolCalls });
+      const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer, endedAt });
+      return { answer, toolCalls, ...read, shaped, sendBack: sendBackRecord({ state, shapeLeft: shaped.shape.left, ...read }) };
+    });
+    const best = tries.reduce((a, b) => ((a.reply.present === b.reply.present ? a.sendBack.left.length < b.sendBack.left.length : a.reply.present) ? a : b));
+    const { answer, toolCalls, reply, note, checks, shaped, sendBack } = best;
+    const last = best === tries.at(-1);
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
-    problems.push(...lookupClaimProblems(turn.answer, given.log).map((p) => `lookup claim: ${p}`));
+    problems.push(...lookupClaimProblems(answer, given.log).map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
-    if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
-    const sendBack = sendBackRecord({ state: shapeFile && shapeCheck.readShapeState(shapeFile), shapeLeft: shaped.shape.left, reply, checks });
-    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
+    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last ? '; this is its last complete answer' : ''}`);
+    if (!last) problems.push('the session gave a later answer with no reply or with more faults; this is an earlier one');
+    return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);
@@ -222,4 +247,4 @@ async function runTurn(input, deps = {}) {
   }
 }
 
-module.exports = { buildTurnPrompt, runTurn, deniedTo };
+module.exports = { buildTurnPrompt, runTurn, deniedTo, clearLeftTurns };

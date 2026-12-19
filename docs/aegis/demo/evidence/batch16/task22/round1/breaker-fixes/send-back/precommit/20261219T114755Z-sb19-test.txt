@@ -1,0 +1,6 @@
+staged for commit "sb19-test" on wip/b16-fr1-sbfix at parent 43fb1615:
+M	apps/slack/src/send-back.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

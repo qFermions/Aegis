@@ -1,0 +1,35 @@
+SB5-SB6-OC6, red run at ec592840 with these files changed, 2026-12-19T11:45:15Z:
+apps/slack/src/send-back.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^(SB5|OC6)" apps/slack/src/send-back.test.js
+✖ SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none (166.769417ms)
+✖ OC6: the review card of a cut answer names the check that never ran, and its draft holds no call that backs it (258.67975ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:270:1
+✖ SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none (166.769417ms)
+  AssertionError [ERR_ASSERTION]: started after the answer, never ended
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:282:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at apps/slack/src/send-back.test.js:285:1
+✖ OC6: the review card of a cut answer names the check that never ran, and its draft holds no call that backs it (258.67975ms)
+  AssertionError [ERR_ASSERTION]: ran after the answer: the session was cut after a send-back (ERROR: result error_max_turns); this is its last complete answer
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:298:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

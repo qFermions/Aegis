@@ -720,3 +720,19 @@ None of these fixes has been tried.
 - The vendor facts behind the new order (SV-80 to SV-93): I checked the order in the texts, not the source pages.
 - Runbooks that contain only a lost device, which `places.md` leaves out with a reason.
 - Whether BA1's kind of stored answer can hold an unsafe step: no code check reads for one, so the count cannot see it either.
+
+### 5. What became of round 7
+Fixed the same day, each group a red test first and then the fix, in separate commits; the two builders' branches are merged as `50628b73` and `60ac7d0a`. The probes of both rounds ran again on the merged tree (`task22/round2/merge/m5-probes.txt`): round 6's 67 of 72 pass, round 7's 63 of 71 (36 before).
+
+| Findings | Fix | Evidence |
+|---|---|---|
+| SL5 to SL8, RQ10 (blocking) | `2528a07d`, `cb3238e3`: a check said to have covered something is the claim that it ran, in both claim checks; the app's own line for that log passes word for word | `task22/round2/breaker-fixes/` |
+| BA1 to BA5, BA7 | `9480b5a4`: the answer with the fewest untrue or unsafe statements goes out; a reply that holds the IT note is none; later calls are kept in `laterCalls` | same |
+| TF4 to TF8 | `901a0b97`: a left folder stops nothing, the start says how many stayed and clears its own; `DESIGN.md`: one state folder, one app, one machine | same |
+| HW2, HW3, HW9, HW11 | `757cbe69` | same |
+| RQ1, RQ4, RQ7 | `ff73af03` | same |
+| CO1 to CO5, CO11 | `e04d85ae`, `d2a5f3be`; the boss added what a slow directory sync and a lost device need (`6d0dc5b5`) | `task22/round2/contain-fixes/` |
+| CO6, CO7 | `0b628d7d`: one pinned sentence outside each gate; no gate's text changed, so the gate and the sentence differ in that one case (listed for the owner) | same |
+| RM2 | `d007749a` | same |
+
+Still red, none a break: CL2 and CL7 (round 2's shorter line says less on purpose), CL9, W5 and SL3 (closed), SB18 (it wants the note judged as the reply, which BA5's fix ends), BA6 (it expects the answer BA1's fix no longer stores), BA7 (the call is in `laterCalls`, where the probe does not look), CO4 (it looks for the session end as step 2; it is step 3 now, after the reset), CO6 and CO7 (they read the gate's own line, left as it is), RQ1 (it wants "IT will reset your password" to pass, which stays refused), TF8 (a written limit).

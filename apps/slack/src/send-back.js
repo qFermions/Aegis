@@ -56,8 +56,11 @@ function readGiven(dir) {
 const SAY = { directory: 'your account in the directory', jamf: 'your computer in Jamf', fleet: 'your computer in Fleet', docs: 'a documentation page', dns: 'the DNS records', http: 'the web page', tls: 'the certificate' };
 const couldNot = (kind) => `I could not check ${SAY[kind]}`;
 const checked = (kind, log) => {
-  const mine = log.filter((e) => e && e.kind === kind && e.ok === true);
-  return `I checked ${SAY[kind]}${mine.length && !mine.some((e) => e.found === true) ? ' and did not find it there' : ''}`;
+  const mine = log.filter((e) => e && e.kind === kind);
+  const ran = mine.filter((e) => e.ok === true);
+  // with another read of the kind failed, the device it was for may be there (breaker SB20)
+  const what = ran.length < mine.length ? 'one of your devices' : 'it';
+  return `I checked ${SAY[kind]}${ran.length && !ran.some((e) => e.found === true) ? ` and did not find ${what} there` : ''}`;
 };
 // every kind the checks name (claims.js, reading-claims.js, contract.js)
 const KINDS = new Set([...Object.keys(SAY), 'jamf or fleet', 'directory account-state', 'device compliance', 'device supervision', 'runbook', 'docs_fetch', 'net_dns', 'net_http', 'net_tls']);

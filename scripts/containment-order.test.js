@@ -124,6 +124,23 @@ test('a playbook for an account someone else may hold ends the sessions only aft
   assert.doesNotMatch('3. **Request Entra session revocation** once the block is prepared.', WAITS, 'a block that is only prepared is not waited for');
 });
 
+// Wrong implementation it catches: a playbook that only waits, so a slow directory sync leaves the attacker's sessions open.
+// /identity-compromise Phase B says what to do then: end them now, and again after the read-back.
+const SLOW_SYNC = /\bsynced account\b[^.]*\bmore than a few minutes\b[^.]*\bnow, and again after the read-back\b/i;
+test('a playbook does not leave the sessions open while a synced account waits for its sync', () => {
+  const steps = PLAYBOOKS.filter((p) => p.id !== 'IR-03').flatMap((p) => sessionSteps(p).map((l) => [p.id, l]));
+  assert.equal(steps.length, 3);
+  assert.deepEqual(steps.filter(([, l]) => !SLOW_SYNC.test(l)).map(([id]) => id), []);
+});
+
+// Wrong implementation it catches: IR-03 sends the reader to IR-01's session gate, whose step now waits for a block or a
+// reset, and says nothing of it, so a lost device's sessions stay open for a wait that is not theirs.
+test('a lost device\'s sessions end at once, and a password someone else may hold goes to IR-01', () => {
+  const steps = sessionSteps(PLAYBOOKS.find((p) => p.id === 'IR-03'));
+  assert.equal(steps.length, 2);
+  for (const l of steps) assert.match(l, /\bat once\b[^.]*\bwait\b[^.]*\bpassword someone else may hold\b[^.]*\. If that may be so here, work IR-01\b/i);
+});
+
 // Wrong implementation it catches: the reset moved up in the list while the session gate still stands above it.
 test('IR-01 puts the password reset before the session end and before its gate', () => {
   const { steps } = PLAYBOOKS.find((p) => p.id === 'IR-01');

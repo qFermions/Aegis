@@ -246,3 +246,21 @@ test('CL3: a serial the directory lists twice is one device, read once', async (
   assert.equal(transport.calls.length, 1);
   assert.equal(checkedLine(customer, log), 'I found your account in the directory and your device in Fleet.');
 });
+
+// The breaker's CL2. Catches: kinds joined by how many devices they hold and not by which, so a Mac only Jamf has and a PC
+// only Fleet has read as one device in both and one in neither; kinds never joined (two lines above would change); and a
+// split that gives the whole count each time (the line then passes 37 words, the limit above).
+test('CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them', () => {
+  const both = companyWith('jamf', 'fleet');
+  const dir = read('directory', 'found');
+  const line = (...states) => checkedLine(both, [dir, ...states.map((s, i) => read(i < 2 ? 'jamf' : 'fleet', s, i % 2))]);
+  assert.equal(line('found', 'nothing', 'found', 'nothing'), 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices.');
+  assert.equal(line('found', 'nothing', 'nothing', 'found'), 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.');
+  assert.equal(line('failed', 'nothing', 'failed', 'nothing'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices, and could not check Jamf or Fleet for 1 of the 2 because the lookup failed.');
+  assert.equal(line('failed', 'nothing', 'nothing', 'failed'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or the other in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.');
+  assert.equal(line('found', 'found', 'found', 'found'), 'I found your account in the directory and your 2 devices in Jamf and Fleet.');
+  // three devices: the same number in each, and not the same devices
+  const three = (jamf, fleet) => checkedLine(both, [dir, ...[jamf, fleet].flatMap((set, k) => ['A', 'B', 'C'].map((q) => ({ ...read(k ? 'fleet' : 'jamf', set.includes(q) ? 'found' : 'nothing'), query: q })))]);
+  assert.match(three('AB', 'AB'), / and 2 of your 3 devices in Jamf and Fleet\./);
+  assert.match(three('AB', 'BC'), /, 2 of your 3 devices in Jamf and 2 in Fleet\./);
+});

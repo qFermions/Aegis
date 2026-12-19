@@ -1,0 +1,4 @@
+f6e5f71d (2026-11-20): loaded; a rule on the whole knowledge folder: true
+    const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...others];
+eb771de0 (2026-12-19): loaded; a rule on the whole knowledge folder: true
+  const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];

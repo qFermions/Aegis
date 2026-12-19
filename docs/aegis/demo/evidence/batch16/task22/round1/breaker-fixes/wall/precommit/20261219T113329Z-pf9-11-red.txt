@@ -1,0 +1,13 @@
+staged for commit "pf9-11-red" on wip/b16-fr1-wallfix at parent 027b9691:
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/baseline-eval.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/baseline-probes.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/baseline-slack.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/baseline-wall-size.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/pf9-11-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/w10-age.txt
+M	scripts/eval/judged/preflight.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

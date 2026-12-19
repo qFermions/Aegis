@@ -211,3 +211,20 @@ test('task 22: the checked line says what each lookup found, and why one could n
   assert.equal(said([read('directory', 'failed')]), 'I could not look you up in the directory because the lookup failed, so I could not check Jamf or Fleet.');
   assert.equal(said([]), 'I could not look you up in the directory, Jamf or Fleet because the lookups did not run.');
 });
+
+// The breaker's CL1. Catches: two records for one serial logged as a read that found nothing (the summary says two match
+// and none is shown), so the line tells a person whose device is there twice that it could not be found.
+test('CL1: two Jamf records for one serial are a read that could not be used, never a device not found', async () => {
+  const transport = vendors();
+  const twice = async (req) => {
+    const r = await transport(req);
+    if (!req.path.includes('FAKEA1MAC0001')) return r;
+    const body = JSON.parse(r.body);
+    return { ...r, body: JSON.stringify({ ...body, results: [...body.results, ...body.results] }) };
+  };
+  const customer = companyWith('jamf');
+  const { log } = await runLookups({ customer, slackUserId: 'UA0000001' }, deps(twice));
+  assert.match(log[1].summary, /2 computer records match/);
+  assert.deepEqual(log.map((e) => [e.kind, e.ok, e.found]), [['directory', true, true], ['jamf', false, null], ['jamf', true, false]]);
+  assert.equal(checkedLine(customer, log), 'I found your account in the directory. I could not find 1 of your 2 devices in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 because the lookup failed.');
+});

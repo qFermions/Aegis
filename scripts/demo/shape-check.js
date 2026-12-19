@@ -151,8 +151,8 @@ const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(f
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
 // hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session for a ticket session,
-// which answers one message (batch 16, breaker SB3), and when the CLI gives no prompt id; stop_hook_active only keeps an existing count, it never starts one or adds a send. Returns
-// { state, output }: output null lets the stop go ahead. A send uses
+// which answers one message (batch 16, breaker SB3), and when the CLI gives no prompt id; stop_hook_active only keeps an
+// existing count, it never starts one or adds a send. Returns { state, output }: output null lets the stop go ahead. A send uses
 // hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
 // the person as a hook problem. opts: shapeFaults' own ({ ticket }), and replyFaults, the reply contract's faults in this

@@ -6,9 +6,9 @@
 // The hook is given the turn's own folder, under the state folder every session is denied: INPUTS_FILE, which the app
 // writes before the session starts, and STREAM_FILE, the session's output as the app receives it. The session's own calls
 // are read from that stream with the parser the app uses after the run (backends.parseStream), so they come out the same,
-// errors included: every call and its result is in it before the answer that follows them, which the hook waits for. No other source holds them: a
-// session with no persistence writes no transcript (docs/aegis/demo/evidence/batch15/demo/canary.txt), and the tool
-// server's audit file has no Read, Grep or Glob, which a "read our runbook" claim is held to.
+// errors included: every call and its result is in it before the answer that follows them, which the hook waits for. No
+// other source holds them: a session with no persistence writes no transcript (docs/aegis/demo/evidence/batch15/demo/
+// canary.txt), and the tool server's audit file has no Read, Grep or Glob, which a "read our runbook" claim is held to.
 //
 // The text sent back is fixed words: a check's letter, a count, a sentence's number and a lookup's kind from KINDS. The
 // problem lines of contract.js quote the reply, so none is passed on: TEXTS has the words for each, and a line it does not

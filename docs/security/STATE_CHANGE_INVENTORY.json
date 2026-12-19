@@ -4656,6 +4656,7 @@
       "mode": "preview",
       "sinks": [],
       "impactCategories": [
+        "credential-related",
         "external-system mutation",
         "identity-related",
         "security-sensitive"

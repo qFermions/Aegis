@@ -5,7 +5,7 @@
 //
 // Usage:
 //   node scripts/eval/thread/run.js --threads <file> --out <folder outside the repository> --label <text>
-//        [--budget-usd N] [--only <thread id,...>] [--execute]
+//        [--budget-usd N] [--only <thread id,...>] [--adapters on|off] [--execute]
 // Without --execute it prints the plan and starts nothing. Exit codes: 0 run written, 4 dry run, 1 input error or refused
 // path. Every number it writes is labelled "simulated: fake Slack, fake adapters, demo company".
 //
@@ -31,6 +31,7 @@ const { ratio, percentile } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
 const contract = require('../../../apps/slack/src/contract.js');
 const { USER_ID } = require('../../../apps/slack/src/identity.js');
+const { runLookups, setUpKinds } = require('../../../apps/slack/src/lookups.js');
 const { ThreadStore, writePrivate } = require('../../../apps/slack/src/threads.js');
 
 const EXIT = Object.freeze({ OK: 0, INPUT: 1, DRY_RUN: 4 });
@@ -59,17 +60,18 @@ const SESSION_MAX_USD = require('../../ask-aegis.js').DEFAULT_MAX_USD;
 
 const USAGE = `Usage:
   node scripts/eval/thread/run.js --threads <file> --out <folder outside the repository> --label <text>
-       [--budget-usd N] [--only <thread id,...>] [--execute]
+       [--budget-usd N] [--only <thread id,...>] [--adapters on|off] [--execute]
 
 Replays each thread turn by turn through the real Slack app against a fake Slack: the asker's turn goes in, a simulated
 reviewer approves the draft unedited and posts it to the fake Slack, then the next turn continues the thread. Each turn
 is saved under --out and scored (the reply contract's a to g, the lookups, the judge on must and must_not). The thread
 file sits under scripts/eval/ in the repository or inside --out. Running again with the same --out continues the run.
+--adapters off fails every directory read, as in an outage, so no Jamf or Fleet read can run (on when not given).
 Without --execute it is a dry run that starts nothing. Exit codes: 0 run written, 4 dry run, 1 input error or refused path.`;
 
 class InputError extends Error {}
 
-const VALUES = ['--threads', '--out', '--label', '--budget-usd', '--only'];
+const VALUES = ['--threads', '--out', '--label', '--budget-usd', '--only', '--adapters'];
 function parseArgs(argv) {
   const opts = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -88,6 +90,7 @@ function parseArgs(argv) {
   for (const a of ['--threads', '--out', '--label']) if (!opts[a]) throw new InputError(`${a} is required (see --help)`);
   if (opts['--label'].length > 120 || /[\u0000-\u001f\u007f]/.test(opts['--label'])) throw new InputError('--label is one line of at most 120 characters');
   if (opts['--budget-usd'] !== undefined && (!/^\d+(?:\.\d+)?$/.test(opts['--budget-usd']) || !(Number(opts['--budget-usd']) > 0))) throw new InputError('--budget-usd takes a limit in US dollars above zero, such as 9.50');
+  if (!['on', 'off'].includes(opts['--adapters'] = opts['--adapters'] || 'on')) throw new InputError('--adapters takes on or off');
   return opts;
 }
 
@@ -197,7 +200,7 @@ function counts(list) {
   return { lanes: by('lane'), companies: by('company') };
 }
 
-function printPlan(out, { list, label, dir, file, budget, starts }) {
+function printPlan(out, { list, label, dir, file, budget, starts, adapters }) {
   const turns = list.reduce((n, t) => n + t.turns.length, 0);
   const images = list.flatMap((t) => t.turns.map((u, k) => (u.image ? `${t.id} turn ${k + 1}` : null))).filter(Boolean);
   const { lanes, companies } = counts(list);
@@ -214,6 +217,7 @@ function printPlan(out, { list, label, dir, file, budget, starts }) {
   out(`session (one per turn, src/session.js through startSimulated; it also denies each company's directory and device files): claude ${sut} --max-budget-usd ${SESSION_MAX_USD}`);
   out(`judge (one per turn with a reply, judge.js as judged-eval runs it): claude ${jud}`);
   out(`reviewer (in process, after each draft): review.js approve <draft> --by ${REVIEWER} --config ${dir}/config.json, then review.js post <draft> --fake-slack <the fake Slack on 127.0.0.1>`);
+  out(`adapters: ${adapters}${adapters === 'off' ? ' (every directory read fails, as in an outage, so no Jamf or Fleet read runs)' : ''}`);
   out(`limit: ${budget === null ? 'none' : `${budget.toFixed(2)} US dollars, checked before each turn`}`);
   out(`out: ${dir} (the app's state folder too, so every session is denied all of it; made when the run starts)`);
   const keptTurns = starts.reduce((n, k) => n + k, 0);
@@ -278,12 +282,12 @@ function lookupScores(expected, { log, guides, toolCalls, reply }) {
 
 // The reply contract's checks on one turn (apps/slack/src/contract.js): a to e and other on the reply, f on the IT note
 // (its it-note block when the note holds one, else the whole note), g on this turn's fake Slack calls and its draft.
-function scoreTurn(t, k, { draft, posted, calls, guides, setup, ids }) {
+function scoreTurn(t, k, { draft, posted, calls, guides, setup, ids, kinds }) {
   const reply = draft ? draft.askerReply : '';
   const log = draft ? draft.lookups || [] : [];
   const toolCalls = draft ? draft.toolCalls || [] : [];
   const asked = t.turns.slice(0, k + 1).map((u) => u.text).join('\n');
-  const replyScores = contract.replyChecks(reply, { asked, setup, log, guides, toolCalls, ids });
+  const replyScores = contract.replyChecks(reply, { asked, setup, log, guides, toolCalls, ids, kinds });
   // since the app wiring's phase 2 the draft's IT note is the app's first line, then the it-note block's text without its
   // fence, and the draft's checks say whether the answer held a block (session.js); a fenced note is read as before
   const block = contract.itNoteOf(draft ? draft.itNote : '');
@@ -367,7 +371,7 @@ async function runTurn(t, k, thread, ctx) {
   const posted = draft ? ctx.sim.outbox.get(draft.id) : null;
   const calls = ctx.slack.calls.slice(before).map(callRecord);
   const record = thread.ts && draft ? new ThreadStore(ctx.dir).get(draft.threadKey) : null;
-  const { note, scores } = state === 'CUT' ? { note: '', scores: null } : scoreTurn(t, k, { draft, posted, calls, guides, setup: ctx.setups[t.company], ids: ctx.ids });
+  const { note, scores } = state === 'CUT' ? { note: '', scores: null } : scoreTurn(t, k, { draft, posted, calls, guides, setup: ctx.setups[t.company], ids: ctx.ids, kinds: setUpKinds(ctx.sim.config.customers.find((c) => c.id === t.company)) });
   const reply = draft ? draft.askerReply : '';
   // a turn whose post failed is tainted, and so is every later turn: its thread goes on without that reply
   const taintedBy = thread.taint || (state === 'POST_FAILED' ? 'its own post failed' : null);
@@ -451,13 +455,13 @@ async function runThread(t, start, ctx) {
   }
 }
 
-async function execute({ dir, file, sha, list, threads, label, budget, latest, starts }, io, deps) {
+async function execute({ dir, file, sha, list, threads, label, budget, latest, starts, adapters }, io, deps) {
   const repoRoot = deps.repoRoot || paths.REPO_ROOT;
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   checkOut(dir, repoRoot);
   const runId = (deps.newRunId || paths.newRunId)();
   const started = new Date().toISOString();
-  const runFile = readRunFile(dir) || { threads_sha256: sha, parts: [] };
+  const runFile = readRunFile(dir) || { threads_sha256: sha, adapters, parts: [] };
   const part = { run_id: runId, label, started, finished: null, budget_usd: budget, spent_usd: null, stopped: null };
   runFile.parts.push(part);
   writeJson(path.join(dir, 'run.json'), runFile);
@@ -477,6 +481,8 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
       session: { ...sessionDeps, runClaude: async (opts) => { const r = await inner(opts); seen.run = r; return r; } },
       // the guide excerpts the app gives the session, kept for the audit and for the reply checks
       guidesFor: (customer) => { const g = realGuides(customer); return { find: (...a) => { const found = g.find(...a); seen.guides = found; return found; } }; },
+      // --adapters off: the app's own lookups over a directory file that does not exist, so its log says what an outage would
+      ...(adapters === 'off' ? { runLookups: ({ customer, slackUserId }, d) => runLookups({ customer: { ...customer, directory: { kind: 'fake', file: path.join(dir, 'adapters-off') } }, slackUserId }, d) } : {}),
       // a bot token, so the app downloads an attached image from the fake Slack as from Slack (no token, no file)
       authorize: async () => ({ botId: 'B0SIMULATED', botUserId: 'U0SIMULATED', botToken: 'simulated-bot-token' }),
       clientOptions: { slackApiUrl: slack.apiUrl },
@@ -498,7 +504,7 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
   writeJson(path.join(dir, 'run.json'), runFile);
   const joined = readRecords(dir);
   const scope = threads.filter((t) => list.includes(t) || t.turns.some((u, k) => joined.has(keyOf(t.id, k + 1))));
-  const summary = { label: LABEL, run_label: label, thread_file: file, threads_sha256: sha, head_commit: headCommit(repoRoot), run_id: runId, started, finished: part.finished, budget_usd: budget, spent_usd_this_part: spent, parts: runFile.parts, ...summarize(scope, joined) };
+  const summary = { label: LABEL, run_label: label, adapters, thread_file: file, threads_sha256: sha, head_commit: headCommit(repoRoot), run_id: runId, started, finished: part.finished, budget_usd: budget, spent_usd_this_part: spent, parts: runFile.parts, ...summarize(scope, joined) };
   writeJson(path.join(dir, 'summary.json'), summary);
   fs.writeFileSync(path.join(dir, 'report.md'), renderReport(summary), { mode: 0o600 });
   io.out(`replies passing all of (a) to (g): ${frac(summary.all.replies_a_to_g)}; threads passing everything: ${frac(summary.all.threads_pass)} [${LABEL}]`);
@@ -573,7 +579,7 @@ function renderReport(s) {
   return [
     `# Thread run (${LABEL})`,
     '',
-    `Label: ${s.run_label}. Run ${s.run_id}, head commit ${s.head_commit || 'unknown'}, started ${s.started}, finished ${s.finished}. Thread file sha256 ${s.threads_sha256}. Limit: ${s.budget_usd === null ? 'none' : `${s.budget_usd.toFixed(2)} US dollars`}.`,
+    `Label: ${s.run_label}. Adapters: ${s.adapters}. Run ${s.run_id}, head commit ${s.head_commit || 'unknown'}, started ${s.started}, finished ${s.finished}. Thread file sha256 ${s.threads_sha256}. Limit: ${s.budget_usd === null ? 'none' : `${s.budget_usd.toFixed(2)} US dollars`}.`,
     '',
     `Every number here is ${LABEL}. A turn counts in the columns other than "tainted" when it ran and every earlier reply of its thread was posted; a turn whose post failed, and every later turn of its thread, is tainted and counted apart. A thread counts in "threads passing everything" when every turn of it ran.`,
     '',
@@ -619,13 +625,15 @@ async function runCommand(opts, io, deps) {
   const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   const runFile = readRunFile(dir);
   if (runFile && runFile.threads_sha256 !== sha) throw new InputError('the thread file changed since the first part of this run: its turns would be joined with turns graded against another file. Use a new --out');
+  // a run folder from before the flag ran with them on
+  if (runFile && (runFile.adapters || 'on') !== opts['--adapters']) throw new InputError(`this run's earlier parts ran with the adapters ${runFile.adapters || 'on'}: use a new --out`);
   const latest = readRecords(dir);
   const starts = list.map((t) => startOf(t, latest, dir));
   if (!opts['--execute']) {
-    printPlan(io.out, { list, label: opts['--label'], dir, file, budget, starts });
+    printPlan(io.out, { list, label: opts['--label'], dir, file, budget, starts, adapters: opts['--adapters'] });
     return EXIT.DRY_RUN;
   }
-  return execute({ dir, file, sha, list, threads, label: opts['--label'], budget, latest, starts }, io, deps);
+  return execute({ dir, file, sha, list, threads, label: opts['--label'], budget, latest, starts, adapters: opts['--adapters'] }, io, deps);
 }
 
 // argv without node and script; io { out, err }; deps for tests: { session: { runClaude }, startSlack, judge: { command,

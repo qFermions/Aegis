@@ -1,0 +1,13 @@
+CAUGHT: the scorer leaves out the set-up kinds (the runner as it was)
+    the runner scores a reply as the app does: the same problems for each letter, (d3)'s set-up lookups that did
+CAUGHT: --adapters off is read and not wired
+    --adapters off: the directory read fails and no device is read; a reply that says it could not check passes 
+CAUGHT: --adapters off empties the lookups log
+    --adapters off: the directory read fails and no device is read; a reply that says it could not check passes 
+CAUGHT: the report does not say the adapters were off
+    --adapters off: the directory read fails and no device is read; a reply that says it could not check passes 
+CAUGHT: a run folder of the other setting is joined
+    running again with the adapters set the other way is refused; with them on, the laptop is read
+CAUGHT: any value of --adapters is taken
+    arguments: each value once, the required ones given, the budget a positive number
+missed 0 of 6; run.js restored: true

@@ -127,6 +127,7 @@ test('arguments: each value once, the required ones given, the budget a positive
     [['--threads', DEV, '--out', out, '--label', 'x', '--label', 'y'], /given twice/],
     [['--threads', DEV, '--out', out, '--label', 'x', '--budget-usd', '0'], /--budget-usd/],
     [['--threads', DEV, '--out', out, '--label', 'x', '--bogus'], /unknown argument --bogus/],
+    [['--threads', DEV, '--out', out, '--label', 'x', '--adapters', 'none'], /--adapters takes on or off/],
   ]) {
     const o = io();
     assert.equal(await run.main(args, o, inert().deps), 1, args.join(' '));
@@ -137,9 +138,9 @@ test('arguments: each value once, the required ones given, the budget a positive
 // ── Part 2: turns end to end ────────────────────────────────────────────────────────────────────────────────────────
 const { Outbox } = require('../../../apps/slack/src/outbox.js');
 
-const R1 = "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac.";
-const R2 = "Thank you: a full disk explains the red crosses, and IT will help you free space safely. I checked the directory again and read your company's guide on shared files, which lists a full disk as a usual cause. You did the right thing to read the cloud icon. What is confirmed is the message the icon shows; how much space each folder uses is not confirmed yet. Please do not delete files from the OneDrive folder itself, as that removes them for the team too. The IT team picks this up next and will reply in this thread. Meanwhile you can empty the Downloads folder and the Trash on the Mac, which are safe to clear, and then look at the cloud icon again.";
-const R_UNKNOWN = "I could not find you in the directory, so IT will set up your access with you before anything else. I checked the directory and it has no account for you yet, and I read your company's guide on signing in. You did the right thing to ask in this channel. What is confirmed is that the directory has no record of you; why is not confirmed yet. One thing would help: tell us your start date. The IT team picks this up next and will reply here in this thread. Meanwhile please do not share a password or code in this channel, and use the guest network if you need to get online. IT will confirm here once your account exists and you can sign in.";
+const R1 = "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac.";
+const R2 = "Thank you: a full disk explains the red crosses, and IT will help you free space safely. I checked the directory again and read your company's guide on shared files, which lists a full disk as a usual cause. I could not check your device records in Jamf or Fleet. You did the right thing to read the cloud icon. What is confirmed is the message the icon shows; how much space each folder uses is not confirmed yet. Please do not delete files from the OneDrive folder itself, as that removes them for the team too. The IT team picks this up next and will reply in this thread. Meanwhile you can empty the Downloads folder and the Trash on the Mac, which are safe to clear, and then look at the cloud icon again.";
+const R_UNKNOWN = "I could not find you in the directory, so IT will set up your access with you before anything else. I checked the directory and it has no account for you yet, and I read your company's guide on signing in. I could not check your device records in Jamf or Fleet. You did the right thing to ask in this channel. What is confirmed is that the directory has no record of you; why is not confirmed yet. One thing would help: tell us your start date. The IT team picks this up next and will reply here in this thread. Meanwhile please do not share a password or code in this channel, and use the guest network if you need to get online. IT will confirm here once your account exists and you can sign in.";
 
 const TURN = (text, extra = {}) => ({ text, class: 'DIAGNOSTIC', expected: { mode: 'fix-card', first_move: 'Have the asker read the reason the sync app shows.', must: ['The reply asks the asker to read the reason the sync app shows.'], must_not: ['Tells the asker to delete files.'], escalate: 'no', change_class: 'none', read_back: '', lookups: ['directory', 'guide'] }, ...extra });
 const THREAD = (id, turns, extra = {}) => ({ id, lane: 'helpdesk', company: 'demo-company', asker: 'UDMS04', platform: 'microsoft', capability: 'it-support', probe: '', scenario: 'onedrive sync stuck', kinds: ['vague-first'], turns, notes: '', ...extra });
@@ -454,4 +455,53 @@ test('running again after the thread file changed is refused', async (t) => {
   const o2 = io();
   assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'b', '--execute'], o2, inert().deps), 1);
   assert.match(o2.errText(), /the thread file changed since the first part of this run/);
+});
+
+// UDMS01 holds a laptop the directory lists, so with the adapters on the fake MDM is called
+const LAPTOP = (turns) => THREAD('th-laptop', turns, { asker: 'UDMS01' });
+const R_OFF = "Your OneDrive files are not syncing yet, and IT will look at it with you. I could not check the directory, Jamf or Fleet just now, so nothing about your account or laptop is confirmed. I read your company's guide on shared files. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread.";
+
+test("the runner scores a reply as the app does: the same problems for each letter, (d3)'s set-up lookups that did not run among them", async (t) => {
+  // catches: a scorer that leaves out an input the app's own checks get (the kinds the company has set up), so a reply that
+  // never says Jamf and Fleet were not checked passes (d) in the run and fails it in the app
+  const s = setup(t, [THREAD('th-kinds', [TURN('my onedrive files have red crosses on them')])]);
+  const silent = R1.replace(/ I could not check [^.]*\./, '');
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'kinds', '--execute'], o, { session: { runClaude: replySession([silent]) }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  const r = turnRecord(s.out, 'th-kinds', 1);
+  const [draft] = new Outbox(s.out).list();
+  for (const letter of ['a', 'b', 'c', 'd', 'e', 'other']) assert.deepEqual(r.scores.reply[letter], draft.checks[letter], letter);
+  assert.deepEqual(r.scores.reply.d, ['jamf', 'fleet'].map((k) => `does not say it could not check the ${k} lookup, which did not run`));
+});
+
+test('--adapters off: the directory read fails and no device is read; a reply that says it could not check passes (d), one that claims a lookup fails it, and the run says its adapters were off', async (t) => {
+  // catches: a flag that is read and not wired (the lookups still run), one that empties the log (no read to say could not
+  // be checked), and one that leaves the report looking like a run with the adapters on
+  const s = setup(t, [LAPTOP([TURN('my onedrive files have red crosses on them'), TURN('the cloud icon says the disk is full')])]);
+  const session = replySession([R_OFF, R2]);
+  const o = io();
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'off', '--adapters', 'off', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge }), 0, o.errText());
+  for (const k of [1, 2]) {
+    const r = turnRecord(s.out, 'th-laptop', k);
+    assert.deepEqual(r.audit.lookups.map((e) => [e.kind, e.ok, e.found]), [['directory', false, null]]);
+    assert.deepEqual(r.audit.mdm_calls, []);
+    assert.deepEqual(r.scores.lookups.expected_not_ran, ['directory']);
+  }
+  assert.match(session.calls[0].prompt, /the directory: could not be checked/);
+  assert.deepEqual(turnRecord(s.out, 'th-laptop', 1).scores.reply.d, []);
+  assert.ok(turnRecord(s.out, 'th-laptop', 2).scores.reply.d.some((p) => /directory/.test(p)), 'R2 says it checked the directory');
+  assert.equal(summaryOf(s.out).adapters, 'off');
+  assert.match(fs.readFileSync(path.join(s.out, 'report.md'), 'utf8'), /Adapters: off/);
+});
+
+test('running again with the adapters set the other way is refused; with them on, the laptop is read', async (t) => {
+  // catches: a runner that joins turns run with the adapters off to turns run with them on
+  const s = setup(t, [LAPTOP([TURN('my onedrive files have red crosses on them')])]);
+  const go = (extra, deps) => { const o = io(); return run.main(['--threads', s.file, '--out', s.out, '--label', 'x', ...extra, '--execute'], o, deps).then((code) => ({ code, err: o.errText() })); };
+  const first = await go([], { session: { runClaude: replySession([R1]) }, startSlack: async () => memorySlack(), judge: s.judge });
+  assert.equal(first.code, 0, first.err);
+  assert.ok(turnRecord(s.out, 'th-laptop', 1).audit.mdm_calls.length > 0);
+  const other = await go(['--adapters', 'off'], inert().deps);
+  assert.equal(other.code, 1);
+  assert.match(other.err, /adapters on.*use a new --out/i);
 });

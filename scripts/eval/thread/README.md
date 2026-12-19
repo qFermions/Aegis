@@ -8,7 +8,8 @@ against a fake Slack. It saves what each turn produced and scores it. Every numb
 
 ```
 node scripts/eval/thread/run.js --threads scripts/eval/thread/dev-threads.jsonl \
-  --out <a folder of its own outside the repository> --label "<text>" [--budget-usd N] [--only <thread id,...>] [--execute]
+  --out <a folder of its own outside the repository> --label "<text>" [--budget-usd N] [--only <thread id,...>] \
+  [--adapters on|off] [--execute]
 ```
 
 - Without `--execute` it is a dry run: it prints the plan (threads, turns, lanes, companies, image turns, the session
@@ -16,6 +17,8 @@ node scripts/eval/thread/run.js --threads scripts/eval/thread/dev-threads.jsonl 
   Exit 4.
 - With `--execute` it runs, writes `summary.json` and `report.md` in `--out`, and exits 0. Exit 1 is an input error or
   a refused path.
+- `--adapters off` runs the threads as in an outage: every directory read fails, so no device serial is known and no Jamf or
+  Fleet read runs. The reply must then say it could not check them. The guides and the session's own tools stay on.
 - To resume or add to a run, run the same command again with the same `--out` (see "Running again").
 
 ## Where things live, and why
@@ -27,7 +30,7 @@ node scripts/eval/thread/run.js --threads scripts/eval/thread/dev-threads.jsonl 
   must be under the repository's `scripts/eval/` (a read-deny rule of every sealed session) or inside `--out`. Any
   other place is refused, both the path as given and the file a link points to, with a message to copy it into `--out`.
 - `run.json` in `--out` records the thread file's sha256 and every part. A later part over a changed thread file is
-  refused: use a new `--out`.
+  refused: use a new `--out`. So is a part with `--adapters` set the other way.
 
 ## What one turn does
 
@@ -49,7 +52,8 @@ turn wins.
 
 ## Scores
 
-- Reply (a) to (e) and other: `contract.replyChecks`. IT note (f): `contract.itNoteChecks`. Outbox (g):
+- Reply (a) to (e) and other: `contract.replyChecks`, given the same inputs as the app gives it, the lookup kinds the
+  company has set up among them. IT note (f): `contract.itNoteChecks`. Outbox (g):
   `contract.outboxChecks` over the fake Slack calls.
 - Lookups: expected (from the thread file), ran (an ok app lookup, guide excerpts given, or a tool call that did not
   fail), named in the reply, expected and not run, and ran and not named.

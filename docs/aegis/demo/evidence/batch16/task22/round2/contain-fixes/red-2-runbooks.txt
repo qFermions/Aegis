@@ -1,0 +1,81 @@
+$ node --test scripts/containment-order.test.js   (at e04d85ae, group 2, before the two runbooks are changed)
+TAP version 13
+# Subtest: tree 4, the method and the safe changes close the way in before they end the sessions
+ok 1 - tree 4, the method and the safe changes close the way in before they end the sessions
+  ---
+  duration_ms: 1.017708
+  type: 'test'
+  ...
+# Subtest: every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+ok 2 - every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+  ---
+  duration_ms: 2.070875
+  type: 'test'
+  ...
+# Subtest: no sentence of the security knowledge or of a runbook puts the session end before the reset
+ok 3 - no sentence of the security knowledge or of a runbook puts the session end before the reset
+  ---
+  duration_ms: 17.352875
+  type: 'test'
+  ...
+# Subtest: a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+ok 4 - a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+  ---
+  duration_ms: 0.250417
+  type: 'test'
+  ...
+# Subtest: IR-01 puts the password reset before the session end and before its gate
+ok 5 - IR-01 puts the password reset before the session end and before its gate
+  ---
+  duration_ms: 0.113583
+  type: 'test'
+  ...
+# Subtest: a line about an attacker or a triage step says how the way in is closed before it ends a session
+not ok 6 - a line about an attacker or a triage step says how the way in is closed before it ends a session
+  ---
+  duration_ms: 10.338875
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:147:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '.claude/commands/gws-password-reset.md line 188: - **Cookie reset under SSO:** the Okta session may still let the user (or the attacker) straight back in <U+2014> end the Okta session first.',
+    +   '.claude/commands/okta-user-lifecycle.md line 162: **Purpose:** sign the user out everywhere (lost device, leave of absence, or as a triage step).'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '.claude/commands/gws-password-reset.md line 188: - **Cookie reset under SSO:** the Okta session may still let the user (or the attacker) straight back in <U+2014> end the Okta session first.'
+    1: '.claude/commands/okta-user-lifecycle.md line 162: **Purpose:** sign the user out everywhere (lost device, leave of absence, or as a triage step).'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:149:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+ok 7 - the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+  ---
+  duration_ms: 0.089208
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63.61525
+exit 1

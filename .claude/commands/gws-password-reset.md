@@ -59,7 +59,7 @@ gam info user "[USER@DOMAIN.COM]"   # prints status, OU, suspension and 2SV enro
 Write the current time (UTC, ISO 8601) in the ticket as `[NOT_BEFORE]` just before the change.
 
 **User check:** ask the user to sign in once more in a private browser window, typing the password by hand: a browser or password manager that still holds an old password is stale state, not a forgotten password.
-
+**One case only: a takeover worked from `/identity-compromise` Phase B.** There the new password goes to nobody and stays in the password manager, security has been told and the ticket says so, and the identity check comes before the hand-over, not before the reset. Every other reset, however urgent, waits for the identity check.
 <!-- SAFETY GATE [gws-password-reset-password-portal] -->
 - **Target:** [USER@DOMAIN.COM]
 - **Effect:** reset the user's Google Workspace password to a temporary value; the user must change it at the next sign-in
@@ -185,7 +185,7 @@ gam info user "[USER@DOMAIN.COM]"
 
 - **Social engineering is the threat model of this ticket.** A reset without an identity check hands the account to whoever asked.
 - **Under Okta SSO the Google password is not what the user types.** Reset the Okta password in the Okta procedure; resetting here changes nothing for the SSO sign-in, and with password push on it is overwritten when the user signs in to Okta.
-- **Cookie reset under SSO:** the Okta session may still let the user (or the attacker) straight back in — end the Okta session first.
+- **Cookie reset under SSO:** the Okta session may still let the user straight back in, so it ends before the cookies are reset. When an attacker may be the one signed in, close the way in at Okta first: reset the Okta password or suspend the Okta user, then end the Okta session, then reset the cookies (`/identity-compromise`, Phases B and C).
 - **The temporary password never goes into Jira.** Hand it over out of band; the user must change it at next sign-in.
 - Suspected compromise (sign-ins from elsewhere, forwarding rules, app passwords) is a security-alert ticket, not a plain reset — the reset is step one of that triage, not its end.
 

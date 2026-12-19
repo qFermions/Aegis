@@ -1,0 +1,7 @@
+staged for commit "preflight-test" on wip/b16-fr3-contain at parent 0b628d7d:
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/red-4-preflight.txt
+M	scripts/eval/judged/preflight.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

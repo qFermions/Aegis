@@ -21,6 +21,9 @@ Detection and evidence collection are read-only. Every containment, credential, 
 > **PREVIEW ONLY [ir-account-block]:** Capture alert/sign-in evidence, resolve `OnPremisesSyncEnabled`, and route `[UPN]` to `/security-alert-triage`. Synchronized identities require authoritative AD disable plus a separately confirmed cloud propagation-gap block; cloud-only identities use the cloud-only gate. This playbook cannot block either path.
 
 1. **Prepare source-authoritative sign-in containment immediately** in `/security-alert-triage`
+> **PREVIEW ONLY [ir-password-reset]:** Resolve whether `[UPN]` is synchronized from on-premises AD or is cloud-only, then route the exact identity to `/password-reset`. This incident playbook cannot reset a password; a cloud portal reset is never the authority path for a synchronized identity.
+2. **Prepare the authoritative password reset** with a random temporary value and force-change behavior in `/password-reset`. The value goes to nobody yet. Step 1 or this step closes the way in; whoever holds the old password signs straight back in until one of them is done
+
 <!-- SAFETY GATE [ir-session-revoke] -->
 - **Target:** [UPN]
 - **Effect:** invalidate Entra refresh tokens and browser session cookies after propagation
@@ -30,10 +33,8 @@ Detection and evidence collection are read-only. Every containment, credential, 
 - **Failure behavior:** Empty, declined, `yes`, or any other response means stop; no change is made.
 **PORTAL ACTION [ir-session-revoke]:** From the user's **Overview** action bar, only the exact match authorizes Revoke sessions for `[UPN]`; verify after propagation.
 
-2. **Request Entra session revocation**
+3. **Request Entra session revocation** only after the block (step 1) or the reset (step 2) has been run and read back; a step that is only prepared does not count
    - Entra → Users → [UPN] → Revoke sessions
-> **PREVIEW ONLY [ir-password-reset]:** Resolve whether `[UPN]` is synchronized from on-premises AD or is cloud-only, then route the exact identity to `/password-reset`. This incident playbook cannot reset a password; a cloud portal reset is never the authority path for a synchronized identity.
-3. **Prepare the authoritative password reset** with a random temporary value and force-change behavior in `/password-reset`
 
 ### Eradicate
 <!-- SAFETY GATE [ir-clear-mfa] -->
@@ -215,7 +216,7 @@ Ticket: [JIRA-###]
 1. **Isolate the device** from the network if Defender for Endpoint is licensed
    - security.microsoft.com → Endpoints → Devices → [DEVICE_NAME] → Isolate device
 2. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.
+3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 2, or a password reset through `/password-reset`, has been run and read back; verify after propagation.
 4. **Identify blast radius** — which shares/OneDrive folders were mapped at time of infection?
 
 ### Eradicate
@@ -279,7 +280,7 @@ Ticket: [JIRA-###]
 2. **Remove unauthorized assignments**
    - Entra → Roles & admins → [role] → Assignments → remove unauthorized entry
 3. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.
+4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 3, or a password reset through `/password-reset`, has been run and read back; verify after propagation.
 
 ### Eradicate
 5. **Audit Conditional Access changes** — Entra ID → Monitoring & health → Audit logs → filter by CA

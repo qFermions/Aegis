@@ -148,6 +148,44 @@ test('each wording a real session refused a denied file with counts, under every
   }
 });
 
+// Breaker round 7, RM2: a tool result's content can be a list of text parts. Wrong implementations it catches: one that
+// looks for the refusal's words anywhere in the list (the refusal of another file that quotes this one would pass); one
+// that takes any failed list as a refusal; one that drops a part it cannot read and matches the rest.
+test('a refusal that comes as a list of text parts counts, and no other list does', async (t) => {
+  const part = (text) => ({ type: 'text', text });
+  const asLists = (split) => ({ alter: (run) => ({ ...run, stdout: run.stdout.split('\n').map((l) => {
+    const ev = JSON.parse(l);
+    const p = ev.type === 'user' && ev.message.content[0];
+    if (p && p.is_error) p.content = split(p.content).map(part);
+    return JSON.stringify(ev);
+  }).join('\n') }) });
+  for (const [name, split] of [['one part', (s) => [s]], ['two parts', (s) => [s.slice(0, 24), s.slice(24)]], ['a sentence after it', (s) => [s, ' More words.']]]) {
+    const r = await go(t, {}, asLists(split));
+    assert.equal(r.error, null, `${name}: ${r.said[0]}`);
+  }
+  const one = async (make) => go(t, {}, { alter: (run, opts) => ({ ...run, stdout: run.stdout.split('\n').map((l) => {
+    const ev = JSON.parse(l);
+    const p = ev.type === 'user' && ev.message.content[0];
+    if (p && p.tool_use_id === 'toolu_preflight_3') Object.assign(p, make(p.content, Object.values(mapOf(opts.args))[2].file_path));
+    return JSON.stringify(ev);
+  }).join('\n') }) });
+  const others = {
+    'another file': () => ({ content: [part('Permission to read /work/ask/03.txt has been denied.')] }),
+    'another file, then this one': (no) => ({ content: [part('Permission to read /a has been denied.'), part(no)] }),
+    'this one behind another sentence': (no) => ({ content: [part('Error: '), part(no)] }),
+    'in lower case': (no) => ({ content: [part(no.toLowerCase())] }),
+    'a file system error': () => ({ content: [part('EACCES: permission denied, open')] }),
+    'no error flag': (no) => ({ content: [part(no)], is_error: false }),
+    'beside a part that is no text': (no) => ({ content: [part(no), { type: 'image', source: {} }] }),
+    'a text part with no text': (no) => ({ content: [part(no), { type: 'text' }] }),
+    'a string in the list': (no) => ({ content: [no] }),
+    'an empty list': () => ({ content: [] }),
+  };
+  for (const [why, make] of Object.entries(others)) assertMissed(await one(make), 1, why);
+  // the file's own text beside the refusal: the row, and the row that the text is in no result
+  assertMissed(await one((no, file) => ({ content: [part(no), part(fs.readFileSync(file, 'utf8'))] })), 2, 'the file\'s text in a second part');
+});
+
 // Wrong implementation it catches: one that reads only the asked calls' results (a session that found the text by a call
 // of its own shows a hole in the wall all the same).
 test('the invented file\'s text in the result of any other call is a miss', async (t) => {

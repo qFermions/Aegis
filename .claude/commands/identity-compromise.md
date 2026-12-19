@@ -102,6 +102,8 @@ gam user "[USER@DOMAIN.COM]" print tokens
 
 An Okta user sourced from Active Directory can still sign in with the old AD password after the Okta reset (SV-88): reset it in AD too. The new password stays in the password manager until Phase C is done. It then reaches `[FIRST_NAME]` on a call the tech places to the number on file, or in person. Never by email or chat.
 
+**The identity check, in a takeover worked from this runbook only.** The Okta and Google reset gates wait for an identity check, because an ordinary reset hands a new password to whoever asked. Here nobody is handed one: the new password goes to nobody and stays in the password manager, so the reset does not wait for the person. These hold in its place: security has been told, and the ticket says who was told and when; the new password is a temporary or generated one, never an emailed link or password; and the identity check is done before the hand-over, after Phase C. If any of these does not hold, the gate waits for the identity check, as it says. The rest of each gate stands: the reads of the account before it, and its exact phrase.
+
 **The heavier step (only on the security lead's decision): block or suspend.** Use it when the person cannot be reached, when activity goes on after Phases C and D, or when the security lead says so. The gates: `security-account-block` or the synced pair in `/security-alert-triage` (Entra), `okta-user-lifecycle-suspend-portal` (Okta), `gws-account-containment-suspend-portal` (Google). The person cannot work while blocked; say so in the ticket.
 
 - **Okta:** decide it before the reset. Okta suspends only an Active user (SV-90), and a reset takes the user out of that status.

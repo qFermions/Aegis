@@ -759,3 +759,28 @@ test('(d1) breaker r7 RQ10: each wording the request offers for the session\'s o
     for (const toolCalls of [[], [call(tool, true)]]) assert.ok(replyChecks(reply, ctx({ toolCalls })).d.length, `${words} ${what}, with no call that worked`);
   }
 });
+
+// Breaker round 7, RQ1, RQ4 and RQ7. Wrong implementations they catch: a request that asks for the note's next step with no
+// words for a takeover, whose next step is a reset no reply may announce; a sentence offered there that the checks refuse;
+// the checks loosened instead, so "IT will reset your password" passes; the visitor rule kept to an asker the directory does
+// not know, when nobody could look; and "the same action by another person" asked for with a suspicious link or file. The
+// contract says the same as the request.
+test('breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused', () => {
+  const who = SLACK_REQUEST.split('\n').find((l) => l.startsWith('- Who picks this up'));
+  const [, offered] = /takeover[^"]*"(IT will [^"]+)"/.exec(who) || [];
+  assert.ok(offered, who);
+  assert.ok(CONTRACT.replace(/\s+/g, ' ').includes(`"${offered}`), 'the contract gives it too');
+  const reply = (step) => `Someone else may be using your account, so stop using it now and do not answer the caller. Telling us straight away was right. My checks for you covered Jamf, Fleet and the directory. I have not confirmed what they opened. ${step}`;
+  assert.deepEqual(replyChecks(reply(`${offered}.`), { asked: 'x', ...FOUND }), CLEAN);
+  for (const s of ['IT will reset your password.', 'We will block your account.']) assert.ok(replyChecks(reply(s), { asked: 'x', ...FOUND }).other.length, s);
+});
+test('breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read', () => {
+  const visitor = SLACK_REQUEST.split('\n').find((l) => l.includes('only what a visitor may do'));
+  assert.match(visitor, /directory does not know the asker or could not be read/);
+  assert.match(visitor, /asks IT to confirm who they are/);
+  const plain = CONTRACT.replace(/\s+/g, ' ');
+  for (const s of ['asker the directory does not know, or for whom it could not be read: only what a visitor may do', 'When the directory does not know the asker, or could not be read, the note first asks IT to confirm who they are']) assert.ok(plain.includes(s), s);
+});
+test('breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in', () => {
+  for (const text of [SLACK_REQUEST.split('\n').find((l) => l.startsWith('- Smallest check')), /The smallest check is a test [^]*?(?=\n- )/.exec(CONTRACT)[0].replace(/\s+/g, ' ')]) assert.match(text, /never (?:with )?a suspicious link, file or sign-in/);
+});

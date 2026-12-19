@@ -194,13 +194,16 @@ async function runTurn(input, deps = {}) {
     const endedAt = Date.now();
     const answered = now();
     const turn = backends.summarizeTurn(backends.parseStream(run.stdout), run);
-    const toolCalls = callsIn(run.stdout);
+    const state = shapeFile && shapeCheck.readShapeState(shapeFile);
+    let toolCalls = callsIn(run.stdout);
     let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
     // a session cut after a send still has the last complete answer the hook read (as ask-aegis.js)
     const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: shapeCheck.cutReason(turn) });
     if (recovered) {
       turn.answer = recovered.answer;
       shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+      // held to the calls made before it: the ones its send-back asked for came after it (breaker SB5, SB6)
+      toolCalls = callsIn(run.stdout.slice(0, state.reads.at(-1)));
     }
     if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls, marks: { answered, checked: null } });
 
@@ -213,7 +216,7 @@ async function runTurn(input, deps = {}) {
     problems.push(...lookupClaimProblems(turn.answer, given.log).map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
-    const sendBack = sendBackRecord({ state: shapeFile && shapeCheck.readShapeState(shapeFile), shapeLeft: shaped.shape.left, reply, checks });
+    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks });
     return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);

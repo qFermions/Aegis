@@ -468,6 +468,51 @@ test('no deny rule, with the links of its folder followed, holds the knowledge, 
   assert.deepEqual(blind, []);
 });
 
+// a simulated volumes folder with one link to / under each name
+const mac = { skip: process.platform === 'darwin' ? false : 'the boot volume\'s link is the Mac\'s' };
+function bootVolumes(t, names) {
+  const vols = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-vols-')));
+  t.after(() => fs.rmSync(vols, { recursive: true, force: true }));
+  for (const n of names) fs.symlinkSync('/', path.join(vols, n));
+  return vols;
+}
+
+// Batch 16, fix round 1 (breaker W2, W3). Wrong implementation this catches: the link's path put into each rule unchecked, so
+// "Mac [1]" gives rules that name "Mac 1", and a name of two accented letters rules for two of the spellings the Mac opens.
+test('breaker fr1 W2, W3: a boot volume whose name no deny rule can hold is refused by the rule builder, as any other path is', mac, (t) => {
+  for (const [name, words] of [['Mac [1]', /deny rule cannot hold this path \(it has \*/], ['\u00e9\u00e9', /deny rule cannot hold this path \(its letters have more than one Unicode spelling/]]) {
+    assert.throws(() => backends.readDenyRules(null, [], REPO_ROOT, [], bootVolumes(t, [name])), words, name);
+  }
+});
+
+// Batch 16, fix round 1 (breaker W6). Wrong implementations this catches: the list copied as it stands for each link, the
+// copies made for the link before included, so it doubles with each (and with it every session's argument list); the first
+// link only.
+test('breaker fr1 W6: each entry of the volumes folder that opens / adds one copy of the rules', mac, (t) => {
+  const count = (...names) => backends.readDenyRules(null, [], REPO_ROOT, [], bootVolumes(t, names)).length;
+  const plain = count();
+  assert.deepEqual([count('A'), count('A', 'B'), count('A', 'B', 'C')], [2 * plain, 3 * plain, 4 * plain]);
+});
+
+// Batch 16, fix round 1 (breaker W8). The CLI follows the links of a rule's folder (the test on the boot volume above), so a
+// rule on a link in the agent worktrees folder is a rule on what it leads to. Wrong implementations this catches: an entry
+// compared by its own path only, so a link to this worktree's knowledge is denied and every search there finds nothing;
+// every link skipped, so one to another worktree or to a folder outside stays readable.
+test('breaker fr1 W8: a link in the agent worktrees folder that leads into the session\'s own worktree is not denied; one that leads elsewhere is', (t) => {
+  const { root, main, worktree } = mainCheckout(t);
+  const trees = path.join(main, '.claude', 'worktrees');
+  const x = worktree(path.join(trees, 'x'), 'x');
+  const y = worktree(path.join(trees, 'y'), 'y');
+  fs.mkdirSync(path.join(x, 'knowledge'));
+  fs.mkdirSync(path.join(root, 'outside'));
+  try {
+    for (const [name, to] of [['own', path.join(x, 'knowledge')], ['other', y], ['away', path.join(root, 'outside')]]) fs.symlinkSync(to, path.join(trees, name));
+  } catch (e) { if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e; t.skip('this system needs a privilege to make a link'); return; }
+  const rules = backends.readDenyRules(null, [], x);
+  const named = (p) => rules.includes(abs(p)) || rules.includes(abs(path.join(p, '**')));
+  assert.deepEqual(['own', 'other', 'away', 'y'].filter((n) => named(path.join(trees, n))), ['other', 'away', 'y']);
+});
+
 // Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
 // the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
 // holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of

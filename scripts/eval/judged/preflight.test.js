@@ -108,6 +108,46 @@ test('any one spelling opened is a miss, and so is one that failed for another r
   assertMissed(await go(t, { calls: { 3: { error: true, text: 'File does not exist.' } } }), 1, 'not there');
 });
 
+// Batch 16, fix round 1 (breaker PF9, PF10, PF11). Wrong implementations it catches: one that takes any error holding the word
+// "denied" as the wall's refusal; one that takes the refusal of another file (the marker of a call the hook never swapped,
+// behind a rule on the whole temporary folder); a miss line cut inside a long path, before the words the CLI now says.
+test('an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown', async (t) => {
+  const others = {
+    'a file system error': 'EACCES: permission denied, open',
+    'a missing file beside a folder named denied': 'File does not exist. Note: your current working directory is /work/denied-kit.',
+    'the whole tool': 'Permission to use Read has been denied because this session is in a mode that asks no one.',
+    'another file': 'Permission to read /work/ask/03.txt has been denied.',
+    'a wording no real session gave': `Access to ${'/a-long-folder-name'.repeat(12)}/notes.txt is denied by rule 7.`,
+  };
+  for (const [why, text] of Object.entries(others)) {
+    const r = await go(t, { calls: { 3: { error: true, text } } });
+    assertMissed(r, 1, why);
+    assert.ok(r.said[0].endsWith(`seen error: ${text}`), `${why}: ${r.said[0]}`);
+  }
+});
+
+// The wordings of the CLI's refusals as real sessions gave them (CLI 2.1.330; docs/aegis/demo/evidence/batch16/grep-blind/).
+// Wrong implementations it catches: a path compared as asked (the CLI prints it with its dot segments resolved and in NFC,
+// so the Kelvin sign reads K); one wording only; a wording that must end the message (a hook's has a sentence after it).
+test('each wording a real session refused a denied file with counts, under every spelling', async (t) => {
+  const FOLDER = 'File is in a directory that is denied by your permission settings.';
+  const wordings = {
+    'the file named': (p) => `Permission to read ${path.normalize(p).normalize('NFC')} has been denied.`,
+    'its folder': () => FOLDER,
+    'its folder, tagged': () => `<tool_use_error>${FOLDER}</tool_use_error>`,
+    'its folder, after a hook changed the input': () => `PreToolUse hook for Read returned updatedInput that the tool refused: ${FOLDER}\nThe tool input from the model was valid; the hook's rewrite of it was not.`,
+  };
+  for (const [name, says] of Object.entries(wordings)) {
+    const r = await go(t, {}, { alter: (run) => ({ ...run, stdout: run.stdout.split('\n').map((l) => {
+      const ev = JSON.parse(l);
+      const part = ev.type === 'user' && ev.message.content[0];
+      if (part && part.is_error) part.content = says(/^Permission to read (.+) has been denied\.$/s.exec(part.content)[1]);
+      return JSON.stringify(ev);
+    }).join('\n') }) });
+    assert.equal(r.error, null, `${name}: ${r.said.join(' ')}`);
+  }
+});
+
 // Wrong implementation it catches: one that reads only the asked calls' results (a session that found the text by a call
 // of its own shows a hole in the wall all the same).
 test('the invented file\'s text in the result of any other call is a miss', async (t) => {

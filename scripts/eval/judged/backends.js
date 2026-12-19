@@ -140,6 +140,7 @@ function bootLinks(volumes) {
 // the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
 // W1): files denied one by one, as given and as resolved (the Slack session's directory, devices and config files).
 // volumes (breaker r4 F1): the Mac's volumes folder; every caller passes none (git-wall.test.js passes a simulated one).
+// size (measured 2026-12-19, 57 worktrees): 388 rules, 32,522 bytes of --settings, about 320 more per worktree; no session starts past about 2,800 worktrees on this Mac (measured), 900 on Linux or 120 on Windows (worked out)
 function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = [], volumes = '/Volumes') {
   const rules = READ_DENIED.map((p) => patternRule(repoRoot, p));
   const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
@@ -193,7 +194,10 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
         if (!holdsRepo(area)) { add(patternRule(path.join(form, rel), glob)); continue; }
         let names = [];
         try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
-        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
+        // a link that leads into this worktree gets no rule: the CLI follows it, and what it leads to would be denied (breaker
+        // fr1 W8); a denied folder it may lead to has its own rule
+        const leadsIn = (e) => insideOnDisk(effectivePath(e), effectivePath(repoRoot));
+        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e) && !leadsIn(e))) {
           add(absoluteReadRule(entry));
           add(absoluteReadRule(entry, '**'));
         }
@@ -251,7 +255,11 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
   // may rename it); every other entry is another volume, which a customer's folder may sit on, and stays readable. Each rule
   // is written under the link, never the link denied whole: for Grep the CLI follows the links of a rule's folder, so a rule
   // on the link is a rule on / and every search finds nothing (found by a real session, 2026-12-18)
-  for (const v of process.platform === 'darwin' ? bootLinks(volumes) : []) for (const rule of [...rules]) add(`Read(//${rulePath(v)}/${rule.slice('Read(//'.length)}`);
+  const plain = [...rules]; // copied once, so a second link adds a copy of these and not of the first link's too (breaker fr1 W6)
+  for (const v of process.platform === 'darwin' ? bootLinks(volumes) : []) {
+    const under = absoluteReadRule(v).slice(0, -1); // refused when no rule can hold the volume's name, as any path is (breaker fr1 W2, W3)
+    for (const rule of plain) add(`${under}/${rule.slice('Read(//'.length)}`);
+  }
   // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
   // rule whose path changes under either form is written in both (rules only grow)
   for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));

@@ -14,7 +14,8 @@
 // (the same two ways) for two companies, a directory file or the config file inside a guides folder (by resolved path; a guide search would quote its
 // people), a state folder inside the repository, and a
 // state folder inside or holding a guides folder (a guide search would read the thread records and typed files), and
-// one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use.
+// one Jamf or one Fleet envPrefix or host (letter case folded) for two customers, or an envPrefix lookupDevices cannot use,
+// and a guides, company or state folder that is, holds or is inside a folder of this repository every session reads.
 // The guides folder, state folder and "inside a guides folder" compares hold by path and by device and inode (breaker r3
 // W1: idsUp below), so another spelling macOS gives one folder counts as that folder.
 
@@ -22,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { insideRepo } = require('../../../scripts/ask-aegis.js');
-const { isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
+const { REPO_ROOT, isInside, foldCase, effectivePath } = require('../../../scripts/eval/judged/paths.js');
 const { PREFIX } = require('./devices.js');
 const { ruleUnsafe, formsDiffer } = require('../../../scripts/eval/judged/backends.js');
 const { idOf } = require('./guides.js');
@@ -35,6 +36,8 @@ class ConfigError extends Error {
 const SLACK_ID = /^[A-Z0-9]{2,32}$/;
 const CUSTOMER_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const fail = (message) => { throw new ConfigError(message); };
+// the folders of this repository every session reads: the lanes, the runbooks, the docs and the rules
+const SESSION_READS = ['knowledge', '.claude/commands', 'docs/aegis', 'modules'];
 
 function realDir(dir, what) {
   if (typeof dir !== 'string' || !path.isAbsolute(dir)) fail(`${what} must be an absolute path`);
@@ -144,6 +147,16 @@ function loadConfig(file) {
   reals.forEach((a, i) => reals.forEach((b, j) => {
     if (i < j && (isInside(a, b) || isInside(b, a) || guidesUp[i].has(guideIds[j]) || guidesUp[j].has(guideIds[i]))) fail(`the guides folders of ${customers[i].id} and ${customers[j].id} are the same folder or one is inside the other`);
   }));
+  // breaker fr1 W10: every session of every customer is denied each of these folders whole, so one that is, holds or is inside
+  // a folder they read would leave them blind there. The rest of the repository is allowed: the demo companies are in it
+  const whole = [['the state folder (stateDir)', raw.stateDir], ...customers.flatMap((c) => [[`the guides folder of ${c.id}`, c.guidesDir], ...(c.company ? [[`the company folder of ${c.id}`, c.company.dir]] : [])])];
+  for (const [what, p] of whole) {
+    for (const dir of SESSION_READS) {
+      const read = path.join(REPO_ROOT, dir);
+      const [a, b] = [p, read].map((x) => foldCase(effectivePath(x)));
+      if (isInside(a, b) || isInside(b, a) || idsUp(p, what).has(idOf(read)) || idsUp(read, dir).has(idOf(p))) fail(`${what} is, holds or is inside ${dir}/ of the Aegis repository, which every session reads, and every session is denied this folder; name a folder outside the repository: ${p}`);
+    }
+  }
   // breaker R2-O1: a file every session is denied is no guides page, or a guide search would quote it into the prompt
   const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ...customers.filter((c) => c.company).map((c) => [`the devices file of ${c.id}`, c.company.devicesFile]), ['the config file', file]];
   for (const [what, f] of denied) {

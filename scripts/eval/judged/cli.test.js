@@ -456,6 +456,17 @@ test('batch 16: the pre-flight counts in --budget-usd, and one with no cost repo
   assert.equal(await run(0, '0.9999999999'), 0);
 });
 
+// Batch 16, fix round 1 (breaker PF14). Wrong implementation it catches: the old record removed by the pre-flight alone, so a
+// start whose limit holds no pre-flight leaves an earlier start's "ok": true as its own.
+test('batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json', async (t) => {
+  const s = setup(t);
+  fs.mkdirSync(s.results, { recursive: true });
+  fs.writeFileSync(path.join(s.results, 'preflight.json'), '{"ok":true,"rows":[]}');
+  await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results, '--budget-usd', '0.5'], s.io, s.deps);
+  assert.equal(s.calls().length, 0);
+  assert.equal(fs.existsSync(path.join(s.results, 'preflight.json')), false);
+});
+
 // Wrong implementation it catches: a plan that leaves out a session the run starts and pays for.
 test('batch 16: the dry run names the pre-flight and starts none', async (t) => {
   const s = setup(t);

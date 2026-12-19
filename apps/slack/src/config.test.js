@@ -644,3 +644,40 @@ test('breaker r5: a company.json moved into a customer\'s guides under any name 
   assert.deepEqual(guidesFor(cb).find(words, { max: 10 }).map((g) => g.path).sort(), ['printers.md', 'slack.md']);
   assert.deepEqual(guidesFor(ca).find(['printers']).map((g) => g.path), ['printers.md']);
 });
+
+// Batch 16, fix round 1 (breaker W10; loaded since batch 15). Every session of every customer is denied each guides folder,
+// each company folder and the state folder whole, so one that is, holds or sits in a folder sessions read left them blind
+// there, and nothing said so. Wrong implementations it catches: the folder compared as given only (a link to knowledge/
+// loads); "inside" refused and "holds" not (docs/, or the folder the repository sits in); the guides folder checked and the
+// other two not; every folder of the repository refused, so the demo companies no longer load.
+test('breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is refused at load; the demo companies still load', (t) => {
+  const repo = (...p) => path.join(REPO_ROOT, ...p);
+  const guides = (dir) => (c) => { c.customers[0].guidesDir = dir; return c; };
+  const cases = {
+    'guides that are knowledge/': [guides(repo('knowledge')), /guides folder of cust-a .*knowledge/],
+    'guides inside knowledge/': [guides(repo('knowledge', 'networking')), /guides folder of cust-a .*knowledge/],
+    'guides that are the runbooks': [guides(repo('.claude', 'commands')), /guides folder of cust-a .*\.claude\/commands/],
+    'guides that hold docs/aegis/': [guides(repo('docs')), /guides folder of cust-a .*docs\/aegis/],
+    'guides inside modules/': [guides(repo('modules', 'security')), /guides folder of cust-a .*modules/],
+    'guides that are the repository': [guides(repo()), /guides folder of cust-a .*knowledge/],
+    'guides that hold the repository': [guides(path.dirname(REPO_ROOT)), /guides folder of cust-a .*knowledge/],
+    'guides a link to knowledge/': [(c, root) => { fs.symlinkSync(repo('knowledge'), path.join(root, 'link-k')); return guides(path.join(root, 'link-k'))(c); }, /guides folder of cust-a .*knowledge/],
+    'a state folder that holds the repository': [(c) => { c.stateDir = path.dirname(REPO_ROOT); return c; }, /state folder \(stateDir\) .*knowledge/],
+  };
+  const loads = (file, words) => { try { loadConfig(file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); } };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => loads(setup(change).file, words)).map(([name]) => name);
+  // a company folder that holds the repository: none can be made here, so company.js is made to say so
+  const company = require('./company.js');
+  const { loadCompany } = company;
+  t.after(() => { company.loadCompany = loadCompany; });
+  const own = tmp();
+  fs.mkdirSync(path.join(own, 'state'));
+  const demo = { stateDir: path.join(own, 'state'), customers: ['config/demo-company', 'scripts/eval/thread/companies/google-stack'].map((d) => ({ company: repo(d) })) };
+  const file = path.join(own, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(demo));
+  company.loadCompany = (dir) => { const r = loadCompany(dir); r.customer.company.dir = path.dirname(REPO_ROOT); return r; };
+  if (loads(file, /company folder of \S+ .*knowledge/)) notRefused.push('a company folder that holds the repository');
+  company.loadCompany = loadCompany;
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  assert.equal(loadConfig(file).customers.length, 2, 'the demo companies\' own folders');
+});

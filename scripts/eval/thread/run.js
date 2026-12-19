@@ -29,7 +29,7 @@ const backends = require('../judged/backends.js');
 const cases = require('../judged/cases.js');
 const judge = require('../judged/judge.js');
 const paths = require('../judged/paths.js');
-const { preflight, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
+const { preflight, dropRecord, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
 const { ratio, percentile } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
 const { makeTempDir } = require('../../temp-dir.js');
@@ -498,6 +498,7 @@ async function execute({ dir, file, sha, list, threads, label, budget, latest, s
       clientOptions: { slackApiUrl: slack.apiUrl },
       ...(slack.fetch ? { fetch: slack.fetch } : {}),
     } });
+    dropRecord(dir);
     // a limit under the first guess holds no turn: stopReason leaves every one out, so no pre-flight starts either
     const pre = budget !== null && FIRST_TURN_GUESS_USD > budget ? null
       : await preflight({ dir, wall: { ...require('../../../apps/slack/src/session.js').deniedTo(sim.config, null, attachmentsRoot), tools: true }, env: require('../../ask-aegis.js').sessionEnv(sessionDeps.env || process.env), runClaude: inner, out: io.err, repoRoot });

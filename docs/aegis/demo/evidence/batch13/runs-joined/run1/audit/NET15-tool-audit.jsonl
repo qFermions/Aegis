@@ -1,0 +1,2 @@
+{"time":"2026-12-19T04:53:04.632Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html"},"decision":"ok","addresses":["99.84.215.80"],"bytes":38782,"duration_ms":275}
+{"time":"2026-12-19T04:53:05.203Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpc/latest/userguide/nacl-ephemeral-ports.html"},"decision":"ok","addresses":["65.8.54.61","65.8.54.104"],"bytes":2741,"duration_ms":382}

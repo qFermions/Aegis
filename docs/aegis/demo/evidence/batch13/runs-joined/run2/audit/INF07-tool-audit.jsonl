@@ -1,0 +1,2 @@
+{"time":"2026-12-19T05:00:29.350Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html"},"decision":"ok","addresses":["65.8.54.104"],"bytes":13028,"duration_ms":148}
+{"time":"2026-12-19T05:00:31.197Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"},"decision":"ok","addresses":["65.8.54.28"],"bytes":42206,"duration_ms":152}

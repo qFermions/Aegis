@@ -62,22 +62,38 @@ function callsIn(stream) {
 }
 
 // The app writes the stream as it reads it, so it can be behind the session when the hook runs (breaker SB7, SB8). Waits
-// for the line of the finished answer, past the answer an earlier stop read (from), and returns where it ends: every call
-// before it is then there with its result. The CLI gives the hook the text of its last message, trimmed. Throws when the
-// line does not come in WAIT_MS, well under the hook's own limit: the stop then goes ahead.
+// for the line the finished answer ends on, past the answer an earlier stop read (from), and returns where that line ends:
+// every call before it is then there with its result. The CLI gives the hook the text of its last message, its blocks
+// joined and the ends trimmed, and the stream holds the blocks in one event or in several (breaker HW2, HW3); so the texts
+// are compared with no white space, and the last events of text with no call between them are read as one. Throws when the
+// line does not come in WAIT_MS, well under the hook's own limit: the reply is then not checked.
+// shortcut: of two lines that equal the answer the last one there is taken (HW11); a stream still being written may hold
+// only the first, and the calls between them then do not count for it, so a true claim can be sent back, never a false one
+// let through.
 const WAIT_MS = 5000;
+const squeezed = (text) => String(text).replace(/\s+/g, '');
+const endsAs = (blocks, want) => {
+  let text = '';
+  for (let i = blocks.length - 1; i >= 0 && text.length < want.length; i -= 1) text = blocks[i] + text;
+  return want !== '' && text === want;
+};
 function awaitAnswer(dir, answer, from = 0) {
-  const want = String(answer).trim();
+  const want = squeezed(answer);
   const until = Date.now() + WAIT_MS;
   let at = from;
+  let blocks = [];
   while (Date.now() < until) {
     let stream = '';
     try { stream = fs.readFileSync(path.join(dir, STREAM_FILE), 'utf8'); } catch { /* nothing written yet */ }
+    let found = -1;
     for (let end = stream.indexOf('\n', at); end >= 0; end = stream.indexOf('\n', at)) {
-      const text = parseStream(stream.slice(at, end)).lastAssistantText;
-      if (text !== null && text.trim() === want) return end;
+      const { lastAssistantText, toolCalls, done } = parseStream(stream.slice(at, end));
+      if (toolCalls.length || done.size) blocks = [];
+      else if (lastAssistantText !== null) blocks.push(squeezed(lastAssistantText));
+      if (lastAssistantText !== null && endsAs(blocks, want)) found = end;
       at = end + 1;
     }
+    if (found >= 0) return found;
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); // 50 ms between reads
   }
   throw new Error('the finished answer is not in the stream');

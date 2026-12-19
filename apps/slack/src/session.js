@@ -232,18 +232,19 @@ async function runTurn(input, deps = {}) {
     const answered = now();
     const turn = backends.summarizeTurn(backends.parseStream(run.stdout), run);
     const state = shapeFile && shapeCheck.readShapeState(shapeFile);
-    // a session cut after a send still has the last complete answer the hook read (as ask-aegis.js)
+    // a session cut after a send still has the answers the hook read (as ask-aegis.js); with none it found in the stream, no
+    // call can be held to one, so the turn failed (breaker HW9)
     const cut = turn.state !== 'OK';
-    if (cut && !shapeCheck.recoverTurn({ file: shapeFile, endedAt })) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: callsIn(run.stdout), marks: { answered, checked: null } });
+    const reads = state ? state.reads : [];
+    if (cut && !(reads.length && shapeCheck.recoverTurn({ file: shapeFile, endedAt }))) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: callsIn(run.stdout), marks: { answered, checked: null } });
 
     // Every answer the hook read, then the one the session ended on when the hook did not read it, each held to the calls
     // made before it: those its send-back asked for came after it (breaker SB5, SB6). The best by rankOf goes out, the later
     // of two alike.
     // batch 16: the reply contract's checks (contract.js), kept by letter on the draft; replyChecks runs replyProblems and
     // keeps every item but its two check-claim items, which its (d) replaces for the Slack lookups (contract.js header)
-    const reads = state ? state.reads : [];
-    const unread = !cut && (!reads.length || backends.parseStream(run.stdout.slice(reads.at(-1))).lastAssistantText !== null);
-    const tries = [...reads.map((end) => run.stdout.slice(0, end)).map((part) => [backends.parseStream(part).lastAssistantText, part]), ...(unread ? [[turn.answer, run.stdout]] : [])].map(([answer, part]) => {
+    const unread = !cut && (!reads.length || backends.parseStream(run.stdout.slice(reads.at(-1).end)).lastAssistantText !== null);
+    const tries = [...reads.map(({ answer, end }) => [answer, run.stdout.slice(0, end)]), ...(unread ? [[turn.answer, run.stdout]] : [])].map(([answer, part]) => {
       const toolCalls = callsIn(part);
       const read = contractChecks(answer, { ...given, toolCalls });
       const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer, endedAt });
@@ -258,7 +259,7 @@ async function runTurn(input, deps = {}) {
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
     problems.push(...claims.map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
-    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last ? '; this is its last complete answer' : ''}`);
+    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last && reads.length === state.faults.length ? '; this is its last complete answer' : ''}`);
     if (!last) problems.push('the session gave a later answer, with no reply, more untrue or unsafe statements, or more faults; this is an earlier one');
     return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, laterCalls: callsIn(run.stdout).slice(toolCalls.length), problems, marks: { answered, checked: now() } };
   } finally {

@@ -333,16 +333,18 @@ test('HW9: when the answer never reaches the stream, its shape is still checked,
   assert.equal(alone.code, 0, alone.stderr);
   assert.match(alone.text, /\n- card-slot-over-budget: /);
   assert.doesNotMatch(alone.text, /reply \(/);
-  // whole turns whose stream file cannot be written: from the start, or from the second answer on
+  // whole turns whose stream file cannot be written, from the start or from the second answer on; at once, as each waits
   const noStream = (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl'));
-  const cut = (await turn({ answers_seq: [card], ...CUT }, { before: noStream })).result;
-  assert.deepEqual([cut.answer, cut.askerReply, cut.sendBack], [null, '', null]);
-  assert.match(cut.problems.join(), /^the session did not finish \(ERROR: result error_max_turns\)$/);
-  const ended = (await turn({ answers_seq: [card, full(RIGHT)] }, { before: noStream })).result;
-  assert.deepEqual([ended.askerReply, ended.sendBack.sent, ended.problems], [RIGHT, [['card-slot-over-budget']], []]);
   let dir = null;
   const spawn = (...x) => { const c = childProcess.spawn(...x); c.stdout.on('data', (d) => { if (String(d).includes('a test page prints a test page')) { fs.rmSync(path.join(dir, 'stream.jsonl')); fs.mkdirSync(path.join(dir, 'stream.jsonl')); } }); return c; };
-  const half = (await turn({ answers_seq: [full(LONG), card], cut_after_send: { sends: 2, end: 'error_max_turns' } }, { spawn, before: (seen) => { dir = folderOf(seen); } })).result;
+  const [cut, ended, half] = (await Promise.all([
+    turn({ answers_seq: [card], ...CUT }, { before: noStream }),
+    turn({ answers_seq: [card, full(RIGHT)] }, { before: noStream }),
+    turn({ answers_seq: [full(LONG), card], cut_after_send: { sends: 2, end: 'error_max_turns' } }, { spawn, before: (seen) => { dir = folderOf(seen); } }),
+  ])).map((x) => x.result);
+  assert.deepEqual([cut.answer, cut.askerReply, cut.sendBack], [null, '', null]);
+  assert.match(cut.problems.join(), /^the session did not finish \(ERROR: result error_max_turns\)$/);
+  assert.deepEqual([ended.askerReply, ended.sendBack.sent, ended.problems], [RIGHT, [['card-slot-over-budget']], []]);
   assert.deepEqual([half.askerReply, half.sendBack.sent], [LONG, [['a'], ['card-slot-over-budget']]]);
   assert.ok(half.problems.some((p) => /cut after a send-back/.test(p) && !/last complete answer/.test(p)), half.problems.join(' / '));
 });

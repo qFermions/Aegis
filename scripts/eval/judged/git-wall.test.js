@@ -468,6 +468,23 @@ test('no deny rule, with the links of its folder followed, holds the knowledge, 
   assert.deepEqual(blind, []);
 });
 
+// a simulated volumes folder with one link to / under each name
+const mac = { skip: process.platform === 'darwin' ? false : 'the boot volume\'s link is the Mac\'s' };
+function bootVolumes(t, names) {
+  const vols = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'git-wall-vols-')));
+  t.after(() => fs.rmSync(vols, { recursive: true, force: true }));
+  for (const n of names) fs.symlinkSync('/', path.join(vols, n));
+  return vols;
+}
+
+// Batch 16, fix round 1 (breaker W2, W3). Wrong implementation this catches: the link's path put into each rule unchecked, so
+// "Mac [1]" gives rules that name "Mac 1", and a name of two accented letters rules for two of the spellings the Mac opens.
+test('breaker fr1 W2, W3: a boot volume whose name no deny rule can hold is refused by the rule builder, as any other path is', mac, (t) => {
+  for (const [name, words] of [['Mac [1]', /deny rule cannot hold this path \(it has \*/], ['\u00e9\u00e9', /deny rule cannot hold this path \(its letters have more than one Unicode spelling/]]) {
+    assert.throws(() => backends.readDenyRules(null, [], REPO_ROOT, [], bootVolumes(t, [name])), words, name);
+  }
+});
+
 // Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
 // the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
 // holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of

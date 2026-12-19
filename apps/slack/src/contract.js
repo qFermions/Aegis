@@ -345,4 +345,4 @@ const SLACK_REQUEST = [
   'Second, the note for the IT team, in one fenced block labeled it-note, with five parts in this order, each starting its own line with its label: Observed:, Likely cause:, Smallest check:, Fix (a person runs it): holding Scope:, Rollback: and Read-back:, then Prevention:. A person runs every change; say what is not confirmed. Run any read-only lookup of your own before you answer, with the tools you have; if one would need a host that no allowlist holds, do not reach it another way: name it in the it-note as a decision for the owner, who alone adds a host.',
 ].join('\n');
 
-module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES };
+module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES, sentencesOf, asksOf };

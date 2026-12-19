@@ -33,3 +33,16 @@ Thread run 1 (`70b76e9e`, 78 turns, 30 threads): replies passing (a) to (g) 10 o
 The fixes: the app writes the line that names the lookups; the request puts the asker's next step first and sets a shorter length; the IT note's parts say what the repository's own rules already ask for (the risk class, severity and evidence when an account may be in someone else's hands); the reply contract's checks run before the session stops and send a faulty answer back at most twice. No check is loosened.
 
 Expected at the two fresh runs, of 78 turns: (a) 6, (c) 3, (d) 12, (e) 3, (f) 1, paragraphs 1; replies passing (a) to (g) 52; must items 165 of 264; must_not broken 4 or fewer; threads passing everything 2 of 30. The median time to a first draft grows by about 15 seconds, from the send-backs.
+
+## 4. The check run after fix round 1, written 2026-12-19 before it starts
+Ten threads, the same ten named in section 2, 27 turns, adapters on. It shows whether round 1 moved its causes and what round 2 should look at. It is no final measure: the final numbers are the two fresh runs over all 30 threads.
+
+| Of 27 turns | Run 1, same turns | Expected now |
+|---|---|---|
+| replies passing (a) to (g) | 4 | 18 |
+| (a) / (c) / (d) / (e) / (f) | 19 / 1 / 8 / 4 / 0 | 2 / 1 / 5 / 1 / 0 |
+| other (mostly paragraphs) | 9 | 1 |
+| must items met | 49 of 97 | 58 of 97 |
+| median seconds to the first draft | 61 | 76 |
+
+What would show the send-back does not work: turns with a fault left after two sends on more than 5 of 27, or a second answer longer than the first.

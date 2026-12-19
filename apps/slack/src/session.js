@@ -135,18 +135,24 @@ function giveBack(dir) {
 
 // Breaker SB17: a turn's own folder, under the state folder, holds the asker's words and is removed when the turn ends; an app
 // that was killed leaves it. Its name starts with the process that runs the turn, so the app's start (app.js) and each turn
-// clear the folders of processes that are gone, and nothing else there.
-// shortcut: a folder whose process id the system has given to another process stays until that process ends.
+// clear the folders of processes that are gone, and nothing else there. At a start the app has no turn yet, so those under
+// its own id, left by an earlier life of it (a container gives the same id each time), and those with the old names, the
+// hex alone, go too (breaker TF6, TF7). One that cannot be removed stops nothing (TF4, TF5): how many stayed is returned.
+// shortcut: a folder whose process id the system has given to another process stays until that process ends, and a process
+// on another machine or in another container reads as gone, so one state folder serves one app on one machine (DESIGN.md).
 const turnsDir = (stateDir) => path.join(stateDir, 'turns');
 const newTurnDir = (stateDir) => path.join(turnsDir(stateDir), `${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
-function clearLeftTurns(stateDir) {
+const gone = (id) => { try { process.kill(Number(id), 0); return false; } catch (e) { return e.code === 'ESRCH'; } };
+function clearLeftTurns(stateDir, { atStart = true } = {}) {
   let names = [];
   try { names = fs.readdirSync(turnsDir(stateDir)); } catch { /* no turn ran yet */ }
+  let stayed = 0;
   for (const name of names) {
-    const pid = Number((/^(\d+)-[0-9a-f]{16}$/.exec(name) || [])[1]);
-    if (!pid) continue;
-    try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); }
+    const m = /^(?:(\d+)-)?[0-9a-f]{16}$/.exec(name);
+    if (!m || !(m[1] === undefined || Number(m[1]) === process.pid ? atStart : gone(m[1]))) continue;
+    try { fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); } catch { stayed += 1; }
   }
+  return stayed;
 }
 
 // One turn
@@ -204,7 +210,7 @@ async function runTurn(input, deps = {}) {
   let ids = null;
   try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
   const given = { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], kinds: setUpKinds(customer), ids };
-  clearLeftTurns(config.stateDir);
+  clearLeftTurns(config.stateDir, { atStart: false });
   const turnDir = newTurnDir(config.stateDir);
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();

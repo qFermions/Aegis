@@ -65,11 +65,13 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const fetchImages = adapter('fetchImages', './attachments.js');
   const outbox = new Outbox(config.stateDir);
   const threads = new ThreadStore(config.stateDir);
-  clearLeftTurns(config.stateDir);
+  const stayed = clearLeftTurns(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
   const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
   // every client Bolt builds from these options posts with no retry, whatever the caller's options say
   const app = new App({ receiver, logger: deps.logger, clientOptions: { ...deps.clientOptions, retryConfig: NO_RETRY }, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
+
+  if (stayed) app.logger.warn(`${stayed} turn folder${stayed > 1 ? 's' : ''} of an earlier run, with askers' words in ${stayed > 1 ? 'them' : 'it'}, could not be removed: look in the turns folder of the state folder and remove ${stayed > 1 ? 'them' : 'it'} by hand`);
 
   app.event('message', async ({ event, body, client, context, logger }) => {
     const received = now();

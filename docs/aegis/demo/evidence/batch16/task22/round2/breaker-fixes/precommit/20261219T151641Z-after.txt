@@ -1,0 +1,7 @@
+staged for commit "after" on wip/b16-fr3-claims at parent cb3238e3:
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/after.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/probes-after.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

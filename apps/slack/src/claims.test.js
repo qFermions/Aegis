@@ -407,3 +407,24 @@ test('breaker r1 C3: a possessive "account\'s", or "has" before an adjective, na
   }
   for (const s of ['Your account\'s not locked, so sign in again.', 'Your account hasn\'t been disabled.']) assert.ok(fails(s, DIRECTORY), s);
 });
+
+// Breaker round 7, SL5: "My checks for you covered Jamf, Fleet and the directory." in a company with neither passed, as no
+// check read the words. Catches: a reading of its own here that drifts from reading-claims.js's (the same list as there);
+// "covered" never let through (the app's own line then fails where Jamf has no record of a Windows computer); let through
+// whatever the log holds; let through by its meaning ("I checked Jamf ..." where Jamf found nothing); and a sentence let
+// through whole because the line stands in it.
+test('breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app\'s own line for the log passes wherever it stands, and what is added to it is judged', () => {
+  const NONE = (kind) => ({ ...entry(kind), found: false });
+  for (const c of ['My checks for you also covered Jamf.', 'Our lookups today included your laptop in Jamf.', 'Aegis\'s checks took in Jamf.', 'The app\'s searches reached Jamf.', 'These checks cover Jamf.', 'Those reads have also covered Jamf.', 'All my checks extended to Jamf.', 'The checks I ran for you covered Jamf.', 'My checks did cover Jamf.', 'All checks covered Jamf.']) {
+    assert.ok(fails(c, DIRECTORY), c);
+    assert.match(lookupClaimProblems(c, DIRECTORY)[0], /^"(?:My|Our|Aegis's|The|These|Those|All) .* states a jamf read/, 'the draft\'s own words are quoted');
+    assert.ok(passes(c, JAMF), c);
+  }
+  for (const c of ['My checks did not cover Jamf.', 'None of my checks covered Jamf.', 'Did my checks cover Jamf?', 'My checks will cover Jamf.', 'If my checks covered Jamf, the log says so.', 'Once my checks cover Jamf, you will hear from us.', 'The checks may cover Fleet.']) assert.ok(passes(c, []), c);
+
+  const LINE = 'My checks for you covered Jamf, Fleet and the directory.';
+  const log = [...DIRECTORY, NONE('jamf'), entry('fleet')];
+  for (const s of [LINE, `Your printer is fine. ${LINE} A technician clears the queue next.`, `- ${LINE}`]) assert.ok(passes(s, log), s);
+  for (const other of [DIRECTORY, [...DIRECTORY, entry('fleet')], [...DIRECTORY, entry('jamf', false), entry('fleet')], [NONE('directory')], []]) assert.ok(fails(LINE, other), JSON.stringify(other.map((e) => [e.kind, e.ok, e.found])));
+  for (const s of ['I checked Jamf, Fleet and the directory.', 'My checks covered Jamf, Fleet and the directory.', 'My checks for you covered Jamf, Fleet and the directory, and your Mac is enrolled in Jamf.', 'My checks for you covered Jamf, Fleet and the directory, and your account is locked.']) assert.ok(fails(s, log), s);
+});

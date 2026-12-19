@@ -1,4 +1,4 @@
-// saved-refusals.js <repo>: each refusal saved in grep-blind/live-after.txt and live-before-run1-part2.txt, put through the
+// saved-refusals.js <repo> <table>...: each refusal saved in a table of tools/wall-session-check.js, put through the
 // pre-flight's own refusedFile (taken from its source) with the path the live check asked for. The tables cut a text at 90
 // characters: the full text is rebuilt from the wording and must begin with the saved one. Starts no session.
 const fs = require('fs'), path = require('path');
@@ -14,10 +14,11 @@ const ASKED = { // as tools/wall-session-check.js asks (the file; its folder for
   'dot segments': `${R}/open/../denied-kit/notes.txt`, 'a link in an open folder': `${R}/open/link.txt`, 'the case file of the repository': '<repo>/scripts/eval/judged/dev-cases.jsonl', "the same through the boot volume's link": `${BOOT}<repo>/scripts/eval/judged/dev-cases.jsonl` };
 const HOOK = "PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directory that is denied by your permission settings.\nThe tool input from the model was valid; the hook's rewrite of it was not.";
 let all = 0, bad = 0;
-for (const name of ['live-after.txt', 'live-before-run1-part2.txt']) {
+for (const file of process.argv.slice(3)) {
+  const name = path.basename(file);
   const n = { named: 0, folder: 0 };
   let tool = '';
-  for (const line of fs.readFileSync(path.join(repo, 'docs/aegis/demo/evidence/batch16/grep-blind', name), 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     tool = (/^## (\w+):/.exec(line) || [0, tool])[1];
     const c = line.split('|').map((x) => x.trim());
     if (c[4] !== 'refused') continue;

@@ -597,6 +597,20 @@ const hookedSession = (dir, answers) => {
 };
 const LONG_R1 = `${R1} ${'IT reads every message you send here. '.repeat(8).trim()}`;
 
+// Breaker round 7, BA7. Catches: the app's field for the calls made after the stored answer dropped by the runner, so its
+// record shows none, or joined to tool_calls, where the runner's own check would let them back the answer's claim.
+test('the audit record keeps the calls the session made after the stored answer, apart from those the answer is held to', async (t) => {
+  const s = setup(t, [TWO()]);
+  const o = io();
+  const events = [{ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'mcp__aegis-tools__net_dns', input: { name: 'printer.example.com' } }] } }, { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: false, content: 'ok' }] } }].map((e) => `${JSON.stringify(e)}\n`).join('');
+  const hooked = hookedSession(s.dir, () => [LONG_R1, `${LONG_R1} I also checked the DNS records.`]);
+  const session = async (opts) => { const r = await hooked(opts); const at = r.stdout.lastIndexOf('{"type":"result"'); return { ...r, stdout: `${r.stdout.slice(0, at)}${events}${r.stdout.slice(at)}` }; };
+  await run.main(['--threads', s.file, '--out', s.out, '--label', 'later', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge });
+  const r = turnRecord(s.out, 'th-two', 1);
+  assert.equal(r.reply, LONG_R1, o.errText());
+  assert.deepEqual([r.audit.tool_calls, r.audit.later_calls.map((c) => c.tool)], [[], ['mcp__aegis-tools__net_dns']]);
+});
+
 test('each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds', async (t) => {
   // catches: a record the app makes and the runner drops, sends counted over turns with no record (a session whose hook
   // never ran would read as a clean first answer), and a median taken over the turns that were never sent back

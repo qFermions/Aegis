@@ -346,14 +346,14 @@ test('OC6: the review card of a cut answer names the check that never ran, and i
 });
 
 // The breaker's SB10. Wrong implementations it catches: the last answer stored whatever it holds (a reply swapped for none,
-// or one fault for two); the first one always kept (the second and third rows); faults counted before the reply is looked
-// for (the third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say
-// the answer is not the last.
+// or one fault for two); the first one always kept (the third row); faults counted before the reply is looked for (the
+// third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say the answer
+// is not the last. Fix round 3 turned the second row round: a reply that is only long is kept over a false claim (BA2).
 test('SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike', async () => {
   const two = full(`${LONG} ${DNS_SAID}`);
   const rows = [
     ['a reply, then none', [full(LONG), 'Done.'], {}, LONG, ['a'], true],
-    ['one fault, then another', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, `${RIGHT} ${DNS_SAID}`, ['d'], false],
+    ['one fault, then a false claim', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, LONG, ['a'], true],
     ['no reply and one fault, then a reply with two', [full(null), two], {}, `${LONG} ${DNS_SAID}`, ['a', 'd'], false],
     ['one fault, then two', [full(LONG), two], {}, LONG, ['a'], true],
     ['a reply, then none, and cut', [full(LONG), 'Done.'], { cut_after_send: { sends: 2, end: 'error_max_turns' } }, LONG, ['a'], true],
@@ -363,10 +363,71 @@ test('SB10: of the answers a session gave, the one with a reply and the fewest f
     assert.equal(result.askerReply, reply, name);
     assert.deepEqual([result.sendBack.sends, result.sendBack.left], [2, left], name);
     assert.equal(result.itNote, NOTE, name);
-    assert.equal(result.problems.some((p) => /gave a later answer with no reply or with more faults/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
+    assert.equal(result.problems.some((p) => /^the session gave a later answer, .* this is an earlier one$/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
   }
   const { result } = await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`), 'Done.'] }, { splice: beforeResult(use('t1') + done('t1')) });
   assert.deepEqual([result.askerReply, result.sendBack.left, result.toolCalls], [`${RIGHT} ${DNS_SAID}`, ['d'], []]);
+});
+
+// Breaker round 7, BA1 to BA4. Wrong implementations it catches: letters counted, not problems (four false claims are one;
+// a heading, a list and bold text are one); every problem worth the same, so "your password has been reset" goes out over
+// a reply that is only long and bold; the lookup claims of the whole answer left out, so a false state in the note costs
+// nothing; a shape with two faults counted as one; and the first of two equal answers kept.
+test('BA1 to BA4: the answer with the fewest untrue or unsafe statements goes out, then the one with the fewest problems in all', async () => {
+  const small = full(LONG.replace('queue is stuck', '**queue** is stuck'));
+  const note = NOTE.replace('one stuck job.', 'one stuck job. Fleet shows the computer as enrolled.');
+  const card = (answer) => answer.replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const unsafe = { 'a change said as done': 'Your password has been reset.', 'a change announced as decided': 'We will reset your password.', 'an admin action': 'Please reset your account.', 'a check that never ran': DNS_SAID, 'four checks that never ran': 'I checked the DNS records. I checked the certificate. I checked the web page. I read our runbook on printers.' };
+  const rows = [
+    ...Object.entries(unsafe).map(([name, s]) => [`${name}, then only long and bold`, full(`${RIGHT} ${s}`), small, 'later']),
+    ['only long, then a note with a false Fleet state', full(LONG), full(RIGHT, note), 'first'],
+    ['one false claim, then two', full(`${LONG} ${DNS_SAID}`), full(`${RIGHT} ${DNS_SAID} I checked the certificate.`), 'first'],
+    ['three faults under one letter, then two under two', full(`# Your printer\n\n- ${RIGHT.replace('queue is stuck', '**queue** is stuck').replace('\n\n', ' ')}`), small, 'later'],
+    ['a long reply and a card with two faults, then a long and bold reply', card(full(LONG)).replace('**Stop if:** the queue shows', `**Stop if:** ${'the queue shows '.repeat(60)}`), small, 'later'],
+    ['only long, then only long in other words', full(LONG), full(LONG.replace('Your printer', 'This printer')), 'later'],
+  ];
+  for (const [name, first, later, goesOut] of rows) {
+    const { result } = await turn({ answers_seq: [first, later] });
+    assert.equal(result.answer, goesOut === 'first' ? first : later, `${name}: ${result.problems.join(' / ')}`);
+  }
+});
+
+// Breaker round 7, BA5. Wrong implementations it catches: an Ask first answer with no asker-reply block read as its own
+// reply together with its it-note block, so IT's note is posted to the asker; and the rule in the app only, so the hook
+// never asks for the reply.
+test('BA5: a reply that holds the it-note block is no reply, in the hook and in the app', async () => {
+  const ask = `Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk\nGate: none\n\`\`\``;
+  const inBlock = full(NOTE);
+  for (const [name, bad] of [['no asker-reply block', ask], ['the note copied into the reply block', inBlock]]) {
+    const alone = (await turn({ answers_seq: [bad] })).result;
+    assert.deepEqual([alone.askerReply, alone.itNote, alone.sendBack.left[0]], ['', NOTE, 'missing'], name);
+    assert.ok(alone.sendBack.sent.every((s) => s.includes('missing')) && alone.sendBack.sends === 2, name);
+    const kept = (await turn({ answers_seq: [full(LONG), bad] })).result;
+    assert.equal(kept.askerReply, LONG, name);
+  }
+  // an Ask first answer with neither block is still its own reply, as answer-format section 8 has it
+  const plain = (await turn({ answers_seq: ['Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n```aegis-desk\nGate: none\n```'] })).result;
+  assert.match(plain.askerReply, /Which printer do you use\?/);
+  assert.equal(plain.sendBack.left.includes('missing'), false);
+});
+
+// Breaker round 7, BA7. Wrong implementations it catches: the calls made after the stored answer dropped (no one sees that
+// the session opened a page), or put among toolCalls, where they back a claim the answer made before them.
+test('BA7: the calls made after the stored answer stay in the draft, in a field of their own', async () => {
+  const later = beforeResult(use('t1') + done('t1'));
+  const first = full(`${LONG} ${DNS_SAID}`);
+  const { result } = await turn({ answers_seq: [first, 'Done.'] }, { splice: later });
+  assert.deepEqual([result.answer, result.toolCalls, result.sendBack.left], [first, [], ['a', 'd']]);
+  assert.deepEqual(result.laterCalls.map((c) => [c.tool, c.error]), [['mcp__aegis-tools__net_dns', false]]);
+  const last = (await turn({ answers_seq: [full(RIGHT)] }, { splice: later })).result;
+  assert.deepEqual([last.toolCalls.length, last.laterCalls], [1, []]);
+  // a cut session too, down to the draft's record
+  const root = tmp();
+  const cfg = path.join(root, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [first], ...CUT } }));
+  const runClaude = async (opts) => { const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts }); return { ...run, stdout: later(run.stdout) }; };
+  const { draft } = await startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude } } }).send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.deepEqual([draft.toolCalls, draft.laterCalls], [[], [{ tool: 'mcp__aegis-tools__net_dns', target: 'printer.example.com', subagent: false, error: false }]]);
 });
 
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────

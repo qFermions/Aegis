@@ -79,3 +79,17 @@ First thing to look at: the send-back of the first turn. If it says sends null, 
 
 ## 7. The second check run starts on later code than section 6 named, written 2026-12-19 before it starts
 Section 6 was written for fix round 2 (`0cbc78be`). The run starts on the head that also holds breaker round 7's fixes and the fresh review's (`70091d7b` and the records after it). The expected numbers of section 6 stand as written. Two things are new to look at: `timings.seconds.session` must hold the six parts of the session in most turns, and where it does the largest should be the model's own time (`deciding` and `writing` together more than half of the session), not the tools or the send-back.
+
+## 8. The two final thread runs, written 2026-12-19, before either starts
+All 30 threads, 78 turns, adapters on, both on the same code (the pushed head of batch 16, `d7ccc0d2`, unless a later commit changes records only). They come after the weekly limit resets on 2026-12-22. No rule, template or check changes between now and then. The fifth and sixth threads of each lane have not run since the fixes.
+
+| | Run 1 | Expected in each final run | The two runs apart by at most |
+|---|---|---|---|
+| replies passing (a) to (g) | 10 of 78 | 74 of 78 | 4 |
+| must items met | 125 of 264 | 172 of 264 | 14 |
+| must_not broken | 2 of 134 | 3 or fewer of 134 | 3 |
+| threads passing everything | 0 of 30 | 1 of 30 | 2 |
+| words in a reply, median | 156 | 130 | 6 |
+| seconds to the first draft, median and 90th percentile | 56 and 73 | 58 and 92 | 6 and 15 |
+
+Where the time goes: writing the first answer first (about 47 percent of the session), then the send-backs (about 25), then deciding what to read (about 20). The company's guide is named in fewer than half of the 28 turns that expect it (decision 31). What would prove me wrong about the fixes: fewer than 66 replies passing, or must items under 150, which would say the 20 threads of the check runs were easier than the other ten.

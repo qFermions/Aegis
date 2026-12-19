@@ -7,6 +7,7 @@ require('../../../scripts/adapters/socket-tripwire.js');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { runLookups, setUpKinds, kindLines } = require('./lookups.js');
@@ -227,4 +228,21 @@ test('CL1: two Jamf records for one serial are a read that could not be used, ne
   assert.match(log[1].summary, /2 computer records match/);
   assert.deepEqual(log.map((e) => [e.kind, e.ok, e.found]), [['directory', true, true], ['jamf', false, null], ['jamf', true, false]]);
   assert.equal(checkedLine(customer, log), 'I found your account in the directory. I could not find 1 of your 2 devices in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 because the lookup failed.');
+});
+
+// The breaker's CL3. Catches: a serial the directory lists twice counted as two devices, also when it is dropped from the
+// line only (the second read still runs, and the prompt and the log still say two), or only when written the same way
+// (devices.js takes a serial in any case).
+test('CL3: a serial the directory lists twice is one device, read once', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-lookups-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'people.json');
+  fs.writeFileSync(file, JSON.stringify({ UA0000001: { account: 'person-a1@example.com', display: 'Ash', deviceSerials: ['FAKEA1WIN0002', 'FAKEA1WIN0002', 'fakea1win0002'] } }));
+  const customer = { ...companyWith('fleet'), directory: { kind: 'fake', file } };
+  const transport = vendors();
+  const { log, identity } = await runLookups({ customer, slackUserId: 'UA0000001' }, deps(transport));
+  assert.deepEqual(identity.deviceSerials, ['FAKEA1WIN0002']);
+  assert.match(log[0].summary, /1 device serial/);
+  assert.equal(transport.calls.length, 1);
+  assert.equal(checkedLine(customer, log), 'I found your account in the directory and your device in Fleet.');
 });

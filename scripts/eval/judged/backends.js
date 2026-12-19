@@ -193,7 +193,10 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
         if (!holdsRepo(area)) { add(patternRule(path.join(form, rel), glob)); continue; }
         let names = [];
         try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
-        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
+        // a link that leads into this worktree gets no rule: the CLI follows it, and what it leads to would be denied (breaker
+        // fr1 W8); a denied folder it may lead to has its own rule
+        const leadsIn = (e) => insideOnDisk(effectivePath(e), effectivePath(repoRoot));
+        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e) && !leadsIn(e))) {
           add(absoluteReadRule(entry));
           add(absoluteReadRule(entry, '**'));
         }

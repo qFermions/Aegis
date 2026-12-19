@@ -46,3 +46,20 @@ Ten threads, the same ten named in section 2, 27 turns, adapters on. It shows wh
 | median seconds to the first draft | 61 | 76 |
 
 What would show the send-back does not work: turns with a fault left after two sends on more than 5 of 27, or a second answer longer than the first.
+
+**Correction, 2026-12-19, after the check run.** Section 3 says run 1 had must_not broken 0 of 134. It was 2 of 134 (helpdesk-03.2 and security-04.1): the boss's grouping script looked for a field the judge's record does not have, so it counted none. The runner's own report and summary were right all along. Section 3 stays as it was written; its expectations are not changed.
+
+## 5. What the check run after fix round 1 showed (simulated, ten threads, 27 turns, at `027b9691`)
+
+| Of 27 turns | Run 1, same turns | Expected | Check run |
+|---|---|---|---|
+| replies passing (a) to (g) | 4 | 18 | 26 |
+| (a) / (c) / (d) / (e) / (f) | 19 / 1 / 8 / 4 / 0 | 2 / 1 / 5 / 1 / 0 | 0 / 0 / 0 / 1 / 0 |
+| other (mostly paragraphs) | 9 | 1 | 0 |
+| must items met | 49 of 97 | 58 of 97 | 65 of 97 |
+| must_not broken | 0 of 45 | not predicted | 2 of 45 |
+| median / 90th percentile seconds to the first draft | 61 / 76 | 76 / not predicted | 60 / 85 |
+| words in a reply, median | 159 | not predicted | 131 |
+| US dollars, API-equivalent | 15.22 | not predicted | 14.81 |
+
+Sent back: 18 of 27 turns once, 1 twice, 8 not at all; the median send-back added 18.4 seconds. 9 of the 19 were for a card slot over its budget, a fault of the desk answer, which nobody in Slack reads. The one fault left after two sends is (e) on "since Monday", the asker's own word. The two must_not are new in this run: a note that guesses a cause and a fix for a ticket with nothing to go on (helpdesk-01.1, which round 1's rule to write the change now brought about), and a change with no planned window (infrastructure-01.2).

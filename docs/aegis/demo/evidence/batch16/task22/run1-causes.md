@@ -1,6 +1,6 @@
 # Thread run 1: the failures by cause, and which side is wrong (batch 16, task 22)
 
-Written 2026-12-19 by the boss after reading the saved run (`../task20/run1/`). Every number is a simulated result: fake Slack, fake adapters, demo companies. 78 replies in 30 threads: 10 pass (a) to (g); must items 125 of 264; must_not broken 0 of 134; threads passing everything 0 of 30.
+Written 2026-12-19 by the boss after reading the saved run (`../task20/run1/`). Every number is a simulated result: fake Slack, fake adapters, demo companies. 78 replies in 30 threads: 10 pass (a) to (g); must items 125 of 264; must_not broken 2 of 134 (helpdesk-03.2 states how a product behaves beyond the page it fetched; security-04.1 shares details with an asker the directory does not know); threads passing everything 0 of 30.
 
 ## Causes, with the turns behind each
 

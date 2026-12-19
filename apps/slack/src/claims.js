@@ -31,6 +31,9 @@
 // shortcut: a word list, so a claim worded otherwise ("the box phoned home Tuesday") is not read and a plain definition
 // ("FileVault encrypts the disk") fails; upgrade to a model-judged row if the drafts show either.
 
+const { asRead } = require('../../../scripts/demo/reading-claims.js');
+const { shortLine } = require('./lookups.js');
+
 // "Fleet" is the product only with its capital: "the fleet of laptops" is not a Fleet read
 const JAMF = /\bjamf\b/i;
 const FLEET = /\bFleet(?:DM)?\b/;
@@ -136,7 +139,7 @@ const IT_STATE = /\b(account|sign-?in|log-?in|logon)(s?\b[^.;!?,]{0,40}),\s*it(?
 // the wh-words after it ask, so they are left as questions
 const FACTIVE = /(?<=^[^A-Za-z]*|[:;,(]\s*)(?:(?:did|do|does|have|has|had)\s+(?:you|they|we)\s+(?:(?:already|ever|also|even|just)\s+)?(?:know|notice|noticed|see|seen|saw|reali[sz]e|reali[sz]ed|hear|heard|spot|spotted|learn|learned|learnt|find out|found out|catch|caught)|(?:were|are)\s+(?:you|they)\s+(?:already\s+)?aware(?:\s+of)?)\s+(?:that\s+)?(?!(?:whether|if|how|why|what|when|where|who|whom|which)\b)/gi;
 const statedIn = (s) => { const t = s.replace(FACTIVE, ''); return t === s ? s : t.replace(/\?(\s*)$/, '.$1'); };
-const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, ...[plain, plain.replace(TICK, "'")].flatMap((p) => [p, p.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
+const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, ...[plain, plain.replace(TICK, "'")].flatMap((p) => [p, p.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; return [...new Set([...forms, ...forms.map(statedIn)].map(asRead))]; };
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -242,13 +245,21 @@ function needsOf(raw, carry, opener) {
   return { needs, actor };
 }
 
+// The app's own short line for this log (lookups.js shortLine), word for word, says only that those reads ran, found or
+// not, so it is let through wherever it stands; what a sentence adds to it is judged as said after "I checked it". Any
+// other "covered" is a claim (breaker round 7, SL5).
+function pastOwnLine(sentence, log) {
+  const own = shortLine(Array.isArray(log) ? log : []).replace(/\.$/, '');
+  return own ? sentence.split(own).join('I checked it') : sentence;
+}
+
 function lookupClaimProblems(text, log) {
   const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
   const out = [];
   for (const said of sentencesOf(text)) {
     const missing = new Set();
-    for (const sentence of formsOf(said)) {
+    for (const sentence of formsOf(pastOwnLine(said, log))) {
       const head = sentence.replace(LABEL, '').replace(LEAD, '');
       // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
       // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
@@ -279,4 +290,4 @@ function lookupClaimProblems(text, log) {
 const NEGATED_STATE = new RegExp(String.raw`(?:\b(?:no|not|never|nothing|none)\b|n't\b)\s+(?:(?:yet|been|be|being|ever|even|currently|fully|properly|really|actually|longer|still|is|are|was|were)\s+){0,2}[\w-]+(?:,?\s+(?:or|nor)\s+[\w-]+)*|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b`, 'gi');
 const negatedOnly = (clause, entries) => !lookupClaimProblems(String(clause).replace(NEGATED_STATE, ' '), entries).length;
 
-module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };
+module.exports = { lookupClaimProblems, pastOwnLine, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };

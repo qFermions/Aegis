@@ -82,6 +82,14 @@ const list = (items, word) => (items.length > 2 ? `${items.slice(0, -1).join(', 
 const yours = (n, all, short) => (all === 1 ? 'your device' : n === all ? `your ${n} devices` : short || `${n} of your ${all} devices`);
 // two kinds hold some of the devices, and not the same ones (breaker CL2)
 const apart = (groups) => groups.filter(([n, all]) => n < all).length > 1;
+// The short line for a log where every read ran and the directory knows the asker and a device, else ''. kinds: the device
+// kinds set up, or those the log holds: where the line stands they are the same, so claims.js, which is given a log only,
+// makes the same line.
+function shortLine(log, kinds = DEVICE_KINDS.filter((k) => log.some((e) => e && e.kind === k))) {
+  const dir = log.find((e) => e && e.kind === 'directory');
+  const stands = dir && dir.ok && dir.found && kinds.length && kinds.every((k) => log.some((e) => e.kind === k)) && log.every((e) => e.ok);
+  return stands ? `My checks for you covered ${list([...kinds.map((k) => LABELS[k]), LABELS.directory], 'and')}.` : '';
+}
 function checkedLine(customer, log) {
   const entries = Array.isArray(log) ? log : [];
   const kinds = setUpKinds(customer).filter((k) => k !== 'directory');
@@ -105,7 +113,8 @@ function checkedLine(customer, log) {
   const so = unread.length ? `, so I could not check ${list(unread, 'or')}` : '';
   if (!dir.ok) return `I could not look you up in the directory because the lookup failed${so}.`;
   if (!dir.found) return `I could not find you on the staff list${so}.`;
-  if (kinds.length && !unread.length && entries.every((e) => e.ok)) return `My checks for you covered ${list([...kinds.map((k) => LABELS[k]), LABELS.directory], 'and')}.`;
+  const short = shortLine(entries, kinds);
+  if (short) return short;
   const inMdm = byDevices((e) => e.ok && e.found);
   // Jamf last, so that "which is for Apple devices" can only be read of Jamf
   const notInMdm = byDevices((e) => e.ok && !e.found, [...kinds].reverse());
@@ -123,4 +132,4 @@ function checkedLine(customer, log) {
   return `I found ${list(['your account in the directory', ...found], 'and')}${so && `, but it lists no device for you${so}`}.${rest.length ? ` I ${rest.join(', and ')}.` : ''}`;
 }
 
-module.exports = { runLookups, setUpKinds, kindLines, checkedLine };
+module.exports = { runLookups, setUpKinds, kindLines, checkedLine, shortLine };

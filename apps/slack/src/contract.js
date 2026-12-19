@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly, pastOwnLine } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -110,7 +110,8 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
     const notRun = lookupClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    // what stands beside the app's own line is split without it, so "..., and I did not find your Mac in Jamf" frees itself
+    else if (!NOT_FOUND.test(s) || pastOwnLine(s, entries).split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {
@@ -339,7 +340,7 @@ const SLACK_REQUEST = [
   '- The company guide\'s own way, its limits and who has to say yes.',
   '- What the asker already did right, briefly; a plain no, its reason and the allowed way; why a wrong theory does not fit.',
   '- One question at most, that changes the diagnosis or speeds up IT; for a fault that may reach others, since when, how wide it is and what changed just before.',
-  '- The checked line from the lookups block, word for word, then your own likewise, naming each lookup that ran in plain words: directory, device record, documentation page, DNS records, web page or certificate. Say plainly that you could not check what could not be checked. Never say you could not check a lookup that ran. Findings only if they change what they do.',
+  '- The checked line, word for word, then your own ("I also read ...", "I also looked up ..."), naming each lookup that ran in plain words: directory, device record, documentation page, DNS records, web page or certificate. Say plainly that you could not check what could not be checked. Never say you could not check a lookup that ran. No finding that changes nothing.',
   '- What is not confirmed, briefly.',
   '- Who picks this up and what they will do: the note\'s next concrete step, not "IT will check"; no invented time.',
   'it-note goes to the IT team: five parts in order, one per line, none empty.',

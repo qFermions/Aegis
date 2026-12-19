@@ -1,0 +1,6 @@
+staged for commit "live-before-run1-part2" on wip/b16-boss at parent f5c24522:
+A	docs/aegis/demo/evidence/batch16/grep-blind/live-before-run1-part2.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

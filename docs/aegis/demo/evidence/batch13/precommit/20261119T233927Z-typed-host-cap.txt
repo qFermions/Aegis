@@ -1,0 +1,9 @@
+staged for commit "typed-host-cap" on feat/batch13-answer-shape at parent da2ce68a:
+A	docs/aegis/demo/evidence/batch13/task6/typed-host-cap-green.txt
+M	scripts/mcp/aegis-tools/README.md
+M	scripts/mcp/aegis-tools/server.js
+M	scripts/mcp/aegis-tools/tools.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,6 @@
+$ node docs/aegis/demo/evidence/batch13/code-review-2/tools/chat-reply-check.js <scratch>/base-00e23bfd <scratch>/real4/chat/states.json
+hook state: sends 0, faults at each check [[]]
+first line starts: "**In short:** you downlo"
+faults with the base's shape check: ["mode-not-named"]
+faults with the head's shape check: []
+exit 0

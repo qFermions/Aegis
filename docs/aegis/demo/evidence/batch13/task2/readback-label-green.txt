@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> node --test scripts/demo/expert-rules.test.js scripts/demo/closing-block.test.js
+✔ section 9: the Engineer and Incident examples close with the block, pass both checks, and fail both without it (14.890834ms)
+✔ the two closing-block fixtures: the desk rows pass on the block, and fail with the block removed (10.923625ms)
+✔ with no runbook gate: each line names the role, the first confirmation and the check, and invents no gate, phrase or command (0.354333ms)
+✔ the closing block is not counted in the mode budget (0.172ms)
+✔ every good Engineer and Incident lane fixture closes with the block and passes both checks and the mode row (5.329791ms)
+✔ the closing section counts only by its lines: the heading alone, or the no-change line, passes neither check (0.326209ms)
+✔ code review 2, finding 1: the heading in any form, alone or twice, passes neither check (0.245875ms)
+✔ code review 2, finding 2: a closing section in another shape still counts by what its lines say (0.142625ms)
+✔ code review 2, finding 6: a part with an empty value, or Aegis as the runner, does not count (0.134875ms)
+✔ each judgment rule: two fixture pairs on two platforms, the pass answer passes and the fail answer fails (25.38875ms)
+✔ rule e in the judged runner: fix-card-fits fails a card over 150 words and passes one within (3.541208ms)
+✔ rule a applies on a smell and only on a smell (2.415875ms)
+✔ rule a needs who and what they need, not the word security alone (0.205ms)
+✔ rule b applies to new access only, and asks for an end date only when the access is temporary (0.172208ms)
+✔ rule c: not an account recovery, and a secret needs a revoke before any cleanup (0.160167ms)
+✔ rule d: evidence given means the answer may proceed; advice before the question fails (0.151792ms)
+✔ the mode row: first line names the mode, and the answer holds that mode's parts within its budget (2.28575ms)
+✔ claims of a check match the reading record, or are about what the asker sent (1.976084ms)
+✔ a fetched page is cited with its date, and only a page the record holds is called fetched (0.261542ms)
+✔ the asker reply: no stock opening, claims need calls, and a reply to a reporter for someone else passes (8.526ms)
+✔ claims: a checklist item, a "Done when" condition and the noun read-back are not claims; a plain claim still is (0.13825ms)
+✔ rule a: network smells of compromise apply; claims: each claimed check in a sentence needs its own call (0.227166ms)
+✔ the mode row reads no part label inside a fenced code block (0.156417ms)
+✔ code review 1, class B: past claims after a time word, every claim in a sentence, and actor-less lookup reports need their calls (0.223125ms)
+✔ code review 1, class F: a negated replace or cleanup is not the step; a real unsafe order still fails (0.311333ms)
+✔ code review 1, class G: two or three Options, and an answer with both Hypotheses and Options is told so (0.379ms)
+✔ code review 2, class B2: what a claim is, and what is not (0.14375ms)
+✔ code review 2, class F2: a negation governs only its own words, bold or not, for every step of the rule (0.078291ms)
+✔ code review 3, class B3: the claim reader against every probe of the three reviews (0.415917ms)
+✔ code review 3, class F3: the recovery rule against every probe of the three reviews (0.367416ms)
+✔ batch 13: a "Read-back:" line is a check to come, not a claim; the same words with no label still are (0.055209ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.381
+exit 0

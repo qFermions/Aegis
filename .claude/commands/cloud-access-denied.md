@@ -35,6 +35,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: IAM block or network block? (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** when the answer rests on how a cloud decides access (the order its policies are read in, how long a new assignment takes to apply, what a role includes), the page is fetched before Phase E: AWS IAM on docs.aws.amazon.com, Azure RBAC on learn.microsoft.com, Google Cloud IAM on docs.cloud.google.com.
+
 Where each cloud records the denial, to read it at its exact time: AWS console → CloudTrail → Event history (error code AccessDenied); portal.azure.com → Monitor → Activity log (status Failed); Google Cloud console → Logging → Logs Explorer (the audit log entry with the permission named).
 
 | What the caller sees | It is | Next |

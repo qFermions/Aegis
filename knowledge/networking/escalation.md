@@ -18,7 +18,7 @@ These go to the security on-call (or the security lead, or the incident response
 | Smell | Why it matters | What security needs |
 |---|---|---|
 | The domain's NS or DS records changed and nobody here changed them; the registrar account shows a login or transfer nobody made | Domain hijack: all mail and web can be redirected | The before and after NS and DS (`dig NS`, `dig DS` at the parent, with times), the registrar's account activity, who holds the registrar login |
-| The company's own name resolves publicly to an address nobody recognises | A hijacked record, a compromised DNS provider account, or a dangling record taken over | The record, the answer with its TTL and time (a `net_dns` lookup, dated), the DNS provider's audit log |
+| The company's own name resolves publicly to an address nobody recognises | A hijacked record, a compromised DNS provider account, or a dangling record taken over | The record, the answer and its time (a `net_dns` lookup, dated; its TTL comes from the person's `dig`, since `net_dns` returns none), the DNS provider's audit log |
 | A certificate for the company's names that nobody requested (seen in a certificate transparency search or served by a host) | Someone may be able to impersonate the site | The certificate's serial, issuer, names and dates, where it was seen |
 | An unknown DHCP server handing out a DNS server or gateway nobody configured | Clients can be steered to a hostile resolver or gateway | The lease (server identifier, offered DNS and gateway), the switch port and VLAN, the time |
 | VPN or zero-trust sign-ins from places or devices nobody uses; a new VPN peer or user nobody added | Account takeover or persistence | The sign-in log lines (user, source address, time, device), the config change log |

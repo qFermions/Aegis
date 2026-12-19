@@ -1,0 +1,8 @@
+staged for commit "long-dashes" on feat/batch13-answer-shape at parent 9b6d8228:
+M	CLAUDE.md
+A	docs/aegis/demo/evidence/batch13/task6/long-dashes-green.txt
+M	modules/security/placeholder-dictionary.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

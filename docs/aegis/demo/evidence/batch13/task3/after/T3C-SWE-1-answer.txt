@@ -1,0 +1,33 @@
+Mode: Engineer answer
+Assumed setup: GitHub.com repositories with GitHub Actions; runners not stated (no company profile given). Tell me what your company runs for a better answer.
+
+## Engineer answer
+**Evidence read:**
+- The job log you pasted: `actions/checkout@v4` gets **HTTP 500** from the git server, and `exit code 128` is just git saying the fetch failed. A 500 is a server-side error. Bad or missing credentials give 401/403, and a broken workflow file fails before it gets to checkout.
+- "Every run in every repository since 10:00" means the problem is wide and has a start time. That fits a platform outage or a shared network path better than any one workflow.
+- A web lookup of GitHub's status page answered (HTTP 200) (net_http, 2026-11-19). That only tells us the page is up. I can't read what it lists, so someone needs to open it.
+
+**Hypotheses:**
+1. **An incident at GitHub affecting Git operations or Actions.** Test: open www.githubstatus.com and check the Git Operations and Actions components. From a laptop outside your network, run `git clone` on one of the failing repositories. Also check whether a public repository from another organisation clones.
+2. **A proxy or firewall on your own runners returning the 500.** This only applies if you use self-hosted runners. Test: do jobs on GitHub-hosted runners (`ubuntu-latest`) fail too? If only self-hosted ones fail, check the proxy's logs at 10:00.
+3. **Your own GitHub Enterprise Server is unhealthy.** This only applies if the repositories live on your own host rather than github.com. Test: is the URL in the full log github.com or your own host?
+4. **Credentials or an organisation-level policy change.** This is unlikely, because those give 401/403, not 500. Test: the organisation's audit log since 09:30.
+
+**Recommendation:** Don't change anything yet. Nothing in your workflows is the cause on this evidence, so a workflow change would be a guess. Start with hypothesis 1. If GitHub lists an incident, wait for it to clear, then re-run the failed jobs. If GitHub shows nothing, use **Re-run jobs → Enable debug logging** on one failed run. That logs the full URL and the response, which tells you whether hypothesis 2 or 3 applies.
+
+**Blast radius:** Re-running a job is the only action here. It changes no configuration, but it repeats anything the job does after checkout (for example a deploy), so leave deploy workflows until checkout works. Stop and escalate to the network owner if GitHub-hosted runners succeed and self-hosted ones fail.
+
+**Verify:** A re-run gets past "Syncing repository" and checkout finishes.
+
+**Ask next:** Do the failing jobs run on GitHub-hosted or self-hosted runners, and does `git clone` work from a laptop outside your network?
+
+## Human-run and read-back
+- No change is advised yet, so nothing is run and nothing is read back.
+
+## Details
+- No runbook covers this symptom. The steps above are reasoning plus the software lane's rule for vendor outages (check the vendor status page first; nothing on our side to change).
+- Jira note: "All Actions checkouts failing with HTTP 500 since 10:00 across all repositories. Checked GitHub status, runner type and a clone from outside the network. No workflow change made."
+
+```aegis-desk
+Gate: none
+```

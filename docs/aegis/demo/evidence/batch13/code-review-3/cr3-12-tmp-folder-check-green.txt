@@ -1,0 +1,18 @@
+$ env TMPDIR=<tmp> node --test scripts/eval/judged/shape-wall.test.js
+✔ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (2.482333ms)
+✔ CR1-5: the chat in the asker's voice carries no shape hook; the plain chat does (41.159875ms)
+✔ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (612.765625ms)
+✔ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (2.234166ms)
+✔ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (1.627042ms)
+✔ CR1-7: a stale TMPDIR still gets a state folder and a hook (0.474708ms)
+✔ round 2: a state folder under /private/var is denied in its /var form too (0.101917ms)
+✔ CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check (0.655167ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 715.184917
+exit 0

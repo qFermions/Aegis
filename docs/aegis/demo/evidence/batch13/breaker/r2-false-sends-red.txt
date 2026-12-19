@@ -1,0 +1,36 @@
+$ node --test --test-name-pattern="round 2" scripts/demo/shape-check.test.js
+✖ round 2: a first line the mode reader accepts is not sent back as mode-not-named (2.366875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.927292
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:342:1
+✖ round 2: a first line the mode reader accepts is not sent back as mode-not-named (2.366875ms)
+  AssertionError [ERR_ASSERTION]: "**Mode:** Fix card": no fault
+  + actual - expected
+  
+  + [
+  +   'mode-not-named'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:351:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'mode-not-named' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+'use strict';
+// shape-hook.js <state file> [--ticket]: the Stop hook of every sealed Aegis session (batch 13, task 1). The CLI runs it when the
+// session's answer is finished, with the Stop event as JSON on stdin (code.claude.com/docs/en/hooks, Stop: session_id,
+// prompt_id, last_assistant_message). It reads the answer for the six shape faults (shape-check.js); a faulty answer
+// goes back to the same session with the exact fault ({"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":...}}
+// on stdout, which continues the turn), at most twice per prompt, counted in the state file the launcher named, which only
+// this hook writes and no session may read.
+// It fails open: unreadable or oversized input, a state file it cannot read or write, and any error exit 1, which the CLI
+// takes as a non-blocking error, so the stop goes ahead; a send is printed only after its count is saved. The launcher
+// names any fault still in the answer in its first line, whatever happened here. The answer is data: it is never echoed,
+// never run, never used as a path.
+
+const path = require('node:path');
+const fs = require('node:fs');
+const { stopDecision, readShapeState, writeShapeState, MAX_INPUT_BYTES } = require('./shape-check.js');
+
+function failOpen(why) {
+  process.stderr.write(`aegis shape check: ${why}; the answer was not checked and the stop goes ahead.\n`);
+  process.exitCode = 1;
+}
+
+function decide(file, raw) {
+  let input;
+  try { input = JSON.parse(raw); } catch { return failOpen('input not readable'); }
+  if (!input || typeof input !== 'object' || input.hook_event_name !== 'Stop') return failOpen('input not a Stop event');
+  let prev = null;
+  if (fs.existsSync(file)) {
+    prev = readShapeState(file);
+    if (!prev) return failOpen('state not readable');
+  }
+  const { state, output } = stopDecision(input, prev, Date.now(), { ticket });
+  writeShapeState(file, state);
+  if (output) process.stdout.write(JSON.stringify(output));
+  return undefined;
+}
+
+const file = process.argv[2];
+// --ticket after the state file: every answer of the session answers a ticket (ask-aegis, the desk, the judged runner),
+// so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
+const ticket = process.argv[3] === '--ticket';
+if (!file || !path.isAbsolute(file)) failOpen('no state file');
+else {
+  const chunks = [];
+  let size = 0;
+  process.stdin.on('data', (d) => {
+    size += d.length;
+    if (size <= MAX_INPUT_BYTES) chunks.push(d);
+  });
+  process.stdin.on('error', () => failOpen('input not readable'));
+  process.stdin.on('end', () => {
+    if (size > MAX_INPUT_BYTES) return failOpen('input too large');
+    try { return decide(file, Buffer.concat(chunks).toString('utf8')); } catch { return failOpen('check failed'); }
+  });
+}

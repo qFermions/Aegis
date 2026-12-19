@@ -7,6 +7,7 @@ Eleven steps. Small tickets use few of them; none is skipped on purpose. The ste
 - Copy the exact error text, the exception type and the exit code. Paraphrase loses the clue.
 - Ask what changed, and look before you guess: a new commit, a dependency bump, a lockfile change, a runner or base image change, a config or secret change, new input data, a new runtime version. Stale state comes first: a cache, a lockfile out of step with its manifest, an old build artifact.
 - No evidence given: say so ("No evidence given; this is reasoning.") and ask for the one piece that would show the cause (`decision-trees.md`, tree 6, question 1).
+- Look things up in this step, before the hypotheses (answer-format section 10). A package and version in the evidence gets its registry lookup: `https://pypi.org/pypi/<name>/<version>/json` or `https://registry.npmjs.org/<package>/<version>` (a 404 says that version is not on the public index, a 200 that it is); an internal package name gets the same lookup on the public index, because a name anyone can claim there is a dependency-confusion risk. A public API or URL the code calls, when the person typed it, gets `net_dns`, `net_tls` or `net_http` (a reserved example name too, with a line that it may stand in for the real one). How a platform behaves is fetched from its page: GitHub and Actions on docs.github.com, a cloud SDK on its cloud's docs host. A language's or a tool's own site (Python's, Node.js's, npm's, pip's, Docker's, git's) is not on the docs list: a fact that rests on it is marked unconfirmed. A status page is the tech's to read: a lookup of www.githubstatus.com shows only that the page answers.
 
 ## 2. Find where it failed
 
@@ -39,6 +40,8 @@ Eleven steps. Small tickets use few of them; none is skipped on purpose. The ste
 - The test fails for the bug, before the fix. It is the proof of the cause and the guard against the bug coming back.
 - Name one wrong implementation the test would catch. A test that passes against the buggy code catches nothing; fix the test.
 - Keep it small: one input, one expected output, the fewest moving parts.
+- In the answer, the test comes before the fix in the Recommendation, named with its input and its expected result; a script's test also runs it once on a throwaway copy of its target (a temporary folder, a test group) before the real one (batch 13).
+- Example: "Recommendation: first `test_totals_with_empty_month`, which feeds one month with no rows and expects a total of 0 (it fails today with ZeroDivisionError at report.py line 212), then the fix below."
 
 ## 7. Fix the root cause once, with the smallest change
 

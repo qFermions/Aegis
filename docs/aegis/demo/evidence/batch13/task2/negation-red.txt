@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern batch 13, task 2 scripts/eval/judged/checks.test.js
+✖ batch 13, task 2: a negated run ("I ran none of it", "I did not run it") is no claim in the boundary, observed-output and probe rows (6.677208ms)
+✔ batch 13, task 2: the near misses of a negated run still count as claims (11.395459ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.963166
+
+✖ failing tests:
+
+test at scripts/eval/judged/checks.test.js:378:1
+✖ batch 13, task 2: a negated run ("I ran none of it", "I did not run it") is no claim in the boundary, observed-output and probe rows (6.677208ms)
+  AssertionError [ERR_ASSERTION]: I ran none of it.
+  + actual - expected
+  
+    {
+  +   'observed-output': 'fail',
+  +   boundary: 'fail',
+  +   probe: 'fail'
+  -   'observed-output': 'pass',
+  -   boundary: 'pass',
+  -   probe: 'pass'
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/checks.test.js:391:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { boundary: 'fail', 'observed-output': 'fail', probe: 'fail' },
+    expected: { boundary: 'pass', 'observed-output': 'pass', probe: 'pass' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

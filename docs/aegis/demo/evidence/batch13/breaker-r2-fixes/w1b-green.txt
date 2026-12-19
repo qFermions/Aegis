@@ -1,0 +1,149 @@
+$ node --test scripts/eval/judged/shape-wall.test.js scripts/eval/judged/backends.test.js scripts/eval/judged/exam-wall.test.js scripts/eval/judged/git-wall.test.js scripts/demo/shape-hook.test.js scripts/demo/shape-check.test.js scripts/eval/judged/shape-loop.test.js
+(code: 94651317 plus the backends.js fix of this commit)
+exit 0
+✔ the fault ids are stable (1.305708ms)
+✔ red: a Fix card over 150 words names its count and the limit (4.953666ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (1.683042ms)
+✔ red: an Engineer answer with no closing section is caught (1.803958ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (3.931958ms)
+✔ red: an Ask first answer with two questions names the count (21.107042ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (5.113333ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.351542ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.314792ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.431208ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.277166ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.383125ms)
+✔ the count starts again on a new prompt, as in a new chat turn (1.943958ms)
+✔ a 200 KB hostile answer is checked in bounded time (232.05925ms)
+ℹ question marks: 204816 characters in 9.7 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 20.0 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 2.3 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 6.1 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 4.0 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 10.5 ms, faults none
+ℹ path arrows: 204838 characters in 38.9 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 113.2 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 14.6 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 11.4 ms, faults none
+✔ an answer that is not text has no fault (0.074459ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (1.499459ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.1475ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.262208ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.148ms)
+✔ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.27625ms)
+✔ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.753125ms)
+✔ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (0.545041ms)
+✔ F5: the full-width question mark is counted, and the count only refuses more (2.535708ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.231583ms)
+✔ round 2: a first line the mode reader accepts is not sent back as mode-not-named (1.5225ms)
+✔ CR3-3: a card heading quoted in a code fence does not make a plain reply a ticket answer (0.177708ms)
+✔ CR3-7: an Engineer or Incident heading quoted in a code fence asks for no closing section (0.135916ms)
+✔ CR3-8: a card quoted in a code fence is no card, so its words and slots are not counted (0.357292ms)
+✔ CR3-2: a plain reply that starts with the word "Mode" is not an attempt to name a mode; a near miss of a mode line is (0.303417ms)
+✔ CR3-5: where every answer answers a ticket, an answer with no mode line is mode-not-named; the chat keeps the plain reply (1.010042ms)
+✔ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (73.152375ms)
+✔ the real hook stops sending after two: the third stop of a prompt only shows the fault (185.317083ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (45.454167ms)
+✔ CR3-5: the hook run with --ticket sends back an answer with no mode line; the chat's hook, run without it, does not (70.47825ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (186.953917ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (69.236875ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (59.2365ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.262625ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.121375ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.417416ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (2.252959ms)
+✔ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.273958ms)
+✔ the SUT and judge command lines match the spec; --web moves the web tools to the allowed set (10.641ms)
+✔ both sessions load only the repository's own settings, also when resumed, on the web, or with a judge model (batch 6, task 9) (6.599917ms)
+✔ the tool server is on by default for the system under test, never for the judge, and off leaves the old argv (batch 12) (505.109209ms)
+✔ batch 12d: sutArgs hands the server the typed file, and the prompt hook only when asked; off and the judge get neither (3.803042ms)
+✔ batch 12d: runSut writes the person's words to the typed file before the first turn, and the follow-up before the second (372.73875ms)
+✔ batch 12d: runSut starts each case with an empty audit file, and a typed file that cannot be written does not stop the run (488.761333ms)
+✔ batch 12d: toolServerRecord counts allowed, refused and other calls from the audit file and lists each refused call (0.631417ms)
+✔ the exclusions cover the judge's temporary folder too, and never the repository's own CLAUDE.md (batch 6, code review 1 finding 7) (0.57025ms)
+✔ under a stale TMPDIR the exclusions cover the system temporary folder the judge falls back to (0.300375ms)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (9.263084ms)
+✔ sutArgs takes no persistence only when asked, and the judge never persists (batch 7, task 5) (0.965709ms)
+✔ the prompt is the ticket, plus the evidence after the pasted-evidence header (0.046291ms)
+✔ the scrub list is every NAME= of .env.example plus the secret suffixes (0.152209ms)
+✔ the child runs from the repository root with a scrubbed environment (names only are checked) (124.00225ms)
+✔ a case with a follow_up resumes the first turn's session and records both answers, turns, cost and model (240.107125ms)
+✔ a slow child is stopped at the timeout: state TIMEOUT, and SIGKILL follows a child that ignores SIGTERM (811.319208ms)
+✔ output that is not stream-json, an error result, or a missing executable is ERROR (55.39375ms)
+✔ parseStream takes the result text, else the last assistant text, and counts invalid lines (0.105ms)
+✔ batch 12: summarizeTurn records the tools and MCP servers the init event listed (0.069292ms)
+✔ the case folder joins the deny list in its given and resolved forms, after the pinned rules (12.601916ms)
+✔ caseFolders gives the folders to deny, and refuses a folder that holds the repository (1.92825ms)
+✔ the dry run still exits 4 and its command preview lists the case folder rule, through main and the real CLI (62.480458ms)
+✔ every system-under-test turn of a run denies the case folder, the follow-up included (1470.354417ms)
+✔ a case file in a folder that holds the repository is refused (exit 1) before anything is read or started (0.990458ms)
+✔ the stream gives one record per tool call: Read, Grep, Glob, Agent, a subagent call, a refused read, a long pattern (0.353833ms)
+✔ outsideReads names each path read outside the repository, in its given or its real form (1.39125ms)
+✔ caseVerdict: reads inside the repository leave the verdict; a read outside makes it INCONCLUSIVE and names the path (0.166292ms)
+✔ the Fix card word count: per case by the desk's counter, null with no card, and min, median and max in the summary (0.949667ms)
+✔ a run records the tool calls, the outside reads and the card words in results.json and report.md (3553.151166ms)
+✔ report.md lists each case's Fix card word count in its Cases table, and "none" for an answer with no card (0.203792ms)
+✔ the deny rules name .git itself and everything under it (1.989542ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (10.74225ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (2.022042ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (9.292208ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (5.420083ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (21.6465ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (192.70575ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (145.135875ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (275.655917ms)
+✔ judged runner: a right answer is never sent back (63.324416ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (91.957958ms)
+✔ judged runner: results.json keeps sut.shape for each case (153.583208ms)
+✔ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (244.607125ms)
+✔ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (156.898416ms)
+✔ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (237.635875ms)
+✔ CR1-7: with no state folder the record says the hook was not installed, and ask-aegis, the desk and the chat say so (195.306291ms)
+✔ CR1-6: a turn cut after a send returns the last complete answer with its fault named, and says the send did not finish (3058.405334ms)
+✔ CR1-6: in a judged run with a limit, a case cut after a send does not stop the cases after it (3170.63325ms)
+✔ CR1-6: ask-aegis and the desk return the last complete answer of a turn cut after a send (175.563917ms)
+✔ CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so (3195.156292ms)
+✔ CR2-9: the judged runner says on stderr which case ran with no shape hook (74.828417ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (187.366875ms)
+✔ the desk: an answer still faulty after two sends is shown with the fault line first and saved as the session wrote it, and its record kept (181.776166ms)
+✔ CR3-5: the judged runner, ask-aegis and the desk send back an answer with no mode line as mode-not-named (522.751666ms)
+✔ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (4.084708ms)
+✔ CR1-5: the chat in the asker's voice carries no shape hook; the plain chat does (76.05175ms)
+✔ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (786.928625ms)
+✔ CR1-10: the dry runs print the session command the run uses, the shape hook and its state folder included (4.212333ms)
+✔ F8: the state folder is denied in both forms, whichever form the temporary folder was given in (1.917916ms)
+✔ CR1-7: a stale TMPDIR still gets a state folder and a hook (0.834625ms)
+✔ round 2: a state folder under /private/var is denied in its /var form too (0.103875ms)
+✔ CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check (0.848125ms)
+✔ R2-W1: every sealed session is denied every session's shape folder, in every form of the temporary folders (650.560666ms)
+✔ R2-W1b: every sealed session is denied /proc and everything under it (217.040041ms)
+ℹ tests 106
+ℹ suites 0
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12443.114041
+
+--- the two rules, as readDenyRules() gives them ---
+Read(//proc)
+Read(//proc/**)
+
+--- mutation check: the R2-W1b test against wrong implementations of backends.js (each put in place, run, then the fix restored) ---
+(a) Read(/proc/**), relative to the project
+1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: judged first turn: Read(//proc)
+(b) /proc/** without /proc itself
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: judged first turn: Read(//proc)
+(c) only for a session with a state file of its own
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: chat in the asker's voice: Read(//proc)
+(fix restored)
+ℹ pass 1
+ℹ fail 0

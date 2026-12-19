@@ -1,0 +1,19 @@
+staged for commit "wall-live-check" on wip/b13-close at parent a11fe56c:
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/HEAD.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/command-structure-lint.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/node-test.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/replay-demo.txt
+A	docs/aegis/demo/evidence/batch13/battery-a11fe56c/run.log.txt
+A	docs/aegis/demo/evidence/batch13/wall-live-check/README.md
+A	docs/aegis/demo/evidence/batch13/wall-live-check/b13-runs.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

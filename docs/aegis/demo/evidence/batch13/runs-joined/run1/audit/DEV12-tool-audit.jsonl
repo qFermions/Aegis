@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:20:05.796Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/sharepoint/sites/user-permissions-and-permission-levels"},"decision":"ok","addresses":["23.37.18.35"],"bytes":55582,"duration_ms":341}
+{"time":"2026-11-20T23:20:05.937Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/purview/audit-search"},"decision":"ok","addresses":["23.37.18.35"],"bytes":70173,"duration_ms":184}

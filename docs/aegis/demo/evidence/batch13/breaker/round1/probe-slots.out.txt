@@ -1,0 +1,12 @@
+S1 Stop if: three bullets (30 words), no blank line
+  faults: ["card-slot-over-budget: \"Stop if\" has 29 words, its slot is 10"]
+  card words 77; slots ["What's wrong=5/12","Do this=15/70","Done when=4/16","Stop if=29/10","Tell the user now=4/14","Tell the user when done=3/10"]
+  modeRow pass
+S2 Done when: three bullets (36 words)
+  faults: ["card-slot-over-budget: \"Done when\" has 33 words, its slot is 16"]
+  card words 81; slots ["What's wrong=5/12","Do this=15/70","Done when=33/16","Stop if=4/10","Tell the user now=4/14","Tell the user when done=3/10"]
+  modeRow pass
+S3 What's wrong label then the sentence on the next line (no blank)
+  faults: ["card-slot-over-budget: \"What's wrong\" has 23 words, its slot is 12"]
+  card words 70; slots ["What's wrong=23/12","Do this=15/70","Done when=4/16","Stop if=4/10","Tell the user now=4/14","Tell the user when done=3/10"]
+  modeRow pass

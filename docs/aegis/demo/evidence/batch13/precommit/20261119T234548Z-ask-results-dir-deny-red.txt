@@ -1,0 +1,7 @@
+staged for commit "ask-results-dir-deny-red" on feat/batch13-answer-shape at parent 3f2566ea:
+A	docs/aegis/demo/evidence/batch13/task6/ask-results-dir-deny-red.txt
+M	scripts/ask-aegis.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

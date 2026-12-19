@@ -1,0 +1,7 @@
+$ node docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js timeout
+== timeout: exit 0, 4993 ms
+answer: "Mode: Ask first\nWhat happens when you open it? Since when has it happened?"
+num_turns 1, cost_usd 0.00396, models claude-opus-5-5
+state file written: false
+shape faults of the answer: ["ask-first-several-questions"]
+exit 0

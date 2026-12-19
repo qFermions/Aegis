@@ -1,0 +1,35 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:**
+- A web lookup of https://www.example.com/ returned HTTP 200 in 290 ms, served through Cloudflare, with no redirects (net_http, 2026-11-19). The site is up for the public internet. That doesn't prove your VPC's path is clean. If www.example.com stands in for the partner's real host, that host needs its own lookup.
+- AWS says a VPC-connected function can reach only what the VPC reaches. A private subnet needs a 0.0.0.0/0 route to a NAT gateway, and the NAT gateway must sit in a public subnet. Putting the function in a public subnet gives it no internet access. When the function can't get out, the call just times out (https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html, fetched 2026-11-19).
+
+**Hypotheses:**
+1. **The partner is down, or only one path is broken.** Test: check whether it fails for every invocation and every subnet, and whether other public URLs fail from the function too. Read the partner's status page. The public lookup above makes a partner-wide outage unlikely.
+2. **The private subnet has no working way out.** The route is missing, the NAT gateway was deleted, or the NAT gateway sits in a subnet with no internet gateway route. Test: in the VPC console, open each subnet the function uses (Subnets → Route table → Routes). Look for 0.0.0.0/0 → nat-…, and check that the NAT gateway shows *Available* in a public subnet. Then point the function's test at `https://aws.amazon.com/`. A timeout there too confirms this hypothesis.
+3. **A security group or network ACL drops the traffic.** Test: the function's security group must allow outbound TCP 443. The subnet's ACL must allow 443 out and ports 1024–65535 back in. VPC Flow Logs for the function's network interfaces will show REJECT records.
+4. **The partner only allows known IP addresses.** Your office's address is on their list, but the NAT gateway's Elastic IP isn't. Test: if aws.amazon.com returns 200 from the function but the partner still times out, ask the partner whether they filter by source IP.
+
+**Recommendation:** fix whichever test fails. If it's hypothesis 2, add the route in your infrastructure code. Open it on a new branch as a reviewed pull request and let the pipeline apply the reviewed saved plan. Reverting that commit is the rollback.
+```hcl
+resource "aws_route" "private_default" {
+  route_table_id         = aws_route_table.private.id   # the Lambda subnets' table
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.main.id      # in a public subnet
+}
+```
+If it's hypothesis 4, send the partner the NAT Elastic IP to add to their allowlist.
+
+**Blast radius:** R2. The route table covers every workload in those subnets, not only this function. It also starts NAT data-processing charges. Stop if the plan shows anything other than one route being added, or if other workloads' traffic changes. Rollback: revert the commit.
+
+**Verify:** the function's test returns 200 from aws.amazon.com and then from the partner URL. Flow logs show ACCEPT on 443.
+
+**Ask next:** has this function ever reached the partner from this VPC? If it used to work, what changed in the VPC or the partner's setup, and when?
+
+## Human-run and read-back
+- **Add the NAT default route to the private route table.** Runs it: the cloud infrastructure owner, through a reviewed pull request and saved plan. Confirms first: test 2 failed and the plan adds only that route. Verify: the function's test returns 200. No runbook gate covers this.
+- **Add the NAT Elastic IP to the partner's allowlist.** Runs it: the partner, asked by the integration owner. Confirms first: test 4 points to IP filtering. Verify: the partner URL returns 200 from the function. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

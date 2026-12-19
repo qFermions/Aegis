@@ -1,0 +1,9 @@
+staged for commit "claude-md-lookup" on feat/batch13-answer-shape at parent d73ce0ec:
+M	CLAUDE.md
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/task3/claude-md-lookup-sentence-green.txt
+M	scripts/repository-structure.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

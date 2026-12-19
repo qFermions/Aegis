@@ -1,0 +1,64 @@
+$ node --test scripts/demo/shape-check.test.js scripts/demo/shape-hook.test.js scripts/eval/judged/shape-loop.test.js
+✔ the fault ids are stable (0.997667ms)
+✔ red: a Fix card over 150 words names its count and the limit (2.304792ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.712583ms)
+✔ red: an Engineer answer with no closing section is caught (0.407458ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (0.854084ms)
+✔ red: an Ask first answer with two questions names the count (5.763625ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (2.052959ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.43075ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.291084ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.342166ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.211167ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.350834ms)
+✔ the count starts again on a new prompt, as in a new chat turn (1.057875ms)
+✔ a 200 KB hostile answer is checked in bounded time (126.006ms)
+ℹ question marks: 204816 characters in 0.9 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 10.9 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 0.8 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 4.4 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 3.0 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 6.1 ms, faults none
+ℹ path arrows: 204838 characters in 10.1 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 72.1 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 11.4 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 5.9 ms, faults none
+✔ an answer that is not text has no fault (0.047875ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (1.160584ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.105084ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.280584ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.159458ms)
+✔ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.741792ms)
+✔ F5: the full-width question mark is counted, and the count only refuses more (2.419083ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.213333ms)
+✔ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (38.0825ms)
+✔ the real hook stops sending after two: the third stop of a prompt only shows the fault (106.533958ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (32.037292ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (152.337791ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (60.317584ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (59.874375ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.296667ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.127ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.613875ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (1.940583ms)
+✔ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.282583ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (99.377667ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (116.929416ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (230.110292ms)
+✔ judged runner: a right answer is never sent back (53.976ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (76.343875ms)
+✔ judged runner: results.json keeps sut.shape for each case (137.43675ms)
+✔ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (225.430542ms)
+✔ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (129.581875ms)
+✔ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (239.615084ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (192.555125ms)
+✔ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (192.281625ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1754.758958
+exit 0

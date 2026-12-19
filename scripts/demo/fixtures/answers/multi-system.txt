@@ -1,12 +1,12 @@
 ## Fix
-**What's wrong:** a new starter begins on Monday and has no accounts yet in the four systems the team uses.
+**What's wrong:** a new starter begins Monday with no accounts in four systems.
 **Do this:**
-1. Create the account in Microsoft 365 admin center → Users → Active users → Add a user, with the licence the role needs.
+1. Create the account in Microsoft 365 admin center → Users → Active users → Add a user.
 2. Add the person to the team's groups in the same place, under Groups.
 3. Invite them in each of the other three systems from that system's admin page.
 4. Send the start-day details to their manager, not to a personal address.
 **Done when:** the starter signs in on day one and sees mail, chat and the team's files.
-**Stop if:** the manager cannot confirm the start date and role in writing.
+**Stop if:** the manager cannot confirm the start date and role.
 **Tell the user now:** IT is setting up your accounts. Your manager will get your sign-in details.
 **Tell the user when done:** Your accounts are ready. Your manager has your sign-in details.
 

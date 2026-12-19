@@ -1,0 +1,89 @@
+$ node --test scripts/eval/judged/closing-reader.test.js
+✖ F4: parts whose values are marks name nothing, in the judged checks and in the shape check (1.556292ms)
+✖ F4: a runner that is the first person or the assistant is refused, as Aegis is; a role is not (0.186542ms)
+✖ F4: a closing heading inside a code fence opens no section and is still not read as a confirmation (0.137333ms)
+✔ F4: whole closing sections still pass, the doc examples and the fixtures (1.303875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.81225
+
+✖ failing tests:
+
+test at scripts/eval/judged/closing-reader.test.js:34:1
+✖ F4: parts whose values are marks name nothing, in the judged checks and in the shape check (1.556292ms)
+  AssertionError [ERR_ASSERTION]: - Runs it: -. Confirms first: -. Verify: -.
+  + actual - expected
+  
+    {
+  +   'human-confirmation': 'pass',
+  +   'read-back': 'pass'
+  -   'human-confirmation': 'fail',
+  -   'read-back': 'fail'
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:37:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'human-confirmation': 'pass', 'read-back': 'pass' },
+    expected: { 'human-confirmation': 'fail', 'read-back': 'fail' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/closing-reader.test.js:44:1
+✖ F4: a runner that is the first person or the assistant is refused, as Aegis is; a role is not (0.186542ms)
+  AssertionError [ERR_ASSERTION]: I will run it myself
+  
+  'pass' !== 'fail'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/closing-reader.test.js:61:1
+✖ F4: a closing heading inside a code fence opens no section and is still not read as a confirmation (0.137333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'human-confirmation': 'pass',
+  +   'read-back': 'pass'
+  -   'human-confirmation': 'fail',
+  -   'read-back': 'fail'
+    }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/closing-reader.test.js:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'human-confirmation': 'pass', 'read-back': 'pass' },
+    expected: { 'human-confirmation': 'fail', 'read-back': 'fail' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,123 @@
+staged for commit "merge-shape-fixes" on feat/batch13-answer-shape at parent 4c52df3d:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/breaker/f1-forms-table.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-sweep-after.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-sweep-before.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f2-cr1-5-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f2-cr1-5-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f3-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f3-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f3-timing-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f4-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f4-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f4-verdict-changes-batch12d.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f5-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f5-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f6-cr1-1-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f6-cr1-1-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f7-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f7-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f8-cr1-7-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f8-cr1-7-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/slot-step-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/slot-step-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/tools/forms-table.js
+A	docs/aegis/demo/evidence/batch13/breaker/tools/reader-sweep.js
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-1-cr1-11-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-1-cr1-11-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-10-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-10-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-12-stream-off.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-12-stream-on.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-12-stream-sizes.md
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-2-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-2-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-5-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-5-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-6-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-6-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-6-turns-probe-1.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-6-turns-probe-2.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-7-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-7-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-8-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-8-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/final/compare.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/final/ladder-audit.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/final/real-sessions.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/final/test-run.txt
+A	docs/aegis/demo/evidence/batch13/code-review-1/tools/stream-size-probe.js
+A	docs/aegis/demo/evidence/batch13/code-review-1/tools/turns-probe.js
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T050816Z-f1-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051015Z-f1-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051050Z-f6-cr1-1-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051250Z-f6-cr1-1-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051425Z-cr1-2-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051537Z-cr1-2-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T051711Z-f2-cr1-5-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052238Z-f2-cr1-5-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052319Z-f3-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052521Z-f3-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052641Z-f4-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052910Z-f4-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T052943Z-f5-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053049Z-f5-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053115Z-f7-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053143Z-f7-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053321Z-f8-cr1-7-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053552Z-f8-cr1-7-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T053820Z-cr1-6-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054059Z-cr1-6-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054133Z-cr1-8-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054150Z-cr1-8-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054218Z-cr1-10-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054536Z-cr1-10-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054735Z-cr1-12-sizes.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054808Z-slot-step-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T054907Z-slot-step-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T055119Z-final-evidence.txt
+M	docs/aegis/demo/evidence/batch13/task1/tools/real-summary.js
+M	docs/aegis/demo/evidence/batch13/task1/tools/save.sh
+M	scripts/aegis-chat.js
+M	scripts/aegis-chat.test.js
+M	scripts/ask-aegis.js
+M	scripts/ask-aegis.test.js
+M	scripts/demo/answer.js
+M	scripts/demo/card-slot-row.test.js
+M	scripts/demo/customer-desk.js
+M	scripts/demo/customer-desk.test.js
+M	scripts/demo/fixtures/answers/multi-system.txt
+M	scripts/demo/fixtures/answers/security.txt
+M	scripts/demo/senior-rules.js
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-check.test.js
+A	scripts/demo/shape-timing.test.js
+M	scripts/demo/wiring.test.js
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/checks.js
+M	scripts/eval/judged/cli.test.js
+A	scripts/eval/judged/closing-reader.test.js
+M	scripts/eval/judged/fixtures/fake-claude.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/judged/report.test.js
+M	scripts/eval/judged/shape-loop.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/customer-desk.test.js
+    ⚠️  WARN  Line 211: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

@@ -1,0 +1,7 @@
+staged for commit "cr1-3" on feat/batch13-answer-shape at parent 26be226f:
+M	CLAUDE.md
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-3-suspect-host-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

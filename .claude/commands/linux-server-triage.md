@@ -47,6 +47,8 @@ For each resource, ask utilisation (how busy), saturation (how much is waiting) 
 
 ## Phase A: Read the host (R0)
 
+**Lookup first (answer-format section 10):** no lookup reads a host's inside; the reads below are the person's. A public name or URL the host serves or calls, when the person typed it, gets a `net_dns`, `net_tls` or `net_http` lookup before the answer, to tell the host's fault from the far end's. A distribution's or a tool's own documentation is not on the docs list: a fact that rests on it stays unconfirmed.
+
 1. Monitoring dashboard → the host `[HOST_NAME]` → CPU, memory, disk and network panels over 24 hours: find the minute the curve changed.
 2. The reads below, pasted into the ticket.
 

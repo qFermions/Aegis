@@ -39,7 +39,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Read the vulnerability (R0)
 
-1. The CVE record and its vector (`[CVE_ID]` on nvd.nist.gov; cite the page with its date when fetched).
+1. The CVE record and its vector (`[CVE_ID]` on nvd.nist.gov; cite the page with its date when fetched). **Fetch first (answer-format section 10, rule 2):** this record and the KEV catalog entry on www.cisa.gov are fetched before the window is decided; a vendor advisory on a host not on the docs list is not fetched, and its fixed version stays unconfirmed until the person sends it.
 2. The CISA KEV catalog: is `[CVE_ID]` listed, its date added, its due date, and whether it is known to be used in ransomware (SV-27, SV-28).
 3. EPSS, as a hint about how likely exploitation is soon [unconfirmed: first.org is not on the lookup allowlist].
 4. The vendor's own advisory: the fixed version, the workaround, and the vendor's score for your version.

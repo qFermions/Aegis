@@ -1,0 +1,1 @@
+{"time":"2026-12-19T05:04:51.237Z","tool":"docs_fetch","input":{"url":"https://www.postgresql.org/docs/16/wal-configuration.html"},"decision":"refused_not_allowlisted","reason":"www.postgresql.org is not on the docs allowlist (config/docs-allowlist.json)","addresses":[],"bytes":0,"duration_ms":5}

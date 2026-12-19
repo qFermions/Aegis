@@ -1,0 +1,12 @@
+TMPDIR=<tmp>
+  state dir: <tmp>/aegis-shape-CBfp4R
+  deny rules naming it: ["Read(/<tmp>/aegis-shape-CBfp4R/**)","Read(//tmp/aegis-shape-CBfp4R/**)"]
+TMPDIR=/tmp
+  state dir: /tmp/aegis-shape-KSFwhE
+  deny rules naming it: ["Read(//tmp/aegis-shape-KSFwhE/**)","Read(/<tmp>/aegis-shape-KSFwhE/**)"]
+TMPDIR=<var-folders>/T/
+  state dir: <var-folders>/T/aegis-shape-7q2mS0
+  deny rules naming it: ["Read(/<var-folders>/T/aegis-shape-7q2mS0/**)","Read(/<var-folders>/T/aegis-shape-7q2mS0/**)"]
+TMPDIR=<var-folders>/T/
+  state dir: <var-folders>/T/aegis-shape-fsBu6h
+  deny rules naming it: ["Read(/<var-folders>/T/aegis-shape-fsBu6h/**)"]

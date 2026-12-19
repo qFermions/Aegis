@@ -1,0 +1,6 @@
+{"n":800,"answer_bytes":1000,"exit":0,"wall_ms":104}
+first stdout line: "Asking Aegis. It reads only and changes nothing; this can take a few minutes."
+stderr: ""
+{"n":1000000,"answer_bytes":1000200,"exit":0,"wall_ms":133}
+first stdout line: "Asking Aegis. It reads only and changes nothing; this can take a few minutes."
+stderr: ""

@@ -1,0 +1,68 @@
+$ python3 docs/aegis/demo/evidence/batch13/task1/tools/chat-excerpt.py <scratch>/real2/chat
+states: [
+ {
+  "seconds": 19.7,
+  "state": {
+   "key": "prompt:748815d3-4209-4221-91c7-a55701f3f30f",
+   "sends": 1,
+   "faults": [
+    [
+     "ask-first-several-questions"
+    ]
+   ],
+   "first_stop_at": 1795133996645
+  }
+ },
+ {
+  "seconds": 21.4,
+  "state": {
+   "key": "prompt:748815d3-4209-4221-91c7-a55701f3f30f",
+   "sends": 1,
+   "faults": [
+    [
+     "ask-first-several-questions"
+    ],
+    []
+   ],
+   "first_stop_at": 1795133996645
+  }
+ },
+ {
+  "seconds": 148.8,
+  "state": {
+   "key": "prompt:d13fbb5a-e3c3-40cf-a49f-c20070c9d0ec",
+   "sends": 1,
+   "faults": [
+    [
+     "card-slot-over-budget"
+    ]
+   ],
+   "first_stop_at": 1795134125730
+  }
+ },
+ {
+  "seconds": 158.3,
+  "state": {
+   "key": "prompt:d13fbb5a-e3c3-40cf-a49f-c20070c9d0ec",
+   "sends": 1,
+   "faults": [
+    [
+     "card-slot-over-budget"
+    ],
+    []
+   ],
+   "first_stop_at": 1795134125730
+  }
+ }
+]
+[stop hook] Ran 1stop hook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - ask-first-several-questions: this Ask first answer has 3 question marks; it must be one question. Ask exactly one q
+[stop hook] Ran1 stop hook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - ask-first-several-questions: this Ask first answer has 3 question marks; i must be one qustion. Ask exactly one que
+[stop hook] Ran1stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - ask-first-several-questions: this Askfirst answerha 3 question marks; it must be on question. Ask exactly one question
+[stop hook] Ran1stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shae (doc/aegis/anwer-format.md). - card-slot-over-budget: "Stop if" has 13 words, its slot is 10; "Tell the user when done" has 11 words, its slotis10. Cut eac
+[stop hook] Ran 1 stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - card-slot-over-budget: "Stop if" has 13 words, its slot is 10; "Tell the userwhendone"has 11 words, its slot is10. 
+[mode line] Mode: Ask first Assumedsetup:CiscoMerakiMX,Microsoft365BusinessPremium,EntraIDand Intune (no companyprofilegiven).Tellmewhatyourcompanyrunsforabetter answer. ⏺Ran1stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own s
+[mode line] Mode: Ask first Assumed setup: CiscoMerakiMX,Microsoft365BusinessPremium,EntraIDand Intune(nocompanyprofilegiven).Tellmewhatyourcompanyrunsforabetter anwer. Is the droponthesite-to-sitetunnelbetweenthemainofficeand [@Aegion_SITE_2]orononeperson'sremote-acces
+[mode line] Mode: Fix card aegis-desk Gate: none ⏺Ran 1 stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - card-slot-over-budget: "Stop if" has 13 words, its slot is 10; "Tell the user
+[mode line] Mode: Fix card Fix Assumedsetup:WindowslaptopsjoinedtohybridActiveDirectory,managedby ⏺Ran1stophook ⎿ Stop hook says: Aegis shape check, send 1 of 2: this answer breaks its own shae (doc/aegis/anwer-format.md). - card-slot-over-budget: "Stop if" ha
+[cost] Estimated cost:$0.3302 Total duration (API):1m1s Totl duration (wall): 4m 9s Total code changes: 0 lines added, 0lines removed Usage by model: claude-haiku-5-5: 1.2k input, 17 output, 0 cache read, 0 cache write ($0.0001) claude-opus
+exit 0

@@ -1,0 +1,43 @@
+Mode: Engineer answer
+
+Assumed setup: a public website behind a CDN, with no company profile given. Tell me what your company runs for a better answer.
+
+**Evidence** (read-only TLS lookup on www.example.org, 19 Nov 2026)
+- It resolves to 104.20.26.136, a Cloudflare address. No CNAME was returned.
+- The site serves a certificate for `example.org` and `*.example.org`, issued by **Cloudflare TLS Issuing ECC CA 3**.
+- That certificate is valid from 26 Sep 2026 to **25 Dec 2026**, which leaves **35 days**. It's a 90-day certificate. The chain verifies and the connection uses TLS 1.3.
+- The monitor is right. Visitors are not getting a certificate issued last Tuesday, and they're not getting a one-year certificate.
+
+**Ranked hypotheses**
+1. **The new certificate is on the origin, not the edge (most likely).** Visitors connect to Cloudflare, and Cloudflare connects to your server. The web team probably installed the one-year certificate on the server. Only Cloudflare sees that one. The public sees Cloudflare's own edge certificate, which renews itself.
+   - *Splitting test:* read the certificate on the origin directly, bypassing Cloudflare (command below). If it shows the new one-year certificate, this hypothesis holds.
+2. **The new certificate was uploaded to Cloudflare as a custom edge certificate but isn't the one being served.** It may still be pending or not active, or it may not cover `www`.
+   - *Splitting test:* in the Cloudflare dashboard, go to **SSL/TLS → Edge Certificates** and check every certificate's status, hostnames and expiry.
+3. **The certificate was renewed somewhere else entirely** (another host, a staging system, or a different name).
+   - *Splitting test:* ask the web team for the serial number and hostnames of the new certificate and compare them with the fingerprint above.
+
+**What to do next**
+- If hypothesis 1 holds, nothing is broken. Cloudflare's managed edge certificates normally renew automatically before they expire. I didn't open Cloudflare's documentation this session, so confirm on the Edge Certificates page that auto-renewal is active. Then raise the monitor's warning threshold below Cloudflare's renewal window, or add a second monitor that checks the origin certificate.
+- If you want visitors to see your one-year certificate, upload it as a custom edge certificate. This is **R2**: it changes what every visitor sees, and whether it's available depends on your Cloudflare plan. Have the custom certificate in place and showing as active before you rely on it. Don't remove the managed certificate first.
+- Keep the zone's SSL mode on **Full (strict)**. Don't lower it as a workaround.
+
+**Blast radius:** reading certificates changes nothing. Uploading or changing an edge certificate affects every visitor to `example.org` and `*.example.org`.
+
+**Rollback:** the managed edge certificate stays in place, so removing a custom certificate falls back to it.
+
+**Ask next:** what serial number and hostnames does the web team's new certificate have, and which system did they install it on?
+
+## Human-run and read-back
+- You run the origin check and the dashboard review. Aegis changes nothing.
+- Read-back:
+  - The edge certificate's expiry and renewal status, taken from the dashboard.
+  - The origin certificate's dates.
+  - A fresh public check (`openssl s_client`, below, or the uptime monitor) after any change, showing which certificate visitors now see and when it expires.
+
+```aegis-desk
+# R0: read the origin certificate directly, bypassing Cloudflare (run from a host allowed to reach the origin)
+openssl s_client -connect [ORIGIN_IP]:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -serial
+# R0: the public edge certificate, for comparison
+openssl s_client -connect www.example.org:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -serial
+Gate: R2 for any custom edge certificate upload. Before the change, record the active edge certificate's serial and expiry. After it, run the public read-back.
+```

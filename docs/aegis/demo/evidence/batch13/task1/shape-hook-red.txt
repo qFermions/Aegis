@@ -1,0 +1,151 @@
+$ node --test scripts/demo/shape-hook.test.js
+✖ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (0.300541ms)
+✖ the real hook stops sending after two: the third stop of a prompt only shows the fault (0.047375ms)
+✖ no send on a right answer: the hook prints nothing and exits 0 (0.02925ms)
+✖ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (0.045625ms)
+✖ fail open: a state file it cannot read or write sends nothing back and changes no count (0.038833ms)
+✖ fail open: a crash inside the hook or while it loads sends nothing back (0.038458ms)
+✖ the hook gives the session no new capability: no process, no network, no eval (0.072166ms)
+✖ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.03625ms)
+✖ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.052667ms)
+✖ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (0.418541ms)
+✖ costAfterFirstSend: the calls after the first send-back, priced and checked against the CLI's own total (0.122083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.725792
+
+✖ failing tests:
+
+test at scripts/demo/shape-hook.test.js:50:1
+✖ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (0.300541ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:51:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at scripts/demo/shape-hook.test.js:68:1
+✖ the real hook stops sending after two: the third stop of a prompt only shows the fault (0.047375ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:69:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts/demo/shape-hook.test.js:80:1
+✖ no send on a right answer: the hook prints nothing and exits 0 (0.02925ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:81:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:90:1
+✖ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (0.045625ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:91:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:112:1
+✖ fail open: a state file it cannot read or write sends nothing back and changes no count (0.038833ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:113:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:126:1
+✖ fail open: a crash inside the hook or while it loads sends nothing back (0.038458ms)
+  TypeError: shape.newShapeFile is not a function
+      at stateFile (<repo>/scripts/demo/shape-hook.test.js:33:22)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:127:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:147:1
+✖ the hook gives the session no new capability: no process, no network, no eval (0.072166ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string or an instance of Buffer or URL. Received undefined
+      at Object.readFileSync (node:fs:481:14)
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:149:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+
+test at scripts/demo/shape-hook.test.js:157:1
+✖ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.03625ms)
+  TypeError: shape.shapeHooks is not a function
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:158:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:168:1
+✖ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.052667ms)
+  TypeError: shape.newShapeFile is not a function
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:169:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:184:1
+✖ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (0.418541ms)
+  TypeError: shape.shapeRecord is not a function
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:186:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/demo/shape-hook.test.js:219:1
+✖ costAfterFirstSend: the calls after the first send-back, priced and checked against the CLI's own total (0.122083ms)
+  TypeError: shape.costAfterFirstSend is not a function
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-hook.test.js:220:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+exit 1

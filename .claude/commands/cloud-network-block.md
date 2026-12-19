@@ -49,8 +49,10 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 ## Phase A: How wide (R0)
 
 1. One source or all? One destination port or all? Does another service in the same subnet answer?
-2. Status pages: AWS Health Dashboard → Service health (IV-38), azure.status.microsoft (IV-39), status.cloud.google.com (IV-40). An incident listed there stops the rule work.
+2. Status pages: AWS Health Dashboard → Service health (IV-38), azure.status.microsoft (IV-39), status.cloud.google.com (IV-40). An incident listed there stops the rule work. The tech reads them; Aegis's lookups cannot.
 3. From the source, test the port and the name (the reads below).
+
+**Lookup first (answer-format section 10):** when the destination is a public name or URL the person typed, its `net_dns`, `net_tls` or `net_http` lookup comes before the answer: a public answer that works puts the block on the caller's path (its route out, NAT, security group, network ACL, firewall), not at the destination. A private address or name gets no lookup. How a rule type behaves (stateful or stateless, the priority order) is cited from docs.aws.amazon.com, learn.microsoft.com or docs.cloud.google.com.
 
 <details>
 <summary>Reads from the source host (HUMAN-RUN read-only)</summary>

@@ -1,0 +1,64 @@
+Mode: Incident answer
+## Incident answer
+**Severity:** SEV-2. An app nobody in IT approved has a working token in your Slack workspace, and it used that token to post a password-stealing link to all staff. A public DNS lookup for hr-survey.example.net returned no address records (net_dns, 2026-11-19). If that name stands in for the real link, the real one needs its own lookup. Raise this to SEV-1 if anyone typed a password.
+
+**Contain first:**
+1. Post an IT warning in all-staff and by email: "Don't open the link. Tell IT if you signed in." Then remove the HR Survey message. The workspace owner decides with the security on-call. Business cost: none.
+2. Restrict HR Survey, then remove it from the workspace so its token stops working. The workspace owner decides with the security on-call. Business cost: none known.
+3. Block the link's host at your web or DNS filter. The network owner decides. Nothing legitimate should use it.
+4. Anyone who signed in at the link: end their sessions and reset their password. The security lead decides. Each person loses a few minutes of work.
+
+**Preserve:**
+- Before step 1: save the message's permalink, a screenshot and the URL as plain text.
+- Before step 2: record the app's ID, its scopes, who installed it, when, and every channel or DM it posted to. Export the workspace access logs and, on Enterprise, the audit log. How long Slack keeps them depends on your plan [unconfirmed: check Slack's page].
+
+**Escalate to:** the security on-call now, by phone (SEV-2 means within the hour). They need:
+- the app's name and ID, its scopes, who installed it and when
+- the message permalink and when it was posted
+- the URL as text
+- who has reported clicking
+
+**Communications:** staff get the warning in step 1. HR confirms there is no bonus survey. The security lead decides what leadership hears. Thank the reporter and ask them not to delete anything.
+
+**Timeline:** posted this morning (the exact time is on the message); reported now. Unknown: who installed it and since when, whether anyone typed a password, and what its scopes let it read.
+
+## Human-run and read-back
+- **Warn staff and remove the message.** Runs it: the workspace owner. Confirms first: the permalink, screenshot and URL are saved. Verify: all-staff shows the warning and the HR Survey post is gone. No runbook gate covers this.
+- **Restrict HR Survey.** Runs it: the workspace owner. Confirms first: the app's ID, scopes, who installed it and when are recorded. Verify: the app's Marketplace page shows it restricted. This is the runbook's restrict-app gate.
+- **Remove the installed app.** Runs it: the workspace owner. Confirms first: the security on-call agrees. Verify: Manage apps no longer lists HR Survey. No runbook gate covers this.
+- **Block the link's host.** Runs it: the network owner. Confirms first: the security on-call agrees this is the host. Verify: a test laptop on the office network gets the filter's block page. No runbook gate covers this.
+- **End sessions and reset passwords for anyone who signed in.** Runs it: an identity admin. Confirms first: the security lead's go and the list of people. Verify: the sign-in logs show only new sign-ins after the reset. No runbook gate covers this.
+
+## Details
+**How it got in (not confirmed yet).** The app's install record decides between three likely paths:
+- **"Require approved apps" is off.** Then any member could install it, often through a fake "Add to Slack" link.
+- **A member's or admin's account was taken over** and used to install it. If the installer says they didn't add it, treat their account as compromised: step 4 applies to them, and that makes it SEV-2 on identity too.
+- **Someone built a custom app or webhook** called "HR Survey".
+
+**Who else, and what left.** After step 2, look up:
+- every channel and DM the app posted to
+- every member who installed or authorized it
+- whether its scopes let it read message history or files
+
+Until those reads are done, nobody calls this harmless.
+
+**Prevention, after containment.** Turn on Require approved apps (R3, a workspace-wide setting). The runbook's gate for that is `slack-app-approval-require-portal`. It's a separate change that runs only after Phase A has recorded the current setting.
+
+**Change classes:**
+- Step 1 (remove the message): R2, can't be undone, so capture it first. Proof: the post is gone and the capture is in the ticket.
+- Step 2 (restrict): R1. Double-check: Aegis reads the restricted list.
+- Step 2 (remove the installed app): R2. Proof: the app is missing from Manage apps.
+- Step 3 (block the host): R1. Proof: the filter shows its block page.
+- Step 4 (end sessions and reset passwords): R1 for each person; R3 if more than 10 people.
+
+An administrator makes each change; Aegis only advises. This answer comes from the `/slack-app-approval` runbook and the security escalation guide. No replay lookup was run, and no web or certificate lookup was made against the suspect link.
+
+```aegis-desk
+Gate: none
+Gate: slack-app-approval-restrict-portal
+Phrase: RESTRICT SLACK APP [APP_NAME] [APP_ID]
+Read-back: node scripts/adapters/slack-client.js verify-app-restricted --app-id [APP_ID] --execute
+Gate: none
+Gate: none
+Gate: none
+```

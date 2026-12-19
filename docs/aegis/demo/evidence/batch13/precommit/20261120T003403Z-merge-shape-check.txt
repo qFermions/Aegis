@@ -1,0 +1,96 @@
+staged for commit "merge-shape-check" on feat/batch13-answer-shape at parent 007d19c3:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235006Z-t1-shape-check-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235057Z-t1-shape-check-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235246Z-t1-shape-hook-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235351Z-t1-shape-hook-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235421Z-t1-slot-row-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261119T235936Z-t1-slot-row-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000310Z-t1-entry-points-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T000851Z-t1-entry-points-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001536Z-t1-send-form-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T001753Z-t1-send-form-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T002242Z-t1-docs.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T002919Z-t1-real-sessions.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T003036Z-t1-final-run.txt
+A	docs/aegis/demo/evidence/batch13/task1/card-slot-row-green.txt
+A	docs/aegis/demo/evidence/batch13/task1/card-slot-row-red.txt
+A	docs/aegis/demo/evidence/batch13/task1/entry-points-green.txt
+A	docs/aegis/demo/evidence/batch13/task1/entry-points-red.txt
+A	docs/aegis/demo/evidence/batch13/task1/final-failing-names.txt
+A	docs/aegis/demo/evidence/batch13/task1/final-ladder-audit.txt
+A	docs/aegis/demo/evidence/batch13/task1/final-test-run.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-after-two-sends.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-r1-block.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-chat-r2-context.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-fail-open-crash.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-fail-open-timeout.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-hook-works-r2.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-hook-works.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-print-mode-sessions-r2.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-print-mode-sessions.txt
+A	docs/aegis/demo/evidence/batch13/task1/real-sessions.md
+A	docs/aegis/demo/evidence/batch13/task1/send-form-green.txt
+A	docs/aegis/demo/evidence/batch13/task1/send-form-red.txt
+A	docs/aegis/demo/evidence/batch13/task1/shape-check-green.txt
+A	docs/aegis/demo/evidence/batch13/task1/shape-check-red.txt
+A	docs/aegis/demo/evidence/batch13/task1/shape-hook-green.txt
+A	docs/aegis/demo/evidence/batch13/task1/shape-hook-red.txt
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-excerpt.py
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-notice-probe.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/chat-pty.py
+A	docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/notice-hook.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/real-summary.js
+A	docs/aegis/demo/evidence/batch13/task1/tools/save.sh
+M	scripts/aegis-chat.js
+M	scripts/aegis-chat.test.js
+M	scripts/ask-aegis.js
+M	scripts/ask-aegis.test.js
+M	scripts/demo/README.md
+M	scripts/demo/answer.js
+M	scripts/demo/answer.test.js
+M	scripts/demo/assumed-setup.test.js
+A	scripts/demo/card-slot-row.test.js
+M	scripts/demo/customer-desk.js
+M	scripts/demo/customer-desk.test.js
+M	scripts/demo/fixtures/answers/multi-system.txt
+M	scripts/demo/fixtures/answers/routine.txt
+M	scripts/demo/fixtures/answers/security.txt
+A	scripts/demo/fixtures/batch13/ask-first-right.md
+A	scripts/demo/fixtures/batch13/ask-first-two-questions.md
+A	scripts/demo/fixtures/batch13/card-over-150.md
+A	scripts/demo/fixtures/batch13/card-right.md
+A	scripts/demo/fixtures/batch13/card-slot-over.md
+A	scripts/demo/fixtures/batch13/engineer-no-closing.md
+A	scripts/demo/fixtures/batch13/engineer-right.md
+A	scripts/demo/fixtures/batch13/incident-partial-closing.md
+A	scripts/demo/fixtures/batch13/incident-right.md
+A	scripts/demo/shape-check.js
+A	scripts/demo/shape-check.test.js
+A	scripts/demo/shape-hook.js
+A	scripts/demo/shape-hook.test.js
+M	scripts/demo/wiring.test.js
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/checks.js
+M	scripts/eval/judged/cli.test.js
+M	scripts/eval/judged/fixtures/fake-claude.js
+A	scripts/eval/judged/shape-loop.test.js
+A	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/customer-desk.test.js
+    ⚠️  WARN  Line 210: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

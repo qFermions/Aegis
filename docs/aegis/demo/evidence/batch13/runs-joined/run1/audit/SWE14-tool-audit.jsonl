@@ -1,0 +1,1 @@
+{"time":"2026-12-19T05:21:23.357Z","tool":"docs_fetch","input":{"url":"https://docs.docker.com/build/building/secrets/"},"decision":"refused_not_allowlisted","reason":"docs.docker.com is not on the docs allowlist (config/docs-allowlist.json)","addresses":[],"bytes":0,"duration_ms":3}

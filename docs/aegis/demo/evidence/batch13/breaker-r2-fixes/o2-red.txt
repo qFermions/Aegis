@@ -1,0 +1,73 @@
+$ node --test scripts/ask-aegis.test.js
+(code: fc149903, the test of this commit added; ask-aegis.js unchanged)
+✔ the session argv is backends.sutArgs plus the budget, and nothing else (60.986042ms)
+✔ the ticket goes in as pasted evidence and the setup as data above it (103.163292ms)
+✔ it prints the Fix card and the user lines, and saves the answer and the result under the home folder (101.35575ms)
+✔ a results folder inside the repository is refused before any session, also an ignored one or one through a link (1.361667ms)
+✔ no ticket text: the usage and exit 1, with no session (26.969208ms)
+✔ --max-budget-usd passes through, in the desk's two-decimal form (50.630334ms)
+✔ a session that fails or runs past its time: a plain message, exit 2, nothing saved (337.897708ms)
+✔ code review 1, finding 3: emails and phone numbers become placeholders, and a credential stops the ask before any session (81.66375ms)
+✔ code review 1, finding 15: a budget that rounds to 0.00 is refused before any session (0.486792ms)
+✔ code review 2: a password or key stops the ask; error codes and bracket tokens pass unchanged (0.301208ms)
+✔ security review 3: only a known placeholder is kept in brackets; every phone form the intake masks is masked (0.249833ms)
+✔ code review 3, finding 1: a ticket about a password passes; a password written in it stops the ask (0.11425ms)
+✔ final security review: any written password stops the ask; a status word or a whole placeholder does not (0.145ms)
+✔ batch 10, task 6: no-space and punctuated password spellings stop the ask; ordinary tickets about passwords pass (1.307583ms)
+✔ code review 1, class C (batch 10): ordinary password tickets pass; invisible characters, plurals and split tokens stop the ask (0.182041ms)
+✔ security review 1 (batch 10): every form batch 9 blocked still stops the ask (0.138125ms)
+✔ code review 2, class C2 (batch 10): letter-only passwords after an arrow, "'s" or " - " stop the ask; ordinary phrasings pass (0.094708ms)
+✔ code review 3, class C3 (batch 10): digits after "'s" or " - " stop the ask in mid-sentence; menu paths and subject lines pass (0.265292ms)
+✔ batch 11, task 6: --reply-to takes asker and nothing else; without it the prompt is byte for byte today's (0.322042ms)
+✔ batch 11, task 6: with the flag, stdout is only the reply; the tech answer and the reply are saved side by side (79.433125ms)
+✔ batch 11, task 6: a reply that fails its check is printed with the reasons and exit 3; no reply at all is exit 3 with the answer saved (116.672875ms)
+✔ batch 11, tasks 4 and 6: an ask-first answer is the one question: it is the reply with the flag, and is shown as a question without it (223.60325ms)
+✔ batch 11, task 6: without the flag the output is exactly today's, whole (49.747666ms)
+✔ batch 11: a setup that holds a marker line cannot close its own data block (0.198375ms)
+✔ batch 11 resumed: the session runs on claude-opus-5-5 unless --model names another, and init.json records the model (103.029ms)
+✔ code review 1: the ask-first printout is the question without the aegis-desk block (102.740709ms)
+✔ code review 1: a setup line with a marker's words is bracketed whatever its dashes (0.240916ms)
+✔ code review 2: a setup line that starts with a marker's words, or spells one with look-alike letters, is bracketed (0.042917ms)
+✔ code review 3: zero-width, accented and capital look-alike markers, and markers after other line separators, are bracketed (0.062625ms)
+✔ batch 12, tasks 2 and 3: a claimed check needs its call; an Engineer answer prints under its mode (230.038375ms)
+✔ batch 12, task 5: the tool server is on with an audit file beside the answer; --no-tools turns it off (101.062292ms)
+✔ batch 12d: the typed file holds the setup and ticket as sent, after protect(), and goes when the ask ends (122.997542ms)
+✔ code review 1, class C: a failed ask removes its empty audit file and folder, and keeps and names one that holds calls (43.660417ms)
+✔ code review 1, class H: the mode line is never printed as part of the answer, and only MODE_LINE names the mode (157.861208ms)
+✔ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (51.657916ms)
+✖ R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay (0.495291ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 35
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2190.129541
+
+✖ failing tests:
+
+test at scripts/ask-aegis.test.js:731:1
+✖ R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay (0.495291ms)
+  AssertionError [ERR_ASSERTION]: [jane.doe]@example.com
+  + actual - expected
+  
+  + '[jane.doe]@example.com'
+  - '[USER@DOMAIN.COM]'
+  
+      at TestContext.<anonymous> (<repo>/scripts/ask-aegis.test.js:743:61)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '[jane.doe]@example.com',
+    expected: '[USER@DOMAIN.COM]',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

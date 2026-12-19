@@ -1,0 +1,59 @@
+$ node --test scripts/demo/shape-timing.test.js
+✔ the closing heading accepts and refuses exactly the forms it did before (314.256292ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (51.529542ms)
+ℹ 139032 forms compared
+✖ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (20010.010625ms)
+ℹ closing heading + spaces: shapeFaults Infinity ms, runChecks Infinity ms
+✖ the hook as a process answers on each 100 KB hostile answer in bounded time (10004.759084ms)
+ℹ closing heading + spaces: hook 10002 ms, exit null
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30470.444375
+
+✖ failing tests:
+
+test at scripts/demo/shape-timing.test.js:109:1
+✖ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (20010.010625ms)
+  AssertionError [ERR_ASSERTION]: closing heading + spaces: shapeFaults killed at 10000 ms
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-timing.test.js:114:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-timing.test.js:121:1
+✖ the hook as a process answers on each 100 KB hostile answer in bounded time (10004.759084ms)
+  AssertionError [ERR_ASSERTION]: closing heading + spaces: not killed
+  
+  'SIGTERM' !== null
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-timing.test.js:128:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'SIGTERM',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

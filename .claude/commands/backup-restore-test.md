@@ -41,6 +41,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Find the right restore point (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** what a restore point, a retention lock or an immutable copy keeps, and where a restore can go, is fetched before Phase B rests on it: Azure Backup on learn.microsoft.com, AWS Backup and S3 on docs.aws.amazon.com, Google Cloud on docs.cloud.google.com.
+
 1. **Azure:** portal.azure.com → Recovery Services vaults → the vault → Backup items → the item → its restore points; the list shows each point's time and type.
 2. **AWS:** AWS Backup console → Backup vaults → the vault → Recovery points for `[RESOURCE_ID]`.
 3. **Google Cloud:** Google Cloud console → Compute Engine → Snapshots, or the database's Backups tab.

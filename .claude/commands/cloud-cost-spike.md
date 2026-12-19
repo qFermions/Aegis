@@ -36,6 +36,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Which service, since which day (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** what a usage type or meter charges for, and which setting stops it, is fetched before Phase C names a cause: AWS on docs.aws.amazon.com, Azure on learn.microsoft.com, Google Cloud on docs.cloud.google.com. No lookup reads a bill.
+
 1. **AWS:** Billing and Cost Management → Cost Explorer: daily granularity, the last 30 days, group by Service; then filter to the top service and group by Usage type, then by Resource where available. Up to 13 months of history (IV-07). Each Cost Explorer API request is charged, the console is free (IV-07), so use the console.
 2. **Azure:** portal.azure.com → Cost Management → Cost analysis → the Services view, then Resources; the table's top contributors drill down to the resource and its meters (IV-46).
 3. **Google Cloud:** Google Cloud console → Billing → Reports: group by service, then SKU, then project, over the date range (IV-47).

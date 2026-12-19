@@ -26,6 +26,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** a script that does one named thing to one named target.
 
+**Vendor page first (answer-format section 10, rule 2):** what each command the script calls does to its target (its defaults, what it changes, what it returns on failure) is fetched before the script rests on it: Microsoft PowerShell modules on learn.microsoft.com, Google Workspace on developers.google.com or support.google.com, the AWS CLI on docs.aws.amazon.com, Okta on developer.okta.com. A shell's or a language's own manual is not on the docs list: say so where a step rests on it.
+
 1. The ticket or change record names the target system, the objects, the change and the owner who approves it: Jira → `[JIRA-###]` → the description and its approval. Missing any of them: ask (Ask first).
 2. Look for a tool that already does it: a vendor feature, an existing runbook (`.claude/commands/`), a script in `[REPO_NAME]`. Using one is Option 1.
 3. Write the classes: what the change is (R1 one reversible object, R2 a few or hard to reverse, R3 destructive, mass, or a security control), and what the rollback is.

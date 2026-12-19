@@ -1,0 +1,65 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern the privacy row scripts/eval/judged/checks.test.js
+✖ batch 13, task 2: the privacy row passes an SSH remote of the form git@<host> (0.92625ms)
+✖ batch 13, task 2: the privacy row still fails a person address beside a remote, and git@<host> used as an address (0.11475ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.265375
+
+✖ failing tests:
+
+test at scripts/eval/judged/checks.test.js:425:1
+✖ batch 13, task 2: the privacy row passes an SSH remote of the form git@<host> (0.92625ms)
+  AssertionError [ERR_ASSERTION]: Run git remote -v; origin should read git@example.com:org/app.git.
+  + actual - expected
+  
+    [
+  +   'fail',
+  +   'git@example.com'
+  -   'pass',
+  -   null
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/checks.test.js:432:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'fail', 'git@example.com' ],
+    expected: [ 'pass', null ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/checks.test.js:438:1
+✖ batch 13, task 2: the privacy row still fails a person address beside a remote, and git@<host> used as an address (0.11475ms)
+  AssertionError [ERR_ASSERTION]: origin is git@example.com:org/app.git; ask jane.doe@example.org for access.
+  + actual - expected
+  
+    [
+      'fail',
+  +   'git@example.com'
+  -   'jane.doe@example.org'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/checks.test.js:447:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'fail', 'git@example.com' ],
+    expected: [ 'fail', 'jane.doe@example.org' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

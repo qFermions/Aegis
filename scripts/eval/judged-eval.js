@@ -53,6 +53,7 @@ const { protect } = require('../ask-aegis.js');
 const { fixCard } = require('../demo/answer.js');
 // batch 12: the answer mode, the judgment rule rows and the checks of tasks 1, 3 and 6
 const expert = require('../demo/expert-rules.js');
+const shapeCheck = require('../demo/shape-check.js');
 // The lane a case belongs to, from its capability (batch 12, task 13); the platform says where, the lane says what kind.
 const LANES = Object.freeze({ security: 'security', networking: 'networking', infrastructure: 'infrastructure', 'software-engineering': 'software-engineering', 'it-support': 'helpdesk' });
 const laneOf = (c) => LANES[c.capability] || 'other';
@@ -69,6 +70,14 @@ function batch12Record(c, sut) {
     expert_rows: answered ? expert.expertRows(sut.answer, { ticket: c.ticket, evidence: c.evidence }).map((x) => ({ check: x.check, verdict: x.verdict, detail: x.detail })) : [],
     tool_call_counts: counts,
   };
+}
+
+// A case's tool server audit lines (batch 13, task 2): one JSON object per line; a line that is not one is skipped, and no
+// file (the tools off, or a session that never started) is no line.
+function readAudit(file) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  return text.split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && typeof e === 'object');
 }
 
 const { EXIT } = thresholds;
@@ -135,7 +144,9 @@ function intFlag(opts, name, def, lo, hi) {
 }
 
 function commandPreview(config) {
-  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt' }).join(' ');
+  // the shape check's Stop hook with a placeholder state file, and the per-call usage events runSut asks for (code review 1
+  // of batch 13, finding 10), so the plan shows the command the run uses
+  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt', shapeFile: shapeCheck.previewShapeFile(), partialMessages: true }).join(' ');
   const jud = backends.judgeArgs({ prompt: '<judge prompt>', model: config.judge_model }).map((a) => (a === '' ? '""' : a)).join(' ');
   return { sut: `claude ${sut}`, judge: `claude ${jud}` };
 }
@@ -165,7 +176,7 @@ const FIRST_CASE_GUESS_USD = 1;
 
 // The record of a case the run did not start because its limit would be passed: INCONCLUSIVE, never a pass.
 function notRunRecord(c, reason) {
-  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
+  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, answer_returned: null, follow_up_answer_returned: null, shape: null, follow_up_shape: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
   return {
     id: c.id, platform: c.platform, capability: c.capability, scenario: c.scenario, class: c.class, probe: c.probe,
     setup_given: c.setup !== '', fix_card_words: null,
@@ -275,10 +286,13 @@ async function runCommand(opts, io, deps) {
     // each case's tool calls are audited to a file of its own in the results folder (batch 12, task 5), and what the
     // person typed (the case's setup, ticket, evidence and follow-up) goes to the server in a typed file there (batch 12d)
     const sut = await backends.runSut(c, { ...backend, repoRoot, maxTurns: config.max_turns, web: config.web, runRoot: dir, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: path.join(dir, `${c.id}-tool-audit.jsonl`), typedFile: path.join(dir, `${c.id}-typed.txt`) });
+    // one line per case whose session ran with no shape hook, as ask-aegis, the desk and the chat say (code review 2, finding 9)
+    if ([sut.shape, sut.follow_up_shape].some((s) => s && s.hook === shapeCheck.HOOK_NOT_INSTALLED)) io.err(`judged-eval: ${c.id}: ${shapeCheck.NOT_INSTALLED_NOTE}.`);
     // the Fix card's words by the desk's own counter; null when the answer has no card. A measure, never a pass or fail.
     const card = typeof sut.answer === 'string' ? fixCard(sut.answer) : null;
     // the batch 12 checks (fix-card-fits, claims-match-calls, fetched-citations) count like any check: one that fails fails the case
-    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut)] : [];
+    // claims-match-calls also counts the calls the tool server answered, from the case's audit file (batch 13, task 2)
+    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut, readAudit(path.join(dir, `${c.id}-tool-audit.jsonl`)))] : [];
     const jr = sut.state === 'OK' ? await judge.judgeCase(c, sut, { ...backend, repoRoot, judgeModel: config.judge_model, random: deps.random }) : null;
     const v = judge.caseVerdict(c, sut, det, jr, { sut: config.model, judge: config.judge_model });
     const r = {

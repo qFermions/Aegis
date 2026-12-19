@@ -1,0 +1,13 @@
+$ node docs/aegis/demo/evidence/batch13/task1/tools/fail-open-probe.js works
+== works: exit 0, 3780 ms
+assistant text: "Mode: Ask first\nWhat happens when you open it? Since when has it happened?"
+user text: "Stop hook feedback:\nAegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md).\n- ask-first-several-questions: this Ask first answer has 2 question marks; it must be one question. Ask exactly one question (one question mark, at most 60 words) and nothing else.\nFix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block."
+system notification: "stop hook problem · ctrl+o to see"
+system thinking_tokens: ""
+system thinking_tokens: ""
+assistant text: "Mode: Ask first\nWhat happens when you open it, and since when has it been happening?"
+answer: "Mode: Ask first\nWhat happens when you open it, and since when has it been happening?"
+num_turns 2, cost_usd 0.0372338, models claude-opus-5-5
+state file written: true {"key":"<prompt id>","sends":1,"faults":[["ask-first-several-questions"],[]],"first_stop_at":1795133566414}
+shape faults of the answer: []
+exit 0

@@ -1,0 +1,13 @@
+$ node docs/aegis/demo/evidence/batch13/tools/compare-failing.js docs/aegis/demo/evidence/batch13/task1/final-test-run.txt docs/aegis/demo/evidence/batch12/battery-final/failing-names.txt
+failing in this run: 41; in the baseline list: 41
+failing now and not in the baseline: 0
+in the baseline and passing now: 0
+SAME 41 NAMES
+ℹ tests 1558
+ℹ pass 1516
+ℹ fail 41
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+exit 0

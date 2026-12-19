@@ -1,0 +1,124 @@
+$ node --test scripts/demo/shape-check.test.js scripts/demo/shape-hook.test.js scripts/demo/shape-timing.test.js
+✔ the fault ids are stable (0.528834ms)
+✔ red: a Fix card over 150 words names its count and the limit (1.579833ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.505208ms)
+✔ red: an Engineer answer with no closing section is caught (0.440833ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (1.058042ms)
+✔ red: an Ask first answer with two questions names the count (4.490833ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (1.659084ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.156ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.201666ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.2675ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.177292ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.225167ms)
+✔ the count starts again on a new prompt, as in a new chat turn (0.852625ms)
+✔ a 200 KB hostile answer is checked in bounded time (129.471459ms)
+ℹ question marks: 204816 characters in 0.9 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 10.3 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 1.5 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 6.0 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 2.2 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 6.9 ms, faults none
+ℹ path arrows: 204838 characters in 12.1 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 69.9 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 12.6 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 6.6 ms, faults none
+✔ an answer that is not text has no fault (0.068875ms)
+✔ F2: each of the breaker's unreadable forms gets a fault and is sent back (1.145709ms)
+✔ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.106583ms)
+✔ F2: a first line that imitates the launcher's fault line is a fault of its own (0.227791ms)
+✔ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.084166ms)
+✔ CR2-1: a plain reply gets no fault and is never sent back; a ticket answer with no mode line still is (0.264625ms)
+✔ F3: every card is read, and the closing check runs whenever an Engineer or Incident section is there (0.52775ms)
+✔ CR2-4: the card and section readers leave out the aegis-desk block and any heading inside a fence (0.421209ms)
+✔ F5: the full-width question mark is counted, and the count only refuses more (2.340959ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.257208ms)
+✔ round 2: a first line the mode reader accepts is not sent back as mode-not-named (1.509625ms)
+✔ a faulty answer is sent back with the exact fault, after the count is saved in a private state file (35.873041ms)
+✔ the real hook stops sending after two: the third stop of a prompt only shows the fault (115.471083ms)
+✔ no send on a right answer: the hook prints nothing and exits 0 (28.493792ms)
+✔ fail open: unreadable input, input over the cap, a non-Stop event and a missing argument send nothing back (135.170625ms)
+✔ fail open: a state file it cannot read or write sends nothing back and changes no count (56.01225ms)
+✔ fail open: a crash inside the hook or while it loads sends nothing back (52.995541ms)
+✔ the hook gives the session no new capability: no process, no network, no eval (0.244625ms)
+✔ shapeHooks: one Stop hook in exec form, this Node binary, the hook by its absolute path, the state file, a time limit (0.102416ms)
+✔ newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile (0.561ms)
+✔ shapeRecord: exactly the five keys; left from the launcher's own check; no state means no send (1.92825ms)
+✔ costAfterFirstSend: the calls after the session's first stop, priced and checked against the CLI's own total (0.26125ms)
+✔ the closing heading accepts and refuses exactly the forms it did before (110.476375ms)
+ℹ 563799 forms compared
+✔ the mode line accepts and refuses exactly the forms it did before, with the same mode captured (37.839209ms)
+ℹ 139032 forms compared
+✔ 100 KB runs of spaces, tabs and marks are read in bounded time by shapeFaults and by the judged runChecks (2001.641625ms)
+ℹ closing heading + spaces: shapeFaults 0.9 ms, runChecks 7.9 ms
+ℹ closing heading head + spaces: shapeFaults 1.3 ms, runChecks 7.9 ms
+ℹ mode line + spaces: shapeFaults 1.5 ms, runChecks 7.8 ms
+ℹ mode line head + spaces: shapeFaults 0.9 ms, runChecks 7.6 ms
+ℹ card label + spaces: shapeFaults 1.7 ms, runChecks 7.9 ms
+ℹ closing part + spaces: shapeFaults 1.0 ms, runChecks 7.9 ms
+ℹ closing heading + tabs: shapeFaults 0.9 ms, runChecks 7.9 ms
+ℹ closing heading head + tabs: shapeFaults 1.2 ms, runChecks 7.5 ms
+ℹ mode line + tabs: shapeFaults 1.2 ms, runChecks 7.6 ms
+ℹ mode line head + tabs: shapeFaults 0.9 ms, runChecks 7.4 ms
+ℹ card label + tabs: shapeFaults 1.6 ms, runChecks 7.6 ms
+ℹ closing part + tabs: shapeFaults 0.9 ms, runChecks 7.8 ms
+ℹ closing heading + mixed marks: shapeFaults 0.7 ms, runChecks 9.9 ms
+ℹ closing heading head + mixed marks: shapeFaults 0.7 ms, runChecks 10.6 ms
+ℹ mode line + mixed marks: shapeFaults 0.9 ms, runChecks 10.2 ms
+ℹ mode line head + mixed marks: shapeFaults 0.8 ms, runChecks 10.3 ms
+ℹ card label + mixed marks: shapeFaults 8.4 ms, runChecks 10.4 ms
+ℹ closing part + mixed marks: shapeFaults 0.9 ms, runChecks 9.9 ms
+ℹ closing heading + stars: shapeFaults 1.3 ms, runChecks 20.5 ms
+ℹ closing heading head + stars: shapeFaults 0.8 ms, runChecks 19.9 ms
+ℹ mode line + stars: shapeFaults 0.9 ms, runChecks 19.6 ms
+ℹ mode line head + stars: shapeFaults 0.8 ms, runChecks 19.6 ms
+ℹ card label + stars: shapeFaults 5.5 ms, runChecks 19.7 ms
+ℹ closing part + stars: shapeFaults 1.1 ms, runChecks 20.1 ms
+ℹ closing heading + stars and spaces: shapeFaults 0.7 ms, runChecks 10.7 ms
+ℹ closing heading head + stars and spaces: shapeFaults 0.7 ms, runChecks 10.9 ms
+ℹ mode line + stars and spaces: shapeFaults 0.9 ms, runChecks 11.2 ms
+ℹ mode line head + stars and spaces: shapeFaults 0.8 ms, runChecks 10.8 ms
+ℹ card label + stars and spaces: shapeFaults 4.3 ms, runChecks 10.9 ms
+ℹ closing part + stars and spaces: shapeFaults 0.9 ms, runChecks 11.1 ms
+ℹ many card headings: shapeFaults 9.8 ms, runChecks 11.5 ms
+✔ the hook as a process answers on each 100 KB hostile answer in bounded time (841.357ms)
+ℹ closing heading + spaces: hook 26 ms, exit 1
+ℹ closing heading head + spaces: hook 26 ms, exit 1
+ℹ mode line + spaces: hook 27 ms, exit 1
+ℹ mode line head + spaces: hook 26 ms, exit 1
+ℹ card label + spaces: hook 27 ms, exit 1
+ℹ closing part + spaces: hook 25 ms, exit 1
+ℹ closing heading + tabs: hook 26 ms, exit 1
+ℹ closing heading head + tabs: hook 26 ms, exit 1
+ℹ mode line + tabs: hook 26 ms, exit 1
+ℹ mode line head + tabs: hook 28 ms, exit 1
+ℹ card label + tabs: hook 28 ms, exit 1
+ℹ closing part + tabs: hook 26 ms, exit 1
+ℹ closing heading + mixed marks: hook 25 ms, exit 1
+ℹ closing heading head + mixed marks: hook 27 ms, exit 1
+ℹ mode line + mixed marks: hook 26 ms, exit 1
+ℹ mode line head + mixed marks: hook 27 ms, exit 1
+ℹ card label + mixed marks: hook 33 ms, exit 1
+ℹ closing part + mixed marks: hook 27 ms, exit 1
+ℹ closing heading + stars: hook 26 ms, exit 1
+ℹ closing heading head + stars: hook 25 ms, exit 1
+ℹ mode line + stars: hook 26 ms, exit 1
+ℹ mode line head + stars: hook 25 ms, exit 1
+ℹ card label + stars: hook 30 ms, exit 1
+ℹ closing part + stars: hook 26 ms, exit 1
+ℹ closing heading + stars and spaces: hook 26 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 26 ms, exit 1
+ℹ mode line + stars and spaces: hook 26 ms, exit 1
+ℹ mode line head + stars and spaces: hook 27 ms, exit 1
+ℹ card label + stars and spaces: hook 31 ms, exit 1
+ℹ closing part + stars and spaces: hook 28 ms, exit 1
+ℹ many card headings: hook 36 ms, exit 1
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3033.478584
+exit 0

@@ -1,0 +1,16 @@
+$ TMPDIR=<tmp> node docs/aegis/demo/evidence/batch13/task5/compare-pass.js docs/aegis/demo/evidence/batch12d/judged-dev-run/side-by-side.md docs/aegis/demo/evidence/batch13/task5/side-by-side-batch12d-three-times.md
+same  lane:helpdesk: batch 12d side-by-side.md as run 0, at head 0; batch 13 tool (first column) as run 0, at head 0
+same  lane:infrastructure: batch 12d side-by-side.md as run 1, at head 1; batch 13 tool (first column) as run 1, at head 1
+same  lane:networking: batch 12d side-by-side.md as run 4, at head 4; batch 13 tool (first column) as run 4, at head 4
+same  lane:other: batch 12d side-by-side.md as run 1, at head 1; batch 13 tool (first column) as run 1, at head 1
+same  lane:security: batch 12d side-by-side.md as run 3, at head 2; batch 13 tool (first column) as run 3, at head 2
+same  lane:software-engineering: batch 12d side-by-side.md as run 0, at head 0; batch 13 tool (first column) as run 0, at head 0
+same  lane:all: batch 12d side-by-side.md as run 9, at head 8; batch 13 tool (first column) as run 9, at head 8
+same  mode:ask-first: batch 12d side-by-side.md as run 0, at head 0; batch 13 tool (first column) as run 0, at head 0
+same  mode:engineer: batch 12d side-by-side.md as run 6, at head 6; batch 13 tool (first column) as run 6, at head 6
+same  mode:fix-card: batch 12d side-by-side.md as run 1, at head 1; batch 13 tool (first column) as run 1, at head 1
+same  mode:incident: batch 12d side-by-side.md as run 2, at head 1; batch 13 tool (first column) as run 2, at head 1
+same  mode:none named: batch 12d side-by-side.md as run 0, at head 0; batch 13 tool (first column) as run 0, at head 0
+same  mode:all: batch 12d side-by-side.md as run 9, at head 8; batch 13 tool (first column) as run 9, at head 8
+13 groups compared, 0 different
+exit 0

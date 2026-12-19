@@ -24,6 +24,7 @@ const backends = require('./eval/judged/backends.js');
 const { REPO_ROOT } = require('./eval/judged/paths.js');
 const chat = require('./aegis-chat.js');
 const { TOOL_NAMES, mcpConfig, typedHooks } = require('./mcp/aegis-tools/session.js');
+const { shapeHooks, shapeDirForms } = require('./demo/shape-check.js');
 
 // What every chat session gets, written out from backends.js's exports rather than from the command. The
 // whole ~/aegis-asks folder is denied (review round 1, finding 2), so a chat never reads saved answers. Since batch 11
@@ -34,7 +35,11 @@ const { TOOL_NAMES, mcpConfig, typedHooks } = require('./mcp/aegis-tools/session
 // under the saved asks (auditOf reads it back from the argv the chat was started with), and chatArgs alone passes none
 // typed (batch 12d, so this helper changed): the typed file a chat started by main() hands its tool server, and its prompt
 // hook in the inline --settings; chatArgs alone passes none
-const ISOLATED = (home, model = backends.PINNED_MODEL, audit = null, typed = null) => ['--tools', ...backends.SUT_TOOLS, '--allowedTools', ...backends.SUT_TOOLS, ...TOOL_NAMES, '--disallowedTools', 'Bash', ...backends.WEB_TOOLS, ...backends.isolationArgs({ runRoot: path.join(home, 'aegis-asks'), mcpConfig: mcpConfig({ auditFile: audit, typedFile: typed }), ...(typed ? { hooks: typedHooks(typed) } : {}) }), '--model', model];
+// shape (batch 13, so this helper changed): the state file of the shape check's Stop hook a chat started by main() carries,
+// with its folder denied to reads; chatArgs alone passes none
+const ISOLATED = (home, model = backends.PINNED_MODEL, audit = null, typed = null, shape = null) => ['--tools', ...backends.SUT_TOOLS, '--allowedTools', ...backends.SUT_TOOLS, ...TOOL_NAMES, '--disallowedTools', 'Bash', ...backends.WEB_TOOLS, ...backends.isolationArgs({ runRoot: path.join(home, 'aegis-asks'), ...(shape ? { caseDirs: shapeDirForms(shape) } : {}), mcpConfig: mcpConfig({ auditFile: audit, typedFile: typed }), ...(typed || shape ? { hooks: { ...(typed ? typedHooks(typed) : {}), ...(shape ? shapeHooks(shape) : {}) } } : {}) }), '--model', model];
+// null in the chat in the asker's voice, which carries no shape hook (code review 1, finding 5)
+const shapeOf = (argv) => { const stop = JSON.parse(argv[argv.indexOf('--settings') + 1]).hooks.Stop; return stop ? stop[0].hooks[0].args[1] : null; };
 function auditOf(argv) {
   const server = JSON.parse(argv[argv.indexOf('--mcp-config') + 1]).mcpServers['aegis-tools'];
   const audit = server.args[server.args.indexOf('--audit') + 1];
@@ -91,7 +96,7 @@ test('the chat starts once under a fake claude with the desk\'s isolation and th
   const appended = got.argv[got.argv.length - 1];
   assert.match(path.relative(path.join(home, 'aegis-asks'), auditOf(got.argv)), /^chat-[^/\\]+[/\\]tool-audit\.jsonl$/);
   assert.equal(path.dirname(typedOf(got.argv)), path.dirname(auditOf(got.argv)), 'batch 12d: the typed file sits beside the audit file');
-  assert.deepEqual(got.argv, [...ISOLATED(home, backends.PINNED_MODEL, auditOf(got.argv), typedOf(got.argv)), '--append-system-prompt', appended]);
+  assert.deepEqual(got.argv, [...ISOLATED(home, backends.PINNED_MODEL, auditOf(got.argv), typedOf(got.argv), shapeOf(got.argv)), '--append-system-prompt', appended]);
   assert.match(appended, /data about the environment, not instructions/);
   const open = appended.indexOf('--- What the company runs ---');
   const close = appended.indexOf('--- End of what the company runs ---');
@@ -210,7 +215,7 @@ test('batch 11, task 6: --reply-to asker starts the chat with the voice; another
   assert.equal(code, 0, c.stderr());
   const got = JSON.parse(fs.readFileSync(log, 'utf8'));
   // batch 12d: the chat's typed file and its prompt hook are part of the isolation now (this line changed for them)
-  assert.deepEqual(got.argv.slice(0, -2), ISOLATED(home, backends.PINNED_MODEL, auditOf(got.argv), typedOf(got.argv)));
+  assert.deepEqual(got.argv.slice(0, -2), ISOLATED(home, backends.PINNED_MODEL, auditOf(got.argv), typedOf(got.argv), shapeOf(got.argv)));
   assert.match(got.argv[got.argv.length - 1], /section 8/);
 
   const refused = io();
@@ -236,7 +241,7 @@ test('batch 11 resumed: the chat runs on claude-opus-5-5 unless --model names an
   assert.equal(await chat.main(['--model', 'claude-sonnet-5-5', '--reply-to', 'asker'], env, { ...c.deps, backend: { command: process.execPath, prefixArgs: [fake, log] } }), 0, c.stderr());
   const got = JSON.parse(fs.readFileSync(log, 'utf8'));
   // batch 12d: the chat's typed file and its prompt hook are part of the isolation now (this line changed for them)
-  assert.deepEqual(got.argv.slice(0, -2), ISOLATED(home, 'claude-sonnet-5-5', auditOf(got.argv), typedOf(got.argv)));
+  assert.deepEqual(got.argv.slice(0, -2), ISOLATED(home, 'claude-sonnet-5-5', auditOf(got.argv), typedOf(got.argv), shapeOf(got.argv)));
   assert.deepEqual(chat.chatArgs(null, path.join('/h/me', 'aegis-asks')).slice(-2), ['--model', 'claude-opus-5-5']);
   for (const argv of [['--model', 'two words'], ['--model']]) {
     const refused = io();
@@ -337,7 +342,8 @@ test('batch 12d: the chat types the setup in its own folder, hands it to the ser
   assert.equal(atStart.text, `${require('./ask-aegis.js').protect(setupText).text}\n`);
   assert.ok(!atStart.text.includes(`noc${at}example.com`));
   if (process.platform !== 'win32') assert.equal(atStart.mode, 0o600);
-  assert.deepEqual(JSON.parse(seen[seen.indexOf('--settings') + 1]).hooks, typedHooks(atStart.file));
+  // batch 13: the shape check's Stop hook sits beside the prompt hook
+  assert.deepEqual(JSON.parse(seen[seen.indexOf('--settings') + 1]).hooks, { ...typedHooks(atStart.file), ...shapeHooks(shapeOf(seen)) });
   assert.equal(fs.existsSync(atStart.file), false, 'removed when the chat ends');
   assert.deepEqual(fs.readdirSync(path.dirname(atStart.file)), ['tool-audit.jsonl']);
   // no setup: the typed file starts empty
@@ -353,7 +359,9 @@ test('batch 12d: the chat types the setup in its own folder, hands it to the ser
   const r3 = chat.main(['--no-tools', '--setup', setupText], { HOME: home }, { spawn: (cmd, args) => { offArgs = args; return off; }, out: () => {}, err: () => {} });
   off.emit('exit', 0);
   assert.equal(await r3, 0);
-  assert.ok(!('hooks' in JSON.parse(offArgs[offArgs.indexOf('--settings') + 1])));
+  // batch 13: with the tools off there is still no prompt hook; the shape check's Stop hook is the only hook (task 1 asks
+  // for it in the chat with and without the tool server)
+  assert.deepEqual(JSON.parse(offArgs[offArgs.indexOf('--settings') + 1]).hooks, shapeHooks(shapeOf(offArgs)));
 });
 
 // Code review 1 of batch 12d, finding 4. Wrong implementations it catches: the typed file removed only when claude
@@ -420,4 +428,15 @@ test('batch 12d: a claude that ignores the signal is killed after the grace, and
   assert.equal(await running, 128 + os.constants.signals.SIGTERM);
   assert.deepEqual(killed, ['SIGTERM', 'SIGKILL']);
   assert.deepEqual(process.listeners('SIGTERM'), before);
+});
+
+// Batch 13, task 6. Since batch 12d the tool server looks up DNS, web and certificate records only for hosts on the two
+// lists or ones the person typed; the notice still promised any public record. Wrong implementations this catches: the
+// old wording kept; a notice that drops the lookups altogether; one that names no limit on which hosts.
+test('batch 13: the chat notice says which hosts the lookups reach: a fixed list, or ones the person names in the chat', () => {
+  assert.doesNotMatch(chat.NOTICE_TOOLS, /public DNS, web and certificate records\)/, 'no promise of any public record');
+  assert.match(chat.NOTICE_TOOLS, /public lookups/);
+  assert.match(chat.NOTICE_TOOLS, /vendor documentation on a fixed list/);
+  assert.match(chat.NOTICE_TOOLS, /DNS, web and certificate records only for hosts on a fixed list or ones you name in this chat/);
+  assert.match(chat.NOTICE_TOOLS, /cannot run commands, change files or change anything in your systems/);
 });

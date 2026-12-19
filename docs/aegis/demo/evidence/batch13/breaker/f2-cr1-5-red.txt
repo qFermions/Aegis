@@ -1,0 +1,179 @@
+$ node --test scripts/demo/shape-check.test.js scripts/eval/judged/shape-wall.test.js
+✖ the fault ids are stable (1.321209ms)
+✔ red: a Fix card over 150 words names its count and the limit (2.005209ms)
+✔ red: a card within 150 words with one slot over names that slot, its count and its budget, and nothing else (0.419042ms)
+✔ red: an Engineer answer with no closing section is caught (0.274166ms)
+✔ red: an Incident answer whose closing lines lack "Confirms first:" is caught and the missing part named (1.100458ms)
+✔ red: an Ask first answer with two questions names the count (6.470959ms)
+✔ repaired: each repaired fixture and every example answer of answer-format.md has no fault (1.619375ms)
+✔ the send-back names each rule id, the measured number, the limit and the slot, and asks for the whole answer (0.16175ms)
+✔ the fault line opens the answer, names each fault and the sends used, and is added only when a fault is left (0.213125ms)
+✔ a send uses the non-error form: the exact fault as additionalContext, no decision field (0.386875ms)
+✔ the loop stops after two sends: the third faulty stop of one prompt is allowed and the fault is shown to the person (0.141916ms)
+✔ no send on an answer that is already right, and a repaired answer ends the loop (0.205ms)
+✔ the count starts again on a new prompt, as in a new chat turn (0.60575ms)
+✔ a 200 KB hostile answer is checked in bounded time (86.805625ms)
+ℹ question marks: 204816 characters in 1.0 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 9.0 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 0.8 ms, faults none
+ℹ closing headings: 204841 characters in 3.0 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 0.6 ms, faults none
+ℹ change verbs joined by and: 204817 characters in 8.2 ms, faults none
+ℹ path arrows: 204838 characters in 7.3 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 44.1 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 7.5 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 4.9 ms, faults none
+✔ an answer that is not text has no fault (0.055125ms)
+✖ F2: each of the breaker's unreadable forms gets a fault and is sent back (0.289458ms)
+✖ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.084542ms)
+✖ F2: a first line that imitates the launcher's fault line is a fault of its own (0.234083ms)
+✖ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.095125ms)
+✔ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (2.121084ms)
+✖ CR1-5: the chat in the asker's voice carries no shape hook; the plain chat does (50.446958ms)
+✔ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (411.973875ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 16
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 523.582333
+
+✖ failing tests:
+
+test at scripts/demo/shape-check.test.js:31:1
+✖ the fault ids are stable (1.321209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'card-over-150',
+      'card-slot-over-budget',
+      'closing-block-missing',
+      'ask-first-several-questions',
+  -   'mode-not-named',
+  -   'card-not-found'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions' ],
+    expected: [ 'card-over-150', 'card-slot-over-budget', 'closing-block-missing', 'ask-first-several-questions', 'mode-not-named', 'card-not-found' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:254:1
+✖ F2: each of the breaker's unreadable forms gets a fault and is sent back (0.289458ms)
+  AssertionError [ERR_ASSERTION]: heading "## Fix card"
+  + actual - expected
+  
+  + []
+  - [
+  -   'card-not-found'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:256:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'card-not-found' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:263:1
+✖ F2: the send-back names the four exact mode lines, and the exact card heading and labels (0.084542ms)
+  AssertionError [ERR_ASSERTION]: Mode: Fix card
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:265:118)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:274:1
+✖ F2: a first line that imitates the launcher's fault line is a fault of its own (0.234083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'mode-not-named'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:276:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'mode-not-named' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/demo/shape-check.test.js:283:1
+✖ CR1-5: the Ask first fault is raised only when the mode line names Ask first (0.095125ms)
+  AssertionError [ERR_ASSERTION]: a prose follow-up: the format asks every answer for its mode line, nothing more
+  + actual - expected
+  
+    [
+  +   'ask-first-several-questions'
+  -   'mode-not-named'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/shape-check.test.js:285:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'ask-first-several-questions' ],
+    expected: [ 'mode-not-named' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:83:1
+✖ CR1-5: the chat in the asker's voice carries no shape hook; the plain chat does (50.446958ms)
+  AssertionError [ERR_ASSERTION]: no Stop hook in the asker's voice
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:94:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

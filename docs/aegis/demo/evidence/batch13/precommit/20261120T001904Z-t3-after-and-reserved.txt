@@ -1,0 +1,47 @@
+staged for commit "t3-after-and-reserved" on worktree-agent-adad7ba5845ca538a at parent da754735:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/task3/after-report.md
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-INF-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-NET-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SEC-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-2-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3B-SWE-2-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-NET-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-NET-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SEC-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SEC-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after/T3C-SWE-1-tool-audit.jsonl
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

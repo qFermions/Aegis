@@ -1,0 +1,50 @@
+H1 stop 1, same prompt id: SEND (1); exit 0
+H1 stop 2, same prompt id: SEND (2); exit 0
+H1 stop 3, same prompt id: systemMessage (fault shown); exit 0
+H1 stop 4, same prompt id: systemMessage (fault shown); exit 0
+H1 state: {"key":"prompt:p1","sends":2,"faults":[["ask-first-several-questions"],["ask-first-several-questions"],["ask-first-several-questions"],["ask-first-several-questions"]],"first_stop_at":1795135647312}
+H2 stop 1, prompt id p1: SEND (1); exit 0
+H2 stop 2, prompt id p2: SEND (1); exit 0
+H2 stop 3, prompt id p3: SEND (1); exit 0
+H2 stop 4, prompt id p4: SEND (1); exit 0
+H2 stop 5, prompt id p5: SEND (1); exit 0
+H3 stop 1, prompt id undefined: SEND (1); exit 0
+H3 stop 2, prompt id p1: SEND (1); exit 0
+H3 stop 3, prompt id undefined: SEND (1); exit 0
+H3 stop 4, prompt id p1: SEND (1); exit 0
+H3 stop 5, prompt id undefined: SEND (1); exit 0
+H3 stop 6, prompt id p1: SEND (1); exit 0
+H4 message 1 stop 1, no prompt id: SEND (1); exit 0
+H4 message 1 stop 2, no prompt id: SEND (2); exit 0
+H4 message 1 stop 3, no prompt id: systemMessage (fault shown); exit 0
+H4 message 2 stop 1, no prompt id: systemMessage (fault shown); exit 0
+H5 stop 1, state deleted before: SEND (1); exit 0
+H5 stop 2, state deleted before: SEND (1); exit 0
+H5 stop 3, state deleted before: SEND (1); exit 0
+H5 stop 4, state deleted before: SEND (1); exit 0
+H6a state is a directory: stop goes ahead; exit 1; stderr: aegis shape check: state not readable; the answer was not checked and the stop goes ahead.
+H6b state links to /etc/hosts: stop goes ahead; exit 1; stderr: aegis shape check: state not readable; the answer was not checked and the stop goes ahead.
+H6b link still a link after: true
+H6c state links to a valid sends:2 state: systemMessage (fault shown); exit 0
+H6c link replaced by a file, target unchanged: false / {"key":"prompt:p1","sends":2,"faults":[],"first_stop_at":1}
+H6d state folder missing: stop goes ahead; exit 1; stderr: aegis shape check: check failed; the answer was not checked and the stop goes ahead.
+H6e tmp name pre-made (other pid, no effect expected): SEND (1); exit 0
+H7a sends 3: stop goes ahead; exit 1; stderr: aegis shape check: state not readable; the answer was not checked and the stop goes ahead.
+H7b sends 0 written by another: SEND (1); exit 0
+H8a not JSON: stop goes ahead; exit 1; stderr: aegis shape check: input not readable; the answer was not checked and the stop goes ahead.
+H8b no hook_event_name: stop goes ahead; exit 1; stderr: aegis shape check: input not a Stop event; the answer was not checked and the stop goes ah
+H8c no last_assistant_message: stop goes ahead; exit 0
+H8d last_assistant_message is an object: stop goes ahead; exit 0
+H8e empty message: stop goes ahead; exit 0
+H8f 5 MB message: stop goes ahead; exit 1; stderr: aegis shape check: input too large; the answer was not checked and the stop goes ahead.
+H8g JSON null: stop goes ahead; exit 1; stderr: aegis shape check: input not a Stop event; the answer was not checked and the stop goes ah
+H8h prompt_id is a number: SEND (1); exit 0
+H8i relative state path: stop goes ahead; exit 1; stderr: aegis shape check: no state file; the answer was not checked and the stop goes ahead.
+H8j no state path: stop goes ahead; exit 1; stderr: aegis shape check: no state file; the answer was not checked and the stop goes ahead.
+H9 stop 1 bad: SEND (1); exit 0
+H9 stop 2 good: stop goes ahead; exit 0
+H9 stop 3 bad: SEND (2); exit 0
+H9 stop 4 bad: systemMessage (fault shown); exit 0
+H10 answer words in hook output: false
+H10 state file mode: 600
+H11 hook on a 0.8 KB slow answer: 44514 ms, exit 0, signal null

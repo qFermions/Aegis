@@ -40,6 +40,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Declare it (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** what each device action does and does not stop is fetched before Phase B rests on it: Defender on learn.microsoft.com, Jamf on learn.jamf.com, Intune on learn.microsoft.com; CISA's ransomware guide on www.cisa.gov. The address a ransom note gives is never probed.
+
 1. Phone the security on-call. Say: what was seen (renamed files, a note, many files changing), where (`[DEVICE_NAME]`, which share or server), when first seen (UTC), what was done.
 2. Ask the person at the device to leave it on, unplug its network cable or turn off its Wi-Fi if they can, and not to log off or restart.
 3. Start the timeline: every action, its time (UTC) and who did it.

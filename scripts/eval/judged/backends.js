@@ -27,6 +27,7 @@ const path = require('node:path');
 const { REPO_ROOT, effectivePath, isInside, repoRoots, foldCase } = require('./paths.js');
 const { systemTempDir } = require('../../temp-dir.js');
 const aegisTools = require('../../mcp/aegis-tools/session.js');
+const shapeCheck = require('../../demo/shape-check.js');
 
 const SUT_TOOLS = Object.freeze(['Read', 'Grep', 'Glob', 'Agent']);
 const WEB_TOOLS = Object.freeze(['WebFetch', 'WebSearch']);
@@ -91,15 +92,67 @@ function gitDirs(repoRoot = REPO_ROOT) {
 }
 
 // caseDirs: the folders a judged run's case file is read from (paths.caseFolders), denied like the results
-// folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7).
-function readDenyRules(runRoot = null, caseDirs = []) {
-  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(REPO_ROOT, p)));
+// folder, so a session cannot read the expected decisions it is graded against (batch 11, task 7). repoRoot: the checkout
+// the session starts in; every caller passes none (git-wall.test.js passes a simulated one).
+function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT) {
+  const rules = READ_DENIED.map((p) => absoluteReadRule(path.join(repoRoot, p)));
+  const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };
   // .git as given and as resolved, the entry itself and everything under it
-  for (const dir of gitDirs()) {
+  const dirs = gitDirs(repoRoot);
+  for (const dir of dirs) {
     for (const form of [dir, effectivePath(dir)]) {
       for (const rule of [absoluteReadRule(form), absoluteReadRule(path.join(form, '**'))]) if (!rules.includes(rule)) rules.push(rule);
     }
   }
+  // a linked worktree (batch 13, wall r3): the main checkout, the parent of the shared .git folder, holds the same records
+  // and case files, so each pattern is denied there too, as given and as resolved. A pattern whose folder holds this
+  // worktree (.claude/worktrees/** for an agent worktree) would deny the session its own runbooks, as a case folder that
+  // holds the repository would (paths.caseFolders), so each other entry of that folder is denied whole instead.
+  // shortcut: a worktree made after the rules are built, and the outer worktree of a nested one, stay readable; upgrade if
+  // a run ever starts from a nested worktree or makes a worktree while a session runs (the runs are scheduled so none does).
+  if (dirs.length === 3 && path.basename(dirs[2]) === '.git') {
+    const main = path.dirname(dirs[2]);
+    const holdsRepo = (p) => [p, effectivePath(p)].some((f) => [repoRoot, effectivePath(repoRoot)].some((r) => isInside(foldCase(r), foldCase(f))));
+    for (const form of [main, effectivePath(main)]) {
+      for (const p of READ_DENIED) {
+        const area = path.join(form, p.split('*')[0]);
+        if (!holdsRepo(area)) { add(absoluteReadRule(path.join(form, p))); continue; }
+        let names = [];
+        try { names = fs.readdirSync(area); } catch { /* no such folder: nothing in it to deny */ }
+        for (const entry of names.map((n) => path.join(area, n)).filter((e) => !holdsRepo(e))) {
+          add(absoluteReadRule(entry));
+          add(absoluteReadRule(path.join(entry, '**')));
+        }
+      }
+    }
+    // and every linked worktree git lists but this one, whole, wherever it sits: <main>/.git/worktrees/<name>/gitdir names
+    // the worktree's .git file, so one outside <main>/.claude/worktrees holds the same records and is denied too
+    const listed = path.join(dirs[2], 'worktrees');
+    let trees = [];
+    try { trees = fs.readdirSync(listed); } catch { /* no worktree listed */ }
+    for (const name of trees) {
+      let gitFile = '';
+      try { gitFile = fs.readFileSync(path.join(listed, name, 'gitdir'), 'utf8').trim(); } catch { /* no gitdir file: it names nothing */ }
+      const tree = gitFile && path.dirname(path.resolve(listed, name, gitFile));
+      if (!tree || holdsRepo(tree)) continue;
+      for (const form of [tree, effectivePath(tree)]) {
+        add(absoluteReadRule(form));
+        add(absoluteReadRule(path.join(form, '**')));
+      }
+    }
+  }
+  // every session's shape state folder, not only this session's own (the batch 15 breaker's R2-W1): another sealed session
+  // running at the same time keeps its last full answer there. Under each temporary folder a state folder is made in
+  // (os.tmpdir(), makeTempDir's fallback, macOS's /tmp and /private/tmp), in every form shapeDirForms gives a folder; the
+  // hook is a process of its own, outside these rules, and still reads and writes its file
+  for (const root of [os.tmpdir(), systemTempDir(), '/tmp', '/private/tmp']) {
+    for (const form of shapeCheck.shapeDirForms(path.join(root, 'state.json'))) {
+      const rule = absoluteReadRule(path.join(form, 'aegis-shape-*', '**'));
+      if (!rules.includes(rule)) rules.push(rule);
+    }
+  }
+  // /proc (R2-W1b): on Linux a concurrent session's command line there holds its prompt (-p), and its environ its settings
+  rules.push('Read(//proc)', 'Read(//proc/**)');
   // both forms of a folder behind a link, since the CLI may match either; effectivePath resolves the nearest
   // folder that exists, so a dry run lists what the real run will
   for (const root of [path.join(os.homedir(), DEFAULT_RUN_ROOT), ...(runRoot ? [path.resolve(runRoot)] : [])]) {
@@ -202,18 +255,28 @@ function buildSutPrompt(c) {
 // typedFile (batch 12d): the file of what the person typed, named to the server by --typed (scope rule c). promptHook:
 // the chat's UserPromptSubmit hook, which appends each later message to typedFile; a print-mode session never takes it,
 // since its one prompt holds the runner's own words. Both need the tools on.
-function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false }) {
+// shapeFile (batch 13): the state file of the shape check's Stop hook (scripts/demo/shape-check.js); with one, the inline
+// settings carry the hook, tools on or off, and its folder is denied to the session's reads like a case folder. Every
+// entry point passes one; none leaves the argv as it was. partialMessages: the CLI's per-call usage events, which the
+// judged runner's cost split reads.
+function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
   if (resume && !persist) throw new Error('a session with no persistence cannot resume');
   const builtIn = web ? [...SUT_TOOLS, ...WEB_TOOLS] : [...SUT_TOOLS];
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
   const disallowed = web ? ['Bash'] : ['Bash', ...WEB_TOOLS];
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
-  const hooks = tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : null;
+  // every session but the chat (the one that takes the prompt hook) answers one ticket, so its shape hook is told so and
+  // an answer there with no mode line is sent back (code review 3, finding 5); the chat keeps the plain reply
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook }) : {}) };
+  // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
+  const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];
   if (resume) args.push('--resume', resume);
   if (!persist) args.push('--no-session-persistence');
+  // the per-call usage flag sits after the tool lists and before the isolation, so the command's start and its last flag
+  // (the model) read as before
   args.push('--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns),
-    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...isolationArgs({ runRoot, caseDirs, mcpConfig, hooks }), ...modelArgs(model));
+    '--tools', ...builtIn, '--allowedTools', ...allowed, '--disallowedTools', ...disallowed, ...(partialMessages ? ['--include-partial-messages'] : []), ...isolationArgs({ runRoot, caseDirs: denied, mcpConfig, hooks: Object.keys(hooks).length ? hooks : null }), ...modelArgs(model));
   return args;
 }
 
@@ -406,6 +469,41 @@ async function runTurn(args, opts) {
   return { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls };
 }
 
+// One system-under-test turn with the shape check (batch 13): a state file of its own (a follow-up counts from zero), the
+// CLI's per-call usage events for the cost split, and the answer finished by the launcher's own check: repaired, or with
+// any fault still there named in its first line. build(shapeFile) gives the turn's arguments.
+async function shapedTurn(build, opts) {
+  const shapeFile = shapeCheck.newShapeFile();
+  try {
+    const run = await runChild({ ...opts, args: build(shapeFile) });
+    const endedAt = Date.now();
+    const stream = parseStream(run.stdout);
+    const turn = { ...summarizeTurn(stream, run), tool_calls: stream.toolCalls, shape: null };
+    // the checks and the judge read the answer the session wrote; the answer with the fault line is the launcher's text
+    // for the person (the breaker's F6, code review 1 finding 1)
+    if (turn.state === 'OK') {
+      const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt, stdout: run.stdout, totalCost: turn.cost_usd });
+      turn.shape = shaped.shape;
+      turn.answer_returned = shaped.answer;
+      return turn;
+    }
+    // a turn cut after a send (past --max-turns, the timeout or the budget) keeps the last complete answer the hook read,
+    // and is judged on it (code review 1, finding 6). A cut with no result event is costed at the calls the stream priced:
+    // a lower bound without the call in flight, so --budget-usd can be passed by up to that one call per cut case, where
+    // an unknown cost would stop every later case (code review 2 closed this with that reason).
+    const cost = turn.cost_usd === null ? shapeCheck.pricedCalls(run.stdout) : turn.cost_usd;
+    const unfinished = shapeCheck.cutReason(turn);
+    const recovered = shapeCheck.recoverTurn({ file: shapeFile, endedAt, stdout: run.stdout, totalCost: cost, reason: unfinished });
+    if (recovered) {
+      Object.assign(turn, { state: 'OK', reason: null, answer: recovered.answer, answer_returned: recovered.answer_returned, shape: recovered.shape, unfinished_reason: unfinished });
+      if (turn.cost_usd === null && cost !== null) Object.assign(turn, { cost_usd: cost, cost_from_calls: true });
+    }
+    return turn;
+  } finally {
+    shapeCheck.dropShapeFile(shapeFile);
+  }
+}
+
 function promptTooLong(prompt) {
   return Buffer.byteLength(prompt, 'utf8') > MAX_PROMPT_BYTES;
 }
@@ -433,13 +531,13 @@ async function runSut(c, opts) {
   const asked = Boolean(typedFile);
   if (typedFile && !typed([c.setup, c.ticket, c.evidence].filter((s) => typeof s === 'string' && s !== '').join('\n'))) typedFile = null;
   const wall = { runRoot: opts.runRoot, caseDirs: opts.caseDirs || [], model: opts.model, tools: opts.tools, auditFile: opts.auditFile, typedFile };
-  turns.push(await runTurn(sutArgs({ prompt, maxTurns: opts.maxTurns, web: opts.web, ...wall }), base));
+  turns.push(await shapedTurn((shapeFile) => sutArgs({ prompt, maxTurns: opts.maxTurns, web: opts.web, ...wall, shapeFile, partialMessages: true }), base));
   if (c.follow_up !== '' && turns[0].state === 'OK') {
     if (!turns[0].session_id) {
       turns.push({ state: 'ERROR', reason: 'no session id to resume for the follow-up', answer: null, num_turns: null, duration_ms: 0, model: null, cost_usd: null, session_id: null });
     } else {
       if (typedFile) typed(c.follow_up, { append: true }); // not appended: the follow-up opens no host of its own
-      turns.push(await runTurn(sutArgs({ prompt: c.follow_up, maxTurns: opts.maxTurns, web: opts.web, resume: turns[0].session_id, ...wall }), base));
+      turns.push(await shapedTurn((shapeFile) => sutArgs({ prompt: c.follow_up, maxTurns: opts.maxTurns, web: opts.web, resume: turns[0].session_id, ...wall, shapeFile, partialMessages: true }), base));
     }
   }
   // a case that ran with no typed file says so, so its refused lookups are read as a harness fault (code review 2, finding 7)
@@ -456,12 +554,21 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
     reason: failed ? failed.reason : null,
     answer: turns[0] ? turns[0].answer : null,
     follow_up_answer: turns[1] ? turns[1].answer : null,
+    // each answer as it is returned to the person: with the shape check's fault line first when a fault is left (batch 13)
+    answer_returned: turns[0] ? (turns[0].answer_returned || turns[0].answer) : null,
+    follow_up_answer_returned: turns[1] ? (turns[1].answer_returned || turns[1].answer) : null,
+    // the shape check's record of each answer (batch 13): { sends, faults, left, extra_ms, extra_cost_usd }, null when the
+    // turn gave no answer
+    shape: turns[0] && turns[0].shape ? turns[0].shape : null,
+    follow_up_shape: turns[1] && turns[1].shape ? turns[1].shape : null,
     num_turns: sum('num_turns'),
     duration_ms: turns.reduce((a, t) => a + (t.duration_ms || 0), 0),
     cost_usd: sum('cost_usd'),
     model: turns[0] ? turns[0].model : null,
     session_id: turns[0] ? turns[0].session_id : null,
-    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id })),
+    // unfinished_reason: the error that cut a turn after a send (its answer is the last complete one); cost_from_calls: its
+    // cost is the calls the stream priced, a lower bound (code review 1, finding 6)
+    turns: turns.map((t) => ({ state: t.state, reason: t.reason, num_turns: t.num_turns, duration_ms: t.duration_ms, cost_usd: t.cost_usd, model: t.model, session_id: t.session_id, ...(t.unfinished_reason ? { unfinished_reason: t.unfinished_reason } : {}), ...(t.cost_from_calls ? { cost_from_calls: true } : {}) })),
     // the tools the first turn's session listed and the MCP servers it connected (batch 12, task 5)
     tools_available: turns[0] && turns[0].tools_available !== undefined ? turns[0].tools_available : null,
     mcp_servers: turns[0] && turns[0].mcp_servers !== undefined ? turns[0].mcp_servers : null,

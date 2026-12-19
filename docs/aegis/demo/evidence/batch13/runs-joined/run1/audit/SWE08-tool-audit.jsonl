@@ -1,0 +1,2 @@
+{"time":"2026-12-19T05:14:22.594Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-aduser"},"decision":"ok","addresses":["23.40.26.35","23.40.26.35"],"bytes":179934,"duration_ms":974}
+{"time":"2026-12-19T05:15:07.882Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-sync-attributes-synchronized"},"decision":"ok","addresses":["23.40.26.35"],"bytes":137404,"duration_ms":278}

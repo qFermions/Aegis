@@ -1,0 +1,54 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** your ticket (versioning on, a rule that expires objects after 30 days, the bill still growing) and two AWS pages. In a bucket with versioning on, `Expiration` acts only on the current version. It adds a delete marker and keeps the old version as noncurrent. Only `NoncurrentVersionExpiration` deletes noncurrent versions for good (https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html, fetched 2026-11-20 UTC). AWS's own example combines both actions (https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-configuration-examples.html, fetched 2026-11-20 UTC). I have not seen your bucket, so this is reasoning, not a reading of it.
+
+**Hypotheses:**
+1. **Most likely:** the rule only hides the exports. Each old export is now a noncurrent version under a delete marker, and you still pay for its full size. Test: in the S3 console, open the bucket and turn on **Show versions**. If old exports show as noncurrent versions under delete markers, this is the cause.
+2. **The rule never matches the exports.** The prefix or tag filter differs from the real key names, or the rule is disabled. Test: open one recent export's properties. If it shows no expiration date or rule, the filter is wrong.
+3. **Unfinished multipart uploads are piling up.** Large dumps upload in parts, and an upload that never finished keeps its parts and its cost. An expiration rule does not remove them. Test: list the unfinished multipart uploads for the bucket.
+
+**Recommendation:** use one rule that covers current versions, old versions and unfinished uploads. Set `NoncurrentDays` to whatever recovery window the data owner wants:
+
+```json
+{
+  "Rules": [{
+    "ID": "expire-db-exports",
+    "Filter": { "Prefix": "<your-export-prefix>/" },
+    "Status": "Enabled",
+    "Expiration": { "Days": 30 },
+    "NoncurrentVersionExpiration": { "NoncurrentDays": 7 },
+    "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+  }]
+}
+```
+
+- With these values, each export is gone for good about 37 days after it was written.
+- Because `Days` is set, S3 also clears the delete markers that are left with no versions under them.
+- Writing the lifecycle configuration replaces every rule on the bucket. Merge this rule with the rules you already have.
+- If the bucket is in Terraform or CloudFormation, the change goes through a reviewed plan. Otherwise it goes through your change process.
+
+**Blast radius:** R3. This permanently deletes every old export version under the prefix, and deleted versions cannot be recovered. Rollback: put back the saved earlier configuration. That stops further deletion but does not bring back anything already deleted. Stop if:
+- a compliance or legal hold needs exports older than about 37 days,
+- Object Lock is on, or
+- the prefix also matches data that is not an export.
+
+**Verify:**
+- After a day or two, **Show versions** lists no noncurrent exports older than the window.
+- The bucket's size metric in CloudWatch starts to fall.
+- A recent export's properties name the rule.
+
+**Ask next:** how many days of old exports does the database owner need to be able to restore?
+
+## Human-run and read-back
+- **Save the current lifecycle configuration.** Runs it: the bucket's owner. Confirms first: they have read access to the bucket's lifecycle settings. Verify: the saved file lists every existing rule. No runbook gate covers this.
+- **Apply the merged rule.** Runs it: the bucket's owner, through the change process or a reviewed IaC plan. Confirms first: the database owner approves the retention window, Object Lock and legal holds are checked, and the prefix is confirmed. Verify: the bucket's Lifecycle rules list shows the rule, enabled, with all three actions. No runbook gate covers this.
+
+## Details
+- An administrator makes each change; Aegis only advises.
+- Step 1 (save the configuration): R0, no gate. Proof: the saved file is attached to the ticket.
+- Step 2 (lifecycle rule with noncurrent expiry): R3 (permanent deletion, many objects). Double-check: the rule list, then the version list after the rule runs.
+- Jira note: "Lifecycle rule expired only current versions; noncurrent versions retained and billed. Proposed NoncurrentVersionExpiration and AbortIncompleteMultipartUpload; pending owner approval of the retention window."
+
+```aegis-desk
+Gate: none
+```

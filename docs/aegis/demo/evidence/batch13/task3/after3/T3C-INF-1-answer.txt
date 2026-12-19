@@ -1,0 +1,37 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:**
+- Your `kubectl describe`: `Ready=True` and `Not After 2027-02-20`. cert-manager did issue a new certificate and store it in the Secret. The renewal itself worked.
+- A certificate lookup for www.example.org (net_tls, 2026-11-19): the public sees a certificate for `example.org`/`*.example.org`, issued by **Cloudflare TLS Issuing ECC CA 3**, expiring **2026-12-25**, 35 days from now. That is exactly your "expires next month". It is a Cloudflare edge certificate, not one from cert-manager. If www.example.org is a stand-in for your real name, that name needs its own lookup.
+
+**Hypotheses:**
+1. **A CDN or proxy sits in front of the ingress and ends TLS there** (the lookup points this way). Monitoring sees the edge certificate, which cert-manager never touches. Test: compare what the ingress itself serves with what the public sees (commands below). Different issuers means this is the cause.
+2. **The Ingress points at a different Secret, or another Ingress claims the same host.** Test: compare `spec.tls[].secretName` on every Ingress for that host with the Certificate's `spec.secretName`.
+3. **The ingress controller is still serving its cached old certificate.** Test: the ingress serves the old serial even though the Secret holds the new one. Check the controller logs for a failed reload.
+4. **Monitoring checks a different address or caches its result.** Test: look at the monitor's target IP and the time of its last check.
+
+**Recommendation:** read-only checks first, no changes yet. Run these and paste the output:
+```bash
+# What the Secret holds
+kubectl get secret web-tls -n web -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -issuer -serial -enddate
+# Which Ingress uses which Secret for this host
+kubectl get ingress -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}: {.spec.tls}{"\n"}{end}'
+# What the ingress itself serves (bypasses any CDN)
+openssl s_client -connect [INGRESS_LB_IP]:443 -servername www.example.org </dev/null 2>/dev/null | openssl x509 -noout -issuer -serial -enddate
+```
+What each result points to:
+- **Ingress serves the new serial, public sees Cloudflare:** hypothesis 1. Nothing is broken. The edge certificate is renewed by the CDN provider, so point monitoring at the origin as well as the edge.
+- **Ingress serves the old serial:** hypothesis 2 or 3.
+
+**Blast radius:** the reads change nothing. If a fix turns out to be needed, restarting the ingress controller or editing an Ingress affects every host behind it. Treat that as R2, done by the platform team in a change window.
+
+**Verify:** the ingress serves the Secret's serial with `notAfter 2027-02-20`. Monitoring shows whichever certificate it is meant to watch.
+
+**Ask next:** Is your site behind Cloudflare or another CDN or proxy? What does the third command return?
+
+## Human-run and read-back
+- No change is advised yet, so nothing is run and nothing is read back.
+
+```aegis-desk
+Gate: none
+```

@@ -14,7 +14,7 @@ disable-model-invocation: true
 ## Phase 1: How wide before why (R0)
 
 1. One person or everyone? One site, off-site, on the VPN, with the zero-trust client on? This name only, or every name?
-2. Read the DNS provider's status page (Cloudflare: https://www.cloudflarestatus.com) and the ISP's.
+2. Read the DNS provider's status page (Cloudflare: https://www.cloudflarestatus.com) and the ISP's. The tech reads them; Aegis's lookups cannot.
 3. What changed, and when: a record edit, a provider or registrar move, a DNSSEC key change, a new VPN or zero-trust DNS setting. A change inside the last TTL is the first suspect.
 4. By address works and by name fails: this runbook. Both fail: `/lan-wan` first.
 
@@ -34,7 +34,7 @@ dig [HOSTNAME] A @ns1.[@Aegion_DOMAIN] +norecurse
 dig [HOSTNAME] AAAA
 ```
 
-For a public name, a lookup also gives the public view: report it by what it returned, with the tool and the date, such as "A DNS lookup for [HOSTNAME] returned one A record, TTL 300 (net_dns, 2026-11-14)". It never reaches an internal resolver or an internal-only name.
+**Lookup first (answer-format section 10, rule 1):** for a public name the person typed, a `net_dns` lookup of that exact name (A, then AAAA, CNAME, MX, NS or TXT as the symptom needs) comes before the answer, also when `dig` output is pasted: it is the public view to hold against the device's. Report it by what it returned, with the tool and the date, such as "A DNS lookup for [HOSTNAME] returned one A record, [IP_ADDRESS] (net_dns, 2026-11-14)". It returns no TTL (the TTL comes from the pasted `dig`), never reaches an internal resolver or an internal-only name, and cannot make the authoritative or `+cd` reads below. What each result means: the lookup table in `knowledge/networking/README.md`. A provider's behaviour (Cloudflare CNAME flattening, a Route 53 or Azure DNS alias) is cited from developers.cloudflare.com, docs.aws.amazon.com or learn.microsoft.com (rule 2).
 
 | Status on the device's resolver | Meaning | Next |
 |---|---|---|

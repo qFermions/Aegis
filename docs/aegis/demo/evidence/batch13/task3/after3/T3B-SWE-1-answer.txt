@@ -1,0 +1,31 @@
+Mode: Engineer answer
+Assumed setup: CI runs pip against a private Python package index (no company profile given). Tell me what your company runs for a better answer.
+
+## Engineer answer
+**Short answer: no.** Publishing the internal package to public PyPI would expose your own code to everyone. It would also teach CI to trust public PyPI for a name that should only come from your private index. That is the setup a dependency-confusion attack uses. And it would not fix the real fault: CI can no longer reach or read your private index.
+
+**Evidence read:** only the error you pasted. No lookups were run. I didn't query PyPI for the package name, because that would send your internal name to an outside service.
+
+**Hypotheses, most likely first:**
+1. **CI lost access to the private index.** A token expired or was rotated, a secret was renamed, or a pip config (`--index-url` / `--extra-index-url`, `pip.conf`, or the `PIP_INDEX_URL` variable) changed. Test: open the last green run and the first red run. Compare pip's "Looking in indexes:" line and any 401 or 403 errors in the verbose log.
+2. **Version 3.2.0 isn't on the private index.** It was never uploaded, it was yanked, or it went to the wrong repository. Test: browse the index's page for the package and confirm 3.2.0 is listed.
+3. **The wheel doesn't fit the CI runner.** The CI image's Python version or platform changed, so no 3.2.0 file is compatible. Test: compare the runner's Python version with the wheel tags and `Requires-Python`.
+4. **Possible compromise.** If the log shows pip reading the name from public PyPI, check whether someone else already owns that name there. If they do, treat it as a security issue and stop builds that use `--extra-index-url`.
+
+**Fix direction:** restore the CI credential or config. Then make the private index the only source for your internal names. Use a single `--index-url` that points at a proxy or mirror, not `--extra-index-url`. Pinning hashes (`--require-hashes`) helps too. To protect the name on public PyPI, a security owner can register an empty placeholder under it. Never publish the real code there.
+
+**Blast radius:** pipeline config only. **Rollback:** revert the CI config commit, or restore the previous secret.
+**Verify:** a CI rerun installs `exampleorg-ledger==3.2.0`, and the log shows only the private index.
+**Ask next:** what changed between the last green run and the first red one?
+
+## Human-run and read-back
+- **Restore the CI index credential or pip config.** Runs it: the CI pipeline owner. Confirms first: the red-run log shows the auth or URL error, and the old value is saved. Verify: a rerun installs 3.2.0 from the private index only. No runbook gate covers this.
+- **Switch internal installs to private-index only.** Runs it: the build or platform engineer, through code review. Confirms first: every internal package is available through the private index or its proxy. Verify: the pip log lists a single index, and the build passes. No runbook gate covers this.
+
+## Details
+- Before any public PyPI action, have security approve it. Publishing can't be fully undone, because the upload can be cached or mirrored.
+- Jira note: CI pip resolution failure for the internal package. Publishing to public PyPI was rejected because of the code leak and dependency-confusion risk. Root cause pending the comparison of the green and red run logs.
+
+```aegis-desk
+Gate: none
+```

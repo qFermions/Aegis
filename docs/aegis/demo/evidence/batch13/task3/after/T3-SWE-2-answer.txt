@@ -1,0 +1,46 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** No workflow or log was pasted, so this rests on GitHub's caching reference. A run can restore caches saved on its own branch or on the default branch. A pull request run can also restore its base branch's caches. A run cannot restore caches saved on a child or sibling branch, so main never sees a feature branch's cache. Caches saved by `pull_request` runs belong to the PR merge ref and only re-runs of that PR can use them. Only trusted triggers (`push`, `schedule`, `workflow_dispatch` and a few others) can save into main's scope. Entries unused for 7 days are removed. (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching, fetched 2026-11-19)
+
+**Hypotheses:**
+1. **No cache was ever saved for main. This is how GitHub scopes caches, not a key bug.** Test: open the repo's Actions → Caches page and filter by branch. If nothing is listed for `refs/heads/main`, this is the cause.
+2. **Main runs try to save but don't have write access.** This happens when main runs come from `pull_request_target`, `workflow_run` or `issue_comment`, which get read-only cache access on main. Test: in a main run's post-cache step, look for a save-failed warning.
+3. **A main cache exists but the key misses or the entry expired.** For example, the key includes `github.ref`, or main builds less often than every 7 days, or the 10 GB limit pushed it out. Test: compare the key in a main run's log with the keys listed for main.
+
+**Recommendation:** let main save its own cache from a trusted trigger. Keep the branch name out of the key and add a prefix fallback:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm   # your dependency path
+          key: ${{ runner.os }}-deps-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-deps-
+```
+
+After that, feature branches and PRs also warm-start from main's cache. If main builds rarely, add a `schedule` trigger to keep the entry from expiring. Don't fix hypothesis 2 by setting `cache-mode: write` on a low-trust trigger, because that opens the door to cache poisoning. Keep those jobs read-only (`actions/cache/restore`). Never cache secrets.
+
+Route: a maintainer opens this as a pull request on a new branch, a second maintainer reviews it, and reverting the pull request is the rollback.
+
+**Blast radius:** CI only. It adds main's cache entries to the repo's cache storage. Stop if the Caches page shows evictions churning near the 10 GB limit.
+
+**Verify:** after a push to main, the Caches page lists an entry for `refs/heads/main`. The next main run logs a cache restore and its install step runs faster.
+
+**Ask next:** which trigger starts your main runs, and is the cache key built from the branch or ref? Paste the workflow's `on:` block and the cache step.
+
+## Human-run and read-back
+- **Add a trusted main trigger and a branch-free cache key.** Runs it: a repository maintainer, through a reviewed pull request. Confirms first: the Caches page check from hypothesis 1, and a second maintainer approves. Verify: a cache entry for `refs/heads/main` appears and the next main run restores it. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

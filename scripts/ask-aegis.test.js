@@ -27,11 +27,14 @@ const backends = require('./eval/judged/backends.js');
 const { REPO_ROOT } = require('./eval/judged/paths.js');
 const ask = require('./ask-aegis.js');
 const { TOOL_NAMES, mcpConfig } = require('./mcp/aegis-tools/session.js');
+const { shapeHooks, shapeDirForms } = require('./demo/shape-check.js');
 
 const FAKE = path.join(__dirname, 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const SCRIPT = path.join(__dirname, 'ask-aegis.js');
 
+// batch 13: the exact mode line first, so the shape check (its mode-not-named fault) leaves the answer as it is
 const NEW_ANSWER = [
+  'Mode: Fix card',
   '## Fix',
   "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.",
   '**Do this:**',
@@ -105,11 +108,15 @@ test('the session argv is backends.sutArgs plus the budget, and nothing else', a
   // what the person typed from typed.txt there (this test changed for that one argument)
   const audit = path.join(asksIn(s.home)[0], 'tool-audit.jsonl');
   const typedFile = path.join(asksIn(s.home)[0], 'typed.txt');
-  const expected = [...backends.sutArgs({ prompt: call.prompt, runRoot: path.join(s.home, 'aegis-asks'), maxTurns: 40, persist: false, auditFile: audit, typedFile }), '--max-budget-usd', '3.00'];
+  // since batch 13 the shape check's Stop hook names a state file of its own (this test changed for that one argument)
+  const shapeFile = JSON.parse(call.args[call.args.indexOf('--settings') + 1]).hooks.Stop[0].hooks[0].args[1];
+  const expected = [...backends.sutArgs({ prompt: call.prompt, runRoot: path.join(s.home, 'aegis-asks'), maxTurns: 40, persist: false, auditFile: audit, typedFile, shapeFile }), '--max-budget-usd', '3.00'];
   assert.deepEqual(call.args, expected.filter((a) => a !== call.prompt));
   // the isolation backends.js builds sits in the argv whole; since batch 12 it carries the read-only aegis-tools
   // server (sutArgs loads it by default), whose four tool names are allowed and never listed in --tools
-  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), mcpConfig: mcpConfig({ auditFile: audit, typedFile }) });
+  // the state folder in each of its forms (the breaker's F8)
+  // since code review 3 of batch 13, finding 5, the hook is told the session answers a ticket (this test changed for that)
+  const iso = backends.isolationArgs({ runRoot: path.join(s.home, 'aegis-asks'), caseDirs: shapeDirForms(shapeFile), mcpConfig: mcpConfig({ auditFile: audit, typedFile }), hooks: shapeHooks(shapeFile, { ticket: true }) });
   const at = call.args.indexOf('--setting-sources');
   assert.deepEqual(call.args.slice(at, at + iso.length), iso);
   for (const flag of ['--tools', '--allowedTools']) {
@@ -496,7 +503,8 @@ test('batch 11, task 6: without the flag the output is exactly today\'s, whole',
   assert.equal(s.stderr(), '');
   // init.json (batch 11 resumed) records the model the session ran on; the output above is unchanged by it
   // batch 12: the tool server's audit file sits beside the answer (empty when no lookup was made); still no reply file
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['answer.md', 'init.json', 'result.json', 'tool-audit.jsonl'], 'no reply file without the flag');
+  // batch 13: the shape check's record of the answer, shape.json, sits beside it too
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['answer.md', 'init.json', 'result.json', 'shape.json', 'tool-audit.jsonl'], 'no reply file without the flag');
 });
 
 // Batch 11 (found by the judged-runner worker while reusing setupBlock for a case's setup): a setup that holds
@@ -693,4 +701,55 @@ test('code review 1, class H: the mode line is never printed as part of the answ
   const loose = setup(t, { answer: ['Mode: Engineer answer (build)', '## Engineer answer', '**Evidence read:** none.'].join('\n') });
   await ask.main(['dig says NXDOMAIN for our new subdomain'], loose.env, loose.deps);
   assert.doesNotMatch(loose.stdout(), /Aegis answered as an Engineer answer/);
+});
+
+// Batch 13, task 6. Since batch 12d a results folder holds the typed file and the tool server's audit file while the
+// session runs, so "empty when the session starts" no longer holds for a --results-dir outside ~/aegis-asks: no rule
+// denied it. EXPECTED DECISION (written before the code): the session's deny rules name the results folder itself,
+// as given and as resolved, wherever it is. Wrong implementations it catches: only ~/aegis-asks denied (a folder named
+// elsewhere stays readable); the rule added for the default folder only; the folder's own rule without its contents.
+test('batch 13: a results folder named with --results-dir is denied to the session, wherever it is', async (t) => {
+  const s = setup(t, { answer: NEW_ANSWER });
+  const chosen = path.join(s.dir, 'elsewhere', 'one');
+  assert.equal(await ask.main(['The printer will not print', '--results-dir', chosen], s.env, s.deps), 0, s.stderr());
+  const args = s.calls()[0].args;
+  const deny = JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny;
+  const base = backends.readDenyRules();
+  const own = backends.readDenyRules(null, [chosen]).filter((r) => !base.includes(r));
+  assert.ok(own.length >= 1 && own.every((r) => r.endsWith('/**)')), 'the folder has rules of its own, over its contents');
+  for (const rule of own) assert.ok(deny.includes(rule), `the session is denied ${rule}`);
+  assert.ok(deny.some((r) => r.endsWith('/elsewhere/one/**)')), 'a rule names the chosen folder');
+});
+
+// The batch 15 breaker's round 2, R2-O2. protect() split the text on brackets before it masked addresses, so an address
+// with a bracketed piece ("[jane.doe]" then "@example.com") was never one piece and reached the prompt as typed. Addresses
+// are now masked on the joined text, a bracketed local part or domain included. Wrong implementations this catches: the
+// split-then-mask as it stood; the plain address mask run again on the joined text (a "]" is not a local-part character,
+// so it finds nothing new); brackets read as part of the address everywhere, which rewrites the kept placeholder
+// for an administrator into the user one; a domain that takes the sentence's last period with it.
+test('R2-O2: an address with a bracketed piece is masked; placeholders and the text around them stay', async (t) => {
+  // built at run time, so the scanner does not read them as real addresses
+  const at = '@';
+  const masked = {
+    [`[jane.doe]${at}example.com`]: '[USER@DOMAIN.COM]',
+    [`mail me at [jane]${at}example.org`]: 'mail me at [USER@DOMAIN.COM]',
+    [`see shot-[jane]${at}example.org.png`]: 'see [USER@DOMAIN.COM]',
+    [`[jane].[doe]${at}example.com bounces`]: '[USER@DOMAIN.COM] bounces',
+    [`jane.doe${at}[example.com]`]: '[USER@DOMAIN.COM]',
+    [`jane${at}[192.0.2.10] cannot sign in`]: '[USER@DOMAIN.COM] cannot sign in',
+    [`write to [jane.doe]${at}example.com.`]: 'write to [USER@DOMAIN.COM].',
+  };
+  for (const [text, want] of Object.entries(masked)) assert.equal(ask.protect(text).text, want, text);
+  const kept = [`call [ADMIN${at}DOMAIN.COM] or [USER${at}DOMAIN.COM]`, `sign in as [UPN]${at}[${at}Aegion_DOMAIN]`, 'https://[2001:db8::1]/status and [DT-First.Name,Last]'];
+  for (const text of kept) assert.equal(ask.protect(text).text, text, text);
+  // a long run with no address in it stays quick: an unbounded local part read it again from every start (14 s here)
+  const started = Date.now();
+  ask.protect('a'.repeat(120000));
+  assert.ok(Date.now() - started < 2000, `a 120 000-character run took ${Date.now() - started} ms`);
+  // and the prompt the session is given
+  const s = setup(t, { answer: NEW_ANSWER });
+  assert.equal(await ask.main([`Mail from [jane.doe]${at}example.com bounces.`], s.env, s.deps), 0, s.stderr());
+  const { prompt } = s.calls()[0];
+  assert.ok(prompt.includes('Mail from [USER@DOMAIN.COM] bounces.'), 'the masked ticket is in the prompt');
+  assert.ok(!prompt.includes('jane.doe') && !prompt.includes(`${at}example.com`), 'no piece of the address reaches the prompt');
 });

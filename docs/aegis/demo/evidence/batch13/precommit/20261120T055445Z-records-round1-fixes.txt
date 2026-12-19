@@ -1,0 +1,8 @@
+staged for commit "records-round1-fixes" on feat/batch13-answer-shape at parent 4cd7194f:
+M	docs/aegis/demo/evidence/batch13/breaker.md
+M	docs/aegis/demo/evidence/batch13/code-review.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

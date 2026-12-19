@@ -1,0 +1,15 @@
+CI runs at 9c7f4efa (the code head this report covers):
+run 49183412101 Release Gate at 9c7f4efa: success
+  Tests and full-tree scan (ubuntu-latest): success
+  Tests and full-tree scan (windows-latest): success
+run 49183411988 CI at 9c7f4efa: success
+  detect: success
+  verify: success
+  risk-tier: success
+  evals: success
+
+CI runs at aeec0afa (the windows failure, E-WIN):
+49183412101 9c7f4efa Release Gate pull_request success 2026-12-14T00:12:06Z
+49183411988 9c7f4efa CI pull_request success 2026-12-14T00:12:06Z
+49180388682 aeec0afa Release Gate pull_request failure 2026-12-13T23:42:51Z
+49180388647 aeec0afa CI pull_request success 2026-12-13T23:42:51Z

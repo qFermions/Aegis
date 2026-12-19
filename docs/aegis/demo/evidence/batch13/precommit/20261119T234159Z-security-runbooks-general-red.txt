@@ -1,0 +1,7 @@
+staged for commit "security-runbooks-general-red" on feat/batch13-answer-shape at parent 4a75292d:
+A	docs/aegis/demo/evidence/batch13/task6/security-runbooks-general-red.txt
+M	scripts/lint/ladder-audit.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,7 @@
+answers compared: 164
+judged verdicts changed by the new checks.js: 0
+  
+shape faults on the same answers (HEAD): {"card-over-150":26,"card-slot-over-budget":35,"closing-block-missing":91,"mode-not-named":15,"ask-first-several-questions":3}
+S4 old checks.js: human-confirmation=pass read-back=pass
+S4 new checks.js: human-confirmation=fail read-back=fail
+saved answers where read-back applies: 130

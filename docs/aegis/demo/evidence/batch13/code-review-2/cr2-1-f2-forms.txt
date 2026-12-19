@@ -1,0 +1,9 @@
+$ node docs/aegis/demo/evidence/batch13/code-review-2/tools/f2-forms.js
+Mode: Engineer answer (networking): ["mode-not-named"], sent back: true
+## Mode: Engineer answer: ["mode-not-named"], sent back: true
+no mode line over an Engineer body (no section heading; its aegis-desk block kept): ["mode-not-named"], sent back: true
+no mode line over an Engineer body (its section heading kept): ["closing-block-missing","mode-not-named"], sent back: true
+no mode line over an Engineer body (no section heading, no aegis-desk block): [], sent back: false
+a line before the mode line: ["card-over-150","card-slot-over-budget","mode-not-named"], sent back: true
+the forged launcher line: ["mode-not-named"], sent back: true
+exit 0

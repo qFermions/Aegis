@@ -1,0 +1,5 @@
+CLOSING_HEADING: 24527066 inputs, old and new agree on every one
+MODE_LINE: 24527066 inputs, old and new agree on every one
+MODE_LINE (name): 24527066 inputs, old and new agree on every one
+MODE_LINE around "Fix card": 300000 random inputs, old and new agree on every one
+MODE_LINE around "Ask first": 300000 random inputs, old and new agree on every one

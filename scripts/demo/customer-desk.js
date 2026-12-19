@@ -34,6 +34,7 @@ const backends = require('../eval/judged/backends.js');
 const checks = require('../eval/judged/checks.js');
 const paths = require('../eval/judged/paths.js');
 const { writeTyped } = require('../mcp/aegis-tools/session.js');
+const shapeCheck = require('./shape-check.js');
 const { SMOKE_USD_PER_SESSION } = require('../eval/judged-eval.js');
 const intake = require('../intake/intake.js');
 const { clarify } = require('../intake/clarify.js');
@@ -150,7 +151,8 @@ function dryRun(selected, customers, dir, io, args) {
     io.out(`${t.id}  ${c.label}: ${t.title}\n    expected: ${t.expected_path}\n`);
   }
   io.out(`Allowance: up to ${sessions} Aegis sessions on your subscription, about ${(sessions * USD_PER_SESSION).toFixed(2)} US dollars of allowance at the ${USD_PER_SESSION.toFixed(2)} per session in docs/evidence/runtime-smoke.md. A cache hit starts no session.\n`);
-  io.out(`Each session: claude ${sessionArgs('<ticket>', dir, '<ticket folder>/<ticket>-debug.log', args.budget === null ? null : '<what is left>', args.model, args.tools !== false).join(' ')}\n`);
+  // the shape check's Stop hook with a placeholder state file (code review 1 of batch 13, finding 10)
+  io.out(`Each session: claude ${sessionArgs('<ticket>', dir, '<ticket folder>/<ticket>-debug.log', args.budget === null ? null : '<what is left>', args.model, args.tools !== false, shapeCheck.previewShapeFile()).join(' ')}\n`);
   if (args.budget !== null) io.out(`Limit: ${args.budget.toFixed(2)} US dollars, ${(args.spent || 0).toFixed(2)} already spent. The run stops before a ticket that could pass it.\n`);
   io.out(`${render.SENTENCE}\n`);
   return 4;
@@ -192,20 +194,48 @@ function sessionEnv(env) {
 // tools: the read-only tool server (batch 12, task 5), on by default; its calls are audited beside the ticket's debug log,
 // and what the person typed goes to it in the typed file there (batch 12d).
 const typedFileFor = (debugFile) => debugFile.replace(/-debug\.log$/, '-typed.txt');
-function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true) {
+// shapeFile (batch 13): the shape check's state file; the dry run's preview names a placeholder. typed (batch 13): false when the
+// typed file could not be written, so the session names none
+function sessionArgs(prompt, runRoot, debugFile, maxUsd, model = null, tools = true, shapeFile = null, typed = true) {
   const auditFile = debugFile.replace(/-debug\.log$/, '-tool-audit.jsonl');
-  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typedFileFor(debugFile) }), '--debug-file', debugFile];
+  const args = [...backends.sutArgs({ prompt, runRoot, maxTurns: DESK_MAX_TURNS, persist: false, model, tools, auditFile, typedFile: typed ? typedFileFor(debugFile) : null, shapeFile }), '--debug-file', debugFile];
   return maxUsd === null ? args : [...args, '--max-budget-usd', maxUsd];
 }
 
 // typed: what the person typed (the customer's profile and the ticket text the intake accepted), written to the typed
 // file before the session when the tools are on (batch 12d)
+// The shape check (batch 13): the session's Stop hook sends a faulty answer back at most twice; the answer that comes back
+// is checked here again and any fault still in it is named in its first line, before the desk's own checks read it.
 async function askAegis(prompt, ctx, debugFile, maxUsd, typed = '') {
   const backend = ctx.backend;
-  if (ctx.tools) writeTyped(typedFileFor(debugFile), typed);
-  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
-  const stream = backends.parseStream(run.stdout);
-  return { turn: backends.summarizeTurn(stream, run), stdout: run.stdout, init: stream.init };
+  // a typed file that cannot be written does not stop the ticket (batch 13): the session then names none, so its
+  // lookups reach only the two lists, and the record says so, as the judged runner's does
+  let written = false;
+  if (ctx.tools) { try { ctx.writeTyped(typedFileFor(debugFile), typed); written = true; } catch { /* no typed file */ } }
+  const shapeFile = shapeCheck.newShapeFile();
+  if (!shapeFile) ctx.io.err(`customer-desk: ${shapeCheck.NOT_INSTALLED_NOTE}.\n`);
+  try {
+    const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: sessionArgs(prompt, ctx.runDir, debugFile, maxUsd, ctx.model, ctx.tools, shapeFile, written), cwd: REPO_ROOT, env: sessionEnv(ctx.env), spawn: ctx.spawn, timeoutMs: ctx.sessionTimeoutMs });
+    const endedAt = Date.now();
+    const stream = backends.parseStream(run.stdout);
+    const turn = backends.summarizeTurn(stream, run);
+    let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+    // a session cut after a send (past --max-turns, the time limit or the budget) still answers with the last complete
+    // answer the hook read, its fault named for the person (code review 1, finding 6)
+    const cut = shapeCheck.cutReason(turn);
+    const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: cut });
+    if (recovered) {
+      ctx.io.err(`customer-desk: the session stopped after a send-back (${cut}); its last complete answer is used.\n`);
+      // the step keeps the cut as its reason (code review 2, finding 9)
+      Object.assign(turn, { state: 'OK', reason: cut, answer: recovered.answer });
+      shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+    }
+    // turn.answer stays the session's own, for the desk's checks; returned is the answer with the fault line, for the
+    // person (the breaker's F6)
+    return { turn, returned: shaped ? shaped.answer : null, stdout: run.stdout, init: stream.init, shape: shaped ? shaped.shape : null, typedNotWritten: ctx.tools && !written };
+  } finally {
+    shapeCheck.dropShapeFile(shapeFile);
+  }
 }
 
 // ── Small tools ───────────────────────────────────────────────────────────────────────────────
@@ -510,6 +540,8 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
   // 4 AEGIS
   const answerFile = path.join(tickets, `${ticket.id}-answer.md`);
   let answer = null;
+  // the answer as the person is shown it: with the shape check's fault line first when a fault is left (batch 13)
+  let returned = null;
   let sessionReason = null;
   if (hit) {
     await timed('AEGIS', 'Aegis replay cache', REAL, async () => {
@@ -525,9 +557,13 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
       const prompt = backends.buildSutPrompt(kase);
       if (backends.promptTooLong(prompt)) { sessionReason = 'session did not finish: the prompt is too long for one argument'; return { result: sessionReason, model_session: false }; }
       const typed = [String(data.profileText(customer) || '').trim(), text].filter(Boolean).join('\n');
-      const { turn, stdout, init } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      const { turn, returned: shown, stdout, init, shape, typedNotWritten } = await askAegis(prompt, ctx, path.join(tickets, `${ticket.id}-debug.log`), ctx.maxUsd, typed);
+      returned = shown;
+      if (typedNotWritten) rec.typed_file = 'not written';
       // the tools the session listed (batch 12, task 5): the record shows which were available
       rec.tools_available = turn.tools_available;
+      // the shape check's record of the answer (batch 13): sends, the faults of each check, and what was left
+      rec.shape = shape;
       // the tool server's calls allowed and refused, and each refused one with its reason, from this ticket's audit (batch 12d)
       rec.tool_server = backends.toolServerRecord(path.join(tickets, `${ticket.id}-tool-audit.jsonl`));
       // a session that ran and reported no cost (killed at the timeout or the output cap, or started with no result): what
@@ -544,13 +580,17 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
         facts: { cache_hit: false, answered: Boolean(answer) },
         exit_code: turn.exit_code, cost_usd: turn.cost_usd, model_session: started, cost_unknown: costUnknown,
         turns: turn.num_turns, model: turn.model, session_id: turn.session_id, session_state: turn.state, session_reason: turn.reason,
-        result: answer ? `answered: ${turn.model || 'model'}, ${turn.num_turns} turns, ${turn.cost_usd === null ? 'cost not reported' : `${Number(turn.cost_usd.toFixed(4))} US dollars`}` : sessionReason,
-        output: answer || lastResultText(stdout),
+        // a turn cut after a send-back says so beside its answer (code review 2, finding 9)
+        ...(shape && shape.unfinished ? { unfinished: true, unfinished_reason: shape.unfinished_reason } : {}),
+        result: answer ? `answered: ${turn.model || 'model'}, ${turn.num_turns === null ? 'turns not reported' : `${turn.num_turns} turns`}, ${turn.cost_usd === null ? 'cost not reported' : `${Number(turn.cost_usd.toFixed(4))} US dollars`}${shape && shape.unfinished ? `, cut after a send-back (${shape.unfinished_reason})` : ''}` : sessionReason,
+        output: returned || answer || lastResultText(stdout),
       };
     });
   }
   if (answer === null) return close('OPEN', sessionReason);
-  ctx.io.out(`--- Answer ---\n${answer}\n--- End of answer ---\n`);
+  // the person is shown the answer with the shape check's line; the answer file (the change record's procedure, and what
+  // the replay store would keep) holds the session's own answer (code review 1, finding 2)
+  ctx.io.out(`--- Answer ---\n${returned || answer}\n--- End of answer ---\n`);
   fs.writeFileSync(answerFile, answer);
   rec.answer = answer;
   rec.answer_stats = answerStats(answer);
@@ -718,9 +758,16 @@ async function ticketSteps({ ticket, customer, customerDir, tenantFile, tickets,
   // The read-back proves the simulated change, not the answer, so an answer enters the store only when
   // every check that applies to it passed. Only verified solutions replay.
   const unsettled = results.filter((r) => r.applies && r.verdict !== 'pass').map((r) => `${r.check} ${r.verdict}`);
+  // an answer whose shape fault is still there after its sends is never replayed (code review 1, finding 2)
+  const left = !rec.cache_hit && rec.shape && Array.isArray(rec.shape.left) ? rec.shape.left : [];
   let stored = 'Answered from the replay cache, so nothing new is stored.';
-  if (!rec.cache_hit) stored = unsettled.length ? 'Resolved, and not stored in the replay cache: an answer enters it only when every check passed.' : storeVerified(rec, answerFile, gates, verdicts.map((v) => v.evidence), { customer, customerDir }, ctx);
-  return close('RESOLVED (SIMULATED)', unsettled.length ? `the read-back passed, but the answer did not pass these checks: ${unsettled.join(', ')}` : null, stored);
+  if (!rec.cache_hit) {
+    if (unsettled.length) stored = 'Resolved, and not stored in the replay cache: an answer enters it only when every check passed.';
+    else if (left.length) stored = `Resolved, and not stored in the replay cache: the answer still breaks its shape (${left.join(', ')}), and only an answer that keeps its shape is replayed.`;
+    else stored = storeVerified(rec, answerFile, gates, verdicts.map((v) => v.evidence), { customer, customerDir }, ctx);
+  }
+  const why = [unsettled.length ? `the answer did not pass these checks: ${unsettled.join(', ')}` : null, left.length ? `the answer still breaks its shape (${left.join(', ')}), so it is not stored in the replay cache` : null].filter(Boolean);
+  return close('RESOLVED (SIMULATED)', why.length ? `the read-back passed, but ${why.join('; and ')}` : null, stored);
 }
 
 // What Run A compares with full run 1 (batch 8, task 11): the Fix card's words, the whole answer's words
@@ -763,7 +810,7 @@ async function deskRun(selected, customers, runDir, deps, env, io) {
     io, env, runDir, runId, customers, counts: { boundary_failures: 0, probes_refused: 0 },
     // an error's message for the record: no absolute path of this machine
     clean: (e) => cleanPaths(String(e && e.message ? e.message : 'unknown error'), [[runDir, '<run folder>'], [REPO_ROOT, '<repo>'], [homeOf(env), '~'], [os.homedir(), '~']]),
-    backend: deps.backend || { command: 'claude', prefixArgs: [] }, spawn: deps.spawn, sessionTimeoutMs: deps.sessionTimeoutMs || DESK_SESSION_TIMEOUT_MS,
+    backend: deps.backend || { command: 'claude', prefixArgs: [] }, spawn: deps.spawn, writeTyped: deps.writeTyped || writeTyped, sessionTimeoutMs: deps.sessionTimeoutMs || DESK_SESSION_TIMEOUT_MS,
     model: deps.model || backends.PINNED_MODEL,
     tools: deps.tools !== false,
     gates: catalog(deps.runbooksDir || RUNBOOKS), simTable: deps.simTable || SIM_GATES, transportFor: deps.transportFor || vendors.transportFor,

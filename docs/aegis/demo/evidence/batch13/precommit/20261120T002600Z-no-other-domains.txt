@@ -1,0 +1,24 @@
+staged for commit "no-other-domains" on worktree-agent-adad7ba5845ca538a at parent fa1c20fa:
+M	.claude/commands/git-recovery.md
+M	.claude/commands/terraform-plan-review.md
+M	knowledge/infrastructure/method.md
+M	knowledge/networking/README.md
+M	knowledge/software-engineering/method.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/git-recovery.md
+    ⚠️  WARN  Line 235: git reset --hard - destroys uncommitted work
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 266: git push --force - can overwrite remote history
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  2 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

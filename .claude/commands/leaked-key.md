@@ -39,6 +39,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Triage and escalate (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** how the issuer switches the credential off (and whether only removing it does), and what its audit log keeps and for how long, is fetched before Phase B: AWS on docs.aws.amazon.com, Google Cloud on docs.cloud.google.com, Azure on learn.microsoft.com, GitHub on docs.github.com, Slack on docs.slack.dev or api.slack.com. An issuer with no host on the docs list gets its fact marked unconfirmed. The place the secret was posted is never probed.
+
 1. Identify the issuer and the credential's ID from where it was seen, without copying the value. For an AWS key, an ID starting with AKIA is a long-term key of an IAM user; ASIA is a temporary STS key that cannot be managed in the console (SV-04): go to B2 for it.
 2. Find the credential in its issuer's console, read-only:
    - AWS: AWS console → IAM → Users → `[CLOUD_PRINCIPAL]` → Security credentials → Access keys: the key's status and last use (SV-03).

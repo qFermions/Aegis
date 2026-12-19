@@ -1,0 +1,30 @@
+$ env TMPDIR=<tmp>/ node --test --test-name-pattern CR1-7: a stale TMPDIR scripts/eval/judged/shape-wall.test.js
+✖ CR1-7: a stale TMPDIR still gets a state folder and a hook (2.211458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.790875
+
+✖ failing tests:
+
+test at scripts/eval/judged/shape-wall.test.js:187:1
+✖ CR1-7: a stale TMPDIR still gets a state folder and a hook (2.211458ms)
+  AssertionError [ERR_ASSERTION]: stale TMPDIR: under the system temporary folder
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:59:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:198:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

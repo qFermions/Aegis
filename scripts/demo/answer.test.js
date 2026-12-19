@@ -90,9 +90,10 @@ test('task 1: each break of the format is caught', () => {
 test('task 8: the five answer checks, in page order, pass on a good answer and each fails on its own break', () => {
   const good = fixture('routine');
   const rows = a.answerChecks(good, { profile: 'Platform stack: Microsoft 365' });
-  // batch 9, task 2 added the sixth row, user-message-now (its own cases are in user-messages.test.js)
-  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'no-command', 'customer-facts', 'user-message-now']);
-  assert.deepEqual(rows.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
+  // batch 9, task 2 added the sixth row, user-message-now (its own cases are in user-messages.test.js); batch 13 added
+  // fix-card-slots after fix-card-words (its own cases are in card-slot-row.test.js)
+  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'fix-card-slots', 'no-command', 'customer-facts', 'user-message-now']);
+  assert.deepEqual(rows.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass']);
   for (const r of rows) assert.ok(r.plain && r.detail, r.check);
   const verdicts = (text, profile = '') => Object.fromEntries(a.answerChecks(text, { profile }).map((r) => [r.check, r.verdict]));
   assert.equal(verdicts(`Intro line.\n${good}`)['fix-card-first'], 'fail');

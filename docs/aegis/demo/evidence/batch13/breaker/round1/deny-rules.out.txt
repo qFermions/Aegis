@@ -1,0 +1,12 @@
+TMPDIR=<tmp>
+  state dir: <tmp>/aegis-shape-OZfpJ1
+  deny rules naming it: ["Read(/<tmp>/aegis-shape-OZfpJ1/**)"]
+  hook: {"type":"command","command":"/usr/local/bin/node","args":["<repo>/scripts/demo/shape-hook.js","<tmp>/aegis-shape-OZfpJ1/state.json"],"timeout":30}
+TMPDIR=/tmp
+  state dir: /tmp/aegis-shape-fks6Sc
+  deny rules naming it: ["Read(//tmp/aegis-shape-fks6Sc/**)","Read(/<tmp>/aegis-shape-fks6Sc/**)"]
+  hook: {"type":"command","command":"/usr/local/bin/node","args":["<repo>/scripts/demo/shape-hook.js","/tmp/aegis-shape-fks6Sc/state.json"],"timeout":30}
+TMPDIR=<var-tmp>/
+  state dir: <var-tmp>/aegis-shape-wmjGBB
+  deny rules naming it: ["Read(/<var-tmp>/aegis-shape-wmjGBB/**)","Read(/<var-tmp>/aegis-shape-wmjGBB/**)"]
+  hook: {"type":"command","command":"/usr/local/bin/node","args":["<repo>/scripts/demo/shape-hook.js","<var-tmp>/aegis-shape-wmjGBB/state.json"],"timeout":30}

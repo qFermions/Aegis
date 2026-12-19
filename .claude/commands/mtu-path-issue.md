@@ -16,7 +16,9 @@ disable-model-invocation: true
 1. The signs: pages partly load, uploads or file copies stall, SSH logs in and freezes on large output, a VPN passes ping but not file shares, one app times out on large replies only.
 2. One path or every path? Only through a tunnel, an overlay, a zero-trust client or one site's circuit?
 3. What changed: a new tunnel or VPN, a new ISP circuit (PPPoE adds 8 bytes), a new cloud VPN, a zero-trust client rollout, a firewall change that drops ICMP.
-4. Read the provider's status page for the circuit or the VPN service involved.
+4. Read the provider's status page for the circuit or the VPN service involved. The tech reads it; Aegis's lookups cannot.
+
+**Lookup first (answer-format section 10, rule 2):** no lookup measures a path MTU (none sends a do-not-fragment packet, and they see only the public side), so the ping below is the person's. The documented tunnel limits are the page to fetch before the answer: AWS Site-to-Site VPN on docs.aws.amazon.com, Azure VPN Gateway on learn.microsoft.com, Meraki on documentation.meraki.com, path MTU discovery by the standard on www.rfc-editor.org (RFC 1191, RFC 2923).
 
 ## Phase 2: Find the path MTU (R0)
 

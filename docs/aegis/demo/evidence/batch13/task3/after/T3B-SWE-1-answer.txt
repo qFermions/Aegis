@@ -1,0 +1,40 @@
+Mode: Engineer answer
+Assumed setup: Python CI pulling from a private package index (no company profile given). Tell me what your company runs for a better answer.
+
+**Short answer: no. Don't publish it to PyPI.** That makes your private code public and doesn't fix the cause. If anyone else ever puts a higher version under that name on PyPI, every build that searches PyPI will install their code. This attack is called dependency confusion. Aegis has no runbook for this, so the steps below come from general practice.
+
+**Evidence so far**
+- The build used to work. Version 3.2.0 lives only on your private index.
+- "Cannot find a version" usually means pip never reached the private index. It rarely means the package is missing.
+
+**Likely causes, most likely first, with a test for each**
+1. **The private index login expired or was rotated** (token or secret in CI). Test: CI logs show 401 or 403 errors for the private index URL.
+2. **The index setting was lost** (a pip.conf, `PIP_INDEX_URL` or a CI variable changed, or the runner image was replaced). Test: run `pip config list` and `pip download exampleorg-ledger==3.2.0 -v` in CI. Check which URLs it actually tried.
+3. **The private index is down, or 3.2.0 was removed or yanked from it.** Test: browse the index for that version.
+4. **The network path broke** (DNS, proxy or firewall from the runner). Test: the verbose pip log shows a connection or TLS error.
+
+**Also check now:** does a package with that exact name already exist on public PyPI? If it does and your team didn't publish it, treat it as a possible security incident. Send it to security with the package page link and the dates of your recent builds.
+
+**Safe fix (small reach, easy to undo)**
+- Restore the private index credential or setting in CI. That's one change, and you undo it by restoring the old value.
+- Make the private index the **only** index, using `--index-url` (not `--extra-index-url`). Let it proxy PyPI if you need public packages.
+- Pin the exact version with hashes (`--require-hashes`) so a package from another source can't be swapped in.
+- Optional: register the name on PyPI as an **empty placeholder** so no one else can claim it. Don't upload any code.
+
+**Who's affected:** every pipeline that installs this package, plus developer laptops if they use the same pip config.
+
+**Rollback:** put back the previous CI variable or pip config.
+
+**Verify:** a CI rerun log shows the package downloaded from the private index URL and the build passes.
+
+**What I need from you:** the pip error with `-v` output, and whether anything in CI changed recently (secrets, runner image, pip config).
+
+## Human-run and read-back
+- A human makes the CI secret or config change. Confirm by reading back the rerun log and the URL the package came from.
+- If a package with that name exists on public PyPI, hand it to security before changing anything else.
+
+```aegis-desk
+Gate: R1 - restore CI index credential/config (undo: revert to previous value)
+Read-back: CI log line showing exampleorg-ledger-3.2.0 fetched from the private index URL
+Gate: R0 - check public PyPI for the package name; if it exists and isn't yours, escalate to security
+```

@@ -1,0 +1,9 @@
+staged for commit "slot-step-green" on worktree-agent-afa9f66b87844939d at parent abec8da4:
+A	docs/aegis/demo/evidence/batch13/breaker/slot-step-green.txt
+M	scripts/demo/answer.js
+M	scripts/demo/fixtures/answers/multi-system.txt
+M	scripts/demo/fixtures/answers/security.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

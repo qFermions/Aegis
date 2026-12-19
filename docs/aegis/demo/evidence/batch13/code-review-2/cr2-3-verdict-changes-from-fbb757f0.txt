@@ -1,0 +1,6 @@
+$ node docs/aegis/demo/evidence/batch13/task2/verdict-changes.js <scratch>/base-fbb757f0 docs/aegis/demo/evidence/batch12d/judged-dev-run/results.json docs/aegis/demo/evidence/batch12d/judged-dev-run/audit
+run 20261119T045020Z-5303979a+20261119T065201Z-9f0837a1: 82 saved answers with a judged result scored with the base checks and with the checks at head
+base: {"PASS":8,"FAIL":74,"INCONCLUSIVE":0}; head: {"PASS":8,"FAIL":74,"INCONCLUSIVE":0}
+checks whose verdict changed: 0
+cases whose verdict changed: 0
+exit 0

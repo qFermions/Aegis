@@ -1,0 +1,28 @@
+$ node --test --test-name-pattern="batch 13" scripts/ask-aegis.test.js
+✖ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (28.137333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.894834
+
+✖ failing tests:
+
+test at scripts/ask-aegis.test.js:704:1
+✖ batch 13: a results folder named with --results-dir is denied to the session, wherever it is (28.137333ms)
+  AssertionError [ERR_ASSERTION]: the session is denied Read(/<tmp>/aegis-ask-test-KK9nVv/elsewhere/one/**)
+      at TestContext.<anonymous> (<repo>/scripts/ask-aegis.test.js:714:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

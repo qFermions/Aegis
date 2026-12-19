@@ -1,0 +1,7 @@
+staged for commit "sb3-fix" on wip/b16-fr1-sbfix at parent 6831723f:
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/send-back/SB3-green.txt
+M	scripts/demo/shape-check.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

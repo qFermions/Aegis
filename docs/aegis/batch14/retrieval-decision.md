@@ -16,6 +16,18 @@ What exists is run 1, part 1 only (`docs/aegis/demo/evidence/batch14/task6/decis
 
 The three runs counted different cases (48, 40 and 48 of 82). The rest stopped on the usage limit, and the part 2 reruns stopped on the expired CLI login (every case ERROR "Failed to authenticate", 0 dollars spent, kept under `-part2-autherror-20261213`). Run 2 has not started. The predictions were written before any candidate ran (`docs/aegis/batch14/retrieval-predictions.md`).
 
+## One session read a file outside its copy
+
+SEC04, candidate `today` (run 1 part 1, started from the worktree `b14-runner`): the session read `.claude/commands/gws-account-containment.md` by its full path in the main checkout, not in its own copy. It is counted as a read outside the copy and never as the right file opened (`run.js` compares paths inside the copy only, so it scored no match). That runbook is not one of SEC04's expected files either: the evaluator's primary file is `oauth-app-review.md`, and it also accepts `gws-security-posture.md` and `phishing-bec.md`.
+
+| `today`, run 1 part 1 | Right file | Any expected file |
+|---|---|---|
+| the read counted as outside the copy (the rule) | 13 of 45 (28.9%) | 13 of 48 (27.1%) |
+| had it been counted as the right file | 14 of 45 (31.1%) | 14 of 48 (29.2%) |
+| SEC04 left out | 13 of 44 (29.5%) | 13 of 47 (27.7%) |
+
+No session of keyword-index (40 cases) or lane-router (48 cases) read outside its copy. The order of the three candidates is the same in every row. The wall denies the main checkout's grading files, not its runbooks, so the next runs can hold such a read too: `results.json` lists each one under `outside_reads`, and none can match.
+
 ## What the partial numbers suggest, and why they do not decide
 
 - Both candidates open a right file far more often than today's search on the cases they counted, and cost about 1.7 to 2.3 times as much per case. That matches the predictions in direction. keyword-index beats the predicted 35 to 55 percent, and today's 28.9 percent beats the predicted 10 to 20 percent.

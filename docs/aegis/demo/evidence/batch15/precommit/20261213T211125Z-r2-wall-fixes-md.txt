@@ -1,0 +1,9 @@
+staged for commit "r2-wall-fixes-md" on wip/b15-r2-wall at parent c270a8bf:
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/final-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/final-unit.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/wall/suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

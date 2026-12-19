@@ -1,0 +1,7 @@
+staged for commit "design" on wip/b15-boss at parent cc758fd2:
+A	apps/slack/DESIGN.md
+A	docs/aegis/demo/evidence/batch15/tools/commit.sh
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

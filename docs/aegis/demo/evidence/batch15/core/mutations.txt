@@ -1,0 +1,22 @@
+Batch 15, core: each test named a wrong implementation it catches; these mutations put that wrong implementation into the
+code, one at a time, ran the test file, and put the code back (python3 <scratchpad>/mutate.py, 2026-11-20).
+caught = the test file failed with the mutation in place.
+
+M1 customer by channel, not team (app.js, app.test.js): exit 1, ℹ fail 1 -> caught
+M2 data lines not prefixed (session.js, session.test.js): exit 1, ℹ fail 3 -> caught
+M3 guides folders not denied (session.js, session.test.js): exit 1, ℹ fail 1 -> caught
+M4 no charter check at post (post.js, post.test.js): exit 1, ℹ fail 1 -> caught
+M5 switch checked after the App (app.js, app.test.js): exit 1, ℹ fail 1 -> caught
+M6 an edit keeps the approval (outbox.js, outbox.test.js): exit 1, ℹ fail 1 -> caught
+M7 owner_allowed read as truthy (charter.js, charter.test.js): exit 1, ℹ fail 1 -> caught
+M8 newest dropped first (session.js, session.test.js): exit 1, ℹ fail 1 -> caught
+M9 bots not skipped (app.js, app.test.js): exit 1, ℹ fail 1 -> caught
+M10 replies to unknown threads open one (app.js, app.test.js): exit 1, ℹ fail 1 -> caught
+M11 the env passed unscrubbed (session.js, session.test.js): exit 1, ℹ fail 1 -> caught
+M12 IT note keeps the reply block (session.js, session.test.js): exit 1, ℹ fail 1 -> caught
+M13 posts not escaped (post.js, post.test.js): exit 1, ℹ fail 1 -> caught
+M14 guides compared as strings (config.js, config.test.js): exit 1, ℹ fail 1 -> caught
+M15 review post with no client check (review.js, review.test.js): the test file ran past its 120 s limit -> caught by time-out (with no client named, the mutated code built a real WebClient; the tripwire refused its socket and the client kept retrying)
+M16 main reads tokens before the charter (main.js, main.test.js): exit 1, ℹ fail 1 -> caught
+
+After the mutations: node --test apps/slack/src/*.test.js: pass 39, fail 0 (every file put back).

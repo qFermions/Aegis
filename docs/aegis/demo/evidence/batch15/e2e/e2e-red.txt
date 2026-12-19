@@ -1,0 +1,11 @@
+$ node apps/slack/e2e/e2e.js   (before the app.js and attachments.js fix)
+-- drafts, approval and posting --
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+loopback-only: refused a socket to slack.com
+FAIL the run did not finish within 120 seconds
+exit 1

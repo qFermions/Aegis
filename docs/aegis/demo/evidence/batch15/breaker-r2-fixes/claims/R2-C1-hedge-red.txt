@@ -1,0 +1,45 @@
+$ node --test apps/slack/src/claims.test.js (at 4db5fe17 plus this commit's claims.test.js; TMPDIR=<tmp>)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (12.405916ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.558416ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.183333ms)
+✔ a lookup that found nothing backs no claim (0.07775ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.175291ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.101875ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.172375ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.105292ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.148583ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.674916ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.343292ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.078125ms)
+✖ a hedge in a that clause after the claim does not cover it (0.326625ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.259583ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (41.354291ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.507917
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:278:1
+✖ a hedge in a that clause after the claim does not cover it (0.326625ms)
+  AssertionError [ERR_ASSERTION]: Your account is locked per the policy that requires it.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:279:203)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

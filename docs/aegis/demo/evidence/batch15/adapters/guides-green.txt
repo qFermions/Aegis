@@ -1,0 +1,14 @@
+$ env TMPDIR=<tmp> node --test apps/slack/src/guides.test.js
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (1.979125ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (2.5435ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (2.213458ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (1.346459ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.716792
+exit 0

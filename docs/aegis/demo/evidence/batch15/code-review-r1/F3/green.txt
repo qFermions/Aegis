@@ -1,0 +1,23 @@
+$ TMPDIR=/private/tmp node --test apps/slack/src/review.test.js apps/slack/src/outbox.test.js
+at 395e3fec on wip/b15-cr1, 2026-12-14T00:13:44Z
+
+✔ add makes a draft with its first history entry; get and list read it back (1.417791ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (1.43ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (0.980959ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (2.157417ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (2.108375ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (2.697625ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (3.713167ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (3.829625ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (121.225958ms)
+✔ a post that fails with a bare value names that value, never undefined (0.96775ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (22.132541ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.161375
+exit 0

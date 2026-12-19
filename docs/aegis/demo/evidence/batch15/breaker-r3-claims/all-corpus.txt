@@ -1,0 +1,29 @@
+Round 3's three fixes together, from the base: what they change on recorded model answers and on the batch 15 demo drafts. Script: the same delta.js as R3-C1-corpus.txt.
+
+$ node delta.js <claims.js at c73e28c9> apps/slack/src/claims.js (at 3462b56c)
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 4
+~ batch12/judged-dev-run/results.json: "\"notes\": \"Strong least-privilege answer. It reads the exact action and scope from the error and declines subscription Contributor with a clear blast-r"
+    old: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet, device supervision read, and the lookup log holds no ok jamf or fleet, device supervision entry
+~ batch15/demo/t2-update-loop-1.txt: "> My Mac keeps telling me it needs to restart to finish an update. I restart, the message comes back, and now the VPN app says my device is not compli"
+    old: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "> I restarted again just now and opened Software Update: it says the Mac is up to date. The VPN app still says not compliant."
+    old: "The VPN app still says not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The VPN app still says not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "**Jira note:** The VPN reports the Mac as non-compliant after a macOS update. Jamf's last contact was 2026-11-11, while Fleet shows the Mac online tod"
+    old: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=1
+  + "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a device compliance read, and the lookup log holds no ok device compliance entry
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+Read: no recorded line newly fails or newly passes; four lines that already fail gain a kind in their reason (R3-C3-corpus.txt). One demo draft gains one problem, R3-C3's target: t2-update-loop-2's Jira note states the Mac's compliance as fact, and no read in its log holds compliance.

@@ -1,0 +1,142 @@
+# Aegis Slack front door: design (batch 15)
+
+A person asks in a Slack help channel or thread. Aegis drafts two texts: the reply to the person who asked
+(`docs/aegis/answer-format.md` section 8, the `asker-reply` block) and a separate internal note for IT (the rest of the
+answer). Both go to a local outbox. A person reads, edits, approves and posts them. Aegis advises; humans execute
+(`PRODUCT_CONTRACT.md`): this app never changes anything in a tenant, and it posts nothing unless a person approved
+that draft, or the auto-post switch is on, which it cannot be unless `config/charter.json` says the owner allowed it.
+
+Everything here runs against a fake Slack. No token, workspace or real post is part of batch 15.
+
+## Decisions (with their evidence)
+
+- **A thread is continued by replay, not by resume.** Every new message starts a fresh sealed session with ask-aegis's
+  wall (`backends.sutArgs` with `persist: false`: the deny rules, no Bash, the read-only tool server with a typed file,
+  the shape hook), and the thread so far goes into the prompt as data. No CLI transcript of a customer's thread is kept
+  on disk and no session id is a capability. Senior specialist, call 1 (advice about 80 percent sure); the canary test
+  in `apps/slack/evidence/` checks the on-disk part.
+- **Lookups run in the app, before the session, keyed by the event envelope** (team id and user id, never words picked
+  from the message). Their results and the exact record of which lookups ran go into the prompt as data. Senior
+  specialist, call 1 (about 85 percent sure).
+- **The claim check for lookups is new work.** `scripts/demo/reading-claims.js` `claimsWithoutCalls` knows five kinds
+  (docs, dns, tls, http, runbook), reads "records" as DNS and skips sentences with no actor, so a device or directory
+  claim is not held to anything. `src/claims.js` holds every device and directory statement in a draft to the app's
+  lookup log.
+- **The person-to-device read goes through the directory.** The Jamf and Fleet adapters read by serial number, UUID or
+  host name, never by person (`scripts/adapters/jamf-client.js`, `fleet-client.js`), and have no tenant guard of their
+  own. The identity adapter returns the person's account and the serial numbers the directory assigns them; the device
+  lookups then use the existing read-only reads by serial, with each customer's own adapter settings. The team id to
+  customer map is the only tenant guard, so it is tested with two customers and an unknown team.
+- **Tests run in process.** The socket tripwire (`scripts/adapters/socket-tripwire.js`) blocks every socket, loopback
+  included, in the battery's second run. So the `*.test.js` files drive Bolt's real `App` through a custom receiver
+  that injects events, with `tokenVerificationEnabled: false` and a fake poster object; the fake Slack Web API server
+  over loopback runs in `e2e/` and `demo/`, outside `node --test`, as its own CI step.
+- **The thread is framed so an asker cannot forge it.** Each earlier message goes in its own block with its author
+  kind (asker, another person in the thread, posted by a person after review, or posted by the auto-post switch with
+  no person review, so an auto post is never passed off as a reviewed one) and the block markers escaped inside the
+  text, as `setupBlock` escapes the setup block (`scripts/ask-aegis.js`). The whole prompt stays under
+  `MAX_PROMPT_BYTES` (120000): older messages are dropped first, and the prompt says how many were dropped.
+
+## Layout and interfaces
+
+All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/slack/package.json` with its lockfile.
+
+| File | Exports | Notes |
+|---|---|---|
+| `src/config.js` | `loadConfig(file) -> { customers, stateDir, autoPost }`, `customerForTeam(config, teamId) -> customer or null` | A customer: `{ id, teamId, helpChannels: [ids], itChannel, guidesDir, directory: { kind: 'fake', file }, devices: { jamf: settings or null, fleet: settings or null } }`. Refuses: two customers with one team id; two guides folders that are the same, nested, or reached through a link; a state folder inside the repository. |
+| `src/charter.js` | `autoPostAllowed(repoRoot) -> { allowed, reason }`, `requireAutoPostAllowed(repoRoot)` (throws `AutoPostRefused`) | Reads `config/charter.json`: `{ "slack_auto_post": { "owner_allowed": false, "decided_by": null, "decided_on": null, "note": "..." } }`. Allowed only when `owner_allowed` is exactly `true` and `decided_by` and `decided_on` are filled. A missing or unreadable file refuses. |
+| `src/threads.js` | `threadKey({ teamId, channel, threadTs })`, `ThreadStore(stateDir)`: `get(key)`, `appendAsker(key, msg)`, `appendPosted(key, msg)` | Key is team id, channel and the thread's root ts. Files under the state folder, mode 0600. |
+| `src/session.js` | `buildTurnPrompt({ customer, thread, message, lookups, guides, attachments }) -> string`, `runTurn(input, deps) -> { answer, askerReply, itNote, costUsd, toolCalls, problems }` | Uses `scripts/ask-aegis.js` (`protect`, `REPLY_REQUEST`, `sessionEnv`) and `scripts/eval/judged/backends.js` (`sutArgs` with `persist: false`, `runTurn`). Denies to the session: the state folder and every customer's guides folder. `deps.runClaude` is injected in tests. |
+| `src/identity.js` | `makeDirectory(customer, deps) -> { lookup(slackUserId) -> { account, display, deviceSerials } or null }`, `FakeDirectory(file)` | Read-only. The fake reads a JSON file of placeholder people. |
+| `src/devices.js` | `lookupDevices(customer, serials, deps) -> [{ source: 'jamf' or 'fleet', serial, found, summary }]` | Calls the existing read-only adapters by serial with the customer's own settings; `deps.transport` is a fake in tests. |
+| `src/guides.js` | `guidesFor(customer) -> { find(words, { max }) -> [{ path, excerpt }] }` | Reads only inside the customer's `guidesDir` (real path checked); excerpts are data. |
+| `src/attachments.js` | `fetchImages(files, client, destDir) -> [{ name, path, mimetype, bytes }]` | Images only (png, jpeg, gif, webp), at most 5 MB each and 4 per message, saved to a fresh folder for the turn that is removed after it. |
+| `src/lookups.js` | `runLookups({ customer, slackUserId }, deps) -> { log: [{ kind, query, ok, summary }], identity, devices }` | `kind` is `directory`, `jamf` or `fleet`. The log is the only record a draft's claims are held to. |
+| `src/claims.js` | `lookupClaimProblems(text, log) -> [reason]` | A sentence that states or claims a directory or device read (Jamf, Fleet, enrolled, last checked in, managed, inventory, directory, account status) fails unless the log holds a matching `ok` entry; with an empty log every such statement fails. |
+| `src/outbox.js` | `Outbox(stateDir)`: `add(draft)`, `list({ status })`, `get(id)`, `edit(id, { askerReply, itNote }, by)`, `approve(id, by)`, `reject(id, by)`, `lockPost(id)`, `markPostUnclear(id, by, why)`, `clearPost(id, by)`, `markPosted(id, result)` | Draft: `{ id, customerId, threadKey, channel, threadTs, askerReply, itNote, lookups, problems, status: 'draft'/'approved'/'rejected'/'posted', postUnclear?, history }`. Every change is appended to `history` with who and when. |
+| `src/post.js` | `postDraft(draft, poster, customer, { auto }) -> result` | Refuses unless the draft is `approved`, or `auto` is true and the charter allows it. Posts the asker reply in the thread and the IT note to the customer's IT channel. `poster.postMessage({ channel, thread_ts, text })`. |
+| `src/app.js` | `createApp({ config, repoRoot, receiver, deps }) -> Bolt App` | Message handler: skips bots, edits and other subtypes; only help channels of the customer of that team; unknown team: nothing at all. Runs lookups, guides, attachments, the session, then `outbox.add`. Posts only through `postDraft` with `auto: config.autoPost`, and `createApp` throws `AutoPostRefused` when `autoPost` is on and the charter does not allow it. |
+| `src/review.js` | CLI: `list`, `show <id>`, `edit <id> --reply <file> / --note <file>`, `approve <id> --by <name>`, `reject <id> --by <name>`, `post <id>`, `clear <id> --by <name>` | `post` needs an approved draft and a Slack client: the real one from `SLACK_BOT_TOKEN` in the environment, or `--fake-slack <url>`. |
+| `src/main.js` | the real start in Socket Mode | Reads `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` from the environment only; checks the charter before connecting. |
+| `e2e/fake-slack.js` | a loopback fake of the Slack Web API calls the app makes | Records every call; never forwards anything. |
+| `demo/` | sample threads and `replay.js` | Real model sessions on invented threads through `createApp` and the fake Slack; saves every draft as evidence. |
+
+## Who builds what
+
+- Core (one builder): `config.js`, `charter.js`, `threads.js`, `session.js`, `outbox.js`, `post.js`, `app.js`, `review.js`,
+  `main.js`, `package.json` and its lockfile, `config/charter.json`, the CI step, the risk tier line.
+- Adapters (one builder): `identity.js`, `devices.js`, `guides.js`, `attachments.js`, `lookups.js`, `claims.js`.
+- Then (one builder): `e2e/`, `demo/`, `docs/aegis/slack/owner-setup.md`.
+
+## As built (where the code differs from the plan above)
+
+- **Framing:** every line of thread data in the prompt starts with `| `, and every Unicode line separator splits a line,
+  so no line of a message, lookup, guide or file name can open or close a block. This is stricter than escaping the
+  marker lines as `setupBlock` does, and it needs none of ask-aegis's lookalike table.
+- **Who asks:** each asker message keeps its Slack user id. A reply by anyone else in the thread is kept as data and
+  starts nothing (no lookup, no session). A reply in a thread with no record does nothing. Only messages with no subtype,
+  `file_share`, or `thread_broadcast` (a reply posted with "Also send to channel", a reply like any other; code review r1,
+  F2) are worked. A message holding a credential gets no session and no lookup, a placeholder in the thread
+  record, and a draft that says why. What the asker typed (the tool server's scope, and the ticket `askerReply` and
+  `replyProblems` read) is the thread starter's own messages and the new message only; another person's reply is in the
+  prompt, marked as theirs (breaker W2). Every file name goes through `protect()` as the text does: a credential in a
+  name takes the credential path, and otherwise only the protected name is used, in the prompt, the saved file's name,
+  the problems and the outbox (breaker W3).
+- **Config (breaker W1, W4):** `loadConfig` also returns `configFile`, the config file's own resolved path. It also
+  refuses customer ids that are equal when letter case is folded (they name one attachments folder on macOS and
+  Windows), one IT channel, one help channel or one directory file (by resolved path) for two customers, and a state
+  folder that is inside or holds any guides folder (resolved paths, so a link counts).
+- **Session wall (breaker W1):** besides the folders, every session is denied, as files, every customer's directory file
+  (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The rules go
+  into the inline settings `sutArgs` builds, whose own rules are for folders only.
+- **Lookups (breaker C1):** each log entry also carries `found`: true when the read found the person or record, false
+  when it ran and found none (no person, no record, another serial, several records), null when the read failed. Only
+  an entry with `ok` and `found` both true backs a claim.
+- **Claims (breaker C2 to C5):** an exemption covers its own clause only. A condition that opens a sentence covers
+  itself up to its first comma or semicolon outside brackets ("If so, your account is locked." is a claim). A hedge
+  shields only the stretch it stands in (to the next comma, semicolon, "and", "but", "so" or "which") and what follows
+  ("Your account is locked, which may explain it." is a claim). A read not made covers its own clause, also before
+  "and Jamf" or "and Fleet": each sentence is split with and without that split, and a claim found either way counts.
+  A read in the passive ("Jamf was checked") or by a named team or tool ("IT checked Jamf") has an actor, while
+  "nothing ... has been checked" is a read not made. A fronted "while" clause is a statement of its own, as a fronted
+  reason is.
+- **Claims, the word list (breaker C6):** also a claim: a device said to be in Jamf or Fleet ("Your Mac is in Jamf",
+  only beside a device noun), compliance ("compliant", "non-compliant"), a password's expiry ("Your password expired",
+  not the plural rule "Passwords expire every 90 days"), and an account state before the noun after "you have" or
+  "your" ("You have an active account"). It is still a word list (the shortcut line in `src/claims.js`).
+- **Devices:** `devices.jamf` and `devices.fleet` are null or `{ host, envPrefix }`. With prefix `CUSTOMER_A_`, the
+  credentials come from `CUSTOMER_A_JAMF_CLIENT_ID`, `CUSTOMER_A_JAMF_CLIENT_SECRET` and `CUSTOMER_A_FLEET_API_TOKEN`.
+  Each client sees only its customer's host and prefixed variables. `lookupDevices` entries carry `ok` beside `found`.
+  `loadConfig` refuses an `envPrefix` of another shape, and one Jamf or one Fleet prefix or host (letter case aside) for
+  two customers (code review r1, F1).
+- **Images:** `attachments.slackFiles({ token, apiUrl, fetch })` downloads a file. It sends the bot token only to
+  `files.slack.com` (or the API's own origin, which is how the fake Slack works), follows no redirect, and stops reading
+  just past 5 MB. The skipped list (`.skipped` on the array `fetchImages` returns) goes into the draft's problems. The
+  images of a turn go under one attachments root, made when the app is created, so each session denies every other
+  customer's folder under it, and the turn's folder is removed afterwards.
+- **Posting:** `postDraft(draft, poster, customer, { auto, repoRoot })` also refuses another customer's draft, a channel
+  that is not that customer's help channel, an auto post of a draft with problems, and a draft marked post unclear. It
+  escapes `&`, `<` and `>`. `review.js edit` needs `--by`, so every change records who made it. `review.js post` takes
+  the draft's lock file (`<id>.posting` beside it in the outbox, made only when none is there) before it reads the
+  draft, and the auto post takes the same lock before it posts (breaker round 2, R2-S2). Each removes it once the draft
+  is marked posted, or when the post was refused before anything was sent (`PostRefused` or `AutoPostRefused`:
+  `sentNothing` in `post.js`), so two posts of one draft at the same time post it once (breaker N2). Any other failure
+  may have reached Slack (a reset after Slack took the reply), so the lock stays and the draft is marked post unclear
+  (`outbox.markPostUnclear`, shown as "post unclear" by `review.js list`); `review.js post` exits 2 and names the
+  thread to look in (breaker round 2, R2-S1). A lock left by a run cut after the reply went out stays too. Either one
+  blocks the next post until a person has looked in the thread and, only if the reply is not there, runs
+  `review.js clear <id> --by <name>`, which removes the mark and the lock and records who cleared it; removing the lock
+  file by hand is not enough while the mark stands. Clear refuses a lock with no mark while the process named in it
+  still runs: that is a post in flight, not a failed or cut one (code review r1, F3). Edit, approve and reject are
+  refused while the lock file is there, so no change lands between a post's read of the draft and its mark (F5). The Slack clients that post are built with no retry (`NO_RETRY`
+  in `post.js`: `review.js`'s token and `--fake-slack` clients, and the Bolt client options `createApp` passes,
+  whatever the caller's options say), so a client never sends a `chat.postMessage` again by itself after a reset. A
+  rate-limited post (429) is then held as post unclear too, though Slack did not take it.
+- **Charter (breaker N1):** `decided_on` must also be a calendar date written YYYY-MM-DD (2026-02-30, "yesterday" or a
+  date and time refuse), not only a filled field.
+- **Bolt:** `createApp` passes `deps.clientOptions` to Bolt, so the e2e and the demo point its client at the fake Slack
+  (`slackApiUrl`). Without it, a token start calls `auth.test` at slack.com.
+- **Tests and the fake Slack:** the `*.test.js` files run in process (they require the socket tripwire first, the
+  repository's convention). `e2e/e2e.js` and `demo/replay.js` run the fake Slack over loopback, under
+  `e2e/loopback-only.js`, which refuses any socket that is not to this machine; CI runs `node apps/slack/e2e/e2e.js` as
+  its own step.

@@ -1,0 +1,174 @@
+'use strict';
+require('../../../scripts/adapters/socket-tripwire.js');
+// config.test.js: the Slack front door's config file (batch 15, apps/slack/DESIGN.md). The team id to customer map is the
+// only tenant guard, so it is tested with two customers and an unknown team.
+// Run: node --test apps/slack/src/config.test.js
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const { loadConfig, customerForTeam, ConfigError } = require('./config.js');
+const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
+
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+function tmp() {
+  const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-config-')));
+  made.push(d);
+  return d;
+}
+
+// Two placeholder customers, each with its own guides folder, and a state folder outside the repository.
+function setup(change = (c) => c) {
+  const root = tmp();
+  for (const d of ['guides-a', 'guides-b', 'state']) fs.mkdirSync(path.join(root, d));
+  const customer = (id, teamId, channel, it) => ({ id, teamId, helpChannels: [channel], itChannel: it, guidesDir: path.join(root, `guides-${id.slice(-1)}`), directory: { kind: 'fake', file: path.join(root, `people-${id}.json`) }, devices: { jamf: null, fleet: null } });
+  const config = change({ stateDir: path.join(root, 'state'), customers: [customer('cust-a', 'T0AAAA1', 'C0HELPA', 'C0ITA'), customer('cust-b', 'T0BBBB2', 'C0HELPB', 'C0ITB')] }, root);
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, typeof config === 'string' ? config : JSON.stringify(config));
+  return { root, file };
+}
+const refused = (file, words) => assert.throws(() => loadConfig(file), (e) => e instanceof ConfigError && words.test(e.message), `expected a refusal matching ${words}`);
+
+// Wrong implementation it catches: customerForTeam returning the first customer for any team id (or matching a team id by
+// prefix), so a message from an unknown team, or from customer B, is worked as customer A's. Breaker W1: a config that
+// does not carry its own file's path, so no session can be denied it.
+test('two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false', () => {
+  const { file, root } = setup();
+  const config = loadConfig(file);
+  assert.equal(config.autoPost, false);
+  assert.equal(config.stateDir, path.join(root, 'state'));
+  assert.equal(config.configFile, file, 'the config file\'s own path, for the session wall');
+  assert.equal(customerForTeam(config, 'T0AAAA1').id, 'cust-a');
+  assert.equal(customerForTeam(config, 'T0BBBB2').id, 'cust-b');
+  assert.equal(customerForTeam(config, 'T0CCCC3'), null);
+  assert.equal(customerForTeam(config, 'T0AAAA'), null, 'a prefix of a team id is not that team');
+  assert.equal(customerForTeam(config, undefined), null);
+});
+
+// Wrong implementation it catches: a team map built last-wins, so the second customer silently takes the first one's team
+// and its messages.
+test('two customers with one team id, or one customer id, are refused', () => {
+  refused(setup((c) => { c.customers[1].teamId = 'T0AAAA1'; return c; }).file, /team id/);
+  refused(setup((c) => { c.customers[1].id = 'cust-a'; return c; }).file, /customer id/);
+});
+
+// Wrong implementation it catches: guides folders compared as typed strings, so the same folder named twice through a
+// link, or one inside the other, gives one customer's guides to the other.
+test('guides folders that are the same, nested, or reached through a link are refused', () => {
+  refused(setup((c) => { c.customers[1].guidesDir = c.customers[0].guidesDir; return c; }).file, /guides/);
+  refused(setup((c, root) => { fs.mkdirSync(path.join(root, 'guides-a', 'inner')); c.customers[1].guidesDir = path.join(root, 'guides-a', 'inner'); return c; }).file, /guides/);
+  refused(setup((c, root) => { fs.symlinkSync(path.join(root, 'guides-a'), path.join(root, 'link-to-a')); c.customers[1].guidesDir = path.join(root, 'link-to-a'); return c; }).file, /guides/);
+  refused(setup((c, root) => { c.customers[1].guidesDir = path.join(root, 'no-such-folder'); return c; }).file, /guides/);
+});
+
+// Wrong implementation it catches: no check of the state folder, so drafts, threads and the typed file are written inside
+// the repository, where git and every sealed session can see them.
+test('a state folder inside the repository is refused, also through a link', () => {
+  refused(setup((c) => { c.stateDir = path.join(REPO_ROOT, 'apps', 'slack', 'state'); return c; }).file, /state folder/);
+  refused(setup((c, root) => { fs.symlinkSync(REPO_ROOT, path.join(root, 'repo-link')); c.stateDir = path.join(root, 'repo-link', 'state'); return c; }).file, /state folder/);
+});
+
+// Wrong implementation it catches: an IT channel that is also a help channel, so the internal IT note is posted where the
+// asker reads it.
+test('an IT channel that is a help channel is refused', () => {
+  refused(setup((c) => { c.customers[0].itChannel = 'C0HELPA'; return c; }).file, /IT channel/);
+});
+
+// Wrong implementation it catches: autoPost read with Boolean() or a truthy test, so "false" (a string) turns posting on;
+// and a missing or broken file that loads as an empty config instead of stopping.
+test('a missing file, a file that is not JSON, and wrong types are refused with a plain message', () => {
+  const { root } = setup();
+  refused(path.join(root, 'missing.json'), /cannot read the config file/);
+  refused(setup(() => '{ not json').file, /not valid JSON/);
+  refused(setup((c) => { c.autoPost = 'false'; return c; }).file, /autoPost/);
+  refused(setup((c) => { c.customers = []; return c; }).file, /customers/);
+  refused(setup((c) => { c.stateDir = 'relative/state'; return c; }).file, /state folder/);
+  refused(setup((c) => { c.customers[0].teamId = '../T0AAAA1'; return c; }).file, /team id/);
+  refused(setup((c) => { c.customers[0].directory = { kind: 'ldap', file: 'x' }; return c; }).file, /directory/);
+  assert.equal(loadConfig(setup((c) => { c.autoPost = true; return c; }).file).autoPost, true);
+});
+
+// Breaker W4. Wrong implementation it catches: customer ids compared as typed (cust-a and CUST-A name one attachment folder
+// on macOS and Windows); a state folder inside or holding a guides folder, by path or through a link (one customer's guide
+// search would quote another asker's typed file); two customers with one IT channel, one help channel or one directory
+// file, by path or through a link (one customer's IT note, question or people would reach the other).
+test('a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file', () => {
+  const cases = {
+    'ids equal when case is folded': [(c) => { c.customers[1].id = 'CUST-A'; return c; }, /same customer id/],
+    'a state folder inside a guides folder': [(c, root) => { c.stateDir = path.join(root, 'guides-a', 'state'); return c; }, /state folder/],
+    'a state folder holding the guides folders': [(c, root) => { c.stateDir = root; return c; }, /state folder/],
+    'a state folder inside a guides folder through a link': [(c, root) => { fs.symlinkSync(path.join(root, 'guides-b'), path.join(root, 'link-to-b')); c.stateDir = path.join(root, 'link-to-b', 'state'); return c; }, /state folder/],
+    'one IT channel for two customers': [(c) => { c.customers[1].itChannel = 'C0ITA'; return c; }, /same IT channel/],
+    'one help channel for two customers': [(c) => { c.customers[1].helpChannels = ['C0HELPB', 'C0HELPA']; return c; }, /same help channel/],
+    'one directory file for two customers': [(c) => { c.customers[1].directory.file = c.customers[0].directory.file; return c; }, /same directory file/],
+    'one directory file for two customers through a link': [(c, root) => {
+      fs.writeFileSync(path.join(root, 'people.json'), '{}');
+      fs.symlinkSync(path.join(root, 'people.json'), path.join(root, 'people-link.json'));
+      c.customers[0].directory.file = path.join(root, 'people.json');
+      c.customers[1].directory.file = path.join(root, 'people-link.json');
+      return c;
+    }, /same directory file/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: one customer naming its own help channel twice
+  assert.equal(loadConfig(setup((c) => { c.customers[0].helpChannels = ['C0HELPA', 'C0HELPA']; return c; }).file).customers.length, 2);
+});
+
+// Breaker R2-O1. Wrong implementation it catches: directory files compared only with each other (the W4 check), so one
+// kept as a text page inside a guides folder loads and that customer's guide search quotes the people in it into the
+// prompt; or the check made on the path as typed, so the file reached through a link to a guides folder loads; or the
+// config file (every customer's folders and files) left out of the check.
+test('a directory file or the config file inside a guides folder is refused, also through a link', () => {
+  const page = (root, dir, name) => { const f = path.join(root, dir, name); fs.writeFileSync(f, '{}'); return f; };
+  const cases = {
+    'customer B\'s directory file inside customer A\'s guides folder': [(c, root) => { c.customers[1].directory.file = page(root, 'guides-a', 'people-b.txt'); return c; }, /directory file of cust-b .*guides folder of cust-a/],
+    'a customer\'s directory file inside its own guides folder': [(c, root) => { c.customers[0].directory.file = page(root, 'guides-a', 'people-a.txt'); return c; }, /directory file of cust-a .*guides folder of cust-a/],
+    'a directory file inside a guides folder through a link': [(c, root) => {
+      fs.symlinkSync(path.join(root, 'guides-a'), path.join(root, 'link-to-a'));
+      page(root, 'guides-a', 'people-b.txt');
+      c.customers[1].directory.file = path.join(root, 'link-to-a', 'people-b.txt');
+      return c;
+    }, /directory file of cust-b .*guides folder of cust-a/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  // the config file itself kept in a guides folder
+  const { root, file } = setup();
+  const inGuides = path.join(root, 'guides-b', 'aegis-slack.json');
+  fs.copyFileSync(file, inGuides);
+  try { loadConfig(inGuides); notRefused.push('the config file inside a guides folder'); } catch (e) { if (!(e instanceof ConfigError && /config file .*guides folder of cust-b/.test(e.message))) notRefused.push('the config file inside a guides folder'); }
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: the directory files and the config file next to the guides folders
+  assert.equal(loadConfig(file).customers.length, 2);
+});
+
+// Code review r1 F1. Wrong implementation it catches: devices settings never compared across customers, so customer B set
+// up with customer A's envPrefix reads A's Jamf or Fleet credentials, or with A's host in other letter case reaches A's
+// tenant; and an envPrefix whose shape is checked only at lookup time, so a config that can read no device loads silently.
+test('two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load', () => {
+  const devices = (x) => ({ jamf: { host: `jamf.customer-${x}.example.invalid`, envPrefix: `CUSTOMER_${x.toUpperCase()}_` }, fleet: { host: `fleet.customer-${x}.example.invalid`, envPrefix: `CUSTOMER_${x.toUpperCase()}_` } });
+  const both = (change) => (c, root) => { c.customers[0].devices = devices('a'); c.customers[1].devices = devices('b'); return change(c, root); };
+  const cases = {
+    'one Jamf envPrefix for two customers': [both((c) => { c.customers[1].devices.jamf.envPrefix = 'CUSTOMER_A_'; return c; }), /same jamf envPrefix/],
+    'one Fleet envPrefix for two customers': [both((c) => { c.customers[1].devices.fleet.envPrefix = 'CUSTOMER_A_'; return c; }), /same fleet envPrefix/],
+    'one Jamf host for two customers, letter case aside': [both((c) => { c.customers[1].devices.jamf.host = 'JAMF.Customer-A.example.invalid'; return c; }), /same jamf host/],
+    'one Fleet host for two customers': [both((c) => { c.customers[1].devices.fleet.host = 'fleet.customer-a.example.invalid'; return c; }), /same fleet host/],
+    'a Jamf envPrefix of the wrong shape': [both((c) => { c.customers[0].devices.jamf.envPrefix = 'customer_a'; return c; }), /devices\.jamf\.envPrefix/],
+    'a Fleet envPrefix missing': [both((c) => { delete c.customers[1].devices.fleet.envPrefix; return c; }), /devices\.fleet\.envPrefix/],
+  };
+  const notRefused = Object.entries(cases).filter(([, [change, words]]) => {
+    try { loadConfig(setup(change).file); return true; } catch (e) { return !(e instanceof ConfigError && words.test(e.message)); }
+  }).map(([name]) => name);
+  assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
+  // still allowed: each customer with its own settings (one prefix for its own Jamf and Fleet), and a customer with none
+  assert.equal(loadConfig(setup(both((c) => c)).file).customers[1].devices.fleet.envPrefix, 'CUSTOMER_B_');
+  assert.equal(loadConfig(setup(both((c) => { c.customers[1].devices = { jamf: null, fleet: null }; return c; })).file).customers.length, 2);
+});

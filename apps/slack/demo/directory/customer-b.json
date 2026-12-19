@@ -1,0 +1,4 @@
+{
+  "UDEMOB01": { "account": "[UPN]", "display": "[FIRST_NAME]", "deviceSerials": ["DEMOB1MAC0001"] },
+  "UDEMOB02": { "account": "[UPN]", "display": "[FIRST_NAME]", "deviceSerials": [] }
+}

@@ -1,0 +1,7 @@
+staged for commit "breaker-r2-claims-fixes-md" on wip/b15-r2-claims at parent 58812672:
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

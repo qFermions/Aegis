@@ -1,0 +1,37 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/charter.test.js (at 0264a4f7 plus this commit's charter.test.js)
+✔ the committed charter is an open owner decision: auto-posting is refused (0.59425ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (1.814625ms)
+✖ refused: decided_on that is not a calendar date written YYYY-MM-DD (0.390584ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.363959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.546625
+
+✖ failing tests:
+
+test at apps/slack/src/charter.test.js:70:1
+✖ refused: decided_on that is not a calendar date written YYYY-MM-DD (0.390584ms)
+  AssertionError [ERR_ASSERTION]: yesterday
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:73:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,8 @@
+staged for commit "f2-fix" on wip/b15-cr1 at parent dd3b580e:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/app.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F2/green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,48 @@
+$ node --test apps/slack/src/config.test.js (at 4c48b293 plus the new test, config.js unchanged)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.979125ms)
+✔ two customers with one team id, or one customer id, are refused (0.857917ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (2.129291ms)
+✔ a state folder inside the repository is refused, also through a link (0.675208ms)
+✔ an IT channel that is a help channel is refused (0.914834ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (4.603542ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (4.955833ms)
+✖ a directory file or the config file inside a guides folder is refused, also through a link (2.100458ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.659
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:128:1
+✖ a directory file or the config file inside a guides folder is refused, also through a link (2.100458ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   "customer B's directory file inside customer A's guides folder",
+  +   "a customer's directory file inside its own guides folder",
+  +   'a directory file inside a guides folder through a link',
+  +   'the config file inside a guides folder'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/config.test.js:148:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "customer B's directory file inside customer A's guides folder", "a customer's directory file inside its own guides folder", 'a directory file inside a guides folder through a link', 'the config file inside a guides folder' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

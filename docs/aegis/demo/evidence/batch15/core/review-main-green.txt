@@ -1,0 +1,16 @@
+$ node --test apps/slack/src/review.test.js apps/slack/src/main.test.js
+✔ refuses to start with either token missing, before any receiver exists (2.201584ms)
+✔ checks the charter first: with autoPost on and the charter refusing, AutoPostRefused whatever the tokens (1.377834ms)
+✔ a missing --config or a missing config file stops the start (0.086209ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (2.225625ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (2.113667ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (1.732291ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.571333
+exit 0

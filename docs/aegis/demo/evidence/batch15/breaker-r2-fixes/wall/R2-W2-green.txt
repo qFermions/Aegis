@@ -1,0 +1,17 @@
+$ node --test apps/slack/src/session.test.js (at 6fb33c9a plus the session.js fix)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.150125ms)
+✔ a forged block marker in a message does not break the framing (0.4555ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.880041ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (31.666375ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (38.99675ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (20.351583ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.621708ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.44675
+exit 0

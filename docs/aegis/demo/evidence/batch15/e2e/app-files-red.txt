@@ -1,0 +1,70 @@
+$ node --test apps/slack/src/app.test.js
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (71.180834ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (44.616ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (29.817417ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (44.669208ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (1.163916ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (31.693625ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (21.082583ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (15.854125ms)
+✖ createApp points Bolt's Web API client where deps.clientOptions says (0.926417ms)
+✖ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (18.298458ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 450.148208
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:213:1
+✖ createApp points Bolt's Web API client where deps.clientOptions says (0.926417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'https://slack.com/api/'
+  - 'http://127.0.0.1:9/api/'
+         ^
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:215:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'https://slack.com/api/',
+    expected: 'http://127.0.0.1:9/api/',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/app.test.js:222:1
+✖ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (18.298458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     auth: 'Bearer fake-bot-token',
+  -     url: 'https://files.slack.com/files-pri/T0AAAA1-F0001/download/queue.png'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:233:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { url: 'https://files.slack.com/files-pri/T0AAAA1-F0001/download/queue.png', auth: 'Bearer fake-bot-token' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

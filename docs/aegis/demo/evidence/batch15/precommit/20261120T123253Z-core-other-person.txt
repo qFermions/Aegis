@@ -1,0 +1,9 @@
+staged for commit "core-other-person" on wip/b15-core at parent 49e06597:
+M	apps/slack/src/app.js
+M	apps/slack/src/session.js
+M	apps/slack/src/threads.js
+A	docs/aegis/demo/evidence/batch15/core/other-person-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

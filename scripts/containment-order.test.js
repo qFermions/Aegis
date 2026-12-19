@@ -104,6 +104,34 @@ test('no sentence of the security knowledge or of a runbook puts the session end
   assert.deepEqual([...KNOWLEDGE, ...RUNBOOKS].flatMap((f) => turned(read(f)).map((l) => `${f} ${l}`)), []);
 });
 
+// ── The incident playbooks (breaker round 7, CO1 to CO4) ──
+// modules/security/incident_response.md can run one containment step on an account itself, the session end; what closes the
+// way in is a "Prepare" step that routes to another runbook. So the session step has to say what it waits for.
+const IR = 'modules/security/incident_response.md';
+const PLAYBOOKS = read(IR).split(/^(?=## )/m).filter((s) => s.startsWith('## IR-')).map((text) => ({ id: text.slice(3, 8), title: text.split('\n')[0], steps: text.split('\n') }));
+const sessionSteps = (p) => p.steps.filter((l) => /^\d+\. \*\*Request Entra session revocation\*\*/.test(l));
+const WAITS = /\bonly after (?:the|a) [^.;]*\b(?:block|reset)\b[^.;]*\bread back\b/i;
+
+// Wrong implementation it catches: the steps stand in the right order, but the session step still runs while the block
+// is only prepared.
+test('a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back', () => {
+  const ends = PLAYBOOKS.filter((p) => sessionSteps(p).length);
+  assert.deepEqual(ends.map((p) => p.id), ['IR-01', 'IR-03', 'IR-04', 'IR-05'], 'the playbooks that end sessions');
+  // a lost device is the one exception: nobody else holds the password, so the session end closes nothing too early
+  assert.match(ends[1].title, /Lost or Stolen Device/);
+  const bad = ends.filter((p) => p.id !== 'IR-03').flatMap((p) => sessionSteps(p).filter((l) => !WAITS.test(l)).map((l) => `${p.id}: ${l.slice(0, 160)}`));
+  assert.deepEqual(bad, []);
+  assert.doesNotMatch('3. **Request Entra session revocation** once the block is prepared.', WAITS, 'a block that is only prepared is not waited for');
+});
+
+// Wrong implementation it catches: the reset moved up in the list while the session gate still stands above it.
+test('IR-01 puts the password reset before the session end and before its gate', () => {
+  const { steps } = PLAYBOOKS.find((p) => p.id === 'IR-01');
+  const [reset, gate, ends] = [/^\d+\. \*\*Prepare the authoritative password reset\*\*/, /^<!-- SAFETY GATE \[ir-session-revoke\] -->$/, /^\d+\. \*\*Request Entra session revocation\*\*/].map((re) => steps.findIndex((l) => re.test(l)));
+  assert.ok(reset > 0 && gate > 0 && ends > 0, `reset ${reset}, gate ${gate}, session end ${ends}`);
+  assert.ok(reset < gate && gate < ends, `the reset is line ${reset + 1} of IR-01, the session gate line ${gate + 1}, the session end line ${ends + 1}`);
+});
+
 test('the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in', () => {
   const half = ['## Phase B: Close the way in: reset the credential', '| Entra | `security-session-revoke-portal` |', '## Phase C: End the sessions', '| Entra | `password-reset-cloud-portal` |'].join('\n');
   assert.equal(tooEarly(half, WORDS), '', 'the titles alone read right');

@@ -1,0 +1,2 @@
+{"time":"2026-12-19T04:50:53.776Z","tool":"net_dns","input":{"name":"intranet.example.com","type":"A"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":37}
+{"time":"2026-12-19T04:51:08.974Z","tool":"docs_fetch","input":{"url":"https://documentation.meraki.com/MX/Client_VPN/Client_VPN_Overview"},"decision":"ok","addresses":["13.249.74.28","13.249.74.48"],"bytes":81547,"duration_ms":1016}

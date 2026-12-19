@@ -1,0 +1,2 @@
+{"time":"2026-12-19T04:42:20.532Z","tool":"net_tls","input":{"host":"api.example.com"},"decision":"dns_failed","reason":"api.example.com did not resolve (ENODATA)","addresses":[],"bytes":0,"duration_ms":38}
+{"time":"2026-12-19T04:42:20.981Z","tool":"docs_fetch","input":{"url":"https://nginx.org/en/docs/http/configuring_https_servers.html"},"decision":"refused_not_allowlisted","reason":"nginx.org is not on the docs allowlist (config/docs-allowlist.json)","addresses":[],"bytes":0,"duration_ms":1}

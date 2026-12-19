@@ -1,0 +1,8 @@
+staged for commit "security-review-2" on wip/b13-close at parent eeaace13:
+M	checks.md
+M	docs/aegis/demo/evidence/batch13/report.md
+A	docs/aegis/demo/evidence/batch13/security-review-2.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

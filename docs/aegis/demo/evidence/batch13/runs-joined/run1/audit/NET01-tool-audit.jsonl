@@ -1,0 +1,4 @@
+{"time":"2026-12-19T04:39:03.072Z","tool":"net_dns","input":{"name":"portal.example.com","type":"A"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":32}
+{"time":"2026-12-19T04:39:03.449Z","tool":"net_dns","input":{"name":"example.com","type":"NS"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":19}
+{"time":"2026-12-19T04:39:05.043Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/powershell/module/dnsserver/clear-dnsservercache"},"decision":"ok","addresses":["184.28.122.45","23.40.26.35"],"bytes":60718,"duration_ms":505}
+{"time":"2026-12-19T04:39:08.675Z","tool":"docs_fetch","input":{"url":"https://www.rfc-editor.org/rfc/rfc2308"},"decision":"ok","addresses":["104.18.20.81","104.18.20.81"],"bytes":260289,"duration_ms":520}

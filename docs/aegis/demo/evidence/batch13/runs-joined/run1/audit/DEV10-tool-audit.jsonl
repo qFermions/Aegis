@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:17:54.017Z","tool":"docs_fetch","input":{"url":"https://help.okta.com/en-us/content/topics/users-groups-profiles/usgp-reset-factors.htm"},"decision":"http_error","reason":"help.okta.com answered HTTP 404","addresses":["18.238.192.32"],"bytes":31991,"duration_ms":163}
+{"time":"2026-11-20T23:17:57.074Z","tool":"docs_fetch","input":{"url":"https://help.okta.com/en-us/content/topics/security/mfa/reset-factors.htm"},"decision":"http_error","reason":"help.okta.com answered HTTP 404","addresses":["18.238.192.32"],"bytes":31991,"duration_ms":128}

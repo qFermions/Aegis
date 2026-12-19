@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:25:01.575Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/microsoft-365/admin/email/create-a-shared-mailbox"},"decision":"ok","addresses":["23.45.137.202","23.45.137.202"],"bytes":62274,"duration_ms":302}
+{"time":"2026-11-20T23:25:14.804Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/change-a-user-name-and-email-address"},"decision":"ok","addresses":["23.61.210.38","23.45.137.202"],"bytes":57480,"duration_ms":2548}

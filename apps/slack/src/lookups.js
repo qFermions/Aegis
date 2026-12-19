@@ -69,4 +69,46 @@ function kindLines(customer, log) {
   return absent.length ? [...lines, `Not set up for this company, so not checked: ${absent.join(', ')}`] : lines;
 }
 
-module.exports = { runLookups, setUpKinds, kindLines };
+// Batch 16, task 22: the sentences the reply carries word for word about the app's lookups: what each one found and which
+// could not be checked, with why. Made here from the log, so a session neither words them nor leaves one out; no text of a
+// summary goes in (it holds serials and the account). Worded to pass contract.js replyChecks and claims.js as they are:
+// "staff list" where the directory found no one, since "directory" there reads as a claim that it did; what was not found
+// in a sentence of its own; and no "devices" beside "could not check", which names Jamf and Fleet both. A device not in
+// Jamf is no fault on Windows or ChromeOS, so the line says what Jamf is for ("lists" there reads as a claim). lookups.test.js
+// runs it on every log runLookups can make.
+const list = (items, word) => (items.length > 2 ? `${items.slice(0, -1).join(', ')} ${word} ${items[items.length - 1]}` : items.join(` ${word} `));
+const yours = (n, all) => (all === 1 ? 'your device' : n === all ? `your ${n} devices` : `${n} of your ${all} devices`);
+function checkedLine(customer, log) {
+  const entries = Array.isArray(log) ? log : [];
+  const kinds = setUpKinds(customer).filter((k) => k !== 'directory');
+  const dir = entries.find((e) => e.kind === 'directory');
+  const unread = kinds.filter((k) => !entries.some((e) => e.kind === k)).map((k) => LABELS[k]);
+  // [words for how many devices, the kinds with that many reads that pass the test], one pair per count
+  const byCount = (test, say, order = kinds) => {
+    const groups = new Map();
+    for (const kind of order) {
+      const all = entries.filter((e) => e.kind === kind);
+      const n = all.filter(test).length;
+      if (n) groups.set(say(n, all.length), [...(groups.get(say(n, all.length)) || []), LABELS[kind]]);
+    }
+    return [...groups];
+  };
+  if (!dir) return `I could not look you up in ${list(['the directory', ...unread], 'or')} because the lookups did not run.`;
+  const so = unread.length ? `, so I could not check ${list(unread, 'or')}` : '';
+  if (!dir.ok) return `I could not look you up in the directory because the lookup failed${so}.`;
+  if (!dir.found) return `I could not find you on the staff list${so}.`;
+  const found = byCount((e) => e.ok && e.found, yours).map(([what, labels]) => `${what} in ${list(labels, 'and')}`);
+  // Jamf last, so that "which is for Apple devices" can only be read of Jamf
+  const missing = byCount((e) => e.ok && !e.found, yours, [...kinds].reverse()).map(([what, labels]) => `${what} in ${list(labels, 'or')}`);
+  const apple = entries.some((e) => e.kind === 'jamf' && e.ok && !e.found) ? ', which is for Apple devices' : '';
+  // a kind with only some reads failed comes first, so its count is not read as the next kind's too
+  const failed = byCount((e) => !e.ok, (n, all) => (n === all ? '' : ` for ${n} of the ${all}`))
+    .sort(([a], [b]) => b.length - a.length).map(([what, labels]) => `${list(labels, 'or')}${what}`);
+  const rest = [
+    ...(missing.length ? [`could not find ${list(missing, 'or')}${apple}`] : []),
+    ...(failed.length ? [`could not check ${list(failed, 'or')} because the lookup failed`] : []),
+  ];
+  return `I found ${list(['your account in the directory', ...found], 'and')}${so && `, but it lists no device for you${so}`}.${rest.length ? ` I ${rest.join(', and ')}.` : ''}`;
+}
+
+module.exports = { runLookups, setUpKinds, kindLines, checkedLine };

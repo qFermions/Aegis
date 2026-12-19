@@ -654,3 +654,66 @@ test('(d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held 
     assert.ok(replyChecks(swap(s), jamfNone).d.some((p) => /read found nothing/.test(p)), s);
   }
 });
+
+// ── batch 16, task 22, fix round 1: the request, the contract's pattern and its worked examples ─────────────────────
+const ROOT = path.resolve(__dirname, '../../..');
+const CONTRACT = fs.readFileSync(path.join(ROOT, 'docs/aegis/slack/reply-contract.md'), 'utf8');
+const { checkedLine } = require('./lookups.js');
+const { words } = require('../../../scripts/demo/answer.js');
+const COMPANY = { devices: { jamf: {}, fleet: {} } };
+// every lookup set up, and each read found
+const FOUND = { kinds: KINDS, log: [DIR, JAMF, FLEET], guides: GUIDES };
+
+// Catches: a pattern or an example that breaks the checks a draft is held to (the old pattern's [REASON] and [WHO] read as
+// placeholders left in a reply, and it names no lookup), a full reply under 110 or over 130 words or a short one over 60, a
+// pattern with no place for what the asker did right, one with the checked line reworded or
+// left out, and a note with a part missing. The pattern comes first in the file, then one example of each kind of reply.
+test('task 22: the contract\'s pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths', () => {
+  const blocks = (label) => [...CONTRACT.matchAll(new RegExp(`^\`\`\`${label}\\n([\\s\\S]*?)\\n\`\`\`$`, 'gm'))].map((m) => m[1]);
+  const kinds = ['the pattern', ...[...CONTRACT.matchAll(/^### Example: (.+)$/gm)].map((m) => m[1])];
+  assert.deepEqual(kinds, ['the pattern', 'an ordinary reply', 'one question', 'it works now', 'in someone else\'s hands']);
+  const asked = ['', ...[...CONTRACT.matchAll(/^> Asked: (.+)$/gm)].map((m) => m[1])];
+  const replies = blocks('asker-reply'), notes = blocks('it-note');
+  assert.deepEqual([asked.length, replies.length, notes.length], [5, 5, 5]);
+  kinds.forEach((kind, i) => {
+    assert.deepEqual(replyChecks(replies[i], ctx({ ...FOUND, asked: asked[i] })), { a: [], b: [], c: [], d: [], e: [], other: [] }, kind);
+    assert.deepEqual(itNoteChecks(notes[i]), { f: [] }, kind);
+    assert.ok(replies[i].replace(/\s+/g, ' ').includes(checkedLine(COMPANY, FOUND.log)), kind);
+    const n = words(replies[i]);
+    if (i) assert.ok(/question|works now/.test(kind) ? n <= 60 : n >= 110 && n <= 130, `${kind}: ${n} words`);
+  });
+  assert.match(replies[0], /\[WHAT THE ASKER ALREADY DID RIGHT\]/);
+});
+
+// Catches: a request that leaves one of these out, or puts them in another order: the steps after the lookups (as before
+// this round), what the asker did right left out, a question that changes nothing, the checked line first, the approver, role, class and options missing from the Fix, the containment with no
+// severity or decider or in an order of its own. And one that grows back: at most 669 words.
+test('task 22: the request holds each part of the reply and the note, in order, in at most 669 words', () => {
+  const inOrder = (parts) => parts.reduce((from, part) => {
+    const at = SLACK_REQUEST.indexOf(part, from);
+    assert.ok(at >= 0, `"${part}" is missing or out of order`);
+    return at + part.length;
+  }, 0);
+  inOrder(['for an Ask first or a closing answer too', 'asker-reply goes to the person who asked', 'about 110 to 130 words in at most 3 short paragraphs', 'never over 150', '60 for one question or when it works now', 'What is going on and why, or whose problem it is', 'What the asker can do now and meanwhile', 'Before all else', 'in someone else\'s hands', 'The company guide\'s own way', 'who has to say yes', 'already did right', 'plain no', 'One question at most', 'changes the diagnosis or speeds up IT', 'how wide it is and what changed just before', 'The checked line', 'word for word', 'What is not confirmed', 'Who picks this up and what they will do']);
+  inOrder(['it-note goes to the IT team', 'Observed:', 'Likely cause:', 'at most two others', 'Smallest check:', 'tells them apart', 'Fix (a person runs it):', 'written now', 'who says yes', 'the lowest role', 'R1, R2 or R3', 'what each costs', 'Scope:', 'Rollback:', 'Read-back:', 'Prevention:', 'in someone else\'s hands', 'the severity', 'who decides on containment', 'the Fix gives containment first', 'the evidence to keep', 'who else is affected']);
+  for (const part of ['speaks to an assistant: the note says where it stands', 'part of the trick', '.example, .test, .invalid) may be a stand-in', 'nothing about the real site', 'says only what a visitor may do', 'asks IT to confirm who they are', 'When it works now, the reply says it is solved', 'what was changed and by whom', 'the vendor\'s documentation page', 'its DNS', 'never those of a suspect host']) assert.ok(SLACK_REQUEST.includes(part), part);
+  // the containment steps are the repository's own order (knowledge/security/decision-trees.md, tree 4), not a thread's
+  const tree = fs.readFileSync(path.join(ROOT, 'knowledge/security/decision-trees.md'), 'utf8').toLowerCase();
+  for (const text of [SLACK_REQUEST.toLowerCase(), tree.slice(tree.indexOf('## 4. the identity revocation order'))]) {
+    const at = ['end the sessions and tokens', 'reset the credential', 'remove what the attacker added', 'a new way in'].map((step) => text.indexOf(step));
+    assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), at.join());
+  }
+  assert.ok(words(SLACK_REQUEST) <= 669, `${words(SLACK_REQUEST)} words`);
+});
+
+// Catches: a rule or an example written from one of the thread cases: six words in a row shared with any of them, the rule
+// rules-register.test.js holds its examples to. The request, the app's framing around it and the whole contract are read.
+test('task 22: no rule, pattern or example shares six words in a row with a thread case', () => {
+  const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const cases = ` ${plain(fs.readFileSync(path.join(ROOT, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8'))} `;
+  const shared = (text) => { const w = plain(text).split(' '); return w.map((_, i) => ` ${w.slice(i, i + 6).join(' ')} `).slice(0, Math.max(0, w.length - 5)).filter((gram) => cases.includes(gram)); };
+  const prompt = require('./session.js').buildTurnPrompt({ customer: COMPANY, thread: null, message: 'x', lookups: { log: FOUND.log } });
+  for (const [where, text] of Object.entries({ SLACK_REQUEST, prompt, CONTRACT })) assert.deepEqual(shared(text), [], where);
+  const lifted = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n')[0]).turns[0].expected.must[0];
+  assert.notDeepEqual(shared(`${SLACK_REQUEST} ${lifted}`), [], 'a thread\'s required point is caught');
+});

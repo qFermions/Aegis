@@ -18,7 +18,7 @@ const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const contract = require('./contract.js');
 const { runTurn } = require('./session.js');
 const { startSimulated } = require('./simulated.js');
-const { answerWith, companyFolder } = require('./fakes.js');
+const { answerWith, companyFolder, silentLogger } = require('./fakes.js');
 
 const FAKE_CLI = path.join(REPO_ROOT, 'scripts', 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const made = [];
@@ -38,13 +38,12 @@ const LONG = `${RIGHT} ${'You can keep working on your files while you wait for 
 // One turn over the fake CLI. sut: its settings (answers_seq, tool_calls, cut_after_send ...); before(opts) runs before the
 // session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own;
 // splice(stdout): what the app reads of it.
-async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s } = {}) {
-  const root = tmp();
+async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s, root = tmp() } = {}) {
   const stateDir = path.join(root, 'state');
-  fs.mkdirSync(stateDir);
+  fs.mkdirSync(stateDir, { recursive: true });
   const customer = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: { jamf: null, fleet: null } };
   const config = { stateDir, autoPost: false, configFile: path.join(root, 'config.json'), customers: [customer] };
-  fs.mkdirSync(customer.guidesDir);
+  fs.mkdirSync(customer.guidesDir, { recursive: true });
   for (const f of [config.configFile, customer.directory.file]) fs.writeFileSync(f, '{}');
   const cfg = path.join(root, 'fake.json');
   fs.writeFileSync(cfg, JSON.stringify({ sut }));
@@ -191,6 +190,34 @@ test('SB17: the app\'s start clears what a killed app left of its turns, never a
   await gone;
   start();
   assert.deepEqual(fs.readdirSync(turns).sort(), [...kept].sort());
+});
+
+// Breaker round 7, TF4 to TF7. Wrong implementations it catches: a left folder that cannot be removed stops the app's start,
+// or every later turn; it stays and nobody is told; the log line names the folder; folders under this process's own id
+// (left by an earlier life of it: a container's app has the same id each time) or with the old names stay at a start; and
+// those cleared at a turn too, where they can be another turn of this app.
+const bound = { skip: process.platform === 'win32' || process.getuid() === 0 ? 'mode bits bind neither on Windows nor for root' : false };
+test('TF4 to TF7: a left turn folder that cannot be removed stops no start and no turn, and the start says how many stayed; the app\'s own earlier folders go at a start only', bound, async (t) => {
+  const root = tmp();
+  const turns = path.join(root, 'state', 'turns');
+  const HEX = '0123456789abcdef';
+  const stuck = `${childProcess.spawnSync(process.execPath, ['-e', '0']).pid}-${HEX}`;
+  const own = `${process.pid}-${HEX}`;
+  for (const name of [stuck, own, HEX, 'kept-by-hand']) { fs.mkdirSync(path.join(turns, name), { recursive: true }); fs.writeFileSync(path.join(turns, name, 'typed.txt'), 'x'); }
+  fs.chmodSync(path.join(turns, stuck), 0o500);
+  t.after(() => { try { fs.chmodSync(path.join(turns, stuck), 0o700); } catch { /* cleared */ } });
+  const { result } = await turn({ answers_seq: [full(RIGHT)] }, { root });
+  assert.equal(result.askerReply, RIGHT, 'the turn runs');
+  assert.deepEqual(fs.readdirSync(turns).sort(), [stuck, own, HEX, 'kept-by-hand'].sort(), 'a turn clears neither its own app\'s folders nor the old names');
+  const start = () => { const logger = silentLogger(); startSimulated({ companyDirs: [companyFolder(tmp(), 'A')], stateDir: path.join(root, 'state'), deps: { attachmentsRoot: tmp(), logger } }); return logger.said.filter(([level]) => level === 'warn').map(([, text]) => text); };
+  const said = start();
+  assert.deepEqual(fs.readdirSync(turns).sort(), [stuck, 'kept-by-hand'].sort());
+  assert.equal(said.length, 1, said.join(' / '));
+  assert.match(said[0], /\b1 turn folder\b.*could not be removed/);
+  assert.ok(!said[0].includes(HEX) && !said[0].includes(root), said[0]);
+  fs.chmodSync(path.join(turns, stuck), 0o700);
+  assert.deepEqual(start(), [], 'nothing stayed, nothing said');
+  assert.deepEqual(fs.readdirSync(turns), ['kept-by-hand']);
 });
 
 // The hook on its own, with a turn folder a test made: what it prints and the state it leaves.

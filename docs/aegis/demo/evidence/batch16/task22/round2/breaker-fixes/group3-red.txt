@@ -1,0 +1,20 @@
+group3, red run: the tests of the next commit on the code of 9480b5a4 (a clean export of it), 2026-12-19T14:50:04Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^TF" apps/slack/src/send-back.test.js
+✖ TF4 to TF7: a left turn folder that cannot be removed stops no start and no turn, and the start says how many stayed; the app's own earlier folders go at a start only (33.204417ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:200:1
+✖ TF4 to TF7: a left turn folder that cannot be removed stops no start and no turn, and the start says how many stayed; the app's own earlier folders go at a start only (33.204417ms)
+  Error: ENOTEMPTY, Directory not empty: <tmp> '<tmp>'
+      at clearLeftTurns (<repo>/apps/slack/src/session.js:148:74)
+      at runTurn (<repo>/apps/slack/src/session.js:207:3)
+      at turn (<repo>/apps/slack/src/send-back.test.js:59:24)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:209:28)
+    errno: 66,
+    code: 'ENOTEMPTY',
+    path: '<tmp>',
+    syscall: 'rm'
+  }

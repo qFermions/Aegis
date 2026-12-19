@@ -300,6 +300,30 @@ test('OC6: the review card of a cut answer names the check that never ran, and i
   }
 });
 
+// The breaker's SB10. Wrong implementations it catches: the last answer stored whatever it holds (a reply swapped for none,
+// or one fault for two); the first one always kept (the second and third rows); faults counted before the reply is looked
+// for (the third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say
+// the answer is not the last.
+test('SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike', async () => {
+  const two = full(`${LONG} ${DNS_SAID}`);
+  const rows = [
+    ['a reply, then none', [full(LONG), 'Done.'], {}, LONG, ['a'], true],
+    ['one fault, then another', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, `${RIGHT} ${DNS_SAID}`, ['d'], false],
+    ['no reply and one fault, then a reply with two', [full(null), two], {}, `${LONG} ${DNS_SAID}`, ['a', 'd'], false],
+    ['one fault, then two', [full(LONG), two], {}, LONG, ['a'], true],
+    ['a reply, then none, and cut', [full(LONG), 'Done.'], { cut_after_send: { sends: 2, end: 'error_max_turns' } }, LONG, ['a'], true],
+  ];
+  for (const [name, answers, more, reply, left, kept] of rows) {
+    const { result } = await turn({ answers_seq: answers, ...more });
+    assert.equal(result.askerReply, reply, name);
+    assert.deepEqual([result.sendBack.sends, result.sendBack.left], [2, left], name);
+    assert.equal(result.itNote, NOTE, name);
+    assert.equal(result.problems.some((p) => /gave a later answer with no reply or with more faults/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
+  }
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`), 'Done.'] }, { splice: beforeResult(use('t1') + done('t1')) });
+  assert.deepEqual([result.askerReply, result.sendBack.left, result.toolCalls], [`${RIGHT} ${DNS_SAID}`, ['d'], []]);
+});
+
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────
 
 // A hostile turn: one marked word in every sentence of the reply, the asker's message, the guide, the setup and the log's

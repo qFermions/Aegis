@@ -1,0 +1,27 @@
+SB10, red run at 68a15ab6 with these files changed, 2026-12-19T11:46:21Z:
+apps/slack/src/send-back.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB10" apps/slack/src/send-back.test.js
+✖ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (185.211292ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:307:1
+✖ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (185.211292ms)
+  AssertionError [ERR_ASSERTION]: a reply, then none
+  + actual - expected
+  
+  + ''
+  - 'Your printer is not broken: its queue is stuck on one job.\n' +
+  -   '\n' +
+  -   'I checked the directory and found you there. A technician clears the queue next and tells you here once it prints again. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your fil
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:318:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Your printer is not broken: its queue is stuck on one job.\n\nI checked the directory and found you there. A technician clears the queue next and tells you here once it prints again. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working o
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

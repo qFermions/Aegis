@@ -517,3 +517,24 @@ test('task 21: the draft checks hold the reply to each lookup the customer has s
   assert.deepEqual(d3(await turn(withDevices(w), said)), []);
   assert.deepEqual(d3(await turn(w.a, silent)), [], 'no device lookup set up, none asked for');
 });
+
+// Batch 16, task 22, fix round 1. Wrong implementation it catches: the checked line left out of the block or put before the
+// lines per kind (the request says it ends the block), one made without the customer (Jamf and Fleet, set up and never
+// read, go unsaid), and one put outside the data, where it would read as the app's instruction.
+test('task 22: the lookups block ends with the checked line for this company, as data', () => {
+  const { checkedLine } = require('./lookups.js');
+  const w = world();
+  for (const customer of [w.a, withDevices(w)]) {
+    const block = lookupsBlockOf(buildTurnPrompt(input(w, { customer })));
+    assert.equal(block[block.length - 2], `| ${checkedLine(customer, LOOKUPS.log)}`, block.join('\n'));
+    assert.match(block[block.length - 3], /^\| The checked line, /);
+  }
+});
+
+// Batch 16, task 22, fix round 1. Wrong implementation it catches: the framing of batch 15, where the one question is the
+// whole answer and nothing says the two blocks still follow, so a ticket with nothing to go on got no it-note block.
+test('task 22: a ticket with nothing to go on still gets both blocks, said right after the one-question line', () => {
+  const prompt = buildTurnPrompt(input(world()));
+  const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
+  assert.match(head, /the one question is the whole answer and the reply\. Both fenced blocks still follow it: the asker-reply block holds the question and the checked line, and the it-note block its five parts\./);
+});

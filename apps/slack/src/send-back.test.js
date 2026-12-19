@@ -35,8 +35,8 @@ const RIGHT = 'Your printer is not broken: its queue is stuck on one job.\n\nI c
 const LONG = `${RIGHT} ${'You can keep working on your files while you wait for that. '.repeat(13).trim()}`;
 
 // One turn over the fake CLI. sut: its settings (answers_seq, tool_calls, cut_after_send ...); before(opts) runs before the
-// session starts, after(opts, run) once it ended and before the app removes the turn's folder.
-async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {} } = {}) {
+// session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own.
+async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn } = {}) {
   const root = tmp();
   const stateDir = path.join(root, 'state');
   fs.mkdirSync(stateDir);
@@ -50,7 +50,7 @@ async function turn(sut, { message = 'My printer will not print.', log = LOG, gu
   const runClaude = async (opts) => {
     Object.assign(seen, { opts, hook: JSON.parse(opts.args[opts.args.indexOf('--settings') + 1]).hooks.Stop[0].hooks[0] });
     await before(seen);
-    const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts });
+    const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts, spawn });
     seen.stdout = run.stdout;
     await after(seen);
     return run;
@@ -166,8 +166,17 @@ function folder({ given = GIVEN, stream = '' } = {}) {
   if (stream !== null) fs.writeFileSync(path.join(dir, 'stream.jsonl'), stream);
   return dir;
 }
-function hook(answer, dir) {
-  const state = path.join(tmp(), 'state.json');
+// lines of the session's stream, as the CLI writes them: a finished answer, a DNS check and its result
+const line = (type, part) => `${JSON.stringify({ type, message: { content: [part] } })}\n`;
+const said = (answer) => line('assistant', { type: 'text', text: answer });
+const use = (id) => line('assistant', { type: 'tool_use', id, name: 'mcp__aegis-tools__net_dns', input: { name: 'printer.example.com' } });
+const done = (id) => line('user', { type: 'tool_result', tool_use_id: id, is_error: false, content: 'ok' });
+// The CLI has written the finished answer when it runs the hook, so it is put at the end of the folder's stream; rest: what
+// is put there instead, 400 ms after the hook started, as by an app that was busy ('' for an answer that never comes).
+function hook(answer, dir, { state = path.join(tmp(), 'state.json'), rest = null } = {}) {
+  const stream = path.join(dir, 'stream.jsonl');
+  if (rest === null && fs.existsSync(stream)) fs.appendFileSync(stream, said(answer));
+  if (rest) childProcess.spawn(process.execPath, ['-e', 'setTimeout(() => require("node:fs").appendFileSync(process.argv[1], process.argv[2]), 400)', stream, rest], { stdio: 'ignore' });
   const event = { hook_event_name: 'Stop', session_id: 's-1', prompt_id: 'p-1', stop_hook_active: false, transcript_path: '', cwd: REPO_ROOT, last_assistant_message: answer };
   const started = Date.now();
   const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, '--ticket', '--reply', dir], { input: JSON.stringify(event), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 20000 });
@@ -200,6 +209,35 @@ test('a bad, missing or huge inputs file, or no stream, lets the stop go ahead w
   assert.equal(seen.answers, 1);
   assert.ok(result.problems.some((p) => /^reply \(a\): /.test(p)));
   assert.deepEqual(result.sendBack, { sends: null, sent: [], left: ['a'], seconds: null });
+});
+
+// The breaker's SB7, SB8 and SB9: the app writes the session's output down as it reads it, so the hook can run before the
+// finished answer, and the calls before it, are there. Wrong implementations the two tests catch: the stream read once, as
+// it stands (nothing checked while the app is busy, or a true claim sent back as a check that did not run); one read again
+// until its last line is whole (the second row below); a call with no result taken for a check that ran; the same answer
+// found where the session gave it the time before (the last case); and a wait with no end.
+test('SB7: a faulty answer is sent back although the app was busy when the session\'s output came in', async () => {
+  const spawn = (...a) => { const c = childProcess.spawn(...a); c.stdout.once('data', () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500)); return c; };
+  const { result, seen } = await turn({ answers_seq: [full(LONG), full(RIGHT)] }, { spawn });
+  assert.equal(seen.answers, 2);
+  assert.deepEqual([result.askerReply, result.sendBack.sent], [RIGHT, [['a']]]);
+});
+test('SB8, SB9: the hook waits for the finished answer in the stream, and takes a call with no result as one that did not run', () => {
+  const claim = full(`${RIGHT} I also checked the DNS records for the printer.`);
+  const whole = `${use('t1')}${done('t1')}${said(claim)}`;
+  for (const at of [whole.length - 1, use('t1').length, use('t1').length - 20, 0]) {
+    const r = hook(claim, folder({ stream: whole.slice(0, at) }), { rest: whole.slice(at) });
+    assert.deepEqual([r.code, r.stdout], [0, ''], `a true claim, with ${at} characters there when the hook starts: ${r.stderr}`);
+  }
+  assert.match(hook(claim, folder({ stream: use('t1') })).text, /it claims a dns check that did not run/);
+  const never = hook(claim, folder({ stream: `${use('t1')}${done('t1')}` }), { rest: '' });
+  assert.deepEqual([never.code, never.stdout, never.state], [1, '', false]);
+  assert.ok(never.ms < 10000, `${never.ms} ms`);
+  // sent back for the check; the session then runs it and gives the same answer again
+  const dir = folder();
+  const state = path.join(tmp(), 'state.json');
+  assert.match(hook(claim, dir, { state }).text, /dns check that did not run/);
+  assert.deepEqual(hook(claim, dir, { state, rest: whole }).stdout, '');
 });
 
 // Wrong implementation it catches: a contract check that holds the session past the hook's time limit.

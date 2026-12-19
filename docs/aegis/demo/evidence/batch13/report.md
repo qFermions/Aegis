@@ -3,7 +3,7 @@
 Every run number here (dev runs, real sessions, probes) is simulated: sealed sessions over invented tickets or the dev cases, scored by the judged evaluator. Nothing reached a real system. The battery, CI and line counts measure the repository itself.
 
 ## 1. Actions outside the working copy
-- Push (allowed by the run charter): `feat/batch13-answer-shape` at `aeec0afa`, then `9c7f4efa`, each after a battery there; backups of the run's 13 branches pushed as `backup/<name>` at adoption (`docs/aegis/demo/evidence/batch16/backups/pushes.txt`). The records commits after `9c7f4efa`, this report among them, go out after a battery at their own head.
+- Push (allowed by the run charter): `feat/batch13-answer-shape` at `aeec0afa`, `9c7f4efa`, `81e197a3` and `a11fe56c`, each after a battery there; `df6b73e9`, the commit part 2 of both dev runs ran from, as `backup/b13-runs` (2026-12-18, at the owner's request); backups of the run's 13 branches pushed as `backup/<name>` at adoption (`docs/aegis/demo/evidence/batch16/backups/pushes.txt`). The records commits after `9c7f4efa`, this report among them, go out after a battery at their own head.
 - Draft pull request #22 (allowed by the run charter), base `main` (`records/pr22.json`).
 - Model sessions (`claude -p` on the owner's subscription; API-equivalent cost as the CLI reported; simulated), each group in `records/model-sessions.md`: task 1, 19 sessions, about 3.06 US dollars; task 3, 62 sessions, 15.50; code review checks, 10 sessions, 1.51; dev run 1, 15.58 in all; dev run 2, 12.79 in all; an earlier dev run 1 stopped at the 2026-11-20 restart (22 cases answered, cost not recorded: its folder was lost); the breaker's one real session and the part 2 attempts of 2026-12-13 at 0 dollars (usage limit; expired login); part 2 of both runs on 2026-12-18, 18.04 and 15.90. Known total about 82.38.
 - The run worktree `b13-runs` was re-pinned on 2026-12-13 to `df6b73e9`, a detached commit in no pull request (section 6).
@@ -55,7 +55,7 @@ Against the predictions: PASS 19 and 15, predicted about 22 (the earlier hypothe
 Decision, the run worktree: part 1 of both runs ran from the main checkout at code equal to `1b3164fb`. Part 2 runs from the linked worktree `b13-runs`, re-pinned to `df6b73e9`: `24f1b4c3`, whose `scripts/` equals `1b3164fb`, plus only wall round 3's linked-worktree rule block (`scripts/eval/judged/backends.js`, +36 -3). Without that block a session started from a linked worktree could read the main checkout's grading files (wall round 3's finding). With it, part 2's sessions carry a longer deny list than part 1's; prompts, checks and answer code are the same. At the pin the judged suites ran 228 of 229, the one failure the old pinned deny-list test seeing only added rules (`wall-r3/runs-pin/probe.txt`).
 
 ## 7. Review rounds
-- Security review: no issues in `16bc70f6...316946ef` (E-SEC). No security review read the changes after `316946ef`: the breaker and code review fixes, the R2 wall fixes and wall round 3 in `backends.js`. Wall round 3 had no code review either (E-W3).
+- Security review: no issues in `16bc70f6...316946ef` (E-SEC). A second one on 2026-12-19 read the rest, `316946ef..9c7f4efa` (the breaker and code review fixes, the R2 wall fixes, wall round 3): no finding; nine items below its bar, each closed in `security-review-2.md` (E-SEC2). Wall round 3 had no code review either (E-W3).
 - Breaker round 1 at `11c015de`: eight findings, two blocking, all fixed with a red test first. Breaker round 2 at `4cd7194f`: F4 and F8 leaked in part and the new mode fault made false sends; four fixes, each with a red test. No third round ran on those four fixes (E-BRK).
 - Batch 15's breaker round 2 found three holes in this batch's wall (R2-W1, R2-W1b, R2-O2), all fixed here with red tests first (E-R2). Wall round 3, a session started from a linked worktree (batch 14's code review F3), fixed and merged as `9c7f4efa` (E-W3).
 - Code review round 1 (xhigh, tier C): 12 findings (E-CR1); round 2: 12 (E-CR2); round 3, the one extra round the owner allowed: 13, all fixed (E-CR3).
@@ -66,6 +66,7 @@ Decision, the run worktree: part 1 of both runs ran from the main checkout at co
 |---|---|---|---|
 | builders of tasks 1 to 6, code review rounds 1 and 2 | started before this run's adoption; model and effort not recorded (the reviews ran at xhigh, `code-review.md:3`) | each task; the bugs in each round's diff | what was built; 24 findings fixed |
 | security review finder | Opus, high (`security-review.md:3`) | any vulnerability in `16bc70f6...316946ef` | none found, nothing changed |
+| security review finder, second range | Opus, high (`security-review-2.md`) | any vulnerability in `316946ef..9c7f4efa` | none found; this run's staged case files moved under the denied runs folder |
 | breaker, rounds 1 and 2 | Opus, high (`breaker.md:3`) | the smallest answer that breaks the shape check, or makes it loop or hang | 8 findings, then 4 fixes |
 | code review round 3 | the Opus 5.5 boss of 2026-11-20, xhigh (`code-review.md:74`) | the bugs in the commits no review had read | 13 findings |
 | round 3 fix builder | Opus, xhigh (`code-review.md:92`) | fix the 13 findings | all fixed, merged as `1b3164fb` |
@@ -76,6 +77,7 @@ Decision, the run worktree: part 1 of both runs ran from the main checkout at co
 
 ## 9. Bugs noticed in files this batch does not edit
 - `scripts/intake/intake.js:191` (`redactEmails`, through tier-guard's `replaceEmails`) does not mask an address with a bracketed local part or domain (`breaker-r2-fixes/fixes.md:90-91`; workers.md row 1). Proposed fix: mask the address before the bracket split.
+- `scripts/ask-aegis.js` (`BRACKETED_ADDRESS`), a file this batch does edit, older than the second review's range: `name@example[dot]com` is not masked, since the domain holds no literal dot. Proposed fix: read a bracketed `dot` as a dot.
 
 ## 10. Decisions for the owner
 1. **The networking lane:** it looks things up now and passes no more often (2 and 2 of 15 against 4). Recommendation: group its missed must items by cause in a later batch before adding any rule; with 15 cases and 2 runs, 2 against 4 may be noise.

@@ -381,3 +381,48 @@ test('compare.js decides nothing when the runs did not count the same cases, and
   assert.equal(full.decision, 'b');
   assert.match(full.lines.join('\n'), /^- run b-2 \(b\): counted 10 of 10 cases$/m);
 });
+
+// Batch 16, the change named in the incidents.md row of 2026-12-18: no retrieval run starts without a passing pre-flight
+// (scripts/eval/judged/preflight.js; its own rows are in preflight.test.js).
+const denyOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny.map((r) => r.replace(/aegis-shape-[A-Za-z0-9]{6}(?=\/|\))/, 'aegis-shape-X'));
+
+// Wrong implementations it catches: a runner that prints the miss and goes on; with --concurrency, one whose workers start
+// their cases while the pre-flight is still running; one that writes a results.json of cases that did not run.
+test('batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1', async (t) => {
+  const s = setup(t, [kase('DEV01'), kase('DEV03')], { preflight: { calls: { 1: { text: 'No files found' } } } });
+  assert.equal(await run.main(s.argv('--execute', '--concurrency', '2'), s.io, s.deps), 1);
+  assert.deepEqual(s.calls().map((c) => c.role), ['preflight']);
+  assert.deepEqual(fs.readdirSync(s.results), ['preflight.json']);
+  assert.match(s.err.join('\n'), /pre-flight.*knowledge/);
+  assert.match(s.err.join('\n'), /no case was started/);
+  assert.match(run.USAGE, /pre-flight[^.]*miss[^.]*exit 1/is);
+});
+
+// Wrong implementations it catches: a pre-flight per worker or per case; one behind another wall than the cases' (the
+// results or case folder left out); its cost left out of what the run spent and of its limit, or unknown and taken as free.
+test('batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost counts in the run and its limit', async (t) => {
+  const s = setup(t, [kase('DEV01'), kase('DEV03')], { preflight: { cost: 0.5 } });
+  assert.equal(await run.main(s.argv('--execute', '--concurrency', '2'), s.io, s.deps), 0, s.err.join('\n'));
+  const calls = s.calls();
+  assert.deepEqual(calls.map((c) => c.role), ['preflight', 'sut', 'sut']);
+  const deny = new Set(denyOf(calls[0].args));
+  for (const call of calls.slice(1)) assert.deepEqual(denyOf(call.args).filter((r) => !deny.has(r)), []);
+  const data = s.read();
+  assert.equal(data.preflight.cost_usd, 0.5);
+  assert.equal(Number(data.spent_usd.toFixed(6)), 0.52);
+  assert.match(fs.readFileSync(path.join(s.results, 'report.md'), 'utf8'), /^Pre-flight: .*0\.5000 US dollars/m);
+  const ranUnder = async (cost) => {
+    const b = setup(t, [kase('DEV01'), kase('DEV03')], { preflight: { cost }, sut: { cost: 1 } });
+    await run.main(b.argv('--execute', '--budget-usd', '2'), b.io, b.deps);
+    return b.calls().filter((c) => c.role === 'sut').length;
+  };
+  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null)], [2, 1, 0]);
+});
+
+// Wrong implementation it catches: a plan that leaves out a session the run starts and pays for.
+test('batch 16: the dry run names the pre-flight and starts none', async (t) => {
+  const s = setup(t, [kase('DEV01')]);
+  assert.equal(await run.main(s.argv(), s.io, s.deps), 4);
+  assert.match(s.out.join('\n'), /^pre-flight: one sealed session .*exit 1/m);
+  assert.equal(s.calls().length, 0);
+});

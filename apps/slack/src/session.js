@@ -38,14 +38,15 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST, itNoteOf, itNoteChecks, replyChecks } = require('./contract.js');
-const { setUpKinds, kindLines } = require('./lookups.js');
+const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
 const LINE_SEPARATORS = /\r\n|[\r\n\u2028\u2029\u0085\u000b\u000c]/;
 const asData = (text) => String(text === undefined || text === null ? '' : text).split(LINE_SEPARATORS).map((l) => `| ${l}`).join('\n');
 const block = (title, name, text) => `--- ${title} ---\n${asData(text)}\n--- End of ${name} ---`;
 
-// batch 16, task 21: after the log, one line per lookup kind the customer has set up (lookups.js kindLines)
+// batch 16, task 21: after the log, one line per lookup kind the customer has set up (lookups.js kindLines); task 22: last,
+// the sentences the reply carries about them, word for word (checkedLine)
 function lookupsText(lookups, customer) {
   const log = (lookups && Array.isArray(lookups.log)) ? lookups.log : [];
   return [
@@ -55,6 +56,8 @@ function lookupsText(lookups, customer) {
     `Devices: ${JSON.stringify((lookups && lookups.devices) || [])}`,
     'Each lookup this company has set up, and whether it could be checked:',
     ...kindLines(customer, log),
+    'The checked line, for the reply:',
+    checkedLine(customer, log),
   ].join('\n');
 }
 
@@ -68,7 +71,7 @@ const FRAMING = [
   'No replay lookup was run for this ticket, and this session has no shell: answer from the runbooks.',
   // batch 16: the reply contract's request, in place of ask-aegis.js's REPLY_REQUEST, whose placement it changes
   SLACK_REQUEST,
-  'For a ticket with nothing to go on, the one question is the whole answer and the reply.',
+  'For a ticket with nothing to go on, the one question is the whole answer and the reply. Both fenced blocks still follow it: the asker-reply block holds the question and the checked line, and the it-note block its five parts.',
   'The it-note block goes to the customer\'s IT team, never to the asker.',
   'Work the ticket the way Aegis works any ticket.',
 ].join('\n');

@@ -1,0 +1,60 @@
+Each wrong implementation put into a throwaway copy of the change, one at a time, and the new tests that fail on it.
+
+== nothing changed
+ℹ pass 83
+ℹ fail 0
+== line: the failed part left out
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.415334ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.194209ms)
+   ℹ fail 2
+== line: not found said as a claim on the directory
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (34.442625ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.281666ms)
+   ℹ fail 2
+== line: the reason in the same clause
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.747958ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.299333ms)
+   ℹ fail 2
+== line: your 2 devices beside a failed read
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (39.584792ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.23175ms)
+   ℹ fail 2
+== line: a read that found nothing said as found
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.0935ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.223ms)
+   ℹ fail 2
+== line: the log summary copied in
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.701625ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.287084ms)
+   ℹ fail 2
+== block: the line made without the customer
+✖ task 22: the lookups block ends with the checked line for this company, as data (0.847583ms)
+   ℹ fail 1
+== block: the line before the lines per kind
+✖ task 22: the lookups block ends with the checked line for this company, as data (0.717333ms)
+   ℹ fail 1
+== framing: the one question is the whole answer, nothing more
+✖ task 22: a ticket with nothing to go on still gets both blocks, said right after the one-question line (0.745292ms)
+   ℹ fail 1
+== request: the steps after the checked line
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.270417ms)
+   ℹ fail 1
+== request: no approver, role or class in the Fix
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.268916ms)
+   ℹ fail 1
+== request: containment resets before it ends the sessions
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.431709ms)
+   ℹ fail 1
+== request: a thread's own words
+✖ task 22: no rule, pattern or example shares six words in a row with a thread case (20.827334ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 670 words (0.504208ms)
+   ℹ fail 2
+== contract: the old pattern's placeholders
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.088709ms)
+   ℹ fail 1
+== contract: the checked line reworded in an example
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.677417ms)
+   ℹ fail 1
+== contract: an example note with no Rollback
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.009125ms)
+   ℹ fail 1

@@ -347,7 +347,8 @@ function buildSutPrompt(c) {
 // settings carry the hook, tools on or off, and its folder is denied to the session's reads like a case folder. Every
 // entry point passes one; none leaves the argv as it was. partialMessages: the CLI's per-call usage events, which the
 // judged runner's cost split reads. deniedFiles (batch 16, breaker r1 W1): files the session is denied one by one.
-function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], deniedFiles = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, partialMessages = false }) {
+// replyDir (batch 16, task 22): a Slack turn's own folder, named to the shape hook (shapeHooks).
+function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = null, runRoot = null, caseDirs = [], deniedFiles = [], persist = true, model = null, tools = true, auditFile = null, typedFile = null, promptHook = false, shapeFile = null, replyDir = null, partialMessages = false }) {
   if (resume && !persist) throw new Error('a session with no persistence cannot resume');
   const builtIn = web ? [...SUT_TOOLS, ...WEB_TOOLS] : [...SUT_TOOLS];
   const allowed = tools ? [...builtIn, ...aegisTools.TOOL_NAMES] : builtIn;
@@ -355,7 +356,7 @@ function sutArgs({ prompt, maxTurns = DEFAULT_MAX_TURNS, web = false, resume = n
   const mcpConfig = tools ? aegisTools.mcpConfig({ auditFile, typedFile }) : null;
   // every session but the chat (the one that takes the prompt hook) answers one ticket, so its shape hook is told so and
   // an answer there with no mode line is sent back (code review 3, finding 5); the chat keeps the plain reply
-  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook }) : {}) };
+  const hooks = { ...(tools && promptHook && typedFile ? aegisTools.typedHooks(typedFile) : {}), ...(shapeFile ? shapeCheck.shapeHooks(shapeFile, { ticket: !promptHook, replyDir }) : {}) };
   // every form of the state folder, as given, as resolved and through a temporary-folder link (the breaker's F8)
   const denied = shapeFile ? [...caseDirs, ...shapeCheck.shapeDirForms(shapeFile)] : caseDirs;
   const args = ['-p', positional(prompt)];
@@ -503,8 +504,9 @@ function summarizeTurn(stream, run) {
   return turn;
 }
 
-// Spawns one child and collects its stdout. Resolves { state, reason, stdout, code, signal, duration_ms }.
-function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAULT_TIMEOUT_MS, graceMs = DEFAULT_GRACE_MS, spawn = childProcess.spawn }) {
+// Spawns one child and collects its stdout. Resolves { state, reason, stdout, code, signal, duration_ms }. streamFile (batch
+// 16, task 22): its stdout is also appended there as it comes, for the Slack session's Stop hook.
+function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAULT_TIMEOUT_MS, graceMs = DEFAULT_GRACE_MS, spawn = childProcess.spawn, streamFile = null }) {
   return new Promise((resolve) => {
     const started = Date.now();
     let child;
@@ -531,6 +533,7 @@ function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAUL
       bytes += d.length;
       if (bytes > MAX_OUTPUT_BYTES) { stop('ERROR', OUTPUT_CAP_REASON); return; }
       chunks.push(d);
+      if (streamFile) try { fs.appendFileSync(streamFile, d, { mode: 0o600 }); } catch { /* the app checks the answer again after the run */ }
     });
     child.stderr.on('data', () => { /* drained, never shown: it may echo the prompt */ });
     let done = false;

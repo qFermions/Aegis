@@ -1,0 +1,30 @@
+staged for commit "merge-fr1-hook" on wip/b16-boss at parent 9696e122:
+M	apps/slack/src/app.js
+M	apps/slack/src/contract.js
+A	apps/slack/src/send-back.js
+A	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/calls-in-stream.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/others.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/precommit/20261219T111008Z-send-back-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/precommit/20261219T111452Z-send-back-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/replay-run1.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/replay-run1.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/merge/fr1-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/merge/fr1-root.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/merge/fr1-slack.txt
+M	docs/aegis/slack/reply-contract.md
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-hook.js
+M	scripts/demo/shape-hook.test.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/thread/README.md
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

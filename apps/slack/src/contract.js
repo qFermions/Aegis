@@ -356,4 +356,4 @@ const SLACK_REQUEST = [
   'Before you answer, look up the vendor\'s documentation page for what a product does; for a host, link or certificate the thread names, its DNS, and its page or certificate when asked about, never those of a suspect host. A host no allowlist holds is a decision for the owner, in the it-note: never reach it another way.',
 ].join('\n');
 
-module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES };
+module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES, sentencesOf, asksOf };

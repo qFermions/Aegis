@@ -59,6 +59,7 @@ turn wins.
   `contract.outboxChecks` over the fake Slack calls.
 - Lookups: expected (from the thread file), ran (an ok app lookup, guide excerpts given, or a tool call that did not
   fail), named in the reply, expected and not run, and ran and not named.
+- Send-backs (`send_back` in each record): how often the session's Stop hook sent the answer back (0, 1, 2; null when its check never ran), the letters sent each time, those left, and the seconds from the first finished answer to the last; the summary counts sends 0, 1 and 2 over the turns that have a number, and the median seconds over the turns sent back.
 - Judge: must and must-not, using `scripts/eval/judged/judge.js` and the pinned judge model. The judge also sees the
   previous reply posted in the thread (continuity).
 - `summary.json` and `report.md` hold each measure with its numerator and denominator, for all turns, each lane, each

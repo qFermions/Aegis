@@ -25,6 +25,9 @@
 // contract's checks (contract.js replyChecks on the reply, itNoteChecks on the note) are kept by letter as checks, and
 // lookupClaimProblems (claims.js) runs on the whole answer against the lookup log; every reason goes into problems, a
 // check's with its letter, shown on review.
+//
+// The same checks by letter run in the session's Stop hook first (send-back.js; batch 16, task 22): an answer that fails one
+// goes back to its session, at most twice and in one send with any shape fault. sendBack says what the hook did.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -33,11 +36,11 @@ const path = require('node:path');
 const backends = require('../../../scripts/eval/judged/backends.js');
 const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const ask = require('../../../scripts/ask-aegis.js');
-const { askerReply } = require('../../../scripts/demo/senior-rules.js');
 const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
-const { SLACK_REQUEST, itNoteOf, itNoteChecks, replyChecks } = require('./contract.js');
+const { SLACK_REQUEST } = require('./contract.js');
+const { STREAM_FILE, contractChecks, writeInputs, sendBackRecord } = require('./send-back.js');
 const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
@@ -137,7 +140,7 @@ const NOTE_BLOCK = /^[ \t]*```[ \t]*it-note[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?
 const restOf = (answer) => withoutReply(answer.replace(NOTE_BLOCK, ''));
 
 function failed(reason, extra = {}) {
-  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, ...extra };
+  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, sendBack: null, ...extra };
 }
 
 // What a session of this app is denied beside the wall's own rules, as sutArgs's runRoot, caseDirs and deniedFiles. For no
@@ -168,6 +171,9 @@ async function runTurn(input, deps = {}) {
   const prior = messagesOf(thread);
   const starter = starterOf(prior);
   const asked = [...prior.filter((m) => m.kind === 'asker' && !byOther(m, starter)).map((m) => m.text), message].join('\n');
+  let ids = null;
+  try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
+  const given = { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], kinds: setUpKinds(customer), ids };
   const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
@@ -175,6 +181,7 @@ async function runTurn(input, deps = {}) {
   try {
     fs.mkdirSync(turnDir, { recursive: true, mode: 0o700 });
     try { writeTyped(typedFile, asked); } catch (e) { return failed(`was not started: the typed file could not be written (${e.code || 'error'})`); }
+    try { writeInputs(turnDir, given); } catch { /* the hook lets the stop go ahead, and the answer is checked below */ }
     if (input.attachmentsRoot) {
       const dir = path.resolve(input.attachmentsRoot, customer.id);
       try { closeToListing(dir); } catch (e) { return failed(`was not started: the customer's attachment folder could not be closed to listing (${e.code || 'error'})`); }
@@ -182,8 +189,8 @@ async function runTurn(input, deps = {}) {
     }
     // the files go to the wall builder, which denies each as given and as resolved, and at its main checkout twin when this
     // runs from a linked worktree (breaker r1 W1)
-    const args = [...backends.sutArgs({ prompt, ...deniedTo(config, customer, input.attachmentsRoot), maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
-    const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS });
+    const args = [...backends.sutArgs({ prompt, ...deniedTo(config, customer, input.attachmentsRoot), maxTurns: ask.MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: path.join(turnDir, 'tool-audit.jsonl'), typedFile, shapeFile, replyDir: turnDir }), '--max-budget-usd', ask.DEFAULT_MAX_USD];
+    const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS, streamFile: path.join(turnDir, STREAM_FILE) });
     const endedAt = Date.now();
     const answered = now();
     const stream = backends.parseStream(run.stdout);
@@ -197,24 +204,17 @@ async function runTurn(input, deps = {}) {
     }
     if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: stream.toolCalls, marks: { answered, checked: null } });
 
-    const reply = askerReply(turn.answer, asked);
-    const problems = [];
     // batch 16: the reply contract's checks (contract.js), kept by letter on the draft; replyChecks runs replyProblems and
     // keeps every item but its two check-claim items, which its (d) replaces for the Slack lookups (contract.js header)
-    let checks = { a: null, b: null, c: null, d: null, e: null, other: null };
+    const { reply, note, checks } = contractChecks(turn.answer, { ...given, toolCalls: stream.toolCalls });
+    const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
-    else {
-      let ids = null;
-      try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
-      checks = replyChecks(reply.text, { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], toolCalls: stream.toolCalls, ids, kinds: setUpKinds(customer) });
-    }
-    const note = itNoteOf(shaped.answer);
-    checks.f = note.present ? itNoteChecks(note.text).f : ['the answer holds no it-note block'];
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
-    problems.push(...lookupClaimProblems(turn.answer, (input.lookups && input.lookups.log) || []).map((p) => `lookup claim: ${p}`));
+    problems.push(...lookupClaimProblems(turn.answer, given.log).map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
-    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
+    const sendBack = sendBackRecord({ state: shapeFile && shapeCheck.readShapeState(shapeFile), shapeLeft: shaped.shape.left, reply, checks });
+    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

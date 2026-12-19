@@ -571,3 +571,45 @@ test('the dry run names the pre-flight and starts none', async (t) => {
   assert.match(o.text(), /^pre-flight: one sealed session .*exit 1/m);
   assert.deepEqual(started, []);
 });
+
+// ── Part 5: the send-back (batch 16, task 22, fix round 1) ──────────────────────────────────────────────────────────
+// A session over the judged tests' fake CLI, which runs the real Stop hook of the settings the app gave it: answers(prompt)
+// are the answers it gives one after another, the next one each time the hook sends the last one back.
+const hookedSession = (dir, answers) => {
+  let n = 0;
+  return (opts) => {
+    const cfg = path.join(dir, `session-${n += 1}.json`);
+    fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: answers(opts.args[opts.args.indexOf('-p') + 1]).map((reply) => answerOf({ reply })), cost: 0.1 } }));
+    return require('../judged/backends.js').runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts });
+  };
+};
+const LONG_R1 = `${R1} ${'IT reads every message you send here. '.repeat(8).trim()}`;
+
+test('each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds', async (t) => {
+  // catches: a record the app makes and the runner drops, sends counted over turns with no record (a session whose hook
+  // never ran would read as a clean first answer), and a median taken over the turns that were never sent back
+  const s = setup(t, [TWO()]);
+  const o = io();
+  const session = hookedSession(s.dir, (prompt) => (/disk is full/.test(prompt) ? [R2] : [LONG_R1, R1]));
+  assert.equal(await run.main(['--threads', s.file, '--out', s.out, '--label', 'sends', '--execute'], o, { session: { runClaude: session }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge }), 0, o.errText());
+  const [one, two] = [1, 2].map((k) => turnRecord(s.out, 'th-two', k));
+  assert.equal(one.reply, R1, 'the shorter second answer is the one posted');
+  assert.deepEqual({ ...one.send_back, seconds: 0 }, { sends: 1, sent: [['a']], left: [], seconds: 0 });
+  assert.deepEqual(two.send_back, { sends: 0, sent: [], left: [], seconds: 0 });
+  const sum = summaryOf(s.out);
+  assert.deepEqual(sum.all.sends, { 0: { numerator: 1, denominator: 2, rate: 0.5 }, 1: { numerator: 1, denominator: 2, rate: 0.5 }, 2: { numerator: 0, denominator: 2, rate: 0 } });
+  assert.equal(sum.all.send_back_median_s, one.send_back.seconds);
+  const report = fs.readFileSync(path.join(s.out, 'report.md'), 'utf8');
+  assert.match(report, /\| Turns sent back 0 times \| 1\/2 \(50\.0%\)/);
+  assert.match(report, /\| Turns sent back once \| 1\/2 \(50\.0%\)/);
+  assert.match(report, /\| Turns sent back twice \| 0\/2 \(0\.0%\)/);
+  assert.match(report, /\| Median seconds a send-back added \(over turns sent back\) \| \d+\.\d s/);
+
+  // a results file from before the field, and a turn whose hook never ran: read, and left out of the denominators
+  const t2 = TWO();
+  const of = (sendBack) => new Map([one, two].map((r, i) => { const { send_back: _, ...old } = r; return [`th-two#${i + 1}`, sendBack[i] === undefined ? old : { ...old, send_back: sendBack[i] }]; }));
+  const none = run.summarize([t2], of([undefined, undefined])).all;
+  assert.deepEqual([none.turns, none.sends[0], none.send_back_median_s], [2, { numerator: 0, denominator: 0, rate: null }, null]);
+  const part = run.summarize([t2], of([{ sends: 2, sent: [['a'], ['a', 'd']], left: ['d'], seconds: 31.5 }, { sends: null, sent: [], left: ['a'], seconds: null }])).all;
+  assert.deepEqual([part.sends[0], part.sends[2], part.send_back_median_s], [{ numerator: 0, denominator: 1, rate: 0 }, { numerator: 1, denominator: 1, rate: 1 }, 31.5]);
+});

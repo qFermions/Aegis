@@ -212,7 +212,7 @@ function printPlan(out, { list, label, dir, file, budget, starts, adapters }) {
   const images = list.flatMap((t) => t.turns.map((u, k) => (u.image ? `${t.id} turn ${k + 1}` : null))).filter(Boolean);
   const { lanes, companies } = counts(list);
   const denied = [dir, ...Object.values(COMPANIES).flatMap((c) => [c, path.join(c, 'guides')])];
-  const sut = backends.sutArgs({ prompt: '<the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images>', runRoot: dir, caseDirs: denied, maxTurns: require('../../../apps/slack/src/session.js').MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: `${dir}/turns/<turn>/tool-audit.jsonl`, typedFile: `${dir}/turns/<turn>/typed.txt`, shapeFile: shapeCheck.previewShapeFile() }).join(' ');
+  const sut = backends.sutArgs({ prompt: '<the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images>', runRoot: dir, caseDirs: denied, maxTurns: require('../../../apps/slack/src/session.js').MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: `${dir}/turns/<turn>/tool-audit.jsonl`, typedFile: `${dir}/turns/<turn>/typed.txt`, shapeFile: shapeCheck.previewShapeFile(), replyDir: `${dir}/turns/<turn>` }).join(' ');
   const jud = backends.judgeArgs({ prompt: '<the judge prompt: the case, the earlier turns, the reply posted before, this turn and its draft>', model: backends.PINNED_MODEL }).map((a) => (a === '' ? '""' : a)).join(' ');
   out('thread run: DRY RUN (nothing was started; add --execute to run it)');
   out(`label: ${label}`);
@@ -395,6 +395,7 @@ async function runTurn(t, k, thread, ctx) {
     post,
     cost: { session_usd: session ? session.cost_usd : null, judge_usd: judged ? judged.cost_usd : null, unknown: Boolean((session && backends.ranUnpriced(session)) || (judged && judged.cost_unknown)) },
     timings: sent ? sent.timings : null,
+    send_back: draft ? draft.sendBack || null : null,
     audit: { tool_calls: draft ? draft.toolCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
     scores, judge: judged,
   };
@@ -406,7 +407,7 @@ const cutRecord = (t, k, reason, ctx) => ({
   thread: t.id, turn: k + 1, lane: t.lane, company: t.company, asker: t.asker, part: ctx.runId, simulated: LABEL,
   state: 'CUT', reason, tainted: false, tainted_by: null, image: t.turns[k].image ? t.turns[k].image.replace(/\.b64$/, '') : null,
   thread_ts: null, thread_key: null, message_ts: null, draft_id: null, thread_messages: null, reply: '', session: null, post: null,
-  cost: { session_usd: null, judge_usd: null, unknown: false }, timings: null, audit: null, scores: null, judge: null,
+  cost: { session_usd: null, judge_usd: null, unknown: false }, timings: null, send_back: null, audit: null, scores: null, judge: null,
 });
 
 function saveTurn(dir, r, draft) {
@@ -541,6 +542,8 @@ function measures(rows, pick) {
   const E = R.filter((r) => r.scores.lookups.expected.length);
   const N = R.filter((r) => r.scores.lookups.ran.length);
   const J = R.filter((r) => r.judge && r.judge.state === 'OK');
+  // the turns whose Stop hook ran its check (sends a number); none in a results file from before the field
+  const S = R.filter((r) => r.send_back && Number.isInteger(r.send_back.sends));
   const groups = new Map();
   for (const x of rows) { if (!groups.has(x.t.id)) groups.set(x.t.id, []); groups.get(x.t.id).push(x.r); }
   const full = [...groups.values()].filter((rs) => rs.every((r) => r && r.state !== 'CUT'));
@@ -553,6 +556,8 @@ function measures(rows, pick) {
     names_every_lookup_ran: ratio(N.filter((r) => r.scores.lookups.ran_not_named.length === 0).length, N.length),
     must_met: ratio(J.filter((r) => r.judge.must_met).length, J.length),
     threads_pass: ratio(full.filter(threadPasses).length, full.length),
+    sends: Object.fromEntries([0, 1, 2].map((n) => [n, ratio(S.filter((r) => r.send_back.sends === n).length, S.length)])),
+    send_back_median_s: percentile(S.filter((r) => r.send_back.sends > 0).map((r) => r.send_back.seconds), 50),
   };
 }
 
@@ -614,6 +619,8 @@ function renderReport(s) {
     row('Turns naming every lookup that ran', (m) => frac(m.names_every_lookup_ran)),
     row('Must and must-not met (over judged)', (m) => frac(m.must_met)),
     row('Threads passing everything (over fully run)', (m) => frac(m.threads_pass)),
+    ...['0 times', 'once', 'twice'].map((times, n) => row(`Turns sent back ${times}`, (m) => frac(m.sends[n]))),
+    row('Median seconds a send-back added (over turns sent back)', (m) => secs(m.send_back_median_s)),
     '',
     `## Speed per lane (${LABEL}): seconds from the message to the first draft`,
     '',

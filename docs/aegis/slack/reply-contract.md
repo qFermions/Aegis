@@ -212,6 +212,8 @@ Prevention: a password manager in place of notes, and a sign-in that needs more 
 | f | the it-note block is present and closed; its five parts appear once each, in order, none empty; the fix holds Scope, Rollback and Read-back, none empty | whether any part is true, specific or safe |
 | g | every `chat.postMessage` belongs to a draft that a named person approved before the call (an edit after the approval takes it back); no draft posted twice; no auto post | a Slack call with no recorded time (it fails); a post sent outside the app |
 
+Checks a to f run first in the session's Stop hook (`apps/slack/src/send-back.js`): an answer that fails one goes back to its own session in fixed words, at most twice and together with any shape fault, then goes out with what is left listed on the review card; checks a to g on the final answer decide as before.
+
 Each word list is a shortcut, marked in the code with where it can be wrong.
 
 The company guide is not required by d2: the app's guide search matches common words, so an

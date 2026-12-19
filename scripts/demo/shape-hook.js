@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// shape-hook.js <state file> [--ticket]: the Stop hook of every sealed Aegis session (batch 13, task 1). The CLI runs it when the
-// session's answer is finished, with the Stop event as JSON on stdin (code.claude.com/docs/en/hooks, Stop: session_id,
+// shape-hook.js <state file> [--ticket] [--reply <turn folder>]: the Stop hook of every sealed Aegis session (batch 13,
+// task 1). The CLI runs it when the session's answer is finished, with the Stop event as JSON on stdin (code.claude.com/docs/en/hooks, Stop: session_id,
 // prompt_id, last_assistant_message). It reads the answer for the six shape faults (shape-check.js); a faulty answer
 // goes back to the same session with the exact fault ({"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":...}}
 // on stdout, which continues the turn), at most twice per prompt, counted in the state file the launcher named, which only
@@ -10,6 +10,8 @@
 // takes as a non-blocking error, so the stop goes ahead; a send is printed only after its count is saved. The launcher
 // names any fault still in the answer in its first line, whatever happened here. The answer is data: it is never echoed,
 // never run, never used as a path.
+// --reply (batch 16, task 22): a Slack session's hook also holds the answer to the reply contract
+// (apps/slack/src/send-back.js), with what the app put in the turn's folder; a folder it cannot read is an error as above.
 
 const path = require('node:path');
 const fs = require('node:fs');
@@ -29,7 +31,10 @@ function decide(file, raw) {
     prev = readShapeState(file);
     if (!prev) return failOpen('state not readable');
   }
-  const { state, output } = stopDecision(input, prev, Date.now(), { ticket });
+  const now = Date.now();
+  const slack = replyDir ? require('../../apps/slack/src/send-back.js') : null;
+  const replyFaults = slack ? slack.replyFaults(input.last_assistant_message, slack.readGiven(replyDir)) : [];
+  const { state, output } = stopDecision(input, prev, now, { ticket, replyFaults });
   writeShapeState(file, state);
   if (output) process.stdout.write(JSON.stringify(output));
   return undefined;
@@ -39,6 +44,7 @@ const file = process.argv[2];
 // --ticket after the state file: every answer of the session answers a ticket (ask-aegis, the desk, the judged runner),
 // so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
 const ticket = process.argv[3] === '--ticket';
+const replyDir = process.argv[4] === '--reply' ? process.argv[5] : null;
 if (!file || !path.isAbsolute(file)) failOpen('no state file');
 else {
   const chunks = [];

@@ -1,0 +1,127 @@
+Green run of the change on top of 798c7d8f, 2026-12-19T11:14:38Z, node v24.21.0
+
+$ TMPDIR=/private/tmp node --test apps/slack/src/send-back.test.js
+✔ a reply over the limit is sent back once, and the shorter second answer is the one stored (342.197708ms)
+✔ a third faulty answer goes out with its problems listed, never a third send (249.657125ms)
+✔ shape faults and contract faults together are one send (180.916459ms)
+✔ an answer with no it-note block, or no asker-reply block, is sent back (456.530833ms)
+✔ a lookup the session ran itself counts in the hook as it does after the run, a failed one too (1471.160916ms)
+✔ the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after (108.078ms)
+✔ a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count (366.533083ms)
+✔ a hook past its time limit lets the stop go ahead (46.471584ms)
+✔ a session cut after a send-back still gives its last complete answer (110.038208ms)
+✔ the text sent back holds no word of a hostile reply, asker, guide, setup or log (140.99175ms)
+✔ the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it (148.705834ms)
+✔ the sentences the text offers for each lookup pass the checks (5.435417ms)
+✔ every problem the reply checks can state has its own words (9.504792ms)
+✔ one check run stays under a second on a long answer (106.574291ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3798.305375
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="send-back did|other callers" scripts/eval/thread/run.test.js scripts/demo/shape-hook.test.js
+✔ the other callers: no turn folder in the hook's command, and the same text as before the Slack checks (62.070125ms)
+✔ each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds (561.024875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 605.373542
+
+Suites (before: baseline.txt)
+apps/slack src/*.test.js: ℹ tests 289 ℹ pass 289 ℹ fail 0 ℹ skipped 0 
+apps/slack e2e: 29 checks, 29 passed, 0 failed
+root: ℹ tests 1622 ℹ pass 1580 ℹ fail 41 ℹ skipped 1 
+root failing names: the same 41 as the baseline (diff empty)
+
+The other callers (others.js): every batch 13 fixture, three stops each, with --ticket and as the chat: 54 stops, the hook's exit code, count and stdout bytes the same before and after (cmp)
+
+The session's own calls (calls-in-stream.js) over this machine's saved real sessions:
+saved real streams with an answer: 76; the same calls, in order, with their errors: 76; calls 641, failed 49; by tool {"Read":331,"Grep":269,"Glob":37,"Agent":3,"Bash":1}
+
+Time of one hook run, process start included, by the size of the session's stream and of the reply:
+stream MB 0.1 reply words 150 exit 0 ms 64
+stream MB 0.1 reply words 3000 exit 0 ms 64
+stream MB 0.1 reply words 30000 exit 0 ms 115
+stream MB 8 reply words 150 exit 0 ms 68
+stream MB 8 reply words 3000 exit 0 ms 69
+stream MB 8 reply words 30000 exit 0 ms 119
+stream MB 30 reply words 150 exit 0 ms 78
+stream MB 30 reply words 3000 exit 0 ms 80
+stream MB 30 reply words 30000 exit 0 ms 132
+
+20 wrong implementations, each put in alone, and the tests that failed:
+CAUGHT: the contract's faults dropped in the hook
+    a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+    a reply over the limit is sent back once, and the shorter second answer is the one stored
+    a session cut after a send-back still gives its last complete answer
+    a third faulty answer goes out with its problems listed, never a third send
+    an answer with no it-note block, or no asker-reply block, is sent back
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds
+    one check run stays under a second on a long answer
+    shape faults and contract faults together are one send
+    the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it
+    the text sent back holds no word of a hostile reply, asker, guide, setup or log
+CAUGHT: the session's calls not read (an empty list)
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+CAUGHT: a failed call read as one that ran
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+CAUGHT: only the tool server's calls read (what its audit file holds)
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+CAUGHT: the review card's problem lines sent back as they are
+    the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it
+    the text sent back holds no word of a hostile reply, asker, guide, setup or log
+CAUGHT: a bad inputs file read as nothing asked and no lookup run
+    a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count
+CAUGHT: no size limit on the inputs file
+    a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count
+CAUGHT: the inputs file readable by others
+    the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after
+CAUGHT: the stream file readable by others
+    the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after
+CAUGHT: a missing it-note block no fault
+    an answer with no it-note block, or no asker-reply block, is sent back
+CAUGHT: a missing asker-reply block no fault
+    an answer with no it-note block, or no asker-reply block, is sent back
+CAUGHT: "device record" offered for Jamf and Fleet
+    the sentences the text offers for each lookup pass the checks
+CAUGHT: sentence numbers one off
+    the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it
+CAUGHT: seconds taken to the end of the session
+    a reply over the limit is sent back once, and the shorter second answer is the one stored
+    a session cut after a send-back still gives its last complete answer
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds
+CAUGHT: a hook that never ran counted as 0 sends
+    a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count
+CAUGHT: every caller's hook given a turn folder
+    a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+    a reply over the limit is sent back once, and the shorter second answer is the one stored
+    a session cut after a send-back still gives its last complete answer
+    a third faulty answer goes out with its problems listed, never a third send
+    an answer with no it-note block, or no asker-reply block, is sent back
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds
+    shape faults and contract faults together are one send
+    the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after
+    the other callers: no turn folder in the hook's command, and the same text as before the Slack checks
+CAUGHT: three sends
+    a lookup the session ran itself counts in the hook as it does after the run, a failed one too
+    a third faulty answer goes out with its problems listed, never a third send
+    the other callers: no turn folder in the hook's command, and the same text as before the Slack checks
+    the real hook stops sending after two: the third stop of a prompt only shows the fault
+    the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it
+CAUGHT: sends counted over every turn
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds
+CAUGHT: the median over turns never sent back too
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds
+CAUGHT: the record dropped by the runner
+    each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds

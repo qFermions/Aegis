@@ -627,7 +627,7 @@ test('task 25: in a lane where some turns have no split, the phases are those of
   const lane = summary.speed[one.lane];
   assert.deepEqual(lane.top_phases.map((p) => p.phase), ['tools', 'deciding', 'writing']);
   assert.deepEqual([lane.turns, lane.phase_turns], [2, 1]);
-  assert.match(run.renderReport(summary), /writing 20\.0 s \(over 1 of 2 turns\)/);
+  assert.match(run.renderReport({ ...summary, budget_usd: null, parts: [] }), /writing 20\.0 s \(over 1 of 2 turns\)/);
   // finding 5: a send-back whose seconds are not known is in no median
   const known = run.summarize([TWO()], new Map([['th-two#1', timed(one, split, { ...one.send_back, seconds: null })], ['th-two#2', timed(two, split, { ...one.send_back, seconds: 12 })]]));
   assert.equal(known.all.send_back_median_s, 12);

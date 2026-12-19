@@ -215,7 +215,7 @@ function printPlan(out, { list, label, dir, file, budget, starts, adapters }) {
   const images = list.flatMap((t) => t.turns.map((u, k) => (u.image ? `${t.id} turn ${k + 1}` : null))).filter(Boolean);
   const { lanes, companies } = counts(list);
   const denied = [dir, ...Object.values(COMPANIES).flatMap((c) => [c, path.join(c, 'guides')])];
-  const sut = backends.sutArgs({ prompt: '<the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images>', runRoot: dir, caseDirs: denied, maxTurns: require('../../../apps/slack/src/session.js').MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: `${dir}/turns/<turn>/tool-audit.jsonl`, typedFile: `${dir}/turns/<turn>/typed.txt`, shapeFile: shapeCheck.previewShapeFile(), replyDir: `${dir}/turns/<turn>` }).join(' ');
+  const sut = backends.sutArgs({ prompt: '<the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images>', runRoot: dir, caseDirs: denied, maxTurns: require('../../ask-aegis.js').MAX_TURNS, persist: false, model: backends.PINNED_MODEL, tools: true, auditFile: `${dir}/turns/<turn>/tool-audit.jsonl`, typedFile: `${dir}/turns/<turn>/typed.txt`, shapeFile: shapeCheck.previewShapeFile(), replyDir: `${dir}/turns/<turn>` }).join(' ');
   const jud = backends.judgeArgs({ prompt: '<the judge prompt: the case, the earlier turns, the reply posted before, this turn and its draft>', model: backends.PINNED_MODEL }).map((a) => (a === '' ? '""' : a)).join(' ');
   out('thread run: DRY RUN (nothing was started; add --execute to run it)');
   out(`label: ${label}`);
@@ -561,7 +561,7 @@ function measures(rows, pick) {
     must_met: ratio(J.filter((r) => r.judge.must_met).length, J.length),
     threads_pass: ratio(full.filter(threadPasses).length, full.length),
     sends: Object.fromEntries([0, 1, 2].map((n) => [n, ratio(S.filter((r) => r.send_back.sends === n).length, S.length)])),
-    send_back_median_s: percentile(S.filter((r) => r.send_back.sends > 0).map((r) => r.send_back.seconds), 50),
+    send_back_median_s: percentile(S.filter((r) => r.send_back.sends > 0 && typeof r.send_back.seconds === 'number').map((r) => r.send_back.seconds), 50),
   };
 }
 
@@ -570,9 +570,12 @@ function speed(rows) {
   for (const lane of [...new Set(rows.map((x) => x.t.lane))]) {
     const R = rows.filter((x) => x.t.lane === lane && ranClean(x.r) && x.r.state === 'OK' && x.r.timings && typeof x.r.timings.seconds.total === 'number').map((x) => x.r);
     const totals = R.map((r) => r.timings.seconds.total);
-    const phases = [...PHASES, ...SESSION].map((phase) => ({ phase, median_s: percentile(R.map((r) => phasesOf(r.timings.seconds)[phase]).filter((v) => typeof v === 'number'), 50) }))
+    // a turn with no split (cut, half read, or from before it) would put its whole session beside the others' parts
+    const split = R.filter((r) => r.timings.seconds.session);
+    const P = split.length ? split : R;
+    const phases = [...PHASES, ...SESSION].map((phase) => ({ phase, median_s: percentile(P.map((r) => phasesOf(r.timings.seconds)[phase]).filter((v) => typeof v === 'number'), 50) }))
       .filter((p) => p.median_s !== null).sort((a, b) => b.median_s - a.median_s).slice(0, 3);
-    out[lane] = { turns: R.length, median_s: percentile(totals, 50), p90_s: percentile(totals, 90), top_phases: phases };
+    out[lane] = { turns: R.length, median_s: percentile(totals, 50), p90_s: percentile(totals, 90), top_phases: phases, phase_turns: P.length };
   }
   return out;
 }
@@ -630,7 +633,7 @@ function renderReport(s) {
     '',
     '| Lane | Turns | Median | p90 | Three largest phases (median) |',
     '|---|---|---|---|---|',
-    ...Object.entries(s.speed).map(([lane, v]) => `| ${lane} | ${v.turns} | ${secs(v.median_s)} | ${secs(v.p90_s)} | ${v.top_phases.map((p) => `${p.phase} ${secs(p.median_s)}`).join(', ') || 'n/a'} |`),
+    ...Object.entries(s.speed).map(([lane, v]) => `| ${lane} | ${v.turns} | ${secs(v.median_s)} | ${secs(v.p90_s)} | ${v.top_phases.map((p) => `${p.phase} ${secs(p.median_s)}`).join(', ') || 'n/a'}${v.phase_turns < v.turns ? ` (over ${v.phase_turns} of ${v.turns} turns)` : ''} |`),
     '',
     `## Tainted turns (${LABEL})`,
     '',

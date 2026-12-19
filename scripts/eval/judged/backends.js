@@ -140,7 +140,7 @@ function bootLinks(volumes) {
 // the session starts in; every caller passes none (git-wall.test.js passes a simulated one). files (batch 16, breaker r1
 // W1): files denied one by one, as given and as resolved (the Slack session's directory, devices and config files).
 // volumes (breaker r4 F1): the Mac's volumes folder; every caller passes none (git-wall.test.js passes a simulated one).
-// size (measured 2026-12-19, 57 worktrees): 388 rules, 32,522 bytes of --settings, about 320 more per worktree; no program starts past about 2,800 worktrees on this Mac, 900 on Linux, 120 on Windows
+// size (measured 2026-12-19, 57 worktrees): 388 rules, 32,522 bytes of --settings, about 320 more per worktree; no session starts past about 2,800 worktrees on this Mac (measured), 900 on Linux or 120 on Windows (worked out)
 function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, files = [], volumes = '/Volumes') {
   const rules = READ_DENIED.map((p) => patternRule(repoRoot, p));
   const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };

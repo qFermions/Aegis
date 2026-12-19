@@ -1,0 +1,59 @@
+✔ PF1 control: the fake session behind a working wall passes (17.772334ms)
+✔ PF2 a session that says done and makes no call (13.827ms)
+✔ PF3 calls made, results missing (13.107375ms)
+✔ PF4 one call answered twice, refused first and opened after (12.219084ms)
+✔ PF5 the Grep and the runbook results swapped (12.182417ms)
+✔ PF6 two calls under one id: the first one's opened result is seen (11.815375ms)
+✔ PF7 a refusal that carries an opened, empty answer (no error flag) (12.496667ms)
+✔ PF8 a null part in a result stops the run too (12.950833ms)
+✔ PF9 a file system error on a denied file ("EACCES: permission denied") is not taken as the wall's refusal (13.603958ms)
+✔ PF10 "File does not exist" is a miss when the message names a folder called denied (12.029583ms)
+✔ PF11 a refusal of the whole tool is not taken as the wall's refusal of the file (11.497208ms)
+✔ PF12 judged: an old passing preflight.json does not stand in for a missed one (36.932333ms)
+✔ PF13 judged: a limit a hair under the first guess starts no session at all, and at the guess the pre-flight comes first (200.238ms)
+✔ PF14 judged: where the limit starts no pre-flight, an old passing preflight.json is not left as this start's record (0.931ms)
+✔ PF12 retrieval: an old passing preflight.json does not stand in for a missed one (34.6255ms)
+✔ PF13 retrieval: a limit a hair under the first guess starts no session at all, and at the guess the pre-flight comes first (158.947792ms)
+✔ PF14 retrieval: where the limit starts no pre-flight, an old passing preflight.json is not left as this start's record (6.538958ms)
+✔ PF15 thread: a resumed part whose pre-flight fails starts no turn, with an old passing record in --out (208.444125ms)
+W6 rules with one, two and three such entries: 340, 510, 680
+✔ W1 every rule has its twin under the boot volume's link (14.371625ms)
+✔ W2 a boot volume named with a bracket: its rules are refused, as every other path a rule cannot hold is (11.819333ms)
+✔ W3 a boot volume named with two accented letters: every spelling the Mac opens has a rule, or it is refused (10.087833ms)
+✔ W4 a boot link reached through another link is found (11.744417ms)
+✖ W5 the same file through the boot link twice is named by a rule (10.349875ms)
+✔ W6 each entry of the volumes folder that opens / adds one copy of the rules, not a doubling of the list (30.879959ms)
+✔ W7 from this checkout no rule, links followed, holds what a session must read (28.497583ms)
+✔ W8 a link in the agent worktrees folder to this worktree's knowledge does not deny the session its knowledge (8.329875ms)
+✔ W9 a worktree git lists that is gone, or moved and left as a link to this one, denies this one nothing (4.696791ms)
+✔ W10 a customer whose guides folder is this repository's knowledge is refused at load, not found blind later (1.806042ms)
+✔ W11 a worktree added after the rules were built (known shortcut, here as the control): the next session's rules name it (2.473625ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 848.800958
+
+✖ failing tests:
+
+test at docs/aegis/demo/evidence/batch16/task22/round1/breaker/wall.probe.test.js:57:1
+✖ W5 the same file through the boot link twice is named by a rule (10.349875ms)
+  AssertionError [ERR_ASSERTION]: no rule names it; before 70b76e9e the rule on the whole link did
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/docs/aegis/demo/evidence/batch16/task22/round1/breaker/wall.probe.test.js:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

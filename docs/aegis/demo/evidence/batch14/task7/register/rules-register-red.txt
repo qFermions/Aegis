@@ -1,0 +1,170 @@
+red: before docs/aegis/rules-register.md exists: TMPDIR=<tmp> node --test scripts/lint/rules-register.test.js
+✖ task 7: the register has rows from both files, each with 7 filled cells and a reference (0.546291ms)
+✖ task 7: every id is unique (0.052208ms)
+✖ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (0.041166ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (0.044875ms)
+✖ task 7: Core Behavior Rules 1 to 12 each have a row (0.041666ms)
+✖ task 7: every numbered answer-format section has a row (0.04ms)
+✖ task 7: the register holds no long dash (0.033375ms)
+✖ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (0.043834ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.695041
+
+✖ failing tests:
+
+test at scripts/lint/rules-register.test.js:122:1
+✖ task 7: the register has rows from both files, each with 7 filled cells and a reference (0.546291ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:123:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:131:1
+✖ task 7: every id is unique (0.052208ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:132:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:138:1
+✖ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (0.041166ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:139:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:147:1
+✖ task 7: every row names a line that exists and holds its quoted key words (0.044875ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:148:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:156:1
+✖ task 7: Core Behavior Rules 1 to 12 each have a row (0.041666ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:157:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:165:1
+✖ task 7: every numbered answer-format section has a row (0.04ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:166:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:174:1
+✖ task 7: the register holds no long dash (0.033375ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:175:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+
+test at scripts/lint/rules-register.test.js:181:1
+✖ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (0.043834ms)
+  Error: ENOENT: no such file or directory, open '<repo>/docs/aegis/rules-register.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (<repo>/scripts/lint/rules-register.test.js:27:26)
+      at load (<repo>/scripts/lint/rules-register.test.js:113:16)
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:182:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/docs/aegis/rules-register.md'
+  }
+exit 1

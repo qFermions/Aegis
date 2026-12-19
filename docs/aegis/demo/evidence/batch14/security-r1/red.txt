@@ -1,0 +1,52 @@
+red: at 5a45bcca with the new test and the hook unchanged: node --test scripts/dev/worker-agents.test.js
+✔ batch 14: each worker card sets its name, description, tools, model and effort explicitly (1.206584ms)
+✔ batch 14: no worker can start agents, and the scout and the specialist cannot edit or run commands (0.16925ms)
+✔ batch 14: the breaker carries the PreToolUse hook on Bash that runs breaker-bash-hook.js (0.376458ms)
+✔ batch 14: the six cards that named fable before batch 14 still name it (0.828708ms)
+✔ batch 14: the breaker hook lets through node --test on test files only (0.223834ms)
+✔ batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input (0.059333ms)
+✖ batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path (0.399375ms)
+✔ batch 14: the hook as a process blocks with exit 2, lets an allowed call through, fails closed on bad input (57.385291ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.442875
+
+✖ failing tests:
+
+test at scripts/dev/worker-agents.test.js:110:1
+✖ batch 14, security r1: the breaker hook allows only the built-in --test-reporter names, never a module path (0.399375ms)
+  AssertionError [ERR_ASSERTION]: these reach node with a reporter it would import
+  + actual - expected
+  
+  + [
+  +   'node --test --test-reporter=./scripts/replay/replay-demo.js',
+  +   'TMPDIR=tasks node --test --test-reporter=./scripts/replay/replay-demo.js',
+  +   'node --test --test-reporter=/tmp/x.js',
+  +   'node --test --test-reporter=scripts/x.test.js',
+  +   'node --test --test-reporter="./a.js"',
+  +   'node --test --test-reporter=@scope/pkg',
+  +   'node --test --test-reporter=spec/../../x.js',
+  +   'node --test --test-reporter=specx'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/scripts/dev/worker-agents.test.js:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node --test --test-reporter=./scripts/replay/replay-demo.js', 'TMPDIR=tasks node --test --test-reporter=./scripts/replay/replay-demo.js', 'node --test --test-reporter=/tmp/x.js', 'node --test --test-reporter=scripts/x.test.js', 'node --test --test-reporter="./a.js"', 'node --test --test-reporter=@scope/pkg', 'node --test --test-reporter=spec/../../x.js', 'node --test --test-reporter=specx' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

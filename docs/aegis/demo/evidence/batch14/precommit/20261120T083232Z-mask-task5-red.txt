@@ -1,0 +1,6 @@
+staged for commit "mask-task5-red" on wip/batch14-boss at parent cc758fd2:
+M	docs/aegis/demo/evidence/batch14/task5/worker-agents-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

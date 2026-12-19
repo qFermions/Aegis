@@ -1,0 +1,8 @@
+staged for commit "rename-breaker-hook" on wip/batch14-boss at parent 7e622c20:
+M	.claude/agents/breaker.md
+R086	scripts/dev/test-runner-only.js	scripts/dev/breaker-bash-hook.js
+M	scripts/dev/worker-agents.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

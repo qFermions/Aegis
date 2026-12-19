@@ -1,0 +1,7 @@
+Tests and full-tree scan (ubuntu-latest)	pass	3m18s	https://github.com/qFermions/Aegis/actions/runs/49184524804/job/151304940384	
+Tests and full-tree scan (windows-latest)	pass	6m9s	https://github.com/qFermions/Aegis/actions/runs/49184524804/job/151304940138	
+detect	pass	10s	https://github.com/qFermions/Aegis/actions/runs/49184524855/job/151304940289	
+evals	pass	17s	https://github.com/qFermions/Aegis/actions/runs/49184524855/job/151305766739	
+risk-tier	pass	6s	https://github.com/qFermions/Aegis/actions/runs/49184524855/job/151304940656	
+verify	pass	2m18s	https://github.com/qFermions/Aegis/actions/runs/49184524855/job/151304940589	
+checks exit 0

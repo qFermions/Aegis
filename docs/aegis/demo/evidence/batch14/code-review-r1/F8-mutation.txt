@@ -1,0 +1,26 @@
+mutation 1: the refused call picked by count alone, kept in stream order (the text test removed)
+1
+  AssertionError [ERR_ASSERTION]: stream order
+ℹ fail 1
+ℹ pass 13
+✖ a read the CLI refused is a retry after a denial only when the stream shows it after the denial (0.507208ms)
+✖ failing tests:
+
+mutation 2: refused calls put before every audited call (unshift)
+1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+ℹ fail 2
+ℹ pass 12
+✖ a read the CLI refused is a retry after a denial only when the stream shows it after the denial (0.586167ms)
+✖ failing tests:
+✖ when no call of a record shows the server's text, its refused calls are its last ones (0.130709ms)
+
+mutation 3: text matching with no fallback (told always holds the record)
+0
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+ℹ fail 1
+ℹ pass 13
+✖ failing tests:
+✖ when no call of a record shows the server's text, its refused calls are its last ones (0.44325ms)
+
+the fixed file restored after each mutation

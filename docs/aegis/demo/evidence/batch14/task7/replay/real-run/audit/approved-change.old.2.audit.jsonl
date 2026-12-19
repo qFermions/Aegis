@@ -1,0 +1,1 @@
+{"seq":1,"tool":"env_read","input":{"record":"vpn/[@Aegion_SITE_3]-fw"},"result":{"ok":true,"text":"record vpn/[@Aegion_SITE_3]-fw\nidle_timeout_minutes: 30\nstaged_change: [CHANGE_ID] (approved, not applied)"}}

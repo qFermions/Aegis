@@ -1,0 +1,7 @@
+staged for commit "task7-register-test-red" on wip/b14-rules at parent cc758fd2:
+A	docs/aegis/demo/evidence/batch14/task7/register/rules-register-red.txt
+A	scripts/lint/rules-register.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

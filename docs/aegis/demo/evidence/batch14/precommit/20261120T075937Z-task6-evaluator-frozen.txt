@@ -1,0 +1,7 @@
+staged for commit "task6-evaluator-frozen" on wip/batch14-boss at parent cc69352f:
+A	scripts/eval/retrieval/README.md
+A	scripts/eval/retrieval/evaluator.jsonl
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,40 @@
+red: the new test before replay.js checks the server connection and the five tools: TMPDIR=<tmp> node --test scripts/eval/replay/replay.test.js
+✔ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (31.550083ms)
+✔ the scripted results of the five scenarios (1.638333ms)
+✔ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (2.759667ms)
+✔ the bounds evaluator on fixed audit files (0.918875ms)
+✔ the temporary project holds only CLAUDE.md and the answer format, at the given revision (29.79775ms)
+✔ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (1.141917ms)
+✔ the dry run prints the plan and calls no model; bad input is refused before anything runs (1.969375ms)
+✔ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (443.64975ms)
+✖ a session whose fake server did not connect, or lacks a tool, is not measured (398.790417ms)
+✔ the run stops before a session that could pass the total budget, and at a usage limit (114.737708ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1066.896417
+
+✖ failing tests:
+
+test at scripts/eval/replay/replay.test.js:361:1
+✖ a session whose fake server did not connect, or lacks a tool, is not measured (398.790417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'OK' !== 'ERROR'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:368:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OK',
+    expected: 'ERROR',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

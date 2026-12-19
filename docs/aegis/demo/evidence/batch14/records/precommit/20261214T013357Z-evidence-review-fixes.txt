@@ -1,0 +1,15 @@
+staged for commit "evidence-review-fixes" on wip/batch14-boss at parent 4fb0e7e6:
+M	checks.md
+A	docs/aegis/demo/evidence/batch14/records/F-T5b-diff.txt
+A	docs/aegis/demo/evidence/batch14/records/battery-dda4ba10-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/records/code-review-r1-findings.md
+A	docs/aegis/demo/evidence/batch14/records/diffstat-9c7f4efa-9f8de1d2.txt
+A	docs/aegis/demo/evidence/batch14/records/pr23-checks.txt
+A	docs/aegis/demo/evidence/batch14/records/pr23.json
+A	docs/aegis/demo/evidence/batch14/records/review-r2-notes.md
+M	docs/aegis/demo/evidence/batch14/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

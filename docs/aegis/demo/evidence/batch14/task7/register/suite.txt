@@ -1,0 +1,69 @@
+at fc61c4b2 on wip/b14-rules: TMPDIR=<tmp> node --test scripts/lint/*.test.js
+✔ live command surface: every operational/troubleshooting command satisfies the GUI-first structural contract (60.407208ms)
+✔ live docs carrying portal paths are fresh and uncorrupted (6.707417ms)
+✔ a compliant synthetic command passes every rule (the lint is not vacuously strict) (0.163416ms)
+✔ an unclassified command is a finding - new commands must be classified (0.099875ms)
+✔ gui-before-powershell: a PowerShell fence ahead of the first breadcrumb fails (0.106833ms)
+✔ powershell-collapsed / powershell-commented: uncollapsed or uncommented PowerShell fails (0.109ms)
+✔ one-final-checklist / paste-ready-note / checklist-before-note (0.151208ms)
+✔ gui-steps-present: a command with no exact breadcrumb fails; a docs/comms command is exempt (0.149542ms)
+✔ risk-warning-present applies to troubleshooting commands only (0.120875ms)
+✔ slash-refs-exist: a dangling command reference fails; app switches are allowlisted (0.163041ms)
+✔ no-corrupted-chars: a stray combining mark fails (0.107167ms)
+✔ fresh-portal-paths: a retired Entra breadcrumb fails, in prose or inside a fence (0.395125ms)
+✔ fresh-portal-paths: Markdown emphasis, links, or HTML cannot hide a retired breadcrumb (review finding) (0.424167ms)
+✔ gui-before-powershell: a frontmatter description arrow is not a breadcrumb (review finding) (0.153083ms)
+✔ CLI exits 0 on the live tree (89.614791ms)
+✔ G1: a compliant Google/Okta/Jamf command passes every rule (read-only fence may stay open) (0.379334ms)
+✔ G1 breadcrumb roots: Admin console, Okta, Jamf Pro, Apple Business, Fleet, System Settings, Self Service, Finder, Terminal and Zoom Rooms count; an unknown root does not (0.793666ms)
+✔ G1 cli-collapsed: a mutating gam/jamf/curl/profiles fence outside <details> fails; read-only diagnostics may stay open (0.71225ms)
+✔ G1 CLI rules see wrapped and indirect invocations (sudo -u, command, env, quoted path, $VAR, ssh, sh -c, osascript) (1.764291ms)
+✔ G1 read-only allowlist judges every command on a line (a chained mutation is not read-only) (0.255792ms)
+✔ G1 lint: a backslash-continued HTTP write in an open fence still fails cli-collapsed (0.123042ms)
+✔ G1 cli-commented: every CLI invocation carries a plain-English comment (trailing or on the line above) (0.175792ms)
+✔ G1 gui-before-cli: a CLI fence ahead of the first portal breadcrumb fails (0.068583ms)
+✔ G1 cli-human-run: a mutating CLI fence must say HUMAN-RUN (0.063375ms)
+✔ G1 cli-in-shell-fence: Google/Okta/Jamf/macOS CLI inside a PowerShell or untagged fence fails (the gate grammar would not see it) (0.155208ms)
+✔ G1 fresh-portal-paths: retired Google, Okta, Jamf and Apple paths fail; the current wording passes; every entry cites a vendor page and a check date (0.920875ms)
+✔ G1 commands are classified: every Phase-3 runbook name has a variant (0.051834ms)
+✔ G1 knowledge docs are on the freshness list (retired vendor wording can never come back there) (0.31775ms)
+✔ G2 breadcrumb roots: Fleet, Slack and Linear count as admin surfaces (0.217875ms)
+✔ G2 paste-ready-note: a Linear-ready note counts as the one ticket note; two notes still fail (0.102458ms)
+✔ G2 fleetctl: a mutating fleetctl fence must be collapsed, commented and HUMAN-RUN; read-only fleetctl may stay open (0.441791ms)
+✔ G2 commands are classified: every G2 runbook name has a variant before it is written (0.040958ms)
+✔ a section whose heavy gate comes after a lighter gate passes (1.148667ms)
+✔ a section whose first heavy gate has nothing lighter before it fails, and the reason names the gate (0.137292ms)
+✔ a "No lighter step: <reason>" line passes the section, and an empty one does not (0.133584ms)
+✔ heavy means R3, or a reset, wipe, erase, delete or re-register in the id or the Effect line (0.095791ms)
+✔ a lighter PREVIEW ONLY marker or a user check counts; a heavy PREVIEW ONLY marker does not (0.069583ms)
+✔ a heading inside a code fence does not start a section (0.042458ms)
+✔ Microsoft and Google are separate vendors, by runbook name (0.0325ms)
+✔ on the real runbooks, --check exits 0: the saved audit is fresh and the fixed scope passes (22.481583ms)
+✔ the runbook's own name in a gate id does not make the gate heavy (0.10825ms)
+✔ code review 1, finding 9: a <details> summary starts its own section (0.155834ms)
+✔ code review 2: a <details> twin inherits the lighter steps listed before it; a Try first line is an admin step only when it names a gate or phase (0.400541ms)
+✔ code review 2: an R3 scripted twin stays heavy even when its portal twin is lighter (0.086042ms)
+✔ code review 3: twins pair by the runbook's own read-back lines, each heavy gate inherits only its own twin's steps, and nothing after it counts (0.158292ms)
+✔ the 18 vendor-neutral lane runbooks of batch 12 are General, and each is a real runbook (0.140958ms)
+✔ the seven security lane runbooks of batch 12 are General, and each is a real runbook (0.071125ms)
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (13.347625ms)
+✔ task 7: every id is unique (5.526333ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (8.451541ms)
+✔ task 7: every row names a line that exists and holds its quoted key words (18.257709ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (6.63425ms)
+✔ task 7: every numbered answer-format section has a row (5.508417ms)
+✔ task 7: the register holds no long dash (5.089ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (430.2025ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 527.960666
+exit 0
+
+node scripts/lint/ladder-audit.js --check
+ladder-audit: 157 sections audited, the fixed scope passes
+exit 0

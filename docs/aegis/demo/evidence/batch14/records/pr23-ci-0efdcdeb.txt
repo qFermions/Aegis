@@ -1,0 +1,9 @@
+CI on PR #23 at 0efdcdeb (gh run view, read by the boss after the push):
+run 49192805434 CI at 0efdcdeb: success
+  risk-tier: success
+  detect: success
+  verify: success
+  evals: success
+run 49192805416 Release Gate at 0efdcdeb: success
+  Tests and full-tree scan (ubuntu-latest): success
+  Tests and full-tree scan (windows-latest): success

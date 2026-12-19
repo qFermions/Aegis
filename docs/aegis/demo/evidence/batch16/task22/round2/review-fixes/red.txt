@@ -50,3 +50,11 @@ The new tests before the fixes, 2026-12-19T15:29:31Z, on 27cd354e (names and fir
 ✖ the seconds a send-back added are not known when the hook did not read the last answer (340.401166ms)
 ✖ the seconds a send-back added are not known when the hook did not read the last answer (340.401166ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+== the reviewer's second look: three more tests before their fixes, 2026-12-19T15:38:41Z
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ the seconds a send-back added are not known when the hook did not read the last answer (10589.608458ms)
+  AssertionError [ERR_ASSERTION]: The check also includes the DNS records.
+✖ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (5.074625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\bonly once its password has been reset to one nobody else holds and read back\b/. Input:
+✖ an account is opened again only with a password nobody else holds (0.595584ms)

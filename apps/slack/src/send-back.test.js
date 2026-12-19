@@ -487,6 +487,10 @@ test('the seconds a send-back added are not known when the hook did not read the
   const unread = beforeResult(line('assistant', { type: 'text', text: full(RIGHT) }));
   const { result } = await turn({ answers_seq: [full(LONG), full(LONG.replace('Your printer', 'This printer'))] }, { splice: unread });
   assert.deepEqual([result.sendBack.sends >= 1, result.sendBack.seconds], [true, null]);
+  // a first answer sent back for its shape alone, with no stream to read, and a right second one the hook let go unchecked
+  const card = full(RIGHT).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const blind = (await turn({ answers_seq: [card, full(RIGHT)] }, { before: (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl')) })).result;
+  assert.deepEqual([blind.sendBack.sends, blind.sendBack.seconds], [1, null]);
 });
 
 // Breaker round 7, BA5. Wrong implementations it catches: an Ask first answer with no asker-reply block read as its own

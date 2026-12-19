@@ -1,0 +1,21 @@
+staged for commit "review-tests-2" on wip/b16-boss at parent b6d716e2:
+M	apps/slack/src/send-back.test.js
+M	docs/aegis/demo/evidence/batch16/task22/round2/review-fixes/red.txt
+M	scripts/containment-order.test.js
+M	scripts/demo/expert-rules.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/expert-rules.test.js
+    ⚠️  WARN  Line 77: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

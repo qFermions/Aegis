@@ -159,7 +159,7 @@ test('claims of a check match the reading record, or are about what the asker se
 test('claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it', () => {
   const dns = [{ tool: 'mcp__aegis-tools__net_dns', error: false }];
   const claims = ['My checks for you also covered X.', 'Our lookups today included X.', 'Aegis\'s checks took in X.', 'The app\'s searches reached X.', 'These checks cover X.', 'Those reads have also covered X.', 'All my checks extended to X.', 'The checks I ran for you covered X.',
-    'My checks did cover X.', 'All checks covered X.', 'My own quick checks on your account already covered X.', 'This check I ran covers X.', 'Some of my checks covered X.', 'It is the host: my checks covered X.', 'My checks were able to cover X.'];
+    'My checks did cover X.', 'All checks covered X.', 'My own quick checks on your account already covered X.', 'This check I ran covers X.', 'The check also includes X.', 'This lookup for you covers X.', 'The check on your account today covers X.', 'The check that ran covers X.', 'Some of my checks covered X.', 'It is the host: my checks covered X.', 'My checks were able to cover X.'];
   for (const c of claims) {
     const s = c.replace('X', 'the DNS records');
     assert.deepEqual(claimsWithoutCalls(s, []), [{ sentence: s, kinds: ['dns'] }], s);

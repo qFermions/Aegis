@@ -166,6 +166,17 @@ test('in a takeover no step waits for a later one, and the new password reaches 
   assert.match(recover, /^\d+\. \*\*Hand the new password over\b[^\n]*\bprove it is the person\b[^\n]*\bnever by email or chat\b/m);
 });
 
+// Wrong implementation it catches: a blocked account opened again with the password the attacker holds, because the block was
+// chosen instead of the reset and nothing asks for the reset before the opening (the reviewer's second look, New A).
+test('an account is opened again only with a password nobody else holds', () => {
+  const opens = read('.claude/commands/identity-compromise.md').split('\n').find((l) => /^\d+\. A blocked or suspended account is opened again\b/.test(l));
+  assert.match(opens, /\bonly once its password has been reset to one nobody else holds and read back\b/);
+  assert.match(opens, /\bOkta\b[^.]*\bthe reset with \*\*Sign out user\*\* ticked is the very next step\b/);
+  assert.match(opens, /\bEnd the account's sessions again straight after\b/);
+  const unblock = PLAYBOOKS.find((p) => p.id === 'IR-01').steps.find((l) => /^\d+\. \*\*Unblock sign-in\*\*/.test(l));
+  assert.match(unblock, /\bonly once the password has been reset \(step 2\) and read back\b/);
+});
+
 // ── A line about an attacker (breaker round 7, CO5 and CO11) ──
 // A line that names an attacker, a takeover or a triage step and ends the sessions says first how the way in is closed.
 // A cookie reset closes nothing; a line about the Okta Verify sign-in loop is about a stuck app, not an attacker.

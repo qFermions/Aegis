@@ -563,6 +563,18 @@ test('a passing pre-flight comes once, before the first turn, behind every deny 
   assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null), await ranUnder(0, '0.9999999999')], [2, 1, 0, 0]);
 });
 
+test('a limit too small for a pre-flight starts no session and leaves no earlier preflight.json', async (t) => {
+  // catches (breaker PF14): the old record removed by the pre-flight alone, so a start whose limit holds no pre-flight
+  // leaves an earlier start's "ok": true as its own
+  const s = setup(t, [TWO()]);
+  fs.mkdirSync(s.out, { recursive: true });
+  fs.writeFileSync(path.join(s.out, 'preflight.json'), '{"ok":true,"rows":[]}');
+  const session = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }) }));
+  await run.main(['--threads', s.file, '--out', s.out, '--label', 'x', '--budget-usd', '0.5', '--execute'], io(), { session: { runClaude: session }, startSlack: async () => memorySlack(), judge: s.judge });
+  assert.deepEqual(session.order, []);
+  assert.equal(fs.existsSync(path.join(s.out, 'preflight.json')), false);
+});
+
 test('the dry run names the pre-flight and starts none', async (t) => {
   // catches: a plan that leaves out a session the run starts and pays for
   const o = io();

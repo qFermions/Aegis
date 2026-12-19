@@ -1,0 +1,14 @@
+staged for commit "fixes-doc" on wip/b16-br1-claims at parent 75048bb8:
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C2-wrong-2.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/all-corpus.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/breaker-probe-after.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-demo.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-e2e.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-register.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-slack.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/fixes.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

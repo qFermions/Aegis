@@ -1,0 +1,14 @@
+Task 24, phase 2 (the reply contract in the turn), written before the first edit.
+
+Expected approach: session.js gives the session contract.js's SLACK_REQUEST in its own framing, in place of ask-aegis.js's
+REPLY_REQUEST, whose placement ("just before the aegis-desk block") contradicts it. runTurn reads the it-note block with
+itNoteOf: present, it is the IT note (app.js puts its first line above it); absent, today's IT note stays and a problem
+says so. The rest of the answer (mode line, details, aegis-desk) is kept on the draft as deskAnswer. replyChecks replaces
+the plain replyProblems call (it runs replyProblems inside; only its two d items are replaced, by contract design), and
+itNoteChecks adds f; draft.checks holds the letters, draft.problems lists each with its letter. lookupClaimProblems over
+the whole answer and the shape problems stay. fake-slack.js records at (ms) on every call; an e2e check runs outboxChecks
+on the e2e's calls and drafts.
+
+Verified means: per item a saved red run before its code and a green run after, each test naming a wrong implementation it
+catches, mutations run on the code and caught; at the head apps/slack node --test src/*.test.js and npm run e2e all pass,
+and node --test scripts/eval/thread/*.test.js passes (untouched, run as a regression check).

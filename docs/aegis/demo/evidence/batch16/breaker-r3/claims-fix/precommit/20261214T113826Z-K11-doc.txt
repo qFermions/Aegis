@@ -1,0 +1,7 @@
+staged for commit "K11-doc" on wip/b16-br3-claims at parent 718ac1fc:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11-doc.txt
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

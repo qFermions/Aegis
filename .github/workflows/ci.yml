@@ -54,6 +54,12 @@ jobs:
         # apps/slack/e2e/loopback-only.js refuses a socket to any other host; it exits 1 when any check fails.
         run: node apps/slack/e2e/e2e.js
 
+      - name: Slack launcher and review page (HTTP on 127.0.0.1)
+        # Batch 16, task 24: launch.test.js talks HTTP to the review page and the fake Slack on 127.0.0.1, so under the
+        # battery's socket tripwire it skips with that reason; this step runs it with no tripwire, by name, so it runs
+        # even if the test suite below is ever put under the tripwire. No model starts and no token is real.
+        run: node --test apps/slack/src/launch.test.js
+
       - name: Prerequisite check (PowerShell is required by the safety-gate tests)
         run: pwsh -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()'
 

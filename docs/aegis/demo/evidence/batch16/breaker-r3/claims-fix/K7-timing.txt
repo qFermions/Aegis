@@ -1,0 +1,19 @@
+# node <repo>/docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/timing.js <root>: ms for each long input of apps/slack/src/claims.test.js:347 (index 0 to 4), three runs, one process, nothing else running
+== root: base 293eb306
+0 61 4 1
+1 30 0 1
+2 93 67 63
+3 201 181 168
+4 90 77 82
+== root: K6 fd3eec70
+0 80 5 1
+1 41 2 2
+2 95 88 76
+3 291 218 156
+4 106 100 104
+== root: the K7 working tree
+0 93 6 2
+1 46 3 2
+2 118 92 77
+3 228 170 163
+4 103 100 91

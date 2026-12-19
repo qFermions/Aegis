@@ -1,0 +1,66 @@
+Wrong implementation, applied to apps/slack/src/config.js apps/slack/src/guides.js for this run only and then removed; the diff from the committed files:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index 5d1a9efb..c9844697 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -172,7 +172,7 @@ function loadConfig(file) {
+     if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+   }
+   // breaker r3 W4: each guides folder's identity as loaded; the guide search refuses a folder that is no longer it
+-  customers.forEach((c, i) => { c.guidesId = guideIds[i]; });
++  customers.forEach((c) => { c.guidesId = fs.realpathSync(c.guidesDir); });
+   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
+   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
+ }
+diff --git a/apps/slack/src/guides.js b/apps/slack/src/guides.js
+index 43f865a5..a09771c6 100644
+--- a/apps/slack/src/guides.js
++++ b/apps/slack/src/guides.js
+@@ -78,7 +78,7 @@ function guidesFor(customer) {
+       // folder, another folder moved into its place) is refused when its identity is not the one loadConfig recorded.
+       // shortcut: checked once, before the walk; a link swapped in during one search is still caught (each page's real path
+       // must sit under root), a folder moved into place during one search is not; check each folder walked if that matters.
+-      if (customer.guidesId && idOf(root) !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
++      if (customer.guidesId && root !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
+       const scored = [];
+       for (const page of pagesUnder(root)) {
+         let text;
+--- the run ---
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W4 apps/slack/src/config.test.js
+(at 3fc5b719 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the wrong implementation above applied)
+✖ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (118.544125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 684.383208
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:434:1
+✖ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (118.544125ms)
+  AssertionError [ERR_ASSERTION]: B's search quoted another customer's page, or was not refused for this reason
+  + actual - expected
+  
+  + [
+  +   "A's guides folder moved into B's place: invented page of cust-a: vpn steps"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:465:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "A's guides folder moved into B's place: invented page of cust-a: vpn steps" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte for byte from git HEAD: yes (git diff HEAD -- apps/slack/src/config.js apps/slack/src/guides.js after restoring is empty)

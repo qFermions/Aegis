@@ -1,0 +1,67 @@
+# K10 wrong implementations, each applied for its run only and then restored from a copy of the fixed file
+
+# wrong 1: only U+02BC is mapped: const APOSTROPHES = /[\u02bc]/g;
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K10' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (640.6165ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1083.567542
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:537:1
+✖ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (640.6165ms)
+  AssertionError [ERR_ASSERTION]: Weʹve reset your password.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at isDone (<repo>/apps/slack/src/contract.test.js:416:10)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:538:236)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# wrong 2: only the two curly quotes are mapped, as before the fix: const APOSTROPHES = /(?!)/g;
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K10' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (526.144083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 905.084125
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:537:1
+✖ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (526.144083ms)
+  AssertionError [ERR_ASSERTION]: Weʼve reset your password.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at isDone (<repo>/apps/slack/src/contract.test.js:416:10)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:538:236)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

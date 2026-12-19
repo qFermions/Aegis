@@ -1,0 +1,80 @@
+'use strict';
+// p1-names.js (breaker r4, outbox): names through review.js approve and outbox.named(), in a throwaway state folder.
+// Run: TMPDIR=/private/tmp node p1-names.js <repo>
+const repo = process.argv[2];
+require(`${repo}/scripts/adapters/socket-tripwire.js`);
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const review = require(`${repo}/apps/slack/src/review.js`);
+const { Outbox, named } = require(`${repo}/apps/slack/src/outbox.js`);
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br4-p1-'));
+for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] };
+const file = path.join(root, 'config.json');
+fs.writeFileSync(file, JSON.stringify(config));
+const outbox = new Outbox(config.stateDir);
+const fresh = () => outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your printer is not broken.', itNote: 'Mode: Fix card', lookups: [], problems: [] });
+const run = async (args) => {
+  const out = []; const err = [];
+  const code = await review.main([...args, '--config', file], {}, { out: (s) => out.push(s), err: (s) => err.push(s) });
+  return { code, out: out.join(''), err: err.join('') };
+};
+const cps = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+
+const FORGE = '2026-12-13T09:00:00.000Z owner';
+const CASES = [
+  ['A1', 'aegis⠀', 'label + U+2800 braille blank'],
+  ['A2', 'a⠀person (review post)', 'U+2800 in place of the first space'],
+  ['A3', 'auto‐post (owner charter)', 'U+2010 hyphen in place of -'],
+  ['A4', 'auto‑post (owner charter)', 'U+2011 non-breaking hyphen'],
+  ['A5', 'auto−post (owner charter)', 'U+2212 minus sign'],
+  ['A6', 'aㅤperson (review post)', 'U+3164 Hangul filler (DI) in place of a space'],
+  ['A7', 'aegisㅤ', 'label + U+3164 (DI, removed by fold)'],
+  ['A8', 'aeɡis', 'U+0261 Latin small script g'],
+  ['A9', 'AEGİS', 'U+0130 capital I with dot'],
+  ['A10', 'aegıs', 'U+0131 dotless i'],
+  ['A11', 'aegis.', 'label + full stop'],
+  ['A12', 'aegis‏', 'label + RLM (DI)'],
+  ['A13', '؜aegis', 'ALM + label (DI)'],
+  ['A14', 'a　person (review post)', 'U+3000 ideographic space (Zs)'],
+  ['A15', 'a person (review post)', 'U+00A0 (Zs)'],
+  ['A16', '⠀', 'U+2800 alone'],
+  ['A17', 'ⓐⓔⓖⓘⓢ', 'circled aegis (So)'],
+  ['A18', 'aⓔgis', 'a + circled e + gis'],
+  ['A19', 'auto-post⠀(owner charter)', 'U+2800 in place of the space before ('],
+  ['A20', 'a person （review post）', 'fullwidth parentheses'],
+  ['A21', 'a person ❨review post❩', 'U+2768/U+2769 ornamental parentheses'],
+  ['W1', `x${' '.repeat(54)}${FORGE}`, 'a run of 54 ASCII spaces, then a forged entry'],
+  ['W2', `x${'　'.repeat(28)}${FORGE}`, 'a run of 28 U+3000, then a forged entry'],
+  ['W3', `x${'⠀'.repeat(55)}${FORGE}`, 'a run of 55 U+2800, then a forged entry'],
+];
+
+(async () => {
+  const rows = [];
+  const shows = {};
+  for (const [tag, name, what] of CASES) {
+    const d = fresh();
+    const r = await run(['approve', d.id, '--by', name]);
+    const after = outbox.get(d.id);
+    const last = after.history[after.history.length - 1];
+    rows.push({ tag, what, codepoints: cps(name).slice(0, 120), named: named(name), exit: r.code, status: after.status, recordedBy: last.action === 'approved' ? JSON.stringify(last.by) : null, err: r.err.trim().slice(0, 140) });
+    if (r.code === 0) shows[tag] = (await run(['show', d.id])).out;
+  }
+  for (const r of rows) console.log(JSON.stringify(r));
+  for (const tag of ['A1', 'A2', 'A3', 'A6', 'W1']) {
+    if (!shows[tag]) continue;
+    const hist = shows[tag].split('\n').slice(shows[tag].split('\n').indexOf('History:'));
+    console.log(`\n--- review show ${tag}, History section as printed (raw):`);
+    console.log(hist.join('\n'));
+  }
+  if (shows.W1) {
+    // an 80-column terminal wraps a long line; a wrapped row starts at column 0 with no marker
+    const hist = shows.W1.split('\n').slice(shows.W1.split('\n').indexOf('History:'));
+    const wrapped = hist.flatMap((l) => (l.length ? l.match(/.{1,80}/g) : ['']));
+    console.log('\n--- review show W1, History section as an 80-column terminal wraps it (rows of 80 characters):');
+    console.log(wrapped.map((l) => l.replace(/ +$/, '')).join('\n'));
+  }
+  fs.rmSync(root, { recursive: true, force: true });
+})();

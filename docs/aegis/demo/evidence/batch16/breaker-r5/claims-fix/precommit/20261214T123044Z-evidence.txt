@@ -1,0 +1,12 @@
+staged for commit "evidence" on wip/b16-br3-claims at parent d92cbfbc:
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/corpus-delta.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/diff-measures.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/old-vs-new.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/patch_A.py
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/patch_B.py
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/probe-r5-rerun.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

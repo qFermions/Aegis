@@ -1,0 +1,79 @@
+# wrong implementation 1, applied for this run only and then restored: markup taken off by deleting the words it wraps
+# const unwrapped = (text) => text.replace(/([*_`])[^*_`]+\1/g, '');
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K3' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (37.807958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.749583
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:442:1
+✖ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (37.807958ms)
+  AssertionError [ERR_ASSERTION]: We _reset_ your password.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at isDone (<repo>/apps/slack/src/contract.test.js:416:10)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:443:195)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# wrong implementation 2, applied for this run only and then restored: every mark taken off, the marks of a code span that names a field too (no NAMED_CODE)
+# const unwrapped = (text) => text.replace(/[*`]+|(?<![a-z0-9])_+|_+(?![a-z0-9])/g, '');
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K3' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (44.195417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.19425
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:442:1
+✖ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (44.195417ms)
+  AssertionError [ERR_ASSERTION]: Check that the lockfile's `resolved` line names the registry you expect.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     `says a change is done ("'s resolved")`
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:445:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ `says a change is done ("'s resolved")` ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,8 @@
+staged for commit "c6-pin" on wip/b16-r2-fold at parent 02f76501:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c6-lstat-pin-green.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c6-wrong-stat.txt
+M	scripts/eval/judged/exam-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

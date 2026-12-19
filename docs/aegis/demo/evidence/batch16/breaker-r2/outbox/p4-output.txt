@@ -1,0 +1,3 @@
+exit 0 | posted 20261214T021337350Z-8a185fae: the reply in thread 1.1 of CHELPA, the IT note in CITA
+sent: CHELPA@1.1: TEXT NO PERSON APPROVED | CITA: note
+history: aegis drafted, pat approved, a person (review post) posted

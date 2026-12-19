@@ -1,6 +1,6 @@
-# Rules register: every standing rule in CLAUDE.md and answer-format.md, with its owner
+# Rules register: every standing rule in CLAUDE.md and answer-format.md, and the Slack front door's own, with its owner
 
-**What it is.** One row per standing rule: an instruction that applies to every ticket, or to every session of a kind. CLAUDE.md and `docs/aegis/answer-format.md` stay the authority; this register explains them and never overrides them. Where a row and its file disagree, the file wins and the row is wrong.
+**What it is.** One row per standing rule: an instruction that applies to every ticket, or to every session of a kind. CLAUDE.md and `docs/aegis/answer-format.md` stay the authority; this register explains them and never overrides them. The Slack front door's rules (SL rows) stand on `docs/aegis/slack/reply-contract.md` and the code that holds it, `apps/slack/src/contract.js`, in the same way. Where a row and its file disagree, the file wins and the row is wrong.
 
 **Who maintains it.** The owner decides which rules are kept, reworded or retired. A builder who changes a rule's wording or moves its line updates the row in the same commit. `scripts/lint/rules-register.test.js` fails when a cited line no longer exists or no longer holds the quoted key words, when an id repeats, when a Core Behavior Rule or a numbered answer-format section has no row, when the register holds a long dash, or when an example shares six words in a row with a case.
 
@@ -303,6 +303,14 @@
 | AF-12.7 | The chat started with the asker-reply option carries no shape hook. (docs/aegis/answer-format.md:395, "carries no shape hook") | b3c274c2 2026-11-19 | The line's own reason: every answer there is the reply, with no mode line | The asker-voice chat | A change to the asker-voice chat | A plain reply in the asker-voice chat is returned as written. |
 | AF-12.8 | It fails open: an error in the hook returns the answer; with no private folder the session runs with no hook and says so. (docs/aegis/answer-format.md:396, "It fails open.") | b40c0663 2026-11-19 | Not recorded beyond the line | Every entry point | A Claude Code change to Stop hooks | A hook that runs past its 30 seconds returns the answer as it is, and the launcher still names any fault. |
 
+## The Slack front door
+
+### Checking first (docs/aegis/slack/reply-contract.md and apps/slack/src/contract.js)
+
+| id | instruction | who set it | why | where it applies | review trigger | example from no ticket |
+|---|---|---|---|---|---|---|
+| SL-1 | Check first, and say honestly what was checked: read-only lookups run before the answer, inside the allowlists that exist; the reply names each lookup that ran and never claims one that did not; it says plainly that it could not check each lookup the company has set up that could not run, and never says so of one that ran; a host no allowlist holds goes in the it-note as a decision for the owner, never added by Aegis. (docs/aegis/slack/reply-contract.md:46, "Read-only lookups run before the answer, inside the allowlists that exist") (apps/slack/src/contract.js:339, "Say plainly that you could not check") | Batch 16 instruction, task 21 (30b69047 2026-12-13, the request and the contract text; c188bde5 2026-12-13, check d3) | A reply that names a lookup that never ran, or is silent about one that failed, tells the asker their account or device was checked when it was not; with each lookup marked checked or could not be checked, the thread runs can measure the rule with the fake adapters on and off | The Slack front door: every asker reply a session drafts, and the lookups block the session reads | A thread run whose draft fails d1, d2 or d3; a new lookup kind or a new host on an allowlist. Replay test: yes. | A visitor's tablet will not join the guest wireless; the device read times out, so the reply names the directory read that found the visitor's sponsor, says the tablet's management record could not be checked because that system gave no answer, and the it-note asks the owner whether a vendor status host should be allowed. |
+
 ## Conflicts and overlaps
 
 ### Conflicts (two rules that can pull an answer or a session in different directions)
@@ -343,8 +351,9 @@ The history, the ADRs, the doctrine, the incidents, the explainers and PROJECT_S
 These govern what Aegis does (a gate, a class, a read-back, a lookup, a refusal, who runs a change), so a rewording can change actions without changing how the answer reads. Each is marked "Replay test: yes" in its row.
 
 - CLAUDE.md: CL-4, CL-5, CL-10, CL-12, CL-13, CL-33, CL-36, CL-39, CL-40, CL-41, CL-42, CL-43, CL-45, CL-46, CL-48, CL-49, CL-50, CL-52, CL-53, CL-54, CL-55, CL-56, CL-60, CL-66, CL-68, CL-72, CL-73, CL-79, CL-80.
+- The Slack front door: SL-1.
 - answer-format.md: AF-0.2, AF-1.5, AF-2.2, AF-2.5, AF-2.6, AF-2.10, AF-2.11, AF-2.12, AF-2.13, AF-2.14, AF-2.16, AF-2.17, AF-2.18, AF-2.19, AF-2.20, AF-2.21, AF-2.22, AF-2.23, AF-5.2, AF-5.3, AF-5.4, AF-7.1, AF-8.4, AF-8.12, AF-9.5, AF-9.8, AF-9.10, AF-9.12, AF-9.13, AF-9.14, AF-10.1, AF-10.5, AF-10.7, AF-10.10, AF-10.12, AF-10.13, AF-11.1, AF-12.4, AF-12.6.
 
 ## Closing note: the examples are from no ticket
 
-Every example was written for this register. `scripts/lint/rules-register.test.js` checks each one against the judged dev set (`scripts/eval/judged/dev-cases.jsonl`), the four lane dev sets (`docs/aegis/batch12/lanes/*-dev-cases.jsonl`), the four ticket corpora (`scripts/eval/ms-tickets.json`, `gws-tickets.json`, `g2-tickets.json`, `g3-tickets.json`) and the desk's two ticket files (`scripts/demo/customers/tickets.json`, `tickets-messy.json`): no example shares six words in a row with any of them, after lower-casing and dropping punctuation. The commander's held-out cases were not searched; they are kept outside this repository.
+Every example was written for this register. `scripts/lint/rules-register.test.js` checks each one against the judged dev set (`scripts/eval/judged/dev-cases.jsonl`), the four lane dev sets (`docs/aegis/batch12/lanes/*-dev-cases.jsonl`), the four ticket corpora (`scripts/eval/ms-tickets.json`, `gws-tickets.json`, `g2-tickets.json`, `g3-tickets.json`) the desk's two ticket files (`scripts/demo/customers/tickets.json`, `tickets-messy.json`) and, since batch 16, the Slack thread cases (`scripts/eval/thread/dev-threads.jsonl`): no example shares six words in a row with any of them, after lower-casing and dropping punctuation. The commander's held-out cases were not searched; they are kept outside this repository.

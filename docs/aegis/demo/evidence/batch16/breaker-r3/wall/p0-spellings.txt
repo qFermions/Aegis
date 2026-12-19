@@ -1,0 +1,6 @@
+{"p":"<fx>/secret.txt","read":"invented-A-data","same":true,"realpath":"<fx>/secret.txt","native":"<fx>/secret.txt"}
+{"p":"/System/Volumes/Data<fx>/secret.txt","read":"invented-A-data","same":true,"realpath":"/System/Volumes/Data<fx>/secret.txt","native":"/System/Volumes/Data<fx>/secret.txt"}
+{"p":"/.vol/16777232/23492962","read":"invented-A-data","same":true,"realpath":"ERR ENOENT","native":"ERR ENOENT"}
+{"p":"/.nofollow<fx>/secret.txt","read":"invented-A-data","same":true,"realpath":"/.nofollow<fx>/secret.txt","native":"/.nofollow<fx>/secret.txt"}
+{"p":"/.resolve/1<fx>/secret.txt","read":"invented-A-data","same":true,"realpath":"ERR EINVAL","native":"ERR EINVAL"}
+{"p":"/.resolve/0<fx>/secret.txt","read":"invented-A-data","same":true,"realpath":"ERR EINVAL","native":"ERR EINVAL"}

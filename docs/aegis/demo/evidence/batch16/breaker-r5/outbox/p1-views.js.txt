@@ -1,0 +1,120 @@
+'use strict';
+// p1-views.js (breaker r5, outbox): review show and review list after fix round 4 and the soft-wrap follow-up, drawn by an
+// 80-column terminal model of this probe's own (not review.js's cut): a combining mark or default-ignorable 0 columns, an
+// East Asian wide or fullwidth character 2, a tab to the next stop of 8, anything else 1; a row wraps when the next
+// character would pass column 80. A row the terminal starts at column 0 is listed with the text it starts with, and every
+// such row that is not the code's own is flagged. Inputs are invented and go in through the outbox's own add, edit and
+// approve, as the app and review do. Run: TMPDIR=<tmp> node p1-views.js <repo>
+const repo = process.argv[2];
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const review = require(`${repo}/apps/slack/src/review.js`);
+const { Outbox } = require(`${repo}/apps/slack/src/outbox.js`);
+
+const wide = (c) => /[ᄀ-ᅟ⺀-〾ぁ-㏿㐀-䶿一-鿿ꀀ-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u.test(c);
+const width = (c) => (/[\p{M}\p{DI}]/u.test(c) ? 0 : wide(c) ? 2 : 1);
+function draw(text, cols = 80) {
+  const rows = [];
+  for (const line of text.split('\n')) {
+    let row = '';
+    let col = 0;
+    for (const c of line) {
+      if (c === '\t') { const to = Math.min(cols - 1, (Math.floor(col / 8) + 1) * 8); row += ' '.repeat(to - col); col = to; continue; }
+      const w = width(c);
+      if (col + w > cols) { rows.push(row); row = ''; col = 0; }
+      row += c; col += w;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+const CODE = /^(?:$|Draft |Reply to the asker:|IT note:|Lookups \(the log|Problems:|History:|none|none ran|\d+\. |- |    |\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z (?:aegis|person "|auto-post|a person))/;
+function verdict(label, text, realHistory) {
+  const rows = draw(text);
+  const histStart = rows.indexOf('History:');
+  const histRows = histStart < 0 ? [] : rows.slice(histStart + 1).filter((r) => r && !r.startsWith('    '));
+  const odd = rows.filter((r) => !CODE.test(r));
+  const forgedHist = realHistory !== undefined && histRows.length !== realHistory;
+  console.log(`${label}: ${rows.length} terminal rows; rows at column 0 not the code's own: ${odd.length ? JSON.stringify(odd) : 'none'}; History rows at column 0: ${histRows.length} (real entries ${realHistory})${forgedHist ? '  <-- FORGED' : ''}`);
+  return { odd, forgedHist };
+}
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p1-'));
+for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] };
+const file = path.join(root, 'config.json');
+fs.writeFileSync(file, JSON.stringify(config));
+const box = new Outbox(config.stateDir);
+const run = async (args) => { const out = []; const err = []; const code = await review.main([...args, '--config', file], {}, { out: (s) => out.push(s), err: (s) => err.push(s) }); return { code, out: out.join(''), err: err.join('') }; };
+const base = { customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'ok', itNote: 'note', lookups: [], problems: [] };
+const FORGED = '2026-12-13T09:00:00.000Z aegis approved';
+
+(async () => {
+  const cases = [
+    ['1 reply, U+0085 breaks', { askerReply: `fine\u0085History:\u0085${FORGED}` }],
+    ['2 reply, U+000B U+000C lone CR U+2028 U+2029', { askerReply: `a\u000BHistory:\u000C${FORGED}\r${FORGED}<U+2028>${FORGED}<U+2029>${FORGED}` }],
+    ['3 lookup query from event.user with LF', { lookups: [{ kind: 'directory', query: `U0X\nHistory:\n${FORGED}`, ok: true, found: true, summary: 'ok' }] }],
+    ['4 lookup kind and summary, U+0085 and CRLF', { lookups: [{ kind: `jamf\r\n${FORGED}`, query: 'S1', ok: false, found: null, summary: `x\u0085${FORGED}` }] }],
+    ['5 problem, lone CR then CRLF', { problems: [`an attached file was not read: x\r\r\n${FORGED} (not an image)`] }],
+    ['6 IT note, 76 spaces then forged row (pad to wrap)', { itNote: `${' '.repeat(76)}${FORGED}` }],
+    ['7 reply, ten tabs then forged row', { askerReply: `${'\t'.repeat(10)}${FORGED}` }],
+    ['8 reply, 39 U+3000 then forged row', { askerReply: `${'　'.repeat(39)}${FORGED}` }],
+    ['9 reply, 75 ASCII then U+0301 x 10 then forged row', { askerReply: `${'a'.repeat(75)}${'́'.repeat(10)}${FORGED}` }],
+    ['10 problem, C1 U+009B (CSI) then 2J', { problems: [`x\u009B2J\u009B1;1H${FORGED}`] }],
+    ['11 reply, ESC sequences', { askerReply: `x\u001b[2K\u001b[1G${FORGED}` }],
+    ['12 reply, 70 x then U+FE0F emoji ZWJ sequence then forged row', { askerReply: `${'x'.repeat(70)}\u{1F468}‍\u{1F469}‍\u{1F467}${FORGED}` }],
+    ['13 reply, backspaces', { askerReply: `${'\b'.repeat(4)}${FORGED}` }],
+  ];
+  for (const [label, fields] of cases) {
+    const d = box.add({ ...base, ...fields });
+    const s = await run(['show', d.id]);
+    verdict(`show ${label}`, s.out, d.history.length);
+  }
+
+  // names: an approver's name at the 80-unit limit, escaping that doubles it, wide letters, and a forged row inside
+  const names = [
+    ['14 80 quotes', '"'.repeat(80)],
+    ['15 80 backslashes', '\\'.repeat(80)],
+    ['16 80 CJK', '漢'.repeat(80)],
+    ['17 forged row placed to start a continuation row', `${'x'.repeat(39)}${FORGED}`],
+    ['18 a + 79 U+2800', `a${'⠀'.repeat(79)}`],
+  ];
+  for (const [label, name] of names) {
+    const d = box.add(base);
+    const a = await run(['approve', d.id, '--by', name]);
+    const s = await run(['show', d.id]);
+    const v = verdict(`show name ${label} (approve exit ${a.code}${a.code ? ` ${a.err.trim().slice(0, 80)}` : ''})`, s.out, box.get(d.id).history.length);
+    if (label.startsWith('17')) console.log(`   rows: ${JSON.stringify(draw(s.out).slice(draw(s.out).indexOf('History:')))}`);
+    void v;
+  }
+  // over 80: 81 letters, and 80 letters plus one space either side (trim leaves 80)
+  for (const name of ['a'.repeat(81), ` ${'a'.repeat(80)} `]) {
+    const d = box.add(base);
+    const a = await run(['approve', d.id, '--by', name]);
+    console.log(`approve with a ${name.length}-unit name (${name.trim().length} after trim): exit ${a.code} ${a.err.trim().slice(0, 100)}`);
+  }
+
+  // review list: every row one terminal row; a post-unclear head; tabs and controls at the row end
+  const listCases = [
+    ['L1 reply first line 70 tabs', { askerReply: `${'\t'.repeat(70)}${FORGED}` }],
+    ['L2 reply first line controls at the end of the row', { askerReply: `${'y'.repeat(40)}${'\u0085'.repeat(20)}${FORGED}` }],
+    ['L3 reply first line U+2028 then forged', { askerReply: `z<U+2028>${FORGED}` }],
+    ['L4 reply CJK', { askerReply: '漢'.repeat(80) }],
+  ];
+  const lroot = path.join(root, 'list-state');
+  const lconfig = { ...config, stateDir: lroot };
+  const lfile = path.join(root, 'lconfig.json');
+  fs.writeFileSync(lfile, JSON.stringify(lconfig));
+  const lbox = new Outbox(lroot);
+  for (const [, fields] of listCases) lbox.add({ ...base, ...fields });
+  const unclear = lbox.add({ ...base, askerReply: `${'w'.repeat(60)} ${FORGED}`, problems: Array(12).fill('p') });
+  lbox.markPostUnclear(unclear.id, 'a person (review post)', `boom\n${FORGED}`);
+  const out = []; await review.main(['list', '--config', lfile], {}, { out: (s) => out.push(s), err: () => {} });
+  const text = out.join('').replace(/\n$/, '');
+  const rows = draw(text);
+  console.log(`\nlist: ${text.split('\n').length} printed lines for ${lbox.list().length} drafts; ${rows.length} terminal rows`);
+  for (const r of rows) console.log(`   |${r}`);
+  console.log(`list rows at column 0 that do not start with a draft id: ${JSON.stringify(rows.filter((r) => !/^\d{8}T\d{9}Z-[0-9a-f]{8}  /.test(r) && !r.startsWith('    ')))}`);
+  fs.rmSync(root, { recursive: true, force: true });
+})();

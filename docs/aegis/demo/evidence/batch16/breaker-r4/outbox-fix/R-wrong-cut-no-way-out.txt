@@ -1,0 +1,92 @@
+wrong implementation R-cut-no-way-out: review clear refuses any lock a change made, the lock of a cut change included
+the test it is named in: review.test.js "a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft"
+applied by hand on top of e67a3ca4, never committed; restored afterward
+before: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+wrong: sha256 612f367aba8721bff583c3da32277e2d2156f2f3697d46ca0069ded76800d044 apps/slack/src/outbox.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index a2a7b54b..6d98df26 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -194,7 +194,7 @@ class Outbox {
+     if (d && !d.postUnclear && !fs.existsSync(this.lockFile(id))) throw new OutboxError(`draft ${id} has no failed or cut post to clear`);
+     const running = d && !d.postUnclear ? this.postingProcess(id) : null;
+     const changeHeld = this.heldByChange(id);
+-    if (running && changeHeld) throw new OutboxError(changeHeld);
++    if (changeHeld) throw new OutboxError(changeHeld);
+     if (running) throw new OutboxError(`draft ${id} is being posted now by process ${running}: wait for that post to end; it marks the draft posted, or post unclear. If process ${running} is the Slack app and it logged this draft as held, stop the app first`);
+     const cleared = this.change(id, ['draft', 'approved'], (x) => { delete x.postUnclear; return { by: name, action: changeHeld ? 'cleared the lock of a cut change' : 'cleared after a look in the thread' }; });
+     fs.rmSync(this.lockFile(id), { force: true });
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/outbox.test.js
+✔ add makes a draft with its first history entry; get and list read it back (5.813625ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (7.678667ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (7.704042ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (3.117875ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (2.454083ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (1.641833ms)
+✔ a real name in any script approves, and the history keeps it trimmed (8.991625ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (1.300458ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (68.453291ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (3.062333ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (6.715041ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (6.368125ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (98.955375ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (5.378125ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (1.691209ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (49.110792ms)
+✔ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (1.950666ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (94.556292ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (68.729833ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (125.117417ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (39.863833ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (192.4115ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (906.770208ms)
+✔ a post that fails with a bare value names that value, never undefined (81.595ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (218.612083ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (12.836833ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (95.434125ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (91.37575ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (21.129709ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (128.59825ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (55.14025ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (46.355125ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (3.033625ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (4.135084ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (8.23275ms)
+✔ review approve names the problems on one line, with each control written visibly (78.643375ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (194.502167ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (491.427958ms)
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (164.752542ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 38
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3727.814125
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:592:1
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (164.752542ms)
+  AssertionError [ERR_ASSERTION]: review: draft 20261214T105003578Z-03a254cd is held by a person's change that was cut before it ended: look at it with review show 20261214T105003578Z-03a254cd, then run review clear 20261214T105003578Z-03a254cd --by <name> and try again
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:612:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+$ git diff --quiet: exit 0 (restored)

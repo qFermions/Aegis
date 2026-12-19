@@ -350,3 +350,60 @@ test('long runs of spaces, tabs, separators or repeated words are judged in well
     assert.ok(Date.now() - started < 1000, `${text.length} characters took ${Date.now() - started} ms`);
   }
 });
+
+// Catches: a not-found check that copies the rest of the sentence once per no-word and builds every match before it
+// stops (K7b as merged); one that reads the matches lazily but each object to the sentence's end, which stays quadratic
+// when no match is of a record (the not-found rows); and the joined-lines pass checking membership with Array.includes
+// (the lines row, run first, as the rows after it leave it faster). CPU time, so a sleep cannot stop the clock, but it
+// still grows on a busy machine: see K7c-timing.txt for the margins measured idle and busy. The includes check in
+// contract.js has no row: its time does not grow steadily (0.6 to 1.7 s against 0.2 to 0.8 s with a Set, 10k to 40k lines).
+test('breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square', () => {
+  const { replyChecks } = require('./contract.js');
+  const jamfNothing = [{ kind: 'jamf', ok: true, found: false, summary: 'no computer matched' }];
+  const lines = Array.from({ length: 100000 }, (_, i) => `Line ${i} is here.`).join('\n');
+  const rows = [
+    ['100,000 distinct lines', 6000, () => lookupClaimProblems(lines, [])],
+    ["' could not find it' x15000", 3000, () => replyChecks('Jamf shows your Mac' + ' could not find it'.repeat(15000) + '.', { log: jamfNothing })],
+    ["' not found' x30000", 3000, () => replyChecks('Jamf shows your Mac' + ' not found'.repeat(30000) + '.', { log: jamfNothing })],
+  ];
+  const times = rows.map(([name, limit, run]) => { const start = process.cpuUsage(); run(); const u = process.cpuUsage(start); return [name, limit, (u.user + u.system) / 1000]; });
+  assert.ok(times.every(([, limit, ms]) => ms < limit), times.map(([name, limit, ms]) => `${name}: ${Math.round(ms)} ms of CPU (limit ${limit})`).join('; '));
+});
+
+// ── batch 16, breaker round 1: phrasings that passed every check ────────────────────────────────
+// Catches: the contractions and "never" read for anyone's account, so a check to come on another person's account fails
+// ("Stop if there is a hold, the manager's account isn't Active, ...", as a recorded answer has it; a bare "Stop if the
+// manager's account ..." would not catch it, as the condition word opens that clause); and the old pattern, which reads
+// only is, was and has been with not, now or still, so every phrasing in the first list passes.
+test('breaker r1 C3: the asker\'s account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another\'s account pass', () => {
+  for (const s of ['Your account isn\'t locked.', 'Your account\'s active.', 'Your password hasn\'t expired.', 'Your account was never locked.', 'You aren\'t locked out.']) {
+    assert.ok(fails(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+    assert.match(lookupClaimProblems(s, DIRECTORY)[0], /account-state/);
+  }
+  for (const s of ['If your account isn\'t locked, the next step is the printer queue.', 'You get locked out after five failed sign-ins.', 'Stop if there is a hold, the manager\'s account isn\'t Active, or the transfer fails.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+});
+
+// Catches: the team read as a reader only after "the" ("the team checked"), so "Our team checked Jamf" passes; and the
+// old list, which names IT, Jamf, Fleet, the help or service desk and support but no bare team, so both phrasings pass.
+test('breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes', () => {
+  for (const [s, kind] of [['The team checked Fleet and your laptop is fine.', 'fleet'], ['Our team checked Jamf for your laptop.', 'jamf']]) {
+    const reasons = lookupClaimProblems(s, DIRECTORY);
+    assert.equal(reasons.length, 1, `${s}: ${reasons.join(' | ')}`);
+    assert.match(reasons[0], new RegExp(`states a ${kind} read`), s);
+  }
+  for (const s of ['The team will check Fleet for your laptop.', 'The team that runs Fleet picks this up next.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+});
+
+// Found in this round's own review, not by the breaker. Catches: "'s" and "has" read before any state word, as the first
+// C3 fix did, so a possessive ("Your account's active sessions ...") or "has" with an adjective ("Your account has active
+// sessions ...") fails as an account-state claim.
+test('breaker r1 C3: a possessive "account\'s", or "has" before an adjective, names no state and passes; "account\'s" ending in a state and "hasn\'t been" fail', () => {
+  for (const s of ['Your account\'s active sessions can be signed out from the My Sign-ins page.', 'Your account\'s locked-out status clears after 15 minutes.', 'Your account has active sessions on two phones.']) {
+    assert.ok(passes(s, DIRECTORY), `${s}: ${lookupClaimProblems(s, DIRECTORY).join(' | ')}`);
+  }
+  for (const s of ['Your account\'s not locked, so sign in again.', 'Your account hasn\'t been disabled.']) assert.ok(fails(s, DIRECTORY), s);
+});

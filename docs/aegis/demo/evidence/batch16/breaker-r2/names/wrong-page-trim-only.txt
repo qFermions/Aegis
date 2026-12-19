@@ -1,0 +1,75 @@
+WRONG IMPLEMENTATION: page.js nameOf checks only that the trimmed name is not empty (outbox.js fixed). Expected: the page test fails: an invisible name gets the outbox's 409, not the page's 400 and its own message.
+worktree <home>/Code/Aegis/.claude/worktrees/b16-br2-names, branch wip/b16-br2-names, HEAD 20e4886a, 2026-12-14T02:21:17Z, node v24.21.0
+$ TMPDIR=<tmp> node --test apps/slack/src/charter.test.js apps/slack/src/outbox.test.js apps/slack/src/launch.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (0.507541ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (1.78375ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (1.313167ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.446042ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (0.87875ms)
+✔ refused: a workspace that is not one Slack team id (3.643917ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (0.547209ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (0.513208ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (2.3785ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (1.279125ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (179.956542ms)
+✖ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (125.350417ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (31.48775ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (10.012875ms)
+✔ the launcher's options, its state folder and the browser it opens (2.592208ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (35.025375ms)
+✔ add makes a draft with its first history entry; get and list read it back (1.823209ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (1.739709ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (1.324792ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (0.852ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (1.035666ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (0.770375ms)
+✔ a real name in any script approves, and the history keeps it trimmed (2.927209ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.333375
+
+✖ failing tests:
+
+test at apps/slack/src/launch.test.js:163:1
+✖ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (125.350417ms)
+  AssertionError [ERR_ASSERTION]: approve by code points [200b]
+  + actual - expected
+  
+    [
+  +   409,
+  +   false
+  -   400,
+  -   true
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-names/apps/slack/src/launch.test.js:200:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 409, false ],
+    expected: [ 400, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+--- the wrong implementation, as applied (git diff against the fix at HEAD) ---
+diff --git a/apps/slack/src/page.js b/apps/slack/src/page.js
+index e5ea87ff..aa0df8a7 100644
+--- a/apps/slack/src/page.js
++++ b/apps/slack/src/page.js
+@@ -213,7 +213,7 @@ function draftOf(ctx, id) {
+ }
+ function nameOf(form) {
+   const by = String(form.get('by') || '').trim();
+-  if (!named(by)) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
++  if (!by) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
+   return by;
+ }
+ 

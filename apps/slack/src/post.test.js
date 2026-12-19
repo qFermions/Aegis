@@ -16,7 +16,7 @@ const { fakePoster, charterRoot } = require('./fakes.js');
 
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
-const root = (allowed) => { const d = charterRoot(allowed); made.push(d); return d; };
+const root = (allowed, workspace) => { const d = charterRoot(allowed, workspace); made.push(d); return d; };
 
 const CUSTOMER = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA' };
 const draft = (fields = {}) => ({ id: '20261120T000000000Z-0000abcd', customerId: 'cust-a', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your mailbox is fine.', itNote: 'Mode: Fix card\n## Fix', problems: [], status: 'approved', ...fields });
@@ -59,6 +59,28 @@ test('auto: refused with the charter false or missing, and for a draft with prob
   const result = await postDraft(draft({ status: 'draft' }), poster, CUSTOMER, { auto: true, repoRoot: root(true) });
   assert.equal(result.auto, true);
   assert.equal(poster.calls.length, 2);
+});
+
+// Batch 16, task 26. Wrong implementation it catches: a post-time check that compares the charter's workspace with the
+// wrong field (the customer id, a channel) or asks about no team, so the one workspace the owner named can never
+// auto-post.
+test('auto: a draft with no problems, of a customer whose team is the charter\'s workspace, is posted with no approval', async () => {
+  const poster = fakePoster();
+  const result = await postDraft(draft({ status: 'draft' }), poster, CUSTOMER, { auto: true, repoRoot: root(true, CUSTOMER.teamId) });
+  assert.equal(result.auto, true);
+  assert.deepEqual(poster.calls[0], { channel: 'C0HELPA', thread_ts: '1700000000.000100', text: 'Your mailbox is fine.' });
+  assert.equal(poster.calls[1].channel, 'C0ITA');
+  assert.equal(poster.calls.length, 2);
+});
+
+// Batch 16, task 26. Wrong implementation it catches: the scope checked only when the app starts and not at post time
+// (the batch 15 postDraft), so a draft of a customer in another workspace, posted by a caller that skips the start check
+// or after the charter changed, goes out with no person's approval.
+test('auto: a draft of a customer in another team is refused at post time, and nothing is posted', async () => {
+  const other = { id: 'cust-b', teamId: 'T0BBBB2', helpChannels: ['C0HELPB'], itChannel: 'C0ITB' };
+  const poster = fakePoster();
+  await assert.rejects(postDraft(draft({ status: 'draft', customerId: 'cust-b', channel: 'C0HELPB' }), poster, other, { auto: true, repoRoot: root(true, CUSTOMER.teamId) }), (e) => e instanceof AutoPostRefused && /workspace/.test(e.message));
+  assert.equal(poster.calls.length, 0);
 });
 
 // Wrong implementation it catches: no tenant check at posting, so a draft of customer A is posted with customer B's client

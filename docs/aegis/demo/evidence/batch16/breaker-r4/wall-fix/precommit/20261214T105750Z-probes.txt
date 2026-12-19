@@ -1,0 +1,17 @@
+staged for commit "probes" on wip/b16-r4-wall at parent a3a1e8f7:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p1-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p1v-deny-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p1v-no-ohm.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p2-load.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p3-afterload.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p3b-lookups.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p3bv-caught.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p4-fold.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p5-controls.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p5b-controls.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/p6-var-spelling.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/probes/probe-sources.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

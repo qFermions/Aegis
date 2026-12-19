@@ -1,0 +1,9 @@
+staged for commit "t18-q1-q3" on wip/b16-contract at parent d51c5ff4:
+A	docs/aegis/demo/evidence/batch16/task18/batch15-replies.txt
+A	docs/aegis/demo/evidence/batch16/task18/make-evidence.js
+A	docs/aegis/demo/evidence/batch16/task18/q1-placement.txt
+A	docs/aegis/demo/evidence/batch16/task18/q3-claims.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

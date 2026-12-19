@@ -1,0 +1,40 @@
+(A) review approve <id> --by <name>, run as a command
+  tatweel U+0640 [U+0640]: exit 0; "approved 20261214T055657034Z-952ce66c by ـ"; status approved; last history by [U+0640]
+  nko lajanyalan U+07FA [U+07FA]: exit 0; "approved 20261214T055657153Z-ffe1d4f0 by ߺ"; status approved; last history by [U+07FA]
+  modifier letter triangular colon U+02D0 [U+02D0]: exit 0; "approved 20261214T055657218Z-c8ea0556 by ː"; status approved; last history by [U+02D0]
+  katakana prolonged mark U+30FC [U+30FC]: exit 0; "approved 20261214T055657274Z-decaa199 by ー"; status approved; last history by [U+30FC]
+  the outbox actor aegis [U+0061 U+0065 U+0067 U+0069 U+0073]: exit 0; "approved 20261214T055657321Z-18f89d38 by aegis"; status approved; last history by [U+0061 U+0065 U+0067 U+0069 U+0073]
+  the auto-post actor [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]: exit 0; "approved 20261214T055657366Z-f16a713a by auto-post (owner charter)"; status approved; last history by [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]
+  the review post actor [U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U+0070 U+006F U+0073 U+0074 U+0029]: exit 0; "approved 20261214T055657421Z-98b02131 by a person (review post)"; status approved; last history by [U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U+0070 U+006F U+0073 U+0074 U+0029]
+  the word null [U+006E U+0075 U+006C U+006C]: exit 0; "approved 20261214T055657460Z-fae03c1f by null"; status approved; last history by [U+006E U+0075 U+006C U+006C]
+  N/A [U+004E U+002F U+0041]: exit 0; "approved 20261214T055657498Z-d527d938 by N/A"; status approved; last history by [U+004E U+002F U+0041]
+  a forged history line [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]: exit 0; "approved 20261214T055657536Z-5e36fa28 by tech-1\n2026-12-13T09:00:00.000Z owner approved"; status approved; last history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]
+  RLO + nimda [U+202E U+006E U+0069 U+006D U+0064 U+0061]: exit 0; "approved 20261214T055657571Z-cc781633 by ‮nimda"; status approved; last history by [U+202E U+006E U+0069 U+006D U+0064 U+0061]
+  control: tech-1 BEL ESC[2K [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+0007 U+001B U+005B U+0032 U+004B]: exit 0; "approved 20261214T055657609Z-bf4586c5 by tech-1\u0007\u001b[2K"; status approved; last history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+0007 U+001B U+005B U+0032 U+004B]
+  a person: tech-1 [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]: exit 0; "approved 20261214T055657646Z-f351e536 by tech-1"; status approved; last history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031]
+(B) review reject, edit and clear with --by aegis (the outbox's own actor)
+  reject: exit 0; history [["aegis","drafted"],["aegis","rejected"]]
+  edit: exit 0; history [["aegis","drafted"],["aegis","edited"]]
+  clear: exit 0; history [["aegis","drafted"],["tech-1","approved"],["a person (review post)","post unclear"],["auto-post (owner charter)","cleared after a look in the thread"]]
+(C) review show of a draft approved by the forged-line name: what a reader of the history sees
+    | 
+    | 2026-12-14T05:56:57.803Z aegis drafted
+    | 2026-12-14T05:56:57.803Z tech-1
+    | 2026-12-13T09:00:00.000Z owner approved approved
+    | 
+(C2) the same draft: the history really holds
+    [["aegis","drafted"],["tech-1\n2026-12-13T09:00:00.000Z owner approved","approved"]]
+(D) autoPostAllowed, owner_allowed true, decided_on 2026-11-20, workspace T0AAAA1, asked about T0AAAA1
+  decided_by tatweel U+0640: allowed true; reason "the owner allowed auto-posting (ـ, 2026-11-20)"
+  decided_by nko lajanyalan U+07FA: allowed true; reason "the owner allowed auto-posting (ߺ, 2026-11-20)"
+  decided_by modifier letter triangular colon U+02D0: allowed true; reason "the owner allowed auto-posting (ː, 2026-11-20)"
+  decided_by katakana prolonged mark U+30FC: allowed true; reason "the owner allowed auto-posting (ー, 2026-11-20)"
+  decided_by the outbox actor aegis: allowed true; reason "the owner allowed auto-posting (aegis, 2026-11-20)"
+  decided_by the auto-post actor: allowed true; reason "the owner allowed auto-posting (auto-post (owner charter), 2026-11-20)"
+  decided_by the review post actor: allowed true; reason "the owner allowed auto-posting (a person (review post), 2026-11-20)"
+  decided_by the word null: allowed true; reason "the owner allowed auto-posting (null, 2026-11-20)"
+  decided_by N/A: allowed true; reason "the owner allowed auto-posting (N/A, 2026-11-20)"
+  decided_by a forged history line: allowed true; reason "the owner allowed auto-posting (tech-1\n2026-12-13T09:00:00.000Z owner approved, 2026-11-20)"
+  decided_by RLO + nimda: allowed true; reason "the owner allowed auto-posting (‮nimda, 2026-11-20)"
+  decided_by control: tech-1 BEL ESC[2K: allowed true; reason "the owner allowed auto-posting (tech-1\u0007\u001b[2K, 2026-11-20)"
+  decided_by a person: tech-1: allowed true; reason "the owner allowed auto-posting (tech-1, 2026-11-20)"

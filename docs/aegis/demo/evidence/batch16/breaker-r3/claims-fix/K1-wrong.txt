@@ -1,0 +1,45 @@
+# wrong implementation, applied for this run only and then restored: the adverb slot takes every -ly word, hedges and habits too
+# ADVERBS = (?:(?:also|just|now|already|all|since|then|finally|[a-z]+ly) )*
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K1' apps/slack/src/contract.test.js
+✖ (other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass (43.647667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.133375
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:422:1
+✖ (other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass (43.647667ms)
+  AssertionError [ERR_ASSERTION]: Your password has probably been reset by the sync, so try the new one.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     'says a change is done ("has probably been reset")'
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:425:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ 'says a change is done ("has probably been reset")' ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

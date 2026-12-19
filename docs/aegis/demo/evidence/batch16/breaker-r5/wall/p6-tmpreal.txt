@@ -1,0 +1,2 @@
+TMPDIR a link to a folder named with glob [1]: throws: a deny rule cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): <S>/fx6-DZwKBC/real[1]
+TMPDIR a link to a folder named with Ohm sign: throws: a deny rule cannot hold this path (its letters have more than one Unicode spelling: it is not already in both NFC and NFD, and the Mac opens every mix of them): <S>/fx6-DZwKBC/realΩ

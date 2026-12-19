@@ -1,0 +1,24 @@
+// Probe: insideOnDisk (allowing) never joins a pair the old foldCase compare did not join.
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const R = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const P = require(R + '/scripts/eval/judged/paths.js');
+const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sr2p3-')));
+const mk = (p) => fs.mkdirSync(p, { recursive: true });
+mk(path.join(base, 'Repo/sub')); mk(path.join(base, 'ıdir/x')); mk(path.join(base, 'Café/x'));
+try { mk(path.join(base, 'idir')); } catch {}
+fs.symlinkSync(path.join(base, 'Repo'), path.join(base, 'link'));
+const nfd = 'Café';
+const children = ['Repo', 'repo', 'REPO/sub', 'Repo/sub', 'repo/SUB/none', 'idir', 'IDIR/x', 'ıdir/x', 'ıdir', `${nfd}/x`, 'Café/x', 'link/sub', 'LINK/sub', 'nope/x', 'Nope', 'Repo/../idir', 'Repox', 'repo2'].map((c) => path.join(base, c));
+const parents = ['Repo', 'repo', 'idir', 'ıdir', 'IDIR', 'Café', nfd, 'link', 'Link', 'nope', '.'].map((c) => path.join(base, c));
+children.push('/System/Volumes/Data' + path.join(base, 'Repo/sub'), '/', '/Users');
+parents.push('/System/Volumes/Data' + path.join(base, 'Repo'), '/');
+let pairs = 0, widened = 0, narrowed = 0;
+for (const c of children) for (const p of parents) {
+  pairs++;
+  const old = P.isInside(P.foldCase(path.resolve(c)), P.foldCase(path.resolve(p)));
+  const neu = P.insideOnDisk(c, p);
+  if (neu && !old) { widened++; console.log('WIDENED', c, '<', p); }
+  if (old && !neu) { narrowed++; console.log('narrowed', JSON.stringify(c), '<', JSON.stringify(p)); }
+}
+console.log(`pairs ${pairs} widened ${widened} narrowed ${narrowed}`);
+fs.rmSync(base, { recursive: true, force: true });

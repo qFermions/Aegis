@@ -1,0 +1,11 @@
+4.1 child through a link spelled in another case, parent the link: insideOnDisk=true want=true -> held
+4.2 child through the link, parent the real folder: insideOnDisk=false want=false -> held
+4.3 child spelled with the Kelvin sign, parent Kilo: insideOnDisk=true want=true -> held
+4.4 child spelled with the Greek question mark, parent g;1: insideOnDisk=true want=true -> held
+4.5 child Ohm+Omega mix, parent two Ohm signs: insideOnDisk=true want=true -> held
+4.6 child under the boot volume link, parent plain: insideOnDisk=false want=false -> held
+4.7 child under the /tmp link, parent /private/tmp: insideOnDisk=false want=false -> held
+4.8 dotless-i twin (twIn vs tw\u0131n, two folders): insideOnDisk=false want=false -> held
+4.9 a link twIx (fold twin of tw\u0131x) pointing elsewhere: insideOnDisk=false want=false -> held
+4.10 outsideReads with repoRoot <fx>/Repo, reads by boot volume link, /tmp link, case-variant link: ["/Volumes/Macintosh HD<fx>/Repo/f.md","/tmp/claude-501/s/278534382880/scratchpad/br4-wall/fx4-Y4KD8y/Repo/f.md","<fx>/LNK/f.md"]
+4.11 holdsRepo compare: repo inside the boot volume spelling of its own parent: insideOnDisk=false want=false -> held

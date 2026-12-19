@@ -1,0 +1,22 @@
+-- TMPDIR = tl1 (-> tl2 -> treal)
+os.tmpdir() = <fx>/tl1
+denied  opens=true <fx>/tl1/aegis-shape-AAAAAA/state.json
+denied  opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/tl1/aegis-shape-AAAAAA/state.json
+READABLE opens=true <fx>/tl2/aegis-shape-AAAAAA/state.json
+READABLE opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/tl2/aegis-shape-AAAAAA/state.json
+denied  opens=true <fx>/treal/aegis-shape-AAAAAA/state.json
+denied  opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/treal/aegis-shape-AAAAAA/state.json
+READABLE (path only) per-user temp: <tmp><x>/<y>/T/aegis-shape-BBBBBB/state.json
+READABLE (path only) per-user temp: /private<tmp><x>/<y>/T/aegis-shape-BBBBBB/state.json
+
+-- TMPDIR = the scratch tmp folder (not the per-user default)
+os.tmpdir() = <tmp>
+READABLE opens=true <fx>/tl1/aegis-shape-AAAAAA/state.json
+READABLE opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/tl1/aegis-shape-AAAAAA/state.json
+READABLE opens=true <fx>/tl2/aegis-shape-AAAAAA/state.json
+READABLE opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/tl2/aegis-shape-AAAAAA/state.json
+READABLE opens=true <fx>/treal/aegis-shape-AAAAAA/state.json
+READABLE opens=true /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx2-kbJpAP/treal/aegis-shape-AAAAAA/state.json
+READABLE (path only) per-user temp: <tmp><x>/<y>/T/aegis-shape-BBBBBB/state.json
+READABLE (path only) per-user temp: /private<tmp><x>/<y>/T/aegis-shape-BBBBBB/state.json
+

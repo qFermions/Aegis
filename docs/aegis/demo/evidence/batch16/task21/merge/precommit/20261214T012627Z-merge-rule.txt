@@ -1,0 +1,38 @@
+staged for commit "merge-rule" on wip/b16-boss at parent 3828de3e:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/lookups.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+M	apps/slack/src/simulated.test.js
+A	docs/aegis/demo/evidence/batch16/task21/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task21/baseline-suite.txt
+A	docs/aegis/demo/evidence/batch16/task21/final-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task21/final-suite.txt
+A	docs/aegis/demo/evidence/batch16/task21/green-d3.txt
+A	docs/aegis/demo/evidence/batch16/task21/green-item2.txt
+A	docs/aegis/demo/evidence/batch16/task21/green-register.txt
+A	docs/aegis/demo/evidence/batch16/task21/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task21/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T002245Z-red-tests.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T011945Z-item2.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T011959Z-red-d3.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T012100Z-red-d3-asker.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T012119Z-d3.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T012225Z-red-register.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T012313Z-register.txt
+A	docs/aegis/demo/evidence/batch16/task21/precommit/20261214T012348Z-final.txt
+A	docs/aegis/demo/evidence/batch16/task21/probes.txt
+A	docs/aegis/demo/evidence/batch16/task21/red-d3-asker.txt
+A	docs/aegis/demo/evidence/batch16/task21/red-d3.txt
+A	docs/aegis/demo/evidence/batch16/task21/red-register.txt
+A	docs/aegis/demo/evidence/batch16/task21/red.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+M	scripts/lint/rules-register.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

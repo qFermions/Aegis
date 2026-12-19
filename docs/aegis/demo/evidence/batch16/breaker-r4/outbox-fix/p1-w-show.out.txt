@@ -1,0 +1,27 @@
+extra check on the fix at bcbc8bd5: the breaker's W2 name, which the fix takes, and two names of at most 80 characters that reach column 80 before a forged time (the W cases p1 prints nothing for once W1 is refused). Raw control characters in the output are written as <U+XXXX>; paths masked.
+$ TMPDIR=<tmp> node w2-show.js <repo>
+--- W2 (59 characters), approve exit 0; History as printed:
+2026-12-14T11:04:26.492Z aegis drafted
+2026-12-14T11:04:26.505Z person "x 2026-12-13T09:00:00.000Z owner" approved
+--- W2, as an 80-column terminal wraps it:
+2026-12-14T11:04:26.492Z aegis drafted
+2026-12-14T11:04:26.505Z person "x 2026-12-13T09:00:00.000Z owner" approved
+--- X46 (77 characters), approve exit 0; History as printed:
+2026-12-14T11:04:26.518Z aegis drafted
+2026-12-14T11:04:26.524Z person "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+     2026-12-13T09:00:00.000Z owner" approved
+--- X46, as an 80-column terminal wraps it:
+2026-12-14T11:04:26.518Z aegis drafted
+2026-12-14T11:04:26.524Z person "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+     2026-12-13T09:00:00.000Z owner" approved
+--- B47 (77 characters), approve exit 0; History as printed:
+2026-12-14T11:04:26.530Z aegis drafted
+2026-12-14T11:04:26.535Z person "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀2026-12-13T09:00:00.000Z ow
+    ner" approved
+--- B47, as an 80-column terminal wraps it:
+2026-12-14T11:04:26.530Z aegis drafted
+2026-12-14T11:04:26.535Z person "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀2026-12-13T09:00:00.000Z ow
+    ner" approved
+exit 0

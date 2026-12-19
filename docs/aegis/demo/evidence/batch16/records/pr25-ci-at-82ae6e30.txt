@@ -1,0 +1,12 @@
+gh pr checks 25 at head 82ae6e30b9c1a6fa6f5012f32d2180b7bcb03e79, read 2026-12-14T13:01Z by the batch 16 boss
+
+SUCCESS | CI | evals | https://github.com/qFermions/Aegis/actions/runs/49289865484/job/151656045837 | 2026-12-14T12:51:58Z
+SUCCESS | Release Gate | Tests and full-tree scan (ubuntu-latest) | https://github.com/qFermions/Aegis/actions/runs/49289865506/job/151654183476 | 2026-12-14T12:51:14Z
+SUCCESS | Release Gate | Tests and full-tree scan (windows-latest) | https://github.com/qFermions/Aegis/actions/runs/49289865506/job/151654183075 | 2026-12-14T12:56:53Z
+SUCCESS | CI | detect | https://github.com/qFermions/Aegis/actions/runs/49289865484/job/151654184029 | 2026-12-14T12:48:46Z
+SUCCESS | CI | verify | https://github.com/qFermions/Aegis/actions/runs/49289865484/job/151654183648 | 2026-12-14T12:51:37Z
+SUCCESS | CI | risk-tier | https://github.com/qFermions/Aegis/actions/runs/49289865484/job/151654184213 | 2026-12-14T12:48:52Z
+
+gh run list --branch feat/batch16-thread-ready:
+82ae6e30 CI pull_request completed success 49289865484
+82ae6e30 Release Gate pull_request completed success 49289865506

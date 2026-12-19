@@ -1,0 +1,34 @@
+staged for commit "r5-outbox-claims-sr5" on wip/b16-boss at parent 72eed345:
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/diag-slow-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/diag-slow.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/diag-slow2-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/diag-slow2.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/probe-r5-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/probe-r5.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p1-views.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p1-views.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p1b-escaped-names.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p1b-escaped-names.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p2-races.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p2-races.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p3-entry.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/outbox/p3-entry.out.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/breaker-inputs-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/breaker-inputs.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/delta-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/fuzz-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/fuzz.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/notfound-subset-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/notfound-subset.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/outbox-probe-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/outbox-probe.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part5/suites-out.txt
+M	docs/aegis/demo/evidence/batch16/records/security-review-r2.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

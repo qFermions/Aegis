@@ -1,0 +1,7 @@
+staged for commit "fix-windows-rule-form" on wip/b16-boss at parent 70a979cb:
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/batch16/ci-windows/green-local.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

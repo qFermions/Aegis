@@ -1,0 +1,14 @@
+staged for commit "task26-tests" on wip/b16-charter at parent c4817c09:
+M	apps/slack/e2e/e2e.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/charter.test.js
+M	apps/slack/src/fakes.js
+M	apps/slack/src/main.test.js
+M	apps/slack/src/post.test.js
+A	docs/aegis/demo/evidence/batch16/task26/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/baseline-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/hypothesis.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

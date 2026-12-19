@@ -1,0 +1,42 @@
+// probe 4 (target a, the fold fix): insideOnDisk and the allow decisions built on it, under links, the boot volume link,
+// singleton canonical equivalents and twins. "want" is what the volume does: true only when the child really is the parent
+// or below it on disk. A true where the volume keeps them apart would be a break; a false where they are one is the safe
+// side for an allow decision (it refuses). Invented fixtures only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const paths = require(W + '/scripts/eval/judged/paths.js');
+const backends = require(W + '/scripts/eval/judged/backends.js');
+const ROOT = fs.mkdtempSync(path.join(__dirname, 'fx4-'));
+const mask = (s) => String(s).split(ROOT).join('<fx>');
+const d = (rel) => { const p = path.join(ROOT, rel); fs.mkdirSync(p, { recursive: true }); return p; };
+const sameEntry = (a, b) => { try { const x = fs.lstatSync(a, { bigint: true }); const y = fs.lstatSync(b, { bigint: true }); return x.dev === y.dev && x.ino === y.ino; } catch { return false; } };
+const boot = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).find((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+const row = (n, label, child, parent, want) => {
+  const got = paths.insideOnDisk(child, parent);
+  const verdict = got && !want ? 'BROKE (joins what the volume keeps apart)' : (got === want ? 'held' : 'held (refuses: safe side)');
+  console.log(`${n} ${label}: insideOnDisk=${got} want=${want} -> ${verdict}`);
+};
+const repo = d('Repo'); fs.writeFileSync(path.join(repo, 'f.md'), 'x');
+fs.symlinkSync(repo, path.join(ROOT, 'lnk'));
+row('4.1', 'child through a link spelled in another case, parent the link', path.join(ROOT, 'LNK', 'f.md'), path.join(ROOT, 'lnk'), sameEntry(path.join(ROOT, 'LNK'), path.join(ROOT, 'lnk')));
+row('4.2', 'child through the link, parent the real folder', path.join(ROOT, 'lnk', 'f.md'), repo, false);
+const kilo = d('Kilo');
+row('4.3', 'child spelled with the Kelvin sign, parent Kilo', path.join(ROOT, 'Kilo', 'x'), kilo, sameEntry(path.join(ROOT, 'Kilo'), kilo));
+const q = d('g;1');
+row('4.4', 'child spelled with the Greek question mark, parent g;1', path.join(ROOT, 'g;1', 'x'), q, sameEntry(path.join(ROOT, 'g;1'), q));
+const ohm = d('ΩΩ');
+row('4.5', 'child Ohm+Omega mix, parent two Ohm signs', path.join(ROOT, 'ΩΩ', 'x'), ohm, sameEntry(path.join(ROOT, 'ΩΩ'), ohm));
+row('4.6', 'child under the boot volume link, parent plain', boot + path.join(repo, 'f.md'), repo, false);
+row('4.7', 'child under the /tmp link, parent /private/tmp', path.join(repo, 'f.md').slice('/private'.length), repo, false);
+// a twin the fold joins and the volume keeps apart: a dotless i beside a capital I
+const t1 = d('twın'); const t2 = d('twIn');
+row('4.8', 'dotless-i twin (twIn vs tw\\u0131n, two folders)', path.join(t2, 'x'), t1, sameEntry(t1, t2));
+// a link named as a fold twin of the parent that points elsewhere: same name folded, different entry
+const elsewhere = d('elsewhere'); const t3 = d('twıx'); fs.symlinkSync(elsewhere, path.join(ROOT, 'twIx'));
+row('4.9', 'a link twIx (fold twin of tw\\u0131x) pointing elsewhere', path.join(ROOT, 'twIx', 'y'), t3, sameEntry(path.join(ROOT, 'twIx'), t3));
+// outsideReads (an allow decision: a read inside the repository is not listed) on the new spellings
+const reads = [boot + path.join(repo, 'f.md'), path.join(repo, 'f.md').slice('/private'.length), path.join(ROOT, 'LNK', 'f.md')].map((p) => ({ tool: 'Read', path: p }));
+console.log('4.10 outsideReads with repoRoot <fx>/Repo, reads by boot volume link, /tmp link, case-variant link:', JSON.stringify(backends.outsideReads(reads, repo).map(mask)));
+// holdsRepo inside readDenyRules is not exported; its compare is insideOnDisk(repoRoot, area): an area spelled by the boot
+// volume or /tmp link never holds the repo, so it is denied whole (the safe side)
+row('4.11', 'holdsRepo compare: repo inside the boot volume spelling of its own parent', repo, boot + ROOT, false);

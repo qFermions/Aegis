@@ -1,0 +1,42 @@
+Part 2 mutations: each one a wrong runner, the tests run against it, then the file restored (2026-12-14T00:18:58Z)
+== drafts marked OK with no approve and no post to the fake Slack
+ℹ fail 1
+ℹ pass 7
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (672.231417ms)
+== a new Slack thread for every turn
+ℹ fail 1
+ℹ pass 7
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (969.733458ms)
+== (g) hidden: no outbox problems reported
+ℹ fail 1
+ℹ pass 7
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (574.909958ms)
+== (g) over every call of the run, not this turn's
+ℹ fail 2
+ℹ pass 6
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (529.299833ms)
+✖ when the fake Slack times its calls, (g) passes and so do the turns and the thread (312.630084ms)
+== no bot token for the app
+ℹ fail 1
+ℹ pass 7
+✖ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (140.934667ms)
+✖ failing tests:
+== a lookup counts as run only when it found something
+ℹ fail 1
+ℹ pass 7
+✖ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (165.335916ms)
+✖ failing tests:
+== the judge never gets the reply posted before
+ℹ fail 1
+ℹ pass 7
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (1174.954834ms)
+== the image left out of the message
+ℹ fail 1
+ℹ pass 7
+✖ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (115.418709ms)
+✖ failing tests:

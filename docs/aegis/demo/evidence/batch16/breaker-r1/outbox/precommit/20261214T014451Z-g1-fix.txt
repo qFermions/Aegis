@@ -1,0 +1,13 @@
+staged for commit "g1-fix" on wip/b16-br1-outbox at parent 0db1c77a:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/outbox.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/06-wrong-implementation.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/07-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/08-after-slack.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/09-after-thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/10-after-e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/11-repro-after.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,35 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/contract.test.js
+(at c879d74f on wip/b16-br1-claims; source files changed since that commit: 1)
+# wrong implementation run as a temporary edit, restored after, on the line-neutral routing: claims.js fixed, replyChecks still holding only a sentence with a lookup word to the log (apps/slack/src/contract.js: (lookup || ACCOUNT_STATE_CLAIM.test(s)) replaced by lookup)
+✖ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (32.863833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.96875
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:365:1
+✖ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (32.863833ms)
+  AssertionError [ERR_ASSERTION]: Your password hasn't expired.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:369:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

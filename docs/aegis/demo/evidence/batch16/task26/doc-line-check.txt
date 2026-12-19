@@ -1,0 +1,10 @@
+$ (cd <repo> && TMPDIR=/private/tmp node <scratchpad>/docline.js)  at a876dd27, 2026-12-14T01:19:33Z; the script reads the line from docs/aegis/slack/charter-decision.md, writes it as config/charter.json in a temporary root, and calls autoPostAllowed
+line: "slack_auto_post": { "owner_allowed": true, "workspace": "T0TESTWS1", "decided_by": "[OWNER_NAME]", "decided_on": "[YYYY-MM-DD]", "note": "Auto-post allowed in the one test workspace named here, nowhere else." }
+the line parses as JSON inside { }
+as copied, team T0TESTWS1: {"allowed":false,"reason":"decided_on is not a calendar date written YYYY-MM-DD"}
+as copied, team T0AAAA1: {"allowed":false,"reason":"decided_on is not a calendar date written YYYY-MM-DD"}
+as copied, team undefined: {"allowed":false,"reason":"decided_on is not a calendar date written YYYY-MM-DD"}
+date filled, workspace left T0TESTWS1, team T0TESTWS1: {"allowed":true,"reason":"the owner allowed auto-posting ([OWNER_NAME], 2026-12-13)"}
+date filled, workspace left T0TESTWS1, team T0AAAA1: {"allowed":false,"reason":"the owner allowed auto-posting only in workspace T0TESTWS1, not in team T0AAAA1"}
+date filled, workspace left T0TESTWS1, team undefined: {"allowed":false,"reason":"the owner allowed auto-posting only in workspace T0TESTWS1, not in a call that names no team"}
+exit 0

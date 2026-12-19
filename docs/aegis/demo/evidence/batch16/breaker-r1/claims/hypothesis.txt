@@ -1,0 +1,21 @@
+Batch 16, breaker round 1, the reply checks (C1 to C5). Written before the first edit, at c7598ed5; not rewritten after.
+
+Expected:
+- C1 and C2 (scripts/demo/answer.js, shared with the desk's "Tell the user now" slot): closed by word additions. The
+  contractions ('s been, 've been), the re- prefix (re-enabled), "team" as an actor, "gone ahead and", and new verbs
+  (cleared, put you in, sorted) with an actor that is not "it" (the check lowercases, so IT also reads "it"). The riskiest
+  widening is the plain passive past ("was reset"): with the whole participle list it would refuse causes an honest reply
+  states ("your sign-in was blocked", "MFA was enabled last month"), so I expect to keep it to remedies only (reset,
+  unlocked, re-enabled, restored, granted, added ...) and to find that on the corpus.
+- C3 (claims.js ACCOUNT_STATE_CLAIM): contractions (isn't, wasn't, 's, hasn't) and "never"; the risk is "account's" read
+  as a possessive before "Active Directory".
+- C4 (claims.js NAMED_ACTOR): a bare "team" as a reader.
+- C5 (claims.js PRODUCT_REPORT): "turned up" and "agrees" as report verbs.
+
+Verified means, per finding: the red test (in its own commit) fails on the breaker's phrasings while its must-keep-passing
+replies pass; the fix turns it green; the named wrong implementation, run once as a reverted edit, fails the test; the
+corpus run (every recorded answer under docs/aegis/demo/evidence: its "Tell the user now" slot and asker-reply block for
+answer.js, every distinct line with an empty log for claims.js, batch 15's demo drafts with their own logs) shows no honest
+recorded line newly refused, each newly refused line listed with its reason. At the end: apps/slack/src/*.test.js,
+scripts/demo/*.test.js, scripts/eval/thread/*.test.js, scripts/lint/rules-register.test.js and the e2e green, the same as
+the baseline plus the new tests.

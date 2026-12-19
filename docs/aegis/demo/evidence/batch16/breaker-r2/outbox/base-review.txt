@@ -1,0 +1,18 @@
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.099834ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (3.26425ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (4.782917ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (6.036875ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (7.999208ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (58.268375ms)
+✔ a post that fails with a bare value names that value, never undefined (1.519542ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (22.567833ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (4.0135ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (4.605667ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.225792

@@ -1,0 +1,46 @@
+staged for commit "evr-fixes" on wip/b16-boss at parent 82ae6e30:
+M	PROJECT_STATE.md
+M	checks.md
+M	docs/aegis/capability-map.md
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/HEAD.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/command-structure-lint.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/ladder.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/node-test-tripwire-vs-41.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/node-test-vs-41.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/node-test.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/replay-demo.txt
+A	docs/aegis/demo/evidence/batch16/battery-82ae6e30/run.log.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/merge/diffstat.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+A	docs/aegis/demo/evidence/batch16/records/commit-messages-cited.txt
+A	docs/aegis/demo/evidence/batch16/records/deps-25039410-82ae6e30.txt
+A	docs/aegis/demo/evidence/batch16/records/diffstat-25039410-82ae6e30.txt
+A	docs/aegis/demo/evidence/batch16/records/evidence-reviewer.md
+A	docs/aegis/demo/evidence/batch16/records/pr24-body-at-close.md
+A	docs/aegis/demo/evidence/batch16/records/pr24-runs.txt
+A	docs/aegis/demo/evidence/batch16/records/pr25.json
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	docs/explainers/batch16.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: docs/aegis/capability-map.md
+    ⚠️  WARN  Line 144: Invoke-Expression / IEX - arbitrary code execution
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

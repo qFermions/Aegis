@@ -1,0 +1,9 @@
+staged for commit "w2-fix" on wip/b16-br1-wall at parent b36c69b4:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/config.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w2/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w2/wrong.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

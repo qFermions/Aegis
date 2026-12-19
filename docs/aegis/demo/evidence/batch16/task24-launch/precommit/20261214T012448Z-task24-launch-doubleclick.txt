@@ -1,0 +1,10 @@
+staged for commit "task24-launch-doubleclick" on wip/b16-launch at parent 089dba51:
+A	Start Aegis Slack.cmd
+A	Start Aegis Slack.command
+A	docs/aegis/demo/evidence/batch16/task24-launch/green-owner-setup.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/mutations-owner-setup.txt
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

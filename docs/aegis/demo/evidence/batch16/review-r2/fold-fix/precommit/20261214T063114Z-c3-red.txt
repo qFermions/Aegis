@@ -1,0 +1,7 @@
+staged for commit "c3-red" on wip/b16-r2-fold at parent 26a846f0:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c3-thread-red.txt
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

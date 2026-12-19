@@ -1,0 +1,27 @@
+p5 rerun as written: docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p5-show-escape.js.txt copied to a scratch folder with one change, SRC pointed at this worktree's apps/slack/src, run at a5c8116e (the N1, N2 and N3 fixes), node v24.21.0, TMPDIR=/private/tmp
+--- the change ---
+5c5
+< const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src';
+---
+> const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src';
+--- output ---
+<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:43
+  if (why) throw new OutboxError(`say who you are with --by <name>: ${why}`);
+           ^
+
+OutboxError: say who you are with --by <name>: a name holds no control character, line break or bidirectional control
+    at who (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:43:18)
+    at Outbox.approve (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:112:18)
+    at Object.<anonymous> (<tmp>:16:10)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.21.0
+exit 1
+--- note ---
+The probe calls outbox.approve directly with a refused name and does not catch the refusal, so it stops there with the OutboxError above; p5-rerun-adapted.txt runs the rest.

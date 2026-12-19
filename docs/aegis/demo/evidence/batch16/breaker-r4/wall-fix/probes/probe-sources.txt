@@ -1,0 +1,87 @@
+== p1-rules.js: the breaker's copy against the builder's
+6c6
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p2-load.js: the breaker's copy against the builder's
+5c5
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p3-afterload.js: the breaker's copy against the builder's
+5c5
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p3b-lookups.js: the breaker's copy against the builder's
+4c4
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p4-fold.js: the breaker's copy against the builder's
+6c6
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p5-controls.js: the breaker's copy against the builder's
+5c5
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p5b-controls.js: the breaker's copy against the builder's
+5c5
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+== p1v-no-ohm.js against the breaker's p1-rules.js
+0a1,3
+> // VARIANT by the wall-fix builder (labelled; not the breaker's file): p1 with the Ohm company left out, which F2(i) now refuses at
+> // load, so the F1 spellings are checked; every other line as p1. The kelvin and greekq columns are F2(ii) (a plain K or ; opening
+> // under a singleton), the owner's decision, not fixed here.
+6c9
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+21d23
+< const O = mk('ΩΩ', 'ohm', 'T0OHM', 'C0OHMHELP', 'C0OHMIT');         // two Ohm signs: NFC equals NFD, so formsDiffer passes it
+25c27
+< const cfgFile = path.join(ROOT, 'config.json'); fs.writeFileSync(cfgFile, JSON.stringify({ stateDir: state, customers: [{ company: A }, { company: K }, { company: O }] }));
+---
+> const cfgFile = path.join(ROOT, 'config.json'); fs.writeFileSync(cfgFile, JSON.stringify({ stateDir: state, customers: [{ company: A }, { company: K }] }));
+27c29
+< try { config = loadConfig(cfgFile); console.log('config with folders "Kilo", "\\u2126\\u2126" and stateDir "st;te": LOADED'); } catch (e) { console.log('config refused: ' + mask(e.message)); process.exit(0); }
+---
+> try { config = loadConfig(cfgFile); console.log('config with folders "Kilo" and stateDir "st;te": LOADED'); } catch (e) { console.log('config refused: ' + mask(e.message)); process.exit(0); }
+39d40
+<     ['ohm directory file', path.join(O, 'directory.json')],
+55c56
+<   fs.writeFileSync(path.join(__dirname, 'p1-deny-rules.txt'), deny.map(mask).join('\n') + '\n');
+---
+>   fs.writeFileSync(path.join(__dirname, 'p1v-deny-rules.txt'), deny.map(mask).join('\n') + '\n');
+== p3bv-caught.js against the breaker's p3b-lookups.js
+0a1,2
+> // VARIANT by the wall-fix builder (labelled; not the breaker's file): p3b with the second runLookups call in a try, since a
+> // refusal now stops the lookups (the app records it as a problem); every other line as p3b.
+4c6
+< const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+---
+> const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+20c22
+<   console.log('3b after B/directory.json became a link to A/directory.json, same Slack user id in both:', show(await runLookups({ customer: bravo, slackUserId: 'U0SHARED1' }, bravo.company.lookupDeps)));
+---
+>   try { console.log('3b after B/directory.json became a link to A/directory.json, same Slack user id in both:', show(await runLookups({ customer: bravo, slackUserId: 'U0SHARED1' }, bravo.company.lookupDeps))); } catch (e) { console.log('3b after B/directory.json became a link to A/directory.json, same Slack user id in both: refused: ' + e.message + ' (refused flag: ' + e.refused + ')'); }
+== p6-var-spelling.js (new)
+// probe 6 by the wall-fix builder (new, labelled): the breaker's p5 5.3b ran with TMPDIR under /private/var; this run keeps
+// TMPDIR=<tmp> and computes, without writing anything, the rules for a case folder named under this user's own
+// /private/var/folders temp folder, then matches its /var spelling, as p5 does.
+const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-r4-wall';
+const backends = require(W + '/scripts/eval/judged/backends.js');
+const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '');
+const covered = (deny, f) => deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1)));
+const userTemp = fs.realpathSync(execFileSync('getconf', ['DARWIN_USER_TEMP_DIR'], { encoding: 'utf8' }).trim());
+const dir = path.join(userTemp, 'aegis-probe6-not-made');
+const deny = backends.readDenyRules(null, [dir]);
+const mask = (p) => p.replace(/folders\/[^/]+\/[^/]+/, 'folders/<u>');
+for (const f of [path.join(dir, 'case.jsonl'), path.join(dir.replace(/^\/private/, ''), 'case.jsonl')]) console.log(`${mask(f)}: ${covered(deny, f) ? 'DENIED' : 'NOT DENIED'}`);
+console.log(`folder made: ${fs.existsSync(dir)}`);

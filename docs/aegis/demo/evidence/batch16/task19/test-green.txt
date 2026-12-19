@@ -1,0 +1,27 @@
+$ node --test scripts/eval/thread/threads.test.js   (run in a clean export of the committed tree, git archive a8cd464b; 2026-12-13T23:51:59Z)
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (1.217875ms)
+✔ every kind is from the list and appears in at least 2 threads (0.300917ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.523542ms)
+✔ every turn wrapped as a dev case passes cases.js (2.22925ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (1.591709ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (1.774958ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (0.874542ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.25275ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (1.297958ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.676916ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.344625ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.617208ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.480166ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (1.814625ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (1.021625ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (1.241166ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.563167ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.401625
+exit 0

@@ -1,0 +1,47 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index b17db42f..dbed8d2a 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -52,7 +52,7 @@ function excludedMemoryFiles(repoRoot = REPO_ROOT, home = os.homedir(), { judge
+   if (judge) dirs.add(repoRoot);
+   else dirs.delete(repoRoot);
+   // breaker r2 B4: an exclusion is a pattern too, so a folder a deny rule cannot hold is refused here as well (W3)
+-  for (const d of dirs) if (ruleUnsafe(d)) throw new Error(`a CLAUDE.md exclusion cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${d}`);
++  for (const d of dirs) if (d !== home && ruleUnsafe(d)) throw new Error(`a CLAUDE.md exclusion cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${d}`);
+   return [...dirs].flatMap((d) => [path.join(d, 'CLAUDE.md'), path.join(d, 'CLAUDE.local.md'), path.join(d, '.claude', 'CLAUDE.md'), path.join(d, '.claude', 'rules', '**')]);
+ }
+ 
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 B4 scripts/eval/judged/backends.test.js
+(at a6e9a13c on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.741792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.174459
+
+✖ failing tests:
+
+test at scripts/eval/judged/backends.test.js:299:1
+✖ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.741792ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: a home folder with [ ]
+      at refused (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/backends.test.js:300:40)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/backends.test.js:302:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /cannot hold this path/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

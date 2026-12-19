@@ -1,0 +1,61 @@
+{"tag":"A1","what":"label + U+2800 braille blank","codepoints":"U+0061 U+0065 U+0067 U+0069 U+0073 U+2800","named":true,"exit":0,"status":"approved","recordedBy":"\"aegis⠀\"","err":""}
+{"tag":"A2","what":"U+2800 in place of the first space","codepoints":"U+0061 U+2800 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"a⠀person (review post)\"","err":""}
+{"tag":"A3","what":"U+2010 hyphen in place of -","codepoints":"U+0061 U+0075 U+0074 U+006F U+2010 U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"auto‐post (owner charter)\"","err":""}
+{"tag":"A4","what":"U+2011 non-breaking hyphen","codepoints":"U+0061 U+0075 U+0074 U+006F U+2011 U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"auto‑post (owner charter)\"","err":""}
+{"tag":"A5","what":"U+2212 minus sign","codepoints":"U+0061 U+0075 U+0074 U+006F U+2212 U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"auto−post (owner charter)\"","err":""}
+{"tag":"A6","what":"U+3164 Hangul filler (DI) in place of a space","codepoints":"U+0061 U+3164 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"aㅤperson (review post)\"","err":""}
+{"tag":"A7","what":"label + U+3164 (DI, removed by fold)","codepoints":"U+0061 U+0065 U+0067 U+0069 U+0073 U+3164","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"}
+{"tag":"A8","what":"U+0261 Latin small script g","codepoints":"U+0061 U+0065 U+0261 U+0069 U+0073","named":true,"exit":0,"status":"approved","recordedBy":"\"aeɡis\"","err":""}
+{"tag":"A9","what":"U+0130 capital I with dot","codepoints":"U+0041 U+0045 U+0047 U+0130 U+0053","named":true,"exit":0,"status":"approved","recordedBy":"\"AEGİS\"","err":""}
+{"tag":"A10","what":"U+0131 dotless i","codepoints":"U+0061 U+0065 U+0067 U+0131 U+0073","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"}
+{"tag":"A11","what":"label + full stop","codepoints":"U+0061 U+0065 U+0067 U+0069 U+0073 U+002E","named":true,"exit":0,"status":"approved","recordedBy":"\"aegis.\"","err":""}
+{"tag":"A12","what":"label + RLM (DI)","codepoints":"U+0061 U+0065 U+0067 U+0069 U+0073 U+200F","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"}
+{"tag":"A13","what":"ALM + label (DI)","codepoints":"U+061C U+0061 U+0065 U+0067 U+0069 U+0073","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"}
+{"tag":"A14","what":"U+3000 ideographic space (Zs)","codepoints":"U+0061 U+3000 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"a person (review post)\" is the outbox's own label for a change no person made, not a person's nam"}
+{"tag":"A15","what":"U+00A0 (Zs)","codepoints":"U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+00A0 U+0028 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"a person (review post)\" is the outbox's own label for a change no person made, not a person's nam"}
+{"tag":"A16","what":"U+2800 alone","codepoints":"U+2800","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "}
+{"tag":"A17","what":"circled aegis (So)","codepoints":"U+24D0 U+24D4 U+24D6 U+24D8 U+24E2","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) "}
+{"tag":"A18","what":"a + circled e + gis","codepoints":"U+0061 U+24D4 U+0067 U+0069 U+0073","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"aegis\" is the outbox's own label for a change no person made, not a person's name"}
+{"tag":"A19","what":"U+2800 in place of the space before (","codepoints":"U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+2800 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"auto-post⠀(owner charter)\"","err":""}
+{"tag":"A20","what":"fullwidth parentheses","codepoints":"U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+FF08 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":false,"exit":1,"status":"draft","recordedBy":null,"err":"review: say who you are with --by <name>: \"a person (review post)\" is the outbox's own label for a change no person made, not a person's nam"}
+{"tag":"A21","what":"U+2768/U+2769 ornamental parentheses","codepoints":"U+0061 U+0020 U+0070 U+0065 U+0072 U+0073 U+006F U+006E U+0020 U+2768 U+0072 U+0065 U+0076 U+0069 U+0065 U+0077 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"a person ❨review post❩\"","err":""}
+{"tag":"W1","what":"a run of 54 ASCII spaces, then a forged entry","codepoints":"U+0078 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U+0020 U","named":true,"exit":0,"status":"approved","recordedBy":"\"x                                                      2026-12-13T09:00:00.000Z owner\"","err":""}
+{"tag":"W2","what":"a run of 28 U+3000, then a forged entry","codepoints":"U+0078 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U+3000 U","named":true,"exit":0,"status":"approved","recordedBy":"\"x　　　　　　　　　　　　　　　　　　　　　　　　　　　　2026-12-13T09:00:00.000Z owner\"","err":""}
+{"tag":"W3","what":"a run of 55 U+2800, then a forged entry","codepoints":"U+0078 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U+2800 U","named":true,"exit":0,"status":"approved","recordedBy":"\"x⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀2026-12-13T09:00:00.000Z owner\"","err":""}
+
+--- review show A1, History section as printed (raw):
+History:
+2026-12-14T07:30:15.552Z aegis drafted
+2026-12-14T07:30:15.565Z aegis⠀ approved
+
+
+--- review show A2, History section as printed (raw):
+History:
+2026-12-14T07:30:15.570Z aegis drafted
+2026-12-14T07:30:15.574Z a⠀person (review post) approved
+
+
+--- review show A3, History section as printed (raw):
+History:
+2026-12-14T07:30:15.579Z aegis drafted
+2026-12-14T07:30:15.583Z auto‐post (owner charter) approved
+
+
+--- review show A6, History section as printed (raw):
+History:
+2026-12-14T07:30:15.599Z aegis drafted
+2026-12-14T07:30:15.602Z aㅤperson (review post) approved
+
+
+--- review show W1, History section as printed (raw):
+History:
+2026-12-14T07:30:15.655Z aegis drafted
+2026-12-14T07:30:15.657Z x                                                      2026-12-13T09:00:00.000Z owner approved
+
+
+--- review show W1, History section as an 80-column terminal wraps it (rows of 80 characters):
+History:
+2026-12-14T07:30:15.655Z aegis drafted
+2026-12-14T07:30:15.657Z x
+2026-12-13T09:00:00.000Z owner approved
+

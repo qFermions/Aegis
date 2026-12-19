@@ -1,0 +1,19 @@
+staged for commit "grep-blind" on wip/b16-boss at parent 27e31372:
+A	docs/aegis/demo/evidence/batch16/grep-blind/baseline.full.txt
+A	docs/aegis/demo/evidence/batch16/grep-blind/bisect-before.txt
+A	docs/aegis/demo/evidence/batch16/grep-blind/finding.md
+A	docs/aegis/demo/evidence/batch16/grep-blind/green.full.txt
+A	docs/aegis/demo/evidence/batch16/grep-blind/live-after.txt
+A	docs/aegis/demo/evidence/batch16/grep-blind/red.full.txt
+A	docs/aegis/demo/evidence/batch16/grep-blind/red.txt
+M	docs/aegis/demo/evidence/batch16/task21/adapters-off/red.txt
+A	docs/aegis/demo/evidence/batch16/tools/wall-session-check.js
+M	docs/review/incidents.md
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/exam-wall.test.js
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

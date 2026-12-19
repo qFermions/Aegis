@@ -1,0 +1,34 @@
+staged for commit "merge-preflight" on wip/b16-boss at parent 4c2c9f4e:
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/preflight/baseline.txt
+A	docs/aegis/demo/evidence/batch16/preflight/green-model-pin.txt
+A	docs/aegis/demo/evidence/batch16/preflight/green.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live-blind.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live-pass.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live.js.txt
+A	docs/aegis/demo/evidence/batch16/preflight/precommit/20261219T093951Z-preflight-tests.txt
+A	docs/aegis/demo/evidence/batch16/preflight/precommit/20261219T094550Z-preflight-code.txt
+A	docs/aegis/demo/evidence/batch16/preflight/precommit/20261219T094738Z-model-pin.txt
+A	docs/aegis/demo/evidence/batch16/preflight/red.txt
+M	docs/review/incidents.md
+M	scripts/eval/README.md
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/cli.test.js
+M	scripts/eval/judged/fixtures/fake-claude.js
+A	scripts/eval/judged/fixtures/fake-preflight.js
+M	scripts/eval/judged/model-pin.test.js
+A	scripts/eval/judged/preflight.js
+A	scripts/eval/judged/preflight.test.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/retrieval/README.md
+M	scripts/eval/retrieval/run.js
+M	scripts/eval/retrieval/run.test.js
+M	scripts/eval/thread/README.md
+M	scripts/eval/thread/fixtures/fakes.js
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

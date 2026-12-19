@@ -1,0 +1,9 @@
+staged for commit "f1-wrong" on wip/b16-r4-wall at parent fabc5de2:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f1-wrong-by-name.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f1-wrong-every-volume.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f1-wrong-no-etc.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f1-wrong-one-way-long-to-short.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,18 @@
+A2 inode A/devices.json == B/devices.json: true
+A2-hardlink-devices loadConfig: LOADED (acme, globex)
+A2 globex lookup of U0BOB: ["directory: account bob@[@Aegion_DOMAIN] (Bob), 1 device serial(s) assigned","Jamf: one computer record for serial ACMESERIAL1; last contact 2026-12-01T10:00:00Z; managed: yes","Fleet: no host for serial ACMESERIAL1"]
+A3-hardlink-directory loadConfig: LOADED (acme, globex)
+A3 globex lookup of U0ALICE (an acme person id): ["directory: account alice@[@Aegion_DOMAIN] (Alice), 1 device serial(s) assigned","Jamf: no computer record for serial ACMESERIAL1","Fleet: no host for serial ACMESERIAL1"]
+A4-hardlink-guides loadConfig: LOADED (acme, globex)
+A4 globex guide search "vpn": [{"path":"vpn.md","excerpt":"ACME-ONLY VPN guide: the acme gateway is vpn.acme.invalid"}]
+A4 globex guide search "alice": [{"path":"people.txt","excerpt":"{\"U0ALICE\":{\"account\":\"alice@[@Aegion_DOMAIN]\",\"display\":\"Alice\",\"deviceSerials\":[\"ACMESERIAL1\"]}}"}]
+A4b-symlink-guides-control loadConfig: LOADED (acme, globex)
+A4b globex guide search "vpn" via symlinks: []
+A5 NFD spelling resolves to the NFC folder: true
+A5 effectivePath(NFD) keeps NFD: yes (NFD kept)
+A5 foldCase equal across NFC/NFD: false
+A5-nfc-nfd loadConfig: LOADED (cafe1, cafe2)
+A5 cafe2 guide search "wifi": [{"path":"wifi.md","excerpt":"CAFE-CUSTOMER guide: the wifi key is printed under the desk"}]
+A5 cafe2 lookup of U0CAROL (cafe1 person): ["directory: account carol@[@Aegion_DOMAIN] (Carol), 0 device serial(s) assigned"]
+A6-case loadConfig: refused: two customers have the same directory file: <tmp>
+A7-dotdot loadConfig: refused: two customers have the same customer id (letter case aside): acme

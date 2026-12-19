@@ -1,0 +1,55 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/config.test.js apps/slack/src/identity.test.js apps/slack/src/lookups.test.js apps/slack/src/guides.test.js apps/slack/src/company.test.js
+(at 90c8a7d9 on wip/b16-r4-wall, with the F3 fix (identity.js, lookups.js, guides.js, config.js); the new tests beside every config, identity, lookups and guides test; full suites at this state: 908 of 908, e2e 29 of 29, node v24.21.0)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (23.039375ms)
+✔ a folder that breaks the format is refused, naming the file and the field (46.445583ms)
+✔ a company with no guides loads, and its guide search finds nothing (2.878083ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (15.049084ms)
+✔ two customers with one team id, or one customer id, are refused (3.990084ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (11.297666ms)
+✔ a state folder inside the repository is refused, also through a link (5.697875ms)
+✔ an IT channel that is a help channel is refused (2.755458ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (17.203791ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (31.529459ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (21.021792ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (22.214042ms)
+✔ a company customer keeps every check of the config (57.010375ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (4.560959ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (5.370833ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (14.228375ms)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (13.9395ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (24.243708ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (14.744583ms)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (44.68275ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (29.846167ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (20.561917ms)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (29.110875ms)
+✔ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (46.854041ms)
+✔ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (59.4455ms)
+✔ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (958.699208ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (11.511083ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (11.195084ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (12.294667ms)
+✔ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (12.033125ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (9.562375ms)
+✔ a known Slack user id gives the account, the display name and the serials the directory assigns (4.496083ms)
+✔ an unknown Slack user id gives null (0.799625ms)
+✔ a user id of customer B is not found in customer A's directory, and is in B's (0.985166ms)
+✔ a name, an address or a prototype key is refused as a lookup key, even when the file holds it (5.182292ms)
+✔ an unknown or missing directory kind is refused (0.565458ms)
+✔ changing a returned person does not change the directory (0.841333ms)
+✔ fields of the wrong type come back empty, never as they are (2.033375ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (17.486333ms)
+✔ an unknown asker: one directory entry that says so, and no device read (106.520583ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.752375ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (3.221083ms)
+✔ nothing from the message text is read or logged (0.727291ms)
+✔ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (1.17925ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2062.221125
+exit 0

@@ -1,0 +1,46 @@
+staged for commit "merge-threads" on wip/b16-boss at parent 9f522b6a:
+A	config/demo-company/company.json
+A	config/demo-company/devices.json
+A	config/demo-company/directory.json
+A	config/demo-company/guides/meeting-rooms.md
+A	config/demo-company/guides/new-laptop.md
+A	config/demo-company/guides/printers.md
+A	config/demo-company/guides/shared-files.md
+A	config/demo-company/guides/signing-in.md
+A	config/demo-company/guides/vpn.md
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T233425Z-task19-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T233714Z-task19-companies.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T233723Z-task19-signing-in.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235133Z-task19-test-askers.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235133Z-task19-threads.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235452Z-task19-evidence.txt
+A	docs/aegis/demo/evidence/batch16/task19/counts.md
+A	docs/aegis/demo/evidence/batch16/task19/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task19/overlap.txt
+A	docs/aegis/demo/evidence/batch16/task19/suite-compare.txt
+A	docs/aegis/demo/evidence/batch16/task19/test-green.txt
+A	docs/aegis/demo/evidence/batch16/task19/test-red.txt
+A	scripts/eval/thread/companies/google-stack/company.json
+A	scripts/eval/thread/companies/google-stack/devices.json
+A	scripts/eval/thread/companies/google-stack/directory.json
+A	scripts/eval/thread/companies/google-stack/guides/chromebooks.md
+A	scripts/eval/thread/companies/google-stack/guides/new-starter.md
+A	scripts/eval/thread/companies/google-stack/guides/office-network.md
+A	scripts/eval/thread/companies/google-stack/guides/printing.md
+A	scripts/eval/thread/companies/google-stack/guides/shared-drives.md
+A	scripts/eval/thread/companies/google-stack/guides/two-step-verification.md
+A	scripts/eval/thread/dev-threads.jsonl
+A	scripts/eval/thread/images/chromebook-update-required.png.b64
+A	scripts/eval/thread/images/excel-macros-blocked.png.b64
+A	scripts/eval/thread/images/mac-virus-warning.png.b64
+A	scripts/eval/thread/images/nas-degraded.png.b64
+A	scripts/eval/thread/images/router-wan-status.png.b64
+A	scripts/eval/thread/images/server-service-status.png.b64
+A	scripts/eval/thread/threads.test.js
+A	scripts/eval/thread/tools/make-images.js
+A	scripts/eval/thread/tools/mutate.js
+A	scripts/eval/thread/tools/report.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

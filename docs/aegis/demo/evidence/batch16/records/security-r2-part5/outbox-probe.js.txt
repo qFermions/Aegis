@@ -1,0 +1,73 @@
+'use strict';
+// outbox-probe.js <new root>: throwaway outbox under TMPDIR, invented names only. Checks the round 4 outbox changes:
+// lock named from an id, change/post lock interplay, who() and shownBy, and review show/list rows (lifted from review.js).
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const root = process.argv[2];
+const { Outbox, visible, shownBy, typedName } = require(path.join(root, 'apps/slack/src/outbox.js'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sr2p5-'));
+const ob = new Outbox(tmp); fs.mkdirSync(ob.dir, { recursive: true });
+const log = (k, v) => console.log(`${k}: ${v}`);
+const tryIt = (f) => { try { const r = f(); return `ok ${r && r.status ? r.status : ''}`; } catch (e) { return `refused (${e.name}: ${String(e.message).slice(0, 110)})`; } };
+// 1. ids that would name a lock file elsewhere
+for (const id of ['../../escape', '/tmp/x', '20261214T000000000Z-0000000a/../../y', '']) {
+  const before = fs.readdirSync(tmp).concat(fs.readdirSync(ob.dir));
+  log(`approve id ${JSON.stringify(id)}`, tryIt(() => ob.approve(id, 'Pat Example')));
+  const after = fs.readdirSync(tmp).concat(fs.readdirSync(ob.dir));
+  log('  files made', after.filter((x) => !before.includes(x)).join(',') || 'none');
+}
+// 2. lock interplay
+const d = ob.add({ askerReply: 'Your printer queue is stuck.', itNote: 'n', customerId: 'acme', channel: 'C1', threadTs: '1.1' });
+const post = ob.lockPost(d.id);
+log('approve while a post holds the lock', tryIt(() => ob.approve(d.id, 'Pat Example')));
+log('status after', ob.get(d.id).status);
+post();
+fs.writeFileSync(ob.lockFile(d.id), `2026-12-14T00:00:00.000Z pid 999999 change\n`); // a cut change (no such process)
+log('lockPost while a cut change holds it', tryIt(() => ob.lockPost(d.id)));
+log('approve while a cut change holds it', tryIt(() => ob.approve(d.id, 'Pat Example')));
+log('clear a cut change', tryIt(() => ob.clearPost(d.id, 'Pat Example')));
+log('  lock left', fs.existsSync(ob.lockFile(d.id)));
+fs.writeFileSync(ob.lockFile(d.id), `2026-12-14T00:00:00.000Z pid ${process.pid} change\n`); // a change in flight (this process)
+log('clear while a change runs', tryIt(() => ob.clearPost(d.id, 'Pat Example')));
+fs.rmSync(ob.lockFile(d.id));
+fs.writeFileSync(ob.lockFile(d.id), `2026-12-14T00:00:00.000Z pid 999999\n`); // a cut post
+log('heldByChange on a cut post', JSON.stringify(ob.heldByChange(d.id)));
+log('approve while a cut post holds it', tryIt(() => ob.approve(d.id, 'Pat Example')));
+fs.rmSync(ob.lockFile(d.id));
+log('approve, free', tryIt(() => ob.approve(d.id, 'Pat Example')));
+log('  lock left after approve', fs.existsSync(ob.lockFile(d.id)));
+// 3. names
+for (const n of ['aegis', 'AEGIS ', 'a person (review post)', 'auto-post (owner charter)', 'auto-post  (owner charter)', 'x'.repeat(81), ` ${'x'.repeat(79)} `, 'Pat" approved', 'Pat\\', 'Pat Example', 'Pat approved']) {
+  log(`who ${JSON.stringify(n.length > 40 ? `${n.slice(0, 6)}...(${n.length})` : n)}`, tryIt(() => { const e = ob.add({ askerReply: 'r' }); return ob.reject(e.id, n); }));
+}
+const shown = ob.list().flatMap((x) => x.history.map((h) => `${h.kind || '-'}|${shownBy(h)}`));
+log('history as shown', [...new Set(shown)].join('  ||  '));
+log('legacy entry no kind, by aegis', shownBy({ by: 'aegis' }));
+log('legacy entry no kind, by Aegis', shownBy({ by: 'Aegis' }));
+log('entry kind outbox, by a name', shownBy({ kind: 'outbox', by: 'Pat' }));
+log('entry kind person, by a label', shownBy({ kind: 'person', by: 'aegis' }));
+// change() refuses an entry that is neither
+log('change() with no kind', tryIt(() => ob.change(d.id, ['approved'], () => ({ by: 'aegis', action: 'approved' }))));
+log('change() kind outbox, not a label', tryIt(() => ob.change(d.id, ['approved'], () => ({ by: 'Pat', kind: 'outbox', action: 'x' }))));
+// 4. review show rows
+const src = fs.readFileSync(path.join(root, 'apps/slack/src/review.js'), 'utf8');
+const body = src.slice(src.indexOf('const INDENT'), src.indexOf('async function main'));
+const { lines, cut, first } = new Function('visible', 'shownBy', `${body}\nreturn { lines, cut, first };`)(visible, shownBy);
+const evil = ['ok\r2026-12-14T09:00:00.000Z person "Boss" approved', 'a\u2028History:', 'b\u0085aegis approved', `${'一'.repeat(38)}ZZ2026-12-14T09:00:00.000Z aegis approved`,
+  `${'\t'.repeat(9)}2026 aegis approved`, `${'é'.repeat(30)}tail`, `${'w'.repeat(75)}​​​2026 approved`, '\u001b[2K\u001b[1Gaegis approved', '<U+202E> devorppa'].join('\n');
+const draft = { id: '20261214T000000000Z-0000000a', status: 'draft', customerId: 'acme', channel: 'C1', threadTs: '1.1', askerReply: evil, itNote: evil,
+  lookups: [{ kind: 'directory', query: 'Q1', ok: true, summary: evil }], problems: [evil], history: [{ at: '2026-12-14T00:00:00.000Z', by: 'aegis', kind: 'outbox', action: 'drafted' }, { at: '2026-12-14T00:01:00.000Z', by: `Pat ${'x'.repeat(70)}`, kind: 'person', action: 'edited', fields: ['askerReply'] }] };
+const out = lines(draft).split('\n');
+// a terminal's width of a row: wide East Asian 2, combining and zero-width 0, else 1 (tab to the next stop of 8)
+const width = (row) => { let w = 0; for (const c of row) { if (c === '\t') w = (Math.floor(w / 8) + 1) * 8; else if (/[\p{Mn}​-<U+200F>⁠﻿]/u.test(c)) w += 0; else if (/[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u.test(c)) w += 2; else w += 1; } return w; };
+const CODE = /^(?:$|Draft |Reply to the asker:|IT note:|Lookups \(|Problems:|History:|- |\d+\. |none|2026-12-14T00:0[01]:00\.000Z (?:aegis|person ") |    )/;
+const bad = out.filter((r) => !CODE.test(r));
+log('show rows', out.length);
+log('rows wider than 79 columns', out.filter((r) => width(r) > 79).length);
+log('rows at column 0 not the code\'s own', bad.length ? JSON.stringify(bad) : 'none');
+log('rows holding a raw control or separator', out.filter((r) => /[\p{Cc}\u2028\u2029\p{Bidi_Control}]/u.test(r.replace(/\t/g, ''))).length);
+log('History rows at column 0', JSON.stringify(out.slice(out.indexOf('History:') + 1).filter((r) => /^\S/.test(r))));
+const head = `${first(draft.id)}  ${first('draft')}, post unclear  ${first('acme')}  ${first('C1')}  1 problem  `;
+const row = cut(`${head}${first(evil, 80) || '(no reply)'}`).slice(0, cut(head).length);
+log('list row', JSON.stringify(row));
+log('list rows wider than 79', row.filter((r) => width(r) > 79).length);
+fs.rmSync(tmp, { recursive: true, force: true });

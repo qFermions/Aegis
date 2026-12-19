@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { runLookups } = require('./lookups.js');
+const { runLookups, setUpKinds, kindLines } = require('./lookups.js');
 const { lookupClaimProblems } = require('./claims.js');
 
 const FIXTURES = path.join(__dirname, '..', 'fixtures');
@@ -110,4 +110,32 @@ test('nothing from the message text is read or logged', async () => {
   assert.deepEqual(log.map((e) => [e.kind, e.query, e.ok]), [['directory', 'UA0000002', true]]);
   assert.doesNotMatch(JSON.stringify(log), /FAKEA1MAC0001|person-a1/);
   assert.equal(transport.calls.length, 0);
+});
+
+// Batch 16, task 21: one line per lookup kind the customer has set up, for the lookups block the session reads.
+// Catches: lines made from the log alone (a device kind with no serial to read, or every kind after the lookups stopped,
+// gets no line, so nothing says it could not be checked); a failed read shown as checked; a kind the customer has not set
+// up shown as could not be checked; and a reason that is not the log's own summary.
+test('task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart', () => {
+  const dir = (over = {}) => ({ kind: 'directory', query: 'UA0000001', ok: true, found: true, summary: 'directory: account [UPN] ([FIRST_NAME]), 1 device serial(s) assigned', ...over });
+  const dev = (kind, over = {}) => ({ kind, query: 'FAKEA1MAC0001', ok: true, found: true, summary: `${kind} read`, ...over });
+  const failed = 'Jamf: the read for serial FAKEA1MAC0001 failed (NETWORK_ERROR): network error (details withheld)';
+  assert.deepEqual(setUpKinds(customerA), ['directory', 'jamf', 'fleet']);
+  assert.deepEqual(setUpKinds({ ...customerA, devices: { jamf: null, fleet: null } }), ['directory']);
+  assert.deepEqual(setUpKinds({ ...customerA, devices: undefined }), ['directory']);
+
+  assert.deepEqual(kindLines(customerA, [dir(), dev('jamf'), dev('fleet')]), ['the directory: checked, found the record', 'Jamf: checked, found the record', 'Fleet: checked, found the record']);
+  assert.deepEqual(kindLines(customerA, [dir(), dev('jamf', { ok: false, found: null, summary: failed }), dev('fleet', { found: false })]),
+    ['the directory: checked, found the record', `Jamf: could not be checked: ${failed}`, 'Fleet: checked, found no record']);
+  // the device reads never ran: why, from the directory's entry
+  const noSerial = 'could not be checked: the directory could not be read, so no device serial was known';
+  assert.deepEqual(kindLines(customerA, [dir({ ok: false, found: null, summary: 'directory: could not be read (ENOENT)' })]),
+    ['the directory: could not be checked: directory: could not be read (ENOENT)', `Jamf: ${noSerial}`, `Fleet: ${noSerial}`]);
+  assert.deepEqual(kindLines(customerA, [dir({ found: false })]).slice(1), ['Jamf: could not be checked: the directory holds no record of this person, so no device serial was known', 'Fleet: could not be checked: the directory holds no record of this person, so no device serial was known']);
+  assert.deepEqual(kindLines(customerA, [dir()]).slice(1), ['Jamf: could not be checked: the directory assigns this person no device serial', 'Fleet: could not be checked: the directory assigns this person no device serial']);
+  assert.deepEqual(kindLines(customerA, []), ['the directory: could not be checked: no read of it is in the log', 'Jamf: could not be checked: no read of it is in the log', 'Fleet: could not be checked: no read of it is in the log']);
+  // two serials, one read ok and one failed: checked, and the failed one named
+  assert.deepEqual(kindLines(customerA, [dir(), dev('jamf'), dev('jamf', { query: 'FAKEA1WIN0002', ok: false, found: null, summary: failed }), dev('fleet')])[1], `Jamf: checked, found the record; 1 other read could not be checked: ${failed}`);
+  // a kind not set up is never "could not be checked"; it is named on a line of its own
+  assert.deepEqual(kindLines({ ...customerA, devices: { jamf: null, fleet: null } }, [dir()]), ['the directory: checked, found the record', 'Not set up for this company, so not checked: Jamf, Fleet']);
 });

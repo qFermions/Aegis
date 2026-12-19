@@ -3,7 +3,7 @@
 // 127.0.0.1 at a random port: auth.test (Bolt calls it when the app starts with a token), chat.postMessage (the reply and
 // the IT note) and a file download URL (an attached image). The app makes no other call (conversations.replies is not
 // used: the thread is kept in the app's own state folder). Every request is recorded with its method, path, Authorization
-// header and body, and answered from memory; any other method is recorded and answered { ok: false, error:
+// header, body and the time it came in (at, ms; batch 16, so contract.js outboxChecks can order posts against approvals), and answered from memory; any other method is recorded and answered { ok: false, error:
 // 'unknown_method' } so a check sees it. It never forwards anything: there is no client code in it. With dropPosts, every
 // chat.postMessage is recorded and its connection dropped with no answer, as when Slack took a post and the answer was lost.
 // The driver that injects Slack events into the app is src/fakes.js: InjectingReceiver (a custom Bolt receiver) and
@@ -26,7 +26,7 @@ async function startFakeSlack({ teamId = 'T0FAKE001', dropPosts = false } = {}) 
     req.on('data', (c) => chunks.push(c));
     req.on('end', () => {
       const url = new URL(req.url, 'http://127.0.0.1');
-      const call = { method: req.method, path: url.pathname, authorization: req.headers.authorization || null, body: parseBody(Buffer.concat(chunks).toString('utf8'), req.headers['content-type']) };
+      const call = { at: Date.now(), method: req.method, path: url.pathname, authorization: req.headers.authorization || null, body: parseBody(Buffer.concat(chunks).toString('utf8'), req.headers['content-type']) };
       calls.push(call);
       const json = (status, value) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(value)); };
       const method = (/^\/api\/([\w.]+)$/.exec(url.pathname) || [])[1];

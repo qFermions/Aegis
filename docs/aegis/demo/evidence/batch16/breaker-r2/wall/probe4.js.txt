@@ -1,0 +1,20 @@
+'use strict';
+// Breaker r2 probe 4: W1 with a denied file that does not exist yet, and a company folder outside the worktree.
+const fs = require('node:fs'); const path = require('node:path');
+const REPO = process.argv[2];
+const backends = require(path.join(REPO, 'scripts/eval/judged/backends.js'));
+const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '')})`;
+const globOf = (r) => r.slice('Read('.length, -1);
+const denies = (rules, file) => rules.some((r) => path.posix.matchesGlob(globOf(abs(file)), globOf(r)));
+const base = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR, 'p4-')));
+const main = path.join(base, 'main');
+const gitDir = path.join(main, '.git', 'worktrees', 'x'); fs.mkdirSync(gitDir, { recursive: true });
+const x = path.join(main, '.claude', 'worktrees', 'x'); fs.mkdirSync(x, { recursive: true });
+fs.writeFileSync(path.join(gitDir, 'commondir'), '../..\n'); fs.writeFileSync(path.join(gitDir, 'gitdir'), `${path.join(x, '.git')}\n`);
+fs.writeFileSync(path.join(x, '.git'), `gitdir: ${gitDir}\n`);
+const missing = path.join(x, 'config', 'later', 'devices.json');
+const r = backends.readDenyRules(null, [], x, [missing]);
+console.log('W1b missing file: worktree / main twin denied:', JSON.stringify([denies(r, missing), denies(r, path.join(main, 'config', 'later', 'devices.json'))]));
+const outside = path.join(base, 'outside-co');
+const r2 = backends.readDenyRules(null, [outside], x, [path.join(outside, 'directory.json')]);
+console.log('W1c company outside the worktree: denied as given:', denies(r2, path.join(outside, 'directory.json')), '; no stray main rule:', !r2.some((q) => q.includes('outside-co') && q.includes('/main/')));

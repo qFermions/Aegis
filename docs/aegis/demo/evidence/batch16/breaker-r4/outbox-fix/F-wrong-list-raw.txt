@@ -1,0 +1,93 @@
+wrong implementation F-list-raw: review list as before the fix (cut at \n alone, nothing written visibly)
+the test it is named in: review.test.js "review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is"
+applied by hand on top of 65ad932a, never committed; restored afterward
+before: sha256 98045b9e0fe8ef2eff1a064ef4347bfb505cec8b2be3f39a18fc9c537a7630f3 apps/slack/src/review.js
+wrong: sha256 40e94f7057b1f5dbab6bdeeda94dfd60199480f9ab3f1dc657210176a6acb756 apps/slack/src/review.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/review.js b/apps/slack/src/review.js
+index bf22a034..78bfdbc8 100644
+--- a/apps/slack/src/review.js
++++ b/apps/slack/src/review.js
+@@ -72,7 +72,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {})
+       return d;
+     };
+     if (command === 'list') {
+-      for (const d of outbox.list({ status: opts.status })) out(`${first(d.id)}  ${first(d.status)}${d.postUnclear ? ', post unclear' : ''}  ${first(d.customerId)}  ${first(d.channel)}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${first(d.askerReply, 60) || '(no reply)'}\n`);
++      for (const d of outbox.list({ status: opts.status })) out(`${d.id}  ${d.status}${d.postUnclear ? ', post unclear' : ''}  ${d.customerId}  ${d.channel}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  ${(d.askerReply.split('\n')[0] || '(no reply)').slice(0, 60)}\n`);
+       return 0;
+     }
+     if (command === 'show') { out(lines(draft())); return 0; }
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/launch.test.js
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (265.185833ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (203.313667ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (41.932292ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (16.540583ms)
+✔ the launcher's options, its state folder and the browser it opens (4.05575ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (52.273667ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (109.445ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (133.492708ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (142.534792ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (149.188292ms)
+✔ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (96.07475ms)
+✔ the page keeps a forged history block in a field inside that field's box; its History list holds only the real entries (45.764584ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.458833ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (3.71475ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (5.485667ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (8.096917ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (8.545958ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (66.803292ms)
+✔ a post that fails with a bare value names that value, never undefined (1.379916ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (29.8255ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (5.287625ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (6.428166ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (8.349542ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (8.112ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (10.151667ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (6.916459ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (3.388208ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (0.951125ms)
+✖ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (1.555458ms)
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (1.29325ms)
+✔ review approve names the problems on one line, with each control written visibly (1.456958ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 29
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1297.265708
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:459:1
+✖ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (1.555458ms)
+  AssertionError [ERR_ASSERTION]: list: no control written raw but its line ends: "20261214T104513198Z-16253613  draft  cust-a  C0HELPA  1 problem  A\rw0<U+0085>w1<U+2028>w2<U+2029>w3<U+202E>w4<U+200F>w5<U+061C>w6<U+2066>w7<U+206A>w8<U+FFF9>w9\u001bw10\u0000w11<U+007F>w12<U+009B>w13\n20261214T104513198Z-2addbe4e  draft  cust-a  C0HELPA  1 problem  Your printer is not broken.\n"
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:466:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:476:1
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (1.29325ms)
+  AssertionError [ERR_ASSERTION]: no carriage return written
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:485:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 98045b9e0fe8ef2eff1a064ef4347bfb505cec8b2be3f39a18fc9c537a7630f3 apps/slack/src/review.js
+$ git diff --quiet: exit 0 (restored)

@@ -1,0 +1,42 @@
+(saved copy: each raw control, line separator, bidirectional or format character is written as <U+XXXX> here)
+"Ana" old true new true
+" x " old true new true
+"Oʻahu" old true new true
+"ー" old true new false
+"ー" old true new false
+"ː" old true new false
+"Kaiـ" old true new true
+"ـ" old true new false
+"aegis" old true new false
+"AEGIS" old true new false
+"ae​gis" old true new false
+"Aegis " old true new false
+"auto-post (owner charter)" old true new false
+"AUTO-POST  (OWNER CHARTER)" old true new false
+"auto-post (owner charter)" old true new false
+"auto-post　(owner charter)" old true new false
+"auto－post (owner charter)" old true new false
+"a person (review post)" old true new false
+"a person (review post)" old true new false
+"A PERSON (REVIEW POST)" old true new false
+"a person\t(review post)" old true new false
+"Bob\nAlice" old true new false
+"Bob<U+202E>ecila" old true new false
+"Bob<U+2028>x" old true new false
+"Bob<U+206A>x" old true new false
+"Bob<U+FFF9>x" old true new false
+"na‍me" old true new true
+"​" old false new false
+"ㅤ" old false new false
+"" old false new false
+null old false new false
+5 old false new false
+"a" old true new true
+"1" old true new true
+"null" old true new true
+"aegis." old true new true
+"aegıs" old true new false
+"ａｅｇｉｓ" old true new false
+"Ⓐegis" old true new false
+"İaegis" old true new true
+widened 0

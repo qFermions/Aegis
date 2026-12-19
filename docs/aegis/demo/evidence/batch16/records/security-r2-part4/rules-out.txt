@@ -1,0 +1,23 @@
+old 160 rules, new 166; old rules missing from new: 0
+added 6:
+  + Read(//Volumes/Macintosh HD)
+  + Read(//Volumes/Macintosh HD/**)
+  + Read(//tmp/claude-501/s/278534382880/scratchpad/sr2-part4/tmp/runs/**)
+  + Read(//tmp/claude-501/s/278534382880/scratchpad/sr2-part4/tmp/cases/**)
+  + Read(//tmp/claude-501/s/278534382880/scratchpad/sr2-part4/tmp/cust-a/directory.json)
+  + Read(//var/tmp/cust-c/config.json)
+simulated volumes: [
+  'Read(//.vol)',
+  'Read(//.vol/**)',
+  'Read(/<tmp>)',
+  'Read(/<tmp>**)',
+  'Read(//tmp/claude-501/s/278534382880/scratchpad/sr2-part4/fx/vol/BootAlias)',
+  'Read(//tmp/claude-501/s/278534382880/scratchpad/sr2-part4/fx/vol/BootAlias/**)'
+]
+"/tmp/a" old formsDiffer false new false
+"/tmp/é" old formsDiffer true new true
+"/tmp/é" old formsDiffer true new true
+"/tmp/Ω" old formsDiffer false new true
+"/tmp/;" old formsDiffer false new true
+"/tmp/豈" old formsDiffer false new true
+"/tmp/K" old formsDiffer false new false

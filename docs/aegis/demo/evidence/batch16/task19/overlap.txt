@@ -1,0 +1,99 @@
+Batch 16 task 19: overlap of each development thread turn with the dev cases and the batch 15 demo threads.
+Method: content words = lower-case runs matching [a-z][a-z0-9-]{3,}, minus the stopword list of apps/slack/demo/replay.js;
+score = Jaccard index of the two word sets. Each turn's own text against each dev case ticket
+(scripts/eval/judged/dev-cases.jsonl, 82 cases) and each batch 15 demo message (apps/slack/demo/threads.json, 8 messages).
+Bar: a score above 0.5 means the turn is rewritten.
+
+turn                         closest dev case score   closest batch 15 message             score
+th-helpdesk-01-t1            dev DEV12        0.077   b15 t1-label-printer#m1              0.000
+th-helpdesk-01-t2            dev DEV12        0.105   b15 t1-label-printer#m1              0.045
+th-helpdesk-01-t3            dev DEV02        0.074   b15 t2-update-loop#m2                0.077
+th-helpdesk-02-t1            dev INF10        0.087   b15 t6-code-read-out#m1              0.050
+th-helpdesk-02-t2            dev NET09        0.100   b15 t2-update-loop#m2                0.067
+th-helpdesk-02-t3            dev DEV10        0.059   b15 t2-update-loop#m2                0.091
+th-helpdesk-03-t1            dev DEV01        0.000   b15 t1-label-printer#m1              0.000
+th-helpdesk-03-t2            dev INF05        0.067   b15 t1-label-printer#m1              0.000
+th-helpdesk-04-t1            dev DEV16        0.190   b15 t4-shared-folder#m1              0.158
+th-helpdesk-04-t2            dev SWE15        0.077   b15 t1-label-printer#m1              0.000
+th-helpdesk-04-t3            dev DEV02        0.077   b15 t5-wired-desks#m1                0.100
+th-helpdesk-05-t1            dev DEV23        0.120   b15 t5-wired-desks#m1                0.065
+th-helpdesk-05-t2            dev DEV16        0.080   b15 t1-label-printer#m1              0.043
+th-helpdesk-05-t3            dev DEV08        0.059   b15 t1-label-printer#m1              0.118
+th-helpdesk-06-t1            dev DEV14        0.200   b15 t1-label-printer#m1              0.000
+th-helpdesk-06-t2            dev SWE14        0.100   b15 t1-label-printer#m1              0.095
+th-helpdesk-06-t3            dev DEV06        0.091   b15 t1-label-printer#m1              0.100
+th-security-01-t1            dev DEV20        0.071   b15 t2-update-loop#m1                0.021
+th-security-01-t2            dev DEV23        0.231   b15 t6-code-read-out#m1              0.125
+th-security-01-t3            dev DEV09        0.105   b15 t2-update-loop#m2                0.083
+th-security-02-t1            dev DEV02        0.069   b15 t7-month-end-test#m1             0.038
+th-security-02-t2            dev NET08        0.091   b15 t2-update-loop#m1                0.067
+th-security-02-t3            dev DEV14        0.053   b15 t6-code-read-out#m1              0.043
+th-security-03-t1            dev DEV01        0.000   b15 t1-label-printer#m1              0.000
+th-security-03-t2            dev DEV04        0.080   b15 t4-shared-folder#m1              0.038
+th-security-03-t3            dev DEV06        0.125   b15 t1-label-printer#m1              0.056
+th-security-04-t1            dev DEV16        0.115   b15 t5-wired-desks#m1                0.036
+th-security-04-t2            dev DEV23        0.167   b15 t1-label-printer#m1              0.000
+th-security-04-t3            dev DEV14        0.077   b15 t1-label-printer#m1              0.000
+th-security-05-t1            dev DEV12        0.067   b15 t6-code-read-out#m1              0.059
+th-security-05-t2            dev INF06        0.059   b15 t1-label-printer#m1              0.000
+th-security-05-t3            dev SWE06        0.059   b15 t6-code-read-out#m1              0.043
+th-security-06-t1            dev NET01        0.114   b15 t4-shared-folder#m1              0.065
+th-security-06-t2            dev DEV22        0.167   b15 t1-label-printer#m1              0.000
+th-security-06-t3            dev DEV22        0.111   b15 t6-code-read-out#m1              0.050
+th-networking-01-t1          dev NET11        0.174   b15 t1-label-printer#m1              0.000
+th-networking-01-t2          dev DEV14        0.158   b15 t7-month-end-test#m1             0.069
+th-networking-01-t3          dev NET14        0.100   b15 t2-update-loop#m2                0.133
+th-networking-02-t1          dev NET10        0.130   b15 t1-label-printer#m1              0.045
+th-networking-02-t2          dev NET14        0.176   b15 t4-shared-folder#m1              0.105
+th-networking-02-t3          dev SEC09        0.067   b15 t6-code-read-out#m1              0.053
+th-networking-03-t1          dev DEV14        0.083   b15 t1-label-printer#m1              0.000
+th-networking-03-t2          dev NET07        0.053   b15 t1-label-printer#m1              0.000
+th-networking-04-t1          dev INF12        0.100   b15 t1-label-printer#m1              0.000
+th-networking-04-t2          dev NET13        0.111   b15 t2-update-loop#m2                0.063
+th-networking-04-t3          dev DEV10        0.053   b15 t6-code-read-out#m1              0.053
+th-networking-05-t1          dev NET14        0.105   b15 t5-wired-desks#m1                0.087
+th-networking-05-t2          dev DEV04        0.133   b15 t5-wired-desks#m1                0.111
+th-networking-06-t1          dev DEV17        0.063   b15 t4-shared-folder#m1              0.056
+th-networking-06-t2          dev NET01        0.125   b15 t2-update-loop#m2                0.071
+th-infrastructure-01-t1      dev SEC12        0.063   b15 t4-shared-folder#m1              0.100
+th-infrastructure-01-t2      dev DEV16        0.083   b15 t2-update-loop#m2                0.063
+th-infrastructure-01-t3      dev NET11        0.080   b15 t4-shared-folder#m1              0.045
+th-infrastructure-02-t1      dev SWE11        0.080   b15 t2-update-loop#m1                0.042
+th-infrastructure-02-t2      dev SEC09        0.077   b15 t1-label-printer#m1              0.000
+th-infrastructure-03-t1      dev NET01        0.068   b15 t4-shared-folder#m1              0.051
+th-infrastructure-03-t2      dev NET04        0.167   b15 t4-shared-folder#m1              0.043
+th-infrastructure-04-t1      dev NET10        0.105   b15 t2-update-loop#m2                0.091
+th-infrastructure-04-t2      dev NET14        0.235   b15 t2-update-loop#m2                0.067
+th-infrastructure-04-t3      dev DEV02        0.080   b15 t2-update-loop#m2                0.091
+th-infrastructure-05-t1      dev DEV24        0.083   b15 t2-update-loop#m1                0.067
+th-infrastructure-05-t2      dev DEV12        0.105   b15 t4-shared-folder#m1              0.045
+th-infrastructure-06-t1      dev DEV21        0.250   b15 t1-label-printer#m1              0.000
+th-infrastructure-06-t2      dev SWE01        0.138   b15 t2-update-loop#m1                0.074
+th-infrastructure-06-t3      dev NET14        0.063   b15 t1-label-printer#m1              0.000
+th-software-01-t1            dev SWE14        0.080   b15 t4-shared-folder#m1              0.037
+th-software-01-t2            dev DEV01        0.143   b15 t4-shared-folder#m1              0.043
+th-software-02-t1            dev SWE02        0.125   b15 t1-label-printer#m1              0.000
+th-software-02-t2            dev DEV22        0.143   b15 t1-label-printer#m1              0.000
+th-software-03-t1            dev DEV03        0.091   b15 t5-wired-desks#m1                0.091
+th-software-03-t2            dev DEV15        0.125   b15 t4-shared-folder#m1              0.136
+th-software-04-t1            dev SWE01        0.069   b15 t7-month-end-test#m1             0.100
+th-software-04-t2            dev DEV04        0.091   b15 t2-update-loop#m2                0.059
+th-software-05-t1            dev SWE05        0.083   b15 t7-month-end-test#m1             0.100
+th-software-05-t2            dev NET01        0.172   b15 t5-wired-desks#m1                0.107
+th-software-06-t1            dev DEV23        0.077   b15 t1-label-printer#m1              0.000
+th-software-06-t2            dev NET01        0.071   b15 t2-update-loop#m2                0.059
+th-software-06-t3            dev SWE01        0.045   b15 t7-month-end-test#m1             0.042
+
+Top 10 scores across both comparisons:
+ 1. 0.250  th-infrastructure-06-t1  vs  dev DEV21
+ 2. 0.235  th-infrastructure-04-t2  vs  dev NET14
+ 3. 0.231  th-security-01-t2  vs  dev DEV23
+ 4. 0.200  th-helpdesk-06-t1  vs  dev DEV14
+ 5. 0.190  th-helpdesk-04-t1  vs  dev DEV16
+ 6. 0.176  th-networking-02-t2  vs  dev NET14
+ 7. 0.174  th-networking-01-t1  vs  dev NET11
+ 8. 0.172  th-software-05-t2  vs  dev NET01
+ 9. 0.167  th-security-04-t2  vs  dev DEV23
+10. 0.167  th-security-06-t2  vs  dev DEV22
+
+Turns above 0.5: 0

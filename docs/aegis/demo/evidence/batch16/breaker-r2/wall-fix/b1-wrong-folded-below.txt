@@ -1,0 +1,46 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index 724d03a2..5eb231d8 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -134,7 +134,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+     // folded copy ("config/demo-company") does not name the folder a read spells "config/Demo-Company"
+     const inWorktree = (p) => [path.resolve(p), effectivePath(p)].flatMap((f) => [repoRoot, effectivePath(repoRoot)].filter((r) => isInside(foldCase(f), foldCase(r))).map((r) => {
+       const below = path.relative(foldCase(r), foldCase(f)).split(path.sep).filter(Boolean).length;
+-      return below ? f.split(path.sep).slice(-below).join(path.sep) : '';
++      return path.relative(foldCase(r), foldCase(f));
+     }));
+     const twins = [...[runRoot, ...caseDirs].filter(Boolean).flatMap((d) => inWorktree(d).map((rel) => [rel, '**'])), ...files.flatMap((f) => inWorktree(f).map((rel) => [rel, '']))];
+     for (const form of [main, effectivePath(main)]) {
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 B1 scripts/eval/judged/git-wall.test.js
+(at 50ea94af on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (8.190333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.888167
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:250:1
+✖ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (8.190333ms)
+  AssertionError [ERR_ASSERTION]: <tmp>/git-wall-main-AnXkcF/main/config/Demo-Company/directory.json
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/git-wall.test.js:258:195)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

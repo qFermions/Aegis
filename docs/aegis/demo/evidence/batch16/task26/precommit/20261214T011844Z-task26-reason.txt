@@ -1,0 +1,6 @@
+staged for commit "task26-reason" on wip/b16-charter at parent 4c6ef536:
+M	apps/slack/src/charter.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,10 @@
+staged for commit "LW-red" on wip/b16-r4-outbox at parent 508b9ea1:
+M	apps/slack/src/charter.test.js
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/outbox.test.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

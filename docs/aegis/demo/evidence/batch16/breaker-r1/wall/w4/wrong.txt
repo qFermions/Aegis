@@ -1,0 +1,48 @@
+wrong implementation (temporary edit, reverted): the attachments root out of the state folder (the fix kept), but the own customer's attachment folder denied with the others:
+@@ -166,7 +166,7 @@ async function runTurn(input, deps = {}) {
+       try { closeToListing(dir); } catch (e) { return failed(`was not started: the customer's attachment folder could not be closed to listing (${e.code || 'error'})`); }
+       ownAttachments = dir;
+     }
+-    const others = input.attachmentsRoot ? config.customers.filter((c) => c.id !== customer.id).map((c) => path.join(input.attachmentsRoot, c.id)) : [];
++    const others = input.attachmentsRoot ? config.customers.map((c) => path.join(input.attachmentsRoot, c.id)) : [];
+     // a company folder (batch 16) holds that company's people, devices, setup and guides: the folder and both data files
+     const companies = config.customers.filter((c) => c.company);
+     const denied = [config.stateDir, ...config.customers.map((c) => c.guidesDir), ...companies.map((c) => c.company.dir), ...others];
+--- run ---
+✖ breaker r1 W4: a simulated session can read its own asker's image, and not the state folder, the other company's images or its own customer's folder listing (54.55575ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.853708
+
+✖ failing tests:
+
+test at apps/slack/src/simulated.test.js:84:1
+✖ breaker r1 W4: a simulated session can read its own asker's image, and not the state folder, the other company's images or its own customer's folder listing (54.55575ms)
+  AssertionError [ERR_ASSERTION]: in the prompt, not denied (given and resolved); the state folder and the other company's images denied; readable
+  + actual - expected
+  
+    [
+      true,
+  -   false,
+      true,
+      true,
+  +   true,
+      'not really a png'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br1-wall/apps/slack/src/simulated.test.js:110:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ true, true, true, true, 'not really a png' ],
+    expected: [ true, false, true, true, 'not really a png' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

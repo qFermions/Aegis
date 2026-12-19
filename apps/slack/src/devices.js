@@ -99,4 +99,4 @@ async function lookupDevices(customer, serials, deps = {}) {
   return out;
 }
 
-module.exports = { lookupDevices, PREFIX };
+module.exports = { lookupDevices, SERIAL, PREFIX };

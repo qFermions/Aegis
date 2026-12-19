@@ -1,0 +1,12 @@
+staged for commit "K8-fix" on wip/b16-br3-claims at parent f6d5342c:
+M	apps/slack/src/claims.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K8-corpus-extra.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K8-corpus-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K8-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K8-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K8-wrong.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/corpus-notes.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

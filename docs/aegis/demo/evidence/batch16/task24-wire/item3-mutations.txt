@@ -1,0 +1,10 @@
+Item 3 mutations: each line is one wrong implementation in src/session.js, then src/session.test.js run.
+caught: the setup pasted into the app's own framing, not a data block (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.756958ms)
+caught: the draft checks still given setup '' (batch 15) (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (14.638209ms)
+caught: a setup block for every customer, empty when it has none (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.778667ms)

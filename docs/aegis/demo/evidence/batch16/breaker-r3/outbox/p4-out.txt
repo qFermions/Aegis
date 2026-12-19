@@ -1,0 +1,18 @@
+(A) the start check app.js:61 calls, and postDraft auto:true, per charter
+  no charter file: start refused: AutoPostRefused: auto-posting is refused: config/charter.json cannot be read (ENOENT). Every draft waits in the outbox for a person to ap; auto post refused: AutoPostRefused: auto-posting is refused: config/charter.json cannot be read (ENO; fake Slack calls 0
+  decided_by U+200B (r2 fix): start refused: AutoPostRefused: auto-posting is refused: owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at le; auto post refused: AutoPostRefused: auto-posting is refused: owner_allowed is true but decided_by or; fake Slack calls 0
+  decided_by tatweel U+0640: start ok: "start allowed"; auto post ok: {"auto":true,"reply":{"channel":"C0HELPA","ts":"1.1"},"note":{"channel":"C0ITA","ts":"; fake Slack calls 2
+  decided_by "null": start ok: "start allowed"; auto post ok: {"auto":true,"reply":{"channel":"C0HELPA","ts":"1.1"},"note":{"channel":"C0ITA","ts":"; fake Slack calls 2
+  owner_allowed "true": start refused: AutoPostRefused: auto-posting is refused: the owner has not allowed it (owner_allowed is not true). Every draft waits in the outbox for a; auto post refused: AutoPostRefused: auto-posting is refused: the owner has not allowed it (owner_all; fake Slack calls 0
+  workspace " T0AAAA1": start refused: AutoPostRefused: auto-posting is refused: owner_allowed is true but workspace is not one Slack team id (capital letters and digits); auto; auto post refused: AutoPostRefused: auto-posting is refused: owner_allowed is true but workspace is ; fake Slack calls 0
+  decided_on " 2026-11-20\n": start ok: "start allowed"; auto post ok: {"auto":true,"reply":{"channel":"C0HELPA","ts":"1.1"},"note":{"channel":"C0ITA","ts":"; fake Slack calls 2
+(B) add() with a caller's status, history and id
+  status draft; history [["aegis","drafted"]]; id kept? false
+(C) order of events through review.main with a fake poster
+  approve, reject, post: exit 1; review: not posted: the draft is rejected, not approved; calls 0
+  approve, edit, post: exit 1; review: not posted: the draft is draft, not approved; calls 0
+  post a fresh draft: exit 1; review: not posted: the draft is draft, not approved; calls 0
+  edit and reject while a post holds the lock: refused: OutboxError: draft 20261214T055930307Z-788a8290 is being post / refused: OutboxError: draft 20261214T055930307Z-788a8290 is being post
+  failed post 2, post again 1 (review: draft 20261214T055930308Z-4e8e58ee is being posted b), clear --by aegis 0, post 0 (calls 2); history [["aegis","drafted"],["tech-1","approved"],["a person (review post)","post unclear"],["aegis","cleared after a look in the thread"],["a person (review post)","posted"]]
+(D) launch --state <folder> whose config.json says autoPost true before the start
+  sim config autoPost false; file now autoPost false

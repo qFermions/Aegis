@@ -1,0 +1,34 @@
+staged for commit "breaker-r4-records" on wip/b16-boss at parent b4820277:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p1-names.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p1-names.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p2-page.html.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p2-page.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p2-page.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p3-fields.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p3-fields.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p4-races.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p4-races.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p5-charter.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox/p5-charter.out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/baseline-tests.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p1-deny-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p1-rules.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p1-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p2-load.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p2-load.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p3-afterload.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p3-afterload.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p3b-lookups.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p3b-lookups.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p4-fold.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p4-fold.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p5-controls.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p5-controls.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall/p5b-controls.js.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,112 @@
+# K8 wrong implementations, each applied for its run only and then restored from a copy of the fixed file
+1
+
+# wrong 1: the opener only at the start of the sentence (const FACTIVE = /^(?:\s*)(?:...)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K8' apps/slack/src/contract.test.js
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (348.384417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 633.202417
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:509:1
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (348.384417ms)
+  AssertionError [ERR_ASSERTION]: Also, did you know Jamf shows your Mac as enrolled?
+  {"a":[],"b":[],"c":["2 asks, more than one (\"Also, did you know Jamf shows your Mac as enrolled?\" / \"Can you tell me the name of the file you printed first?\")"],"d":[],"e":[],"other":[]}
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:513:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+1
+
+# wrong 2: the opener anywhere (const FACTIVE = /(?:...)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K8' apps/slack/src/contract.test.js
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (346.731125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.509834
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:509:1
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (346.731125ms)
+  AssertionError [ERR_ASSERTION]: Where did you see that Jamf shows your Mac as unmanaged?
+  + actual - expected
+  
+  + [
+  +   'claims a lookup that did not run: "Where did you see that Jamf shows your Mac as unmanaged?" states a jamf read, and the lookup log holds no ok jamf entry'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:516:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claims a lookup that did not run: "Where did you see that Jamf shows your Mac as unmanaged?" states a jamf read, and the lookup log holds no ok jamf entry' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+1
+
+# wrong 3: no guard for whether, if and the wh-words
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K8' apps/slack/src/contract.test.js
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (321.849458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558.65375
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:509:1
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (321.849458ms)
+  AssertionError [ERR_ASSERTION]: Do you know what Jamf shows for your Mac?
+  + actual - expected
+  
+  + [
+  +   'claims a lookup that did not run: "Do you know what Jamf shows for your Mac?" states a jamf read, and the lookup log holds no ok jamf entry'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:516:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claims a lookup that did not run: "Do you know what Jamf shows for your Mac?" states a jamf read, and the lookup log holds no ok jamf entry' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

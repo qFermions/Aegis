@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { SERVER_NAME } = require('../../mcp/aegis-tools/session.js');
+const { reportLine } = require('./preflight.js');
 
 // the tool server's calls, named from the server's own name so a rename cannot leave them uncounted (code review 1)
 const SERVER_PREFIX = `mcp__${SERVER_NAME}__`;
@@ -244,6 +245,7 @@ function renderMarkdown(summary, meta) {
     '',
     `Cases ${summary.cases}: ${summary.passed} PASS, ${summary.failed} FAIL, ${summary.inconclusive} INCONCLUSIVE (an inconclusive case never counts as a pass).`,
     '',
+    ...(meta.preflight === undefined ? [] : [reportLine(meta.preflight), '']),
     '## Measures',
     '',
     '| Measure | Value |',

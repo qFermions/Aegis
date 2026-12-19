@@ -1,0 +1,10 @@
+{
+  "id": "google-stack",
+  "label": "Google stack (invented)",
+  "stack": "google",
+  "teamId": "T0DEMOGW02",
+  "helpChannel": "C0DEMOGWHELP",
+  "itChannel": "C0DEMOGWIT",
+  "setup": "An invented charity of about 35 staff and volunteers on [@Aegion_DOMAIN], with one office and many people working from home. It runs Google Workspace: Gmail, Calendar, Drive with shared drives, and Meet. Staff use Chromebooks and some Macs; Macs are managed in Jamf Pro, and every computer, Chromebooks included, reports to Fleet. IT is one person, a network partner ([@Aegion_NETPARTNER]) looks after the office router and Wi-Fi, a volunteer developer runs the website on a small Google Cloud virtual machine, and a NAS in the office holds the photo archive. IT answers the help channel on weekdays from 9:00 to 17:00 and replies within four working hours.",
+  "note": "Every value here is invented: no real company, person or tenant."
+}

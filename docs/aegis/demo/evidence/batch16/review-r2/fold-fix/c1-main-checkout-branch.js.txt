@@ -1,0 +1,16 @@
+// From the main checkout (a session whose .git is a folder): does a linked worktree at a dotless-i twin get its rules?
+// Simulated folders only: a throwaway git repository under a temporary folder.
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const [base, ...roots] = process.argv.slice(2);
+const T = fs.mkdtempSync(path.join(base, 't-'));
+const main = path.join(T, 'Aegis'), twin = path.join(T, 'Aegıs');
+const git = (...a) => execFileSync('git', a, { cwd: main, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+fs.mkdirSync(main, { recursive: true });
+git('init', '-q'); fs.writeFileSync(path.join(main, 'a.txt'), 'x'); git('add', '.'); git('-c', 'user.name=p', '-c', 'user.email=probe', 'commit', '-qm', 'one');
+git('worktree', 'add', '-q', '--detach', twin);
+console.log('the file system keeps them apart:', fs.statSync(twin).ino !== fs.statSync(main).ino);
+for (const root of roots) {
+  const b = require(path.join(root, 'scripts/eval/judged/backends.js'));
+  const n = b.readDenyRules(null, [], main).filter((r) => r.includes(path.basename(twin))).length;
+  console.log(`${path.basename(root)}: from the main checkout, rules naming the twin worktree ${n}`);
+}

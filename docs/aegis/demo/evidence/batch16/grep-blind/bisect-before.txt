@@ -1,0 +1,12 @@
+all 165 rules: BLIND (No files found)
+no rules: works (Found 17 files knowledge/software-engineering/README.md knowledge/security/reading-evidence.md knowledge/secur)
+  83 rule(s) tried: works; 82 left
+  41 rule(s) tried: works; 41 left
+  21 rule(s) tried: works; 20 left
+  10 rule(s) tried: works; 10 left
+  5 rule(s) tried: works; 5 left
+  3 rule(s) tried: BLIND; 3 left
+  2 rule(s) tried: works; 1 left
+  the last one alone: BLIND
+rule: Read(//Volumes/Macintosh HD/**)
+sessions 10, 0.2263 US dollars

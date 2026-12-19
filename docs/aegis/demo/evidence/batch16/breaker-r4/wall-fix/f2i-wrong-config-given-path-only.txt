@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> bash -c git diff -U0 apps/slack/src/config.js | sed -n '5,20p'; node --test --test-name-pattern='breaker r4 F2' scripts/eval/judged/git-wall.test.js apps/slack/src/config.test.js
+(at ea6d86cb on wip/b16-r4-wall, wrong implementation 'config-given-path-only' applied to apps/slack/src/config.js for this run only (diff below), restored from git after, node v24.21.0)
+@@ -172 +172 @@ function loadConfig(file) {
+-    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
++    if ([path.resolve(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+✖ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (11.571042ms)
+✔ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (324.477667ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 394.078958
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:433:1
+✖ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (11.571042ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a state folder through a plain-named link'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:448:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a state folder through a plain-named link' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

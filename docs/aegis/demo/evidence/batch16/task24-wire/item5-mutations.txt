@@ -1,0 +1,19 @@
+Item 5 mutations: each line is one wrong implementation, then the named test file run.
+caught: running totals from the message, not one span per phase (ℹ fail 1)
+    ✖ each draft records seconds per phase in its record, not in the reply or the note (20.398791ms)
+    ✖ failing tests:
+caught: the store phase measured from the message, not the last phase (ℹ fail 1)
+    ✖ each draft records seconds per phase in its record, not in the reply or the note (18.933542ms)
+    ✖ failing tests:
+caught: no timings on a held-back draft (ℹ fail 1)
+    ✖ each draft records seconds per phase in its record, not in the reply or the note (18.5115ms)
+    ✖ failing tests:
+caught: a checks mark given for a session that never answered (ℹ fail 1)
+    ✖ each draft records seconds per phase in its record, not in the reply or the note (27.434917ms)
+    ✖ failing tests:
+caught: the timings written into the IT note (ℹ fail 1)
+    ✖ each draft records seconds per phase in its record, not in the reply or the note (19.828625ms)
+    ✖ failing tests:
+caught: timings written as a history entry (ℹ fail 1)
+    ✖ failing tests:
+    ✖ setTimings writes the draft's phase timings once it is stored, with no history entry (1.173542ms)

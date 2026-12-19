@@ -1,0 +1,19 @@
+group1-kept, red run: the tests of the next commit on the code of 15d17e49 (a clean export of it), 2026-12-19T15:10:48Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^breaker r7 SL5" apps/slack/src/claims.test.js
+✖ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (15.19225ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/claims.test.js:416:1
+✖ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (15.19225ms)
+  AssertionError [ERR_ASSERTION]: My checks on your locked account covered the printer.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:427:297)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

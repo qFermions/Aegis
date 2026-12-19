@@ -422,6 +422,10 @@ test('breaker r7 SL5: a check said as a noun needs its read like "I checked"; th
   }
   for (const c of ['My checks did not cover Jamf.', 'None of my checks covered Jamf.', 'Did my checks cover Jamf?', 'My checks will cover Jamf.', 'If my checks covered Jamf, the log says so.', 'Once my checks cover Jamf, you will hear from us.', 'The checks may cover Fleet.']) assert.ok(passes(c, []), c);
 
+  // the words between "my" and "covered" are judged too, as they were before this reading: dropped with the noun, they
+  // would free a state said in them
+  for (const [s, log] of [['My checks on your locked account covered the printer.', DIRECTORY], ['My checks of your enrolled Mac covered the printer.', DIRECTORY], ['My Jamf lookups covered your laptop.', [...DIRECTORY, ...FLEET]], ['My checks on your account covered the printer.', []]]) assert.ok(fails(s, log), s);
+
   const LINE = 'My checks for you covered Jamf, Fleet and the directory.';
   const log = [...DIRECTORY, NONE('jamf'), entry('fleet')];
   for (const s of [LINE, `Your printer is fine. ${LINE} A technician clears the queue next.`, `- ${LINE}`]) assert.ok(passes(s, log), s);

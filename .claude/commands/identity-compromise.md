@@ -192,7 +192,7 @@ An Okta user sourced from Active Directory can still sign in with the old AD pas
 ## Phase E: Give access back through a new way in
 
 1. Prove it is `[FIRST_NAME]`: a call the tech places to the number on file, or in person.
-2. A blocked or suspended account is opened again now, while they are on that call: only on the security lead's word, as its own reviewed change. Until then they cannot sign in to register anything.
+2. A blocked or suspended account is opened again now, while they are on that call: only on the security lead's word, as its own reviewed change, and only once its password has been reset to one nobody else holds and read back (Phase B), so that whoever holds the old one is not back in. A suspended Okta user can only be unsuspended or deactivated (SV-90): there the reset with **Sign out user** ticked is the very next step. End the account's sessions again straight after (Phase C). Whether a sign-in method the person did not add comes off first, while the account is still closed, is the security lead's call too. Until it is open they cannot register anything.
 3. Issue a time-limited way in: `mfa-temporary-access-pass-portal` (`/mfa-issue`), `okta-mfa-reset-tac-portal` (`/okta-mfa-reset`), `gws-2sv-reset-backup-codes-portal` (`/gws-2sv-reset`). Read it out on that same call, with the new password if it has not been handed over yet.
 4. `[FIRST_NAME]` registers a new method; only then is any attacker-added or lost method removed (Phase D).
 5. **Done when:** the new method is listed and every method the person did not add is gone.

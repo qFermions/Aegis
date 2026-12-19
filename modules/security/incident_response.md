@@ -57,7 +57,7 @@ Detection and evidence collection are read-only. Every containment, credential, 
 
 ### Recover
 > **PREVIEW ONLY [ir-account-unblock]:** Unblocking sign-in is a separate state change. Prepare evidence and a new action-local gate; this containment gate does not authorize it.
-8. **Unblock sign-in** when investigation is complete
+8. **Unblock sign-in** when investigation is complete, and only once the password has been reset (step 2) and read back, so that whoever holds the old one is not back in
 9. **Hand the new password over and re-register MFA**: first prove it is the person, on a call the tech places to the number on file or in person; give the password on that call, never by email or chat; then direct user to aka.ms/mfasetup
 10. **Brief user** on what happened and how to recognize phishing
 

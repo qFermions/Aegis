@@ -55,7 +55,7 @@ Read again, or for the first time, to settle whether the way in is closed before
 | https://knowledge.workspace.google.com/admin/support/troubleshooting/identify-and-secure-compromised-accounts (redirected from support.google.com) | Suspend first, which resets the sign-in cookies and OAuth tokens by itself; reset the password in step 3 | SV-86 |
 | https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-reset-individual.htm | An emailed link or a temporary password, with an optional Sign out user; an old AD password can still work | SV-88 |
 | https://help.okta.com/oie/en-us/content/topics/security/breached-password-protection/configure-breached-password-protection.htm | Okta's automatic answer to a breached password: expire the credentials, end the sessions, require a new password | SV-89 |
-| https://developer.okta.com/docs/api/openapi/okta-management/management/tags/userlifecycle/other/suspenduser.md | Only an Active user can be suspended | SV-90 |
+| https://developer.okta.com/docs/api/openapi/okta-management/management/tags/userlifecycle/other/suspenduser.md | Only an Active user can be suspended; a suspended one can only be unsuspended or deactivated | SV-90 |
 | https://help.okta.com/oie/en-us/content/topics/oda/device-logout.htm | A suspended user is signed out of all devices by itself | SV-91 |
 | https://support.okta.com/help/s/article/how-to-clear-user-session?language=en_US | Clear User Sessions is offered only for an active user, not in a password-reset state | SV-92 |
 

@@ -36,7 +36,7 @@ function jamfSummary(data, serial) {
   const list = isObject(data) && Array.isArray(data.results) ? data.results : null;
   if (!list) return { ok: false, found: null, summary: `Jamf: the answer for serial ${serial} holds no results list, so nothing is shown` };
   if (list.length === 0) return { found: false, summary: `Jamf: no computer record for serial ${serial}` };
-  if (list.length > 1) return { found: false, summary: `Jamf: ${list.length} computer records match serial ${serial}, so none is shown` };
+  if (list.length > 1) return { ok: false, found: null, summary: `Jamf: ${list.length} computer records match serial ${serial}, so none is shown` };
   const g = isObject(list[0]) && isObject(list[0].general) ? list[0].general : {};
   const managed = isObject(g.remoteManagement) ? g.remoteManagement.managed : undefined;
   return { found: true, summary: `Jamf: one computer record for serial ${serial}; last contact ${time(g.lastContactTime)}; managed: ${yesNo(managed)}` };

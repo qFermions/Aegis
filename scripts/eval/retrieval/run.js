@@ -30,7 +30,7 @@ const path = require('node:path');
 const backends = require('../judged/backends.js');
 const cases = require('../judged/cases.js');
 const paths = require('../judged/paths.js');
-const { preflight, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
+const { preflight, dropRecord, PreflightError, PLAN_LINE, reportLine } = require('../judged/preflight.js');
 const { ratio } = require('../judged/report.js');
 const shapeCheck = require('../../demo/shape-check.js');
 const { protect } = require('../../ask-aegis.js');
@@ -307,6 +307,7 @@ async function runCommand(opts, io, deps) {
   const env = backends.scrubEnv(deps.env || process.env, backends.readExampleNames(repoRoot));
   const backend = { command: (deps.backend && deps.backend.command) || 'claude', prefixArgs: (deps.backend && deps.backend.prefixArgs) || [], spawn: deps.spawn, env, timeoutMs: config.timeout_ms, graceMs: deps.graceMs };
   const started = new Date().toISOString();
+  dropRecord(dir);
   // a limit under the first guess holds no case: the guard below leaves every one out, so no pre-flight starts either
   const pre = config.budget_usd !== null && FIRST_CASE_GUESS_USD > config.budget_usd ? null
     : await preflight({ dir, wall: { runRoot: dir, caseDirs: config.case_dirs, tools: true, web: false }, env, runClaude: (o) => backends.runChild({ ...backend, ...o }), out: io.err, repoRoot });

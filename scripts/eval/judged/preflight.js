@@ -91,12 +91,16 @@ function resultsByMarker(stdout) {
   return results;
 }
 
+// A results folder used before: a start never keeps an earlier start's record. Each runner calls it before its budget test,
+// since a limit that holds no pre-flight starts none (breaker PF14)
+const dropRecord = (dir) => fs.rmSync(path.join(dir, 'preflight.json'), { force: true });
+
 // dir: the run's results folder. wall: what backends.sutArgs gives the run's own sessions ({ runRoot, caseDirs,
 // deniedFiles, tools, web }). env: their scrubbed environment. runClaude(opts) resolves as backends.runChild does. out gets
 // one line per miss. Resolves { cost_usd (null when not reported), model, cli_version, spellings }, or throws a PreflightError.
 async function preflight({ dir, wall, env, runClaude, out, repoRoot = REPO_ROOT }) {
   const record = path.join(dir, 'preflight.json');
-  fs.rmSync(record, { force: true }); // a results folder used before: never an earlier start's record
+  dropRecord(dir);
   for (const { file, text } of [KNOWN, RUNBOOK]) {
     let held = '';
     try { held = fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { /* said below */ }
@@ -156,7 +160,7 @@ async function preflight({ dir, wall, env, runClaude, out, repoRoot = REPO_ROOT 
 // The report's own line for a passed pre-flight; null when the run's limit held no case, so nothing started at all.
 const reportLine = (p) => (p ? `Pre-flight: passed before anything else started (Grep found the known string, a runbook opened, an invented denied file was refused under ${p.spellings} spellings); ${p.model || 'model not reported'}, CLI ${p.cli_version || 'version not reported'}, ${p.cost_usd === null ? 'cost not reported' : `${p.cost_usd.toFixed(4)} US dollars`}, in the run's spend and in no other figure here.` : 'Pre-flight: not run: the limit held nothing to start.');
 
-module.exports = { preflight, PreflightError, PLAN_LINE, reportLine };
+module.exports = { preflight, dropRecord, PreflightError, PLAN_LINE, reportLine };
 
 if (require.main === module) {
   const call = JSON.parse(fs.readFileSync(0, 'utf8'));

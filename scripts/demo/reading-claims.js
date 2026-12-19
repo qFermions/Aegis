@@ -77,23 +77,29 @@ const AND_CHECK = new RegExp(String.raw`\s+and\s+(?=(?:(?:also|then|just)\s+)?${
 // call) holds for it. The words between its "my" and its verb come first ("on your account I checked ..."), so what they
 // name or state is still judged. Aegis's subject ("my", "our", "Aegis's", "the app's") may have any two words before its noun; a bare
 // one ("the", "this", "all" ...) only those of a list, as "the weekly checks" are often another's.
-// Left as they are: a negated one or one to come ("did not cover", "will cover", "may cover": the verb has to follow the
+// Left as they are: one check in the present with no owner, a negated one or one to come ("did not cover", "will cover", "may cover": the verb has to follow the
 // subject), "none of my checks covered", and a question ("Did my checks cover ...?").
 // shortcut: four nouns, five verbs, and between them only words of place, time and whose ("for you", "on your account",
 // "today", "that I ran"), so "My queries covered X", "My checks, all three, covered X", "X was covered by my checks" and
 // "my checks covering X" are not read; owner decision 14 covers the word lists.
 const NOUN_CLAIM = (() => {
   const thing = String.raw`(?:you|it|this|that|these|those|(?:your|our|my|the|this|that|these|those|its|their|each|all|both)\s+(?:[\w-]+\s+)?[\w-]+)`;
-  const subject = String.raw`(?:(?:all|both|each|some|most|one)\s+(?:of\s+)?)?(?:(?:my|our|Aegis(?:'s|')|the\s+app's)\s+(?<own>(?:[\w-]+\s+){0,2}?)|(?:the|these|those|this|that|all|both)\s+(?:(?:own|other|same|first|quick|read-only|two|three|four|five|\d+)\s+){0,2})(?:checks?|look-?ups?|search(?:es)?|reads?)`;
+  const subject = String.raw`(?:(?:all|both|each|some|most|one)\s+(?:of\s+)?)?(?:(?:my|our|Aegis(?:'s|')|the\s+app's)\s+(?<own>(?:[\w-]+\s+){0,2}?)|(?:the|these|those|this|that|all|both)\s+(?:(?:own|other|same|first|quick|read-only|two|three|four|five|\d+)\s+){0,2})(?<noun>checks?|look-?ups?|search(?:es)?|reads?)`;
   const after = String.raw`(?<after>(?:\s+(?:(?:for|on|of|in|about|with|into|across|from|at)\s+${thing}|today|yesterday|tonight|now|here|so\s+far|earlier|just\s+now|this\s+(?:morning|afternoon|evening|time|turn)|(?:(?:that|which)\s+)?(?:I|we|Aegis)\s+(?:ran|made|did)|(?:that|which)\s+(?:ran|finished))){0,3})`;
   const adverbs = String.raw`(?:\s+(?:also|just|already|now|first|then|even|only|all|both|each|too|still|so\s+far|(?!(?:hard|bare|scarce|probab|possib|like)ly\b)[a-z]+ly)){0,3}`;
   const past = String.raw`(?:covered|included|took\s+in|extended\s+to|reached)`;
   const done = String.raw`(?:covered|included|taken\s+in|extended\s+to|reached)`;
   const bare = String.raw`(?:cover|include|take\s+in|extend\s+to|reach)`;
   const now = String.raw`(?:covers?|includes?|takes?\s+in|extends?\s+to|reach(?:es)?)`;
-  return new RegExp(String.raw`(?<!\b(?:did|do|does|have|has|had|will|would|could|can|should|may|might|must)\s+)(?<!\b(?:none|neither|nor|no|not)\s+(?:(?:all|any|one)\s+)?(?:of\s+)?)\b${subject}${after}${adverbs}\s+(?:(?<past>${past}|(?:did|(?:was|were)\s+able\s+to|managed\s+to)${adverbs}\s+${bare})|(?:have|has|had)${adverbs}\s+${done}|(?:(?:do|does)${adverbs}\s+)?${now})\b`, 'gi');
+  return new RegExp(String.raw`(?<!\b(?:did|do|does|have|has|had|will|would|could|can|should|may|might|must)\s+)(?<!\b(?:none|neither|nor|no|not)\s+(?:(?:all|any|one)\s+)?(?:of\s+)?)\b${subject}${after}${adverbs}\s+(?:(?<past>${past}|(?:did|(?:was|were)\s+able\s+to|managed\s+to)${adverbs}\s+${bare})|(?:have|has|had)${adverbs}\s+${done}|(?<now>(?:(?:do|does)${adverbs}\s+)?${now}))\b`, 'gi');
 })();
-const asRead = (sentence) => sentence.replace(NOUN_CLAIM, (...m) => { const { own = '', after, past } = m.at(-1); return `${own}${after.trim()} ${past ? 'I checked' : 'I have checked'}`.trim(); });
+// One check in the present with no owner is most often a product's own ("This search covers only the folder you have open").
+const ONE = /^(?:check|look-?up|search|read)$/i;
+const asRead = (sentence) => sentence.replace(NOUN_CLAIM, (...m) => {
+  const { own, noun, after, past, now } = m.at(-1);
+  if (own === undefined && now && ONE.test(noun) && !/\b(?:I|we|Aegis)\b/.test(after)) return m[0];
+  return `${own || ''}${after.trim()} ${past ? 'I checked' : 'I have checked'}`.trim();
+});
 
 // Sentences of a text, line by line (a list line never runs into the next one), each with whether it is the technician's
 // voice; emphasis marks go, and an underscore inside a word stays so a tool name such as net_dns is still read.

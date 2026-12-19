@@ -132,6 +132,22 @@ function giveBack(dir) {
   try { fs.chmodSync(dir, 0o700); } catch { /* removed meanwhile */ }
 }
 
+// Breaker SB17: a turn's own folder, under the state folder, holds the asker's words and is removed when the turn ends; an app
+// that was killed leaves it. Its name starts with the process that runs the turn, so the app's start (app.js) and each turn
+// clear the folders of processes that are gone, and nothing else there.
+// shortcut: a folder whose process id the system has given to another process stays until that process ends.
+const turnsDir = (stateDir) => path.join(stateDir, 'turns');
+const newTurnDir = (stateDir) => path.join(turnsDir(stateDir), `${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
+function clearLeftTurns(stateDir) {
+  let names = [];
+  try { names = fs.readdirSync(turnsDir(stateDir)); } catch { /* no turn ran yet */ }
+  for (const name of names) {
+    const pid = Number((/^(\d+)-[0-9a-f]{16}$/.exec(name) || [])[1]);
+    if (!pid) continue;
+    try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); }
+  }
+}
+
 // One turn
 const REPLY_BLOCK = /^[ \t]*```[ \t]*asker-reply[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?:\r?\n|$)/m;
 const withoutReply = (answer) => answer.replace(REPLY_BLOCK, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -175,7 +191,8 @@ async function runTurn(input, deps = {}) {
   let ids = null;
   try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
   const given = { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], kinds: setUpKinds(customer), ids };
-  const turnDir = path.join(config.stateDir, 'turns', crypto.randomBytes(8).toString('hex'));
+  clearLeftTurns(config.stateDir);
+  const turnDir = newTurnDir(config.stateDir);
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
   let ownAttachments = null;
@@ -230,4 +247,4 @@ async function runTurn(input, deps = {}) {
   }
 }
 
-module.exports = { buildTurnPrompt, runTurn, deniedTo };
+module.exports = { buildTurnPrompt, runTurn, deniedTo, clearLeftTurns };

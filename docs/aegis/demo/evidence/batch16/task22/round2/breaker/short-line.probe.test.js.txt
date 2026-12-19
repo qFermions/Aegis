@@ -1,0 +1,112 @@
+'use strict';
+// Area 5 of round 7: the short checked line and its full forms. A red test is a break.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { checkedLine } = h.at('apps/slack/src/lookups.js');
+const { replyChecks } = h.at('apps/slack/src/contract.js');
+const { lookupClaimProblems } = h.at('apps/slack/src/claims.js');
+const both = { devices: { jamf: {}, fleet: {} } };
+const none = { devices: { jamf: null, fleet: null } };
+const dir = { kind: 'directory', query: 'U1', ok: true, found: true, summary: 'directory' };
+const SHORT = 'My checks for you covered Jamf, Fleet and the directory.';
+const STATES = [{ ok: true, found: true }, { ok: true, found: false }, { ok: false, found: null }];
+// every log of n devices over both kinds: [states of jamf's reads, states of fleet's]
+const logs = (n) => Array.from({ length: 3 ** (2 * n) }, (_, k) => Array.from({ length: 2 * n }, (__, i) => Math.floor(k / 3 ** i) % 3));
+const logOf = (s, n) => [dir, ...s.map((x, i) => ({ kind: i < n ? 'jamf' : 'fleet', query: `S${i % n}`, summary: 's', ...STATES[x] }))];
+const perms = (n) => (n === 1 ? [[0]] : perms(n - 1).flatMap((p) => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n - 1, ...p.slice(i)])));
+
+test('SL1 one to four devices: the short line stands exactly where every read ran, and passes every check', () => {
+  let n = 0;
+  for (const d of [1, 2, 3, 4]) for (const s of logs(d)) {
+    const log = logOf(s, d);
+    const line = checkedLine(both, log);
+    assert.equal(line === SHORT, !s.includes(2), line);
+    if (s.includes(2)) assert.match(line, /could not check/);
+    const c = replyChecks(line, { asked: 'x', log, kinds: ['directory', 'jamf', 'fleet'] });
+    assert.deepEqual([Object.values(c).flat(), lookupClaimProblems(line, log)], [[], []], line);
+    n += 1;
+  }
+  assert.equal(n, 9 + 81 + 729 + 6561);
+});
+for (const d of [2]) {
+  test(`SL2 ${d} devices: two logs that differ in more than the order of the devices never get the same full line`, () => {
+    const seen = new Map();
+    const clash = [];
+    for (const s of logs(d).filter((x) => x.includes(2))) {
+      const line = checkedLine(both, logOf(s, d));
+      // the log up to the order of its devices
+      const key = perms(d).map((p) => [...p.map((i) => s[i]), ...p.map((i) => s[d + i])].join('')).sort()[0];
+      if (seen.has(line) && seen.get(line) !== key) clash.push(`${seen.get(line)} and ${key}: ${line}`);
+      else seen.set(line, key);
+    }
+    assert.deepEqual([clash.length, clash[0]], [0, undefined]);
+  });
+}
+test('SL2b 3 devices: every count in the full line is the log\'s, for each kind and each of found, not found and not checked', () => {
+  const COUNT = { found: (x) => x === 0, missing: (x) => x === 1, failed: (x) => x === 2 };
+  const bad = [];
+  for (const s of logs(3).filter((x) => x.includes(2))) {
+    const line = checkedLine(both, logOf(s, 3));
+    const part = { found: /^I found your account in the directory([^.]*)\./.exec(line)[1], missing: (/could not find (.*?)(?:, which is for Apple devices)?(?:, and could not check|\.$)/.exec(line) || [])[1] || '', failed: (/could not check (.*?) because/.exec(line) || [])[1] || '' };
+    const said = { found: {}, missing: {}, failed: {} };
+    for (const k of ['found', 'missing']) for (const m of part[k].matchAll(/(?:(\d) of your 3 devices|(your 3 devices)|(\d)) in (Jamf|Fleet)(?: (?:and|or) (Jamf|Fleet))?/g)) for (const kind of [m[4], m[5]].filter(Boolean)) said[k][kind] = m[2] ? 3 : Number(m[1] || m[3]);
+    for (const m of part.failed.matchAll(/(Jamf|Fleet)(?: or (Jamf|Fleet)(?= for|$))?(?: for (\d))?/g)) for (const kind of [m[1], m[2]].filter(Boolean)) said.failed[kind] = Number(m[3] || 3);
+    for (const k of Object.keys(COUNT)) for (const [kind, from] of [['Jamf', 0], ['Fleet', 3]]) {
+      const want = s.slice(from, from + 3).filter(COUNT[k]).length;
+      if ((said[k][kind] || 0) !== want) bad.push(`${k} ${kind} said ${said[k][kind] || 0}, is ${want}: ${line}`);
+    }
+  }
+  assert.deepEqual([bad.length, bad[0]], [0, undefined]);
+});
+test('SL3 a read of a kind not set up, or not known, that failed is said (the app logs neither today)', () => {
+  const line = checkedLine({ devices: { jamf: {}, fleet: null } }, [dir, { kind: 'jamf', query: 'S', ok: true, found: true }, { kind: 'fleet', query: 'S', ok: false, found: null }]);
+  assert.match(line, /could not/, line);
+});
+test('SL4 the short line in a reply after the reads failed is sent back', () => {
+  const log = [dir, { kind: 'jamf', query: 'S', ok: false, found: null, summary: '' }, { kind: 'fleet', query: 'S', ok: true, found: true, summary: '' }];
+  assert.ok(replyChecks(SHORT, { log, kinds: ['directory', 'jamf', 'fleet'] }).d.length);
+  assert.ok(replyChecks(SHORT, { log: [], kinds: ['directory', 'jamf', 'fleet'] }).d.length);
+});
+test('SL5 the short line in a reply of a company with no Jamf and no Fleet is named as a claim of lookups that never ran', () => {
+  assert.equal(checkedLine(none, [dir]), 'I found your account in the directory.');
+  const all = [...replyChecks(SHORT, { log: [dir], kinds: ['directory'] }).d, ...lookupClaimProblems(SHORT, [dir])];
+  assert.ok(all.length, 'no check names it');
+});
+// the request asks for the session's own lookups "likewise", so this is the form a session copies
+for (const [name, claim] of Object.entries({
+  'DNS': 'My checks for you covered Jamf, Fleet, the directory and the DNS records.',
+  'a documentation page': 'My checks for you also covered the phone maker\'s documentation page.',
+  'a certificate and a web page': 'My checks for you also covered the certificate and the web page.',
+})) {
+  test(`SL6 the line's own words said of ${name} with no such call are named as a check that did not run`, () => {
+    const log = [dir, { kind: 'jamf', query: 'S', ok: true, found: true, summary: '' }, { kind: 'fleet', query: 'S', ok: true, found: true, summary: '' }];
+    const c = replyChecks(`${SHORT} ${claim}`, { log, kinds: ['directory', 'jamf', 'fleet'], toolCalls: [] });
+    const said = replyChecks(`${SHORT} I checked ${/covered (?:Jamf, Fleet, the directory and )?(.*)\.$/.exec(claim)[1]}.`, { log, kinds: ['directory', 'jamf', 'fleet'], toolCalls: [] });
+    assert.ok(said.d.length, 'control: the same claim with "I checked" is named');
+    assert.ok(c.d.length, `nothing names it: "${claim}"`);
+  });
+}
+test('SL7 the whole app: that claim with no call leaves no problem on the card', async () => {
+  const { result } = await h.turn({ answers_seq: [h.full('Your printer queue is stuck on one job. I found your account in the directory. My checks for you also covered the DNS records. A technician clears it next.')] });
+  assert.ok(result.problems.length > 0, `problems: none; sends ${result.sendBack.sends}; calls ${result.toolCalls.length}`);
+});
+test('SL8 with the charter on, a reply with that claim and no call is not posted on its own', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { createApp } = h.at('apps/slack/src/app.js');
+  const { charterRoot, fakePoster, silentLogger, InjectingReceiver, messageBody } = h.at('apps/slack/src/fakes.js');
+  const root = h.tmp();
+  fs.mkdirSync(path.join(root, 'guides'));
+  fs.mkdirSync(path.join(root, 'state'));
+  fs.writeFileSync(path.join(root, 'people.json'), JSON.stringify({ U0ASKER: { account: 'ash', display: 'Ash', deviceSerials: [] } }));
+  fs.writeFileSync(path.join(root, 'fake.json'), JSON.stringify({ sut: { answers_seq: [h.full('Your printer queue is stuck on one job. I found your account in the directory. My checks for you also covered the DNS records. A technician clears it next.')] } }));
+  const repoRoot = charterRoot(true);
+  const poster = fakePoster();
+  const receiver = new InjectingReceiver();
+  try {
+    createApp({ config: { stateDir: path.join(root, 'state'), autoPost: true, customers: [{ id: 'a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: {} }] }, repoRoot, receiver, deps: { authorize: async () => ({ botId: 'B0', botUserId: 'U0BOT' }), logger: silentLogger(), poster, attachmentsRoot: h.tmp(), session: { runClaude: (opts) => h.backends.runChild({ command: process.execPath, prefixArgs: [h.FAKE_CLI, '--fake-config', path.join(root, 'fake.json')], ...opts }) } } });
+    await receiver.send(messageBody('T0AAAA1', { channel: 'C0HELPA', text: 'My printer will not print.', ts: '1700000000.000100' }));
+  } finally { fs.rmSync(repoRoot, { recursive: true, force: true }); }
+  assert.equal(poster.calls.length, 0, `posted: ${poster.calls[0] && poster.calls[0].text}`);
+});

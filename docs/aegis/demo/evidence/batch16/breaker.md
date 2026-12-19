@@ -569,3 +569,154 @@ There are 61 folders in `.claude/worktrees` (57 listed by git), not about 35.
 - The review page's display of the new `sendBack` record, and the decisions you listed as already settled.
 
 **Left behind:** SB17 kills a process, so each run may leave one empty `aegis-shape-*` folder in `/private/tmp`. I left them because the paid run uses the same name there. A copy of old code is also still in my session scratch folder.
+
+## Round 7, on fix round 2 and round 6's fixes (2026-12-19)
+
+The same breaker (Opus, high; workers.md row 71) on the merged code at `2c61ec36`, with fakes only. 71 new probes, 36 held and 35 red; 68 of its 72 old probes pass now, and the other four are no breaks. One break is blocking: no check reads the words of round 2's short line, so a lookup that never ran can be claimed in them. The probes are saved as `task22/round2/breaker/*.js.txt`, and three of round 1's again as it changed them. The breaker's report, as returned:
+
+**One blocking break (SL5 to SL8).** No check reads the words of the new short line.
+- A reply saying "My checks for you also covered the DNS records." with no DNS call passes every check and is never sent back. With the charter on, **it was auto-posted** (test SL8, fake Slack).
+- It sits next to owner decision 14 (word lists). I still count it as new: the app wrote this form in fix round 2, and the request tells the session to name its own lookups "likewise".
+
+I added 71 probes: 36 hold and 35 are red, the same in two runs. Nothing in the repository was changed, committed or pushed. No model, network or `claude` command was used.
+
+New files, in `docs/aegis/demo/evidence/batch16/task22/round2/breaker/`:
+- `hook-wait`, `best-answer`, `turn-folders`, `refusal-match`, `short-line`, `containment` and `request` (each `.probe.test.js`)
+- `helpers2.js`, which needs round 1's `helpers.js` at its relative path
+
+Run with: `TMPDIR=/private/tmp node --test <folder>/*.probe.test.js`
+
+### 1. My old probes on the new code: 68 of 72 pass
+| Red | Why |
+|---|---|
+| CL2, CL7 | They expect the old wording. The short line no longer says which device is where. Not breaks. |
+| CL9, W5 | The two you closed. |
+
+I changed three round 1 files for this, so **save them again**:
+- `helpers.js`: the stream now ends with the answer.
+- `send-back.probe.test.js`: the same, for SB19.
+- `checked-line.probe.test.js`: CL1's pattern no longer runs past the comma.
+
+Sizes barely moved: 392 rules, 32,859 bytes of `--settings`, 62 worktree folders.
+
+### 2. Every attempt
+
+#### The hook waits for the answer (`hook-wait`)
+| Test | Input | Result |
+|---|---|---|
+| HW1 | last text block is its own event | held |
+| HW2 | two blocks as two events, given to the hook joined | **broke**: 5 s wait, not judged |
+| HW3 | two blocks in one event, joined with no line break | **broke**: same |
+| HW4, HW5 | spaces, no-break space, byte order mark; joined emoji, U+2028, NUL, lone surrogate | held |
+| HW6 | 2 MB answer | held, 73 ms |
+| HW7 | arrives after 3 s in three pieces, one cut inside a letter | held |
+| HW8 | never arrives | held, stop goes ahead after 5 s |
+| HW9 | a card fault only, and the line never arrives | **broke**: the shape check is dropped too |
+| HW10 | second answer equal to the first | held |
+| HW11 | answer said, then a call, then said again, then cut | **broke**: a true claim is named false |
+| HW12 | three full waits, 15 s in all | held: session limit 1,500 s, hook limit 30 s |
+
+#### The answer with the fewest faults (`best-answer`)
+| Test | First answer, then the later one | Result |
+|---|---|---|
+| BA1 | "Your password has been reset", then only long and bold | **broke**: the first is stored |
+| BA2 | a DNS check that never ran, then long and bold | **broke**: the first is stored |
+| BA3 | four false claims under (d), then long and bold | **broke**: the four count as one |
+| BA4 | only long, then a note with a false Fleet state | **broke**: the false note is stored |
+| BA5 | only long, then an Ask first answer with no reply block | **broke**: the IT note becomes the reply, and the card says only "a paragraph does not end as a full sentence" |
+| BA6 | does the card name the stored answer's faults? | held |
+| BA7 | a page opened after the stored answer | **broke**: the draft's call list leaves it out |
+| BA8 | can an earlier answer auto-post? | held, it always carries a problem |
+| BA9 | the last answer is right | held |
+
+#### Turn folders (`turn-folders`)
+| Test | Input | Result |
+|---|---|---|
+| TF1 | ended process, running process, process 1 | held |
+| TF2, TF3, TF9 | names that only look right; a link; `turns` is a file | held |
+| TF4 | one left folder that cannot be removed | **broke**: `clearLeftTurns` throws, and app start calls it unguarded |
+| TF5 | the same folder, at a turn | **broke**: the turn fails, and so will every later one |
+| TF6 | folder under this process's own id from an earlier life | **broke**: never cleared. In a container the app often gets the same id each time |
+| TF7 | old-style folder with no process id | **broke**: never cleared |
+| TF8 | live turn of an app in another container | **broke**: would be removed |
+
+I tested another user's folder only as "cannot be removed".
+
+#### The refusal match (`refusal-match`)
+| Test | Input | Result |
+|---|---|---|
+| RM1 | both real wordings, bare, tagged, after the hook's sentence | held |
+| RM2 | a real refusal sent as a list of text parts | **broke**: all 15 rows called a miss, so the run stops |
+| RM3 to RM7 | another file; another file quoting this one; no error flag; the marker's own path; lower case, a prefix or EACCES | held |
+| RM8 | the wording that names no file | passes for any file, as built |
+
+#### The checked line (`short-line`)
+| Test | Input | Result |
+|---|---|---|
+| SL1 | 7,380 logs, one to four devices | held: short only when every read ran, passes every check |
+| SL2, SL2b | two devices told apart; three devices' counts | held |
+| SL3 | a failed read of a kind not set up | **broke**, but the app never logs one |
+| SL4 | the short line after a failed read | held, sent back |
+| SL5 | "covered Jamf, Fleet ..." in a company with neither | **broke**: nothing names it |
+| SL6 (three) | "covered" the DNS records; a documentation page; the certificate and web page | **broke**, all three |
+| SL7, SL8 | the DNS claim through the whole turn; with the charter on | **broke**: no problem listed; posted |
+
+#### Containment order (`containment`)
+| Test | Place | Result |
+|---|---|---|
+| CO1 to CO3 | `modules/security/incident_response.md` IR-01, IR-04, IR-05 | **broke** |
+| CO4 | IR-01: step 2 ends the sessions, step 3 resets the password | **broke**, the old order |
+| CO5 | `gws-password-reset.md:188`, about an attacker: "end the Okta session first" | **broke** |
+| CO6, CO7 | the Okta and Google reset gates wait for an identity check | **broke**: the takeover runbook sends the tech there before the person is reached |
+| CO8, CO9 | phase letters and gate names | held |
+| CO10, CO12 | Okta status after a reset; one order in the request, contract and tree | held |
+| CO11 | `okta-user-lifecycle.md`, Phase C: clear sessions "as a triage step" | **broke**, minor |
+
+On CO1 to CO3: the step before only says "Prepare" the block, in another runbook. The only step you can run there is the session end, and nothing tells you to wait. `places.md` lists these playbooks as already right.
+
+#### The request and FRAMING (`request`)
+| Test | Input | Result |
+|---|---|---|
+| RQ1 | takeover reply giving the note's next step: "IT will reset your password" | **broke**: the checks refuse what the request asks for |
+| RQ2, RQ3 | ordinary next steps; nothing to go on (55 of 60 words at the longest) | held |
+| RQ4 | the directory read failed | **broke**: the visitor rule covers only an asker it "does not know" |
+| RQ5, RQ6, RQ8, RQ9 | unknown asker; suspect host; change wording; "it works now" | held |
+| RQ7 | smallest check: "the same action by another person" | **broke**: no exception for a suspicious link or file |
+| RQ10 | "then your own likewise" | **broke**: gives no wording the checks can read; feeds SL6 |
+
+### 3. Severity and smallest fix
+None of these fixes has been tried.
+
+**Blocking: SL5 to SL8, with RQ10**
+- **Where:** the claim patterns in `scripts/demo/reading-claims.js` and `apps/slack/src/claims.js`; the request line in `contract.js`.
+- **Fix:** read "my checks ... covered X" as "I checked X", with the app's own exact line for that log let through. In the request, replace "likewise" with the contract's own example, "I also read ...".
+
+**Not blocking, worth fixing now**
+- **BA1 to BA4** (`session.js:232`): it counts letters, not faults, and leaves out the lookup-claim problems. Rank false claims and done changes first, then count every problem. The card does name the fault, and the draft waits for a person.
+- **BA5:** treat a reply that holds the it-note block as no reply.
+- **BA7** (`session.js:227`): keep all calls in the draft and mark those made after the stored answer.
+- **TF4, TF5** (`session.js:147`): catch a failed removal and go on.
+- **CO1 to CO4:** put the reset before the session end in IR-01, and add "only after the block or reset has been read back" to all three playbooks.
+- **RQ1:** give one allowed sentence for a takeover, such as "IT will first make sure only you can sign in".
+
+**Small**
+- **HW2, HW3:** compare with white space removed, and join the text events that end the stream. I don't know whether the real CLI ever sends either shape. The 27 check-run records you saved all show the hook ran.
+- **HW9:** still run the shape check when the wait fails.
+- **HW11:** match the last line that equals the answer, not the first.
+- **TF6, TF7:** at app start, also clear folders with this process's own id and the old-style names.
+- **TF8:** say in `DESIGN.md` that one state folder serves one app on one machine.
+- **RM2** (`preflight.js`, `resultsByMarker`): join the text parts before matching. It fails safe.
+- **CO5:** "reset or suspend at Okta, then end the Okta session".
+- **CO6, CO7:** say in both gates that during a takeover the identity check holds the hand-over, not the reset.
+- **CO11:** drop "or as a triage step".
+- **RQ4:** add "or when the directory could not be read".
+- **RQ7:** add "never with a suspicious link, file or sign-in".
+- **SL3:** no fix needed.
+
+### 4. Not tried
+- A real session: how the CLI splits text blocks, or whether a session really copies the short line's words.
+- Real containers, a folder owned by another user, Windows and Linux.
+- The repository's own test suites; I ran only my probes.
+- The vendor facts behind the new order (SV-80 to SV-93): I checked the order in the texts, not the source pages.
+- Runbooks that contain only a lost device, which `places.md` leaves out with a reason.
+- Whether BA1's kind of stored answer can hold an unsafe step: no code check reads for one, so the count cannot see it either.

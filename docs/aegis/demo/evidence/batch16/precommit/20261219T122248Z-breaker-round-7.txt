@@ -1,0 +1,18 @@
+staged for commit "breaker-round-7" on wip/b16-boss at parent 2c61ec36:
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/task22/round1/breaker/checked-line.probe.test.js.txt
+M	docs/aegis/demo/evidence/batch16/task22/round1/breaker/helpers.js.txt
+M	docs/aegis/demo/evidence/batch16/task22/round1/breaker/send-back.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/best-answer.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/containment.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/helpers2.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/hook-wait.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/refusal-match.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/request.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/short-line.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker/turn-folders.probe.test.js.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

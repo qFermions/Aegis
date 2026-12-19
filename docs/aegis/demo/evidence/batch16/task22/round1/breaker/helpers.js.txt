@@ -67,6 +67,8 @@ async function turn(sut, { env = setup(), who = 0, log = LOG, guides = [], messa
 function hookRuns(dir, stops) {
   const state = path.join(tmp(), 'state.json');
   return stops.map((s) => {
+    // the stream ends with the finished answer, as the CLI leaves it when the hook runs (round 2: the hook waits for it)
+    if (!s.noStream) fs.appendFileSync(path.join(dir, 'stream.jsonl'), `${JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: s.last_assistant_message }] } })}\n`);
     const r = childProcess.spawnSync(process.execPath, [shape.HOOK_PATH, state, '--ticket', '--reply', dir], { input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's', ...s }), encoding: 'utf8', timeout: 20000 });
     return { code: r.status, sent: /additionalContext/.test(r.stdout), text: r.stdout ? (JSON.parse(r.stdout).hookSpecificOutput || {}).additionalContext : undefined };
   });

@@ -144,7 +144,7 @@ test('SB18 an Ask first answer with a note and no reply block: the note read as 
   console.log(`SB18 problems: ${result.problems.join(' / ')}`);
 });
 test('SB19 the hook reads --reply without --ticket too', () => {
-  const dir = folder();
+  const dir = folder({ stream: `${JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: full(LONG) }] } })}\n` });
   const args = h.shape.shapeHooks(path.join(h.tmp(), 'state.json'), { replyDir: dir }).Stop[0].hooks[0].args;
   const r = childProcess.spawnSync(process.execPath, args, { input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's', prompt_id: 'p', stop_hook_active: false, last_assistant_message: full(LONG) }), encoding: 'utf8' });
   assert.match(r.stdout, /reply \(a\)/);

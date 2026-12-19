@@ -27,7 +27,7 @@ test('CL1 two records for one serial: the line does not say the device could not
   const { line, log } = await look((f) => f, { transport });
   const jamf = log.find((x) => x.kind === 'jamf');
   assert.match(jamf.summary, /2 computer records match/, `premise: ${jamf.summary}`);
-  assert.doesNotMatch(line, /could not find your device in[^.]*Jamf/, line);
+  assert.doesNotMatch(line, /could not find your device in (?:Fleet or )?Jamf/, line);
 });
 test('CL2 a Mac only Jamf knows and a PC only Fleet knows: the line does not say one device is in both and one in neither', () => {
   const line = checkedLine(both, [dir, e('jamf', 'found', 'MAC'), e('jamf', 'nothing', 'PC'), e('fleet', 'nothing', 'MAC'), e('fleet', 'found', 'PC')]);

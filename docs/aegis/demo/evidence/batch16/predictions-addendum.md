@@ -76,3 +76,6 @@ Ten threads nobody looked at while writing the rules' second round as a set: the
 | median seconds to the first draft | 52 | 62 |
 
 First thing to look at: the send-back of the first turn. If it says sends null, the hook never found the answer in the stream, and the run is stopped.
+
+## 7. The second check run starts on later code than section 6 named, written 2026-12-19 before it starts
+Section 6 was written for fix round 2 (`0cbc78be`). The run starts on the head that also holds breaker round 7's fixes and the fresh review's (`70091d7b` and the records after it). The expected numbers of section 6 stand as written. Two things are new to look at: `timings.seconds.session` must hold the six parts of the session in most turns, and where it does the largest should be the model's own time (`deciding` and `writing` together more than half of the session), not the tools or the send-back.

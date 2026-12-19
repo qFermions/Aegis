@@ -4,3 +4,9 @@ e2e: 29 checks, 29 passed, 0 failed exit 0
 root: tests 1708 pass 1666 fail 41 skipped 1 exit 1
 root failing names against batch 12's 41: same
 before the fresh print the root suite had 42: the inventory test, since IR-01's step 9 now names a password, so its preview ir-account-unblock is also credential-related
+
+Suites at 70091d7b, after the reviewer's second look, 2026-12-19T15:42:47Z
+slack: tests 327 pass 327 fail 0 skipped 0 exit 0
+e2e: 29 checks, 29 passed, 0 failed exit 0
+root: tests 1709 pass 1667 fail 41 skipped 1 exit 1
+root failing names against batch 12's 41: same

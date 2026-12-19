@@ -1,0 +1,14 @@
+'use strict';
+// review probe 3: honest sentences newly read as a claimed check, and the time the new pattern takes on long text.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const { claimsWithoutCalls, asRead } = require(ROOT + 'scripts/demo/reading-claims.js');
+const { replyChecks } = require(ROOT + 'apps/slack/src/contract.js');
+for (const s of ['This search covers only the folder you have open.', 'In Outlook, this search includes only your own mailbox.', 'The search covers the current mailbox only, so pick All Mailboxes.', 'The checks cover brakes and lights.', 'That lookup includes old numbers too.']) {
+  console.log(JSON.stringify([s, asRead(s), claimsWithoutCalls(s, []).length, replyChecks(s, { kinds: [] }).d]));
+}
+for (const [name, s] of Object.entries({
+  'my + words': 'my ' + 'a '.repeat(20000), 'my checks + for you': 'my checks ' + 'for you '.repeat(10000), 'my checks + adverbs': 'my checks ' + 'quickly '.repeat(10000),
+  'many my checks': 'my checks for your own account today '.repeat(3000), 'that x': 'that '.repeat(20000), 'hyphens': 'my ' + 'a-'.repeat(20000), 'all of my': 'all of my '.repeat(8000) })) {
+  const t = Date.now(); asRead(s); const a = Date.now() - t; const u = Date.now(); replyChecks(s, { kinds: ['directory'] }); console.log(name, s.length, 'chars, asRead', a, 'ms, replyChecks', Date.now() - u, 'ms');
+}

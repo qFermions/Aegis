@@ -90,7 +90,9 @@ All CommonJS, Node 24. One runtime dependency, `@slack/bolt` (MIT), in `apps/sla
 - **Config (breaker W1, W4):** `loadConfig` also returns `configFile`, the config file's own resolved path. It also
   refuses customer ids that are equal when letter case is folded (they name one attachments folder on macOS and
   Windows), one IT channel, one help channel or one directory file (by resolved path) for two customers, and a state
-  folder that is inside or holds any guides folder (resolved paths, so a link counts).
+  folder that is inside or holds any guides folder (resolved paths, so a link counts). Batch 16 (breaker fr1 W10): and a
+  guides, company or state folder that is, holds or is inside `knowledge/`, `.claude/commands/`, `docs/aegis/` or
+  `modules/`, since every session is denied those folders whole and reads these; the demo companies' own folders load.
 - **Session wall (breaker W1):** besides the folders, every session is denied, as files, every customer's directory file
   (the asker's own too: people, accounts and serials) and the config file, each as given and as resolved. The files go to
   `backends.sutArgs` as `deniedFiles` (batch 16, breaker r1 W1), so the one wall builder (`readDenyRules`) makes their

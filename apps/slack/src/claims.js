@@ -31,6 +31,9 @@
 // shortcut: a word list, so a claim worded otherwise ("the box phoned home Tuesday") is not read and a plain definition
 // ("FileVault encrypts the disk") fails; upgrade to a model-judged row if the drafts show either.
 
+const { asRead } = require('../../../scripts/demo/reading-claims.js');
+const { shortLine } = require('./lookups.js');
+
 // "Fleet" is the product only with its capital: "the fleet of laptops" is not a Fleet read
 const JAMF = /\bjamf\b/i;
 const FLEET = /\bFleet(?:DM)?\b/;
@@ -206,7 +209,7 @@ const NOT_IN_A_CHECK = new Set(['device compliance', 'device supervision']);
 const RESULT = new RegExp(String.raw`\b(?:found|finds|confirmed|confirms|verified|verifies|see|sees|saw|seen|spotted|located|noticed)\b(?!\s+(?:no|nothing|none)\b)`, 'i');
 // breaker round 4, K11: a clause that only says a read was made ("I looked you up in the directory"), in every form,
 // stating nothing it found; contract.js does not hold it to a found entry when a clause beside it says the read found nothing
-const readOnly = (clause) => formsOf(clause).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
+const readOnly = (clause) => formsOf(clause).map(asRead).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
   && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM, RESULT].some((said) => said.test(c)); });
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
@@ -242,13 +245,23 @@ function needsOf(raw, carry, opener) {
   return { needs, actor };
 }
 
+// The app's own short line for this log (lookups.js shortLine), word for word, says only that those reads ran, found or
+// not, so it is let through wherever it stands; what a sentence adds to it is judged as said after "I checked it". Any
+// other "covered" is a claim (breaker round 7, SL5).
+function pastOwnLine(sentence, log) {
+  const own = shortLine(Array.isArray(log) ? log : []).replace(/\.$/, '');
+  return own ? sentence.split(own).join('I checked it') : sentence;
+}
+
 function lookupClaimProblems(text, log) {
   const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
   const out = [];
   for (const said of sentencesOf(text)) {
     const missing = new Set();
-    for (const sentence of formsOf(said)) {
+    const forms = formsOf(pastOwnLine(said, log));
+    // as written and with a check said as a noun read as "I checked", so the second reading frees nothing the first refused
+    for (const sentence of new Set([...forms, ...forms.map(asRead)])) {
       const head = sentence.replace(LABEL, '').replace(LEAD, '');
       // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
       // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)

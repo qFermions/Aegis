@@ -1,0 +1,9 @@
+staged for commit "g6-test" on wip/b16-fr3-claims at parent ff73af03:
+M	apps/slack/src/send-back.test.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group6-red.txt
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

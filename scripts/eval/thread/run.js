@@ -50,6 +50,9 @@ const LOOKUPS = Object.freeze(['directory', 'jamf', 'fleet', 'guide', 'net_dns',
 const THREAD_ID = /^[A-Za-z0-9_-]{1,36}$/;
 const LETTERS = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
 const PHASES = Object.freeze(['messageToLookups', 'lookupsToAnswer', 'checks', 'store']);
+// a turn's phases: the session's six numbers (task 25) in place of lookupsToAnswer where the record has them
+const SESSION = Object.freeze(['start', 'tools', 'deciding', 'writing', 'sendBacks', 'end']);
+const phasesOf = ({ session, ...seconds }) => (session ? { ...seconds, lookupsToAnswer: undefined, ...session } : seconds);
 // how a reply names each lookup: the reply contract's own words (contract.NAMES); the guide by the word itself
 // shortcut: any "guide" counts as naming the company's guide, a vendor's guide too; tighten if a run shows that confusion
 const NAMED = Object.freeze({ directory: contract.NAMES.directory, jamf: contract.NAMES.jamf, fleet: contract.NAMES.fleet, guide: /\bguides?\b/i, net_dns: contract.NAMES.dns, net_http: contract.NAMES.http, net_tls: contract.NAMES.tls, docs_fetch: contract.NAMES.docs });
@@ -394,9 +397,9 @@ async function runTurn(t, k, thread, ctx) {
     session: session ? { state: session.state, reason: session.reason, model: session.model, cost_usd: session.cost_usd, num_turns: session.num_turns, duration_ms: session.duration_ms, usage_limited: session.usage_limited } : null,
     post,
     cost: { session_usd: session ? session.cost_usd : null, judge_usd: judged ? judged.cost_usd : null, unknown: Boolean((session && backends.ranUnpriced(session)) || (judged && judged.cost_unknown)) },
-    timings: sent ? sent.timings : null,
+    timings: sent && sent.timings ? { ...sent.timings, seconds: { ...sent.timings.seconds, session: draft ? draft.sessionSeconds || null : null } } : null,
     send_back: draft ? draft.sendBack || null : null,
-    audit: { tool_calls: draft ? draft.toolCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
+    audit: { tool_calls: draft ? draft.toolCalls || [] : [], later_calls: draft ? draft.laterCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
     scores, judge: judged,
   };
   saveTurn(ctx.dir, r, draft);
@@ -567,7 +570,7 @@ function speed(rows) {
   for (const lane of [...new Set(rows.map((x) => x.t.lane))]) {
     const R = rows.filter((x) => x.t.lane === lane && ranClean(x.r) && x.r.state === 'OK' && x.r.timings && typeof x.r.timings.seconds.total === 'number').map((x) => x.r);
     const totals = R.map((r) => r.timings.seconds.total);
-    const phases = PHASES.map((phase) => ({ phase, median_s: percentile(R.map((r) => r.timings.seconds[phase]).filter((v) => typeof v === 'number'), 50) }))
+    const phases = [...PHASES, ...SESSION].map((phase) => ({ phase, median_s: percentile(R.map((r) => phasesOf(r.timings.seconds)[phase]).filter((v) => typeof v === 'number'), 50) }))
       .filter((p) => p.median_s !== null).sort((a, b) => b.median_s - a.median_s).slice(0, 3);
     out[lane] = { turns: R.length, median_s: percentile(totals, 50), p90_s: percentile(totals, 90), top_phases: phases };
   }

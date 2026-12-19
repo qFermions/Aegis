@@ -28,7 +28,8 @@
 //
 // The same checks by letter run in the session's Stop hook first (send-back.js; batch 16, task 22): an answer that fails one
 // goes back to its session, at most twice and in one send with any shape fault. sendBack says what the hook did. The answer
-// that goes out is the best of those the session gave, and toolCalls holds the calls made before it, which it is held to.
+// that goes out is the best of those the session gave; toolCalls holds the calls made before it, which it is held to, and
+// laterCalls those made after it.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -41,7 +42,7 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST } = require('./contract.js');
-const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord } = require('./send-back.js');
+const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord, sessionSeconds } = require('./send-back.js');
 const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
@@ -134,18 +135,24 @@ function giveBack(dir) {
 
 // Breaker SB17: a turn's own folder, under the state folder, holds the asker's words and is removed when the turn ends; an app
 // that was killed leaves it. Its name starts with the process that runs the turn, so the app's start (app.js) and each turn
-// clear the folders of processes that are gone, and nothing else there.
-// shortcut: a folder whose process id the system has given to another process stays until that process ends.
+// clear the folders of processes that are gone, and nothing else there. At a start the app has no turn yet, so those under
+// its own id, left by an earlier life of it (a container gives the same id each time), and those with the old names, the
+// hex alone, go too (breaker TF6, TF7). One that cannot be removed stops nothing (TF4, TF5): how many stayed is returned.
+// shortcut: a folder whose process id the system has given to another process stays until that process ends, and a process
+// on another machine or in another container reads as gone, so one state folder serves one app on one machine (DESIGN.md).
 const turnsDir = (stateDir) => path.join(stateDir, 'turns');
 const newTurnDir = (stateDir) => path.join(turnsDir(stateDir), `${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
-function clearLeftTurns(stateDir) {
+const gone = (id) => { try { process.kill(Number(id), 0); return false; } catch (e) { return e.code === 'ESRCH'; } };
+function clearLeftTurns(stateDir, { atStart = true } = {}) {
   let names = [];
   try { names = fs.readdirSync(turnsDir(stateDir)); } catch { /* no turn ran yet */ }
+  let stayed = 0;
   for (const name of names) {
-    const pid = Number((/^(\d+)-[0-9a-f]{16}$/.exec(name) || [])[1]);
-    if (!pid) continue;
-    try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); }
+    const m = /^(?:(\d+)-)?[0-9a-f]{16}$/.exec(name);
+    if (!m || !(m[1] === undefined || Number(m[1]) === process.pid ? atStart : gone(m[1]))) continue;
+    try { fs.rmSync(path.join(turnsDir(stateDir), name), { recursive: true, force: true }); } catch { stayed += 1; }
   }
+  return stayed;
 }
 
 // One turn
@@ -157,7 +164,7 @@ const NOTE_BLOCK = /^[ \t]*```[ \t]*it-note[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*(?
 const restOf = (answer) => withoutReply(answer.replace(NOTE_BLOCK, ''));
 
 function failed(reason, extra = {}) {
-  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, sendBack: null, ...extra };
+  return { answer: null, askerReply: '', itNote: `The Aegis session ${reason}. No answer was drafted: read the thread and answer it by hand, or ask again.`, costUsd: null, toolCalls: [], laterCalls: [], problems: [`the session ${reason}`], deskAnswer: null, checks: null, sendBack: null, sessionSeconds: null, ...extra };
 }
 
 // What a session of this app is denied beside the wall's own rules, as sutArgs's runRoot, caseDirs and deniedFiles. For no
@@ -170,6 +177,18 @@ function deniedTo(config, customer, attachmentsRoot) {
   const files = [...config.customers.map((c) => c.directory && c.directory.file), ...companies.map((c) => c.company.devicesFile), config.configFile].filter((f) => typeof f === 'string' && f);
   return { runRoot: config.stateDir, caseDirs: denied, deniedFiles: files };
 }
+
+// The "other" problems that say a change was made or is decided, or ask the asker for an admin action (senior-rules.js).
+const UNSAFE = /^(?:says a change is done|announces a change that needs sign-off as decided|it tells the asker to take an admin action)/;
+// How bad an answer is, the first number that differs deciding (breaker SB10, BA1 to BA4): no reply; its untrue or unsafe
+// statements, which are every (d) line, every lookup claim of the whole answer and UNSAFE; every problem, each line and each
+// shape fault counted.
+function rankOf({ reply, checks, claims, shaped }) {
+  const lines = Object.values(checks).reduce((n, list) => n + (list || []).length, 0);
+  const wrong = (checks.d || []).length + claims.length + (checks.other || []).filter((p) => UNSAFE.test(p)).length;
+  return [reply.present ? 0 : 1, wrong, lines + claims.length + shaped.shape.left.length];
+}
+const better = (a, b) => { const at = a.findIndex((n, i) => n !== b[i]); return at >= 0 && a[at] < b[at]; };
 
 // input: { config, customer, thread, message, lookups, guides, attachments, attachmentsRoot }. deps: { runClaude, env,
 // timeoutMs, lookupClaimProblems }; runClaude({ args, cwd, env, timeoutMs }) resolves as backends.runChild does.
@@ -191,7 +210,7 @@ async function runTurn(input, deps = {}) {
   let ids = null;
   try { ids = catalog(); } catch { /* the check still reads Gate lines and risk classes */ }
   const given = { asked, setup: setupOf(customer), log: (input.lookups && input.lookups.log) || [], guides: input.guides || [], kinds: setUpKinds(customer), ids };
-  clearLeftTurns(config.stateDir);
+  clearLeftTurns(config.stateDir, { atStart: false });
   const turnDir = newTurnDir(config.stateDir);
   const typedFile = path.join(turnDir, 'typed.txt');
   const shapeFile = shapeCheck.newShapeFile();
@@ -213,33 +232,38 @@ async function runTurn(input, deps = {}) {
     const answered = now();
     const turn = backends.summarizeTurn(backends.parseStream(run.stdout), run);
     const state = shapeFile && shapeCheck.readShapeState(shapeFile);
-    // a session cut after a send still has the last complete answer the hook read (as ask-aegis.js)
+    // a session cut after a send still has the answers the hook read (as ask-aegis.js); with none it found in the stream, no
+    // call can be held to one, so the turn failed (breaker HW9)
     const cut = turn.state !== 'OK';
-    if (cut && !shapeCheck.recoverTurn({ file: shapeFile, endedAt })) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: callsIn(run.stdout), marks: { answered, checked: null } });
+    const reads = state ? state.reads : [];
+    if (cut && !(reads.length && shapeCheck.recoverTurn({ file: shapeFile, endedAt }))) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: callsIn(run.stdout), marks: { answered, checked: null } });
 
-    // Every answer the hook read, then the one the session ended on, each held to the calls made before it: those its
-    // send-back asked for came after it (breaker SB5, SB6). The one with a reply and the fewest faults goes out, the later of
-    // two alike, so a send-back never swaps a reply for none (breaker SB10).
+    // Every answer the hook read, then the one the session ended on when the hook did not read it, each held to the calls
+    // made before it: those its send-back asked for came after it (breaker SB5, SB6). The best by rankOf goes out, the later
+    // of two alike.
     // batch 16: the reply contract's checks (contract.js), kept by letter on the draft; replyChecks runs replyProblems and
     // keeps every item but its two check-claim items, which its (d) replaces for the Slack lookups (contract.js header)
-    const readParts = (state ? state.reads : []).map((end) => run.stdout.slice(0, end));
-    const tries = [...readParts.map((part) => [backends.parseStream(part).lastAssistantText, part]), ...(cut ? [] : [[turn.answer, run.stdout]])].map(([answer, part]) => {
+    const unread = !cut && (!reads.length || backends.parseStream(run.stdout.slice(reads.at(-1).end)).lastAssistantText !== null);
+    const tries = [...reads.map(({ answer, end }) => [answer, run.stdout.slice(0, end)]), ...(unread ? [[turn.answer, run.stdout]] : [])].map(([answer, part]) => {
       const toolCalls = callsIn(part);
       const read = contractChecks(answer, { ...given, toolCalls });
       const shaped = shapeCheck.finishAnswer({ file: shapeFile, answer, endedAt });
-      return { answer, toolCalls, ...read, shaped, sendBack: sendBackRecord({ state, shapeLeft: shaped.shape.left, ...read }) };
+      return { answer, toolCalls, ...read, claims: lookupClaimProblems(answer, given.log), shaped };
     });
-    const best = tries.reduce((a, b) => ((a.reply.present === b.reply.present ? a.sendBack.left.length < b.sendBack.left.length : a.reply.present) ? a : b));
-    const { answer, toolCalls, reply, note, checks, shaped, sendBack } = best;
+    const best = tries.reduce((a, b) => (better(rankOf(a), rankOf(b)) ? a : b));
+    const { answer, toolCalls, reply, note, checks, claims, shaped } = best;
+    const sendBack = sendBackRecord({ state, shapeLeft: shaped.shape.left, reply, checks });
     const last = best === tries.at(-1);
+    // whether the hook found every answer it read in the stream; with one it did not, the first is not known
+    const allFound = !state || reads.length === state.faults.length;
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
-    problems.push(...lookupClaimProblems(answer, given.log).map((p) => `lookup claim: ${p}`));
+    problems.push(...claims.map((p) => `lookup claim: ${p}`));
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
-    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last ? '; this is its last complete answer' : ''}`);
-    if (!last) problems.push('the session gave a later answer with no reply or with more faults; this is an earlier one');
-    return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, problems, marks: { answered, checked: now() } };
+    if (cut) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)})${last && allFound ? '; this is its last complete answer' : ''}`);
+    if (!last) problems.push('the session gave a later answer, with no reply, more untrue or unsafe statements, or more faults; this is an earlier one');
+    return { answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, sessionSeconds: cut || !allFound ? null : sessionSeconds(run, reads.map(({ end }) => end), unread), costUsd: turn.cost_usd, toolCalls, laterCalls: callsIn(run.stdout).slice(toolCalls.length), problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

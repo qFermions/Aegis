@@ -27,9 +27,14 @@ const STREAM_FILE = 'stream.jsonl';
 const NO_NOTE = 'the answer holds no it-note block';
 
 // given: what replyChecks takes ({ asked, setup, log, guides, toolCalls, ids, kinds }). With no reply its checks are null.
+// A reply that holds the it-note is none: an Ask first answer with no asker-reply block is read as its own reply, its note
+// with it, and the note is never the asker's to read (breaker BA5).
+const NOTE_FENCE = /^[ \t]*```[ \t]*it-note\b/m;
 function contractChecks(answer, given) {
-  const reply = askerReply(answer, given.asked);
   const note = itNoteOf(answer);
+  const found = askerReply(answer, given.asked);
+  const holdsNote = NOTE_FENCE.test(found.text) || (note.text !== '' && found.text.includes(note.text));
+  const reply = holdsNote ? { present: false, from: null, text: '' } : found;
   const checks = reply.present ? replyChecks(reply.text, given) : { a: null, b: null, c: null, d: null, e: null, other: null };
   checks.f = note.present ? itNoteChecks(note.text).f : [NO_NOTE];
   return { reply, note, checks };
@@ -57,22 +62,38 @@ function callsIn(stream) {
 }
 
 // The app writes the stream as it reads it, so it can be behind the session when the hook runs (breaker SB7, SB8). Waits
-// for the line of the finished answer, past the answer an earlier stop read (from), and returns where it ends: every call
-// before it is then there with its result. The CLI gives the hook the text of its last message, trimmed. Throws when the
-// line does not come in WAIT_MS, well under the hook's own limit: the stop then goes ahead.
+// for the line the finished answer ends on, past the answer an earlier stop read (from), and returns where that line ends:
+// every call before it is then there with its result. The CLI gives the hook the text of its last message, its blocks
+// joined and the ends trimmed, and the stream holds the blocks in one event or in several (breaker HW2, HW3); so the texts
+// are compared with no white space, and the last events of text with no call between them are read as one. Throws when the
+// line does not come in WAIT_MS, well under the hook's own limit: the reply is then not checked.
+// shortcut: of two lines that equal the answer the last one there is taken (HW11); a stream still being written may hold
+// only the first, and the calls between them then do not count for it, so a true claim can be sent back, never a false one
+// let through.
 const WAIT_MS = 5000;
+const squeezed = (text) => String(text).replace(/\s+/g, '');
+const endsAs = (blocks, want) => {
+  let text = '';
+  for (let i = blocks.length - 1; i >= 0 && text.length < want.length; i -= 1) text = blocks[i] + text;
+  return want !== '' && text === want;
+};
 function awaitAnswer(dir, answer, from = 0) {
-  const want = String(answer).trim();
+  const want = squeezed(answer);
   const until = Date.now() + WAIT_MS;
   let at = from;
+  let blocks = [];
   while (Date.now() < until) {
     let stream = '';
     try { stream = fs.readFileSync(path.join(dir, STREAM_FILE), 'utf8'); } catch { /* nothing written yet */ }
+    let found = -1;
     for (let end = stream.indexOf('\n', at); end >= 0; end = stream.indexOf('\n', at)) {
-      const text = parseStream(stream.slice(at, end)).lastAssistantText;
-      if (text !== null && text.trim() === want) return end;
+      const { lastAssistantText, toolCalls, done } = parseStream(stream.slice(at, end));
+      if (toolCalls.length || done.size) blocks = [];
+      else if (lastAssistantText !== null) blocks.push(squeezed(lastAssistantText));
+      if (lastAssistantText !== null && endsAs(blocks, want)) found = end;
       at = end + 1;
     }
+    if (found >= 0) return found;
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); // 50 ms between reads
   }
   throw new Error('the finished answer is not in the stream');
@@ -176,4 +197,41 @@ function sendBackRecord({ state, shapeLeft, reply, checks }) {
   };
 }
 
-module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, callsIn, awaitAnswer, replyFaults, sendBackRecord, SAY, checked, couldNot, UNNAMED };
+// ── Where the session's time went (batch 16, task 25) ──────────────────────────────────────────
+// Six numbers in seconds that add up to the whole session, or null where one is not known: start, to the first event; tools,
+// with at least one call open (calls at the same time count once); deciding, the rest up to the last tool result ahead of
+// the first finished answer; writing, from there to that answer; sendBacks, to the last finished answer, whatever ran in
+// between; end, to the end of the process. run: what runChild returns; ends: where each answer the hook read ends in stdout;
+// unread: the session ended on one the hook did not read, its last text. Only times come out, never a word of the stream.
+function sessionSeconds({ stdout, arrivals, duration_ms: total }, ends, unread) {
+  if (!arrivals || !arrivals.length || arrivals.at(-1).end !== Buffer.byteLength(stdout)) return null;
+  const answers = [], spans = [], open = new Map();
+  let at = 0, bytes = 0, part = 0, first = null, result = null, text = null;
+  for (const line of stdout.split('\n')) {
+    // a line came when the last of its bytes did
+    while (arrivals[part].end < bytes + Buffer.byteLength(line)) part += 1;
+    const { ms } = arrivals[part];
+    const { events, toolCalls, done, lastAssistantText } = parseStream(line);
+    if (events && first === null) first = ms;
+    if (lastAssistantText !== null) text = ms;
+    if (ends.includes(at + line.length)) answers.push(ms);
+    if (!answers.length) {
+      for (const c of toolCalls) open.set(c.id, ms);
+      for (const id of done) { spans.push([open.has(id) ? open.get(id) : ms, ms]); open.delete(id); result = ms; }
+    }
+    at += line.length + 1;
+    bytes += Buffer.byteLength(line) + 1;
+  }
+  if (unread) answers.push(text);
+  if (!answers.length || answers.length !== ends.length + (unread ? 1 : 0) || answers.includes(null)) return null;
+  const ready = result === null ? first : result;
+  let tools = 0, until = first;
+  for (const [from, to] of [...spans, ...[...open.values()].map((ms) => [ms, ready])].sort((a, b) => a[0] - b[0])) {
+    tools += Math.max(0, to - Math.max(from, until));
+    until = Math.max(until, to);
+  }
+  const ms = { start: first, tools, deciding: ready - first - tools, writing: answers[0] - ready, sendBacks: answers.at(-1) - answers[0], end: total - answers.at(-1) };
+  return Object.values(ms).every((n) => n >= 0) ? Object.fromEntries(Object.entries(ms).map(([k, n]) => [k, n / 1000])) : null;
+}
+
+module.exports = { STREAM_FILE, contractChecks, writeInputs, readGiven, callsIn, awaitAnswer, replyFaults, sendBackRecord, sessionSeconds, SAY, checked, couldNot, UNNAMED };

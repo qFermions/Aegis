@@ -210,6 +210,15 @@ test('auto-post with a charter that allows it goes through postDraft with auto t
   assert.ok(bad.logger.said.some(([level, text]) => level === 'warn' && /not auto-posted/.test(text)));
 });
 
+// Breaker round 7, SL8, the same with the charter on. Wrong implementation it catches: a claim only the hook or only the
+// thread runner reads, so the draft has no problem and is posted with no one's approval.
+test('a reply that says its checks covered a lookup that never ran waits for a person, with the charter on too', async () => {
+  const w = world({ autoPost: true, repoRoot: keep(charterRoot(true)), adapters: found(), runClaude: fakeRunClaude(CLEAN.replace('I found your account in the directory.', 'I found your account in the directory. My checks for you also covered the DNS records.')) });
+  await w.receiver.send(messageBody(TEAM_A, { channel: 'C0HELPA', ts: '1700000200.000100', text: 'My printer will not print.' }));
+  assert.equal(w.poster.calls.length, 0);
+  assert.match(w.outbox.list()[0].problems.join(), /^reply \(d\): claims a check with no matching call/);
+});
+
 // Wrong implementation it catches: an empty message that runs a paid session, a session error or time-out thrown away
 // with no draft (the asker waits on nothing) or posted, a failed lookup that stops the turn, and a password in a message
 // stored in the thread record or sent to a session.

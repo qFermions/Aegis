@@ -554,3 +554,17 @@ test('batch 12: summarizeTurn records the tools and MCP servers the init event l
   const none = backends.summarizeTurn(backends.parseStream(JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' })), { state: 'OK', code: 0, signal: null, duration_ms: 1 });
   assert.equal(none.tools_available, null, 'no init event: unknown, not empty');
 });
+
+// Batch 16, task 25. Wrong implementations: one time for the whole output; the parts counted in characters (the accent is
+// two bytes); the times given to every caller, whose records would change.
+test('task 25: with a stream file runChild also says when each part of the output arrived, in bytes and ms; without one, nothing new', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-arrivals-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const child = { command: process.execPath, args: ['-e', 'process.stdout.write("\u00e9\\n"); setTimeout(() => process.stdout.write("bb\\n"), 300)'], cwd: dir, env: { PATH: process.env.PATH } };
+  const run = await backends.runChild({ ...child, streamFile: path.join(dir, 'stream.jsonl') });
+  assert.equal(run.stdout, '\u00e9\nbb\n');
+  assert.deepEqual(run.arrivals.map((a) => a.end), [3, 6]);
+  const [first, second] = run.arrivals.map((a) => a.ms);
+  assert.ok(first >= 0 && second - first >= 200 && second <= run.duration_ms, JSON.stringify(run));
+  assert.deepEqual(Object.keys(await backends.runChild(child)), ['state', 'reason', 'stdout', 'code', 'signal', 'duration_ms']);
+});

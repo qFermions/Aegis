@@ -18,7 +18,7 @@ const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const contract = require('./contract.js');
 const { runTurn } = require('./session.js');
 const { startSimulated } = require('./simulated.js');
-const { answerWith, companyFolder } = require('./fakes.js');
+const { answerWith, companyFolder, silentLogger } = require('./fakes.js');
 
 const FAKE_CLI = path.join(REPO_ROOT, 'scripts', 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const made = [];
@@ -38,13 +38,12 @@ const LONG = `${RIGHT} ${'You can keep working on your files while you wait for 
 // One turn over the fake CLI. sut: its settings (answers_seq, tool_calls, cut_after_send ...); before(opts) runs before the
 // session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own;
 // splice(stdout): what the app reads of it.
-async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s } = {}) {
-  const root = tmp();
+async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s, root = tmp() } = {}) {
   const stateDir = path.join(root, 'state');
-  fs.mkdirSync(stateDir);
+  fs.mkdirSync(stateDir, { recursive: true });
   const customer = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: { jamf: null, fleet: null } };
   const config = { stateDir, autoPost: false, configFile: path.join(root, 'config.json'), customers: [customer] };
-  fs.mkdirSync(customer.guidesDir);
+  fs.mkdirSync(customer.guidesDir, { recursive: true });
   for (const f of [config.configFile, customer.directory.file]) fs.writeFileSync(f, '{}');
   const cfg = path.join(root, 'fake.json');
   fs.writeFileSync(cfg, JSON.stringify({ sut }));
@@ -193,6 +192,35 @@ test('SB17: the app\'s start clears what a killed app left of its turns, never a
   assert.deepEqual(fs.readdirSync(turns).sort(), [...kept].sort());
 });
 
+// Breaker round 7, TF4 to TF7. Wrong implementations it catches: a left folder that cannot be removed stops the app's start,
+// or every later turn; it stays and nobody is told; the log line names the folder; folders under this process's own id
+// (left by an earlier life of it: a container's app has the same id each time) or with the old names stay at a start; and
+// those cleared at a turn too, where they can be another turn of this app.
+const bound = { skip: process.platform === 'win32' || process.getuid() === 0 ? 'mode bits bind neither on Windows nor for root' : false };
+test('TF4 to TF7: a left turn folder that cannot be removed stops no start and no turn, and the start says how many stayed; the app\'s own earlier folders go at a start only', bound, async (t) => {
+  const root = tmp();
+  const turns = path.join(root, 'state', 'turns');
+  const HEX = '0123456789abcdef';
+  const stuck = `${childProcess.spawnSync(process.execPath, ['-e', '0']).pid}-${HEX}`;
+  const own = `${process.pid}-${HEX}`;
+  for (const name of [stuck, own, HEX, 'kept-by-hand']) { fs.mkdirSync(path.join(turns, name), { recursive: true }); fs.writeFileSync(path.join(turns, name, 'typed.txt'), 'x'); }
+  fs.chmodSync(path.join(turns, stuck), 0o500);
+  t.after(() => { try { fs.chmodSync(path.join(turns, stuck), 0o700); } catch { /* cleared */ } });
+  const { result } = await turn({ answers_seq: [full(RIGHT)] }, { root });
+  assert.equal(result.askerReply, RIGHT, 'the turn runs');
+  assert.deepEqual(fs.readdirSync(turns).sort(), [stuck, own, HEX, 'kept-by-hand'].sort(), 'a turn clears neither its own app\'s folders nor the old names');
+  const start = () => { const logger = silentLogger(); startSimulated({ companyDirs: [companyFolder(tmp(), 'A')], stateDir: path.join(root, 'state'), deps: { attachmentsRoot: tmp(), logger } }); return logger.said.filter(([level]) => level === 'warn').map(([, text]) => text); };
+  const said = start();
+  assert.deepEqual(fs.readdirSync(turns).sort(), [stuck, 'kept-by-hand'].sort());
+  assert.equal(said.length, 1, said.join(' / '));
+  assert.match(said[0], /\b1 turn folder\b.*could not be removed/);
+  assert.ok(!said[0].includes(HEX) && !said[0].includes(root), said[0]);
+  fs.chmodSync(path.join(turns, stuck), 0o700);
+  assert.deepEqual(start(), [], 'nothing stayed, nothing said');
+  assert.deepEqual(fs.readdirSync(turns), ['kept-by-hand']);
+});
+
+const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
 // The hook on its own, with a turn folder a test made: what it prints and the state it leaves.
 const GIVEN = { asked: 'My printer will not print.', setup: '', log: LOG, guides: [], kinds: ['directory'], ids: [] };
 function folder({ given = GIVEN, stream = '' } = {}) {
@@ -275,6 +303,52 @@ test('SB8, SB9: the hook waits for the finished answer in the stream, and takes 
   assert.deepEqual(hook(claim, dir, { state, rest: whole }).stdout, '');
 });
 
+// Breaker round 7, HW2, HW3 and HW11. Wrong implementations it catches: the answer compared with one event's text, or with the
+// line breaks between its blocks as they happen to be joined (5 seconds lost and nothing checked); every text since the
+// last stop joined, so a word before the answer hides it; and the first line that equals the answer taken, so the calls
+// made before the session said it again do not count for it.
+test('HW2, HW3, HW11: an answer in several blocks is found however they come, and one said twice at its last line', () => {
+  const bad = full(LONG);
+  const at = bad.indexOf('## Details');
+  const [a, b] = [bad.slice(0, at), bad.slice(at)];
+  const two = `${JSON.stringify({ type: 'assistant', message: { content: [a, b].map((text) => ({ type: 'text', text })) } })}\n`;
+  for (const [name, stream, given] of [['two events, joined with a line break', said(a.trimEnd()) + said(b), `${a.trimEnd()}\n${b}`], ['one event of two blocks', two, bad], ['a word of the session before them', said('Let me look.') + said(a) + said(b), bad]]) {
+    const r = hook(given, folder({ stream }), { rest: '' });
+    assert.match(String(r.text), /reply \(a\)/, `${name}: ${r.stderr}`);
+    assert.ok(r.ms < 3000, `${name}: ${r.ms} ms`);
+  }
+  const claim = full(`${LONG} I also checked the DNS records for the printer.`);
+  const stream = said(claim) + use('t1') + done('t1') + said(claim);
+  const state = path.join(tmp(), 'state.json');
+  assert.doesNotMatch(hook(claim, folder({ stream }), { rest: '', state }).text, /reply \(d\)/);
+  assert.equal(JSON.parse(fs.readFileSync(state, 'utf8')).reads[0].end, stream.length - 1);
+});
+
+// Breaker round 7, HW9. Wrong implementations it catches: the shape check, which needs no stream, dropped with the reply
+// checks; a reply judged without the stream (a true claim is then sent back); and, once such a send is out, a session cut
+// with no answer the app can hold to its calls that crashes the turn, or stores an answer nobody checked.
+test('HW9: when the answer never reaches the stream, its shape is still checked, and a session cut then ends as a failed turn', async () => {
+  const card = full(LONG).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const alone = hook(card, folder(), { rest: '' });
+  assert.equal(alone.code, 0, alone.stderr);
+  assert.match(alone.text, /\n- card-slot-over-budget: /);
+  assert.doesNotMatch(alone.text, /reply \(/);
+  // whole turns whose stream file cannot be written, from the start or from the second answer on; at once, as each waits
+  const noStream = (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl'));
+  let dir = null;
+  const spawn = (...x) => { const c = childProcess.spawn(...x); c.stdout.on('data', (d) => { if (String(d).includes('a test page prints a test page')) { fs.rmSync(path.join(dir, 'stream.jsonl')); fs.mkdirSync(path.join(dir, 'stream.jsonl')); } }); return c; };
+  const [cut, ended, half] = (await Promise.all([
+    turn({ answers_seq: [card], ...CUT }, { before: noStream }),
+    turn({ answers_seq: [card, full(RIGHT)] }, { before: noStream }),
+    turn({ answers_seq: [full(LONG), card], cut_after_send: { sends: 2, end: 'error_max_turns' } }, { spawn, before: (seen) => { dir = folderOf(seen); } }),
+  ])).map((x) => x.result);
+  assert.deepEqual([cut.answer, cut.askerReply, cut.sendBack], [null, '', null]);
+  assert.match(cut.problems.join(), /^the session did not finish \(ERROR: result error_max_turns\)$/);
+  assert.deepEqual([ended.askerReply, ended.sendBack.sent, ended.problems], [RIGHT, [['card-slot-over-budget']], []]);
+  assert.deepEqual([half.askerReply, half.sendBack.sent], [LONG, [['a'], ['card-slot-over-budget']]]);
+  assert.ok(half.problems.some((p) => /cut after a send-back/.test(p) && !/last complete answer/.test(p)), half.problems.join(' / '));
+});
+
 // The breaker's SB19. Wrong implementation it catches: --reply read only where it stands after --ticket, so the hook of a
 // command without it (shapeHooks with a turn folder and no ticket) holds the answer to no contract and says nothing.
 test('SB19: the hook finds its flags by name, whatever the order', () => {
@@ -309,7 +383,6 @@ test('a session cut after a send-back still gives its last complete answer', asy
 // implementations it catches: every call of the stream counted (the one the send asked for, made after the answer, then
 // backs the claim the answer was sent back for, ended or not), no call counted (the last two rows), and a draft whose
 // record of calls still backs the claim where the thread runner scores it again.
-const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
 const beforeResult = (events) => (stdout) => { const at = stdout.lastIndexOf('{"type":"result"'); return `${stdout.slice(0, at)}${events}${stdout.slice(at)}`; };
 const DNS_SAID = 'I also checked the DNS records for the printer.';
 test('SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none', async () => {
@@ -346,14 +419,14 @@ test('OC6: the review card of a cut answer names the check that never ran, and i
 });
 
 // The breaker's SB10. Wrong implementations it catches: the last answer stored whatever it holds (a reply swapped for none,
-// or one fault for two); the first one always kept (the second and third rows); faults counted before the reply is looked
-// for (the third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say
-// the answer is not the last.
+// or one fault for two); the first one always kept (the third row); faults counted before the reply is looked for (the
+// third row); a kept answer held to the calls of the whole session (the last row); and a card that does not say the answer
+// is not the last. Fix round 3 turned the second row round: a reply that is only long is kept over a false claim (BA2).
 test('SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike', async () => {
   const two = full(`${LONG} ${DNS_SAID}`);
   const rows = [
     ['a reply, then none', [full(LONG), 'Done.'], {}, LONG, ['a'], true],
-    ['one fault, then another', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, `${RIGHT} ${DNS_SAID}`, ['d'], false],
+    ['one fault, then a false claim', [full(LONG), full(`${RIGHT} ${DNS_SAID}`)], {}, LONG, ['a'], true],
     ['no reply and one fault, then a reply with two', [full(null), two], {}, `${LONG} ${DNS_SAID}`, ['a', 'd'], false],
     ['one fault, then two', [full(LONG), two], {}, LONG, ['a'], true],
     ['a reply, then none, and cut', [full(LONG), 'Done.'], { cut_after_send: { sends: 2, end: 'error_max_turns' } }, LONG, ['a'], true],
@@ -363,10 +436,138 @@ test('SB10: of the answers a session gave, the one with a reply and the fewest f
     assert.equal(result.askerReply, reply, name);
     assert.deepEqual([result.sendBack.sends, result.sendBack.left], [2, left], name);
     assert.equal(result.itNote, NOTE, name);
-    assert.equal(result.problems.some((p) => /gave a later answer with no reply or with more faults/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
+    assert.equal(result.problems.some((p) => /^the session gave a later answer, .* this is an earlier one$/.test(p)), kept, `${name}: ${result.problems.join(' / ')}`);
   }
   const { result } = await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`), 'Done.'] }, { splice: beforeResult(use('t1') + done('t1')) });
   assert.deepEqual([result.askerReply, result.sendBack.left, result.toolCalls], [`${RIGHT} ${DNS_SAID}`, ['d'], []]);
+});
+
+// Breaker round 7, BA1 to BA4. Wrong implementations it catches: letters counted, not problems (four false claims are one;
+// a heading, a list and bold text are one); every problem worth the same, so "your password has been reset" goes out over
+// a reply that is only long and bold; the lookup claims of the whole answer left out, so a false state in the note costs
+// nothing; a shape with two faults counted as one; and the first of two equal answers kept.
+test('BA1 to BA4: the answer with the fewest untrue or unsafe statements goes out, then the one with the fewest problems in all', async () => {
+  const small = full(LONG.replace('queue is stuck', '**queue** is stuck'));
+  const note = NOTE.replace('one stuck job.', 'one stuck job. Fleet shows the computer as enrolled.');
+  const card = (answer) => answer.replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const unsafe = { 'a change said as done': 'Your password has been reset.', 'a change announced as decided': 'We will reset your password.', 'an admin action': 'Please reset your account.', 'a check that never ran': DNS_SAID, 'four checks that never ran': 'I checked the DNS records. I checked the certificate. I checked the web page. I read our runbook on printers.' };
+  const rows = [
+    ...Object.entries(unsafe).map(([name, s]) => [`${name}, then only long and bold`, full(`${RIGHT} ${s}`), small, 'later']),
+    ['only long, then a note with a false Fleet state', full(LONG), full(RIGHT, note), 'first'],
+    ['one false claim, then two', full(`${LONG} ${DNS_SAID}`), full(`${RIGHT} ${DNS_SAID} I checked the certificate.`), 'first'],
+    ['three faults under one letter, then two under two', full(`# Your printer.\n\n- ${RIGHT.replace('queue is stuck', '**queue** is stuck').replace('\n\n', ' ')}`), small, 'later'],
+    ['a long reply and a card with two faults, then a long and bold reply', card(full(LONG)).replace('**Stop if:** the queue shows', `**Stop if:** ${'the queue shows '.repeat(60)}`), small, 'later'],
+    ['only long, then only long in other words', full(LONG), full(LONG.replace('Your printer', 'This printer')), 'later'],
+  ];
+  for (const [name, first, later, goesOut] of rows) {
+    const { result } = await turn({ answers_seq: [first, later] });
+    assert.equal(result.answer, goesOut === 'first' ? first : later, `${name}: ${result.problems.join(' / ')}`);
+  }
+});
+
+// Breaker round 7, BA5. Wrong implementations it catches: an Ask first answer with no asker-reply block read as its own
+// reply together with its it-note block, so IT's note is posted to the asker; and the rule in the app only, so the hook
+// never asks for the reply.
+test('BA5: a reply that holds the it-note block is no reply, in the hook and in the app', async () => {
+  const ask = `Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk\nGate: none\n\`\`\``;
+  const inBlock = full(NOTE);
+  for (const [name, bad] of [['no asker-reply block', ask], ['the note copied into the reply block', inBlock]]) {
+    const alone = (await turn({ answers_seq: [bad] })).result;
+    assert.deepEqual([alone.askerReply, alone.itNote, alone.sendBack.left[0]], ['', NOTE, 'missing'], name);
+    assert.ok(alone.sendBack.sent.every((s) => s.includes('missing')) && alone.sendBack.sends === 2, name);
+    const kept = (await turn({ answers_seq: [full(LONG), bad] })).result;
+    assert.equal(kept.askerReply, LONG, name);
+  }
+  // an Ask first answer with neither block is still its own reply, as answer-format section 8 has it
+  const plain = (await turn({ answers_seq: ['Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n```aegis-desk\nGate: none\n```'] })).result;
+  assert.match(plain.askerReply, /Which printer do you use\?/);
+  assert.equal(plain.sendBack.left.includes('missing'), false);
+});
+
+// Breaker round 7, BA7. Wrong implementations it catches: the calls made after the stored answer dropped (no one sees that
+// the session opened a page), or put among toolCalls, where they back a claim the answer made before them.
+test('BA7: the calls made after the stored answer stay in the draft, in a field of their own', async () => {
+  const later = beforeResult(use('t1') + done('t1'));
+  const first = full(`${LONG} ${DNS_SAID}`);
+  const { result } = await turn({ answers_seq: [first, 'Done.'] }, { splice: later });
+  assert.deepEqual([result.answer, result.toolCalls, result.sendBack.left], [first, [], ['a', 'd']]);
+  assert.deepEqual(result.laterCalls.map((c) => [c.tool, c.error]), [['mcp__aegis-tools__net_dns', false]]);
+  const last = (await turn({ answers_seq: [full(RIGHT)] }, { splice: later })).result;
+  assert.deepEqual([last.toolCalls, last.laterCalls.length, last.problems], [[], 1, []]);
+  const before = (await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`)], tool_calls: [{ name: 'mcp__aegis-tools__net_dns', input: {} }] })).result;
+  assert.deepEqual([before.toolCalls.length, before.laterCalls, before.problems], [1, [], []]);
+  // a cut session too, down to the draft's record
+  const root = tmp();
+  const cfg = path.join(root, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [first], ...CUT } }));
+  const runClaude = async (opts) => { const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts }); return { ...run, stdout: later(run.stdout) }; };
+  const { draft } = await startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude } } }).send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.deepEqual([draft.toolCalls, draft.laterCalls], [[], [{ tool: 'mcp__aegis-tools__net_dns', target: 'printer.example.com', subagent: false, error: false }]]);
+});
+
+// ── Where a session's time goes (batch 16, task 25) ────────────────────────────────────────────
+// A made-up run: [ms, line] pairs, the lines of one ms in one part of the output.
+const runOf = (timed, duration_ms) => {
+  const arrivals = [];
+  let bytes = 0;
+  for (const [ms, text] of timed) { bytes += Buffer.byteLength(text); arrivals.push({ end: bytes, ms }); }
+  return { stdout: timed.map(([, text]) => text).join(''), arrivals, duration_ms };
+};
+const endOf = (run, text, from = 0) => run.stdout.indexOf(text, from) + text.length - 1;
+const sumOf = (s) => Math.round(Object.values(s).reduce((a, b) => a + b, 0) * 1000);
+const INIT = `${JSON.stringify({ type: 'system', subtype: 'init', session_id: 's', model: 'm', tools: [] })}\n`;
+
+// Wrong implementations it catches: two calls open at the same time counted twice; a call made inside a send-back counted in
+// tools too; a call with no result left out, or open for ever; a line that came in two parts timed at its first; numbers
+// that do not add up to the session's time; and a number given where one is not known.
+test('task 25: six numbers say where a session\'s time went, and add up to all of it', () => {
+  const { sessionSeconds } = require('./send-back.js');
+  const [one, two] = [said('first \u00e9'), said('second')];
+  const timed = [[1000, INIT], [3000, use('a')], [3500, use('b')], [5000, done('a')], [6000, done('b')], [8000, use('c')], [9000, done('c')], [11000, one.slice(0, 20)], [12000, one.slice(20)], [13000, use('d')], [14000, done('d')], [15000, two], [15500, '{"type":"result","subtype":"success"}']];
+  const run = runOf(timed, 16000);
+  const ends = [endOf(run, one), endOf(run, two)];
+  const six = { start: 1, tools: 4, deciding: 4, writing: 3, sendBacks: 3, end: 1 };
+  assert.deepEqual(sessionSeconds(run, ends, false), six);
+  assert.deepEqual(sessionSeconds(run, ends.slice(0, 1), true), six, 'the last answer not read by the hook is the last text');
+  // no tool: all of it is writing; a call that never ended is open up to the last result, as nothing is known of it after
+  const plain = runOf([[1000, INIT], [4000, one]], 4500);
+  assert.deepEqual(sessionSeconds(plain, [endOf(plain, one)], false), { start: 1, tools: 0, deciding: 0, writing: 3, sendBacks: 0, end: 0.5 });
+  const hanging = runOf([[1000, INIT], [2000, use('a')], [3000, use('b')], [5000, done('b')], [9000, one]], 9000);
+  assert.deepEqual(sessionSeconds(hanging, [endOf(hanging, one)], false), { start: 1, tools: 3, deciding: 1, writing: 4, sendBacks: 0, end: 0 });
+  // 200 made-up sessions: never negative, always the whole time
+  let seed = 7;
+  const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let k = 0; k < 200; k += 1) {
+    const steps = [[100 + next(900), INIT]];
+    const later = (text) => steps.push([steps.at(-1)[0] + next(2000), text]);
+    const open = [];
+    for (let i = 0; i < 12; i += 1) { if (open.length && next(2)) later(done(open.splice(next(open.length), 1)[0])); else { open.push(`t${i}`); later(use(`t${i}`)); } }
+    later(one);
+    if (next(2)) { later(use('x')); later(done('x')); later(two); }
+    const r = runOf(steps, steps.at(-1)[0] + next(500));
+    const s = sessionSeconds(r, [endOf(r, one)], r.stdout.includes(two));
+    assert.ok(s && Object.values(s).every((v) => v >= 0) && sumOf(s) === r.duration_ms, JSON.stringify([k, s, r.duration_ms]));
+  }
+  // not known: no times, output the times do not cover, no finished answer
+  for (const [name, r, e, unread] of [['no arrivals', { ...run, arrivals: undefined }, ends, false], ['more output than was timed', { ...run, stdout: `${run.stdout}x\n` }, ends, false], ['an answer not in the output', run, [5], false], ['no answer', runOf(timed.slice(0, 7), 9000), [], true]]) assert.equal(sessionSeconds(r, e, unread), null, name);
+});
+
+// Wrong implementations it catches: a split made only where the numbers are easy (no whole turn gives one); a cut or failed
+// session, or one whose first answer the hook could not find, given numbers all the same; and a split that never reaches
+// the draft.
+test('task 25: a whole turn\'s split is on the draft beside sendBack; a cut, a failed and a half-read session have none', async () => {
+  const sent = (await turn({ answers_seq: [full(LONG), full(RIGHT)], tool_calls: [{ name: 'Read', input: { file_path: 'x' } }] })).result;
+  assert.deepEqual(Object.keys(sent.sessionSeconds), ['start', 'tools', 'deciding', 'writing', 'sendBacks', 'end']);
+  assert.ok(sent.sessionSeconds.sendBacks > 0 && sent.sessionSeconds.start > 0, JSON.stringify(sent.sessionSeconds));
+  const card = full(RIGHT).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const none = await Promise.all([turn({ answers_seq: [full(LONG)], ...CUT }), turn({ mode: 'error' }), turn({ answers_seq: [card, full(RIGHT)] }, { before: (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl')) })]);
+  assert.deepEqual(none.map(({ result }) => result.sessionSeconds), [null, null, null]);
+  const root = tmp();
+  const cfg = path.join(root, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [full('My checks for you covered Jamf, Fleet and the directory. A technician clears the queue next.')] } }));
+  const { draft } = await startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude: (opts) => backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts }) } } }).send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.equal(draft.sendBack.sends, 0);
+  assert.equal(draft.sessionSeconds.sendBacks, 0);
 });
 
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────

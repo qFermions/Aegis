@@ -1,0 +1,9 @@
+staged for commit "g5-fix" on wip/b16-fr3-claims at parent e1b854dc:
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group5-green.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

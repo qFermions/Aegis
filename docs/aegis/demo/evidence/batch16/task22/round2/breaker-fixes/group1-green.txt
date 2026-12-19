@@ -1,0 +1,21 @@
+group1, green run at 080a41e0 with these files changed, 2026-12-19T14:46:49Z:
+apps/slack/src/claims.js
+apps/slack/src/contract.js
+apps/slack/src/lookups.js
+scripts/demo/reading-claims.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="a check said as a noun|breaker r7|says its checks covered" scripts/demo/expert-rules.test.js apps/slack/src/claims.test.js apps/slack/src/contract.test.js apps/slack/src/app.test.js
+✔ a reply that says its checks covered a lookup that never ran waits for a person, with the charter on too (77.648667ms)
+✔ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (20.121958ms)
+✔ (d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn's reads and calls, whichever check knows the kind (53.548208ms)
+✔ (d1) breaker r7 RQ10: each wording the request offers for the session's own lookups passes when its call ran and fails when it did not (8.791209ms)
+✔ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (5.495709ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+
+Both claim checks, old (d003bb06) and new, over every saved answer, reply and note in the committed evidence and the eval files (corpus2.js): what the new reading adds
+626 saved texts read with no call; 105 saved Slack turns with their own log and calls
+read 0
+look 0
+reply 0

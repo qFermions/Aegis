@@ -517,7 +517,8 @@ function summarizeTurn(stream, run) {
 }
 
 // Spawns one child and collects its stdout. Resolves { state, reason, stdout, code, signal, duration_ms }. streamFile (batch
-// 16, task 22): its stdout is also appended there as it comes, for the Slack session's Stop hook.
+// 16, task 22): its stdout is also appended there as it comes, for the Slack session's Stop hook; and arrivals then says
+// when each part came: { end: the bytes up to its end, ms: since the start } (task 25).
 function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAULT_TIMEOUT_MS, graceMs = DEFAULT_GRACE_MS, spawn = childProcess.spawn, streamFile = null }) {
   return new Promise((resolve) => {
     const started = Date.now();
@@ -529,6 +530,7 @@ function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAUL
       return;
     }
     const chunks = [];
+    const arrivals = [];
     let bytes = 0;
     let state = 'OK';
     let reason = null;
@@ -545,6 +547,7 @@ function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAUL
       bytes += d.length;
       if (bytes > MAX_OUTPUT_BYTES) { stop('ERROR', OUTPUT_CAP_REASON); return; }
       chunks.push(d);
+      arrivals.push({ end: bytes, ms: Date.now() - started });
       if (streamFile) try { fs.appendFileSync(streamFile, d, { mode: 0o600 }); } catch { /* the app checks the answer again after the run */ }
     });
     child.stderr.on('data', () => { /* drained, never shown: it may echo the prompt */ });
@@ -554,7 +557,7 @@ function runChild({ command, prefixArgs = [], args, cwd, env, timeoutMs = DEFAUL
       done = true;
       clearTimeout(timer);
       if (killTimer) clearTimeout(killTimer);
-      resolve({ state, reason, stdout: Buffer.concat(chunks).toString('utf8'), code, signal, duration_ms: Date.now() - started });
+      resolve({ state, reason, stdout: Buffer.concat(chunks).toString('utf8'), code, signal, duration_ms: Date.now() - started, ...(streamFile ? { arrivals } : {}) });
     };
     child.on('error', (e) => {
       if (state === 'OK') { state = 'ERROR'; reason = `spawn failed (${e.code || 'error'})`; }

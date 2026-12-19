@@ -727,3 +727,60 @@ test('task 22: no rule, pattern or example shares six words in a row with a thre
   const lifted = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n')[0]).turns[0].expected.must[0];
   assert.notDeepEqual(shared(`${SLACK_REQUEST} ${lifted}`), [], 'a thread\'s required point is caught');
 });
+
+// Breaker round 7, SL5 to SL7. Catches: the claim read in one of the two checks only, so a reply passes with the kinds of the
+// other (the DNS records, or Jamf in a company without it); and the app's own line refused where it stands beside a
+// sentence that says what one of its reads did not find.
+test('(d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn\'s reads and calls, whichever check knows the kind', () => {
+  const one = (c, over) => replyChecks(swap(c), ctx(over)).d;
+  const calls = { 'the DNS records': 'net_dns', 'the vendor\'s documentation page': 'docs_fetch', 'the certificate': 'net_tls', 'the web page': 'net_http' };
+  for (const [what, tool] of Object.entries(calls)) {
+    const said = `I looked you up in the directory. My checks for you also covered ${what}.`;
+    assert.ok(one(said).some((p) => /^claims a check with no matching call/.test(p)), what);
+    assert.ok(one(said, { toolCalls: [call(tool, true)] }).length, `${what}: the call failed`);
+    assert.deepEqual(one(said, { toolCalls: [call(tool)] }), [], what);
+  }
+  const line = 'My checks for you covered Jamf, Fleet and the directory.';
+  assert.match(one(line).join(), /^claims a lookup that did not run: /, 'a company with neither');
+  assert.match(one('My checks for you covered Jamf, Fleet, the directory and the DNS records.', { log: [DIR, JAMF, FLEET] }).join(), /dns/);
+  const nothing = { log: [DIR, entry('jamf', { found: false }), entry('fleet', { found: false })] };
+  for (const s of [line, `${line} I did not find your Mac in Jamf.`, 'My checks for you covered Jamf, Fleet and the directory, and I did not find your Mac in Jamf.', 'My checks for you covered Jamf, Fleet and the directory, and I found no computer of yours in Jamf.']) assert.deepEqual(one(s, nothing), [], s);
+  assert.ok(one('My checks for you covered Jamf, Fleet and the directory, and Jamf shows your Mac as enrolled.', nothing).length);
+});
+
+// Breaker round 7, RQ10. Catches: a request that gives the session no words for its own lookup ("then your own likewise"), and
+// one that offers words the checks do not read, so a lookup that never ran passes in them, or refuse when it ran.
+test('(d1) breaker r7 RQ10: each wording the request offers for the session\'s own lookups passes when its call ran and fails when it did not', () => {
+  const offered = [...SLACK_REQUEST.split('\n').find((l) => l.startsWith('- The checked line')).matchAll(/"(I also [^".]*?) \.\.\."/g)].map((m) => m[1]);
+  assert.ok(offered.length >= 2, `offered: ${offered.join(' / ')}`);
+  for (const words of offered) for (const [what, tool] of Object.entries({ 'the vendor\'s documentation page': 'docs_fetch', 'the DNS records': 'net_dns', 'the web page': 'net_http', 'the certificate': 'net_tls' })) {
+    const reply = swap(`I looked you up in the directory. ${words} ${what}.`);
+    assert.deepEqual(replyChecks(reply, ctx({ toolCalls: [call(tool)] })).d, [], `${words} ${what}`);
+    for (const toolCalls of [[], [call(tool, true)]]) assert.ok(replyChecks(reply, ctx({ toolCalls })).d.length, `${words} ${what}, with no call that worked`);
+  }
+});
+
+// Breaker round 7, RQ1, RQ4 and RQ7. Wrong implementations they catch: a request that asks for the note's next step with no
+// words for a takeover, whose next step is a reset no reply may announce; a sentence offered there that the checks refuse;
+// the checks loosened instead, so "IT will reset your password" passes; the visitor rule kept to an asker the directory does
+// not know, when nobody could look; and "the same action by another person" asked for with a suspicious link or file. The
+// contract says the same as the request.
+test('breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused', () => {
+  const who = SLACK_REQUEST.split('\n').find((l) => l.startsWith('- Who picks this up'));
+  const [, offered] = /takeover[^"]*"(IT will [^"]+)"/.exec(who) || [];
+  assert.ok(offered, who);
+  assert.ok(CONTRACT.replace(/\s+/g, ' ').includes(`"${offered}`), 'the contract gives it too');
+  const reply = (step) => `Someone else may be using your account, so stop using it now and do not answer the caller. Telling us straight away was right. My checks for you covered Jamf, Fleet and the directory. I have not confirmed what they opened. ${step}`;
+  assert.deepEqual(replyChecks(reply(`${offered}.`), { asked: 'x', ...FOUND }), CLEAN);
+  for (const s of ['IT will reset your password.', 'We will block your account.']) assert.ok(replyChecks(reply(s), { asked: 'x', ...FOUND }).other.length, s);
+});
+test('breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read', () => {
+  const visitor = SLACK_REQUEST.split('\n').find((l) => l.includes('only what a visitor may do'));
+  assert.match(visitor, /directory does not know the asker or could not be read/);
+  assert.match(visitor, /asks IT to confirm who they are/);
+  const plain = CONTRACT.replace(/\s+/g, ' ');
+  for (const s of ['asker the directory does not know, or for whom it could not be read: only what a visitor may do', 'When the directory does not know the asker, or could not be read, the note first asks IT to confirm who they are']) assert.ok(plain.includes(s), s);
+});
+test('breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in', () => {
+  for (const text of [SLACK_REQUEST.split('\n').find((l) => l.startsWith('- Smallest check')), /The smallest check is a test [^]*?(?=\n- )/.exec(CONTRACT)[0].replace(/\s+/g, ' ')]) assert.match(text, /never (?:with )?a suspicious link, file or sign-in/);
+});

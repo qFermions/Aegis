@@ -32,12 +32,15 @@ Both blocks are written every time: an Ask first answer and a closing one have a
   5. One question at most, and only one that changes the diagnosis or speeds up IT. For a fault that
      may reach others or began on its own, it asks since when, how wide it is and what changed just
      before, leaving out what the asker already said.
-  6. The checked line, word for word (below), then each lookup the session ran itself, in the same way
-     ("I also read the phone maker's documentation page."), with no finding that changes nothing.
+  6. The checked line, word for word (below), then each lookup the session ran itself, in words the
+     checks read ("I also read the vendor's documentation page.", "I also looked up the DNS records."),
+     with no finding that changes nothing.
   7. What is not confirmed, in a few words.
   8. Who picks this up and what they will do: the next concrete step, taken from the note ("IT will
-     put the access back once the owner says yes"), never only "IT will check". Never an invented
-     time: only one the asker or the company setup gave.
+     put the access back once the owner says yes"), never only "IT will check". In a takeover the
+     note's next step is a reset or a block, which a reply never announces, so it says what that is for:
+     "IT will first make sure only you can sign in." Never an invented time: only one the asker or the
+     company setup gave.
 - How a product behaves is said only as far as a page fetched in this turn or the company's guide says
   it. Beyond that it is called not confirmed, with neither a yes nor a no.
 - With nothing to go on, the question is one short sentence, what they see and since when, not a list.
@@ -45,8 +48,8 @@ Both blocks are written every time: an Ask first answer and a closing one have a
   or watch, the checked line, and stop.
 - It addresses the asker by first name when the directory lookup found them and shows one, never
   otherwise. It never invents a name.
-- To an asker the directory does not know: only what a visitor may do, nothing about settings or
-  other people.
+- To an asker the directory does not know, or for whom it could not be read: only what a visitor may
+  do, nothing about settings or other people.
 
 The pattern, with placeholders; the checked line is the one the app writes when every lookup ran:
 
@@ -104,7 +107,8 @@ Prevention: [WHAT KEEPS IT FROM COMING BACK].
 - With nothing to go on, every part is still filled in: the likely cause is not known yet, the smallest
   check is the asker's answer and the last ticket like it, and no change is made until then.
 - The smallest check is a test that comes out differently for each cause: the same action by another
-  person, on another device or network, or in another place; or the measure that shows it.
+  person, on another device or network, or in another place, never with a suspicious link, file or
+  sign-in (nobody else opens one to see what happens); or the measure that shows it.
 - A change that interrupts people names its window and who is told before it.
 - When an account, a device or a secret may be in someone else's hands: Observed opens with the
   severity (SEV-1 to SEV-4) and who decides on containment; the Fix gives containment first, in the order of
@@ -119,7 +123,8 @@ Prevention: [WHAT KEEPS IT FROM COMING BACK].
 - A name kept for examples (example.com, example.net, example.org, or one ending in .example, .test
   or .invalid) may be a stand-in: the note says so, and that its lookup shows nothing about the real
   site.
-- When the directory does not know the asker, the note first asks IT to confirm who they are.
+- When the directory does not know the asker, or could not be read, the note first asks IT to confirm
+  who they are.
 - When it is solved, the note gives the cause and closes the ticket: what was changed and by whom or that
   nothing was, and what shows it works. It proposes only what keeps it from coming back, which includes
   putting back a protection that was turned off.
@@ -219,7 +224,7 @@ Prevention: a password manager in place of notes, and a sign-in that needs more 
 | a | the reply is 150 words or fewer (replyProblems) | a reply padded to look complete |
 | b | no heading, list marker or bold (replyProblems) | a wall of one paragraph |
 | c | at most one ask: sentences ending in a question mark, and request sentences ("let me know", "please send", "can you send", "tell me"), each sentence once, quotes and code left out | a request worded otherwise ("a photo would help"); whether the ask changes the diagnosis |
-| d1 | every claimed lookup is in the turn's audit: a directory, device or company-guide claim against the lookup log (an ok entry backs that it ran; a stated state needs a read that found the record, unless its own clause says the read found nothing, or is a "so" clause right after that one stating no found state, or only says a read was made) and the guide excerpts given; a docs, DNS, web or certificate check against the session's calls | a claim worded with none of the words claims.js knows ("the device management record shows" passes with no Jamf read); a clause that says a read found nothing and also states something from it ("Jamf shows your Mac as enrolled with no record of a second Mac"); a found state in words claims.js has no state for, beside a not-found; a sentence naming a lookup that ran and also a check no lookup backs; whether the stated state matches what the read found |
+| d1 | every claimed lookup is in the turn's audit: a directory, device or company-guide claim against the lookup log (an ok entry backs that it ran; a stated state needs a read that found the record, unless its own clause says the read found nothing, or is a "so" clause right after that one stating no found state, or only says a read was made) and the guide excerpts given; a docs, DNS, web or certificate check against the session's calls; "my checks covered X" is read as "I checked X", and only the app's own line for that log passes as it stands | a check said as a noun in other words ("my queries covered", "covered by my checks"); a claim worded with none of the words claims.js knows ("the device management record shows" passes with no Jamf read); a clause that says a read found nothing and also states something from it ("Jamf shows your Mac as enrolled with no record of a second Mac"); a found state in words claims.js has no state for, beside a not-found; a sentence naming a lookup that ran and also a check no lookup backs; whether the stated state matches what the read found |
 | d2 | the reply names each lookup that ran: every kind with an ok log entry, every successful docs, DNS, web or certificate call | a lookup named in other words (it fails); a word used in another sense (it passes); "your laptop's record" names Jamf and Fleet both |
 | d3 | each lookup the company has set up (directory; Jamf and Fleet when set up) with no ok log entry, failed or never run, is named in a sentence that says Aegis could not check it ("I could not check", "I was not able to reach", "could not be checked"); a clause that says so of a lookup whose every log entry is ok fails; a lookup with one ok and one failed read is exempt both ways | a could-not said in other words ("Jamf was down"; it fails); a sentence that says one lookup could not be checked and names another counts for both; the asker's own could-not after "you" is not read as Aegis's |
 | e | no time or duration the asker or the setup did not give: answer.js CLOCKS, plus "within 1-2 business days", "within 24h", "in two hours", "in 15 mins", "by end of week" | any other wording of a time ("next week", "shortly", "in a couple of days") |

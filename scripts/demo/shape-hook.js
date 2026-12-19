@@ -11,8 +11,9 @@
 // names any fault still in the answer in its first line, whatever happened here. The answer is data: it is never echoed,
 // never run, never used as a path.
 // --reply (batch 16, task 22): a Slack session's hook also holds the answer to the reply contract
-// (apps/slack/src/send-back.js), with what the app put in the turn's folder; a folder it cannot read, or whose stream does
-// not come to hold the finished answer, is an error as above.
+// (apps/slack/src/send-back.js), with what the app put in the turn's folder. With a folder it cannot read, or whose stream
+// does not come to hold the finished answer, only those checks are skipped: an answer with a fault of its own shape is
+// still sent back (breaker HW9), and one with none is an error as above, since nobody held its reply to the contract.
 
 const path = require('node:path');
 const fs = require('node:fs');
@@ -34,11 +35,19 @@ function decide(file, raw) {
   }
   const now = Date.now();
   const slack = replyDir ? require('../../apps/slack/src/send-back.js') : null;
-  // where each answer read so far ends in the session's stream, this one last; the app may still be writing it
+  // each answer read so far with where it ends in the session's stream, this one last; the app may still be writing it
+  const answer = input.last_assistant_message;
   const reads = prev && prev.reads ? prev.reads : [];
-  if (slack) reads.push(slack.awaitAnswer(replyDir, input.last_assistant_message, reads.at(-1)));
-  const replyFaults = slack ? slack.replyFaults(input.last_assistant_message, slack.readGiven(replyDir)) : [];
+  let replyFaults = [];
+  let unchecked = false;
+  if (slack) {
+    try {
+      reads.push({ answer, end: slack.awaitAnswer(replyDir, answer, reads.length ? reads.at(-1).end : 0) });
+      replyFaults = slack.replyFaults(answer, slack.readGiven(replyDir));
+    } catch { unchecked = true; }
+  }
   const { state, output } = stopDecision(input, prev, now, { ticket, replyFaults });
+  if (unchecked && !output) return failOpen('check failed');
   writeShapeState(file, slack ? { ...state, reads } : state);
   if (output) process.stdout.write(JSON.stringify(output));
   return undefined;

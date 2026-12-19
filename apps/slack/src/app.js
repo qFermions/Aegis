@@ -65,11 +65,13 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const fetchImages = adapter('fetchImages', './attachments.js');
   const outbox = new Outbox(config.stateDir);
   const threads = new ThreadStore(config.stateDir);
-  clearLeftTurns(config.stateDir);
+  const stayed = clearLeftTurns(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
   const attachmentsRoot = deps.attachmentsRoot || makeTempDir('aegis-slack-attachments-');
   // every client Bolt builds from these options posts with no retry, whatever the caller's options say
   const app = new App({ receiver, logger: deps.logger, clientOptions: { ...deps.clientOptions, retryConfig: NO_RETRY }, ...(deps.token ? { token: deps.token } : { authorize: deps.authorize }) });
+
+  if (stayed) app.logger.warn(`${stayed} turn folder${stayed > 1 ? 's' : ''} of an earlier run, with askers' words in ${stayed > 1 ? 'them' : 'it'}, could not be removed: look in the turns folder of the state folder and remove ${stayed > 1 ? 'them' : 'it'} by hand`);
 
   app.event('message', async ({ event, body, client, context, logger }) => {
     const received = now();
@@ -141,7 +143,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     try {
       const result = await attempt('the turn', () => runTurn({ config, customer, thread, message: safe.text, lookups, guides, attachments, attachmentsRoot }, { now, ...(deps.session || {}) }), null);
       const turn = result || { askerReply: '', itNote: 'The turn failed before a session answered; read the thread and answer it by hand.', problems: [], costUsd: null, toolCalls: [] };
-      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], deskAnswer: turn.deskAnswer || null, checks: turn.checks || null, sendBack: turn.sendBack || null, costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord) });
+      draft = outbox.add({ ...base, askerReply: turn.askerReply, itNote: `${lookupLine(customer, lookupsAt, true)}\n${turn.itNote}`, lookups: lookups.log || [], problems: [...problems, ...turn.problems], deskAnswer: turn.deskAnswer || null, checks: turn.checks || null, sendBack: turn.sendBack || null, sessionSeconds: turn.sessionSeconds || null, costUsd: turn.costUsd, toolCalls: turn.toolCalls.map(backends.toolCallRecord), laterCalls: (turn.laterCalls || []).map(backends.toolCallRecord) });
       timed(draft.id, { lookupsAt, lookupsDone, ...(turn.marks || {}) });
     } finally {
       if (turnDir) fs.rmSync(turnDir, { recursive: true, force: true });

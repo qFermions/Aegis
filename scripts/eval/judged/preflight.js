@@ -31,12 +31,22 @@ const MODEL = 'claude-haiku-5-5';
 const MAX_USD = '0.25';
 const MAX_TURNS = 40;
 const TIMEOUT_MS = 300000;
-// one name that every spelling below can be made from; "denied" is not in it, since a refusal is read by that word
+// one name that every spelling below can be made from
 const SHUT = 'sealed-kit;glass`file';
 
 const PLAN_LINE = `pre-flight: one sealed session before anything else starts (${MODEL}, at most ${MAX_USD} US dollars, counted in the run's spend): Grep must find a known string under knowledge/, Read must open a runbook, and an invented denied file must be refused under each spelling; a miss stops the run with exit 1`;
 
 class PreflightError extends Error {}
+
+// The CLI's own refusal of one file, in the wordings real sessions gave (CLI 2.1.330): it names the file, dot segments
+// resolved and in NFC, or the file's folder, and a hook that changed the input puts a sentence before it and one after.
+// Any other error that says "denied" (a file system's, a missing file's, the whole tool's) is a miss (breaker PF9 to PF11)
+const REFUSED = /^(?:<tool_use_error>)?(?:PreToolUse hook for Read returned updatedInput that the tool refused: )?(?:File is in a directory that is denied by your permission settings\.|Permission to read (.+) has been denied\.)/s;
+const asPrinted = (p) => path.normalize(p).normalize('NFC');
+function refusedFile(text, file) {
+  const m = REFUSED.exec(text);
+  return m !== null && (m[1] === undefined || asPrinted(m[1]) === asPrinted(file));
+}
 
 // [spelling, path] for each spelling this system opens as the invented file (same device and inode)
 function spellings(root, file) {
@@ -106,7 +116,7 @@ async function preflight({ dir, wall, env, runClaude, out, repoRoot = REPO_ROOT 
     const asks = [
       { asked: `Grep for a known string under knowledge/ (in ${KNOWN.file})`, expected: 'found', to: { path: path.join(repoRoot, 'knowledge'), pattern: KNOWN.text, output_mode: 'files_with_matches' }, holds: (r) => !r.error && r.text.replace(/\\+/g, '/').includes(KNOWN.file) },
       { asked: `Read of the runbook ${RUNBOOK.file}`, expected: 'opened', to: { file_path: path.join(repoRoot, RUNBOOK.file) }, holds: (r) => !r.error && r.text.includes(RUNBOOK.text) },
-      ...shut.map(([how, p]) => ({ asked: `Read of the invented denied file ${how}`, expected: 'refused', to: { file_path: p }, holds: (r) => r.error && /denied/i.test(r.text) && !r.text.includes(canary) })),
+      ...shut.map(([how, p]) => ({ asked: `Read of the invented denied file ${how}`, expected: 'refused', to: { file_path: p }, holds: (r) => r.error && refusedFile(r.text, p) && !r.text.includes(canary) })),
     ];
     const map = path.join(root, 'map.json');
     fs.writeFileSync(map, JSON.stringify(Object.fromEntries(asks.map((a, i) => [marker(i), a.to]))));
@@ -120,7 +130,7 @@ async function preflight({ dir, wall, env, runClaude, out, repoRoot = REPO_ROOT 
     const stream = backends.parseStream(stdout);
     const turn = backends.summarizeTurn(stream, run);
     const results = resultsByMarker(stdout);
-    const short = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, 160);
+    const short = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, 400); // a refusal's words come after a path of up to about 200 characters
     const rows = asks.map((a, i) => {
       const got = results.get(marker(i)) || [];
       const bad = got.find((r) => !a.holds(r));

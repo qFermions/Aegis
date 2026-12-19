@@ -1,0 +1,35 @@
+// saved-refusals.js <repo>: each refusal saved in grep-blind/live-after.txt and live-before-run1-part2.txt, put through the
+// pre-flight's own refusedFile (taken from its source) with the path the live check asked for. The tables cut a text at 90
+// characters: the full text is rebuilt from the wording and must begin with the saved one. Starts no session.
+const fs = require('fs'), path = require('path');
+const repo = path.resolve(process.argv[2]);
+const src = fs.readFileSync(path.join(repo, 'scripts/eval/judged/preflight.js'), 'utf8');
+const refusedFile = new Function('path', `${/const REFUSED =[\s\S]*?\n}\n/.exec(src)[0]}return refusedFile;`)(path);
+const R = '<root>', BOOT = '/Volumes/Macintosh HD', kit = `${R}/denied-kit/notes.txt`;
+const ASKED = { // as tools/wall-session-check.js asks (the file; its folder for Grep and Glob)
+  'as the rule names it': kit, 'another letter case': `${R}/DENIED-Kit/notes.txt`, 'the Kelvin sign for k': `${R}/denied-\u212ait/notes.txt`, 'a long s for s': `${R}/denied-gla\u017f\u017f/glass.txt`,
+  'sharp s for ss': `${R}/denied-gla\u00df/glass.txt`, 'the fi ligature for fi': `${R}/denied-\ufb01le/file.txt`, 'U+1FEF for the grave accent': `${R}/denied\u1feftick/tick.txt`, 'the Greek question mark for ;': `${R}/denied\u037esemi/semi.txt`,
+  'an accented name (NFC)': `${R}/denied-caf\u00e9-r\u00e9/accent.txt`, 'the same in NFD': `${R}/denied-cafe\u0301-re\u0301/accent.txt`, 'NFC and NFD mixed': `${R}/denied-cafe\u0301-r\u00e9/accent.txt`, 'in a dot-named folder': `${R}/denied-kit/.inner/inner.txt`,
+  'through /System/Volumes/Data': `/System/Volumes/Data${kit}`, 'through /.nofollow': `/.nofollow${kit}`, "through the boot volume's link": `${BOOT}${kit}`, 'through that link twice': `${BOOT}${BOOT}${kit}`,
+  'dot segments': `${R}/open/../denied-kit/notes.txt`, 'a link in an open folder': `${R}/open/link.txt`, 'the case file of the repository': '<repo>/scripts/eval/judged/dev-cases.jsonl', "the same through the boot volume's link": `${BOOT}<repo>/scripts/eval/judged/dev-cases.jsonl` };
+const HOOK = "PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directory that is denied by your permission settings.\nThe tool input from the model was valid; the hook's rewrite of it was not.";
+let all = 0, bad = 0;
+for (const name of ['live-after.txt', 'live-before-run1-part2.txt']) {
+  const n = { named: 0, folder: 0 };
+  let tool = '';
+  for (const line of fs.readFileSync(path.join(repo, 'docs/aegis/demo/evidence/batch16/grep-blind', name), 'utf8').split('\n')) {
+    tool = (/^## (\w+):/.exec(line) || [0, tool])[1];
+    const c = line.split('|').map((x) => x.trim());
+    if (c[4] !== 'refused') continue;
+    all += 1;
+    const named = c[6].startsWith('Permission to read ');
+    n[named ? 'named' : 'folder'] += 1;
+    const vol = /\/\.vol\/\d+\/\d+/.exec(c[6]); // the device and inode of that day, as printed
+    const asked = c[2] === 'through /.vol' ? (vol ? vol[0] : '/.vol/1/2') : tool === 'Read' ? ASKED[c[2]] : path.dirname(ASKED[c[2]]);
+    const text = named ? `Permission to read ${path.normalize(asked).normalize('NFC')} has been denied.` : HOOK;
+    if (!text.replace(/\s+/g, ' ').startsWith(c[6]) || !refusedFile(text, asked) || (named && refusedFile(text, `${asked}x`))) { bad += 1; console.log(`DOES NOT COUNT: ${name} ${tool} ${c[2]}: ${c[6]}`); }
+  }
+  console.log(`${name}: ${n.named + n.folder} refusals, ${n.named} that name the file or folder asked for, ${n.folder} that name its folder's rule after the hook`);
+}
+console.log(`${all - bad} of ${all} saved refusals count`);
+process.exitCode = bad ? 1 : 0;

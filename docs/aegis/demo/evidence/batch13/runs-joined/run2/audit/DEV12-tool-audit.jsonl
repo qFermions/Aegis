@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:22:25.950Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/sharepoint/modern-experience-sharing-permissions"},"decision":"ok","addresses":["23.37.18.35"],"bytes":60478,"duration_ms":421}
+{"time":"2026-11-20T23:22:26.023Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/purview/audit-search"},"decision":"ok","addresses":["23.37.18.35"],"bytes":70173,"duration_ms":194}

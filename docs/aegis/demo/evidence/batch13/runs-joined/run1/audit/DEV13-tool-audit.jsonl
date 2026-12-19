@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:21:38.610Z","tool":"net_http","input":{"url":"https://slack-status.com/api/v2.0.0/current"},"decision":"ok","addresses":["34.149.244.249"],"bytes":123,"duration_ms":231}
+{"time":"2026-11-20T23:21:44.677Z","tool":"docs_fetch","input":{"url":"https://slack.com/help/articles/205138367-Troubleshoot-connection-issues"},"decision":"ok","addresses":["44.234.235.93"],"bytes":110032,"duration_ms":339}

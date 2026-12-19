@@ -1,0 +1,2 @@
+{"time":"2026-12-19T04:43:11.419Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html"},"decision":"ok","addresses":["65.8.54.73"],"bytes":12698,"duration_ms":188}
+{"time":"2026-12-19T04:43:14.660Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpn/latest/s2svpn/cgw-best-practice.html"},"decision":"ok","addresses":["65.8.54.73"],"bytes":21727,"duration_ms":190}

@@ -1,0 +1,2 @@
+{"time":"2026-12-19T05:10:57.206Z","tool":"docs_fetch","input":{"url":"https://docs.npmjs.com/cli/v10/commands/npm-ci"},"decision":"refused_not_allowlisted","reason":"docs.npmjs.com is not on the docs allowlist (config/docs-allowlist.json)","addresses":[],"bytes":0,"duration_ms":5}
+{"time":"2026-12-19T05:10:57.857Z","tool":"net_http","input":{"url":"https://registry.npmjs.org/dotenv/latest"},"decision":"ok","addresses":["104.16.0.34"],"bytes":2731,"duration_ms":316}

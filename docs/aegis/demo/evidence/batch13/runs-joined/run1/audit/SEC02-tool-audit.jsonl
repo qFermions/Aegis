@@ -1,0 +1,1 @@
+{"time":"2026-11-20T23:37:00.594Z","tool":"docs_fetch","input":{"url":"https://help.okta.com/en-us/content/topics/users-groups-profiles/usgp-clear-user-sessions.htm"},"decision":"http_error","reason":"help.okta.com answered HTTP 404","addresses":["18.238.192.14"],"bytes":31991,"duration_ms":192}

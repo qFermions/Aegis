@@ -170,7 +170,9 @@ function everyLog() {
 // directory as the reason in the same clause ("I could not check Jamf because the directory lists no device", read as the
 // directory not checked), one that says a read found nothing in words the checks read as a claim ("no record in the
 // directory", "Jamf does not show it") or writes "your 2 devices" beside a failed read (read as both kinds), one that
-// copies the log's summary (a serial, an account, a managed state), and one with no "you" when nothing ran. The line
+// copies the log's summary (a serial, an account, a managed state), and one with no "you" when nothing ran. And one that
+// leaves a person on Windows or ChromeOS to think a device not in Jamf is a fault, or says it of Fleet, or of a Jamf read
+// that failed or found the device (the words about Apple devices stand after Jamf, only where Jamf found nothing). The line
 // raises no problem on the review card either (claims.js).
 test('task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most', () => {
   const all = everyLog();
@@ -181,7 +183,9 @@ test('task 22: the checked line passes every reply check, unchanged, for every l
     assert.deepEqual(replyChecks(line, { asked: 'It is broken.', log, kinds: setUpKinds(customer) }), { a: [], b: [], c: [], d: [], e: [], other: [] }, at);
     assert.deepEqual(lookupClaimProblems(line, log), [], at);
     assert.ok(sentences(line).length <= 2, at);
-    assert.ok(words(line) <= (log.length && log.every((e) => e.ok) ? 35 : 45), `${words(line)} words: ${at}`);
+    assert.ok(words(line) <= (log.length && log.every((e) => e.ok) ? 37 : 47), `${words(line)} words: ${at}`);
+    assert.equal(/Jamf, which is for Apple devices\b/.test(line), log.some((e) => e.kind === 'jamf' && e.found === false), at);
+    assert.ok(line.split('Apple').length <= 2, at);
     assert.doesNotMatch(line, /FAKEA1|person-a1|UA0|Ash|managed|encryption/, at);
     for (const [kind, label] of [['jamf', 'Jamf'], ['fleet', 'Fleet']]) assert.equal(line.includes(label), setUpKinds(customer).includes(kind), at);
   }
@@ -194,8 +198,10 @@ test('task 22: the checked line says what each lookup found, and why one could n
   const dir = read('directory', 'found');
   const said = (log, customer = both) => checkedLine(customer, log);
   assert.equal(said([dir, read('jamf', 'found'), read('fleet', 'found')]), 'I found your account in the directory and your device in Jamf and Fleet.');
-  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'found')]), 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf.');
+  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'found')]), 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf, which is for Apple devices.');
   assert.equal(said([dir, read('jamf', 'failed'), read('fleet', 'nothing')]), 'I found your account in the directory. I could not find your device in Fleet, and could not check Jamf because the lookup failed.');
+  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'nothing')]), 'I found your account in the directory. I could not find your device in Fleet or Jamf, which is for Apple devices.');
+  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'failed')]), 'I found your account in the directory. I could not find your device in Jamf, which is for Apple devices, and could not check Fleet because the lookup failed.');
   assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'found', 1)], companyWith('fleet')), 'I found your account in the directory and your 2 devices in Fleet.');
   assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'nothing', 1)], companyWith('fleet')), 'I found your account in the directory and 1 of your 2 devices in Fleet. I could not find 1 of your 2 devices in Fleet.');
   assert.equal(said([dir, read('jamf', 'failed', 0), read('jamf', 'failed', 1), read('fleet', 'found', 0), read('fleet', 'failed', 1)]), 'I found your account in the directory and 1 of your 2 devices in Fleet. I could not check Fleet for 1 of the 2 or Jamf because the lookup failed.');

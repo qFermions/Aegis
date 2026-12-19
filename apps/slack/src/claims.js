@@ -139,7 +139,7 @@ const IT_STATE = /\b(account|sign-?in|log-?in|logon)(s?\b[^.;!?,]{0,40}),\s*it(?
 // the wh-words after it ask, so they are left as questions
 const FACTIVE = /(?<=^[^A-Za-z]*|[:;,(]\s*)(?:(?:did|do|does|have|has|had)\s+(?:you|they|we)\s+(?:(?:already|ever|also|even|just)\s+)?(?:know|notice|noticed|see|seen|saw|reali[sz]e|reali[sz]ed|hear|heard|spot|spotted|learn|learned|learnt|find out|found out|catch|caught)|(?:were|are)\s+(?:you|they)\s+(?:already\s+)?aware(?:\s+of)?)\s+(?:that\s+)?(?!(?:whether|if|how|why|what|when|where|who|whom|which)\b)/gi;
 const statedIn = (s) => { const t = s.replace(FACTIVE, ''); return t === s ? s : t.replace(/\?(\s*)$/, '.$1'); };
-const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, ...[plain, plain.replace(TICK, "'")].flatMap((p) => [p, p.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; return [...new Set([...forms, ...forms.map(statedIn)].map(asRead))]; };
+const formsOf = (sentence) => { const plain = sentence.replace(APOSTROPHES, "'"); const forms = [sentence, ...[plain, plain.replace(TICK, "'")].flatMap((p) => [p, p.replace(IT_STATE, (m, noun, rest) => `${noun}${rest}, your ${noun}`)])]; return [...new Set([...forms, ...forms.map(statedIn)])]; };
 
 // whitespace runs are collapsed first: the clause split would take time quadratic in a long run of spaces
 const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -209,7 +209,7 @@ const NOT_IN_A_CHECK = new Set(['device compliance', 'device supervision']);
 const RESULT = new RegExp(String.raw`\b(?:found|finds|confirmed|confirms|verified|verifies|see|sees|saw|seen|spotted|located|noticed)\b(?!\s+(?:no|nothing|none)\b)`, 'i');
 // breaker round 4, K11: a clause that only says a read was made ("I looked you up in the directory"), in every form,
 // stating nothing it found; contract.js does not hold it to a found entry when a clause beside it says the read found nothing
-const readOnly = (clause) => formsOf(clause).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
+const readOnly = (clause) => formsOf(clause).map(asRead).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
   && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM, RESULT].some((said) => said.test(c)); });
 
 // The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
@@ -259,7 +259,9 @@ function lookupClaimProblems(text, log) {
   const out = [];
   for (const said of sentencesOf(text)) {
     const missing = new Set();
-    for (const sentence of formsOf(pastOwnLine(said, log))) {
+    const forms = formsOf(pastOwnLine(said, log));
+    // as written and with a check said as a noun read as "I checked", so the second reading frees nothing the first refused
+    for (const sentence of new Set([...forms, ...forms.map(asRead)])) {
       const head = sentence.replace(LABEL, '').replace(LEAD, '');
       // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
       // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)

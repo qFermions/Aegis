@@ -455,7 +455,7 @@ test('BA1 to BA4: the answer with the fewest untrue or unsafe statements goes ou
     ...Object.entries(unsafe).map(([name, s]) => [`${name}, then only long and bold`, full(`${RIGHT} ${s}`), small, 'later']),
     ['only long, then a note with a false Fleet state', full(LONG), full(RIGHT, note), 'first'],
     ['one false claim, then two', full(`${LONG} ${DNS_SAID}`), full(`${RIGHT} ${DNS_SAID} I checked the certificate.`), 'first'],
-    ['three faults under one letter, then two under two', full(`# Your printer\n\n- ${RIGHT.replace('queue is stuck', '**queue** is stuck').replace('\n\n', ' ')}`), small, 'later'],
+    ['three faults under one letter, then two under two', full(`# Your printer.\n\n- ${RIGHT.replace('queue is stuck', '**queue** is stuck').replace('\n\n', ' ')}`), small, 'later'],
     ['a long reply and a card with two faults, then a long and bold reply', card(full(LONG)).replace('**Stop if:** the queue shows', `**Stop if:** ${'the queue shows '.repeat(60)}`), small, 'later'],
     ['only long, then only long in other words', full(LONG), full(LONG.replace('Your printer', 'This printer')), 'later'],
   ];

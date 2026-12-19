@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly, pastOwnLine } = require('./claims.js');
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -110,8 +110,7 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
     if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
     const notRun = lookupClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    // what stands beside the app's own line is split without it, so "..., and I did not find your Mac in Jamf" frees itself
-    else if (!NOT_FOUND.test(s) || pastOwnLine(s, entries).split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
   for (const s of said) {

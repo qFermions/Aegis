@@ -290,4 +290,4 @@ function lookupClaimProblems(text, log) {
 const NEGATED_STATE = new RegExp(String.raw`(?:\b(?:no|not|never|nothing|none)\b|n't\b)\s+(?:(?:yet|been|be|being|ever|even|currently|fully|properly|really|actually|longer|still|is|are|was|were)\s+){0,2}[\w-]+(?:,?\s+(?:or|nor)\s+[\w-]+)*|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b`, 'gi');
 const negatedOnly = (clause, entries) => !lookupClaimProblems(String(clause).replace(NEGATED_STATE, ' '), entries).length;
 
-module.exports = { lookupClaimProblems, pastOwnLine, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };
+module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };

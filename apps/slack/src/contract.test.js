@@ -744,7 +744,7 @@ test('(d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn\'s
   assert.match(one(line).join(), /^claims a lookup that did not run: /, 'a company with neither');
   assert.match(one('My checks for you covered Jamf, Fleet, the directory and the DNS records.', { log: [DIR, JAMF, FLEET] }).join(), /dns/);
   const nothing = { log: [DIR, entry('jamf', { found: false }), entry('fleet', { found: false })] };
-  for (const s of [line, `${line} I did not find your Mac in Jamf.`, 'My checks for you covered Jamf, Fleet and the directory, and I did not find your Mac in Jamf.']) assert.deepEqual(one(s, nothing), [], s);
+  for (const s of [line, `${line} I did not find your Mac in Jamf.`, 'My checks for you covered Jamf, Fleet and the directory, and I did not find your Mac in Jamf.', 'My checks for you covered Jamf, Fleet and the directory, and I found no computer of yours in Jamf.']) assert.deepEqual(one(s, nothing), [], s);
   assert.ok(one('My checks for you covered Jamf, Fleet and the directory, and Jamf shows your Mac as enrolled.', nothing).length);
 });
 

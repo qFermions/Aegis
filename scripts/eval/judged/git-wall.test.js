@@ -485,6 +485,15 @@ test('breaker fr1 W2, W3: a boot volume whose name no deny rule can hold is refu
   }
 });
 
+// Batch 16, fix round 1 (breaker W6). Wrong implementations this catches: the list copied as it stands for each link, the
+// copies made for the link before included, so it doubles with each (and with it every session's argument list); the first
+// link only.
+test('breaker fr1 W6: each entry of the volumes folder that opens / adds one copy of the rules', mac, (t) => {
+  const count = (...names) => backends.readDenyRules(null, [], REPO_ROOT, [], bootVolumes(t, names)).length;
+  const plain = count();
+  assert.deepEqual([count('A'), count('A', 'B'), count('A', 'B', 'C')], [2 * plain, 3 * plain, 4 * plain]);
+});
+
 // Batch 16, breaker r4 F2(i): some characters are canonical singletons: their NFC and NFD forms agree, and both differ from
 // the character (the Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, the CJK compatibility ideographs). A name
 // holding one passed r3's check (NFC compared with NFD), got rules for two spellings, and the Mac opens it under a mix of

@@ -681,7 +681,7 @@ async function main(argv, io = {}, deps = {}) {
   }
 }
 
-module.exports = { main, parseArgs, readThreads, judgeCaseOf, lookupScores, summarize, LABEL, USAGE };
+module.exports = { main, parseArgs, readThreads, judgeCaseOf, lookupScores, summarize, renderReport, LABEL, USAGE };
 
 if (require.main === module) {
   // no socket from this process reaches another host: the fake Slack is on 127.0.0.1 (the sessions and judges are

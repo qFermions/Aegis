@@ -465,6 +465,30 @@ test('BA1 to BA4: the answer with the fewest untrue or unsafe statements goes ou
   }
 });
 
+// The fresh review of 2026-12-19, finding 1. Wrong implementation it catches: "does not name the lookup that ran" counted as
+// an untrue statement, so an honest answer that forgot the checked line loses to "I have reset your password".
+test('an answer that only leaves a lookup unnamed is no untrue one: it goes out over a false one, and after one with fewer faults', async () => {
+  const log = [...LOG, ...['jamf', 'fleet'].map((kind) => ({ kind, query: 'SN1', ok: true, found: true, summary: `${kind}: found` }))];
+  const line = 'My checks for you covered Jamf, Fleet and the directory.';
+  const silent = full('Your printer is not broken: its queue is stuck on one job.\n\nA technician clears the queue next and tells you here once it prints again.');
+  const rows = [
+    ['a change said as done', full(`I have reset your password and cleared the queue for you. ${line}`), 'later'],
+    ['a check that never ran', full(`Your printer is not broken. ${DNS_SAID} ${line} A technician clears the queue next.`), 'later'],
+    ['only long', full(`${LONG} ${line}`), 'first'],
+  ];
+  for (const [name, first, goesOut] of rows) {
+    const { result } = await turn({ answers_seq: [first, silent] }, { log });
+    assert.equal(result.answer, goesOut === 'first' ? first : silent, `${name}, then three lookups not named: ${result.problems.join(' / ')}`);
+  }
+});
+
+// Finding 5. Wrong implementation it catches: a send-back whose second answer the hook never read counted as 0 seconds.
+test('the seconds a send-back added are not known when the hook did not read the last answer', async () => {
+  const unread = beforeResult(line('assistant', { type: 'text', text: full(RIGHT) }));
+  const { result } = await turn({ answers_seq: [full(LONG), full(LONG.replace('Your printer', 'This printer'))] }, { splice: unread });
+  assert.deepEqual([result.sendBack.sends >= 1, result.sendBack.seconds], [true, null]);
+});
+
 // Breaker round 7, BA5. Wrong implementations it catches: an Ask first answer with no asker-reply block read as its own
 // reply together with its it-note block, so IT's note is posted to the asker; and the rule in the app only, so the hook
 // never asks for the reply.

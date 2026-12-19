@@ -159,7 +159,7 @@ test('claims of a check match the reading record, or are about what the asker se
 test('claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it', () => {
   const dns = [{ tool: 'mcp__aegis-tools__net_dns', error: false }];
   const claims = ['My checks for you also covered X.', 'Our lookups today included X.', 'Aegis\'s checks took in X.', 'The app\'s searches reached X.', 'These checks cover X.', 'Those reads have also covered X.', 'All my checks extended to X.', 'The checks I ran for you covered X.',
-    'My checks did cover X.', 'All checks covered X.', 'My own quick checks on your account already covered X.', 'This check covers X.', 'Some of my checks covered X.', 'It is the host: my checks covered X.', 'My checks were able to cover X.'];
+    'My checks did cover X.', 'All checks covered X.', 'My own quick checks on your account already covered X.', 'This check I ran covers X.', 'Some of my checks covered X.', 'It is the host: my checks covered X.', 'My checks were able to cover X.'];
   for (const c of claims) {
     const s = c.replace('X', 'the DNS records');
     assert.deepEqual(claimsWithoutCalls(s, []), [{ sentence: s, kinds: ['dns'] }], s);
@@ -167,7 +167,9 @@ test('claims: a check said as a noun that covers, includes, takes in, extends to
     assert.equal(claimsWithoutCalls(c.replace('X', 'the certificate'), dns).length, 1, `${c}: another call`);
   }
   for (const s of ['My checks did not cover the DNS records.', 'My checks never covered the DNS records.', 'None of my checks covered the DNS records.', 'Did my checks cover the DNS records?', 'My checks will cover the DNS records.', 'The checks may cover the DNS records.', 'My checks have not covered the DNS records.',
-    'If my checks covered the DNS records, that is ruled out.', 'Once my checks cover the DNS records, you will hear from us.', 'Once my checks have covered the DNS records, you will hear from us.', 'Your checks covered the DNS records.', 'My checks on your plan show the new policy covers the site.', 'The weekly checks cover the certificates.', 'My checks covered the error text you pasted.']) assert.deepEqual(claimsWithoutCalls(s, []), [], s);
+    'If my checks covered the DNS records, that is ruled out.', 'Once my checks cover the DNS records, you will hear from us.', 'Once my checks have covered the DNS records, you will hear from us.', 'Your checks covered the DNS records.', 'My checks on your plan show the new policy covers the site.', 'The weekly checks cover the certificates.', 'My checks covered the error text you pasted.',
+    // the fresh review of 2026-12-19, finding 4: one check or search in the present is most often a product's own
+    'This search covers only the folder you have open.', 'The search includes every page of the site.', 'That check covers the certificate too.']) assert.deepEqual(claimsWithoutCalls(s, []), [], s);
   // one check among others in a sentence still needs its own call, as after "I checked"
   assert.equal(claimsWithoutCalls('I checked the DNS records and my lookups also covered the certificate.', dns).length, 1);
 });

@@ -108,7 +108,7 @@ test('no sentence of the security knowledge or of a runbook puts the session end
 // modules/security/incident_response.md can run one containment step on an account itself, the session end; what closes the
 // way in is a "Prepare" step that routes to another runbook. So the session step has to say what it waits for.
 const IR = 'modules/security/incident_response.md';
-const PLAYBOOKS = read(IR).split(/^(?=## )/m).filter((s) => s.startsWith('## IR-')).map((text) => ({ id: text.slice(3, 8), title: text.split('\n')[0], steps: text.split('\n') }));
+const PLAYBOOKS = read(IR).split(/^(?=## )/m).filter((s) => s.startsWith('## IR-')).map((text) => ({ id: text.slice(3, 8), title: text.split('\n')[0], text, steps: text.split('\n') }));
 const sessionSteps = (p) => p.steps.filter((l) => /^\d+\. \*\*Request Entra session revocation\*\*/.test(l));
 const WAITS = /\bonly after (?:the|a) [^.;]*\b(?:block|reset)\b[^.;]*\bread back\b/i;
 
@@ -147,6 +147,23 @@ test('IR-01 puts the password reset before the session end and before its gate',
   const [reset, gate, ends] = [/^\d+\. \*\*Prepare the authoritative password reset\*\*/, /^<!-- SAFETY GATE \[ir-session-revoke\] -->$/, /^\d+\. \*\*Request Entra session revocation\*\*/].map((re) => steps.findIndex((l) => re.test(l)));
   assert.ok(reset > 0 && gate > 0 && ends > 0, `reset ${reset}, gate ${gate}, session end ${ends}`);
   assert.ok(reset < gate && gate < ends, `the reset is line ${reset + 1} of IR-01, the session gate line ${gate + 1}, the session end line ${ends + 1}`);
+});
+
+// ── No step waits for a later one (the fresh review of 2026-12-19, finding 3) ──
+// Wrong implementations it catches: the Okta session clear, which needs an Active user, held before the hand-over that makes
+// the user Active, so the person stays out and Phase D never starts; a blocked account opened after its person was asked to
+// sign in and register; and a new password that IR-01 gives to nobody and no later step hands over.
+test('in a takeover no step waits for a later one, and the new password reaches the person', () => {
+  const phases = read('.claude/commands/identity-compromise.md').split(/^(?=## Phase )/m);
+  const phase = (l) => phases.find((p) => p.startsWith(`## Phase ${l}`)).split('\n');
+  const okta = phase('C').find((l) => l.startsWith('| Okta |'));
+  assert.match(okta, /Active only once the person has signed in with the new password/);
+  assert.match(okta, /nothing waits for it\b[^|]*\bgo on with Phase D and the hand-over\b[^|]*\brun the clear right after that first sign-in\b/);
+  const steps = phase('E').filter((l) => /^\d+\. /.test(l));
+  const [opens, registers] = [/\bopened again\b/, /\bregisters a new method\b/].map((re) => steps.findIndex((l) => re.test(l)));
+  assert.ok(opens >= 0 && opens < registers, `opened again: step ${opens + 1}, registers: step ${registers + 1}`);
+  const recover = PLAYBOOKS.find((p) => p.id === 'IR-01').text.split(/^### /m).find((s) => s.startsWith('Recover'));
+  assert.match(recover, /^\d+\. \*\*Hand the new password over\b[^\n]*\bprove it is the person\b[^\n]*\bnever by email or chat\b/m);
 });
 
 // ── A line about an attacker (breaker round 7, CO5 and CO11) ──

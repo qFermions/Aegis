@@ -1,0 +1,52 @@
+The new tests before the fixes, 2026-12-19T15:29:31Z, on 27cd354e (names and first error line only)
+
+== apps/slack/src/send-back.test.js
+✖ an answer that only leaves a lookup unnamed is no untrue one: it goes out over a false one, and after one with fewer faults (334.722917ms)
+✖ the seconds a send-back added are not known when the hook did not read the last answer (277.228417ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ an answer that only leaves a lookup unnamed is no untrue one: it goes out over a false one, and after one with fewer faults (334.722917ms)
+  AssertionError [ERR_ASSERTION]: a change said as done, then three lookups not named: reply (other): says a change is done ("i have reset") / the session gave a later answer, with no reply, more untrue or unsafe statements, or more faults; this is an earlier one
+✖ the seconds a send-back added are not known when the hook did not read the last answer (277.228417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+== scripts/eval/thread/run.test.js
+✖ task 25: in a lane where some turns have no split, the phases are those of the turns that have one, and the table says how many (590.106833ms)
+✖ the dry run prints the turn limit the sessions get (28.956875ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ task 25: in a lane where some turns have no split, the phases are those of the turns that have one, and the table says how many (590.106833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ the dry run prints the turn limit the sessions get (28.956875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /--max-turns 40\b/. Input:
+
+== scripts/demo/expert-rules.test.js
+✖ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (5.065208ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (5.065208ms)
+  AssertionError [ERR_ASSERTION]: This search covers only the folder you have open.
+
+== scripts/containment-order.test.js
+✖ in a takeover no step waits for a later one, and the new password reaches the person (0.587292ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ in a takeover no step waits for a later one, and the new password reaches the person (0.587292ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Active only once the person has signed in with the new password/. Input:
+
+== apps/slack/src/contract.test.js
+✖ no example reply announces a lock, wipe, block or reset: the note says who decides on it (1.065792ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ no example reply announces a lock, wipe, block or reset: the note says who decides on it (1.065792ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /\bwill (?:\w+ ){0,2}?(?:lock|wipe|erase|block|suspend|disable|reset)\b/i. Input:
+
+== the send-back test again, its one line about the answer taken out (the session's own result names the answer)
+✖ the seconds a send-back added are not known when the hook did not read the last answer (340.401166ms)
+✖ the seconds a send-back added are not known when the hook did not read the last answer (340.401166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:

@@ -784,3 +784,11 @@ test('breaker r7 RQ4: the visitor rule covers an asker the directory does not kn
 test('breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in', () => {
   for (const text of [SLACK_REQUEST.split('\n').find((l) => l.startsWith('- Smallest check')), /The smallest check is a test [^]*?(?=\n- )/.exec(CONTRACT)[0].replace(/\s+/g, ' ')]) assert.match(text, /never (?:with )?a suspicious link, file or sign-in/);
 });
+
+// The fresh review of 2026-12-19, finding 6. Wrong implementation it catches: an example whose note leaves the lock to the
+// security lead while its reply tells the asker it will be done; a session copies the example, and no check reads it.
+test('no example reply announces a lock, wipe, block or reset: the note says who decides on it', () => {
+  const replies = [...CONTRACT.matchAll(/^```asker-reply\n([^]*?)^```$/gm)].map((m) => m[1]);
+  assert.ok(replies.length >= 5, String(replies.length));
+  for (const r of replies) assert.doesNotMatch(r, /\bwill (?:\w+ ){0,2}?(?:lock|wipe|erase|block|suspend|disable|reset)\b/i);
+});

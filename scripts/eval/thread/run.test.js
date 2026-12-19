@@ -613,6 +613,34 @@ test('task 25: the record keeps the six numbers of the session, and the speed ta
   for (const old of [{}, { session: null }]) assert.deepEqual(speedOf(old), [{ phase: 'lookupsToAnswer', median_s: 100 }, { phase: 'checks', median_s: 0.2 }, { phase: 'messageToLookups', median_s: 0.1 }]);
 });
 
+// The fresh review of 2026-12-19, finding 2. Catches: a turn with no split (cut, or half read) whose whole session is put
+// beside the parts of the others, so "lookupsToAnswer" leads a lane whose other turns have none; and a table that does not
+// say over how many turns its phases are.
+test('task 25: in a lane where some turns have no split, the phases are those of the turns that have one, and the table says how many', async (t) => {
+  const s = setup(t, [TWO()]);
+  const o = io();
+  await run.main(['--threads', s.file, '--out', s.out, '--label', 'mixed', '--execute'], o, { session: { runClaude: hookedSession(s.dir, (prompt) => (/disk is full/.test(prompt) ? [R2] : [LONG_R1, R1])) }, startSlack: async () => memorySlack({ stampTimes: true }), judge: s.judge });
+  const [one, two] = [1, 2].map((k) => turnRecord(s.out, 'th-two', k));
+  const timed = (r, seconds, send_back = r.send_back) => ({ ...r, send_back, timings: { ...r.timings, seconds: { messageToLookups: 0.1, checks: 0.2, store: 0, ...seconds } } });
+  const split = { lookupsToAnswer: 100, total: 100.3, session: { start: 5, tools: 40, deciding: 30, writing: 20, sendBacks: 4, end: 1 } };
+  const summary = run.summarize([TWO()], new Map([['th-two#1', timed(one, split)], ['th-two#2', timed(two, { lookupsToAnswer: 600, total: 600.3, session: null })]]));
+  const lane = summary.speed[one.lane];
+  assert.deepEqual(lane.top_phases.map((p) => p.phase), ['tools', 'deciding', 'writing']);
+  assert.deepEqual([lane.turns, lane.phase_turns], [2, 1]);
+  assert.match(run.renderReport(summary), /writing 20\.0 s \(over 1 of 2 turns\)/);
+  // finding 5: a send-back whose seconds are not known is in no median
+  const known = run.summarize([TWO()], new Map([['th-two#1', timed(one, split, { ...one.send_back, seconds: null })], ['th-two#2', timed(two, split, { ...one.send_back, seconds: 12 })]]));
+  assert.equal(known.all.send_back_median_s, 12);
+});
+
+// Catches: the plan's own default printed for the sessions' limit, which is another.
+test('the dry run prints the turn limit the sessions get', async (t) => {
+  const s = setup(t, [TWO()]);
+  const o = io();
+  await run.main(['--threads', s.file, '--out', s.out, '--label', 'dry'], o, {});
+  assert.match(o.text(), new RegExp(`--max-turns ${require('../../ask-aegis.js').MAX_TURNS}\\b`));
+});
+
 // Breaker round 7, BA7. Catches: the app's field for the calls made after the stored answer dropped by the runner, so its
 // record shows none, or joined to tool_calls, where the runner's own check would let them back the answer's claim.
 test('the audit record keeps the calls the session made after the stored answer, apart from those the answer is held to', async (t) => {

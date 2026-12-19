@@ -160,6 +160,37 @@ test('the hook\'s inputs and the session\'s calls sit in the turn\'s own folder,
   assert.ok(!seen.opts.args[seen.opts.args.indexOf('-p') + 1].includes(dir), 'the prompt does not name it');
 });
 
+// The breaker's SB17: a killed app leaves its turn's folder, with the asker's words in it. Wrong implementations it catches:
+// nothing cleared; everything under turns/ cleared (another process's running turn then loses the files its hook reads, and
+// a file that is not the app's own is removed); and cleared only by a turn, so an app that starts and gets no message keeps
+// it.
+test('SB17: the app\'s start clears what a killed app left of its turns, never a running turn\'s folder or another file', async (t) => {
+  const root = tmp();
+  const stateDir = tmp();
+  const turns = path.join(stateDir, 'turns');
+  fs.mkdirSync(path.join(root, 'guides'));
+  const customer = { id: 'cust-a', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: {} };
+  // a turn in a process of its own; body: what its session does
+  const turnIn = (body) => ['-e', `require(${JSON.stringify(path.join(__dirname, 'session.js'))}).runTurn({ config: ${JSON.stringify({ stateDir, customers: [customer] })}, customer: ${JSON.stringify(customer)}, thread: null, message: 'My printer will not print.', lookups: { log: [] }, guides: [], attachments: [] }, { runClaude: () => { ${body} } })`];
+  const start = () => startSimulated({ companyDirs: [companyFolder(tmp(), 'A')], stateDir, deps: { attachmentsRoot: tmp() } });
+  childProcess.spawnSync(process.execPath, turnIn('process.kill(process.pid, "SIGKILL")'));
+  const [left] = fs.readdirSync(turns);
+  assert.ok(fs.existsSync(path.join(turns, left, 'reply-inputs.json')), 'premise: the killed turn left its inputs');
+  const running = childProcess.spawn(process.execPath, turnIn('return new Promise(() => setInterval(() => {}, 1000))'), { stdio: 'ignore' });
+  t.after(() => running.kill('SIGKILL'));
+  for (let i = 0; i < 200 && fs.readdirSync(turns).length < 2; i += 1) await new Promise((r) => setTimeout(r, 25));
+  const [live] = fs.readdirSync(turns).filter((n) => n !== left);
+  assert.ok(live, 'premise: another process runs a turn');
+  fs.mkdirSync(path.join(turns, 'kept-by-hand'));
+  start();
+  assert.deepEqual(fs.readdirSync(turns).sort(), [live, 'kept-by-hand'].sort());
+  const gone = new Promise((r) => running.on('exit', r));
+  running.kill('SIGKILL');
+  await gone;
+  start();
+  assert.deepEqual(fs.readdirSync(turns), ['kept-by-hand']);
+});
+
 // The hook on its own, with a turn folder a test made: what it prints and the state it leaves.
 const GIVEN = { asked: 'My printer will not print.', setup: '', log: LOG, guides: [], kinds: ['directory'], ids: [] };
 function folder({ given = GIVEN, stream = '' } = {}) {

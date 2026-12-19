@@ -15,7 +15,9 @@ All simulated: sealed `claude -p` sessions on invented tickets or the 82 dev cas
 | Dev run 1 (run1) | 36 judged of 82 | 15.58: session 12.99 (the shape check sends, 1.24, are inside it), judge 2.59 | `~/aegis-demo-runs/batch13/run1/results.json` (`spent_usd`), `report.md` |
 | Dev run 2 (run2) | 35 judged of 82 | 12.79: session 10.22 (1.21 inside it), judge 2.57 | `~/aegis-demo-runs/batch13/run2/results.json`, `report.md` |
 | Part 2 of both runs, 2026-12-13 | 0 answered | 0 (the expired login) | `~/aegis-demo-runs/batch13/run1-part2-autherror-20261213/report.md`, `run2-part2-autherror-20261213/report.md` |
+| Part 2 of run 1, 2026-12-18 (run `20261219T043631Z-2d26b201`) | 46 judged | 18.04 | `~/aegis-demo-runs/batch13/run1-part2/results.json` (`spent_usd`) |
+| Part 2 of run 2, 2026-12-18 (run `20261219T043632Z-13c9e53d`) | 47 judged | 15.90 | `~/aegis-demo-runs/batch13/run2-part2/results.json` |
 
-Known total: about 48.44 US dollars, without the stopped run's cost.
+Known total: about 82.38 US dollars, without the stopped run's cost.
 
 In dev run 1, 45 cases were refused at their first turn by the usage limit (median 1.1 s, 0 dollars each) and SEC13 was cut after 6 turns (0.41 dollars). In dev run 2, 46 were refused at their first turn (median 1.1 s) and SEC12 was answered (0.07 dollars) but its judge failed. Read from each case's `sut` record in the two `results.json` files.

@@ -1,0 +1,3 @@
+{"time":"2026-12-19T05:02:44.652Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview"},"decision":"ok","addresses":["23.40.26.35"],"bytes":70686,"duration_ms":336}
+{"time":"2026-12-19T05:02:50.371Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-container-level-worm-policies"},"decision":"ok","addresses":["23.40.26.35"],"bytes":59297,"duration_ms":206}
+{"time":"2026-12-19T05:02:50.743Z","tool":"docs_fetch","input":{"url":"https://developer.hashicorp.com/terraform/language/modules/develop/structure"},"decision":"ok","addresses":["76.76.21.98"],"bytes":217647,"duration_ms":206}

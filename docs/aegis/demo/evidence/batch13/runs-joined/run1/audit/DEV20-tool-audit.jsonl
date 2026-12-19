@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:30:42.467Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/microsoft-365/admin/email/about-shared-mailboxes"},"decision":"ok","addresses":["23.37.18.35","23.37.18.35"],"bytes":59305,"duration_ms":912}
+{"time":"2026-11-20T23:30:42.601Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee"},"decision":"ok","addresses":["23.37.18.35","23.37.18.35"],"bytes":55424,"duration_ms":635}

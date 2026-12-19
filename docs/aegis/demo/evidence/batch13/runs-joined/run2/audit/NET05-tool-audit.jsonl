@@ -1,0 +1,4 @@
+{"time":"2026-12-19T04:43:52.659Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html"},"decision":"ok","addresses":["65.8.54.104"],"bytes":12698,"duration_ms":159}
+{"time":"2026-12-19T04:43:53.961Z","tool":"docs_fetch","input":{"url":"https://documentation.meraki.com/MX/Other_Topics/MTU_Configuration_on_MX"},"decision":"http_error","reason":"documentation.meraki.com answered HTTP 404","addresses":["13.249.74.82","13.249.74.48"],"bytes":47041,"duration_ms":1010}
+{"time":"2026-12-19T04:43:55.381Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpn/latest/s2svpn/cgw-requirements.html"},"decision":"ok","addresses":["65.8.54.28","65.8.54.61"],"bytes":2591,"duration_ms":445}
+{"time":"2026-12-19T04:43:57.314Z","tool":"docs_fetch","input":{"url":"https://docs.aws.amazon.com/vpn/latest/s2svpn/cgw-best-practice.html"},"decision":"ok","addresses":["65.8.54.73"],"bytes":21727,"duration_ms":126}

@@ -1,0 +1,10 @@
+staged for commit "outside-read-and-wall-check" on wip/batch14-boss at parent aec8bd8a:
+M	docs/aegis/batch14/retrieval-decision.md
+A	docs/aegis/demo/evidence/batch14/wall-live-check/README.md
+A	docs/aegis/demo/evidence/batch14/wall-live-check/b14-runs-keyword.txt
+A	docs/aegis/demo/evidence/batch14/wall-live-check/b14-runs-lane.txt
+A	docs/aegis/demo/evidence/batch14/wall-live-check/b14-runs-today.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

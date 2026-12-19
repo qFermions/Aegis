@@ -27,9 +27,14 @@ const STREAM_FILE = 'stream.jsonl';
 const NO_NOTE = 'the answer holds no it-note block';
 
 // given: what replyChecks takes ({ asked, setup, log, guides, toolCalls, ids, kinds }). With no reply its checks are null.
+// A reply that holds the it-note is none: an Ask first answer with no asker-reply block is read as its own reply, its note
+// with it, and the note is never the asker's to read (breaker BA5).
+const NOTE_FENCE = /^[ \t]*```[ \t]*it-note\b/m;
 function contractChecks(answer, given) {
-  const reply = askerReply(answer, given.asked);
   const note = itNoteOf(answer);
+  const found = askerReply(answer, given.asked);
+  const holdsNote = NOTE_FENCE.test(found.text) || (note.text !== '' && found.text.includes(note.text));
+  const reply = holdsNote ? { present: false, from: null, text: '' } : found;
   const checks = reply.present ? replyChecks(reply.text, given) : { a: null, b: null, c: null, d: null, e: null, other: null };
   checks.f = note.present ? itNoteChecks(note.text).f : [NO_NOTE];
   return { reply, note, checks };

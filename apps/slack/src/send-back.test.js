@@ -420,7 +420,9 @@ test('BA7: the calls made after the stored answer stay in the draft, in a field 
   assert.deepEqual([result.answer, result.toolCalls, result.sendBack.left], [first, [], ['a', 'd']]);
   assert.deepEqual(result.laterCalls.map((c) => [c.tool, c.error]), [['mcp__aegis-tools__net_dns', false]]);
   const last = (await turn({ answers_seq: [full(RIGHT)] }, { splice: later })).result;
-  assert.deepEqual([last.toolCalls.length, last.laterCalls], [1, []]);
+  assert.deepEqual([last.toolCalls, last.laterCalls.length, last.problems], [[], 1, []]);
+  const before = (await turn({ answers_seq: [full(`${RIGHT} ${DNS_SAID}`)], tool_calls: [{ name: 'mcp__aegis-tools__net_dns', input: {} }] })).result;
+  assert.deepEqual([before.toolCalls.length, before.laterCalls, before.problems], [1, [], []]);
   // a cut session too, down to the draft's record
   const root = tmp();
   const cfg = path.join(root, 'fake.json');

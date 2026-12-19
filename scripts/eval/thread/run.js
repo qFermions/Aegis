@@ -396,7 +396,7 @@ async function runTurn(t, k, thread, ctx) {
     cost: { session_usd: session ? session.cost_usd : null, judge_usd: judged ? judged.cost_usd : null, unknown: Boolean((session && backends.ranUnpriced(session)) || (judged && judged.cost_unknown)) },
     timings: sent ? sent.timings : null,
     send_back: draft ? draft.sendBack || null : null,
-    audit: { tool_calls: draft ? draft.toolCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
+    audit: { tool_calls: draft ? draft.toolCalls || [] : [], later_calls: draft ? draft.laterCalls || [] : [], lookups: sent ? sent.lookups : [], mdm_calls: sent ? sent.mdmCalls : [], guides, slack_calls: calls, problems: draft ? draft.problems || [] : [] },
     scores, judge: judged,
   };
   saveTurn(ctx.dir, r, draft);

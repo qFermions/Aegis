@@ -17,7 +17,8 @@ const shape = require('../../../scripts/demo/shape-check.js');
 const { REPO_ROOT } = require('../../../scripts/eval/judged/paths.js');
 const contract = require('./contract.js');
 const { runTurn } = require('./session.js');
-const { answerWith } = require('./fakes.js');
+const { startSimulated } = require('./simulated.js');
+const { answerWith, companyFolder } = require('./fakes.js');
 
 const FAKE_CLI = path.join(REPO_ROOT, 'scripts', 'eval', 'judged', 'fixtures', 'fake-claude.js');
 const made = [];
@@ -35,8 +36,9 @@ const RIGHT = 'Your printer is not broken: its queue is stuck on one job.\n\nI c
 const LONG = `${RIGHT} ${'You can keep working on your files while you wait for that. '.repeat(13).trim()}`;
 
 // One turn over the fake CLI. sut: its settings (answers_seq, tool_calls, cut_after_send ...); before(opts) runs before the
-// session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own.
-async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn } = {}) {
+// session starts, after(opts, run) once it ended and before the app removes the turn's folder. spawn: runChild's own;
+// splice(stdout): what the app reads of it.
+async function turn(sut, { message = 'My printer will not print.', log = LOG, guides = [], before = () => {}, after = () => {}, spawn, splice = (s) => s } = {}) {
   const root = tmp();
   const stateDir = path.join(root, 'state');
   fs.mkdirSync(stateDir);
@@ -53,7 +55,7 @@ async function turn(sut, { message = 'My printer will not print.', log = LOG, gu
     const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts, spawn });
     seen.stdout = run.stdout;
     await after(seen);
-    return run;
+    return { ...run, stdout: splice(run.stdout) };
   };
   const result = await runTurn({ config, customer, thread: null, message, lookups: { log, identity: null, devices: [] }, guides, attachments: [] }, { runClaude });
   // how many answers the session gave: one more than the sends it got
@@ -256,6 +258,46 @@ test('a session cut after a send-back still gives its last complete answer', asy
   assert.equal(result.askerReply, LONG);
   assert.ok(result.problems.some((p) => /cut after a send-back/.test(p)), result.problems.join(' / '));
   assert.deepEqual(result.sendBack, { sends: 1, sent: [['a']], left: ['a'], seconds: 0 });
+});
+
+// The breaker's SB5, SB6 and OC6: the answer of a session cut after a send is held to the calls made before it. Wrong
+// implementations it catches: every call of the stream counted (the one the send asked for, made after the answer, then
+// backs the claim the answer was sent back for, ended or not), no call counted (the last two rows), and a draft whose
+// record of calls still backs the claim where the thread runner scores it again.
+const CUT = { cut_after_send: { sends: 1, end: 'error_max_turns' } };
+const beforeResult = (events) => (stdout) => { const at = stdout.lastIndexOf('{"type":"result"'); return `${stdout.slice(0, at)}${events}${stdout.slice(at)}`; };
+const DNS_SAID = 'I also checked the DNS records for the printer.';
+test('SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none', async () => {
+  const dns = { name: 'mcp__aegis-tools__net_dns', input: { name: 'printer.example.com' } };
+  const rows = [
+    ['started after the answer, never ended', full(`${RIGHT} ${DNS_SAID}`), [], use('t1'), ['d'], 0],
+    ['ran only after the answer', full(`${RIGHT} ${DNS_SAID}`), [], use('t1') + done('t1'), ['d'], 0],
+    ['ran before the answer', full(`${LONG} ${DNS_SAID}`), [dns], '', ['a'], 1],
+    ['ran before the answer, and again after it', full(`${LONG} ${DNS_SAID}`), [dns], use('t1') + done('t1'), ['a'], 1],
+  ];
+  for (const [name, answer, toolCalls, later, left, calls] of rows) {
+    const { result } = await turn({ answers_seq: [answer], tool_calls: toolCalls, ...CUT }, { splice: beforeResult(later) });
+    assert.deepEqual([result.sendBack.sent, result.sendBack.left], [[left], left], name);
+    assert.equal(result.problems.some((p) => /^reply \(d\): /.test(p)), left.includes('d'), `${name}: ${result.problems.join(' / ')}`);
+    assert.equal(result.toolCalls.length, calls, name);
+  }
+});
+test('OC6: the review card of a cut answer names the check that never ran, and its draft holds no call that backs it', async () => {
+  const reply = `Your printer queue is stuck on one job. I found your account in the directory and your device in Jamf and Fleet. A technician clears it next. ${DNS_SAID}`;
+  for (const [name, later] of [['never ended', use('t1')], ['ran after the answer', use('t1') + done('t1')]]) {
+    const root = tmp();
+    const cfg = path.join(root, 'fake.json');
+    fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [full(reply)], ...CUT } }));
+    const runClaude = async (opts) => {
+      const run = await backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts });
+      return { ...run, stdout: beforeResult(later)(run.stdout) };
+    };
+    const sim = startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude } } });
+    const { draft } = await sim.send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+    assert.equal(draft.askerReply, reply);
+    assert.ok(draft.problems.some((p) => /^reply \(d\): claims a check with no matching call/.test(p)), `${name}: ${draft.problems.join(' / ')}`);
+    assert.ok(contract.replyChecks(reply, { log: draft.lookups, toolCalls: draft.toolCalls, kinds: ['directory', 'jamf', 'fleet'] }).d.length, `${name}: the thread runner's own score of the draft`);
+  }
 });
 
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────

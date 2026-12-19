@@ -203,7 +203,7 @@ Sorrel, stop using that password everywhere now, and do not go after the laptop 
 
 When did you last have the laptop, and was anything else with work access in the bag?
 
-My checks for you covered Jamf, Fleet and the directory. I have not confirmed whether anyone has used either. The security team will lock the laptop and secure your account, and will call you on the number IT already has.
+My checks for you covered Jamf, Fleet and the directory. I have not confirmed whether anyone has used either. IT will first make sure only you can sign in, the security team decides what happens to the laptop, and someone will call you on the number IT already has.
 ```
 
 ```it-note

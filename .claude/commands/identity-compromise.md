@@ -100,7 +100,7 @@ gam user "[USER@DOMAIN.COM]" print tokens
 | Okta | `okta-user-lifecycle-reset-password-portal`, with **Create a temporary password** and **Sign out user**; never the emailed link while the mailbox may be read (SV-88) | `/okta-user-lifecycle` |
 | Google | `gws-password-reset-password-portal`, with a generated password; on a suspended account, `gws-account-containment-password-portal` | `/gws-password-reset`, `/gws-account-containment` |
 
-An Okta user sourced from Active Directory can still sign in with the old AD password after the Okta reset (SV-88): reset it in AD too. The new password stays in the password manager until Phase C is done. It then reaches `[FIRST_NAME]` on a call the tech places to the number on file, or in person. Never by email or chat.
+An Okta user sourced from Active Directory can still sign in with the old AD password after the Okta reset (SV-88): reset it in AD too. The new password stays in the password manager until Phase C is done (for Okta after a reset, its row there says when that is). It then reaches `[FIRST_NAME]` on a call the tech places to the number on file, or in person. Never by email or chat.
 
 **The identity check, in a takeover worked from this runbook only.** The Okta and Google reset gates wait for an identity check, because an ordinary reset hands a new password to whoever asked. Here nobody is handed one: the new password goes to nobody and stays in the password manager, so the reset does not wait for the person. These hold in its place: security has been told, and the ticket says who was told and when; the new password is a temporary or generated one, never an emailed link or password; and the identity check is done before the hand-over, after Phase C. If any of these does not hold, the gate waits for the identity check, as it says. The rest of each gate stands: the reads of the account before it, and its exact phrase.
 
@@ -118,10 +118,10 @@ An Okta user sourced from Active Directory can still sign in with the old AD pas
 | Platform | Gate | Runbook |
 |---|---|---|
 | Entra (cloud or synced), after a reset or a block | `security-session-revoke-portal` | `/security-alert-triage` |
-| Okta | `okta-user-lifecycle-clear-sessions-portal`, with the option that also revokes tokens. **Sign out user** or a suspension already ended the Okta sessions (SV-88, SV-91). Okta offers this clear only for an Active user (SV-92): after a reset, run it as soon as the status reads Active, and write in the ticket that tokens the apps hold may work until then | `/okta-user-lifecycle` |
+| Okta | `okta-user-lifecycle-clear-sessions-portal`, with the option that also revokes tokens. **Sign out user** or a suspension already ended the Okta sessions (SV-88, SV-91). Okta offers this clear only for an Active user (SV-92), and after a reset the status reads Active only once the person has signed in with the new password. So after a reset nothing waits for it: with **Sign out user** ticked and the reset read back, go on with Phase D and the hand-over, run the clear right after that first sign-in, and write in the ticket that tokens the apps hold may work until then | `/okta-user-lifecycle` |
 | Google | `gws-password-reset-cookies-portal`; not needed after a suspension, which already reset the sign-in cookies and OAuth tokens (SV-86) | `/gws-password-reset` |
 
-**WAIT UNTIL** the read-back named in that runbook passes. Then watch the sign-in log for the next hour: activity that stops within the hour was an access token running out; a new sign-in with the password means Phase B did not hold, so go back to it; other activity that goes on is persistence (Phase D).
+**WAIT UNTIL** the read-back named in that runbook passes (for Okta after a reset, the reset's own). Then watch the sign-in log for the next hour: activity that stops within the hour was an access token running out; a new sign-in with the password means Phase B did not hold, so go back to it; other activity that goes on is persistence (Phase D).
 
 ## Phase D: Remove what the attacker added
 
@@ -192,9 +192,9 @@ An Okta user sourced from Active Directory can still sign in with the old AD pas
 ## Phase E: Give access back through a new way in
 
 1. Prove it is `[FIRST_NAME]`: a call the tech places to the number on file, or in person.
-2. Issue a time-limited way in: `mfa-temporary-access-pass-portal` (`/mfa-issue`), `okta-mfa-reset-tac-portal` (`/okta-mfa-reset`), `gws-2sv-reset-backup-codes-portal` (`/gws-2sv-reset`). Read it out on that same call, with the new password if it has not been handed over yet.
-3. `[FIRST_NAME]` registers a new method; only then is any attacker-added or lost method removed (Phase D).
-4. A blocked or suspended account is opened again only on the security lead's word, as its own reviewed change.
+2. A blocked or suspended account is opened again now, while they are on that call: only on the security lead's word, as its own reviewed change. Until then they cannot sign in to register anything.
+3. Issue a time-limited way in: `mfa-temporary-access-pass-portal` (`/mfa-issue`), `okta-mfa-reset-tac-portal` (`/okta-mfa-reset`), `gws-2sv-reset-backup-codes-portal` (`/gws-2sv-reset`). Read it out on that same call, with the new password if it has not been handed over yet.
+4. `[FIRST_NAME]` registers a new method; only then is any attacker-added or lost method removed (Phase D).
 5. **Done when:** the new method is listed and every method the person did not add is gone.
 
 ## Phase F: Who else, and what left (R0)

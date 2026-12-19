@@ -1,25 +1,25 @@
-SB20, red run at 9df43b9c with these files changed, 2026-12-19T11:41:23Z:
+SB20, red run at d2de988a with these files changed, 2026-12-19T11:42:20Z:
 apps/slack/src/send-back.test.js
 
 $ TMPDIR=/private/tmp node --test --test-name-pattern="^SB20" apps/slack/src/send-back.test.js
-✖ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (0.653958ms)
+✖ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (0.644667ms)
 ℹ tests 1
 ℹ pass 0
 ℹ fail 1
 ✖ failing tests:
-test at apps/slack/src/send-back.test.js:294:1
-✖ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (0.653958ms)
+test at apps/slack/src/send-back.test.js:295:1
+✖ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (0.644667ms)
   AssertionError [ERR_ASSERTION]: nothing,failed
   + actual - expected
   
   + 'I checked your computer in Jamf and did not find it there'
-  - 'I checked your computer in Jamf'
+  - 'I checked your computer in Jamf and did not find one of your devices there'
   
-      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:300:12)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:302:12)
     generatedMessage: false,
     code: 'ERR_ASSERTION',
     actual: 'I checked your computer in Jamf and did not find it there',
-    expected: 'I checked your computer in Jamf',
+    expected: 'I checked your computer in Jamf and did not find one of your devices there',
     operator: 'strictEqual',
     diff: 'simple'
   }

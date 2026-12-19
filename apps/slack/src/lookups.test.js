@@ -174,7 +174,9 @@ function everyLog() {
 // copies the log's summary (a serial, an account, a managed state), and one with no "you" when nothing ran. And one that
 // leaves a person on Windows or ChromeOS to think a device not in Jamf is a fault, or says it of Fleet, or of a Jamf read
 // that failed or found the device (the words about Apple devices stand after Jamf, only where Jamf found nothing). The line
-// raises no problem on the review card either (claims.js).
+// raises no problem on the review card either (claims.js). Fix round 2: and one that tells the asker what was not found where
+// when every lookup ran (at most 10 words then, naming them), or that says the short sentence when one failed or never ran, or
+// when the directory lists no device.
 test('task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most', () => {
   const all = everyLog();
   assert.equal(all.length, 4 * 4 + 2 * (3 + 9) + 9 + 81);
@@ -184,8 +186,11 @@ test('task 22: the checked line passes every reply check, unchanged, for every l
     assert.deepEqual(replyChecks(line, { asked: 'It is broken.', log, kinds: setUpKinds(customer) }), { a: [], b: [], c: [], d: [], e: [], other: [] }, at);
     assert.deepEqual(lookupClaimProblems(line, log), [], at);
     assert.ok(sentences(line).length <= 2, at);
-    assert.ok(words(line) <= (log.length && log.every((e) => e.ok) ? 37 : 47), `${words(line)} words: ${at}`);
-    assert.equal(/Jamf, which is for Apple devices\b/.test(line), log.some((e) => e.kind === 'jamf' && e.found === false), at);
+    const kinds = setUpKinds(customer);
+    const allRan = kinds.length > 1 && kinds.every((k) => log.some((e) => e.kind === k)) && log.every((e) => e.ok);
+    assert.equal(/^My checks for you covered (?:Jamf |Fleet |Jamf, Fleet )and the directory\.$/.test(line), allRan, at);
+    assert.ok(words(line) <= (allRan ? 10 : log.length && log.every((e) => e.ok) ? 22 : 47), `${words(line)} words: ${at}`);
+    assert.equal(/Jamf, which is for Apple devices\b/.test(line), !allRan && log.some((e) => e.kind === 'jamf' && e.found === false), at);
     assert.ok(line.split('Apple').length <= 2, at);
     assert.doesNotMatch(line, /FAKEA1|person-a1|UA0|Ash|managed|encryption/, at);
     for (const [kind, label] of [['jamf', 'Jamf'], ['fleet', 'Fleet']]) assert.equal(line.includes(label), setUpKinds(customer).includes(kind), at);
@@ -193,18 +198,19 @@ test('task 22: the checked line passes every reply check, unchanged, for every l
 });
 
 // Catches: a line that passes the checks and is not true: a read that found nothing said as found or as not checked, a
-// failed read said as finding nothing, one device of two counted as both, and a kind that never ran with no reason.
+// failed read said as finding nothing, one device of two counted as both, and a kind that never ran with no reason. Fix round
+// 2: what each read found, said when every one of them ran.
 test('task 22: the checked line says what each lookup found, and why one could not be checked', () => {
   const both = companyWith('jamf', 'fleet');
   const dir = read('directory', 'found');
   const said = (log, customer = both) => checkedLine(customer, log);
-  assert.equal(said([dir, read('jamf', 'found'), read('fleet', 'found')]), 'I found your account in the directory and your device in Jamf and Fleet.');
-  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'found')]), 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf, which is for Apple devices.');
+  assert.equal(said([dir, read('jamf', 'found'), read('fleet', 'found')]), 'My checks for you covered Jamf, Fleet and the directory.');
+  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'found')]), 'My checks for you covered Jamf, Fleet and the directory.');
   assert.equal(said([dir, read('jamf', 'failed'), read('fleet', 'nothing')]), 'I found your account in the directory. I could not find your device in Fleet, and could not check Jamf because the lookup failed.');
-  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'nothing')]), 'I found your account in the directory. I could not find your device in Fleet or Jamf, which is for Apple devices.');
+  assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'nothing')]), 'My checks for you covered Jamf, Fleet and the directory.');
   assert.equal(said([dir, read('jamf', 'nothing'), read('fleet', 'failed')]), 'I found your account in the directory. I could not find your device in Jamf, which is for Apple devices, and could not check Fleet because the lookup failed.');
-  assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'found', 1)], companyWith('fleet')), 'I found your account in the directory and your 2 devices in Fleet.');
-  assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'nothing', 1)], companyWith('fleet')), 'I found your account in the directory and 1 of your 2 devices in Fleet. I could not find 1 of your 2 devices in Fleet.');
+  assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'found', 1)], companyWith('fleet')), 'My checks for you covered Fleet and the directory.');
+  assert.equal(said([dir, read('fleet', 'found', 0), read('fleet', 'nothing', 1)], companyWith('fleet')), 'My checks for you covered Fleet and the directory.');
   assert.equal(said([dir, read('jamf', 'failed', 0), read('jamf', 'failed', 1), read('fleet', 'found', 0), read('fleet', 'failed', 1)]), 'I found your account in the directory and 1 of your 2 devices in Fleet. I could not check Fleet for 1 of the 2 or Jamf because the lookup failed.');
   assert.equal(said([dir]), 'I found your account in the directory, but it lists no device for you, so I could not check Jamf or Fleet.');
   assert.equal(said([dir], companyWith()), 'I found your account in the directory.');
@@ -244,7 +250,9 @@ test('CL3: a serial the directory lists twice is one device, read once', async (
   assert.deepEqual(identity.deviceSerials, ['FAKEA1WIN0002']);
   assert.match(log[0].summary, /1 device serial/);
   assert.equal(transport.calls.length, 1);
-  assert.equal(checkedLine(customer, log), 'I found your account in the directory and your device in Fleet.');
+  assert.equal(checkedLine(customer, log), 'My checks for you covered Fleet and the directory.');
+  // the count still stands where a read failed: one device, never "1 of the 2"
+  assert.equal(checkedLine(customer, [log[0], { ...log[1], ok: false, found: null }]), 'I found your account in the directory. I could not check Fleet because the lookup failed.');
 });
 
 // The breaker's CL2. Catches: kinds joined by how many devices they hold and not by which, so a Mac only Jamf has and a PC
@@ -254,13 +262,14 @@ test('CL2: Jamf and Fleet are said together only when they hold the same devices
   const both = companyWith('jamf', 'fleet');
   const dir = read('directory', 'found');
   const line = (...states) => checkedLine(both, [dir, ...states.map((s, i) => read(i < 2 ? 'jamf' : 'fleet', s, i % 2))]);
-  assert.equal(line('found', 'nothing', 'found', 'nothing'), 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices.');
-  assert.equal(line('found', 'nothing', 'nothing', 'found'), 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.');
+  // fix round 2: with every read made the line says no count at all; the counts are held where a read failed
+  for (const states of [['found', 'nothing', 'found', 'nothing'], ['found', 'nothing', 'nothing', 'found'], ['found', 'found', 'found', 'found']]) assert.equal(line(...states), 'My checks for you covered Jamf, Fleet and the directory.');
+  assert.equal(line('found', 'nothing', 'found', 'failed'), 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Jamf, which is for Apple devices, and could not check Fleet for 1 of the 2 because the lookup failed.');
+  assert.equal(line('found', 'nothing', 'failed', 'found'), 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Jamf, which is for Apple devices, and could not check Fleet for 1 of the 2 because the lookup failed.');
   assert.equal(line('failed', 'nothing', 'failed', 'nothing'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices, and could not check Jamf or Fleet for 1 of the 2 because the lookup failed.');
   assert.equal(line('failed', 'nothing', 'nothing', 'failed'), 'I found your account in the directory. I could not find 1 of your 2 devices in Fleet or the other in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.');
-  assert.equal(line('found', 'found', 'found', 'found'), 'I found your account in the directory and your 2 devices in Jamf and Fleet.');
-  // three devices: the same number in each, and not the same devices
-  const three = (jamf, fleet) => checkedLine(both, [dir, ...[jamf, fleet].flatMap((set, k) => ['A', 'B', 'C'].map((q) => ({ ...read(k ? 'fleet' : 'jamf', set.includes(q) ? 'found' : 'nothing'), query: q })))]);
-  assert.match(three('AB', 'AB'), / and 2 of your 3 devices in Jamf and Fleet\./);
-  assert.match(three('AB', 'BC'), /, 2 of your 3 devices in Jamf and 2 in Fleet\./);
+  // three devices: the same number in each, and not the same devices (x: that read failed)
+  const three = (jamf, fleet) => checkedLine(both, [dir, ...[jamf, fleet].flatMap((set, k) => ['A', 'B', 'C'].map((q, i) => ({ ...read(k ? 'fleet' : 'jamf', { f: 'found', n: 'nothing', x: 'failed' }[set[i]]), query: q })))]);
+  assert.match(three('ffx', 'ffx'), / and 2 of your 3 devices in Jamf and Fleet\./);
+  assert.match(three('ffx', 'nff'), /, 2 of your 3 devices in Jamf and 2 in Fleet\./);
 });

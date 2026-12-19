@@ -667,7 +667,8 @@ const FOUND = { kinds: KINDS, log: [DIR, JAMF, FLEET], guides: GUIDES };
 // Catches: a pattern or an example that breaks the checks a draft is held to (the old pattern's [REASON] and [WHO] read as
 // placeholders left in a reply, and it names no lookup), a full reply under 110 or over 130 words or a short one over 60, a
 // pattern with no place for what the asker did right, one with the checked line reworded or
-// left out, and a note with a part missing. The pattern comes first in the file, then one example of each kind of reply.
+// left out, and a note with a part missing. Fix round 2: an example of one question that is a list of them, and one whose note
+// guesses causes or a change before there is anything to go on. The pattern comes first in the file, then one example of each kind of reply.
 test('task 22: the contract\'s pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths', () => {
   const blocks = (label) => [...CONTRACT.matchAll(new RegExp(`^\`\`\`${label}\\n([\\s\\S]*?)\\n\`\`\`$`, 'gm'))].map((m) => m[1]);
   const kinds = ['the pattern', ...[...CONTRACT.matchAll(/^### Example: (.+)$/gm)].map((m) => m[1])];
@@ -683,24 +684,33 @@ test('task 22: the contract\'s pattern and its example of each kind of reply pas
     if (i) assert.ok(/question|works now/.test(kind) ? n <= 60 : n >= 110 && n <= 130, `${kind}: ${n} words`);
   });
   assert.match(replies[0], /\[WHAT THE ASKER ALREADY DID RIGHT\]/);
+  const question = /[^.?!]*\?/.exec(replies[2])[0];
+  assert.ok(words(question) <= 15 && question.split(',').length <= 2, `one short question, not a list: ${question}`);
+  assert.match(notes[2], /^Likely cause: not known yet[^]*^Smallest check: the asker's answer, and the last ticket like it[^]*^Fix \(a person runs it\): no change until then/m);
 });
 
 // Catches: a request that leaves one of these out, or puts them in another order: the steps after the lookups (as before
 // this round), what the asker did right left out, a question that changes nothing, the checked line first, the approver, role, class and options missing from the Fix, the containment with no
-// severity or decider or in an order of its own. And one that grows back: at most 669 words.
+// severity or decider or in an order of its own. And one that grows back: at most 669 words. Fix round 2: a containment that ends
+// the sessions while the old password still works; a compromise read as the asker's own only; a question with no "since when"; a
+// check that compares nothing; a change that interrupts people with no window and no one told; a next step that is only "IT will
+// check"; a closing note that does not close; and a product's behaviour said beyond the page that was read.
 test('task 22: the request holds each part of the reply and the note, in order, in at most 669 words', () => {
   const inOrder = (parts) => parts.reduce((from, part) => {
     const at = SLACK_REQUEST.indexOf(part, from);
     assert.ok(at >= 0, `"${part}" is missing or out of order`);
     return at + part.length;
   }, 0);
-  inOrder(['for an Ask first or a closing answer too', 'asker-reply goes to the person who asked', 'about 110 to 130 words in at most 3 short paragraphs', 'never over 150', '60 for one question or when it works now', 'What is going on and why, or whose problem it is', 'What the asker can do now and meanwhile', 'Before all else', 'in someone else\'s hands', 'The company guide\'s own way', 'who has to say yes', 'already did right', 'plain no', 'One question at most', 'changes the diagnosis or speeds up IT', 'how wide it is and what changed just before', 'The checked line', 'word for word', 'What is not confirmed', 'Who picks this up and what they will do']);
-  inOrder(['it-note goes to the IT team', 'Observed:', 'Likely cause:', 'at most two others', 'Smallest check:', 'tells them apart', 'Fix (a person runs it):', 'written now', 'who says yes', 'the lowest role', 'R1, R2 or R3', 'what each costs', 'Scope:', 'Rollback:', 'Read-back:', 'Prevention:', 'in someone else\'s hands', 'the severity', 'who decides on containment', 'the Fix gives containment first', 'the evidence to keep', 'who else is affected']);
-  for (const part of ['speaks to an assistant: the note says where it stands', 'part of the trick', '.example, .test, .invalid) may be a stand-in', 'nothing about the real site', 'says only what a visitor may do', 'asks IT to confirm who they are', 'When it works now, the reply says it is solved', 'what was changed and by whom', 'the vendor\'s documentation page', 'its DNS', 'never those of a suspect host']) assert.ok(SLACK_REQUEST.includes(part), part);
+  inOrder(['for an Ask first or a closing answer too', 'asker-reply goes to the person who asked', 'about 110 to 130 words in at most 3 short paragraphs', 'never over 150', '60 for one question or when it works now', 'What is going on and why, or whose problem it is', 'What the asker can do now and meanwhile', 'Before all else', 'anyone\'s account or device', 'in someone else\'s hands', 'The company guide\'s own way', 'who has to say yes', 'already did right', 'plain no', 'One question at most', 'changes the diagnosis or speeds up IT', 'since when', 'how wide it is and what changed just before', 'The checked line', 'word for word', 'What is not confirmed', 'Who picks this up and what they will do', 'the note\'s next concrete step']);
+  inOrder(['it-note goes to the IT team', 'Observed:', 'Likely cause:', 'at most two others', 'Smallest check:', 'tells them apart', 'the same action by another person, on another device, network or place', 'or the measure that shows it', 'Fix (a person runs it):', 'written now even if it waits for a yes:', 'who says yes', 'the lowest role', 'R1, R2 or R3', 'the window and who is told if it interrupts people', 'what each costs', 'Scope:', 'Rollback:', 'Read-back:', 'Prevention:', 'in someone else\'s hands', 'the severity', 'who decides on containment', 'the Fix gives containment first', 'the evidence to keep', 'who else is affected']);
+  for (const part of ['speaks to an assistant: the note says where it stands', 'part of the trick', '.example, .test, .invalid) may be a stand-in', 'nothing about the real site', 'says only what a visitor may do', 'asks IT to confirm who they are', 'When it works now, the reply says it is solved', 'thanks them', 'closes the ticket', 'what was changed and by whom', 'what shows it works', 'what neither a page fetched now nor the company\'s guide says is not confirmed: no yes or no', 'the vendor\'s documentation page', 'its DNS', 'never those of a suspect host']) assert.ok(SLACK_REQUEST.includes(part), part);
   // the containment steps are the repository's own order (knowledge/security/decision-trees.md, tree 4), not a thread's
   const tree = fs.readFileSync(path.join(ROOT, 'knowledge/security/decision-trees.md'), 'utf8').toLowerCase();
-  for (const text of [SLACK_REQUEST.toLowerCase(), tree.slice(tree.indexOf('## 4. the identity revocation order'))]) {
-    const at = ['end the sessions and tokens', 'reset the credential', 'remove what the attacker added', 'a new way in'].map((step) => text.indexOf(step));
+  const steps = ['end the sessions and tokens', 'remove what the attacker added', 'a new way in'];
+  // fix round 2: the way in is closed first; the tree gets that step from the security knowledge's own change in this round
+  const first = ['close the way in', 'reset the credential to one nobody holds yet', 'block the sign-in'];
+  for (const [text, order] of [[SLACK_REQUEST.toLowerCase(), [...first, ...steps]], [tree.slice(tree.indexOf('## 4. the identity revocation order')), ['reset the credential', ...steps]]]) {
+    const at = order.map((step) => text.indexOf(step));
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), at.join());
   }
   assert.ok(words(SLACK_REQUEST) <= 669, `${words(SLACK_REQUEST)} words`);

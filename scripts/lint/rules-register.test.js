@@ -225,3 +225,14 @@ test('batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger th
   assert.match(text, /`docs\/aegis\/rules-register\.md`/);
   assert.ok(Buffer.byteLength(text) <= 19722, `CLAUDE.md is ${Buffer.byteLength(text)} bytes`);
 });
+
+// Batch 16, task 22, fix round 2. Wrong register it catches: a Slack row that leans on a rule of the repository ("already asked
+// by ...") and names a line that does not hold it, or that moved. The sources stand in the row's why cell.
+test('task 22, round 2: every line a Slack row names as its source, in its why cell, holds the quoted words', () => {
+  const sources = (rows) => rows.flatMap((r) => [...(r.cells[3] || '').matchAll(/\(([\w./-]+\.md):(\d+), "([^"]+)"\)/g)].map((m) => ({ id: r.id, file: m[1], line: Number(m[2]), phrase: m[3] })));
+  const wrong = (list) => list.filter((s) => !(lines(read(s.file))[s.line - 1] || '').includes(s.phrase)).map((s) => `${s.id}: ${s.file}:${s.line} does not hold "${s.phrase}"`);
+  const all = sources(load().rows.filter((r) => r.id.startsWith('SL-')));
+  for (const id of ['SL-15', 'SL-16', 'SL-17']) assert.ok(all.some((s) => s.id === id), `${id} names no source`);
+  assert.deepEqual(wrong(all), []);
+  assert.notDeepEqual(wrong([{ ...all[0], line: all[0].line + 1 }]), []);
+});

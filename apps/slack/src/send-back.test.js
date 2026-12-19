@@ -154,7 +154,9 @@ test('the hook\'s inputs and the session\'s calls sit in the turn\'s own folder,
   assert.equal(path.dirname(dir), path.join(seen.stateDir, 'turns'));
   if (process.platform !== 'win32') for (const { f, mode } of files) assert.equal(mode, 0o600, f);
   const deny = JSON.parse(seen.opts.args[seen.opts.args.indexOf('--settings') + 1]).permissions.deny;
-  for (const form of [seen.stateDir, fs.realpathSync(seen.stateDir)]) assert.ok(deny.includes(`Read(//${form.split(path.sep).join('/').replace(/^\/+/, '')}/**)`), form);
+  // the form the session writes: Claude Code matches a Windows path in its POSIX form (C:\x becomes /c/x), as in session.test.js
+  const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase());
+  for (const form of [seen.stateDir, fs.realpathSync(seen.stateDir)]) assert.ok(deny.includes(`Read(//${posix(form)}/**)`), form);
   assert.equal(fs.existsSync(dir), false, 'removed after the turn');
   assert.ok(!seen.opts.args[seen.opts.args.indexOf('-p') + 1].includes(dir), 'the prompt does not name it');
 });

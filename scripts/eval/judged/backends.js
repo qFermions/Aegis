@@ -669,5 +669,5 @@ function sutRecord(turns, c, repoRoot = REPO_ROOT) {
 module.exports = {
   SUT_TOOLS, WEB_TOOLS, PINNED_MODEL, isModelName, OUTPUT_CAP_REASON, ranUnpriced, isolationArgs, excludedMemoryFiles, readDenyRules, ruleUnsafe, formsDiffer, gitDirs, DEFAULT_MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_GRACE_MS, MAX_PROMPT_BYTES, EVIDENCE_HEADER,
   envNamesFromExample, readExampleNames, scrubEnv, buildSutPrompt, sutArgs, judgeArgs, parseStream, summarizeTurn, toolCallRecord, toolServerRecord, outsideReads,
-  runChild, runTurn, runSut, promptTooLong,
+  runChild, runTurn, runSut, promptTooLong, bootLinks,
 };

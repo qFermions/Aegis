@@ -442,16 +442,18 @@ test('batch 16: a passing pre-flight comes once, before the first case, behind e
 });
 
 // Wrong implementations it catches: a limit held on the cases alone (two cases at 1.25 fit in 2.50, and not after a
-// pre-flight at 0.10); a pre-flight with no cost reported counted as free.
+// pre-flight at 0.10); a pre-flight with no cost reported counted as free; a limit that skips the pre-flight, as too small
+// for one case, and then lets a case start (the case guard allows a rounding error, so a hair under 1.00 is the edge).
 test('batch 16: the pre-flight counts in --budget-usd, and one with no cost reported stops the run under a limit', async (t) => {
-  const run = async (cost) => {
+  const run = async (cost, limit = '2.50') => {
     const s = setup(t, { preflight: { cost }, sut: { cost: 1 }, judge: { cost: 0.25 } });
-    await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results, '--budget-usd', '2.50'], s.io, s.deps);
+    await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results, '--budget-usd', limit], s.io, s.deps);
     return s.calls().filter((c) => c.role === 'sut').length;
   };
   assert.equal(await run(0), 2);
   assert.equal(await run(0.1), 1);
   assert.equal(await run(null), 0);
+  assert.equal(await run(0, '0.9999999999'), 0);
 });
 
 // Wrong implementation it catches: a plan that leaves out a session the run starts and pays for.

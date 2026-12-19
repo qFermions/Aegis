@@ -1,0 +1,23 @@
+// live.js <repo> <pass|blind> <results folder>: the pre-flight module once with the real CLI, invented files only. "blind" puts
+// the rule of 2026-12-18 back into the session's deny list from outside the product, through the module's runClaude seam.
+const path = require('path'), fs = require('fs');
+const [repo, how, dir] = [path.resolve(process.argv[2]), process.argv[3], path.resolve(process.argv[4])];
+const b = require(path.join(repo, 'scripts/eval/judged/backends.js'));
+const { preflight, reportLine } = require(path.join(repo, 'scripts/eval/judged/preflight.js'));
+const RULE = 'Read(//Volumes/Macintosh HD/**)';
+fs.mkdirSync(path.join(dir, 'cases'), { recursive: true });
+let started = 0;
+const runClaude = (o) => {
+  started += 1;
+  const args = [...o.args]; const i = args.indexOf('--settings') + 1; const s = JSON.parse(args[i]);
+  if (how === 'blind') s.permissions.deny.push(RULE);
+  args[i] = JSON.stringify(s);
+  console.log(`session ${started}: claude ${args[args.indexOf('--model') + 1]}, ${s.permissions.deny.length} deny rules, the rule "${RULE}" ${s.permissions.deny.includes(RULE) ? 'PUT BACK by this script' : 'not among them'}`);
+  return b.runChild({ command: 'claude', ...o, args });
+};
+(async () => {
+  let code = 0;
+  try { console.log(reportLine(await preflight({ dir, wall: { runRoot: dir, caseDirs: [path.join(dir, 'cases')], tools: true }, env: b.scrubEnv(process.env, b.readExampleNames(repo)), runClaude, out: console.log }))); } catch (e) { code = 1; console.log(`${e.constructor.name}: ${e.message}`); }
+  console.log(`exit ${code}\n\npreflight.json:\n${fs.readFileSync(path.join(dir, 'preflight.json'), 'utf8')}`);
+  process.exitCode = code;
+})();

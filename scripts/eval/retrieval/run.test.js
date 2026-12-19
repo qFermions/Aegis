@@ -399,7 +399,8 @@ test('batch 16: with a failing pre-flight no case session starts, nothing is rec
 });
 
 // Wrong implementations it catches: a pre-flight per worker or per case; one behind another wall than the cases' (the
-// results or case folder left out); its cost left out of what the run spent and of its limit, or unknown and taken as free.
+// results or case folder left out); its cost left out of what the run spent and of its limit, or unknown and taken as free;
+// a limit too small for one case that skips the pre-flight and then lets one start (a hair under 1.00).
 test('batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost counts in the run and its limit', async (t) => {
   const s = setup(t, [kase('DEV01'), kase('DEV03')], { preflight: { cost: 0.5 } });
   assert.equal(await run.main(s.argv('--execute', '--concurrency', '2'), s.io, s.deps), 0, s.err.join('\n'));
@@ -411,12 +412,12 @@ test('batch 16: a passing pre-flight comes once, before the first case, behind e
   assert.equal(data.preflight.cost_usd, 0.5);
   assert.equal(Number(data.spent_usd.toFixed(6)), 0.52);
   assert.match(fs.readFileSync(path.join(s.results, 'report.md'), 'utf8'), /^Pre-flight: .*0\.5000 US dollars/m);
-  const ranUnder = async (cost) => {
+  const ranUnder = async (cost, limit = '2') => {
     const b = setup(t, [kase('DEV01'), kase('DEV03')], { preflight: { cost }, sut: { cost: 1 } });
-    await run.main(b.argv('--execute', '--budget-usd', '2'), b.io, b.deps);
+    await run.main(b.argv('--execute', '--budget-usd', limit), b.io, b.deps);
     return b.calls().filter((c) => c.role === 'sut').length;
   };
-  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null)], [2, 1, 0]);
+  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null), await ranUnder(0, '0.9999999999')], [2, 1, 0, 0]);
 });
 
 // Wrong implementation it catches: a plan that leaves out a session the run starts and pays for.

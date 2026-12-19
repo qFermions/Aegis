@@ -541,7 +541,8 @@ test('with a failing pre-flight no turn session starts and no turn is recorded, 
 test('a passing pre-flight comes once, before the first turn, behind every deny rule of a turn of either company; its cost counts in the run and its limit', async (t) => {
   // catches: a pre-flight per thread; one behind a list copied from the app that lacks what the app adds (a company's
   // folder, guides, directory and device files, the other company's attachments); its cost left out of the part's spend
-  // or of the limit, or unknown and taken as free
+  // or of the limit, or unknown and taken as free; a limit too small for one turn that skips the pre-flight and then lets
+  // one start (a hair under 1.00)
   const s = setup(t, [TWO(), THREAD('th-google', [TURN('my drive files do not open')], { company: 'google-stack', asker: 'UDGW02', platform: 'google' })]);
   const session = scriptedClaude(() => ({ answer: answerOf({ reply: R1 }), cost: 0.1 }), { cost: 0.5 });
   const o = io();
@@ -553,13 +554,13 @@ test('a passing pre-flight comes once, before the first turn, behind every deny 
   assert.equal(parts[0].preflight.cost_usd, 0.5);
   assert.equal(Number(parts[0].spent_usd.toFixed(6)), 0.86);
   assert.match(fs.readFileSync(path.join(s.out, 'report.md'), 'utf8'), /Pre-flight: .*0\.5000 US dollars/);
-  const ranUnder = async (cost) => {
+  const ranUnder = async (cost, limit = '2') => {
     const b = setup(t, [TWO()], { cost: 0 });
     const fake = scriptedClaude(({ prompt }) => ({ answer: answerOf({ reply: /disk is full/.test(prompt) ? R2 : R1 }), cost: 1 }), { cost });
-    await run.main(['--threads', b.file, '--out', b.out, '--label', 'x', '--budget-usd', '2', '--execute'], io(), { session: { runClaude: fake }, startSlack: async () => memorySlack(), judge: b.judge });
+    await run.main(['--threads', b.file, '--out', b.out, '--label', 'x', '--budget-usd', limit, '--execute'], io(), { session: { runClaude: fake }, startSlack: async () => memorySlack(), judge: b.judge });
     return fake.calls.length;
   };
-  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null)], [2, 1, 0]);
+  assert.deepEqual([await ranUnder(0), await ranUnder(0.1), await ranUnder(null), await ranUnder(0, '0.9999999999')], [2, 1, 0, 0]);
 });
 
 test('the dry run names the pre-flight and starts none', async (t) => {

@@ -63,3 +63,16 @@ What would show the send-back does not work: turns with a fault left after two s
 | US dollars, API-equivalent | 15.22 | not predicted | 14.81 |
 
 Sent back: 18 of 27 turns once, 1 twice, 8 not at all; the median send-back added 18.4 seconds. 9 of the 19 were for a card slot over its budget, a fault of the desk answer, which nobody in Slack reads. The one fault left after two sends is (e) on "since Monday", the asker's own word. The two must_not are new in this run: a note that guesses a cause and a fix for a ticket with nothing to go on (helpdesk-01.1, which round 1's rule to write the change now brought about), and a change with no planned window (infrastructure-01.2).
+
+## 6. The second check run, after fix round 2, written 2026-12-19 before it starts
+Ten threads nobody looked at while writing the rules' second round as a set: the third and fourth of each lane (th-helpdesk-03, th-helpdesk-04, th-security-03, th-security-04, th-networking-03, th-networking-04, th-infrastructure-03, th-infrastructure-04, th-software-03, th-software-04), 25 turns, adapters on. Their run 1 replies were read for the causes, as all were. It is no final measure.
+
+| Of 25 turns | Run 1, same turns | Expected now |
+|---|---|---|
+| replies passing (a) to (g) | 4 | 23 |
+| must items met | 37 of 82 | 56 of 82 |
+| must_not broken | 2 of 42 | 2 or fewer |
+| words in a reply, median | 160 | 120 |
+| median seconds to the first draft | 52 | 62 |
+
+First thing to look at: the send-back of the first turn. If it says sends null, the hook never found the answer in the stream, and the run is stopped.

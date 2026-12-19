@@ -132,6 +132,26 @@ test('IR-01 puts the password reset before the session end and before its gate',
   assert.ok(reset < gate && gate < ends, `the reset is line ${reset + 1} of IR-01, the session gate line ${gate + 1}, the session end line ${ends + 1}`);
 });
 
+// ── A line about an attacker (breaker round 7, CO5 and CO11) ──
+// A line that names an attacker, a takeover or a triage step and ends the sessions says first how the way in is closed.
+// A cookie reset closes nothing; a line about the Okta Verify sign-in loop is about a stuck app, not an attacker.
+const WHO = /\battackers?\b|\btakeover\b|\btriage step\b|\bcompromised?\b|\bsomeone else\b/i;
+const SIGNS_OUT = new RegExp(`${WORDS.ends.source}|\\bsign the user out\\b`, 'i');
+const SHUTS = /\breset\w*\b[^.;:|]{0,30}\b(?:passwords?|credentials?)\b|\bpassword reset\b|\b(?:suspend|block|disabl|contain)\w*\b|\bclose the way in\b|\bthe way in is closed\b/i;
+const unshut = (text) => text.split('\n').map((l, i) => ({ line: i + 1, text: l }))
+  .filter(({ text: l }) => !FIELD.test(l) && WHO.test(l) && !/sign-in loop|Okta Verify loop/.test(l) && at(SIGNS_OUT, l) >= 0 && !(at(SHUTS, l) >= 0 && at(SHUTS, l) < at(SIGNS_OUT, l)))
+  .map((l) => `line ${l.line}: ${l.text.trim().slice(0, 160)}`);
+
+// Wrong implementation it catches: "reset the cookies, then end the Okta session" for an attacker who still holds the
+// Okta password; the words "reset" and "then" are there and the way in is open.
+test('a line about an attacker or a triage step says how the way in is closed before it ends a session', () => {
+  const files = [...KNOWLEDGE, ...RUNBOOKS, ...mdIn('modules/security')];
+  assert.deepEqual(files.flatMap((f) => unshut(read(f)).map((l) => `${f} ${l}`)), []);
+  assert.equal(unshut('- An attacker may hold it: reset the cookies, then end the Okta session.').length, 1);
+  assert.equal(unshut('- An attacker may hold it: reset the Okta password, then end the Okta session.').length, 0);
+  assert.equal(unshut('**Purpose:** sign the user out everywhere, or as a triage step.').length, 1);
+});
+
 test('the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in', () => {
   const half = ['## Phase B: Close the way in: reset the credential', '| Entra | `security-session-revoke-portal` |', '## Phase C: End the sessions', '| Entra | `password-reset-cloud-portal` |'].join('\n');
   assert.equal(tooEarly(half, WORDS), '', 'the titles alone read right');

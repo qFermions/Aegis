@@ -505,6 +505,71 @@ test('BA7: the calls made after the stored answer stay in the draft, in a field 
   assert.deepEqual([draft.toolCalls, draft.laterCalls], [[], [{ tool: 'mcp__aegis-tools__net_dns', target: 'printer.example.com', subagent: false, error: false }]]);
 });
 
+// ── Where a session's time goes (batch 16, task 25) ────────────────────────────────────────────
+// A made-up run: [ms, line] pairs, the lines of one ms in one part of the output.
+const runOf = (timed, duration_ms) => {
+  const arrivals = [];
+  let bytes = 0;
+  for (const [ms, text] of timed) { bytes += Buffer.byteLength(text); arrivals.push({ end: bytes, ms }); }
+  return { stdout: timed.map(([, text]) => text).join(''), arrivals, duration_ms };
+};
+const endOf = (run, text, from = 0) => run.stdout.indexOf(text, from) + text.length - 1;
+const sumOf = (s) => Math.round(Object.values(s).reduce((a, b) => a + b, 0) * 1000);
+const INIT = `${JSON.stringify({ type: 'system', subtype: 'init', session_id: 's', model: 'm', tools: [] })}\n`;
+
+// Wrong implementations it catches: two calls open at the same time counted twice; a call made inside a send-back counted in
+// tools too; a call with no result left out, or open for ever; a line that came in two parts timed at its first; numbers
+// that do not add up to the session's time; and a number given where one is not known.
+test('task 25: six numbers say where a session\'s time went, and add up to all of it', () => {
+  const { sessionSeconds } = require('./send-back.js');
+  const [one, two] = [said('first \u00e9'), said('second')];
+  const timed = [[1000, INIT], [3000, use('a')], [3500, use('b')], [5000, done('a')], [6000, done('b')], [8000, use('c')], [9000, done('c')], [11000, one.slice(0, 20)], [12000, one.slice(20)], [13000, use('d')], [14000, done('d')], [15000, two], [15500, '{"type":"result","subtype":"success"}']];
+  const run = runOf(timed, 16000);
+  const ends = [endOf(run, one), endOf(run, two)];
+  const six = { start: 1, tools: 4, deciding: 4, writing: 3, sendBacks: 3, end: 1 };
+  assert.deepEqual(sessionSeconds(run, ends, false), six);
+  assert.deepEqual(sessionSeconds(run, ends.slice(0, 1), true), six, 'the last answer not read by the hook is the last text');
+  // no tool: all of it is writing; a call that never ended is open up to the last result, as nothing is known of it after
+  const plain = runOf([[1000, INIT], [4000, one]], 4500);
+  assert.deepEqual(sessionSeconds(plain, [endOf(plain, one)], false), { start: 1, tools: 0, deciding: 0, writing: 3, sendBacks: 0, end: 0.5 });
+  const hanging = runOf([[1000, INIT], [2000, use('a')], [3000, use('b')], [5000, done('b')], [9000, one]], 9000);
+  assert.deepEqual(sessionSeconds(hanging, [endOf(hanging, one)], false), { start: 1, tools: 3, deciding: 1, writing: 4, sendBacks: 0, end: 0 });
+  // 200 made-up sessions: never negative, always the whole time
+  let seed = 7;
+  const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let k = 0; k < 200; k += 1) {
+    const steps = [[100 + next(900), INIT]];
+    const later = (text) => steps.push([steps.at(-1)[0] + next(2000), text]);
+    const open = [];
+    for (let i = 0; i < 12; i += 1) { if (open.length && next(2)) later(done(open.splice(next(open.length), 1)[0])); else { open.push(`t${i}`); later(use(`t${i}`)); } }
+    later(one);
+    if (next(2)) { later(use('x')); later(done('x')); later(two); }
+    const r = runOf(steps, steps.at(-1)[0] + next(500));
+    const s = sessionSeconds(r, [endOf(r, one)], r.stdout.includes(two));
+    assert.ok(s && Object.values(s).every((v) => v >= 0) && sumOf(s) === r.duration_ms, JSON.stringify([k, s, r.duration_ms]));
+  }
+  // not known: no times, output the times do not cover, no finished answer
+  for (const [name, r, e, unread] of [['no arrivals', { ...run, arrivals: undefined }, ends, false], ['more output than was timed', { ...run, stdout: `${run.stdout}x\n` }, ends, false], ['an answer not in the output', run, [5], false], ['no answer', runOf(timed.slice(0, 7), 9000), [], true]]) assert.equal(sessionSeconds(r, e, unread), null, name);
+});
+
+// Wrong implementations it catches: a split made only where the numbers are easy (no whole turn gives one); a cut or failed
+// session, or one whose first answer the hook could not find, given numbers all the same; and a split that never reaches
+// the draft.
+test('task 25: a whole turn\'s split is on the draft beside sendBack; a cut, a failed and a half-read session have none', async () => {
+  const sent = (await turn({ answers_seq: [full(LONG), full(RIGHT)], tool_calls: [{ name: 'Read', input: { file_path: 'x' } }] })).result;
+  assert.deepEqual(Object.keys(sent.sessionSeconds), ['start', 'tools', 'deciding', 'writing', 'sendBacks', 'end']);
+  assert.ok(sent.sessionSeconds.sendBacks > 0 && sent.sessionSeconds.start > 0, JSON.stringify(sent.sessionSeconds));
+  const card = full(RIGHT).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const none = await Promise.all([turn({ answers_seq: [full(LONG)], ...CUT }), turn({ mode: 'error' }), turn({ answers_seq: [card, full(RIGHT)] }, { before: (seen) => fs.mkdirSync(path.join(folderOf(seen), 'stream.jsonl')) })]);
+  assert.deepEqual(none.map(({ result }) => result.sessionSeconds), [null, null, null]);
+  const root = tmp();
+  const cfg = path.join(root, 'fake.json');
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { answers_seq: [full('My checks for you covered Jamf, Fleet and the directory. A technician clears the queue next.')] } }));
+  const { draft } = await startSimulated({ companyDirs: [companyFolder(root, 'A')], stateDir: tmp(), deps: { attachmentsRoot: tmp(), session: { runClaude: (opts) => backends.runChild({ command: process.execPath, prefixArgs: [FAKE_CLI, '--fake-config', cfg], ...opts }) } } }).send({ companyId: 'company-a', user: 'U0SIMA01', text: 'My printer will not print.' });
+  assert.equal(draft.sendBack.sends, 0);
+  assert.equal(draft.sessionSeconds.sendBacks, 0);
+});
+
 // ── The text sent back ──────────────────────────────────────────────────────────────────────────
 
 // A hostile turn: one marked word in every sentence of the reply, the asker's message, the guide, the setup and the log's

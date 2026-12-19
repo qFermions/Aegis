@@ -45,10 +45,11 @@ function decide(file, raw) {
 }
 
 const file = process.argv[2];
-// --ticket after the state file: every answer of the session answers a ticket (ask-aegis, the desk, the judged runner),
-// so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
-const ticket = process.argv[3] === '--ticket';
-const replyDir = process.argv[4] === '--reply' ? process.argv[5] : null;
+// the flags after the state file, by name. --ticket: every answer of the session answers a ticket (ask-aegis, the desk, the
+// judged runner), so one with no mode line is mode-not-named; the chat's hook has none (code review 3, finding 5)
+const flags = process.argv.slice(3);
+const ticket = flags.includes('--ticket');
+const replyDir = flags.includes('--reply') ? flags[flags.indexOf('--reply') + 1] : null;
 if (!file || !path.isAbsolute(file)) failOpen('no state file');
 else {
   const chunks = [];

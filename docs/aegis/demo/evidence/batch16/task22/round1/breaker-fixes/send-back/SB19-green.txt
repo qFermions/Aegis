@@ -1,0 +1,8 @@
+SB19, green run at 1c350985 with these files changed, 2026-12-19T11:47:55Z:
+scripts/demo/shape-hook.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB19" apps/slack/src/send-back.test.js
+✔ SB19: the hook finds its flags by name, whatever the order (200.811625ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

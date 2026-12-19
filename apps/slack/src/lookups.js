@@ -69,10 +69,12 @@ function kindLines(customer, log) {
   return absent.length ? [...lines, `Not set up for this company, so not checked: ${absent.join(', ')}`] : lines;
 }
 
-// Batch 16, task 22: the sentences the reply carries word for word about the app's lookups: what each one found and which
-// could not be checked, with why. Made here from the log, so a session neither words them nor leaves one out; no text of a
+// Batch 16, task 22: the sentences the reply carries word for word about the app's lookups. When every one ran and the
+// directory knows the asker and a device, one short sentence that names them (fix round 2: what each found is the note's, and
+// was 25 to 37 words of noise to the asker); else what each one found and which could not be checked, with why. Made here from the log, so a session neither words them nor leaves one out; no text of a
 // summary goes in (it holds serials and the account). Worded to pass contract.js replyChecks and claims.js as they are:
-// "staff list" where the directory found no one, since "directory" there reads as a claim that it did; what was not found
+// the short sentence says
+// neither "I checked" nor the directory first, which read as a claim that each read found a record; "staff list" where the directory found no one, since "directory" there reads as a claim that it did; what was not found
 // in a sentence of its own; and no "devices" beside "could not check", which names Jamf and Fleet both. A device not in
 // Jamf is no fault on Windows or ChromeOS, so the line says what Jamf is for ("lists" there reads as a claim). lookups.test.js
 // runs it on every log runLookups can make.
@@ -103,6 +105,7 @@ function checkedLine(customer, log) {
   const so = unread.length ? `, so I could not check ${list(unread, 'or')}` : '';
   if (!dir.ok) return `I could not look you up in the directory because the lookup failed${so}.`;
   if (!dir.found) return `I could not find you on the staff list${so}.`;
+  if (kinds.length && !unread.length && entries.every((e) => e.ok)) return `My checks for you covered ${list([...kinds.map((k) => LABELS[k]), LABELS.directory], 'and')}.`;
   const inMdm = byDevices((e) => e.ok && e.found);
   // Jamf last, so that "which is for Apple devices" can only be read of Jamf
   const notInMdm = byDevices((e) => e.ok && !e.found, [...kinds].reverse());

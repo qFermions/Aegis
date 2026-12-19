@@ -75,7 +75,7 @@ const FRAMING = [
   'No replay lookup was run for this ticket, and this session has no shell: answer from the runbooks.',
   // batch 16: the reply contract's request, in place of ask-aegis.js's REPLY_REQUEST, whose placement it changes
   SLACK_REQUEST,
-  'For a ticket with nothing to go on, the one question is the whole answer and the reply. Both fenced blocks still follow it: the asker-reply block holds the question and the checked line, and the it-note block its five parts.',
+  'For a ticket with nothing to go on, the one question is the whole answer and the reply. Both fenced blocks still follow it: the asker-reply block holds the question and the checked line, and the it-note block its five parts. Ask it in one short sentence, what they see and since when, never a list, in at most 60 words with the line. In the note the likely cause is not known yet, the smallest check is the asker\'s answer and the last ticket like it, and no change is made until then; each part says so.',
   'The it-note block goes to the customer\'s IT team, never to the asker.',
   'Work the ticket the way Aegis works any ticket.',
 ].join('\n');

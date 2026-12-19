@@ -40,7 +40,7 @@ const { catalog } = require('../../../scripts/demo/catalog.js');
 const { writeTyped } = require('../../../scripts/mcp/aegis-tools/session.js');
 const shapeCheck = require('../../../scripts/demo/shape-check.js');
 const { SLACK_REQUEST } = require('./contract.js');
-const { STREAM_FILE, contractChecks, writeInputs, sendBackRecord } = require('./send-back.js');
+const { STREAM_FILE, contractChecks, writeInputs, callsIn, sendBackRecord } = require('./send-back.js');
 const { setUpKinds, kindLines, checkedLine } = require('./lookups.js');
 
 // The prompt
@@ -193,8 +193,8 @@ async function runTurn(input, deps = {}) {
     const run = await runClaude({ args, cwd: REPO_ROOT, env: ask.sessionEnv(deps.env || process.env), timeoutMs: deps.timeoutMs || ask.TIMEOUT_MS, streamFile: path.join(turnDir, STREAM_FILE) });
     const endedAt = Date.now();
     const answered = now();
-    const stream = backends.parseStream(run.stdout);
-    const turn = backends.summarizeTurn(stream, run);
+    const turn = backends.summarizeTurn(backends.parseStream(run.stdout), run);
+    const toolCalls = callsIn(run.stdout);
     let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
     // a session cut after a send still has the last complete answer the hook read (as ask-aegis.js)
     const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: shapeCheck.cutReason(turn) });
@@ -202,11 +202,11 @@ async function runTurn(input, deps = {}) {
       turn.answer = recovered.answer;
       shaped = { answer: recovered.answer_returned, shape: recovered.shape };
     }
-    if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls: stream.toolCalls, marks: { answered, checked: null } });
+    if (!shaped) return failed(`did not finish (${shapeCheck.cutReason(turn)})`, { costUsd: turn.cost_usd, toolCalls, marks: { answered, checked: null } });
 
     // batch 16: the reply contract's checks (contract.js), kept by letter on the draft; replyChecks runs replyProblems and
     // keeps every item but its two check-claim items, which its (d) replaces for the Slack lookups (contract.js header)
-    const { reply, note, checks } = contractChecks(turn.answer, { ...given, toolCalls: stream.toolCalls });
+    const { reply, note, checks } = contractChecks(turn.answer, { ...given, toolCalls });
     const problems = [];
     if (!reply.present) problems.push('the answer holds no reply to the asker (no asker-reply block)');
     for (const [k, list] of Object.entries(checks)) for (const p of list || []) problems.push(`${k === 'f' ? 'it-note' : 'reply'} (${k}): ${p}`);
@@ -214,7 +214,7 @@ async function runTurn(input, deps = {}) {
     if (shaped.shape.left.length) problems.push(`shape: the answer still breaks its shape (${shaped.shape.left.join(', ')})`);
     if (recovered) problems.push(`the session was cut after a send-back (${shapeCheck.cutReason(turn)}); this is its last complete answer`);
     const sendBack = sendBackRecord({ state: shapeFile && shapeCheck.readShapeState(shapeFile), shapeLeft: shaped.shape.left, reply, checks });
-    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls: stream.toolCalls, problems, marks: { answered, checked: now() } };
+    return { answer: turn.answer, askerReply: reply.present ? reply.text : '', itNote: note.present ? note.text : restOf(shaped.answer), deskAnswer: restOf(shaped.answer), checks, sendBack, costUsd: turn.cost_usd, toolCalls, problems, marks: { answered, checked: now() } };
   } finally {
     if (ownAttachments) giveBack(ownAttachments);
     shapeCheck.dropShapeFile(shapeFile);

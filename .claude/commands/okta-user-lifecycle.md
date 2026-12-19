@@ -132,7 +132,7 @@ node scripts/adapters/okta-client.js user --user [OKTA_USER_ID] --execute
 - Fallback: pick **Create a temporary password** in the gate below and hand `[TEMP_PASSWORD]` over out of band, or use the Okta API reset with `sendEmail=false`, which returns the reset link for you to deliver out of band.
 
 **Before the click:** take as `[NOT_BEFORE]` the `approved_at` that `change-record.js approve` prints for this gate's change, and write it in the ticket. The read-back counts only events at or after it, so a time written after the click misses the reset and an older time can match an earlier one.
-
+**One case only: a takeover worked from `/identity-compromise` Phase B.** There the new password goes to nobody and stays in the password manager, security has been told and the ticket says so, and the identity check comes before the hand-over, not before the reset. Every other reset, however urgent, waits for the identity check.
 > **PREVIEW ONLY [okta-user-lifecycle-unlock-preview]:** Planning only; this runbook does not authorize it. When Phase A reads the status as **Locked out** and the user still knows the password, Okta's unlock is the lighter step: Directory, People, the **Locked Out** view, the user, **More Actions**, **Unlock Account** (Okta help, "Unlock an individual user account"). An unlock needs its own reviewed gate; the reset below is the last resort.
 
 <!-- SAFETY GATE [okta-user-lifecycle-reset-password-portal] -->

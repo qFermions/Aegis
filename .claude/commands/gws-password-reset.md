@@ -59,7 +59,7 @@ gam info user "[USER@DOMAIN.COM]"   # prints status, OU, suspension and 2SV enro
 Write the current time (UTC, ISO 8601) in the ticket as `[NOT_BEFORE]` just before the change.
 
 **User check:** ask the user to sign in once more in a private browser window, typing the password by hand: a browser or password manager that still holds an old password is stale state, not a forgotten password.
-
+**One case only: a takeover worked from `/identity-compromise` Phase B.** There the new password goes to nobody and stays in the password manager, security has been told and the ticket says so, and the identity check comes before the hand-over, not before the reset. Every other reset, however urgent, waits for the identity check.
 <!-- SAFETY GATE [gws-password-reset-password-portal] -->
 - **Target:** [USER@DOMAIN.COM]
 - **Effect:** reset the user's Google Workspace password to a temporary value; the user must change it at the next sign-in

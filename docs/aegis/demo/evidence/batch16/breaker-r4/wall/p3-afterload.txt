@@ -1,0 +1,8 @@
+3.1 before: bravo search vpn: []
+3.1 after A/guides renamed to B/guides/moved-in: bravo search vpn: [{"path":"moved-in/vpn.md","excerpt":"# VPN invented-acme-only vpn steps"}] | fresh load: refused: customers[0]: guides/ is missing or not a folder
+3.2 after A/directory.json renamed to B/guides/people.txt: bravo search ash: [{"path":"people.txt","excerpt":"{\"U0ACME01\":{\"account\":\"ash@[@Aegion_DOMAIN]\",\"display\":\"AcmeAsh\",\"deviceSerials\":[\"ACMESER001\"]}}"}] | fresh load: refused: customers[0]: directory.json: cannot be read (ENOENT)
+3.3 before: bravo lookup U0ACME01: null
+3.3 after B/directory.json became a link to A/directory.json: bravo lookup U0ACME01: {"account":"ash@[@Aegion_DOMAIN]","display":"AcmeAsh","deviceSerials":["ACMESER001"]} | fresh load: refused: two customers have the same directory file: <fx>/acme/directory.json
+3.4 after B/directory.json became a hard link to A/directory.json: bravo lookup U0ACME01: {"account":"ash@[@Aegion_DOMAIN]","display":"AcmeAsh","deviceSerials":["ACMESER001"]} | fresh load: refused: two customers have the same directory file (one file under two names): <fx>/bravo/directory.json
+3.5 control, after B company folder became a link to A: bravo search vpn: refused: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again | bravo lookup U0ACME01: {"account":"ash@[@Aegion_DOMAIN]","display":"AcmeAsh","deviceSerials":["ACMESER001"]}
+3.6 after B/guides became a link to the boot volume spelling of A/guides: bravo search vpn: refused: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again

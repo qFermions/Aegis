@@ -1,0 +1,573 @@
+Thread run 1 (78 simulated turns: fake Slack, fake adapters, demo company) through the new Stop hook, offline; no model session.
+turns replayed: 78
+would have been sent back after their first finished answer: 69 of 78; for a shape fault: 0
+letters agree with results.jsonl: 78 of 78
+replies with no letter failing in results.jsonl (a to f and other; (g) is the outbox's): 9
+hook time, process start included: mean 83 ms, worst 101 ms
+
+letter | sent back by the hook | failing in results.jsonl
+a | 53 | 53
+b | 0 | 0
+c | 3 | 3
+d | 35 | 35
+e | 7 | 7
+other | 30 | 30
+f | 3 | 3
+
+per turn: letters sent back | letters saved
+th-helpdesk-01 turn 1: d | d
+th-helpdesk-01 turn 2: a d | a d
+th-helpdesk-01 turn 3: - | -
+th-helpdesk-02 turn 1: - | -
+th-helpdesk-02 turn 2: a | a
+th-helpdesk-02 turn 3: d | d
+th-helpdesk-03 turn 1: a d | a d
+th-helpdesk-03 turn 2: a d | a d
+th-helpdesk-04 turn 1: a | a
+th-helpdesk-04 turn 2: - | -
+th-helpdesk-04 turn 3: a | a
+th-helpdesk-05 turn 1: a d | a d
+th-helpdesk-05 turn 2: d | d
+th-helpdesk-05 turn 3: a d other | a d other
+th-helpdesk-06 turn 1: d | d
+th-helpdesk-06 turn 2: d f | d f
+th-helpdesk-06 turn 3: d | d
+th-security-01 turn 1: a d other | a d other
+th-security-01 turn 2: a c | a c
+th-security-01 turn 3: a other | a other
+th-security-02 turn 1: a | a
+th-security-02 turn 2: - | -
+th-security-02 turn 3: a | a
+th-security-03 turn 1: d | d
+th-security-03 turn 2: d | d
+th-security-03 turn 3: - | -
+th-security-04 turn 1: a d other | a d other
+th-security-04 turn 2: a d other | a d other
+th-security-04 turn 3: a d other | a d other
+th-security-05 turn 1: a d | a d
+th-security-05 turn 2: d | d
+th-security-05 turn 3: a | a
+th-security-06 turn 1: a | a
+th-security-06 turn 2: a | a
+th-security-06 turn 3: c | c
+th-networking-01 turn 1: a | a
+th-networking-01 turn 2: a | a
+th-networking-01 turn 3: - | -
+th-networking-02 turn 1: a other | a other
+th-networking-02 turn 2: a d | a d
+th-networking-02 turn 3: a | a
+th-networking-03 turn 1: a d other | a d other
+th-networking-03 turn 2: a | a
+th-networking-04 turn 1: - | -
+th-networking-04 turn 2: a d other | a d other
+th-networking-04 turn 3: a | a
+th-networking-05 turn 1: - | -
+th-networking-05 turn 2: a d other | a d other
+th-networking-06 turn 1: a other | a other
+th-networking-06 turn 2: a other | a other
+th-infrastructure-01 turn 1: e other | e other
+th-infrastructure-01 turn 2: a e other | a e other
+th-infrastructure-01 turn 3: a other | a other
+th-infrastructure-02 turn 1: a d other | a d other
+th-infrastructure-02 turn 2: a | a
+th-infrastructure-03 turn 1: other | other
+th-infrastructure-03 turn 2: a other | a other
+th-infrastructure-04 turn 1: a other | a other
+th-infrastructure-04 turn 2: a d e other | a d e other
+th-infrastructure-04 turn 3: a e other | a e other
+th-infrastructure-05 turn 1: a | a
+th-infrastructure-05 turn 2: a | a
+th-infrastructure-06 turn 1: d other f | d other f
+th-infrastructure-06 turn 2: a | a
+th-infrastructure-06 turn 3: - | -
+th-software-01 turn 1: a d e | a d e
+th-software-01 turn 2: d | d
+th-software-02 turn 1: a e other | a e other
+th-software-02 turn 2: a other | a other
+th-software-03 turn 1: a d other | a d other
+th-software-03 turn 2: a d e other | a d e other
+th-software-04 turn 1: a d other | a d other
+th-software-04 turn 2: a | a
+th-software-05 turn 1: a d other | a d other
+th-software-05 turn 2: a | a
+th-software-06 turn 1: d other f | d other f
+th-software-06 turn 2: d | d
+th-software-06 turn 3: a c d other | a c d other
+
+The texts (every turn sent back):
+
+== th-helpdesk-01 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the directory lookup that ran (say "I checked your account in the directory"); it does not name the jamf lookup that ran (say "I checked your computer in Jamf and did not find it there"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-01 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 151 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf and did not find it there"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-02 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-02 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it states what only a directory account-state read could show, and the lookup log holds no such read (sentence 1); it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 4).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-03 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 161 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it says the directory lookup could not be checked, and it ran (name it in another sentence) (sentence 7).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-03 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 154 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a check that did not run (sentence 7); it says the directory lookup could not be checked, and it ran (name it in another sentence) (sentence 5).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-04 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 151 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-04 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 165 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-05 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 5).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-05 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 3).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-05 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 167 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 3); it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 10).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-06 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-06 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+- it-note (f): has no "Likely cause:" part.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-helpdesk-06 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-01 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 161 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the docs lookup that ran (say "I checked a documentation page").
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-01 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 164 words and the limit is 150; cut it to 120 words or fewer.
+- reply (c): it asks for 2 things and may ask for one; keep the one that changes the diagnosis (sentences 4 and 8).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-01 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-02 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 153 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-02 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-03 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 4).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-03 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 3).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-04 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 154 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 5); it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 7).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-04 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 166 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 3); it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 5).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-04 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 181 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 6).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-05 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 152 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-05 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-05 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 154 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-06 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 160 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-06 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 155 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-security-06 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (c): it asks for 2 things and may ask for one; keep the one that changes the diagnosis (sentences 8 and 10).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-01 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 180 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-01 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 181 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-02 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 160 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-02 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 160 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the docs lookup that ran (say "I checked a documentation page").
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-02 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 153 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-03 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 175 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 3).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-03 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-04 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 165 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 4).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-04 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 153 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-05 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 162 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the docs lookup that ran (say "I checked a documentation page").
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-06 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 151 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-networking-06 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 158 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-01 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 6).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-01 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 174 words and the limit is 150; cut it to 120 words or fewer.
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 10).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-01 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 166 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-02 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 172 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it states what only a jamf, fleet read could show, and the lookup log holds no such read (sentence 5).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-02 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 165 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-03 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-03 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 163 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-04 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 166 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-04 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 163 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 1).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-04 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 160 words and the limit is 150; cut it to 120 words or fewer.
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 2).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-05 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 158 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-05 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 159 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-06 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the directory lookup that ran (say "I checked your account in the directory"); it does not name the jamf lookup that ran (say "I checked your computer in Jamf"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+- reply (other): it never says "you" to the asker.
+- it-note (f): the answer holds no it-note block; put both fenced blocks right before the closing aegis-desk block, asker-reply first and then it-note (in an Ask first answer, word the reply as a request with no question mark).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-infrastructure-06 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 155 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-01 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 162 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 5).
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 7).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-01 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it claims a dns check that did not run (the word "record" counts as one; leave that word out) (sentence 4).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-02 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 156 words and the limit is 150; cut it to 120 words or fewer.
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 1).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-02 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 177 words and the limit is 150; cut it to 120 words or fewer.
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-03 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 162 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it says the directory lookup could not be checked, and it ran (name it in another sentence) (sentence 3).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-03 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 172 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it says the directory lookup could not be checked, and it ran (name it in another sentence) (sentence 3).
+- reply (e): it gives a time that neither the asker nor the company setup gave; take it out (sentence 10).
+- reply (other): it has 5 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-04 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 161 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 6).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-04 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 152 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-05 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 167 words and the limit is 150; cut it to 120 words or fewer.
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 4); it says the jamf lookup could not be checked, and it ran (name it in another sentence) (sentence 7).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-05 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 171 words and the limit is 150; cut it to 120 words or fewer.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-06 turn 1
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it does not name the directory lookup that ran (say "I checked your account in the directory"); it does not name the jamf lookup that ran (say "I checked your computer in Jamf and did not find it there"); it does not name the fleet lookup that ran (say "I checked your computer in Fleet").
+- reply (other): a paragraph does not end as a full sentence (sentence 1).
+- it-note (f): the answer holds no it-note block; put both fenced blocks right before the closing aegis-desk block, asker-reply first and then it-note (in an Ask first answer, word the reply as a request with no question mark).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-06 turn 2
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 3).
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.
+
+== th-software-06 turn 3
+Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md) or the reply contract (docs/aegis/slack/reply-contract.md).
+- reply (a): it has 178 words and the limit is 150; cut it to 120 words or fewer.
+- reply (c): it asks for 2 things and may ask for one; keep the one that changes the diagnosis (sentences 4 and 11).
+- reply (d): it states what a lookup found, and that read found nothing (say it "did not find it there") (sentence 9).
+- reply (other): it has 4 paragraphs and the limit is 3.
+Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.
+A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.

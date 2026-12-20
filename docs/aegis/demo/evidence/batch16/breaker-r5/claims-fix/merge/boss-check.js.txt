@@ -1,0 +1,22 @@
+// boss check of breaker round 5 claims findings A and B: each sentence in a clean reply, under a jamf read that found nothing (JN) and one that found the Mac (JF)
+const path = require('path');
+const root = path.resolve(process.argv[2]);
+const { replyChecks } = require(path.join(root, 'apps/slack/src/contract.js'));
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on the floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const swap = (s) => GOOD.replace('I have not confirmed yet what made the job stick.', s);
+const ctx = (log) => ({ asked: ASKED, setup: '', log, guides: [], toolCalls: [] });
+const logs = { JN: [DIR, entry('jamf', { found: false })], JF: [DIR, entry('jamf', { found: true })] };
+for (const s of process.argv.slice(3)) for (const [name, log] of Object.entries(logs)) {
+  const r = replyChecks(swap(s), ctx(log));
+  const bad = Object.entries(r).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => `${k}: ${v.join(' / ')}`);
+  console.log(`${name} | ${bad.length ? 'REFUSED' : 'passes '} | ${s}${bad.length ? '\n       ' + bad.join('\n       ') : ''}`);
+}

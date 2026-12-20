@@ -65,9 +65,10 @@ test('the example cards of sections 2 and 6 and the batch 12d fixture keep every
   assertKeepsSlots(fs.readFileSync(path.join(__dirname, 'fixtures', 'batch12d', 'fix-card-slots.md'), 'utf8'), 'fix-card-slots.md');
 });
 
-// Wrong implementations: a slot made into a failing desk row or judged check (a card over one slot but within 150 words
-// must still pass); the 150-word threshold moved (a card of 151 words must still fail).
-test('a single slot over its budget fails nothing; a card over 150 words still fails the desk row and the judged check', () => {
+// Wrong implementations: a slot over its budget made to fail the 150-word desk row or the judged fix-card-fits check (a
+// card over one slot but within 150 words must still pass those two; since batch 13 the slot row of its own,
+// fix-card-slots, fails it); the 150-word threshold moved (a card of 151 words must still fail).
+test('a single slot over its budget does not fail the 150-word row or the judged check; a card over 150 words still fails both', () => {
   const card = fs.readFileSync(path.join(__dirname, 'fixtures', 'batch12d', 'fix-card-slots.md'), 'utf8');
   const longWrong = card.replace(/^\*\*What's wrong:\*\* .*$/m, "**What's wrong:** the front-desk label printer prints blank labels since its driver update, and the queue still shows each job as printed.");
   const c = answer.fixCard(longWrong);

@@ -1,0 +1,9 @@
+staged for commit "t1-docs" on worktree-agent-afa9f66b87844939d at parent b3f9ebcd:
+M	docs/aegis/answer-format.md
+M	scripts/aegis-chat.js
+M	scripts/ask-aegis.js
+M	scripts/demo/README.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

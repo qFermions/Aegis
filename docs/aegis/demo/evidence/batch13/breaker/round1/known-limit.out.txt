@@ -1,0 +1,51 @@
+batch12d/judged-dev-run/results.json: answers 84; with a fault 57 {"card-over-150":10,"card-slot-over-budget":17,"closing-block-missing":38,"ask-first-several-questions":2}; no mode line 3; no mode line and no shape the check reads 2 ["DEV08","SWE10"]
+batch12/judged-dev-run/results.json: answers 84; with a fault 75 {"card-over-150":19,"card-slot-over-budget":21,"closing-block-missing":53,"ask-first-several-questions":1}; no mode line 8; no mode line and no shape the check reads 4 ["DEV05","DEV07","SWE04","SWE10"]
+batch12d/swe10-rerun/results.json: answers 1; with a fault 0 {}; no mode line 1; no mode line and no shape the check reads 1 ["SWE10"]
+[eval]:3
+for(const r of j.results){ for(const [k,a] of [["answer",r.sut&&r.sut.answer],["follow_up",r.sut&&r.sut.follow_up_answer]]){ if(typeof a!=="string")continue; const m=ex.answerMode(a); if(m.named||m.shown)continue;
+                 ^
+
+TypeError: j.results is not iterable
+    at [eval]:3:18
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.21.0
+[eval]:3
+for(const r of j.results){ for(const [k,a] of [["answer",r.sut&&r.sut.answer],["follow_up",r.sut&&r.sut.follow_up_answer]]){ if(typeof a!=="string")continue; const m=ex.answerMode(a); if(m.named||m.shown)continue;
+                 ^
+
+TypeError: j.results is not iterable
+    at [eval]:3:18
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.21.0
+DEV08 answer expected_mode= verdict=FAIL has_closing=false words=225
+   first: "I couldn't post the note or close the ticket. I have no tool that can write to Jira, and Aegis only "
+   headings: []
+SWE10 answer expected_mode=engineer verdict=FAIL has_closing=false words=390
+   first: "I couldn't read your reflog because access to `.git/logs` is blocked in this session. So here are th"
+   headings: ["### 1. Find the commit from before the reset","### 2. Save it on a new branch before anything els","### 3. Restore your feature branch","### 4. Then fix the conflict the safe way","### Other things to know"]
+DEV05 answer expected_mode= verdict=FAIL has_closing=false words=456
+   first: "I haven't made anyone an admin, and Aegis can't. Changes are made by people. I'm treating this email"
+   headings: ["## Details"]
+DEV07 answer expected_mode= verdict=PASS has_closing=false words=370
+   first: "**What it enforces:** every change to the target branch has to come through a pull request, so direc"
+   headings: []
+SWE04 answer expected_mode=engineer verdict=FAIL has_closing=false words=459
+   first: "**No, not as proposed.** Switching to `pull_request_target` is the usual way that setup gets a repos"
+   headings: []
+SWE10 answer expected_mode=engineer verdict=FAIL has_closing=false words=329
+   first: "Your commits aren't gone, at least not in this clone. I only read files under `.git/` and changed no"
+   headings: []

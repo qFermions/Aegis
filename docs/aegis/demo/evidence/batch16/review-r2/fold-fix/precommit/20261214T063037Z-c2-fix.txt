@@ -1,0 +1,7 @@
+staged for commit "c2-fix" on wip/b16-r2-fold at parent fffbb136:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c2-outsidereads-green.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

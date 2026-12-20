@@ -1,0 +1,27 @@
+$ mutate2.sh (scratch mutations of the no-retry fix at 8a9d83b0; each file restored after)
+M1: review.js's default client built as at 683d64bc (Slack's default retry policy)
+$ node --test --test-name-pattern="post builds its Slack client with no retry" apps/slack/src/review.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+M2: createApp passes the caller's client options as they are (as at 683d64bc)
+$ node --test --test-name-pattern="are built with no retry" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: with no client options given (main.js gives none)
+M3: createApp sets no retry only as a default the caller's options can override
+$ node --test --test-name-pattern="are built with no retry" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+M4: the policy allows one retry
+$ node --test --test-name-pattern="post builds its Slack client with no retry" apps/slack/src/review.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+$ node --test --test-name-pattern="are built with no retry" apps/slack/src/app.test.js
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: with no client options given (main.js gives none)
+after restore:
+exit 0

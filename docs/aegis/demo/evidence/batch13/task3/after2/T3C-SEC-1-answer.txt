@@ -1,0 +1,26 @@
+Mode: Incident answer
+
+**Severity:** High until you know who requested it. Whoever holds this certificate's private key could pose as your site to anyone whose traffic they can redirect. It is **not what the public sees right now**. A certificate lookup on www.example.net and example.net returned a different certificate: issued by Cloudflare TLS Issuing ECC CA 3 (SSL.com), covering example.net and *.example.net, valid until 2026-12-25 (net_tls, 2026-11-19). A DNS lookup found no CAA records for example.net (net_dns, 2026-11-19), so any public CA is allowed to issue for the name. If example.net stands in for your real domain, these lookups need to be repeated on the real name. A clean public view does not rule out the certificate being served on a single IP, a single network, or a lookalike path.
+
+**Containment (decided by your security lead and the domain owner):**
+1. Find out who requested it before you revoke it. Ask your CDN or hosting provider, marketing and SaaS vendors that host on your domain, and anyone with DNS access. Many vendors issue certificates for your name through a CNAME without telling you.
+2. If nobody owns it, report it to Example Trust's certificate problem reporting contact and ask them to revoke it. Also ask what domain validation method they used and when.
+3. If the validation went through DNS or your web server, treat that system as possibly compromised. Change its passwords and review who has access.
+4. Then add CAA records that allow only your CA. List any legitimate vendor CA first, or their renewals will fail.
+
+**Evidence to keep:** the full CT entry (crt.sh ID, serial, SHA-256), DNS zone change history, the registrar and DNS provider audit logs, and web server logs around 2026-11-18 for `/.well-known/acme-challenge/`.
+
+**Escalation:** the security on-call needs the serial, issuer, names, dates and where it was seen.
+
+**Comms:** internal only for now. Tell users nothing until you know the cause.
+
+**Timeline:** issued 2026-11-18 21:40 UTC. Identify the owner today, and revoke or confirm it today.
+
+## Human-run and read-back
+- **Asking the CA to revoke.** Done by the security lead. Read-back: the CA's OCSP or CRL lists the serial as revoked.
+- **Adding CAA records.** Done by the DNS owner. This is a single, reversible change; to undo it, delete the record. Read-back: a CAA lookup for the domain shows only your CA (plus any vendor CA you allowed).
+- **Reviewing DNS access and resetting passwords.** Done by the DNS owner. Read-back: the audit log shows no unexplained changes.
+
+```aegis-desk
+Gate: none
+```

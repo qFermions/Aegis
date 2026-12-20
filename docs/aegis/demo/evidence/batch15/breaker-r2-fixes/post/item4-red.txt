@@ -1,0 +1,36 @@
+$ cd apps/slack && node --test src/review.test.js (at 8a9d83b0 plus this commit's review.test.js)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.67725ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (9.672541ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (6.111042ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (4.458084ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (4.675292ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (123.82275ms)
+✖ a post that fails with a bare value names that value, never undefined (1.36375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.125417
+
+✖ failing tests:
+
+test at src/review.test.js:225:1
+✖ a post that fails with a bare value names that value, never undefined (1.36375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the post failed \(socket hang up\)/. Input:
+  
+  'review: the post failed (undefined) and may have reached Slack, so the draft is held: look in thread 1700000000.000100 of C0HELPA. If the reply is there, do not post it again. If it is not, run review clear 20261213T212317911Z-a0d3fee0 --by <name>, then post again\n'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:231:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: the post failed (undefined) and may have reached Slack, so the draft is held: look in thread 1700000000.000100 of C0HELPA. If the reply is there, do not post it again. If it is not, run review clear 20261213T212317911Z-a0d3fee0 --by <name>, then post again\n',
+    expected: /the post failed \(socket hang up\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit 1

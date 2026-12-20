@@ -1,0 +1,150 @@
+# K7c wrong implementations, each applied by wrong_k7c.py to the fixed contract.js and claims.js, run, then restored from a copy of the fix and checked with cmp. The diff stat in each header counts the fix against HEAD (f51056b7) with the wrong change on top.
+# (a) the 200-character bound without the condition that the object ended inside it; (b) lazy iteration alone, the object read to the sentence's end; (c) a cut window that exempts nothing; (d) claims.js joined-lines membership by Array.includes; (e) contract.js joined-lines membership by Array.includes (no row: expected to pass, and it does)
+
+applied a
+# wrong (a):  2 files changed, 18 insertions(+), 10 deletions(-); load averages: 4.39 2.42 2.23
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7c' apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (979.28125ms)
+✖ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (92.85675ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1034.184292
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:558:1
+✖ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (92.85675ms)
+  AssertionError [ERR_ASSERTION]: []
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:561:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+# restored (a): both files match the fixed copy
+
+applied c
+# wrong (c):  2 files changed, 18 insertions(+), 10 deletions(-); load averages: 4.39 2.42 2.23
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7c' apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (821.730167ms)
+✖ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (60.378666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 862.41425
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:558:1
+✖ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (60.378666ms)
+  AssertionError [ERR_ASSERTION]: Jamf shows that it did not find your Mac under your name, so the next step is to enroll it from the Self Service app and so the next step is to enroll it from the Self Service app and so the next step is to enroll it from the Self Service app and check again.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "Jamf shows that it did not find your Mac under your name, so the next step is to enroll it from the "'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:564:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "Jamf shows that it did not find your Mac under your name, so the next step is to enroll it from the "' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+# restored (c): both files match the fixed copy
+
+applied e
+# wrong (e):  2 files changed, 17 insertions(+), 9 deletions(-); load averages: 4.39 2.42 2.23
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7c' apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (895.282708ms)
+✔ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (57.683083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 932.974875
+exit 0
+# restored (e): both files match the fixed copy
+
+applied d
+# wrong (d):  1 file changed, 17 insertions(+), 9 deletions(-); load averages: 4.39 2.42 2.23
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7c' apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+✖ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (67729.932167ms)
+✔ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (73.921625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67771.958125
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:360:1
+✖ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (67729.932167ms)
+  AssertionError [ERR_ASSERTION]: 100,000 distinct lines: 65991 ms of CPU (limit 6000); ' could not find it' x15000: 187 ms of CPU (limit 3000); ' not found' x30000: 165 ms of CPU (limit 3000)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:370:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+# restored (d): both files match the fixed copy
+
+applied b
+# wrong (b):  2 files changed, 17 insertions(+), 9 deletions(-); load averages: 4.62 3.00 2.47
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7c' apps/slack/src/claims.test.js apps/slack/src/contract.test.js
+✖ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (79345.474958ms)
+✔ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (53.470333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79392.131292
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:360:1
+✖ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (79345.474958ms)
+  AssertionError [ERR_ASSERTION]: 100,000 distinct lines: 450 ms of CPU (limit 6000); ' could not find it' x15000: 35139 ms of CPU (limit 3000); ' not found' x30000: 41578 ms of CPU (limit 3000)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:370:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+# restored (b): both files match the fixed copy
+

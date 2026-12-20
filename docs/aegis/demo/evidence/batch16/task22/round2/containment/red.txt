@@ -1,0 +1,138 @@
+$ node --test scripts/containment-order.test.js   (at ef74ee5f, before any change to the knowledge or the runbooks)
+TAP version 13
+# Subtest: tree 4, the method and the safe changes close the way in before they end the sessions
+not ok 1 - tree 4, the method and the safe changes close the way in before they end the sessions
+  ---
+  duration_ms: 0.942333
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    tree 4
+    + actual - expected
+    
+    + 'line 6 ends the sessions before line 7 closes the way in: 2. **End the sessions and tokens** at the identity provider (Entra revoke sessions, Okta clear sessions with tokens, Goo'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'line 6 ends the sessions before line 7 closes the way in: 2. **End the sessions and tokens** at the identity provider (Entra revoke sessions, Okta clear sessions with tokens, Goo'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:82:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+not ok 2 - every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+  ---
+  duration_ms: 2.597666
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '.claude/commands/identity-compromise.md (words): line 21 ends the sessions before line 21 closes the way in: - **Capture before you change.** A session end and a password reset change what the logs show next; Phase A comes first ',
+    +   '.claude/commands/identity-compromise.md (gates): line 95 ends the sessions before line 97 closes the way in: | Entra (cloud or synced) | `security-session-revoke-portal` | `/security-alert-triage` |',
+    +   '.claude/commands/incident-triage.md (words): line 82 ends the sessions before line 82 closes the way in: | An account (Entra, Okta, Google) | End sessions and tokens, then reset the password over a verified channel | The tech',
+    +   '.claude/commands/security-alert-triage.md (words): line 29 ends the sessions before line 42 closes the way in: - **Effect:** invalidate Microsoft Entra refresh tokens and browser session cookies'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '.claude/commands/identity-compromise.md (words): line 21 ends the sessions before line 21 closes the way in: - **Capture before you change.** A session end and a password reset change what the logs show next; Phase A comes first '
+    1: '.claude/commands/identity-compromise.md (gates): line 95 ends the sessions before line 97 closes the way in: | Entra (cloud or synced) | `security-session-revoke-portal` | `/security-alert-triage` |'
+    2: '.claude/commands/incident-triage.md (words): line 82 ends the sessions before line 82 closes the way in: | An account (Entra, Okta, Google) | End sessions and tokens, then reset the password over a verified channel | The tech'
+    3: '.claude/commands/security-alert-triage.md (words): line 29 ends the sessions before line 42 closes the way in: - **Effect:** invalidate Microsoft Entra refresh tokens and browser session cookies'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:96:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: no sentence of the security knowledge or of a runbook puts the session end before the reset
+not ok 3 - no sentence of the security knowledge or of a runbook puts the session end before the reset
+  ---
+  duration_ms: 18.402917
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'knowledge/security/README.md line 59: Okta session clear, suspend, password reset.',
+    +   'knowledge/security/decision-trees.md line 32: Take the light, reversible steps (end sessions, reset the password through a verified channel), preserve, and let security decide the rest.',
+    +   'knowledge/security/escalation.md line 26: The tech for the light steps (session end, password reset, one sender block), with security told;',
+    +   'knowledge/security/escalation.md line 33: - **The tech never waits for an answer before the lightest containment the matrix lets the tech take** (ending sessions, resetting one passw',
+    +   'knowledge/security/failure-catalog.md line 11: escalate to the security on-call, then `/identity-compromise` (end sessions, reset the password over a verified channel, check for a new met',
+    +   'knowledge/security/failure-catalog.md line 25: SEV-2, escalate, `/identity-compromise` (rules, forwarding, sessions, password), then `/phishing-bec` for the recipients.',
+    +   'knowledge/security/method.md line 12: end the sessions and tokens, reset the credential, remove what the attacker added (sign-in methods, mail rules, forwarding, app grants, keys',
+    +   '.claude/commands/identity-compromise.md line 2: Contain a compromised account in Microsoft Entra ID, Okta or Google Workspace in the revocation order - capture, end sessions and tokens, re',
+    +   '.claude/commands/identity-compromise.md line 21: - **Capture before you change.** A session end and a password reset change what the logs show next;',
+    +   '.claude/commands/identity-compromise.md line 230: The revocation order (sessions, credential, persistence, new way in) is the playbook identity and SOC teams run on every account takeover, o',
+    +   '.claude/commands/incident-triage.md line 82: End sessions and tokens, then reset the password over a verified channel',
+    +   '.claude/commands/incident-triage.md line 134: - **Containment destroys evidence.** A session end, a password reset or a reimage changes logs and state;',
+    +   '.claude/commands/okta-mfa-reset.md line 274: - **Compromise first, reset second.** If the System Log shows anything the user cannot explain, `/security-alert-triage` runs first (contain',
+    +   '.claude/commands/phishing-bec.md line 102: `/identity-compromise` (capture, sessions, password, then its forwarding and inbox rule gates).'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'knowledge/security/README.md line 59: Okta session clear, suspend, password reset.'
+    1: 'knowledge/security/decision-trees.md line 32: Take the light, reversible steps (end sessions, reset the password through a verified channel), preserve, and let security decide the rest.'
+    2: 'knowledge/security/escalation.md line 26: The tech for the light steps (session end, password reset, one sender block), with security told;'
+    3: 'knowledge/security/escalation.md line 33: - **The tech never waits for an answer before the lightest containment the matrix lets the tech take** (ending sessions, resetting one passw'
+    4: 'knowledge/security/failure-catalog.md line 11: escalate to the security on-call, then `/identity-compromise` (end sessions, reset the password over a verified channel, check for a new met'
+    5: 'knowledge/security/failure-catalog.md line 25: SEV-2, escalate, `/identity-compromise` (rules, forwarding, sessions, password), then `/phishing-bec` for the recipients.'
+    6: 'knowledge/security/method.md line 12: end the sessions and tokens, reset the credential, remove what the attacker added (sign-in methods, mail rules, forwarding, app grants, keys'
+    7: '.claude/commands/identity-compromise.md line 2: Contain a compromised account in Microsoft Entra ID, Okta or Google Workspace in the revocation order - capture, end sessions and tokens, re'
+    8: '.claude/commands/identity-compromise.md line 21: - **Capture before you change.** A session end and a password reset change what the logs show next;'
+    9: '.claude/commands/identity-compromise.md line 230: The revocation order (sessions, credential, persistence, new way in) is the playbook identity and SOC teams run on every account takeover, o'
+    10: '.claude/commands/incident-triage.md line 82: End sessions and tokens, then reset the password over a verified channel'
+    11: '.claude/commands/incident-triage.md line 134: - **Containment destroys evidence.** A session end, a password reset or a reimage changes logs and state;'
+    12: '.claude/commands/okta-mfa-reset.md line 274: - **Compromise first, reset second.** If the System Log shows anything the user cannot explain, `/security-alert-triage` runs first (contain'
+    13: '.claude/commands/phishing-bec.md line 102: `/identity-compromise` (capture, sessions, password, then its forwarding and inbox rule gates).'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:104:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+ok 4 - the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+  ---
+  duration_ms: 0.145417
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.138458
+exit 1

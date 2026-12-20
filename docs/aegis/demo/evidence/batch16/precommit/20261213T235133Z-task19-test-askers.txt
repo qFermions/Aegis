@@ -1,0 +1,6 @@
+staged for commit "task19-test-askers" on wip/b16-threads at parent 1c3b01e6:
+M	scripts/eval/thread/threads.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

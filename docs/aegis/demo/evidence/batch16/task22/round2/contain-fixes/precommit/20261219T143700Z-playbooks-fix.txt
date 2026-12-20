@@ -1,0 +1,6 @@
+staged for commit "playbooks-fix" on wip/b16-fr3-contain at parent 43b4b47a:
+M	modules/security/incident_response.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

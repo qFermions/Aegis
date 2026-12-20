@@ -1,0 +1,143 @@
+# item 1: the pinned deny list test (backends.test.js, changed, uncommitted, on parent ddf40016), from this linked worktree and from a plain checkout copy, then under five mutations of backends.js
+# bash pin-check.sh <worktree> <scratch>/aegis-plain  (the script is copied at the end of this file)
+plain copy: .git is a folder, backends.test.js same as the worktree's: yes
+worktree: .git is a file; backends.js uncommitted changes before mutating: none
+worktree deny rules from sutArgs: 114
+plain deny rules from sutArgs: 25
+
+## as committed plus the new test: TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (24.908041ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+## as committed plus the new test: TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (8.9135ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+## M1 an old rule gone (checks.md dropped from READ_DENIED): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (7.11775ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (7.11775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+## M1 an old rule gone (checks.md dropped from READ_DENIED): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (1.8185ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (1.8185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+## M2 a rule neither part accounts for (a stray Read(//stray/**)): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (7.230958ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (7.230958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+## M2 a rule neither part accounts for (a stray Read(//stray/**)): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (1.77675ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (1.77675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+## M3 the main checkout's rules missing (the block never runs): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (4.621666ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (4.621666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+## M3 the main checkout's rules missing (the block never runs): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (13.414667ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+## M4 <main>/.claude/worktrees/** added as it stands (denies the worktree itself): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (4.907542ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (4.907542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+## M4 <main>/.claude/worktrees/** added as it stands (denies the worktree itself): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (9.488375ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+## M5 a main checkout rule listed twice (no dedupe): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the linked worktree)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (8.426375ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (8.426375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+## M5 a main checkout rule listed twice (no dedupe): TMPDIR=/private/tmp node --test --test-name-pattern the read limits scripts/eval/judged/backends.test.js  (in the plain checkout copy)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (10.145708ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+after the mutations, backends.js uncommitted changes: none
+
+# ---- pin-check.sh ----
+#!/usr/bin/env bash
+# pin-check.sh <worktree> <plain copy folder>: runs the pinned deny list test from the linked worktree and from a plain
+# checkout copy (tracked files of the worktree's working tree, git init), then under five mutations of backends.js, each
+# undone right after (git checkout in the worktree, a fresh copy of the file in the plain copy).
+set -u
+wt="$1"; plain="$2"
+test_cmd=(node --test --test-name-pattern 'the read limits' scripts/eval/judged/backends.test.js)
+run() { # <label> <folder>
+  echo "## $1: TMPDIR=/private/tmp ${test_cmd[*]}  (in the $3)"
+  ( cd "$2" && TMPDIR=/private/tmp "${test_cmd[@]}" 2>&1 | grep -E '^(ℹ (tests|pass|fail)|✔|✖ the read)|AssertionError' | head -6 )
+}
+mutate() { # <folder> <node expression that edits s>
+  ( cd "$1" && node -e '
+const fs = require("node:fs"); const f = "scripts/eval/judged/backends.js"; let s = fs.readFileSync(f, "utf8"); const before = s;
+'"$2"'
+if (s === before) { console.error("mutation did not apply"); process.exit(9); } fs.writeFileSync(f, s);' )
+}
+restore() { ( cd "$wt" && git checkout -q -- scripts/eval/judged/backends.js ) && cp "$wt/scripts/eval/judged/backends.js" "$plain/scripts/eval/judged/backends.js"; }
+
+rm -rf "$plain" && mkdir -p "$plain"
+( cd "$wt" && git ls-files -z | xargs -0 tar -cf - ) | ( cd "$plain" && tar -xf - )
+( cd "$plain" && git init -q && echo "plain copy: .git is a $( [ -d .git ] && echo folder || echo file ), backends.test.js same as the worktree's: $(cmp -s scripts/eval/judged/backends.test.js "$wt/scripts/eval/judged/backends.test.js" && echo yes || echo no)" )
+( cd "$wt" && echo "worktree: .git is a $( [ -d .git ] && echo folder || echo file ); backends.js uncommitted changes before mutating: $(git diff --quiet -- scripts/eval/judged/backends.js && echo none || echo SOME)" )
+for where in "worktree:$wt" "plain:$plain"; do
+  dir="${where#*:}"; name="${where%%:*}"
+  ( cd "$dir" && echo "$name deny rules from sutArgs: $(node -e 'const b=require("./scripts/eval/judged/backends.js"); const a=b.sutArgs({prompt:"P"}); console.log(JSON.parse(a[a.indexOf("--settings")+1]).permissions.deny.length)')" )
+done
+echo
+run "as committed plus the new test" "$wt" "linked worktree"
+run "as committed plus the new test" "$plain" "plain checkout copy"
+declare -a labels=(
+  "M1 an old rule gone (checks.md dropped from READ_DENIED)"
+  "M2 a rule neither part accounts for (a stray Read(//stray/**))"
+  "M3 the main checkout's rules missing (the block never runs)"
+  "M4 <main>/.claude/worktrees/** added as it stands (denies the worktree itself)"
+  "M5 a main checkout rule listed twice (no dedupe)"
+)
+declare -a edits=(
+  's = s.replace("'"'"'progress.md'"'"', '"'"'checks.md'"'"', ", "'"'"'progress.md'"'"', ");'
+  's = s.replace("rules.push('"'"'Read(//proc)'"'"', '"'"'Read(//proc/**)'"'"');", "rules.push('"'"'Read(//proc)'"'"', '"'"'Read(//proc/**)'"'"', '"'"'Read(//stray/**)'"'"');");'
+  's = s.replace("if (dirs.length === 3 && ", "if (false && dirs.length === 3 && ");'
+  's = s.replace("if (!holdsRepo(area)) {", "if (true) {");'
+  's = s.replace("const add = (rule) => { if (!rules.includes(rule)) rules.push(rule); };", "const add = (rule) => { rules.push(rule); };");'
+)
+for i in "${!labels[@]}"; do
+  echo
+  mutate "$wt" "${edits[$i]}" && mutate "$plain" "${edits[$i]}" || { echo "mutation $i did not apply"; restore; exit 1; }
+  run "${labels[$i]}" "$wt" "linked worktree"
+  run "${labels[$i]}" "$plain" "plain checkout copy"
+  restore
+done
+echo
+( cd "$wt" && echo "after the mutations, backends.js uncommitted changes: $(git diff --quiet -- scripts/eval/judged/backends.js && echo none || echo SOME)" )

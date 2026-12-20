@@ -1,0 +1,75 @@
+$ node --test --test-name-pattern CR2-9 scripts/eval/judged/report.test.js scripts/eval/judged/shape-loop.test.js
+✖ CR2-9: the shape lines count the answers cut after a send, the answers with no hook, and the turns costed from the stream (1.310833ms)
+✖ CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so (55.097083ms)
+✖ CR2-9: the judged runner says on stderr which case ran with no shape hook (70.300917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.81725
+
+✖ failing tests:
+
+test at scripts/eval/judged/report.test.js:244:1
+✖ CR2-9: the shape lines count the answers cut after a send, the answers with no hook, and the turns costed from the stream (1.310833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   count: 2,
+  -   ids: [
+  -     'C1',
+  -     'C2 (follow-up)'
+  -   ]
+  - }
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { count: 2, ids: [ 'C1', 'C2 (follow-up)' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:281:1
+✖ CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so (55.097083ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:283:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /error_max_turns/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:301:1
+✖ CR2-9: the judged runner says on stderr which case ran with no shape hook (70.300917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:316:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

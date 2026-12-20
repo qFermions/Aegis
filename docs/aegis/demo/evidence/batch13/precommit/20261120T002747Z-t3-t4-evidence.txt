@@ -1,0 +1,24 @@
+staged for commit "t3-t4-evidence" on worktree-agent-adad7ba5845ca538a at parent 307c9298:
+A	docs/aegis/demo/evidence/batch13/task3/README.md
+A	docs/aegis/demo/evidence/batch13/task3/after3-report.md
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3B-SWE-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3B-SWE-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3C-INF-1-answer.txt
+A	docs/aegis/demo/evidence/batch13/task3/after3/T3C-INF-1-tool-audit.jsonl
+A	docs/aegis/demo/evidence/batch13/task4/README.md
+A	docs/aegis/demo/evidence/batch13/task4/examples-vs-cases.txt
+A	docs/aegis/demo/evidence/batch13/task4/final-test-run.txt
+A	docs/aegis/demo/evidence/batch13/task4/grouping.md
+A	docs/aegis/demo/evidence/batch13/task4/missed-must.txt
+A	docs/aegis/demo/evidence/batch13/task4/words-added.md
+A	docs/aegis/demo/evidence/batch13/tools/examples-vs-cases.js
+A	docs/aegis/demo/evidence/batch13/tools/group-missed.js
+M	docs/aegis/demo/evidence/batch13/tools/lookup-report.js
+A	docs/aegis/demo/evidence/batch13/tools/missed-must.js
+M	docs/aegis/demo/evidence/batch13/tools/run-lookup-tickets.js
+A	docs/aegis/demo/evidence/batch13/tools/save-test-run.sh
+A	docs/aegis/demo/evidence/batch13/tools/words-added.sh
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,29 @@
+$ env TMPDIR=<tmp> node --test --test-name-pattern CR3-12 scripts/eval/judged/shape-wall.test.js
+✖ CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check (1.981917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.939042
+
+✖ failing tests:
+
+test at scripts/eval/judged/shape-wall.test.js:224:1
+✖ CR3-12: with a TMPDIR that names a folder, a state folder under the system temporary folder fails the check (1.981917ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:229:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /elsewhere: under the system temporary folder/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

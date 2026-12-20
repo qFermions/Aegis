@@ -1,0 +1,29 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:**
+- Your job log has one error that matters: **HTTP 500**. A 500 means the server that answered the clone request failed. It is not a credentials or permissions problem: those return 401, 403 or 404. "Exit code 128" is just git's general failure code, and it follows from the 500.
+- It started at 10:00, it hits every repository, and nobody changed the workflows. That points to something shared by all repositories, not to one workflow.
+- GitHub's status page responded to two lookups: `status.json` and `incidents/unresolved.json`, both HTTP 200 (net_http, 2026-11-20 00:22 UTC). That only shows the page is up. The tool returns no page text, so I could not see whether an incident is listed. Someone needs to open it and read it.
+- No Aegis runbook covers this, so the steps below are reasoning, not a known fix.
+
+**Hypotheses** (most likely first):
+1. **A GitHub outage affecting Git operations or Actions.** Test: open githubstatus.com and look at the "Git Operations" and "Actions" components and any incident that started around 10:00. Then run `git clone` on one affected repository from a laptop outside your runners. Does it fail for every repository and every runner? Do other GitHub pages load?
+2. **A proxy or firewall between your self-hosted runners and GitHub is returning the 500.** This only applies if you use self-hosted runners. Test: run the same workflow on a GitHub-hosted runner (`runs-on: ubuntu-latest`). Also check whether the self-hosted runners have `HTTPS_PROXY` set, and read the proxy's log for 10:00.
+3. **Your own GitHub Enterprise Server (if you have one) is failing.** Then this is on your side, and the outage is your server, not github.com. Test: check whether the clone URL in the log is github.com or your own hostname. If it is yours, read the server's health and its disk space.
+
+**Recommendation:** Don't change the workflows. They didn't cause this, and editing them adds a second thing to undo.
+- If the status page shows an incident: wait until it is resolved, then use "Re-run failed jobs" on the runs that failed.
+- If GitHub-hosted runners work but self-hosted runners fail: hand it to whoever owns the proxy or firewall, with the time (10:00), the runner hosts and the 500 response.
+
+**Blast radius:** I'm not advising any change yet. Re-running a job only repeats that job. Stop and check before re-running any workflow that deploys or publishes, so you don't release twice.
+
+**Verify:** a re-run gets past the checkout step and logs the commit it checked out.
+
+**Ask next:** Is this github.com or your own GitHub Enterprise Server, and are the failing jobs on GitHub-hosted or self-hosted runners?
+
+## Human-run and read-back
+- No change is advised yet, so nothing is run and nothing is read back.
+
+```aegis-desk
+Gate: none
+```

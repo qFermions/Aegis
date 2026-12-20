@@ -1,0 +1,45 @@
+$ node docs/aegis/demo/evidence/batch13/breaker/tools/forms-table.js
+| closing heading form | before F1 | after F1 | |
+|---|---|---|---|
+| `## Human-run and read-back` | accepted | accepted | same |
+| `### Human-run and read-back` | accepted | accepted | same |
+| `# Human-run and read-back` | accepted | accepted | same |
+| `## **Human-run and read-back**` | accepted | accepted | same |
+| `## Human-run and read-back:` | accepted | accepted | same |
+| `## **Human-run and read-back:**` | accepted | accepted | same |
+| `## **Human-run and read-back**:` | accepted | accepted | same |
+| `##Human-run and read-back` | accepted | accepted | same |
+| `  ## Human-run and read-back  ` | accepted | accepted | same |
+| `## human-run and read-back` | accepted | accepted | same |
+| `## Human-run and read-back ** **` | accepted | accepted | same |
+| `####### Human-run and read-back` | refused | refused | same |
+| `## Human-run and read-back::` | refused | refused | same |
+| `## Human-run and read-back :*:` | refused | refused | same |
+| `## Human-run and read-back (none)` | refused | refused | same |
+| `**Human-run and read-back**` | refused | refused | same |
+| `## Human run and read back` | refused | refused | same |
+| `## Human-run and read-back.` | refused | refused | same |
+
+| mode line form | before F1 | after F1 | |
+|---|---|---|---|
+| `Mode: Fix card` | accepted | accepted | same |
+| `Mode: Engineer answer` | accepted | accepted | same |
+| `Mode: Incident answer` | accepted | accepted | same |
+| `Mode: Ask first` | accepted | accepted | same |
+| `**Mode: Fix card**` | accepted | accepted | same |
+| `**Mode:** Fix card` | accepted | accepted | same |
+| `Mode: **Fix card**` | accepted | accepted | same |
+| `Mode: Fix card.` | accepted | accepted | same |
+| `Mode: **Fix card**.` | accepted | accepted | same |
+| `> Mode: Ask first` | accepted | accepted | same |
+| `mode: fix card` | accepted | accepted | same |
+| `Mode:Fix card` | accepted | accepted | same |
+| `Mode: Fix card  ` | accepted | accepted | same |
+| `Mode: Fix card..` | refused | refused | same |
+| `Mode: Fix card *` | refused | refused | same |
+| `Mode: Fix card (helpdesk)` | refused | refused | same |
+| `## Mode: Engineer answer` | refused | refused | same |
+| `Mode: Engineer answer (networking)` | refused | refused | same |
+| `Mode: Fix  card` | refused | refused | same |
+| `Mode - Fix card` | refused | refused | same |
+exit 0

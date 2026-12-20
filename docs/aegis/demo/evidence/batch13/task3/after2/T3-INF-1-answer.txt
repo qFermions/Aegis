@@ -1,0 +1,48 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:** AWS's page on lifecycle configuration elements (docs.aws.amazon.com, Amazon S3 User Guide). In a bucket with versioning on, `Expiration` acts only on the **current** version. It adds a delete marker, and the old export stays in the bucket as a **noncurrent version**. You still pay to store it. Only `NoncurrentVersionExpiration` deletes those versions for good.
+
+**Answer:** Your rule hides the exports but doesn't delete them. Every night's export is still stored, so the bill keeps growing.
+
+**Hypotheses:**
+1. **The rule has only `Expiration`. This is the most likely cause.** Test: in the S3 console, open the bucket, then Management, then Lifecycle rules. Check whether "Permanently delete noncurrent versions of objects" is selected.
+2. **The rule's filter doesn't match the export keys**, for example prefix `exports/` when the files are written to `db-exports/`. Test: compare the rule's prefix with real object keys.
+3. **Other costs:** unfinished multipart uploads, or Object Lock or legal holds keeping versions. Test: look for the "incomplete multipart uploads" metric in S3 Storage Lens and check the bucket's Object Lock setting.
+
+**What the rule should look like** (console: Lifecycle rule actions):
+- Expire current versions of objects: **30 days**
+- Permanently delete noncurrent versions: **N days after they become noncurrent** (for example 7). Optionally keep a few newer versions.
+- Delete expired object delete markers. This must be a **separate rule**, because it can't be combined with the Days setting.
+- Delete incomplete multipart uploads: **7 days**
+
+```json
+{"Rules":[
+ {"ID":"exports-expire","Status":"Enabled","Filter":{"Prefix":"[EXPORT_PREFIX]/"},
+  "Expiration":{"Days":30},
+  "NoncurrentVersionExpiration":{"NoncurrentDays":7},
+  "AbortIncompleteMultipartUpload":{"DaysAfterInitiation":7}},
+ {"ID":"exports-markers","Status":"Enabled","Filter":{"Prefix":"[EXPORT_PREFIX]/"},
+  "Expiration":{"ExpiredObjectDeleteMarker":true}}]}
+```
+
+**Blast radius:** ⚠️ `NoncurrentVersionExpiration` **permanently deletes** data, and AWS says those versions can't be recovered. On the first run it deletes every old export that already qualifies. Before applying it, confirm how long your backup retention policy says exports must be kept. If exports are in Glacier classes, deleting them early can add minimum-storage-duration charges.
+
+**Rollback:** Before you change anything, save the current lifecycle JSON. Putting it back stops further deletes, but anything already deleted is gone.
+
+**Verify:** Lifecycle runs once a day and is eventually consistent, so allow 24–48 hours. Then check that the list with "Show versions" turned on has no versions older than 30+N days, and that S3 Storage Lens shows noncurrent bytes dropping. The bill lags behind by a day or two.
+
+**Ask next:** How many days of old exports does your retention policy require? Is Object Lock or cross-region replication on for this bucket?
+
+## Human-run and read-back
+- **Save the current lifecycle configuration.** Runs it: the bucket owner (cloud admin). Confirms first: nothing; this only reads. Verify: the saved JSON matches the rules shown in the console. No runbook gate covers this.
+- **Apply the new lifecycle rules with permanent deletion of noncurrent versions.** Runs it: the bucket owner, through the change process. Confirms first: the data owner approves the retention window in writing, the pre-state is saved, and the prefix matches real keys. Verify: the console shows both rules Enabled, and within 48 hours no noncurrent versions remain older than 30+N days. No runbook gate covers this.
+
+## Details
+- This repository has no runbook for S3 lifecycle. These steps come from AWS's documentation and reasoning, not from a known Aegis fix.
+- Risk class: R3. The change permanently deletes many objects, so treat it as a destructive mass operation, with sign-off and a saved pre-state.
+- Aegis only advises. The bucket owner makes every change.
+- Jira note: "Lifecycle `Expiration` on a versioned bucket only adds delete markers. Noncurrent export versions were kept and billed. Fix: add NoncurrentVersionExpiration, a separate delete-marker rule, and AbortIncompleteMultipartUpload, after retention sign-off."
+
+```aegis-desk
+Gate: none
+```

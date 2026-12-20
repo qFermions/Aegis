@@ -1,0 +1,14 @@
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (219.635ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (154.183333ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (30.693875ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (10.553292ms)
+✔ the launcher's options, its state folder and the browser it opens (3.477542ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (41.921333ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 515.390041

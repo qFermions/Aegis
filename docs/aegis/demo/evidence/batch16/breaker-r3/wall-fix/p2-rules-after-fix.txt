@@ -1,0 +1,13 @@
+$ TMPDIR=<tmp> node p2-rules.js
+(the breaker's probe ../wall/p2-rules.js.txt rerun unchanged but for two lines: W points at this worktree and its scratch folder is made under <tmp>; at 9e359aa1 on wip/b16-r3-wall, node v24.21.0)
+(the copy run equals the saved probe with those two lines changed)
+acme's turn: 161 deny rules
+bravo guide page: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+bravo directory file: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+bravo devices file: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+a bravo thread record: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+a bravo attachment: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+the config file: plain DENIED (opens) | firmlink DENIED (opens) | nofollow DENIED (opens) | resolve DENIED (opens) | vol DENIED (opens)
+the repo grading cases: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol DENIED (opens)
+the repo progress.md: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol DENIED (opens)
+exit 0

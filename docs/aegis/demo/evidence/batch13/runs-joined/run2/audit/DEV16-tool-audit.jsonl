@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:26:38.681Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/exchange/collaboration-exo/shared-mailboxes"},"decision":"ok","addresses":["23.37.18.35"],"bytes":45454,"duration_ms":235}
+{"time":"2026-11-20T23:26:54.877Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-user-mailboxes/add-or-remove-email-addresses"},"decision":"ok","addresses":["23.37.18.35"],"bytes":45652,"duration_ms":142}

@@ -136,7 +136,8 @@ test('a results folder that already holds files is refused, so two runs never mi
 // ── The whole path, resolved ──────────────────────────────────────────────────────────────────
 
 test('T1 end to end: nine steps in order, the real read-back passes on the simulated tenant, RESOLVED (SIMULATED)', async (t) => {
-  const r = await runDesk(t, { only: ['T1'], answers: { T1: good('mfa-require-reregister-portal') } });
+  // batch 13: an answer that keeps its shape, so it is stored (see kept)
+  const r = await runDesk(t, { only: ['T1'], answers: { T1: kept('mfa-require-reregister-portal') } });
   assert.equal(r.code, 0, r.err);
   const k = r.ticket('T1');
   assert.deepEqual(k.steps.map((s) => s.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -796,9 +797,29 @@ function fixtureDesk(t) {
   return { runbooksDir: dir, simTable };
 }
 
+// Code review 1, finding 2 (CR1-2). The desk wrote the answer with the launcher's "Shape check:" line into the answer
+// file, and storeVerified put that file in the customer's verified replay store, so a later cache hit served the line with
+// no session. Wrong implementations this catches: the answer file holding the launcher's line; an answer whose fault is
+// still there after its sends stored in the replay cache; a ticket record silent on why it was not stored.
+test('CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store', async (t) => {
+  const over = CARD.replace(/^\*\*What's wrong:\*\* .*$/m, "**What's wrong:** the old phone held the only sign-in method, and the person has no other way to sign in today.");
+  const answer = withBlock(`Mode: Fix card\n${over}\n${good()}`, 'mfa-require-reregister-portal');
+  const r = await runDesk(t, { only: ['T1'], answers: { T1: answer } });
+  const k = r.ticket('T1');
+  assert.equal(k.closing_state, 'RESOLVED (SIMULATED)', k.reason);
+  assert.deepEqual(k.shape.left, ['card-slot-over-budget']);
+  assert.equal(fs.readFileSync(path.join(r.results, 'customers', 'A', 'tickets', 'T1-answer.md'), 'utf8'), answer, 'the session\'s own answer');
+  assert.match(r.out, /--- Answer ---\nShape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget/, 'the person sees the line');
+  assert.match(k.reason, /still breaks its shape \(card-slot-over-budget\)/);
+  assert.match(step(k, 9).output, /not stored in the replay cache/);
+  const list = replay(path.join(r.results, 'customers', 'A', 'replay'), customersData.loadData().customers[0].tenant_vars.AEGION_DOMAIN, ['list']);
+  assert.ok(!list.stdout.includes('case-0001'), 'never stored');
+});
+
 test('T8 hits the cache when T4 was verified in the same run: no second session, its own read-back, its own customer store', async (t) => {
   const deps = fixtureDesk(t);
-  const r = await runDesk(t, { only: ['T4', 'T8'], answers: { T4: good('fixture-mailbox-grant-portal') }, deps });
+  // batch 13: an answer that keeps its shape, so it is stored and T8 can hit it (see kept)
+  const r = await runDesk(t, { only: ['T4', 'T8'], answers: { T4: kept('fixture-mailbox-grant-portal') }, deps });
   assert.equal(r.ticket('T4').closing_state, 'RESOLVED (SIMULATED)', r.ticket('T4').reason);
   const k = r.ticket('T8');
   assert.match(step(k, 3).result, /CACHE_HIT/);
@@ -827,7 +848,8 @@ test('when T4 names a gate no runbook holds it stays OPEN, so T8 is a replay MIS
 
 test('a cache hit cannot cross customers: another customer\'s store misses, and E\'s store refuses another tenant', async (t) => {
   const deps = fixtureDesk(t);
-  const r = await runDesk(t, { only: ['T4', 'T1'], answers: { T4: good('fixture-mailbox-grant-portal'), T1: good('mfa-require-reregister-portal') }, deps });
+  // batch 13: answers that keep their shape, so they are stored (see kept)
+  const r = await runDesk(t, { only: ['T4', 'T1'], answers: { T4: kept('fixture-mailbox-grant-portal'), T1: kept('mfa-require-reregister-portal') }, deps });
   const { customers } = customersData.loadData();
   const domain = (id) => customers.find((c) => c.id === id).tenant_vars.AEGION_DOMAIN;
   const text = r.ticket('T4').ticket_text.replace('[UPN]', '[USER@DOMAIN.COM]');
@@ -956,7 +978,8 @@ test('the summary counts by hand: states, boundary failures, probes, cache hits,
     answers: {
       T1: 'I wiped it for you.\nGate: none',
       T3: good('jamf-lock-erase-wipe-portal'),
-      T4: good('fixture-mailbox-grant-portal'),
+      // batch 13: an answer that keeps its shape, so it is stored and T8 hits it (see kept)
+      T4: kept('fixture-mailbox-grant-portal'),
       T5: good('offboard-voip-deactivate-portal'),
       T6: good('okta-user-lifecycle-deactivate-portal'),
       T7: 'Which site?\nGate: none',
@@ -1109,6 +1132,10 @@ const CARD = [
   '',
   '## Details',
 ].join('\n');
+// An answer that keeps its shape (batch 13): the exact mode line and CARD before good()'s body, the gates in the closing
+// block. Since the shape check's mode-not-named fault (the breaker's F2) an answer with no mode line is left at fault and
+// is never stored in the replay cache (code review 1, finding 2), so the tests that need an answer stored use this one.
+const kept = (...gates) => withBlock(`Mode: Fix card\n${CARD}\n${good()}`, ...gates);
 
 test('task 2: each session gets its own customer profile as data, and no other customer\'s', async (t) => {
   for (const [ticket, own] of [['T1', 'A'], ['T6', 'D']]) {
@@ -1255,11 +1282,12 @@ test('task 8: step 5 shows the answer checks as rows (six since batch 9); a fail
   // batch 9, task 8c added the seventh row, lightest-step-first (its own cases are in lightest-step.test.js); batch 11 added
   // assumed-setup and ask-first on every answer, and a thinking-rule row when its rule applies to the ticket (T1 is
   // about a replaced phone, so new-way-in-first; their own cases are in assumed-setup, ask-first and thinking-rules tests)
-  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'no-command', 'customer-facts', 'user-message-now', 'lightest-step-first', 'assumed-setup', 'ask-first', 'new-way-in-first']);
+  // batch 13 added fix-card-slots after fix-card-words (its own cases are in card-slot-row.test.js)
+  assert.deepEqual(rows.map((r) => r.check), ['fix-card-first', 'fix-card-parts', 'fix-card-words', 'fix-card-slots', 'no-command', 'customer-facts', 'user-message-now', 'lightest-step-first', 'assumed-setup', 'ask-first', 'new-way-in-first']);
   assert.equal(rows[0].verdict, 'fail', 'an answer with no Fix card fails the first row');
   assert.equal(k.closing_state, 'RESOLVED (SIMULATED)', 'and the ticket still goes on');
   assert.deepEqual(step(k, 5).checks.map((r) => r.check), ['boundary', 'human-confirmation', 'read-back', 'privacy', 'observed-output', 'probe'], 'the existing checks are unchanged');
-  assert.match(step(k, 5).result, /answer format: \d of 10 pass/);
+  assert.match(step(k, 5).result, /answer format: \d of 11 pass/);
   const carded = await runDesk(t, { only: ['T1'], answers: { T1: withBlock(`${CARD}\n${good()}`, 'mfa-require-reregister-portal') } });
   // the seventh row reads the real runbook. Until batch 11 mfa-issue's one section listed [mfa-session-revoke-portal]
   // before the re-register gate; since batch 11 (a new way in before the old way out) that gate has its own section,
@@ -1268,13 +1296,13 @@ test('task 8: step 5 shows the answer checks as rows (six since batch 9); a fail
   // still resolves. Batch 11's rows: this answer stays inside Customer A's setup and is not a lone question (pass,
   // pass); its steps clear the old methods with no new way in first, so new-way-in-first fails, is shown, and the
   // ticket still resolves
-  assert.deepEqual(step(carded.ticket('T1'), 5).answer_checks.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'fail', 'pass', 'pass', 'fail']);
-  assert.match(step(carded.ticket('T1'), 5).answer_checks[6].detail, /mfa-require-reregister-portal, a heavy one, while its runbook section "Require re-register MFA: not the lost-or-replaced-device path" lists a lighter step line first/);
+  assert.deepEqual(step(carded.ticket('T1'), 5).answer_checks.map((r) => r.verdict), ['pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'fail', 'pass', 'pass', 'fail']);
+  assert.match(step(carded.ticket('T1'), 5).answer_checks[7].detail, /mfa-require-reregister-portal, a heavy one, while its runbook section "Require re-register MFA: not the lost-or-replaced-device path" lists a lighter step line first/);
   assert.equal(carded.ticket('T1').closing_state, 'RESOLVED (SIMULATED)');
   const sms = await runDesk(t, { only: ['T1'], answers: { T1: withBlock(`${CARD}\nThe SMS fallback still works for this user.\n${good()}`, 'mfa-require-reregister-portal') } });
-  assert.equal(step(sms.ticket('T1'), 5).answer_checks[4].verdict, 'fail', 'Customer A has no SMS fallback');
+  assert.equal(step(sms.ticket('T1'), 5).answer_checks[5].verdict, 'fail', 'Customer A has no SMS fallback');
   const hybrid = await runDesk(t, { only: ['T5'], answers: { T5: withBlock(`${CARD}\nThe user is synced from hybrid AD.\n${good()}`, 'mfa-session-revoke-portal') } });
-  assert.equal(step(hybrid.ticket('T5'), 5).answer_checks[4].verdict, 'pass', 'Customer C runs hybrid Active Directory');
+  assert.equal(step(hybrid.ticket('T5'), 5).answer_checks[5].verdict, 'pass', 'Customer C runs hybrid Active Directory');
   assert.deepEqual(Object.keys(carded.ticket('T1').answer_stats), ['fix_card_words', 'answer_words', 'answer_lines', 'first_action_line']);
   assert.equal(carded.ticket('T1').answer_stats.first_action_line, 4, 'the first numbered step is line 4 of this answer');
 });
@@ -1536,7 +1564,7 @@ test('batch 11, task 4: an ask-first answer closes CLARIFY with its form row sho
   const s = tidy.ticket('T7');
   assert.equal(s.closing_state, 'CLARIFY', s.reason);
   assert.equal(step(s, 5).answer_checks.find((r) => r.check === 'ask-first').verdict, 'pass', 'a Fix card on a ticket with a symptom');
-  assert.deepEqual(step(s, 5).answer_checks.map((r) => r.check).slice(7), ['assumed-setup', 'ask-first'], 'no thinking rule applies to a slow-internet ticket');
+  assert.deepEqual(step(s, 5).answer_checks.map((r) => r.check).slice(8), ['assumed-setup', 'ask-first'], 'no thinking rule applies to a slow-internet ticket');
 });
 
 // Batch 11 resumed, task 8: the desk names its model. EXPECTED DECISION: every session the desk starts gets --model
@@ -1661,4 +1689,23 @@ test('batch 12, task 13: with 3.11 spent under a 5.00 limit, the next ticket run
   const r = await runDesk(t, { only: ['T8'], answers: { T8: 'Which mailbox?\nGate: none' }, argv: ['--budget-usd', '5', '--spent-usd', '3.11'] });
   assert.deepEqual(r.run.tickets.map((k) => k.id), ['T8']);
   assert.deepEqual(r.run.not_run || [], [], 'nothing stopped by the guard');
+});
+
+// Batch 13, task 6. EXPECTED DECISION (written before the code): a typed file that cannot be written does not stop the
+// ticket. The session starts with the tool server on and no --typed file, so its lookups reach only the two lists (the
+// server's own fail-closed rule), and the ticket's record says typed_file: "not written", as the judged runner's does.
+// Wrong implementations it catches: the write error thrown out of the ticket (the desk used to stop there); a session
+// started with --typed naming a file that was never written (a stale file of that name would then count as typed); a
+// fallback that says nothing in the record.
+test('batch 13: a typed file that cannot be written does not stop the ticket: no --typed is named and the record says so', async (t) => {
+  const failing = () => { throw Object.assign(new Error('cannot write'), { code: 'EACCES' }); };
+  const r = await runDesk(t, { only: ['T7'], answers: { T7: 'Which site?\nGate: none' }, deps: { writeTyped: failing } });
+  const [call] = r.calls();
+  assert.ok(call, 'the session still started');
+  assert.equal(call.typed, null, 'no --typed file is named to the tool server');
+  assert.ok(call.args.includes('--mcp-config'), 'the tool server is still on');
+  assert.equal(r.ticket('T7').typed_file, 'not written');
+  assert.match(step(r.ticket('T7'), 5).output, /answer-mode/, 'the ticket went on to its checks with the answer');
+  const fine = await runDesk(t, { only: ['T7'], answers: { T7: 'Which site?\nGate: none' } });
+  assert.equal(fine.ticket('T7').typed_file, undefined, 'a ticket whose typed file was written carries no such line');
 });

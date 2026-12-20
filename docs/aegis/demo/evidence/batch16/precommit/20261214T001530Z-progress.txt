@@ -1,0 +1,6 @@
+staged for commit "progress" on feat/batch13-answer-shape at parent 811036d2:
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

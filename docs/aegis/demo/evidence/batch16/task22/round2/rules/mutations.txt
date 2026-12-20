@@ -1,0 +1,94 @@
+Each wrong implementation put into a throwaway copy of the change, one at a time, and the tests that fail on it.
+
+== nothing changed
+ℹ pass 98
+ℹ fail 0
+== line: the short sentence also when a read failed
+✖ CL1: two Jamf records for one serial are a read that could not be used, never a device not found (0.474291ms)
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.162875ms)
+✖ CL3: a serial the directory lists twice is one device, read once (1.002708ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.271042ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.181208ms)
+   ℹ fail 5
+== line: the short sentence also when the directory lists no device
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (32.217292ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.276042ms)
+   ℹ fail 2
+== line: never the short sentence (round 1's line)
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.164667ms)
+✖ CL3: a serial the directory lists twice is one device, read once (0.990667ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.004209ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.165166ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.159458ms)
+   ℹ fail 5
+== line: the short sentence only when every read found its record
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.143375ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.816ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.190208ms)
+   ℹ fail 3
+== line: I checked, the directory first
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.097958ms)
+✖ CL3: a serial the directory lists twice is one device, read once (0.7645ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (31.395209ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.146542ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (1.176875ms)
+   ℹ fail 5
+== line: a set-up system left unnamed
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.126833ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (38.696083ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.201709ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (0.941667ms)
+   ℹ fail 4
+== line: kinds joined by how many devices, where a read failed
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.437ms)
+   ℹ fail 1
+== request: only the asker's own account
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.264167ms)
+   ℹ fail 1
+== request: the sessions ended before the way in is closed
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.43475ms)
+   ℹ fail 1
+== request: no since when
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.273875ms)
+   ℹ fail 1
+== request: a check that compares nothing
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (44.663291ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.27575ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (14.395666ms)
+   ℹ fail 3
+== request: no window
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (44.585708ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.326917ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (12.81375ms)
+   ℹ fail 3
+== request: IT will check is enough
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.273167ms)
+   ℹ fail 1
+== request: a closing note that does not close
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.357ms)
+   ℹ fail 1
+== request: a product's behaviour beyond the page
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (44.664208ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.302292ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (14.0075ms)
+   ℹ fail 3
+== request: the fix waits for an answer too (round 1)
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (44.428084ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.272666ms)
+✖ task 7: every row names a line that exists and holds its quoted key words (14.09925ms)
+   ℹ fail 3
+== framing: nothing said of the note with nothing to go on
+✖ task 22, round 2: with nothing to go on, one short question, and a note with no cause and no change until it is answered (0.668709ms)
+   ℹ fail 1
+== contract: the one question is a list
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.484333ms)
+   ℹ fail 1
+== contract: the one question's note guesses a cause
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.237958ms)
+   ℹ fail 1
+== contract: the one question's note proposes a change
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.169791ms)
+   ℹ fail 1
+== register: a source line one off
+✖ task 22, round 2: every line a Slack row names as its source, in its why cell, holds the quoted words (6.876333ms)
+   ℹ fail 1

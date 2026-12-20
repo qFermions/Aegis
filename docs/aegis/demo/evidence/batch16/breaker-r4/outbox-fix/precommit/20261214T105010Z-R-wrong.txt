@@ -1,0 +1,9 @@
+staged for commit "R-wrong" on wip/b16-r4-outbox at parent e67a3ca4:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/R-wrong-check-not-take.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/R-wrong-cut-no-way-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/R-wrong-no-unlock.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/R-wrong-unlock-before-write.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

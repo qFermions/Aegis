@@ -1,0 +1,100 @@
+R red: the new R tests on top of 4e7de94b, before the R fix (outbox.js personChange checks the lock and does not take it). The three R tests fail; the rest pass. Raw control characters in the output are written as <U+XXXX>.
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js
+✔ list and show: the draft with its reply, note, lookup log, problems and history (3.520208ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (3.100417ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (4.132416ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (5.397417ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (6.065625ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (100.3615ms)
+✔ a post that fails with a bare value names that value, never undefined (1.175333ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (23.279125ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (3.297042ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (4.71575ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (6.0655ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (5.939083ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (6.151375ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (3.573542ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (3.25425ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (0.708583ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (1.053917ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (0.80675ms)
+✔ review approve names the problems on one line, with each control written visibly (0.732958ms)
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (43.835ms)
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (44.360791ms)
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (24.947291ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 19
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.593458
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:536:1
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (43.835ms)
+  AssertionError [ERR_ASSERTION]: edited 20261214T104711240Z-5b9a5954; it is a draft again and needs an approval
+  approved 20261214T104711240Z-5b9a5954 by tech-2, with these problems shown: reply: it has a list
+  
+  + actual - expected
+  
+    [
+  +   0,
+  +   0
+  -   1,
+  -   1
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:547:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 0 ],
+    expected: [ 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:562:1
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (44.360791ms)
+  AssertionError [ERR_ASSERTION]: edit: posted 20261214T104711284Z-f15503df: the reply in thread 1700000000.000100 of C0HELPA, the IT note in C0ITA
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:573:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:592:1
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (24.947291ms)
+  AssertionError [ERR_ASSERTION]: edited 20261214T104711328Z-20390104; it is a draft again and needs an approval
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:605:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+

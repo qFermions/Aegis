@@ -1,0 +1,11 @@
+staged for commit "docs-smoke-suites" on wip/b16-runner at parent ceb5e132:
+A	docs/aegis/demo/evidence/batch16/task20/dry-run.txt
+A	docs/aegis/demo/evidence/batch16/task20/smoke.txt
+A	docs/aegis/demo/evidence/batch16/task20/suites.txt
+A	scripts/eval/thread/README.md
+A	scripts/eval/thread/fixtures/smoke.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

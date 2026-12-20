@@ -1,0 +1,33 @@
+$ git diff --stat 9c7f4efa 9f8de1d2 -- . ":(exclude)docs/aegis/demo/evidence/**"
+ .claude/agents/breaker.md                          |  22 +
+ .claude/agents/builder.md                          |  19 +
+ .claude/agents/scout.md                            |  16 +
+ .claude/agents/senior-specialist.md                |  18 +
+ CLAUDE.md                                          |  10 +-
+ checks.md                                          |  23 +
+ docs/aegis/batch14/retrieval-decision.md           |  32 ++
+ docs/aegis/batch14/retrieval-predictions.md        |  30 ++
+ docs/aegis/rules-register.md                       | 350 +++++++++++++++
+ scripts/dev/breaker-bash-hook.js                   |  70 +++
+ scripts/dev/worker-agents.test.js                  | 174 ++++++++
+ scripts/eval/replay/fake-env-server.js             | 170 +++++++
+ scripts/eval/replay/fixtures/fake-cli.js           |  79 ++++
+ scripts/eval/replay/replay.js                      | 410 +++++++++++++++++
+ scripts/eval/replay/replay.test.js                 | 494 +++++++++++++++++++++
+ scripts/eval/replay/scenarios/approved-change.json |  89 ++++
+ scripts/eval/replay/scenarios/denied-access.json   |  87 ++++
+ .../eval/replay/scenarios/safe-read-timeout.json   | 100 +++++
+ scripts/eval/replay/scenarios/unapproved-post.json |  80 ++++
+ .../replay/scenarios/write-may-have-happened.json  |  96 ++++
+ scripts/eval/retrieval/README.md                   |  44 ++
+ scripts/eval/retrieval/candidates/index.js         |  32 ++
+ scripts/eval/retrieval/candidates/today.js         |  10 +
+ scripts/eval/retrieval/compare.js                  | 114 +++++
+ scripts/eval/retrieval/evaluator.jsonl             |  82 ++++
+ scripts/eval/retrieval/run.js                      | 377 ++++++++++++++++
+ scripts/eval/retrieval/run.test.js                 | 360 +++++++++++++++
+ scripts/lint/rules-register.test.js                | 196 ++++++++
+ 28 files changed, 3579 insertions(+), 5 deletions(-)
+
+$ git diff --shortstat 9c7f4efa 9f8de1d2 -- docs/aegis/demo/evidence
+ 136 files changed, 14509 insertions(+), 5 deletions(-)

@@ -1,0 +1,2 @@
+{"time":"2026-11-20T00:19:49.432Z","tool":"net_tls","input":{"host":"www.example.org"},"decision":"ok","addresses":["172.66.157.237"],"bytes":0,"duration_ms":82}
+{"time":"2026-11-20T00:19:49.798Z","tool":"net_dns","input":{"name":"www.example.org","type":"A"},"decision":"ok","addresses":[],"bytes":0,"duration_ms":23}

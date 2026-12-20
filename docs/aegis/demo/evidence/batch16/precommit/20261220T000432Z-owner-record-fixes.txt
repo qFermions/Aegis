@@ -1,0 +1,11 @@
+staged for commit "owner-record-fixes" on wip/b16-boss at parent 9a94137f:
+M	PROJECT_STATE.md
+M	checks.md
+M	docs/aegis/demo/evidence/batch16/breaker.md
+A	docs/aegis/demo/evidence/batch16/records/pr25-ci-at-9a94137f.txt
+M	docs/aegis/demo/evidence/batch16/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

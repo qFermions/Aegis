@@ -1,0 +1,6 @@
+staged for commit "softwrap-suites" on wip/b16-r4-outbox at parent 120785df:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

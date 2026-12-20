@@ -1,0 +1,18 @@
+worktree folders in .claude/worktrees: 61; listed by git: 57
+first turn of th-helpdesk-01: prompt 8154 bytes; --settings 32416 bytes; deny rules 388 (under the boot link 194, for the other worktrees 240)
+argument list: 37 arguments, 41342 bytes; environment 69 names, 2965 bytes
+one more worktree: 4 rules, 320.3 bytes of --settings with the boot link, 139.2 without
+--settings with no other worktree: 13196 bytes
+this Mac: one argument of 1044974 bytes starts, 1045038 does not (E2BIG)
+macOS: 3193 other worktrees with this prompt, 2843 with the largest prompt the app sends (120000)
+Linux (one argument at most 131071 bytes; the same path lengths): --settings now 14662 bytes, 6312 with no other worktree, 139.2 per worktree: 896 other worktrees
+Windows (a command line of at most 32766 characters): now 24154, of it the prompt 8213 and --settings 15145; with no other worktree 15564; 143.2 per worktree: 120 other worktrees
+building the rules holds the app's one thread 7.1 ms (median of 20)
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 468.021042

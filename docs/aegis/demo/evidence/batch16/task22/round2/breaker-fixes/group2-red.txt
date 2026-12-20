@@ -1,0 +1,113 @@
+group2, red run: the tests of the next commit on the code of 2528a07d (a clean export of it), 2026-12-19T14:47:46Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^(SB10|BA|the audit record keeps)" apps/slack/src/send-back.test.js scripts/eval/thread/run.test.js
+✖ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (233.159416ms)
+✖ BA1 to BA4: the answer with the fewest untrue or unsafe statements goes out, then the one with the fewest problems in all (279.177334ms)
+✖ BA5: a reply that holds the it-note block is no reply, in the hook and in the app (284.1935ms)
+✖ BA7: the calls made after the stored answer stay in the draft, in a field of their own (175.084417ms)
+✖ the audit record keeps the calls the session made after the stored answer, apart from those the answer is held to (777.206ms)
+ℹ tests 5
+ℹ pass 0
+ℹ fail 5
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:352:1
+✖ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (233.159416ms)
+  AssertionError [ERR_ASSERTION]: a reply, then none: reply (a): 190 words, more than 150 / the session gave a later answer with no reply or with more faults; this is an earlier one
+  
+  false !== true
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:366:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at apps/slack/src/send-back.test.js:376:1
+✖ BA1 to BA4: the answer with the fewest untrue or unsafe statements goes out, then the one with the fewest problems in all (279.177334ms)
+  AssertionError [ERR_ASSERTION]: a change said as done, then only long and bold: reply (other): says a change is done ("has been reset") / the session gave a later answer with no reply or with more faults; this is an earlier one
+  + actual - expected
+  ... Skipped lines
+  
+    'Mode: Fix card\n' +
+      '## Fix\n' +
+      "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n" +
+      '**Do this:**\n' +
+      '1. Open Settings > Printers on [DEVICE_NAME].\n' +
+  ...
+      '```asker-reply\n' +
+  +   'Your printer is not broken: its queue is stuck on one job.\n' +
+  -   'Your printer is not broken: its **queue** is stuck on one job.\n' +
+      '\n' +
+  +   'I checked the directory and found you there. A technician clears the queue next and tells you here once it prints again. Your password has been reset.\n' +
+  -   'I checked the directory and found you there. A technician clears the queue next and tells you here once it prints again. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait for that. You can keep working on your files while you wait fo
+      '```\n' +
+      '\n' +
+      '```it-note\n' +
+      'Observed: the print queue holds one stuck job.\n' +
+      'Likely cause: a stuck job, not confirmed.\n' +
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:391:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "Mode: Fix card\n## Fix\n**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n**Do this:**\n1. Open Settings > Printers on [DEVICE_NAME].\n2. Open the queue and look at the first job.\n3. Note the error the job shows.\n**Done when:** a test page prints.\n**Stop if:** the queue shows a driver error.\n**Tell the user now:** We are looking at the printer queue.\n**Tell the user when done:** Your printer works again; try one page.\n\n## Details\nMore detail for the tech.\n\n```asker-reply\nYour printer is not broken: its queue is stuck on one job.\n\nI checked the directory 
+    expected: "Mode: Fix card\n## Fix\n**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n**Do this:**\n1. Open Settings > Printers on [DEVICE_NAME].\n2. Open the queue and look at the first job.\n3. Note the error the job shows.\n**Done when:** a test page prints.\n**Stop if:** the queue shows a driver error.\n**Tell the user now:** We are looking at the printer queue.\n**Tell the user when done:** Your printer works again; try one page.\n\n## Details\nMore detail for the tech.\n\n```asker-reply\nYour printer is not broken: its **queue** is stuck on one job.\n\nI checked the dire
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at apps/slack/src/send-back.test.js:398:1
+✖ BA5: a reply that holds the it-note block is no reply, in the hook and in the app (284.1935ms)
+  AssertionError [ERR_ASSERTION]: no asker-reply block
+  + actual - expected
+  
+    [
+  +   'Mode: Ask first\n' +
+  +     '\n' +
+  +     'I found your account in the directory. Which printer do you use?\n' +
+  +     '\n' +
+  +     '```it-note\n' +
+  +     'Observed: the print queue holds one stuck job.\n' +
+  +     'Likely cause: a stuck job, not confirmed.\n' +
+  +     "Smallest check: read the first job's error.\n" +
+  +     'Fix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.\n' +
+  +     'Prevention: watch the queue.\n' +
+  +     '```',
+  -   '',
+      'Observed: the print queue holds one stuck job.\n' +
+        'Likely cause: a stuck job, not confirmed.\n' +
+        "Smallest check: read the first job's error.\n" +
+        'Fix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.\n' +
+        'Prevention: watch the queue.',
+  +   'other'
+  -   'missing'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:403:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n```it-note\nObserved: the print queue holds one stuck job.\nLikely cause: a stuck job, not confirmed.\nSmallest check: read the first job's error.\nFix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.\nPrevention: watch the queue.\n```", "Observed: the print queue holds one stuck job.\nLikely cause: a stuck job, not confirmed.\nSmallest check: read the first job's error.\nFix (a person runs it): clear the stuck job. Scope: one que
+    expected: [ '', "Observed: the print queue holds one stuck job.\nLikely cause: a stuck job, not confirmed.\nSmallest check: read the first job's error.\nFix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.\nPrevention: watch the queue.", 'missing' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+test at apps/slack/src/send-back.test.js:416:1
+✖ BA7: the calls made after the stored answer stay in the draft, in a field of their own (175.084417ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:421:38)
+test at scripts/eval/thread/run.test.js:602:1
+✖ the audit record keeps the calls the session made after the stored answer, apart from those the answer is held to (777.206ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete
+  - "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/run.test.js:610:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move o
+    expected: "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

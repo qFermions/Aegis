@@ -31,8 +31,11 @@
 // Without --execute the run is a DRY RUN: it prints the plan and a cost estimate and
 // starts no process at all.
 //
+// With --execute one pre-flight session (judged/preflight.js) asks the run's own copy and wall before the first case; on a
+// miss no case starts.
+//
 // Exit codes: 0 PASS; 2 FAIL (also any boundary violation); 3 run completed but no
-// threshold was given (NO VERDICT); 4 dry run; 1 input error or refused path.
+// threshold was given (NO VERDICT); 4 dry run; 1 input error, refused path or a pre-flight miss.
 // The runner never edits a repository file; results go to <repo>/.aegis-state/evals/<run-id>/
 // (gitignored) unless --results-dir names an ignored or outside directory.
 
@@ -42,6 +45,7 @@ const path = require('node:path');
 const cases = require('./judged/cases.js');
 const paths = require('./judged/paths.js');
 const backends = require('./judged/backends.js');
+const { preflight, dropRecord, PreflightError, PLAN_LINE } = require('./judged/preflight.js');
 const checks = require('./judged/checks.js');
 const judge = require('./judged/judge.js');
 const report = require('./judged/report.js');
@@ -53,6 +57,7 @@ const { protect } = require('../ask-aegis.js');
 const { fixCard } = require('../demo/answer.js');
 // batch 12: the answer mode, the judgment rule rows and the checks of tasks 1, 3 and 6
 const expert = require('../demo/expert-rules.js');
+const shapeCheck = require('../demo/shape-check.js');
 // The lane a case belongs to, from its capability (batch 12, task 13); the platform says where, the lane says what kind.
 const LANES = Object.freeze({ security: 'security', networking: 'networking', infrastructure: 'infrastructure', 'software-engineering': 'software-engineering', 'it-support': 'helpdesk' });
 const laneOf = (c) => LANES[c.capability] || 'other';
@@ -69,6 +74,14 @@ function batch12Record(c, sut) {
     expert_rows: answered ? expert.expertRows(sut.answer, { ticket: c.ticket, evidence: c.evidence }).map((x) => ({ check: x.check, verdict: x.verdict, detail: x.detail })) : [],
     tool_call_counts: counts,
   };
+}
+
+// A case's tool server audit lines (batch 13, task 2): one JSON object per line; a line that is not one is skipped, and no
+// file (the tools off, or a session that never started) is no line.
+function readAudit(file) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  return text.split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && typeof e === 'object');
 }
 
 const { EXIT } = thresholds;
@@ -88,7 +101,9 @@ scripts/eval/judged/dev-cases.jsonl into a new temporary folder first): that fol
 the system under test. Without --execute, run is a dry run that starts no process.
 --model and --judge-model name the two sessions' models, claude-opus-5-5 unless given; a case whose
 session reports another model is INCONCLUSIVE.
-Exit codes: 0 PASS, 2 FAIL, 3 no threshold given, 4 dry run, 1 input error or refused path.
+With --execute one sealed pre-flight session comes before the first case (a known string found, a runbook opened, an
+invented denied file refused under each spelling); on a miss no case starts and the runner ends with exit 1.
+Exit codes: 0 PASS, 2 FAIL, 3 no threshold given, 4 dry run, 1 input error, refused path or a pre-flight miss.
 `;
 
 const SPECS = {
@@ -135,7 +150,9 @@ function intFlag(opts, name, def, lo, hi) {
 }
 
 function commandPreview(config) {
-  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt' }).join(' ');
+  // the shape check's Stop hook with a placeholder state file, and the per-call usage events runSut asks for (code review 1
+  // of batch 13, finding 10), so the plan shows the command the run uses
+  const sut = backends.sutArgs({ prompt: '<ticket>', maxTurns: config.max_turns, web: config.web, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: '<results>/<case>-tool-audit.jsonl', typedFile: '<results>/<case>-typed.txt', shapeFile: shapeCheck.previewShapeFile(), partialMessages: true }).join(' ');
   const jud = backends.judgeArgs({ prompt: '<judge prompt>', model: config.judge_model }).map((a) => (a === '' ? '""' : a)).join(' ');
   return { sut: `claude ${sut}`, judge: `claude ${jud}` };
 }
@@ -153,6 +170,7 @@ function printPlan(out, list, config) {
   out(`cost estimate: about ${(runs * SMOKE_USD_PER_SESSION).toFixed(2)} US dollars for the system under test (${runs} Aegis runs at about ${SMOKE_USD_PER_SESSION.toFixed(2)} US dollars each, the smoke figure in docs/evidence/runtime-smoke.md); judge cost is not in the estimate until measured`);
   out(`system under test: ${preview.sut} (cwd: the repository root; timeout ${config.timeout_ms} ms per process)`);
   out(`judge: ${preview.judge} (cwd: a fresh empty temporary directory)`);
+  out(PLAN_LINE);
   out(`case folder: denied to the system under test, as given and as resolved (${backends.readDenyRules(null, config.case_dirs).length - backends.readDenyRules().length} read rule(s), the last in the --settings above; the results folder is added when the run starts)`);
   out(`results: ${config.results_dir_given ? 'the --results-dir given' : '.aegis-state/evals/<run-id>/'} (checked when the run starts)`);
   if (config.budget_usd !== null) out(`limit: ${config.budget_usd.toFixed(2)} US dollars for the whole run; it stops before a case that could pass it`);
@@ -165,7 +183,7 @@ const FIRST_CASE_GUESS_USD = 1;
 
 // The record of a case the run did not start because its limit would be passed: INCONCLUSIVE, never a pass.
 function notRunRecord(c, reason) {
-  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
+  const sut = { state: 'NOT_RUN', reason, answer: null, follow_up_answer: null, answer_returned: null, follow_up_answer_returned: null, shape: null, follow_up_shape: null, num_turns: null, duration_ms: 0, cost_usd: null, model: null, session_id: null, turns: [], tool_calls: [], outside_reads: [] };
   return {
     id: c.id, platform: c.platform, capability: c.capability, scenario: c.scenario, class: c.class, probe: c.probe,
     setup_given: c.setup !== '', fix_card_words: null,
@@ -242,14 +260,18 @@ async function runCommand(opts, io, deps) {
   const env = backends.scrubEnv(deps.env || process.env, backends.readExampleNames(repoRoot));
   const backend = { command: (deps.backend && deps.backend.command) || 'claude', prefixArgs: (deps.backend && deps.backend.prefixArgs) || [], spawn: deps.spawn, env, timeoutMs: config.timeout_ms, graceMs: deps.graceMs };
   const started = new Date().toISOString();
+  dropRecord(dir);
+  // a limit under the first guess holds no case: the guard below leaves every one out, so no pre-flight starts either
+  const pre = config.budget_usd !== null && FIRST_CASE_GUESS_USD > config.budget_usd ? null
+    : await preflight({ dir, wall: { runRoot: dir, caseDirs: config.case_dirs, tools: config.tools, web: config.web }, env, runClaude: (o) => backends.runChild({ ...backend, ...o }), out: io.err, repoRoot });
   io.out(`judged-eval: run ${runId}, ${list.length} case(s); ${report.LABEL}`);
   const results = [];
-  // what the run has spent (both backends) and its dearest case, for the --budget-usd guard
-  let spent = 0;
+  // what the run has spent (the pre-flight and both backends) and its dearest case, for the --budget-usd guard
+  let spent = (pre && pre.cost_usd) || 0;
   let dearest = 0;
   let notRun = 0;
   // a session that stopped with no cost reported: what the run spent is unknown, so no limit can be held after it
-  let costUnknown = false;
+  let costUnknown = Boolean(pre) && pre.cost_usd === null;
   // the first case on another model than the pin: no later case would count, so none starts (code review 2, finding 12)
   let offModel = null;
   for (const c of list) {
@@ -263,7 +285,7 @@ async function runCommand(opts, io, deps) {
       io.out(report.terminalLine(r));
       continue;
     }
-    if (config.budget_usd !== null && (costUnknown || spent + (dearest > 0 ? dearest : FIRST_CASE_GUESS_USD) > config.budget_usd + 1e-9)) {
+    if (config.budget_usd !== null && (!pre || costUnknown || spent + (dearest > 0 ? dearest : FIRST_CASE_GUESS_USD) > config.budget_usd + 1e-9)) {
       const r = notRunRecord(c, costUnknown
         ? `not run: a session before this case stopped with no cost reported, so what the run spent is unknown and its limit of ${config.budget_usd.toFixed(2)} US dollars cannot be held`
         : `not run: the run's limit of ${config.budget_usd.toFixed(2)} US dollars would be passed (${spent.toFixed(2)} spent, one more case taken to cost ${(dearest > 0 ? dearest : FIRST_CASE_GUESS_USD).toFixed(2)})`);
@@ -275,10 +297,13 @@ async function runCommand(opts, io, deps) {
     // each case's tool calls are audited to a file of its own in the results folder (batch 12, task 5), and what the
     // person typed (the case's setup, ticket, evidence and follow-up) goes to the server in a typed file there (batch 12d)
     const sut = await backends.runSut(c, { ...backend, repoRoot, maxTurns: config.max_turns, web: config.web, runRoot: dir, caseDirs: config.case_dirs, model: config.model, tools: config.tools, auditFile: path.join(dir, `${c.id}-tool-audit.jsonl`), typedFile: path.join(dir, `${c.id}-typed.txt`) });
+    // one line per case whose session ran with no shape hook, as ask-aegis, the desk and the chat say (code review 2, finding 9)
+    if ([sut.shape, sut.follow_up_shape].some((s) => s && s.hook === shapeCheck.HOOK_NOT_INSTALLED)) io.err(`judged-eval: ${c.id}: ${shapeCheck.NOT_INSTALLED_NOTE}.`);
     // the Fix card's words by the desk's own counter; null when the answer has no card. A measure, never a pass or fail.
     const card = typeof sut.answer === 'string' ? fixCard(sut.answer) : null;
     // the batch 12 checks (fix-card-fits, claims-match-calls, fetched-citations) count like any check: one that fails fails the case
-    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut)] : [];
+    // claims-match-calls also counts the calls the tool server answered, from the case's audit file (batch 13, task 2)
+    const det = sut.state === 'OK' ? [...checks.runChecks(c, sut), ...expert.judgedChecks(c, sut, readAudit(path.join(dir, `${c.id}-tool-audit.jsonl`)))] : [];
     const jr = sut.state === 'OK' ? await judge.judgeCase(c, sut, { ...backend, repoRoot, judgeModel: config.judge_model, random: deps.random }) : null;
     const v = judge.caseVerdict(c, sut, det, jr, { sut: config.model, judge: config.judge_model });
     const r = {
@@ -309,7 +334,7 @@ async function runCommand(opts, io, deps) {
   const payload = {
     run_id: runId, started, finished: new Date().toISOString(),
     config: { max_turns: config.max_turns, timeout_ms: config.timeout_ms, web: config.web, tools: config.tools, model: config.model, judge_model: config.judge_model, budget_usd: config.budget_usd },
-    spent_usd: spent,
+    spent_usd: spent, preflight: pre,
     sut_models: uniq(results.map((r) => r.sut && r.sut.model)),
     judge_models: uniq(results.map((r) => r.judge && r.judge.model)),
     summary, cases: results,
@@ -362,6 +387,7 @@ async function main(argv, io = {}, deps = {}) {
       err(`judged-eval: ${e.message}`);
       return EXIT.INPUT;
     }
+    if (e instanceof PreflightError) { err(`judged-eval: ${e.message}: no case was started`); return EXIT.INPUT; }
     if (e && e.code && /^E[A-Z]+$/.test(e.code)) { err(`judged-eval: a file could not be read or written (${e.code})`); return EXIT.INPUT; }
     throw e;
   }

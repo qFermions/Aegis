@@ -1,0 +1,67 @@
+mutation check: the security r1 test against the fixed hook and eight wrong implementations, each a copy in a scratch tree <scratch> (the repository is not changed): node <scratch>/run.js <repo> <scratch>/tree, which runs node --test --test-name-pattern="security r1" on a copy of scripts/dev/worker-agents.test.js beside each hook copy
+mutation: none (the fix as committed)
+  security r1 test: pass 1, fail 0, exit 0
+mutation: the base: test-reporter inside the .+ alternative
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=./scripts/replay/replay-demo.js
+    TMPDIR=tasks node --test --test-reporter=./scripts/replay/replay-demo.js
+    node --test --test-reporter=/tmp/x.js
+    node --test --test-reporter=scripts/x.test.js
+    node --test --test-reporter="./a.js"
+    node --test --test-reporter=@scope/pkg
+    node --test --test-reporter=spec/../../x.js
+    node --test --test-reporter=specx
+mutation: refuses only values starting ./
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=/tmp/x.js
+    node --test --test-reporter=scripts/x.test.js
+    node --test --test-reporter=@scope/pkg
+    node --test --test-reporter=spec/../../x.js
+    node --test --test-reporter=specx
+mutation: refuses only ./ and / values (a path check)
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=scripts/x.test.js
+    node --test --test-reporter=@scope/pkg
+    node --test --test-reporter=spec/../../x.js
+    node --test --test-reporter=specx
+mutation: built-ins or a TEST_FILE value
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=scripts/x.test.js
+mutation: built-in list without the closing anchor
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=spec/../../x.js
+    node --test --test-reporter=specx
+mutation: raw-text check for ./ or / before quotes come off, base FLAGS
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=scripts/x.test.js
+    node --test --test-reporter="./a.js"
+    node --test --test-reporter=@scope/pkg
+    node --test --test-reporter=spec/../../x.js
+    node --test --test-reporter=specx
+mutation: widened to --test-reporter-destination
+  security r1 test: pass 0, fail 1, exit 1
+  message: these reach node with a reporter it would import
+  listed:
+    node --test --test-reporter=spec --test-reporter-destination=/tmp/out scripts/dev/claim.test.js
+mutation: flag dropped altogether
+  security r1 test: pass 0, fail 1, exit 1
+  message: a built-in reporter is refused
+  listed:
+    node --test --test-reporter=spec scripts/dev/claim.test.js
+    node --test --test-reporter=tap scripts/dev/claim.test.js
+    node --test --test-reporter=dot scripts/dev/claim.test.js
+    node --test --test-reporter=junit scripts/dev/claim.test.js
+    node --test --test-reporter=lcov scripts/dev/claim.test.js
+exit 0

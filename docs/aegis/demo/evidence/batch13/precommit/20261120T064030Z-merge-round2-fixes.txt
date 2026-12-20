@@ -1,0 +1,56 @@
+staged for commit "merge-round2-fixes" on feat/batch13-answer-shape at parent 5947f593:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-1-f2-forms.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-1-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-1-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-cli-test-default-tmpdir.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-default.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-private-tmp.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-green-tmpdir-unset.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-2-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-verdict-changes-from-00e23bfd.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-3-verdict-changes-from-fbb757f0.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-4-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-4-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-9-green.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/cr2-9-red.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/compare.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/ladder-audit.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-ask-aegis.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-chat-cost.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/real-chat-plain-reply.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/final/test-run.txt
+A	docs/aegis/demo/evidence/batch13/code-review-2/tools/chat-reply-check.js
+A	docs/aegis/demo/evidence/batch13/code-review-2/tools/f2-forms.js
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062117Z-cr2-2-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062236Z-cr2-2-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062346Z-cr2-4-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062520Z-cr2-4-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062541Z-cr2-1-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062733Z-cr2-1-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062828Z-cr2-3-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062927Z-cr2-3-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T062951Z-cr2-3-verdicts.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T063134Z-cr2-9-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T063455Z-cr2-9-green.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T063641Z-cr2-final-tests.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261120T063839Z-cr2-real.txt
+M	scripts/ask-aegis.js
+M	scripts/demo/customer-desk.js
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-check.test.js
+M	scripts/demo/shape-hook.js
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/checks.js
+M	scripts/eval/judged/closing-reader.test.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/judged/report.test.js
+M	scripts/eval/judged/shape-loop.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,51 @@
+$ python3 docs/aegis/demo/evidence/batch13/task1/tools/chat-excerpt.py <scratch>/real/chat
+states: [
+ {
+  "seconds": 16.6,
+  "state": {
+   "key": "prompt:583ad699-656b-46ef-b331-3254968f092b",
+   "sends": 1,
+   "faults": [
+    [
+     "ask-first-several-questions"
+    ]
+   ],
+   "first_stop_at": 1795133507485
+  }
+ },
+ {
+  "seconds": 18.8,
+  "state": {
+   "key": "prompt:583ad699-656b-46ef-b331-3254968f092b",
+   "sends": 1,
+   "faults": [
+    [
+     "ask-first-several-questions"
+    ],
+    []
+   ],
+   "first_stop_at": 1795133507485
+  }
+ },
+ {
+  "seconds": 149.2,
+  "state": {
+   "key": "prompt:dad5e821-29c0-4a8d-903a-bbce4a043600",
+   "sends": 0,
+   "faults": [
+    []
+   ],
+   "first_stop_at": 1795133640121
+  }
+ }
+]
+[stop hook] Ran1stophook ⎿ Stop hook reported a problem Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - ask-first-several-questions: this Ask first answer has 2 question marks; it must be one question. Ask ex
+[stop hook] Ran1stophook ⎿ Stop hook reported a problem Aegis shape check, send 1 of 2: this answer breaks its own shape (doc/aegis/answer-format.md). - ask-first-several-quesions: this Ask first answer has 2 question marks; it must be on question. Ask exactly o
+[hook notice] Stop hook reported a problem Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md). - ask-first-several-questions: this Ask first answer has 2 question marks; it must be one question. Ask exactly one question
+[hook notice] stop hook problem · ctrl+o to see ✳35 ✽Frolicking…414 · thinking) ✻1thinking 0thinking ✶08 ✳522 ✢35thinking Isthisoneperson'sVPNontheirlaptoporphone,ortheconnectionbetween the twoffics? Alo, whedid it start, and dositdrop at a set time or semingly at random? 
+[hook notice] Stop hook reported a problem Aegis shape check, send 1 of 2: this answer breaks its own shape (doc/aegis/answer-format.md). - ask-first-several-quesions: this Ask first answer has 2 question marks; it must be on question. Ask exactly one question (one q
+[mode line] Mode: Ask first Assumedsetup:CiscoMerakiMXwithsite-to-siteVPNbetweenmainand [@Agion_SITE_2](nocompanyprofilegiven).Tellmewhatyourcompanyruns forabetteranswer. ⏺Ran1stophook ⎿ Stop hook reported a problem Aegis shape check, send 1 of 2: this answer br
+[mode line] Mode: Ask first Assumed setup: CiscoMerakiMXwithsite-to-siteVPNbetweenmainand [@Aegion_SITE_2](nocompanyprofilegiven).Tellmewhatyourcompanyruns for a better answer. Is this on peron'sVPNontheirlaptoporphone,ortheconnectionbetween thetwooffices,andwhendidthed
+[mode line] Mode: Ask first Assumed setup: Cisco Meraki MX with site-to-site VPN between main and [@Aegion_SITE_2] (no company profile given). Tell me what your company runs for a better answer. Is this one person'sVPNontheirlaptoporphone,ortheconnectionbetween thetwoof
+[cost] Estimated cost: $0.4618 Total duration (API):47s Total duration (wall):4m0s Totl code changes: 0 lines added, 0 lines removed Usage by model: claude-haiku-5-5: 1.2k input, 17ouput,0 cache read, 0 cache write ($0.0001) claud
+exit 0

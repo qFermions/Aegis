@@ -1,0 +1,65 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed; the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index cfd614a1..c8aa3946 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -57,15 +57,7 @@ function idsUp(p, what) {
+   while (!idOf(at) && path.dirname(at) !== at) at = path.dirname(at);
+   let real;
+   try { real = fs.realpathSync(at); } catch { return fail(`${what} has no real path, so the folders it sits in cannot be checked (a /.vol or /.resolve spelling): ${p}`); }
+-  const ids = new Set();
+-  for (const start of [path.resolve(p), real]) {
+-    for (let d = start; ; d = path.dirname(d)) {
+-      const id = idOf(d);
+-      if (id) ids.add(id);
+-      if (path.dirname(d) === d) break;
+-    }
+-  }
+-  return ids;
++  return new Set([idOf(p)].filter(Boolean));
+ }
+ 
+ function checkCustomer(c, i) {
+--- the run ---
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W1 apps/slack/src/config.test.js
+(at 8539f394 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the wrong implementation above applied)
+✖ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (64.561625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.936542
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:349:1
+✖ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (64.561625ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   "B's guides folder inside A's, by its firmlink spelling",
+  +   "a state folder inside A's guides folder by its firmlink spelling",
+  +   "A's directory file in a folder that is B's guides folder by its firmlink spelling",
+  +   "A's directory file a link to a file in B's guides folder by its firmlink spelling",
+  +   "the config file in B's guides by firmlink"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:380:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "B's guides folder inside A's, by its firmlink spelling", "a state folder inside A's guides folder by its firmlink spelling", "A's directory file in a folder that is B's guides folder by its firmlink spelling", "A's directory file a link to a file in B's guides folder by its firmlink spelling", "the config file in B's guides by firmlink" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte for byte: yes (git diff of apps/slack/src/config.js after restoring is empty)

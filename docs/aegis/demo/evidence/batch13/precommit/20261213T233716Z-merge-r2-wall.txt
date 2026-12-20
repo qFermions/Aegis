@@ -1,0 +1,26 @@
+staged for commit "merge-r2-wall" on feat/batch13-answer-shape at parent 24f1b4c3:
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/fixes.md
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/full-run-compare.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/o2-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/o2-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/time-protect.js
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/w1-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/w1-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/w1b-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker-r2-fixes/w1b-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T210703Z-r2w1-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T211031Z-r2w1-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T211426Z-r2o2-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T211620Z-r2o2-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T211913Z-r2w1b-red.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T211946Z-r2w1b-fix.txt
+A	docs/aegis/demo/evidence/batch13/precommit/20261213T233345Z-r2-fixes-md.txt
+M	scripts/ask-aegis.js
+M	scripts/ask-aegis.test.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/shape-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

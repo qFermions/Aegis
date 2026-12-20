@@ -1,0 +1,9 @@
+staged for commit "b2-wrong" on wip/b16-br2-wall at parent 94082bdf:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/b2-green-z.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/b2-wrong-given-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/b2-wrong-skip-inside-checkout.txt
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

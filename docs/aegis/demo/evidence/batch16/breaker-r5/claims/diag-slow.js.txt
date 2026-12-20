@@ -1,0 +1,20 @@
+'use strict';
+// diag-slow.js: which part of replyChecks spends the time on attempt 17's input (a run of non-letters), and how it grows.
+// Calls the parts directly (not replyChecks), at two sizes. usage: node diag-slow.js <root>
+const root = process.argv[2];
+const { formsOf, lookupClaimProblems } = require(`${root}/apps/slack/src/claims.js`);
+const { replyProblems } = require(`${root}/scripts/demo/senior-rules.js`);
+const { claimsWithoutCalls } = require(`${root}/scripts/demo/reading-claims.js`);
+const { checkObservedOutput } = require(`${root}/scripts/eval/judged/checks.js`);
+const cpu = (f) => { const t = process.cpuUsage(); f(); const c = process.cpuUsage(t); return Math.round((c.user + c.system) / 1000); };
+for (const n of [15000, 30000, 60000]) {
+  const s = '1,'.repeat(n) + '1.';
+  const parts = {
+    formsOf: cpu(() => formsOf(s)),
+    lookupClaimProblems: cpu(() => lookupClaimProblems(s, [])),
+    replyProblems: cpu(() => replyProblems(s, { ticket: '', setup: '', ids: null, toolCalls: [] })),
+    claimsWithoutCalls: cpu(() => claimsWithoutCalls(s, [])),
+    checkObservedOutput: cpu(() => checkObservedOutput(s, { evidence: '' })),
+  };
+  console.log(`${s.length} chars: ${JSON.stringify(parts)} ms cpu`);
+}

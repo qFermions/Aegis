@@ -1,0 +1,9 @@
+staged for commit "part4-code" on wip/b16-runner at parent dabca91f:
+A	docs/aegis/demo/evidence/batch16/task20/part4-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part4-mutations.txt
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

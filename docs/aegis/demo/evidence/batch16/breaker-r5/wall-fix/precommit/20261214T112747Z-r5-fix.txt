@@ -1,0 +1,7 @@
+staged for commit "r5-fix" on wip/b16-r4-wall at parent a0df715c:
+M	apps/slack/src/config.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

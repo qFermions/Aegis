@@ -1,0 +1,49 @@
+group5, red run: the tests of the next commit on the code of 757cbe69 (a clean export of it), 2026-12-19T14:55:08Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^breaker r7 RQ" apps/slack/src/contract.test.js
+✖ breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused (0.561458ms)
+✖ breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read (0.122083ms)
+✖ breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in (0.10475ms)
+ℹ tests 3
+ℹ pass 0
+ℹ fail 3
+✖ failing tests:
+test at apps/slack/src/contract.test.js:768:1
+✖ breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused (0.561458ms)
+  AssertionError [ERR_ASSERTION]: - Who picks this up and what they will do: the note's next concrete step, not "IT will check"; no invented time.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:771:10)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+test at apps/slack/src/contract.test.js:777:1
+✖ breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read (0.122083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /directory does not know the asker or could not be read/. Input:
+  
+  'To an asker the directory does not know, the reply says only what a visitor may do, nothing about settings or people; the note first asks IT to confirm who they are.'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:779:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'To an asker the directory does not know, the reply says only what a visitor may do, nothing about settings or people; the note first asks IT to confirm who they are.',
+    expected: /directory does not know the asker or could not be read/,
+    operator: 'match',
+    diff: 'simple'
+  }
+test at apps/slack/src/contract.test.js:784:1
+✖ breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in (0.10475ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /never (?:with )?a suspicious link, file or sign-in/. Input:
+  
+  '- Smallest check: the test that tells them apart (the same action by another person, on another device, network or place) or the measure that shows it.'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:785:189)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '- Smallest check: the test that tells them apart (the same action by another person, on another device, network or place) or the measure that shows it.',
+    expected: /never (?:with )?a suspicious link, file or sign-in/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -14,6 +14,9 @@
 // event outside the repository: ~/aegis-asks/<run id>/answer.md and result.json, and the session's init event as init.json,
 // which names the model it ran on. The session runs on backends.PINNED_MODEL (claude-opus-5-5) unless --model names
 // another, never on the settings file's default model (batch 11 resumed).
+// Batch 13: the session's Stop hook sends an answer that breaks its own shape back at most twice (docs/aegis/answer-format.md
+// section 12); a fault still there is named in the answer's first line, here and in answer.md, and shape.json beside it
+// records the sends.
 // With --reply-to asker (batch 11, task 6) the session also writes the reply to the person who asked
 // (docs/aegis/answer-format.md, section 8): stdout is only that reply, the whole tech answer is saved beside it
 // (answer.md and reply.md), and everything else this command says goes to stderr. The reply is text a person
@@ -33,6 +36,7 @@ const { fixCard, PARTS, deskBlock, MODE_LINE, withoutModeLine } = require('./dem
 const { askerReply, replyProblems, isAskFirst } = require('./demo/senior-rules.js');
 const { catalog } = require('./demo/catalog.js');
 const { writeTyped } = require('./mcp/aegis-tools/session.js');
+const shapeCheck = require('./demo/shape-check.js');
 
 const REPO_ROOT = paths.REPO_ROOT;
 // the desk's turns and time limit (scripts/demo/customer-desk.js, DESK_MAX_TURNS and DESK_SESSION_TIMEOUT_MS)
@@ -129,6 +133,10 @@ const EXTRA_SECRETS = [
 // intake masks (PHONE_LITERAL) except a bare run of ten digits with no sign before it, which in a ticket is an error
 // code or a time far more often (code review round 2, finding 8). shortcut: a bare ten-digit phone number stays.
 const BRACKET_TOKEN = /(\[[^\]\n]{1,80}\])/;
+// a local part and a domain whose pieces may each be a bracket token; dotted labels, so a sentence's last period stays.
+// The local part is at most 64 pieces (an address's own limit is 64 characters): unbounded, a long run with no "@" is
+// read again from every start, which took 14 s on a 120 000-character run (19 ms with the bound)
+const BRACKETED_ADDRESS = /((?:[A-Za-z0-9._%+#-]|\[[^\]\n]{1,80}\]){1,64})@((?:[A-Za-z0-9-]|\[[^\]\n]{1,80}\])+(?:\.(?:[A-Za-z0-9-]|\[[^\]\n]{1,80}\])+)*)/g;
 const PHONE = new RegExp(PHONE_LITERAL.source, 'g');
 const phoneOrCode = (m) => (/^\d{10}$/.test(m) ? m : '[PHONE_NUMBER]');
 function protect(text) {
@@ -148,7 +156,10 @@ function protect(text) {
   // never a real address
   const kept = (piece) => isCanonicalPlaceholder(piece) || /^\[[A-Za-z_]+@domain\.com\]$/i.test(piece);
   const out = t.split(BRACKET_TOKEN).map((piece, i) => (i % 2 && kept(piece) ? piece : mask(piece))).join('');
-  return { text: out };
+  // then on the joined text, an address with a bracketed piece ("[name]" before "@example.com", or a domain in brackets),
+  // which the split above never saw whole (the batch 15 breaker's R2-O2); an address with no bracket is one of the kept
+  // placeholders by now, and one with no dot in its domain ([UPN]@[@Aegion_DOMAIN]) is no address
+  return { text: out.replace(BRACKETED_ADDRESS, (m, local, domain) => (m.includes('[') && domain.includes('.') ? '[USER@DOMAIN.COM]' : m)) };
 }
 
 // The one line that asks a session for the reply to the person who asked (batch 11, task 6). It is this command's
@@ -170,9 +181,11 @@ function buildPrompt(ticket, setup, replyTo = null) {
 }
 
 // tools and auditFile: the read-only tool server (batch 12, task 5), on by default, its calls audited beside the answer;
-// typedFile (batch 12d): what the person typed, for the server's scope
-function askArgs(prompt, runRoot, maxUsd, model = null, { tools = true, auditFile = null, typedFile = null } = {}) {
-  return [...backends.sutArgs({ prompt, runRoot, maxTurns: MAX_TURNS, persist: false, model, tools, auditFile, typedFile }), '--max-budget-usd', maxUsd];
+// typedFile (batch 12d): what the person typed, for the server's scope; shapeFile (batch 13): the shape check's state file
+// resultsDir (batch 13): this ask's own folder, denied wherever it is, since it holds the typed file and the audit file
+// while the session runs
+function askArgs(prompt, runRoot, maxUsd, model = null, { tools = true, auditFile = null, typedFile = null, shapeFile = null, resultsDir = null } = {}) {
+  return [...backends.sutArgs({ prompt, runRoot, caseDirs: resultsDir ? [resultsDir] : [], maxTurns: MAX_TURNS, persist: false, model, tools, auditFile, typedFile, shapeFile }), '--max-budget-usd', maxUsd];
 }
 
 // The desk's session environment (scripts/demo/customer-desk.js sessionEnv, not exported there).
@@ -292,11 +305,29 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
     }
   }
   // Every saved ask is denied to the session, so one ask never reads another's answer (review round 1,
-  // finding 2). A --results-dir elsewhere is empty when the session starts.
-  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: askArgs(prompt, path.join(homeOf(env), ASKS_DIR), args.maxUsd, args.model, { tools: args.tools, auditFile: path.join(dir, 'tool-audit.jsonl'), typedFile }), cwd: REPO_ROOT, env: sessionEnv(env), spawn: deps.spawn, timeoutMs: deps.timeoutMs || TIMEOUT_MS, graceMs: deps.graceMs });
+  // finding 2). A --results-dir elsewhere is denied by its own rule (batch 13): it holds the typed file and the audit
+  // file. A folder under ~/aegis-asks, in both its forms, is covered by that folder's rule already.
+  const asksRoot = path.join(homeOf(env), ASKS_DIR);
+  const underAsks = [dir, paths.effectivePath(dir)].every((p) => [asksRoot, paths.effectivePath(asksRoot)].some((root) => paths.isInside(p, root)));
+  // The shape check (batch 13): the session's Stop hook sends a faulty answer back at most twice, counting in this state
+  // file; the answer that comes back is checked here again and any fault still in it is named in its first line.
+  const shapeFile = shapeCheck.newShapeFile();
+  if (!shapeFile) io.err(`ask-aegis: ${shapeCheck.NOT_INSTALLED_NOTE}.\n`);
+  const run = await backends.runChild({ command: backend.command, prefixArgs: backend.prefixArgs || [], args: askArgs(prompt, path.join(homeOf(env), ASKS_DIR), args.maxUsd, args.model, { tools: args.tools, auditFile: path.join(dir, 'tool-audit.jsonl'), typedFile, shapeFile, resultsDir: underAsks ? null : dir }), cwd: REPO_ROOT, env: sessionEnv(env), spawn: deps.spawn, timeoutMs: deps.timeoutMs || TIMEOUT_MS, graceMs: deps.graceMs });
+  const endedAt = Date.now();
   if (typedFile) try { fs.unlinkSync(typedFile); } catch { /* gone already */ }
   const stream = backends.parseStream(run.stdout);
   const turn = backends.summarizeTurn(stream, run);
+  let shaped = turn.state === 'OK' ? shapeCheck.finishAnswer({ file: shapeFile, answer: turn.answer, endedAt }) : null;
+  // a session cut after a send (past --max-turns, the time limit or the budget) still returns the last complete answer
+  // the hook read, with its fault named (code review 1, finding 6)
+  const recovered = turn.state === 'OK' ? null : shapeCheck.recoverTurn({ file: shapeFile, endedAt, reason: shapeCheck.cutReason(turn) });
+  if (recovered) {
+    io.err(`ask-aegis: the session stopped after a send-back (${shapeCheck.cutReason(turn)}); its last complete answer is returned.\n`);
+    Object.assign(turn, { state: 'OK', answer: recovered.answer });
+    shaped = { answer: recovered.answer_returned, shape: recovered.shape };
+  }
+  shapeCheck.dropShapeFile(shapeFile);
   if (turn.state !== 'OK') {
     const hint = /ENOENT/.test(turn.reason || '') ? ' Is Claude Code installed? Type claude once to install it and sign in.' : '';
     // the tool server opens its audit file when the session starts: an empty one goes with the folder; one that holds
@@ -316,16 +347,19 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
 
   const answerFile = path.join(dir, 'answer.md');
   try {
-    fs.writeFileSync(answerFile, turn.answer);
+    fs.writeFileSync(answerFile, shaped.answer);
     fs.writeFileSync(path.join(dir, 'result.json'), `${JSON.stringify(stream.result, null, 2)}\n`);
     if (stream.init) fs.writeFileSync(path.join(dir, 'init.json'), `${JSON.stringify(stream.init, null, 2)}\n`);
+    fs.writeFileSync(path.join(dir, 'shape.json'), `${JSON.stringify(shaped.shape, null, 2)}\n`);
   } catch (e) {
     // the session has been paid for, so its answer is printed whole rather than lost
     io.err(`ask-aegis: the answer could not be saved (${e.code || 'error'}); here it is in full.\n`);
     // with --reply-to asker stdout is kept for the reply alone, so the whole answer goes where the rest goes
-    say(`${turn.answer}\n`);
+    say(`${shaped.answer}\n`);
     return 2;
   }
+  // a fault still in the answer after its sends is the first thing printed of it (with --reply-to asker, on stderr)
+  if (shaped.answer !== turn.answer) say(`\n${shaped.answer.split('\n')[0]}\n`);
 
   const cost = `Cost: ${turn.cost_usd === null ? 'not reported' : `${turn.cost_usd.toFixed(2)} US dollars`}\n`;
   // the session's own tool calls are its reading record: a reply that says Aegis checked something must match one (batch 12)
@@ -385,4 +419,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main, protect, parseArgs, buildPrompt, askArgs, setupBlock, sessionEnv, userLines, homeOf, insideRepo, printReply, REPO_ROOT, ASKS_DIR, DEFAULT_MAX_USD, REPLY_REQUEST };
+module.exports = { main, protect, parseArgs, buildPrompt, askArgs, setupBlock, sessionEnv, userLines, homeOf, insideRepo, printReply, REPO_ROOT, ASKS_DIR, DEFAULT_MAX_USD, REPLY_REQUEST, MAX_TURNS, TIMEOUT_MS };

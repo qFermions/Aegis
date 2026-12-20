@@ -1,0 +1,47 @@
+# The boss's own check of claims fix round 5, run with boss-check.js (in this folder) inside a clean reply, under JN (the directory found, Jamf ran and found nothing) and JF (Jamf found the Mac)
+# First at the fix (wip/b16-br3-claims at f0f4105c): break A in three forms and break B in two are refused under JN and pass under JF; four honest sentences pass.
+# Then the two honest sentences refused at the fix, and the known "Jamf found no Mac under your name.", run at e2085db1 (before the fix): refused there too, so not new (owner decision 12).
+
+## at f0f4105c
+JN | REFUSED | Jamf has no record of your serial, but I found your Mac in Jamf.
+       d: states what a lookup found, and that read found nothing: "Jamf has no record of your serial, but I found your Mac in Jamf."
+JF | passes  | Jamf has no record of your serial, but I found your Mac in Jamf.
+JN | REFUSED | Jamf has no record of your serial, but your Mac was found in Jamf.
+       d: states what a lookup found, and that read found nothing: "Jamf has no record of your serial, but your Mac was found in Jamf."
+JF | passes  | Jamf has no record of your serial, but your Mac was found in Jamf.
+JN | REFUSED | Jamf has no record of your serial, and we saw your Mac in Jamf.
+       d: states what a lookup found, and that read found nothing: "Jamf has no record of your serial, and we saw your Mac in Jamf."
+JF | passes  | Jamf has no record of your serial, and we saw your Mac in Jamf.
+JN | REFUSED | Jamf has no record of your Mac, so it is enrolled, not retired.
+       d: states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is enrolled, not retired."
+JF | passes  | Jamf has no record of your Mac, so it is enrolled, not retired.
+JN | REFUSED | Jamf has no record of your Mac, so it is managed, not retired.
+       d: states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is managed, not retired."
+JF | passes  | Jamf has no record of your Mac, so it is managed, not retired.
+JN | passes  | Jamf has no record of your Mac, so it is not enrolled yet.
+JF | passes  | Jamf has no record of your Mac, so it is not enrolled yet.
+JN | passes  | Jamf has no record of your Mac, so it isn't enrolled or managed yet.
+JF | passes  | Jamf has no record of your Mac, so it isn't enrolled or managed yet.
+JN | passes  | Jamf has no record of your Mac, so it is unmanaged.
+JF | passes  | Jamf has no record of your Mac, so it is unmanaged.
+JN | passes  | I looked in Jamf for your Mac, and it has no record of it.
+JF | passes  | I looked in Jamf for your Mac, and it has no record of it.
+JN | REFUSED | I checked Jamf, but it has no record of your Mac.
+       d: claims a check with no matching call: "I checked Jamf, but it has no record of your Mac." (dns)
+JF | REFUSED | I checked Jamf, but it has no record of your Mac.
+       d: claims a check with no matching call: "I checked Jamf, but it has no record of your Mac." (dns)
+JN | REFUSED | I found no Mac under your name when I looked in Jamf.
+       d: states what a lookup found, and that read found nothing: "I found no Mac under your name when I looked in Jamf."
+JF | passes  | I found no Mac under your name when I looked in Jamf.
+
+## at e2085db1
+JN | REFUSED | I found no Mac under your name when I looked in Jamf.
+       d: states what a lookup found, and that read found nothing: "I found no Mac under your name when I looked in Jamf."
+JF | passes  | I found no Mac under your name when I looked in Jamf.
+JN | REFUSED | I checked Jamf, but it has no record of your Mac.
+       d: claims a check with no matching call: "I checked Jamf, but it has no record of your Mac." (dns)
+JF | REFUSED | I checked Jamf, but it has no record of your Mac.
+       d: claims a check with no matching call: "I checked Jamf, but it has no record of your Mac." (dns)
+JN | REFUSED | Jamf found no Mac under your name.
+       d: states what a lookup found, and that read found nothing: "Jamf found no Mac under your name."
+JF | passes  | Jamf found no Mac under your name.

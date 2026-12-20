@@ -1,0 +1,23 @@
+staged for commit "preflight-code" on wip/b16-preflight at parent a5eff72d:
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/preflight/green.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live-blind.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live-pass.txt
+A	docs/aegis/demo/evidence/batch16/preflight/live.js.txt
+M	docs/review/incidents.md
+M	scripts/eval/README.md
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/cli.test.js
+A	scripts/eval/judged/preflight.js
+M	scripts/eval/judged/report.js
+M	scripts/eval/retrieval/README.md
+M	scripts/eval/retrieval/run.js
+M	scripts/eval/retrieval/run.test.js
+M	scripts/eval/thread/README.md
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

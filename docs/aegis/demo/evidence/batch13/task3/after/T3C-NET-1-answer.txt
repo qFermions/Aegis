@@ -1,0 +1,38 @@
+Mode: Engineer answer
+Assumed setup: Windows Server DNS on the domain controllers as the office resolver, forwarding to [@Aegion_ISP]'s resolvers, with Cisco Meraki MX at the edge (no company profile given). Tell me what your company runs for a better answer.
+
+## Engineer answer
+**Evidence read:** your `dig` output. The office resolver 192.0.2.53 returns the old address 198.51.100.20.
+- The response has no `aa` flag, so 192.0.2.53 is answering from its cache. It is not serving the record from its own zone.
+- The TTL is 84112. That's an odd number, which means it's counting down from a longer TTL.
+- `dig` doesn't read the laptop's hosts file or its local cache, so the problem is in the office DNS servers, not the laptops.
+
+I didn't run a live lookup because www.example.com is a stand-in name.
+
+**Likely cause:** the old record had a long TTL (1 to 2 days). The office resolver, or the upstream resolver it forwards to, cached the old address before the change and will keep using it for about 23 more hours. Home users use different resolvers whose cached copies expired or were never there.
+
+**Hypotheses, most likely first:**
+1. **The office resolver (or its forwarder) has the old record cached.** Test: run `dig www.example.com A @<your-authoritative-NS> +norec`. If it returns the new address with a TTL of 86400 or more, this is the cause. Then run `dig @192.0.2.53` twice, a minute apart. If the TTL drops by about 60, it's cached.
+2. **One of your authoritative nameservers still has the old record.** For example, the old host still runs DNS for the domain, or the registrar's NS records weren't updated. Test: run `dig example.com NS +trace`, then query each listed nameserver with `+norec`. Any one returning 198.51.100.20 is the culprit.
+3. **An internal copy of the zone exists (split-horizon).** Unlikely, since the answer has no `aa` flag and a static zone wouldn't count down. Test: in DNS Manager, look under Forward Lookup Zones and Conditional Forwarders for example.com.
+
+**Fix (if hypothesis 1 holds):** clear only that name from the office DNS cache.
+- In DNS Manager, choose View → Advanced, open Cached Lookups, and delete the `www` entry under `.(root)/com/example`.
+- Do it on every domain controller the office uses for DNS.
+- If the answer is still old afterwards, the ISP's resolver has it cached. You can't flush that one. Either wait out the TTL or point the forwarders at another public resolver for a day.
+- Then run `ipconfig /flushdns` on the clients, or restart their browsers.
+
+**Blast radius:** low. The resolver refetches the name on the next query.
+**Rollback:** none needed. A cache entry rebuilds itself. If you change the forwarders, write down the current list first and restore it afterwards.
+**Verify:** `dig www.example.com A` from an office laptop returns the new address, and the site loads in the office.
+**Prevention:** before the next move, lower the record's TTL to 300 at least one old-TTL ahead of time. Keep the old server up, or have it redirect to the new site, until caches expire.
+**Ask next:** what TTL do your authoritative nameservers show for the record now? And is 192.0.2.53 a domain controller or the ISP's resolver?
+
+## Human-run and read-back
+- **Remove the cached `www` entry on each office DNS server.** Runs it: the server/DNS admin. Confirms first: an authoritative `+norec` query returns the new address. Verify: `dig @192.0.2.53` returns the new address. No runbook gate covers this.
+- **Temporary forwarder change (only if the ISP cache holds it).** Runs it: the server/DNS admin. Confirms first: the current forwarder list is saved and an end date is set. Verify: the office resolver returns the new address, and the forwarders are put back on the end date. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+Gate: none
+```

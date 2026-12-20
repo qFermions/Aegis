@@ -1,0 +1,26 @@
+staged for commit "r2-false-sends-red" on feat/batch13-answer-shape at parent e77a3d7a:
+A	docs/aegis/demo/evidence/batch13/breaker/r2-false-sends-red.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/always-send-hook.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/deny-rules.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/launcher-hang.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-checks-regress.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-checks-regress.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-closing2.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-closing2.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-false-sends.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-false-sends.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-hook2.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-hook2.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-regex-equiv.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-regex-equiv.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/probe-timing2.js
+A	docs/aegis/demo/evidence/batch13/breaker/round2/r1-probe-judged-view.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/r1-probe-shape.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/r1-probe-slots.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/repo-tests.out.txt
+A	docs/aegis/demo/evidence/batch13/breaker/round2/timing2-2mb.out.txt
+M	scripts/demo/shape-check.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

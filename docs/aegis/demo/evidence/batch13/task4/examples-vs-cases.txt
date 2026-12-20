@@ -1,0 +1,101 @@
+Do the examples and test tickets of batch 13 (tasks 3 and 4) come from a case or a desk ticket? Each key phrase, searched without regard to case in the dev case file, every file under the four lane case folders (docs/aegis/batch12/lanes/) and every file under the desk's customers folder. Counts of matching lines only; no case text is printed. A phrase of an example must match nothing (exit 1 otherwise); a test ticket's phrase that matches is listed with the file it matches in, by name, and the case id when it is a case line.
+Files searched: dev-cases.jsonl 1, lane case files 20, scripts/demo/customers 30.
+task 3, rule 1 example (answer-format section 10):
+"rota site": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"rota.example.net": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"security warning on our rota": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 3, rule 2 example (answer-format section 10):
+"Object Lock": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"governance mode": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"locked backup version": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"BypassGovernanceRetention": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+networking README lookup example:
+"null MX": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"takes no mail": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, every change (answer-format section 2):
+"team calendar": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"12 of its events": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"calendar is renamed": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"event count": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"one person's access to one mailbox": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, rule a (escalation):
+"printer's admin page": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"open to the internet for a week": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"who holds its admin password": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, rule c (contain first):
+"outgoing-mail relay": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"relay password": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"public forum": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"notification mail": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, who else and what left:
+"disk image was copied": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"team share": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"copies taken of the image": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, Incident severity and preserve:
+"one account confirmed taken over": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"scheduled task": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"run history": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"event log keeps about a week": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, how wide in an Engineer answer:
+"on one site's path": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"a web lookup of the service": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, Engineer evidence read and recommendation:
+"report.py": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"build_totals": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"EPIPE": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"ECONNRESET": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"second maintainer": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, rule b (approver):
+"monitoring tool cannot create a firewall rule": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"company-wide baseline": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"baseline's owner": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, Ask first:
+"warehouse team": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"label server": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+task 4, software test first:
+"test_totals_with_empty_month": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"empty month": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"ZeroDivisionError": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+test tickets, set A:
+"uptime monitor": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"renewed it last Tuesday": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"domain does not accept mail": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"Revoke sessions": dev-cases.jsonl 0, lane case files 1, scripts/demo/customers 0; in docs/aegis/batch12/lanes/security-capability-rows.md
+"Outlook on her phone": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"signed as the payroll team": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"payroll-check.example.net": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"nightly database exports": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"lifecycle rule": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"price feed": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"chalk": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"9.9.9": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"actions/cache": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"start cold": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+test tickets, set B:
+"Your connection is not private": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"customer portal": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"band steering": dev-cases.jsonl 0, lane case files 1, scripts/demo/customers 0; in docs/aegis/batch12/lanes/networking-capability-rows.md
+"barcode scanners": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"CVE-2024-3400": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"GlobalProtect": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"HR Survey": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"hr-survey.example.net": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"invoice emails": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"CronJob": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"build servers": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"unable to get local issuer": dev-cases.jsonl 1, lane case files 1, scripts/demo/customers 0; in scripts/eval/judged/dev-cases.jsonl (case NET04); docs/aegis/batch12/lanes/networking-dev-cases.jsonl (case NET04)
+"exampleorg-ledger": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"private index": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"dependabot.yml": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"one pull request a week": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+test tickets, set C:
+"lands on the old server": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"198.51.100.20": dev-cases.jsonl 1, lane case files 1, scripts/demo/customers 0; in scripts/eval/judged/dev-cases.jsonl (case SEC12); docs/aegis/batch12/lanes/security-dev-cases.jsonl (case SEC12)
+"certificate transparency": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"Example Trust": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"cert-manager": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"web-tls": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"checkout step": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+"returned error: 500": dev-cases.jsonl 0, lane case files 0, scripts/demo/customers 0
+No phrase of an example appears in any case file or customer file.
+Test ticket phrases found: 6 lines (listed above with their files).

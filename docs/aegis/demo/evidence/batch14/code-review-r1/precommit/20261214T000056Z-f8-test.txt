@@ -1,0 +1,7 @@
+staged for commit "f8-test" on wip/b14-cr1 at parent 6adb70c0:
+A	docs/aegis/demo/evidence/batch14/code-review-r1/F8-red.txt
+M	scripts/eval/replay/replay.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,2 @@
+{"time":"2026-11-20T00:15:24.591Z","tool":"net_http","input":{"url":"https://registry.npmjs.org/chalk/9.9.9"},"decision":"ok","addresses":["104.16.8.34"],"bytes":26,"duration_ms":397}
+{"time":"2026-11-20T00:15:24.946Z","tool":"net_http","input":{"url":"https://registry.npmjs.org/chalk/latest"},"decision":"ok","addresses":["104.16.10.34"],"bytes":2620,"duration_ms":356}

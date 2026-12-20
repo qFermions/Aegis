@@ -1,0 +1,13 @@
+✔ add makes a draft with its first history entry; get and list read it back (1.746625ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (1.114792ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (1.0535ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (0.721167ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (0.844042ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.188541

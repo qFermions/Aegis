@@ -1,0 +1,22 @@
+# K11b suites: TMPDIR=<tmp> node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js scripts/demo/*.test.js
+✔ task 7: the register holds no long dash (116.928084ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (5001.569125ms)
+✔ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (1970.381791ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (2.423791ms)
+ℹ tests 635
+ℹ suites 0
+ℹ pass 635
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282380.003791
+exit 0
+# K11b e2e: TMPDIR=<tmp> node apps/slack/e2e/e2e.js
+POST /api/chat.postMessage channel C0E2EHELPB thread 1800000200.000100: Your printer is not broken: its queue is stuck on job 4.
+POST /api/chat.postMessage channel C0E2EITB: IT note for the help thread 1800000200.000100 in <#C0E2EHELPB> (draft 
+POST /api/auth.test (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+29 checks, 29 passed, 0 failed
+exit 0

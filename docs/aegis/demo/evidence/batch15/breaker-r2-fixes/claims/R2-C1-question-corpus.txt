@@ -1,0 +1,30 @@
+R2-C1 follow-up: what keeping a whole-sentence question out of the no-comma opener rule changes. Same scratch delta.js as R2-C1-corpus.txt.
+
+$ node delta.js <claims.js at 5bdffffe> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 0
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+And all three fixes together, from the base:
+$ node delta.js <claims.js at 4f63e8b3> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 69
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=0 new=1
+  + "The directory shows the account is active." states a directory account-state read, and the lookup log holds no ok directory account-state entry
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+Read: no recorded line and no demo draft changes with this follow-up, so the corpus could not have shown the regression; the probe sentences in claims.test.js did. From the base, no recorded line newly passes or fails (69 gain a kind in their reason, listed in R2-C2-corpus.txt) and one demo draft gains the R2-C2 problem.

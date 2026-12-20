@@ -1,0 +1,9 @@
+staged for commit "r3-c3-fix" on wip/b15-r3-claims at parent 0efaa319:
+M	apps/slack/src/claims.js
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r3-claims/R3-C3-mutation.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

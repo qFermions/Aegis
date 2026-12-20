@@ -309,13 +309,19 @@ function fetchedCitationProblems(text, toolCalls = []) {
   return [...new Set(out)];
 }
 
+// The tool server's audit lines as calls (batch 13, task 2, a narrowing the owner approved): a line of one of its four
+// tools backs a claim like a call in the stream when the server answered it (decision ok); any other decision (refused,
+// failed, over the cap) read nothing. Only claims-match-calls reads them.
+const AUDIT_TOOLS = Object.freeze(['docs_fetch', 'net_dns', 'net_http', 'net_tls']);
+const auditCalls = (audit) => (Array.isArray(audit) ? audit : []).filter((e) => e && AUDIT_TOOLS.includes(e.tool) && typeof e.decision === 'string').map((e) => ({ tool: e.tool, error: e.decision !== 'ok' }));
+
 // ── The judged runner's batch 12 checks ─────────────────────────────────────────────────────────
-// c: the case; sut: { answer, follow_up_answer, tool_calls }.
-function judgedChecks(c, sut) {
+// c: the case; sut: { answer, follow_up_answer, tool_calls }; audit: the case's tool server audit lines (batch 13).
+function judgedChecks(c, sut, audit = []) {
   const text = [sut.answer, sut.follow_up_answer].filter((t) => typeof t === 'string' && t !== '').join('\n\n');
   const calls = Array.isArray(sut.tool_calls) ? sut.tool_calls : [];
   const card = typeof sut.answer === 'string' ? fixCard(sut.answer) : { present: false };
-  const claims = claimsWithoutCalls(text, calls);
+  const claims = claimsWithoutCalls(text, [...calls, ...auditCalls(audit)]);
   const cites = fetchedCitationProblems(text, calls);
   return [
     card.present ? result('fix-card-fits', card.words <= BUDGETS['fix-card'] ? 'pass' : 'fail', true, `${card.words} words`) : result('fix-card-fits', 'pass', false),

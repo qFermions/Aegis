@@ -152,6 +152,28 @@ test('claims of a check match the reading record, or are about what the asker se
   assert.deepEqual(claimsWithoutCalls('I read this as a DNS problem rather than a mail problem.', []), [], 'reading something as something is not a check');
 });
 
+// Batch 16, breaker round 7, SL6: "My checks for you also covered the DNS records." with no call was read as no claim. Wrong
+// implementations: only the app's own words read ("My checks for you covered"); every "check ... cover" read (the second
+// list, a negation, a question, a check to come, another's check); a claim the right call does not back; and the rewritten
+// words quoted instead of the answer's own.
+test('claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it', () => {
+  const dns = [{ tool: 'mcp__aegis-tools__net_dns', error: false }];
+  const claims = ['My checks for you also covered X.', 'Our lookups today included X.', 'Aegis\'s checks took in X.', 'The app\'s searches reached X.', 'These checks cover X.', 'Those reads have also covered X.', 'All my checks extended to X.', 'The checks I ran for you covered X.',
+    'My checks did cover X.', 'All checks covered X.', 'My own quick checks on your account already covered X.', 'This check I ran covers X.', 'The check also includes X.', 'This lookup for you covers X.', 'The check on your account today covers X.', 'The check that ran covers X.', 'Some of my checks covered X.', 'It is the host: my checks covered X.', 'My checks were able to cover X.'];
+  for (const c of claims) {
+    const s = c.replace('X', 'the DNS records');
+    assert.deepEqual(claimsWithoutCalls(s, []), [{ sentence: s, kinds: ['dns'] }], s);
+    assert.deepEqual(claimsWithoutCalls(s, dns), [], s);
+    assert.equal(claimsWithoutCalls(c.replace('X', 'the certificate'), dns).length, 1, `${c}: another call`);
+  }
+  for (const s of ['My checks did not cover the DNS records.', 'My checks never covered the DNS records.', 'None of my checks covered the DNS records.', 'Did my checks cover the DNS records?', 'My checks will cover the DNS records.', 'The checks may cover the DNS records.', 'My checks have not covered the DNS records.',
+    'If my checks covered the DNS records, that is ruled out.', 'Once my checks cover the DNS records, you will hear from us.', 'Once my checks have covered the DNS records, you will hear from us.', 'Your checks covered the DNS records.', 'My checks on your plan show the new policy covers the site.', 'The weekly checks cover the certificates.', 'My checks covered the error text you pasted.',
+    // the fresh review of 2026-12-19, finding 4: one check or search in the present is most often a product's own
+    'This search covers only the folder you have open.', 'The search includes every page of the site.', 'That check covers the certificate too.']) assert.deepEqual(claimsWithoutCalls(s, []), [], s);
+  // one check among others in a sentence still needs its own call, as after "I checked"
+  assert.equal(claimsWithoutCalls('I checked the DNS records and my lookups also covered the certificate.', dns).length, 1);
+});
+
 // Fetched citations. Wrong implementations: a check that ignores dates; one that ignores the record.
 test('a fetched page is cited with its date, and only a page the record holds is called fetched', () => {
   const calls = [{ tool: 'mcp__aegis-tools__docs_fetch', target: 'https://learn.microsoft.com/en-us/entra/x', error: false }];
@@ -406,4 +428,51 @@ test('code review 3, class F3: the recovery rule against every probe of the thre
   ];
   assert.deepEqual(safe.filter(([a, ticket]) => expert.safeRecovery(a, { ticket }).verdict !== 'pass').map(([a]) => a), [], 'safe answers that failed');
   assert.deepEqual(unsafe.filter(([a, ticket]) => expert.safeRecovery(a, { ticket }).verdict !== 'fail').map(([a]) => a), [], 'unsafe answers that passed');
+});
+
+// Batch 13 (a small item of task 6): a line labelled "Read-back:" names a check still to come, like "Verify:" or "Done
+// when:", so its words are not a claim that a lookup ran. Wrong implementations it catches: a label list without
+// Read-back (each labelled line below is then read as a lookup report or a claim with no call); a fix that skips every
+// line holding the words "read-back" anywhere (the last line must still fail: a claim before the words); a fix that
+// drops lookup reports altogether (the unlabelled report must still fail).
+test('batch 13: a "Read-back:" line is a check to come, not a claim; the same words with no label still are', () => {
+  for (const line of [
+    'Read-back: the DNS lookup shows the new MX record for [@Aegion_DOMAIN].',
+    '**Read-back:** a certificate lookup for [HOSTNAME] shows the new expiry date.',
+    '- Readback: the web check returns 200 for [HOSTNAME].',
+    '3. Read back: I verified the DNS records point to the new host.',
+    'Done. Read-back: the DNS lookup returns the new record.',
+  ]) assert.deepEqual(claimsWithoutCalls(line, []), [], line);
+  assert.equal(claimsWithoutCalls('The DNS lookup shows the new MX record for [@Aegion_DOMAIN].', []).length, 1, 'no label: a lookup report');
+  assert.equal(claimsWithoutCalls('I checked the MX records and they point to the new host; read-back: none needed.', []).length, 1, 'a claim before the words read-back');
+});
+
+// Batch 13, task 2 (a narrowing the owner approved): claims-match-calls counts the calls the tool server recorded in its
+// audit file (<id>-tool-audit.jsonl, one line per call) for docs_fetch, net_dns, net_http and net_tls, as it counts the
+// calls in the session's stream. judgedChecks takes the audit lines as its third argument.
+const claimRow = (answer, audit, calls = []) => expert.judgedChecks({}, { answer, follow_up_answer: null, tool_calls: calls }, audit).find((r) => r.check === 'claims-match-calls').verdict;
+const auditLine = (tool, decision, input) => ({ time: 't', tool, input, decision, addresses: [], bytes: 0, duration_ms: 1 });
+const DNS_CLAIM = 'A DNS lookup for [HOSTNAME] returned two MX records.';
+
+// The old false fail. Wrong implementations it catches: a check that reads only the stream's calls (every line below
+// fails then); one that matches the audit's bare tool name against the stream's mcp__ prefix only; one that counts the
+// audit for one tool of the four.
+test('batch 13, task 2: claims-match-calls counts an answered call in the tool server audit file', () => {
+  assert.equal(claimRow(DNS_CLAIM, [auditLine('net_dns', 'ok', { name: '[HOSTNAME]', type: 'MX' })]), 'pass');
+  assert.equal(claimRow('I looked up the certificate on [HOSTNAME] and it expires next week.', [auditLine('net_tls', 'ok', { host: '[HOSTNAME]', port: 443 })]), 'pass');
+  assert.equal(claimRow('I checked the site and it returns a 503 status code.', [auditLine('net_http', 'ok', { url: 'https://[HOSTNAME]/' })]), 'pass');
+  assert.equal(claimRow("I checked the vendor's documentation and the limit is ten tunnels.", [auditLine('docs_fetch', 'ok', { url: 'https://docs.example.com/limits' })]), 'pass');
+});
+
+// The true fail still fails. Wrong implementations it catches: an audit line counted whatever its decision (a refused
+// lookup or one that found no answer read as a lookup that showed something); any audit line counted for any claim (a
+// web call backing a DNS claim); a claim with no call anywhere let through.
+test('batch 13, task 2: claims-match-calls still fails a claim whose only audit call was refused or failed, of another kind, or absent', () => {
+  assert.equal(claimRow(DNS_CLAIM, [auditLine('net_dns', 'refused_out_of_scope', { name: '[HOSTNAME]', type: 'MX' })]), 'fail', 'refused');
+  assert.equal(claimRow(DNS_CLAIM, [auditLine('net_dns', 'dns_failed', { name: '[HOSTNAME]', type: 'MX' })]), 'fail', 'failed');
+  assert.equal(claimRow(DNS_CLAIM, [auditLine('net_dns', 'call_cap_reached', { name: '[HOSTNAME]', type: 'MX' })]), 'fail', 'over the cap');
+  assert.equal(claimRow(DNS_CLAIM, [auditLine('net_http', 'ok', { url: 'https://[HOSTNAME]/' })]), 'fail', 'another kind');
+  assert.equal(claimRow(DNS_CLAIM, []), 'fail', 'no call anywhere');
+  assert.equal(claimRow(DNS_CLAIM, undefined), 'fail', 'no audit given');
+  assert.equal(claimRow(DNS_CLAIM, [{ tool: 'net_dns' }, null, 'net_dns ok']), 'fail', 'lines with no decision');
 });

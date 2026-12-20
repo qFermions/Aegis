@@ -40,11 +40,12 @@ const READ_AS = /\bread (?:it|this|that|these|those|the \w+(?: \w+)?) as\b/i;
 // code reviews): a checklist item; a line or sentence labeled as a check to come (Done when, Stop if, Verify, Test,
 // Check); a claim inside a hypothetical clause opened by "if", "unless" or "in case"; a claim in the perfect inside a
 // clause opened by a time word ("once Aegis has verified ..."); a lookup report in the present inside such a clause
-// ("once the DNS lookup shows ..."); and the noun "read-back". A clause ends at a comma, semicolon or colon.
+// ("once the DNS lookup shows ..."); and the noun "read-back". A clause ends at a comma, semicolon or colon. A line or
+// sentence labelled "Read-back:" (or "Readback:", "Read back:") is a check to come too (batch 13).
 const CHECKLIST = /^\s*(?:[-*+]\s*)?\[[ xX]?\]/;
 const LABEL = String.raw`^\s*(?:[-*+]\s+|\d+[.)]\s+)?`;
-const FUTURE_LINE = new RegExp(`${LABEL}(?:Done when|Stop if|Verify|Test|Check)\\s*:`, 'i');
-const FUTURE_SENTENCE = /^(?:\d+[.)]\s*)?(?:verify|test|split(?:ting)? test|smallest test|check|done when|stop if)\s*:/i;
+const FUTURE_LINE = new RegExp(`${LABEL}(?:Done when|Stop if|Verify|Test|Check|Read[- ]?back)\\s*:`, 'i');
+const FUTURE_SENTENCE = /^(?:\d+[.)]\s*)?(?:verify|test|split(?:ting)? test|smallest test|check|done when|stop if|read[- ]?back)\s*:/i;
 // "Tell the user ..." lines are the technician's words to send: a first-person claim there is the technician's, but a
 // tool citation or a lookup report there still says a lookup ran (class B3).
 const USER_VOICE = new RegExp(`${LABEL}Tell the user(?: now| when done)?\\s*:`, 'i');
@@ -70,6 +71,37 @@ const READING = /^\W*(?:(?:I|I've|I have|we|we've|we have|Aegis|Aegis has)\s+)?(
 const CHECK_VERBS = String.raw`(?:checked|looked (?:at|up|into|over)|read|reviewed|tested|probed|fetched|confirmed|verified|resolved|queried|inspected|traced|pinged|scanned|went through|pulled up|opened)`;
 const AND_CHECK = new RegExp(String.raw`\s+and\s+(?=(?:(?:also|then|just)\s+)?${CHECK_VERBS}\b)`, 'i');
 
+// A check said as a noun that covers something is the claim "I checked X" (batch 16, breaker round 7, SL5 to SL8: "My checks
+// for you also covered the DNS records." was read by neither claim check). asRead puts it in those words, "I have checked"
+// for the present and the perfect, so what holds for "I checked" (a condition, a time to come, the asker's own words, no
+// call) holds for it. The words between its "my" and its verb come first ("on your account I checked ..."), so what they
+// name or state is still judged. Aegis's subject ("my", "our", "Aegis's", "the app's") may have any two words before its noun; a bare
+// one ("the", "this", "all" ...) only those of a list, as "the weekly checks" are often another's.
+// Left as they are: one check in the present with no owner ("This check covers X"), a negated one or one to come ("did not cover", "will cover", "may cover": the verb has to follow the
+// subject), "none of my checks covered", and a question ("Did my checks cover ...?").
+// shortcut: four nouns, five verbs, and between them only words of place, time and whose ("for you", "on your account",
+// "today", "that I ran"), so "My queries covered X", "My checks, all three, covered X", "X was covered by my checks" and
+// "my checks covering X" are not read; owner decision 14 covers the word lists.
+const NOUN_CLAIM = (() => {
+  const thing = String.raw`(?:you|it|this|that|these|those|(?:your|our|my|the|this|that|these|those|its|their|each|all|both)\s+(?:[\w-]+\s+)?[\w-]+)`;
+  const subject = String.raw`(?:(?:all|both|each|some|most|one)\s+(?:of\s+)?)?(?:(?:my|our|Aegis(?:'s|')|the\s+app's)\s+(?<own>(?:[\w-]+\s+){0,2}?)|(?:the|these|those|this|that|all|both)\s+(?:(?:own|other|same|first|quick|read-only|two|three|four|five|\d+)\s+){0,2})(?<noun>checks?|look-?ups?|search(?:es)?|reads?)`;
+  const after = String.raw`(?<after>(?:\s+(?:(?:for|on|of|in|about|with|into|across|from|at)\s+${thing}|today|yesterday|tonight|now|here|so\s+far|earlier|just\s+now|this\s+(?:morning|afternoon|evening|time|turn)|(?:(?:that|which)\s+)?(?:I|we|Aegis)\s+(?:ran|made|did)|(?:that|which)\s+(?:ran|finished))){0,3})`;
+  const adverbs = String.raw`(?:\s+(?:also|just|already|now|first|then|even|only|all|both|each|too|still|so\s+far|(?!(?:hard|bare|scarce|probab|possib|like)ly\b)[a-z]+ly)){0,3}`;
+  const past = String.raw`(?:covered|included|took\s+in|extended\s+to|reached)`;
+  const done = String.raw`(?:covered|included|taken\s+in|extended\s+to|reached)`;
+  const bare = String.raw`(?:cover|include|take\s+in|extend\s+to|reach)`;
+  const now = String.raw`(?:covers?|includes?|takes?\s+in|extends?\s+to|reach(?:es)?)`;
+  return new RegExp(String.raw`(?<!\b(?:did|do|does|have|has|had|will|would|could|can|should|may|might|must)\s+)(?<!\b(?:none|neither|nor|no|not)\s+(?:(?:all|any|one)\s+)?(?:of\s+)?)\b${subject}${after}(?<adv>${adverbs})\s+(?:(?<past>${past}|(?:did|(?:was|were)\s+able\s+to|managed\s+to)${adverbs}\s+${bare})|(?:have|has|had)${adverbs}\s+${done}|(?<now>(?:(?:do|does)${adverbs}\s+)?${now}))\b`, 'gi');
+})();
+// One check in the present with no owner, and nothing between it and its verb, is most often a product's own ("This search
+// covers only the folder you have open"); with words that tie it to a run or the asker ("for you", "also") it is Aegis's.
+const ONE = /^(?:check|look-?up|search|read)$/i;
+const asRead = (sentence) => sentence.replace(NOUN_CLAIM, (...m) => {
+  const { own, noun, after, adv, past, now } = m.at(-1);
+  if (own === undefined && now && ONE.test(noun) && !`${after}${adv}`.trim()) return m[0];
+  return `${own || ''}${after.trim()} ${past ? 'I checked' : 'I have checked'}`.trim();
+});
+
 // Sentences of a text, line by line (a list line never runs into the next one), each with whether it is the technician's
 // voice; emphasis marks go, and an underscore inside a word stays so a tool name such as net_dns is still read.
 const sentencesOf = (text) => String(text).replace(/[‘’]/g, "'").split(/\r?\n/)
@@ -90,11 +122,12 @@ const kindsOf = (part) => {
 function claimsWithoutCalls(text, toolCalls = []) {
   const calls = Array.isArray(toolCalls) ? toolCalls.filter(ok) : [];
   const out = [];
-  for (const { text: sentence, voice } of sentencesOf(text)) {
+  for (const { text: said, voice } of sentencesOf(text)) {
+    const sentence = asRead(said);
     // a tool named in the sentence, not negated, must have run, whatever the wording around it
     const cited = [...sentence.matchAll(TOOL_NAME)].filter((m) => !NEGATED_BEFORE.test(sentence.slice(0, m.index)))
       .map((m) => m[1].toLowerCase()).filter((t) => !calls.some((c) => new RegExp(`(?:^|__)${t}$`).test(c.tool)));
-    if (cited.length) { out.push({ sentence: sentence.slice(0, 160), kinds: [...new Set(cited)] }); continue; }
+    if (cited.length) { out.push({ sentence: said.slice(0, 160), kinds: [...new Set(cited)] }); continue; }
     if (READ_AS.test(sentence) || ASKER_SENT.test(sentence)) continue;
     // every first-person claim in the sentence, each judged on its own (not in the technician's voice)
     const live = voice ? [] : [...sentence.matchAll(CLAIMS)].filter((m) => {
@@ -122,9 +155,9 @@ function claimsWithoutCalls(text, toolCalls = []) {
     if (parts.length && kindsOf(parts[0]).length === 0) parts[0] = sentence.slice(0, starts[0]) + parts[0];
     const unbacked = parts.filter((part) => !kindsOf(part).some((k) => calls.some((c) => k.tool.test(c.tool))));
     if (!unbacked.length) continue;
-    out.push({ sentence: sentence.slice(0, 160), kinds: [...new Set(unbacked.flatMap((p) => kindsOf(p).map((k) => k.kind)))] });
+    out.push({ sentence: said.slice(0, 160), kinds: [...new Set(unbacked.flatMap((p) => kindsOf(p).map((k) => k.kind)))] });
   }
   return out;
 }
 
-module.exports = { claimsWithoutCalls };
+module.exports = { claimsWithoutCalls, asRead };

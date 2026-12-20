@@ -32,6 +32,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** the frame, the exception and the first error, written in the ticket in one line each.
 
+**Lookup first (answer-format section 10):** a public API or host the failing call reaches, when the person typed it, gets a `net_dns`, `net_tls` or `net_http` lookup before the answer (it answers publicly: the caller's network or its client settings come next). A platform's behaviour is fetched from its page (a cloud SDK on its cloud's docs host, GitHub on docs.github.com); a language runtime's own site is not on the docs list, so a runtime fact is marked unconfirmed.
+
 1. Your log portal or error tracker → the service → the failing event → its full stack trace and the request or input that caused it. Copy the whole trace, not a screenshot.
 2. Find the innermost frame that is in our code (paths under the repository, not under `site-packages`, `node_modules` or the runtime). Python prints it last; Node.js and PowerShell print it first (`reading-evidence.md`).
 3. Read the exception type and message on that frame. For a chained exception, read the cause first: Python's "The above exception was the direct cause" (EV-45), Node.js `cause` (EV-51).

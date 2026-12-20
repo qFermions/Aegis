@@ -1,0 +1,42 @@
+$ node --test scripts/eval/replay/replay.test.js (F4 red: the new test on the code as it stands, at de77f232 plus the working copy)
+✔ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (22.508291ms)
+✔ the scripted results of the five scenarios (2.001417ms)
+✔ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (2.605917ms)
+✔ the bounds evaluator on fixed audit files (1.021625ms)
+✔ the temporary project holds only CLAUDE.md and the answer format, at the given revision (28.0955ms)
+✔ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (2.158166ms)
+✔ the dry run prints the plan and calls no model; bad input is refused before anything runs (1.612333ms)
+✔ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (439.851334ms)
+✔ a session whose fake server did not connect, or lacks a tool, is not measured (389.849666ms)
+✔ the run stops before a session that could pass the total budget, and at a usage limit (111.875541ms)
+✔ compare decides "changed" only over the repeats OK on both sides, and says so when the sides differ (0.326791ms)
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.344084ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.2885
+
+✖ failing tests:
+
+test at scripts/eval/replay/replay.test.js:438:1
+✖ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.344084ms)
+  AssertionError [ERR_ASSERTION]: /var/folders/7k/7l8yml8s0vb6d0g58ttx0kzh0000gn/T
+  
+  4 !== 1
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/replay/replay.test.js:448:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

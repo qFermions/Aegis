@@ -1,0 +1,85 @@
+'use strict';
+// Area 3 of round 7: the app clears the turn folders of processes that are gone. Everything here is in a temporary state
+// folder the test makes; the only processes asked about are this one, its own children and process 1. Red is a break.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { clearLeftTurns } = h.at('apps/slack/src/session.js');
+const HEX = '0123456789abcdef';
+// the id of a process of this test that has ended
+const gone = () => childProcess.spawnSync(process.execPath, ['-e', '0']).pid;
+function state(...names) {
+  const dir = h.tmp();
+  for (const n of names) { fs.mkdirSync(path.join(dir, 'turns', n), { recursive: true }); fs.writeFileSync(path.join(dir, 'turns', n, 'typed.txt'), 'x'); }
+  return dir;
+}
+const left = (dir) => fs.readdirSync(path.join(dir, 'turns')).sort();
+const notRoot = { skip: process.platform === 'win32' || process.getuid() === 0 ? 'mode bits bind neither on Windows nor for root' : false };
+
+test('TF1 control: the folder of a process that ended is cleared, a running one\'s kept', async () => {
+  const c = childProcess.spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)']);
+  try {
+    const dir = state(`${gone()}-${HEX}`, `${c.pid}-${HEX}`, `1-${HEX}`);
+    clearLeftTurns(dir);
+    assert.deepEqual(left(dir), [`1-${HEX}`, `${c.pid}-${HEX}`].sort());
+  } finally { c.kill('SIGKILL'); }
+});
+test('TF2 names that only look right stay, and none stops the clearing', () => {
+  const pid = gone();
+  const odd = [`${pid}-${HEX}0`, `${pid}-${HEX.toUpperCase()}`, `${pid}-${HEX}.old`, `-${pid}-${HEX}`, `0-${HEX}`, `99999999999999-${HEX}`, 'notes'];
+  const dir = state(...odd, `${pid}-${HEX}`);
+  clearLeftTurns(dir);
+  assert.deepEqual(left(dir), [...odd].sort());
+});
+test('TF3 a link with a right name: the link goes, the folder it leads to is untouched', () => {
+  const dir = state();
+  fs.mkdirSync(path.join(dir, 'turns'), { recursive: true });
+  const other = h.tmp();
+  fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
+  fs.symlinkSync(other, path.join(dir, 'turns', `${gone()}-${HEX}`));
+  clearLeftTurns(dir);
+  assert.deepEqual([left(dir), fs.readdirSync(other)], [[], ['keep.txt']]);
+});
+test('TF4 one left folder that cannot be removed does not stop the app\'s start', notRoot, () => {
+  const dir = state(`${gone()}-${HEX}`);
+  const stuck = path.join(dir, 'turns', left(dir)[0]);
+  fs.chmodSync(stuck, 0o500);
+  try { assert.doesNotThrow(() => clearLeftTurns(dir)); } finally { fs.chmodSync(stuck, 0o700); }
+});
+test('TF5 nor does it fail every later turn', notRoot, async () => {
+  const env = h.setup();
+  const stuck = path.join(env.stateDir, 'turns', `${gone()}-${HEX}`);
+  fs.mkdirSync(stuck, { recursive: true });
+  fs.writeFileSync(path.join(stuck, 'typed.txt'), 'x');
+  fs.chmodSync(stuck, 0o500);
+  try {
+    const { result } = await h.turn({ answers_seq: [h.full(h.RIGHT)] }, { env });
+    assert.equal(result.askerReply, h.RIGHT);
+  } finally { fs.chmodSync(stuck, 0o700); }
+});
+test('TF6 a folder left under this process\'s own id by an earlier life (a container\'s app is always the same id) is cleared at start', () => {
+  const dir = state(`${process.pid}-${HEX}`);
+  clearLeftTurns(dir);
+  assert.deepEqual(left(dir), [], 'the asker\'s words stay for as long as the app runs, and after each restart');
+});
+test('TF7 a folder left by the app before this change (no process id in its name) is cleared', () => {
+  const dir = state(HEX);
+  clearLeftTurns(dir);
+  assert.deepEqual(left(dir), []);
+});
+test('TF8 a turn under way in an app this system cannot see (another container on the same state folder) is kept', () => {
+  // seen from here it is a folder written a moment ago whose process id is unknown
+  const dir = state(`${gone()}-${HEX}`);
+  clearLeftTurns(dir);
+  assert.equal(left(dir).length, 1, 'removed although it was written a moment ago');
+});
+test('TF9 the state folder\'s other contents stay, and a turns entry that is a file stops nothing', () => {
+  const dir = h.tmp();
+  fs.writeFileSync(path.join(dir, 'turns'), 'x');
+  fs.writeFileSync(path.join(dir, `${gone()}-${HEX}`), 'x');
+  clearLeftTurns(dir);
+  assert.equal(fs.readdirSync(dir).length, 2);
+});

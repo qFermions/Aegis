@@ -1,0 +1,7 @@
+staged for commit "review-fix-inventory" on wip/b16-boss at parent f57aae0e:
+A	docs/aegis/demo/evidence/batch16/task22/round2/review-fixes/suites.txt
+M	docs/security/STATE_CHANGE_INVENTORY.json
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

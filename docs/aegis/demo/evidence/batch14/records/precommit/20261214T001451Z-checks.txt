@@ -1,0 +1,8 @@
+staged for commit "checks" on wip/batch14-boss at parent d93c0530:
+M	checks.md
+A	docs/aegis/batch14/retrieval-decision.md
+A	docs/aegis/demo/evidence/batch14/task6/decision/compare-run1.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,8 @@
+staged for commit "r5-wrong" on wip/b16-r4-wall at parent f9a8891d:
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-folder-not-file.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-identity-at-first-search.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-skip-by-name.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

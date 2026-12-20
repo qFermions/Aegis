@@ -1,0 +1,11 @@
+$ TMPDIR=<tmp> bash -c sed -n 1,4p <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p6-var-spelling.js; echo ---; node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p6-var-spelling.js
+(at a3a1e8f7 on wip/b16-r4-wall, a VARIANT or new probe by the wall-fix builder, labelled in its first lines (not the breaker's file); run after the F1, F2(i) and F3 fixes, node v24.21.0)
+// probe 6 by the wall-fix builder (new, labelled): the breaker's p5 5.3b ran with TMPDIR under /private/var; this run keeps
+// TMPDIR=<tmp> and computes, without writing anything, the rules for a case folder named under this user's own
+// /private/var/folders temp folder, then matches its /var spelling, as p5 does.
+const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
+---
+/private/var/folders/<u>/T/aegis-probe6-not-made/case.jsonl: DENIED
+/var/folders/<u>/T/aegis-probe6-not-made/case.jsonl: DENIED
+folder made: false
+exit 0

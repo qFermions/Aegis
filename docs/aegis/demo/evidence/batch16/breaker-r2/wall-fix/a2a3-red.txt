@@ -1,0 +1,47 @@
+$ node --test --test-name-pattern=breaker r2 A[23] apps/slack/src/config.test.js
+(at c61f2ea7 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (3.15875ms)
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (1.2775ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.557917
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:230:1
+✖ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (3.15875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:236:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/config.test.js:242:1
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (1.2775ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: two company folders
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:248:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

@@ -2,6 +2,28 @@
 
 Moved out of `CLAUDE.md` in batch 1 (2026-10-27, base `d5fc8c0`) so the instruction file stays under 20,000 bytes; `CLAUDE.md` points here with one line. The text below is the `CLAUDE.md` wording unchanged except that each long dash became " - " and later fixes are named in the git log. Where a passage says "this file", read `CLAUDE.md` and the documents it points to.
 
+## Default environment table
+
+Moved out of `CLAUDE.md` in batch 13 (2026-11-19, base `16bc70f6`) to keep the instruction file under 20,000 bytes; `CLAUDE.md` keeps one paragraph that names the default systems and points here. The rows are the `CLAUDE.md` wording unchanged. Used only when no customer profile is given; a customer profile, when given, replaces this table and the sections below.
+
+| Item | Detail |
+|---|---|
+| Organization | [@Aegion]: nonprofit, [@Aegion_SIZE] staff |
+| Tenant | [@Aegion_DOMAIN] |
+| Licensing | Microsoft 365 Business Premium |
+| Identity | Hybrid AD: on-prem Active Directory synced via Entra Connect |
+| Sync interval | ~30 min default; force with `Start-ADSyncSyncCycle -PolicyType Delta` |
+| MDM | Microsoft Intune (iOS, Android, Windows) |
+| MFA | Microsoft Authenticator (primary) + SMS fallback |
+| Network | Cisco Meraki MX firewall + MR access points: multiple office sites |
+| ISP | [@Aegion_ISP] |
+| WAN | [@Aegion_WAN] (main ↔ [@Aegion_SITE_2]): migrating to Meraki site-to-site VPN |
+| VoIP | [@Aegion_VOIP] (migrated from [@Aegion_VOIP_LEGACY]) |
+| Ticketing | Jira Service Management (cloud, 2026), space: [@Aegion_JIRA_SPACE] |
+| Physical security | [@Aegion_ALARM]: upgrading from landline to internet-based |
+| Devices | Windows (majority), few Macs, iPhones, Android (Moto G), MDM work phones |
+| Admin portals | admin.microsoft.com · entra.microsoft.com · intune.microsoft.com · portal.azure.com |
+
 ## Default sites, device names, servers and vendors
 
 Moved out of `CLAUDE.md` in batch 11 (2026-11-13, base `3ca7a12`) to keep the instruction file under 20,000 bytes with the new answer rules in it; the text is the `CLAUDE.md` wording unchanged except that each long dash became " - ". It belongs to the default environment: a customer profile, when given, replaces it.

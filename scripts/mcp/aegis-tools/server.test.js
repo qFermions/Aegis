@@ -1116,3 +1116,55 @@ test('batch 12d: an IPv6 address followed by a colon is typed, and one that ends
   const hosts = typedTokens('resolver 2001:db8::53: yes, and 2001:db8::54; the prefix 2001:db8:: is ours.').hosts;
   for (const h of ['2001:db8::53', '2001:db8::54', '2001:db8::']) assert.ok(hosts.has(h), h);
 });
+
+// ── Batch 13, task 6: at most 5 distinct typed hosts per session ──────────────────────────────────────────────────
+// EXPECTED DECISION (written before the code)
+// - Under rule c (typed) a session's server lets through at most 5 distinct hosts, counted over net_dns, net_tls and
+//   net_http together. A sixth distinct typed host is refused_typed_host_cap before any query, request or handshake,
+//   with a reason that names the limit. The five already let through keep working, by any tool and in any case.
+// - A host on the docs allowlist or the probe allowlist never counts and is never refused by this rule.
+// Why: pasted evidence is typed text too, and a block of many names would let a session choose among them; five
+// hosts is more than a ticket's own question needs (batch 12d, the breaker's open point).
+// Wrong implementations it catches: a cap on calls rather than hosts (a repeat lookup of an accepted host refused);
+// listed hosts counted (pypi.org would use a place, or be refused at the end); one count per tool (five more by
+// net_tls); a count keyed by the raw text (Mail.Example.org. would take a second place); a refusal sent after the
+// query went out.
+test('batch 13: a session looks up at most 5 distinct typed hosts, a sixth is refused before any query, and listed hosts never count', async () => {
+  const names = [1, 2, 3, 4, 5, 6].map((n) => `host${n}.example.org`);
+  const table = { 'pypi.org': { A: [PUBLIC_IP] } };
+  for (const n of names) table[n] = { A: [PUBLIC_IP] };
+  const url = `https://${names[5]}/health`;
+  const resolver = fakeResolver(table);
+  const request = fakeHttp({ [`HEAD ${url}`]: { status: 200, headers: {} }, [`GET ${url}`]: { status: 200, headers: { 'content-type': 'text/plain' }, body: 'ok' } });
+  const s = scoped(`These fail for us: ${names.join(', ')}. The page is ${url} today.`, { resolver, request, tlsConnect: OK_TLS() });
+  assert.equal((await call(s, 'net_dns', { name: 'pypi.org', type: 'A' })).isError, false, 'a listed host first: it takes no place');
+  for (const name of names.slice(0, 5)) assert.equal((await call(s, 'net_dns', { name, type: 'A' })).isError, false, name);
+  assert.equal((await call(s, 'net_dns', { name: 'HOST1.Example.org.', type: 'A' })).isError, false, 'an accepted host again, another case and absolute');
+  assert.equal((await call(s, 'net_tls', { host: names[4] })).isError, false, 'an accepted host by another tool');
+  const sent = [resolver.log.length, request.sent.length, s.deps.tlsConnect.sent.length];
+  for (const [tool, args] of [['net_dns', { name: names[5], type: 'A' }], ['net_tls', { host: names[5] }], ['net_http', { url }]]) {
+    const body = await refusedWith(s, tool, args, 'refused_typed_host_cap');
+    assert.match(body.reason, /\b5\b/, `${tool}: the reason names the limit`);
+  }
+  assert.deepEqual([resolver.log.length, request.sent.length, s.deps.tlsConnect.sent.length], sent, 'the sixth host: no query, request or handshake');
+  assert.equal((await call(s, 'net_dns', { name: 'pypi.org', type: 'A' })).isError, false, 'a listed host after the limit is still answered');
+  assert.equal((await call(s, 'net_dns', { name: names[0], type: 'A' })).isError, false, 'an accepted host after the limit is still answered');
+});
+
+// Code review 1 of batch 13, finding 4. EXPECTED DECISION (written before the fix): only a host a query can go out for
+// takes one of the five places. A typed internal name or private address, which the guard refuses before any query,
+// takes none, by any tool. Wrong implementations it catches: the place taken at the scope check, before the guard ran
+// (five typed internal names then shut out the one public name the ticket turns on); the name guard moved ahead for
+// net_dns only.
+test('batch 13: a typed host the guard refuses before any query takes none of the five places', async () => {
+  const dead = ['fs01.corp.local', 'printer.office.lan', 'vpn.branch.internal', '10.0.0.5', '192.168.1.1', 'nas.home.arpa'];
+  const live = 'portal.example.org';
+  const resolver = fakeResolver({ [live]: { A: [PUBLIC_IP] } });
+  const s = scoped(`Hosts in the ticket: ${dead.join(', ')} and ${live}.`, { resolver, tlsConnect: OK_TLS() });
+  for (const host of dead) await refusedWith(s, 'net_tls', { host }, ['refused_name', 'refused_private_address']);
+  for (const name of dead.filter((h) => !/^\d/.test(h))) await refusedWith(s, 'net_dns', { name, type: 'A' }, 'refused_name');
+  assert.deepEqual(resolver.log, [], 'no query went out for any of them');
+  const r = await call(s, 'net_dns', { name: live, type: 'A' });
+  assert.equal(r.isError, false, `the public name is still answered: ${r.content[0].text}`);
+  assert.equal((await call(s, 'net_tls', { host: live })).isError, false);
+});

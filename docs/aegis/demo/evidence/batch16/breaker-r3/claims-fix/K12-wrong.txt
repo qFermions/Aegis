@@ -1,0 +1,126 @@
+## wrong implementation (a) the fix in answer.js alone
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (311.075917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 567.677333
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (311.075917ms)
+  AssertionError [ERR_ASSERTION]: Your account`s locked. passes d
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (b) the fix in claims.js alone (forms and sentences)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (300.40275ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 554.433458
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (300.40275ms)
+  AssertionError [ERR_ASSERTION]: We`ve reset your password. passes other
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (c) answer.js fixed and claims.js's sentences mapped, its forms not
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (311.626791ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 578.886666
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (311.626791ms)
+  AssertionError [ERR_ASSERTION]: Your password`s expired. passes d
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (d) answer.js fixed and claims.js's forms mapped, its sentences not
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (312.139458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.194542
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (312.139458ms)
+  AssertionError [ERR_ASSERTION]: Your account`s locked. passes d
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## wrong implementation (e) the backtick replaced where it stands in answer.js and in claims.js's lines and forms, so the text as written is no longer read
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K12' apps/slack/src/contract.test.js
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (317.326084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.181958
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:596:1
+✖ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (317.326084ms)
+  AssertionError [ERR_ASSERTION]: We re`set your password. passes other
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+restored: cmp-identical to the fixed copy

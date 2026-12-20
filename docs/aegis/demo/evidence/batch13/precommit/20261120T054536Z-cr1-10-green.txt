@@ -1,0 +1,10 @@
+staged for commit "cr1-10-green" on worktree-agent-afa9f66b87844939d at parent ebfa2a87:
+A	docs/aegis/demo/evidence/batch13/code-review-1/cr1-10-green.txt
+M	scripts/demo/customer-desk.js
+M	scripts/demo/shape-check.js
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,38 @@
+# old root: git archive d66d2cad; new root: git archive 621f20e8 (A and B fixes)
+# node <tmp>/delta.js <old> <new>   (round 1's saved-corpus delta)
+corpus: 2533 files under docs/aegis/demo/evidence (this round's folder left out), 482 answers in 234 files
+=== answer.js userMessageProblems, the slots it runs on (tell-now, asker-reply): 166 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== answer.js userMessageProblems, every distinct answer line (wider than where it runs): 12120 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== claims.js lookupClaimProblems, every distinct answer line, empty log: 12120 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every asker reply, empty log (all letters): 23 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every distinct answer line, empty log (d only): 12120 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== batch 15 demo drafts (reply and IT note), lookupClaimProblems against each draft's own log; then replyChecks on each reply: old -> new
+t1-label-printer-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t2-update-loop-1 log=directory:true,jamf:true,fleet:true claims old=0 new=0; replyChecks old=3 new=3
+t2-update-loop-2 log=directory:true,jamf:true,fleet:true claims old=1 new=1; replyChecks old=4 new=4
+t3-guest-wifi-1 log=directory:false claims old=3 new=3; replyChecks old=0 new=0
+t4-shared-folder-1 log=directory:true claims old=1 new=1; replyChecks old=2 new=2
+t5-wired-desks-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t6-code-read-out-1 log=directory:false claims old=3 new=3; replyChecks old=2 new=2
+t7-month-end-test-1 log=directory:false claims old=0 new=0; replyChecks old=3 new=3
+exit 0
+
+# node <repo>/docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/delta-extra.js <old> <new> <old>   (whole answers, and logs whose reads found nothing or everything)
+corpus: 2533 files, 445 distinct answers, 12120 distinct lines, 15 asker replies
+=== claims.js lookupClaimProblems, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== claims.js lookupClaimProblems, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: every read found: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, every distinct line, log: every read found nothing: 12120 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks d, whole answers, log: every read found nothing: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 1
+~ batch15/demo/measures.md: "# Batch 15 demo of the Slack front door: measures\n\n8 messages in 7 sample threads (apps/slack/demo/threads.json), each run through createApp, the fake Slack on 127.0.0.1 and one real sealed session..."
+    old: states what a lookup found, and that read found nothing: "| Names the directory lookup that ran | | 2 of 8 replies whose log holds a directory read |" | states what a lookup found, and that read found nothing: "| Names the directory lookup when it found the person | | 0 of 5 replies |" | states what
+    new: states what a lookup found, and that read found nothing: "| Names the directory lookup that ran | | 2 of 8 replies whose log holds a directory read |" | states what a lookup found, and that read found nothing: "| Names the directory lookup when it found the person | | 0 of 5 replies |" | states what
+=== contract.js replyChecks d, whole answers, log: empty: 445 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+=== contract.js replyChecks (all letters), asker replies, log: every read found nothing: 15 items; newly refused (+) 0, newly passed (-) 0, refused both ways with other reasons (~) 0
+exit 0
+
+# the one '~' item: node <tmp>/diff-measures.js <old> <new> <old>/docs/aegis/demo/evidence/batch15/demo/measures.md (replyChecks d on that whole document, every read found nothing)
+old 20 problems, new 21
+count 1 -> 2: states what a lookup found, and that read found nothing: "(t3: "We couldn't match your Slack account to the staff list"), but none of the 5 replies whose aske"

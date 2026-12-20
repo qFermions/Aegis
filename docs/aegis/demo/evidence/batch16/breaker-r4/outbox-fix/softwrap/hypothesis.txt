@@ -1,0 +1,19 @@
+Hypothesis, written before the first edit (branch wip/b16-r4-outbox at 2321c724). Not rewritten afterward.
+
+What I expect the fix to be: review.js field() sends each line it makes (prefix or indent, then the visible text)
+through cut(), the same column count the history rows use (below U+00A0 one column, a tab eight, anything else two;
+a row cut before column 80, each continuation row under the four-space indent); the history rows' separate
+flatMap(cut) goes, as field() now cuts them; the shortcut comment that kept field lines whole goes. Nothing outside
+review.js changes: outbox.js, page.js and app.js are untouched, so what is stored, posted and shown on the page is
+the same. I expect no existing test to depend on a whole field line longer than 79 columns; if one does, I report it.
+
+What "verified" means: a new test in review.test.js wraps review show's output the way an 80-column terminal draws
+it, with a width table of its own (not the code's: a combining mark or zero-width character 0, an East Asian wide
+character 2, anything else 1, a tab to the next stop of 8) and again as a terminal that draws every non-ASCII
+character two wide; a draft whose header, reply, IT note, lookup summary and problem each hold a padded or 80-column
+run (spaces, U+3000, plain letters) then "History:" and a forged row must leave only the code's own rows at column 0
+(the header, the five headings, one row per lookup, per problem and per history entry, in that order). Red saved at
+2321c724, green after the fix, three wrong implementations (reply and IT note left whole; cut by UTF-16 length;
+continuation rows without the indent) each failing it, restored with git diff --quiet; then the full suites (the
+final suites command) and the e2e at the last commit. The baseline is suites.txt at 2321c724 (679 of 679, e2e 29 of
+29); the code at 2321c724 is the code those runs were made on (only evidence was committed after 105db47f).

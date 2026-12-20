@@ -1,0 +1,46 @@
+$ node --test --test-name-pattern=breaker r1 C2 apps/slack/src/contract.test.js
+(at 75048bb8 on wip/b16-br1-claims; source files changed since that commit: 1)
+# wrong implementation run as a temporary edit, restored after, on the final actor list: the new verbs given the old actor list with IT (scripts/demo/answer.js, DONE_CLAIMS[4]: (?:we|I|IT|Aegis))
+✖ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (38.584792ms)
+✔ (other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor's team is not (0.542667ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.227416
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:353:1
+✖ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (38.584792ms)
+  AssertionError [ERR_ASSERTION]: It cleared on its own after the restart.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     'says a change is done ("it cleared")'
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:359:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ 'says a change is done ("it cleared")' ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

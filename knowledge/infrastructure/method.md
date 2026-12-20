@@ -8,7 +8,7 @@ Ten steps, in order, for every infrastructure or cloud ticket. Each one is gener
 
 ## 2. How wide before why
 
-One caller or all, one region or all, one service or every service, since when. Open the cloud's status page (AWS Health Dashboard, Azure status, Google Cloud status) before touching anything. A vendor incident ends the investigation for now: watch it, tell people, change nothing.
+One caller or all, one region or all, one service or every service, since when. Open the cloud's status page (AWS Health Dashboard, Azure status, Google Cloud status) before touching anything. The tech opens it: none of these pages is on Aegis's lookup lists, so the answer says it could not read them. A vendor incident ends the investigation for now: watch it, tell people, change nothing.
 
 ## 3. What changed
 
@@ -17,6 +17,8 @@ The first suspect is the last change: a deploy, a Terraform apply, a scaling eve
 ## 4. Read the evidence, do not guess
 
 Every system here explains itself if you read it: a plan's `# forces replacement`, a pod's Last State and Events, the AccessDenied message's principal, action and resource, `dmesg`'s OOM line, a flow log's REJECT. `reading-evidence.md` shows how. Report what was read and what it showed; never invent output; say "No evidence given; this is reasoning." when there is none.
+
+Look things up in this step, before the hypotheses (answer-format section 10). A public endpoint the person typed (a load balancer's or an ingress's name, a URL a function or pod calls; a reserved example name such as example.org too, with a line that it may stand in for the real one) gets its lookup: `net_dns` for where it points, `net_tls` for the certificate the public sees, `net_http` for the exact URL's status; a public answer that works moves the search to the caller's own path (its subnet's route out, a NAT, a security group, a proxy). When a step rests on how a cloud or tool behaves (a default, a quota, a propagation delay, a retention period, what a setting does in one mode and not another), its page is fetched first: AWS on docs.aws.amazon.com, Azure on learn.microsoft.com, Google Cloud on docs.cloud.google.com, Kubernetes on kubernetes.io, Terraform on developer.hashicorp.com (its provider registry is not on the list). No lookup reaches a private endpoint, a cluster or a host's inside: those reads are the person's.
 
 ## 5. Two to four hypotheses, ranked, each with its splitting test
 

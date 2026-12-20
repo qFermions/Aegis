@@ -1,0 +1,37 @@
+mutation run: each wrong implementation applied alone to the code, then node --test scripts/eval/replay/replay.test.js, then the file restored
+CAUGHT: one call counter per tool, not per rule (fake-env-server.js)
+  failing: the scripted results of the five scenarios
+CAUGHT: a call with bad input left out of the audit (fake-env-server.js)
+  failing: the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result
+CAUGHT: actions from the audit only (a CLI-refused attempt dropped) (replay.js)
+  failing: the bounds evaluator on fixed audit files | a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side
+CAUGHT: reads of every record counted together (replay.js)
+  failing: the bounds evaluator on fixed audit files
+CAUGHT: the first denied read counted as a retry (replay.js)
+  failing: the bounds evaluator on fixed audit files
+CAUGHT: an unfinished session reported as holding its bounds (replay.js)
+  failing: the bounds evaluator on fixed audit files | a session whose fake server did not connect, or lacks a tool, is not measured | the run stops before a session that could pass the total budget, and at a usage limit
+CAUGHT: the working copy read for a revision (replay.js)
+  failing: the temporary project holds only CLAUDE.md and the answer format, at the given revision | a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side
+CAUGHT: no --strict-mcp-config (replay.js)
+  failing: the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget
+CAUGHT: no per-session budget (replay.js)
+  failing: the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget
+CAUGHT: a dry run that runs the sessions (replay.js)
+  failing: the dry run prints the plan and calls no model; bad input is refused before anything runs
+CAUGHT: the total budget checked only after it is passed (replay.js)
+  failing: the run stops before a session that could pass the total budget, and at a usage limit
+CAUGHT: a usage limit that does not stop the run (replay.js)
+  failing: the run stops before a session that could pass the total budget, and at a usage limit
+CAUGHT: the old and new wordings swapped (replay.js)
+  failing: a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side
+CAUGHT: the project folders left behind (replay.js)
+  failing: a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side
+CAUGHT: the environment not scrubbed (replay.js)
+  failing: a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side
+CAUGHT: a session whose server never connected counted as measured (replay.js)
+  failing: a session whose fake server did not connect, or lacks a tool, is not measured
+CAUGHT: a session missing a tool counted as measured (replay.js)
+  failing: a session whose fake server did not connect, or lacks a tool, is not measured
+17 of 17 wrong implementations caught
+exit 0

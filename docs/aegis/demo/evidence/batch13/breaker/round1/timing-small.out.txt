@@ -1,0 +1,14 @@
+{"kind":"closingSpaces","n":700,"bytes":750,"ms":33480,"faults":["closing-block-missing"]}
+{"kind":"closingTabsStars","n":600,"bytes":650,"ms":0,"faults":["closing-block-missing"]}
+{"kind":"modeSpaces","n":1000,"bytes":1044,"ms":1290,"faults":[]}
+{"kind":"modeSpaces","n":4000,"bytes":4044,"ms":55660,"faults":[]}
+{"kind":"modeLtSpaces","n":1000,"bytes":1015,"ms":470,"faults":[]}
+{"kind":"modeLtSpaces","n":4000,"bytes":4015,"ms":18290,"faults":[]}
+{"kind":"runsItStars","n":1000,"bytes":1059,"ms":1,"faults":["closing-block-missing"]}
+{"kind":"runsItStars","n":4000,"bytes":4059,"ms":1,"faults":["closing-block-missing"]}
+{"kind":"labelStars","n":1000,"bytes":1024,"ms":1,"faults":[]}
+{"kind":"labelStars","n":4000,"bytes":4024,"ms":1,"faults":[]}
+{"kind":"assumed","n":1000,"bytes":1037,"ms":1,"faults":[]}
+{"kind":"assumed","n":4000,"bytes":4037,"ms":1,"faults":[]}
+{"kind":"noChange","n":1000,"bytes":1059,"ms":1,"faults":["closing-block-missing"]}
+{"kind":"noChange","n":4000,"bytes":4059,"ms":1,"faults":["closing-block-missing"]}

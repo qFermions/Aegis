@@ -1,0 +1,7 @@
+staged for commit "register" on wip/b16-rule at parent 5edb58dd:
+A	docs/aegis/demo/evidence/batch16/task21/green-register.txt
+M	docs/aegis/rules-register.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

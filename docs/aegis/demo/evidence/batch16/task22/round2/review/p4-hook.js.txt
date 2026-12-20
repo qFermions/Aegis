@@ -1,0 +1,21 @@
+'use strict';
+// review probe 4: the hook's own outcomes: seconds when a later check is skipped; reads that are not clean; answers with a
+// session that ends OK but whose hook timed out; a session of text then background output.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const { sessionSeconds, callsIn, sendBackRecord } = require(ROOT + 'apps/slack/src/send-back.js');
+const ev = (type, part, parent) => `${JSON.stringify({ type, parent_tool_use_id: parent || null, message: { content: [part] } })}\n`;
+const text = (t, p) => ev('assistant', { type: 'text', text: t }, p);
+const use = (id, p) => ev('assistant', { type: 'tool_use', id, name: 'Read', input: {} }, p);
+const res = (id, p) => ev('user', { type: 'tool_result', tool_use_id: id, is_error: false, content: 'x' }, p);
+function at(parts) { let out = ''; const arrivals = []; const ends = []; for (const [ms, s, isAnswer] of parts) { out += s; arrivals.push({ end: Buffer.byteLength(out), ms }); if (isAnswer) ends.push(out.length - 1); } return { stdout: out, arrivals, ends }; }
+const show = (name, parts, total, unread = false) => { const { stdout, arrivals, ends } = at(parts); const s = sessionSeconds({ stdout, arrivals, duration_ms: total }, ends, unread); console.log(name, JSON.stringify(s), s && Object.values(s).reduce((a, b) => a + b, 0)); };
+const init = `${JSON.stringify({ type: 'system', subtype: 'init' })}\n`;
+show('plain', [[1000, init], [2000, use('a')], [5000, res('a')], [9000, text('ans é'), true]], 10000);
+show('parallel calls', [[1000, init], [2000, use('a') + use('b')], [4000, res('a')], [6000, res('b')], [9000, text('ans'), true]], 10000);
+show('a subagent inside Agent', [[1000, init], [2000, use('a')], [3000, use('s', 'a')], [4000, res('s', 'a')], [6000, res('a')], [9000, text('ans'), true]], 10000);
+show('a call still open at the answer', [[1000, init], [2000, use('a')], [3000, use('b')], [4000, res('b')], [9000, text('ans'), true]], 10000);
+show('two answers, a call between', [[1000, init], [5000, text('one'), true], [6000, use('a')], [7000, res('a')], [9000, text('two'), true]], 10000);
+show('unread last', [[1000, init], [5000, text('one'), true], [9000, text('two')]], 10000, true);
+const half = Buffer.from(text('é')); console.log('no arrivals', sessionSeconds({ stdout: '', arrivals: [], duration_ms: 1 }, [], false));
+console.log(JSON.stringify(sendBackRecord({ state: { sends: 1, faults: [['reply (a)']], first_stop_at: 1000, last_stop_at: 1000 }, shapeLeft: [], reply: { present: true }, checks: {} })), '<- one send whose later answer the hook did not read');

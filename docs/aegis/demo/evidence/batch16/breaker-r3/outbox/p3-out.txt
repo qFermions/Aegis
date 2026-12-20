@@ -1,0 +1,18 @@
+Saved by the boss with each NUL written as <NUL> and other control bytes as <0xNN> (the pre-commit scan refuses raw ones); nothing else changed.
+page up; autoPost in the page's config: false
+(1) post of an unapproved draft: HTTP 409; "not posted: the draft is draft, not approved"; status draft; fake Slack postMessage calls 0
+(2) approve by tatweel [U+0640]: HTTP 303; status approved; history by [U+0640]; page shows "Approved by ـ"
+(2) approve by aegis [U+0061 U+0065 U+0067 U+0069 U+0073]: HTTP 303; status approved; history by [U+0061 U+0065 U+0067 U+0069 U+0073]; page shows "Approved by aegis"
+(2) approve by auto-post actor [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]: HTTP 303; status approved; history by [U+0061 U+0075 U+0074 U+006F U+002D U+0070 U+006F U+0073 U+0074 U+0020 U+0028 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0063 U+0068 U+0061 U+0072 U+0074 U+0065 U+0072 U+0029]; page shows "Approved by auto-post (owner charter)"
+(2) approve by forged line [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]: HTTP 303; status approved; history by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+000A U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072 U+0020 U+0061 U+0070 U+0070 U+0072 U+006F U+0076 U+0065 U+0064]; page shows "Approved by tech-1
+2026-12-13T09:00:00"
+(2) approve by NUL then a [U+0000 U+0061]: HTTP 303; status approved; history by [U+0000 U+0061]; page shows "Approved by <NUL>a"
+(2) approve by zero width only (fixed in r2) [U+200B]: HTTP 400 "Type your name first: it goes into the draft&#39;s history."; status draft; history by [U+0061 U+0065 U+0067 U+0069 U+0073]; page shows "Approved by (not shown)"
+(3) post then post again: HTTP 303 then 409 "not posted: the draft is posted, not approved"; status posted; postMessage calls added 2; posted entry by "a person (review post)"
+(4) three posts at once: HTTP 303, 409, 409; "draft 20261214T055858870Z-f83089c5 is being posted by another run, or a post of it failed " | "draft 20261214T055858870Z-f83089c5 is being posted by another run, or a post of it failed "; status posted; postMessage calls added 2 (a reply and a note per post)
+(5) approve form on an approved draft with a changed reply: HTTP 303; status approved; history [["aegis","drafted"],["tech-1","approved"],["tech-2","edited"],["tech-2","approved"]]
+(6) approve again with no change: HTTP 409 "draft 20261214T055858898Z-f10ba66d is approved, not draft"; status approved
+(7) approve with the reply emptied: HTTP 409 "draft 20261214T055858931Z-96eaa272 has no reply to the asker; edit one in before approving"; status draft; reply now ""; history [["aegis","drafted"],["tech-1","edited"]]
+(8) reject with no by: HTTP 400 "Type your name first: it goes into the draft&#39;s history."; status draft
+(9) post with a by field: HTTP 303; posted entry by "a person (review post)" (the form's by is not read)
+fake Slack calls in all: 6; any with an authorization header: false

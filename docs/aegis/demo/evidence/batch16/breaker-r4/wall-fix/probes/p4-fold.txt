@@ -1,0 +1,14 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p4-fold.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p4-fold.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+4.1 child through a link spelled in another case, parent the link: insideOnDisk=true want=true -> held
+4.2 child through the link, parent the real folder: insideOnDisk=false want=false -> held
+4.3 child spelled with the Kelvin sign, parent Kilo: insideOnDisk=true want=true -> held
+4.4 child spelled with the Greek question mark, parent g;1: insideOnDisk=true want=true -> held
+4.5 child Ohm+Omega mix, parent two Ohm signs: insideOnDisk=true want=true -> held
+4.6 child under the boot volume link, parent plain: insideOnDisk=false want=false -> held
+4.7 child under the /tmp link, parent <tmp>: insideOnDisk=false want=false -> held
+4.8 dotless-i twin (twIn vs tw\u0131n, two folders): insideOnDisk=false want=false -> held
+4.9 a link twIx (fold twin of tw\u0131x) pointing elsewhere: insideOnDisk=false want=false -> held
+4.10 outsideReads with repoRoot <fx>/Repo, reads by boot volume link, /tmp link, case-variant link: ["/Volumes/Macintosh HD<fx>/Repo/f.md","<tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/fx4-Z3pBJ2/Repo/f.md","<fx>/LNK/f.md"]
+4.11 holdsRepo compare: repo inside the boot volume spelling of its own parent: insideOnDisk=false want=false -> held
+exit 0

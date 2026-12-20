@@ -1,0 +1,21 @@
+$ TMPDIR=<tmp> node p4-afterload.js
+(the breaker's probe ../wall/p4-afterload.js.txt rerun unchanged but for two lines: W points at this worktree and its scratch folder is made under <tmp>; at 9e359aa1 on wip/b16-r3-wall, node v24.21.0)
+(the copy run equals the saved probe with those two lines changed)
+attempt 18 loaded clean; bravo search before: []
+<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/guides.js:81
+      if (customer.guidesId && idOf(root) !== customer.guidesId) throw new Error(`the guides folder of ${customer.id} is not the folder loaded with the config (replaced or moved after load); restart the app to check it again`);
+                                                                 ^
+
+Error: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again
+    at Object.find (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/guides.js:81:72)
+    at Object.<anonymous> (<tmp>/claude-501/s/278534382880/scratchpad/b16-r3-wall-only/probes/p4-afterload.js:20:115)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.21.0
+exit 1

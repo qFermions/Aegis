@@ -1,0 +1,15 @@
+staged for commit "wall-proofs" on wip/b16-fr1-wallfix at parent 73e92323:
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/after-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/after-eval.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/after-probes.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/after-slack.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/after-wall-size.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/live-preflight.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/live-wall.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/mutations.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/mutations.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

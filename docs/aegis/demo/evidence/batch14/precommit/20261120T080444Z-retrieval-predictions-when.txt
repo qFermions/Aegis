@@ -1,0 +1,6 @@
+staged for commit "retrieval-predictions-when" on wip/batch14-boss at parent 86041245:
+M	docs/aegis/batch14/retrieval-predictions.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

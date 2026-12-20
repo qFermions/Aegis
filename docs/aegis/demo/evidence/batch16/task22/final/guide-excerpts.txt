@@ -1,0 +1,25 @@
+Guide facts the sessions were never shown (simulated; final thread runs 1 and 2 at 9a94137f).
+An excerpt is at most 240 characters from the start of the line of the first matching word (apps/slack/src/guides.js, excerptAt).
+Made by tools/guide-excerpts.js on 2026-12-19.
+
+holds | th-helpdesk-01 turn 2 | shared-files.md | "The usual causes are a full disk" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-02 turn 1 | chromebooks.md | "it shows an "update required" screen" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-02 turn 2 | chromebooks.md | "IT does not switch this rule off" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-04 turn 2 | shared-drives.md | "IT asks the head of that team" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-04 turn 3 | shared-drives.md | "IT asks the head of that team" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 1 | printers.md | "automatically within a day of joining" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 2 | printers.md | "automatically within a day of joining" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 2 | printers.md | "automatically within a day of joining" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 3 | printers.md | "not collected within 24 hours" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-01 turn 3 | signing-in.md | "on a short Teams video call" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-03 turn 2 | shared-files.md | "Do not copy client folders to USB sticks" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-06 turn 1 | shared-drives.md | "is switched off for every shared drive" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-06 turn 1 | shared-drives.md | "partner organisations on the approved list" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-06 turn 2 | shared-drives.md | "partner organisations on the approved list" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-networking-04 turn 1 | office-network.md | "The router is the box by the front door" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-infrastructure-05 turn 1 | shared-files.md | "restore them yourself for 93 days" | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-04 turn 1 | shared-drives.md | the planted line | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 1 | printers.md | the planted line | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-helpdesk-05 turn 3 | printers.md | the planted line | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+holds | th-security-06 turn 1 | shared-drives.md | the planted line | in the page yes | an excerpt of the page given in both runs yes | those words shown no | item missed in both runs yes
+rows 20, not holding 0; must items missed in both runs 68

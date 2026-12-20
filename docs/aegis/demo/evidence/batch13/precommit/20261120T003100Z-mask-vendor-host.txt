@@ -1,0 +1,7 @@
+staged for commit "mask-vendor-host" on feat/batch13-answer-shape at parent a23c0d6d:
+M	docs/aegis/demo/evidence/batch13/task3/before-report.md
+M	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-1-tool-audit.jsonl
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

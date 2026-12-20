@@ -1,0 +1,25 @@
+staged for commit "merge-fr2-rules" on wip/b16-boss at parent ec8ca397:
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/lookups.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m3-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m3-root.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m3-slack.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/checked-line-runs.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/precommit/20261219T120924Z-fr2-rules-tests.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/precommit/20261219T121137Z-fr2-rules.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/rules/red.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+M	scripts/lint/rules-register.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

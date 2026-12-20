@@ -1,0 +1,7 @@
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (295.636583ms)
+ℹ tests 214
+ℹ pass 213
+ℹ fail 1
+✖ failing tests:
+✖ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (295.636583ms)
+29 checks, 29 passed, 0 failed

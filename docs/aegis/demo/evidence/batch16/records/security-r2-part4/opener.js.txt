@@ -1,0 +1,29 @@
+'use strict';
+// opener.js <old root> <new root>: the one claims path found to refuse less (a comma-less "If"/"Once" opener whose first claim
+// word is now a K6 product report, with a read not made before the claim in the same clause): lookupClaimProblems and replyChecks
+// d+other, old and new, under a found Jamf log; and grammatical neighbours, to see whether any natural wording reaches it.
+const path = require('node:path');
+const [oldRoot, newRoot] = process.argv.slice(2);
+const L = (r) => ({ c: require(path.join(r, 'apps/slack/src/claims.js')), k: require(path.join(r, 'apps/slack/src/contract.js')) });
+const O = L(oldRoot), N = L(newRoot);
+const e = (kind, found = true) => ({ kind, query: 'Q1', ok: true, found, summary: `${kind} read` });
+const JF = [e('directory'), e('jamf')];
+const GOOD = 'Your printer queue is stuck on one job. I have not confirmed yet what made the job stick. A technician picks this up next.';
+const STICK = 'I have not confirmed yet what made the job stick.';
+const S = [
+  'If Jamf holds your Mac I could not check it your account is locked.',
+  'Once Jamf confirms your Mac I could not check it your account is locked.',
+  'If Jamf holds your Mac I could not check why your account is locked.',
+  'If Jamf holds your Mac I could not check anything because your account is locked.',
+  'If Jamf holds your Mac I could not check it since your account is locked.',
+  'If Jamf holds your Mac I could not check it and your account is locked.',
+  'If Jamf displays your Mac I could not check it so your account is locked.',
+  'When Jamf indicates your Mac is fine we could not verify it as your account is locked.',
+  'If Jamf contains your Mac I was unable to check it while your account is locked.',
+  'If Jamf holds your Mac I could not check whether your account is locked.',
+];
+for (const s of S) {
+  const r = (m) => ({ claims: m.c.lookupClaimProblems(s, JF).length, reply: (() => { const x = m.k.replyChecks(GOOD.replace(STICK, s), { asked: 'My printer prints nothing.', setup: '', guides: [], toolCalls: [], log: JF, kinds: ['directory', 'jamf'] }); return x.d.length + x.other.length; })() });
+  const o = r(O), n = r(N);
+  console.log(`${o.claims && !n.claims ? 'LESS' : o.reply && !n.reply ? 'LESS(reply)' : 'same/more'} old=${JSON.stringify(o)} new=${JSON.stringify(n)} ${JSON.stringify(s)}`);
+}

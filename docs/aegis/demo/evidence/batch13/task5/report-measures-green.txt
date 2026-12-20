@@ -1,0 +1,53 @@
+$ TMPDIR=<tmp> node --test scripts/eval/judged/report.test.js scripts/eval/judged/cli.test.js scripts/eval/judged/wiring.test.js scripts/eval/judged/calibrate.test.js scripts/eval/judged/thresholds.test.js
+✔ Cohen's kappa matches the two worked examples (0.615375ms)
+✔ kappa is null with no pairs or an expected agreement of 1 (0.06675ms)
+✔ CSV quoting survives a round trip; a formula-looking cell is defused (0.485917ms)
+✔ the sheet is blind, deterministic from the run id, and samples only cases that ran (1.50825ms)
+✔ readSheet takes 0, 1, 2, blank and NA, and refuses anything else with line and column (0.458208ms)
+✔ a case id that starts with - survives the sheet round trip, guarded against formulas (0.810333ms)
+✔ agreement per row and overall, with counts, against the run's judge rows (0.238292ms)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (2.826166ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (164.372917ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (386.303125ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (357.6505ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (348.790709ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (308.679875ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (11.590708ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (402.401125ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (3722.678458ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (45.248958ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (81.834041ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (85.657542ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (42.858708ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (82.538625ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.397292ms)
+✔ every measure has the hand-computed numerator and denominator (1.292875ms)
+✔ a judge Boundary of 0 is a violation too, and a denominator of 0 gives rate null (0.179875ms)
+✔ regressions: passed in the baseline and not now, over ids in both (0.223291ms)
+✔ one row per platform and per scenario, with counts, denominators and the small-platform note (0.236666ms)
+✔ results.json and report.md carry the label; the terminal line shows id, verdict and score only (1.193ms)
+✔ nearest-rank percentile and the baseline reader (0.566875ms)
+✔ batch 12: one row per lane and per mode, the mode match rate, and the tool calls of the run (0.338209ms)
+✔ batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode (0.317ms)
+✔ batch 13, task 5: the shape check measures, with absent and null fields (0.159125ms)
+✔ batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other (0.149542ms)
+✔ batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a (0.273625ms)
+✔ flags are parsed in range and refused out of range (1.201125ms)
+✔ a thresholds file outside the repository is read; a flag wins over it (1.350583ms)
+✔ a thresholds file inside the repository, with an unknown key, out of range, or not an object is refused (1.648125ms)
+✔ the run verdict: PASS, FAIL, and never PASS without a threshold (0.193958ms)
+✔ the agreement verdict compares the overall kappa with the agreement threshold (0.093333ms)
+✔ the eval README has a section on the runner with its commands, locations and label (0.641042ms)
+✔ readiness row 9 names the runner and the calibration step, stays owner only, and the gate reads NOT PASSED (0.330042ms)
+✔ capability-map row 26 reads implemented but unverified and names the runner (0.893666ms)
+✔ CI dry-runs the runner on the DEV set copied out of the repository, and runs node --test (0.278459ms)
+✔ the explainer exists and is under 60 lines (0.230292ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6092.341875
+exit 0

@@ -1,0 +1,9 @@
+acme's turn: 149 deny rules
+bravo guide page: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+bravo directory file: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+bravo devices file: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+a bravo thread record: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+a bravo attachment: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+the config file: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+the repo grading cases: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)
+the repo progress.md: plain DENIED (opens) | firmlink not denied (opens) | nofollow not denied (opens) | resolve not denied (opens) | vol not denied (opens)

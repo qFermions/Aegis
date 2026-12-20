@@ -1,0 +1,44 @@
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (37.324375ms)
+✔ --only picks threads, and an id the file does not hold is refused (33.409ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (42.205584ms)
+✔ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (27.738625ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.392083ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (260.741375ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (152.478417ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (105.06525ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (102.442ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (485.95775ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (87.735458ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (186.085542ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (361.487875ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (330.588959ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (295.629291ms)
+✔ running again after the thread file changed is refused (166.991416ms)
+✔ the runner scores a reply as the app does: the same problems for each letter, (d3)'s set-up lookups that did not run among them (97.465333ms)
+✔ --adapters off: the directory read fails and no device is read; a reply that says it could not check passes (d), one that claims a lookup fails it, and the run says its adapters were off (140.43025ms)
+✔ running again with the adapters set the other way is refused; with them on, the laptop is read (92.744459ms)
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (1.213625ms)
+✔ every kind is from the list and appears in at least 2 threads (0.560417ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.526709ms)
+✔ every turn wrapped as a dev case passes cases.js (1.502ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (2.333625ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (2.226042ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (1.17825ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.264958ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (1.038875ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.737208ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.60225ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.563166ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.705584ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.4705ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.287375ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.341166ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.271708ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3069.754375

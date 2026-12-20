@@ -1,0 +1,39 @@
+1a get(B) with B.json a symlink to approved A -> THROWS OutboxError the outbox file 20261214T021145506Z-b53c0a86.json is not draft 20261214T021145506Z-b53c0a86: it holds draft "2
+1a markPosted(B) via symlink -> THROWS OutboxError the outbox file 20261214T021145506Z-b53c0a86.json is not draft 20261214T021145506Z-b53c0a86: it holds draft "2
+1b get(B) with B.json a hard link to approved A -> THROWS OutboxError the outbox file 20261214T021145506Z-b53c0a86.json is not draft 20261214T021145506Z-b53c0a86: it holds draft "2
+1c get(upperHex) -> null
+1c get(lowerTZ) -> null
+1c get(fullwidthDigit) -> null
+1c get(slash) -> null
+1c get(dotdot) -> null
+1c get(nul) -> null
+1c get(long) -> null
+1c get(trailingNL) -> null
+1c get(arrayOfId) -> {"id":"20261214T021145505Z-683e97af","status":"approved"}
+1c fs is case-insensitive: true
+1d get(H) hand-written approved with matching id -> {"id":"20261214T021145508Z-50529423","status":"approved"}
+3 post unapproved {} -> PostRefused not posted: the draft is draft, not approved
+3 post unapproved {"auto":"true"} -> PostRefused not posted: the draft is draft, not approved
+3 post unapproved {"auto":1} -> PostRefused not posted: the draft is draft, not approved
+3 auto true, committed charter -> AutoPostRefused auto-posting is refused: the owner has not allowed it (owner_allowed is not true). Every d
+5 IT channel as draft.channel -> PostRefused not posted: channel C9 is not a help channel of acme
+5 other customer draft -> PostRefused not posted: the draft belongs to another customer
+5 other customer cfg same channel id -> PostRefused not posted: channel C1 is not a help channel of acme
+posts made so far: 0
+4 missing -> refused | "config/charter.json cannot be read (ENOENT)"
+4 malformed -> refused | "config/charter.json cannot be read (not valid JSON)"
+4 unreadableDir -> refused | "config/charter.json cannot be read (EISDIR)"
+4 otherTeam -> refused | "the owner allowed auto-posting only in workspace T2, not in team T1"
+4 lowerTeam -> refused | "owner_allowed is true but workspace is not one Slack team id (capital letters and digits)
+4 zeroWidthBy -> ALLOWED | "the owner allowed auto-posting (​, 2026-11-20)"
+4 wordJoinerBy -> ALLOWED | "the owner allowed auto-posting (⁠, 2026-11-20)"
+4 softHyphenBy -> ALLOWED | "the owner allowed auto-posting (­, 2026-11-20)"
+4 bomBy -> refused | "owner_allowed is true but decided_by or decided_on is empty"
+4 nbspBy -> refused | "owner_allowed is true but decided_by or decided_on is empty"
+4 feb30 -> refused | "decided_on is not a calendar date written YYYY-MM-DD"
+4 year0000 -> ALLOWED | "the owner allowed auto-posting (owner, 0000-01-01)"
+4 future -> ALLOWED | "the owner allowed auto-posting (owner, 9999-12-31)"
+4 zeroWidthOn -> refused | "decided_on is not a calendar date written YYYY-MM-DD"
+4 protoKey -> refused | "config/charter.json has no slack_auto_post entry"
+4 dupKeyFalseThenTrue -> ALLOWED | "the owner allowed auto-posting (o, 2026-11-20)"
+4 control -> ALLOWED | "the owner allowed auto-posting (owner, 2026-11-20)"

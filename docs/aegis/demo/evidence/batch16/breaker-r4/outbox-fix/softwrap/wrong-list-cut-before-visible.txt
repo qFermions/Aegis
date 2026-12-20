@@ -1,0 +1,108 @@
+wrong implementation the list row cut at column 79 before its controls are written visibly
+the test it is named in: review.test.js "review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows"
+applied by hand on top of 64066c9f, never committed; restored afterward
+before: sha256 66e31446e0cc5c12c49ce1d34cfb8e6e858f58b0dd50ae4b6429d84be81c0b25 apps/slack/src/review.js
+wrong: sha256 955e9c0ccd25c7b26c5807ee6739185d1a872a21544e7d2543222a8abac7c435 apps/slack/src/review.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/review.js b/apps/slack/src/review.js
+index 5372ed7c..746b3fde 100644
+--- a/apps/slack/src/review.js
++++ b/apps/slack/src/review.js
+@@ -90,7 +90,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {})
+         const head = `${first(d.id)}  ${first(d.status)}${d.postUnclear ? ', post unclear' : ''}  ${first(d.customerId)}  ${first(d.channel)}  ${d.problems.length} problem${d.problems.length === 1 ? '' : 's'}  `;
+         // the reply's start fills the row to column 79 and no further (soft-wrap follow-up), so an 80-column terminal never
+         // wraps it into a row of its own; a head too wide for one row (post unclear) goes on under the indent, the reply after
+-        out(`${cut(`${head}${first(d.askerReply, 80) || '(no reply)'}`).slice(0, cut(head).length).join('\n')}\n`);
++        out(`${visible(cut(`${head}${String(d.askerReply).split(/\r?\n/)[0] || '(no reply)'}`)[0])}\n`);
+       }
+       return 0;
+     }
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js
+✔ list and show: the draft with its reply, note, lookup log, problems and history (92.824333ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (187.673667ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (231.22425ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (411.392ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (245.973042ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (1697.804583ms)
+✔ a post that fails with a bare value names that value, never undefined (92.800625ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (441.222792ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (45.802333ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (172.046ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (443.350458ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (309.166208ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (370.767792ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (134.438041ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (210.671916ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (10.181791ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (52.213125ms)
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (13.807875ms)
+✔ review approve names the problems on one line, with each control written visibly (117.094375ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (586.745208ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (1060.621875ms)
+✔ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (469.455125ms)
+✔ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (327.414375ms)
+✔ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (7.014625ms)
+✔ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (484.293708ms)
+✔ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (833.704166ms)
+✔ review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do (26.017875ms)
+✖ review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows (39.010875ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 26
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10562.219083
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:480:1
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (13.807875ms)
+  AssertionError [ERR_ASSERTION]: 20261214T114304562Z-2dbd2a83  draft  cust-a  C0HELPA  1 problem  x<U+000D>20261214T114
+  20261214T114304565Z-a804c4e2  draft  cust-a  C0HELPA  0 problems  first line
+  
+  + actual - expected
+  
+  + '20261214T114304562Z-2dbd2a83  draft  cust-a  C0HELPA  1 problem  x<U+000D>20261214T114'
+  - '20261214T114304562Z-2dbd2a83  draft  cust-a  C0HELPA  1 problem  x<U+000D>20261'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:490:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '20261214T114304562Z-2dbd2a83  draft  cust-a  C0HELPA  1 problem  x<U+000D>20261214T114',
+    expected: '20261214T114304562Z-2dbd2a83  draft  cust-a  C0HELPA  1 problem  x<U+000D>20261',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:766:1
+✖ review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows (39.010875ms)
+  AssertionError [ERR_ASSERTION]: plain terminal, one row per draft:
+  20261214T114308510Z-938555b0  draft  cust-a  C0HELPA  1 problem  Your printer i
+  20261214T114308512Z-78a25ba3  draft  cust-a  C0HELPA  0 problems  Your printer 
+  20261214T114308514Z-b4eddf4c  draft  cust-a  C0HELPA  0 problems  x<U+202E><U+20
+  2E><U+202E><U+202E><U+202E><U+202E>
+  20261214T114308515Z-010e7661  draft  cust-a  C0HELPA  0 problems  x            
+  20261214T114308516Z-e60ae3c9  draft  cust-a  C0HELPA  0 problems  xx　　　　　
+  20261214T114308517Z-402ca601  draft  cust-a  C0HELPA  0 problems  　　　　　　
+  
+  7 !== 6
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:784:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 66e31446e0cc5c12c49ce1d34cfb8e6e858f58b0dd50ae4b6429d84be81c0b25 apps/slack/src/review.js
+$ git diff --quiet: exit 0 (restored)

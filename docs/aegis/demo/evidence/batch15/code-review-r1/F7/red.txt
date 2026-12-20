@@ -1,0 +1,40 @@
+$ TMPDIR=/private/tmp node --test --test-name-pattern=MAX_TURNS apps/slack/src/session.test.js
+at 887ec401 on wip/b15-cr1, 2026-12-14T00:17:11Z
+
+✖ a turn runs with ask-aegis.js's own MAX_TURNS and TIMEOUT_MS, read from it (1.114416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.074167
+
+✖ failing tests:
+
+test at apps/slack/src/session.test.js:224:1
+✖ a turn runs with ask-aegis.js's own MAX_TURNS and TIMEOUT_MS, read from it (1.114416ms)
+  AssertionError [ERR_ASSERTION]: ask-aegis.js exports both
+  + actual - expected
+  
+    [
+  +   'undefined',
+  +   'undefined'
+  -   'number',
+  -   'number'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:226:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'undefined', 'undefined' ],
+    expected: [ 'number', 'number' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

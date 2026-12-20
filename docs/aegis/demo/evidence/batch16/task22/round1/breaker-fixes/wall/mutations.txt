@@ -1,0 +1,36 @@
+caught: the path in a refusal is not looked at
+    an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its word
+caught: the path is compared as asked
+    each wording a real session refused a denied file with counts, under every spelling
+caught: a refusal must end after its sentence
+    each wording a real session refused a denied file with counts, under every spelling
+caught: a miss line cut at 160 characters
+    an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its word
+caught: the judged runner keeps the old record
+    batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json
+caught: the retrieval runner keeps the old record
+    batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json
+caught: the thread runner keeps the old record
+    a limit too small for a pre-flight starts no session and leaves no earlier preflight.json
+caught: the boot volume's name unchecked
+    breaker fr1 W2, W3: a boot volume whose name no deny rule can hold is refused by the rule builder, as any othe
+caught: the rule list copied for each link
+    breaker fr1 W6: each entry of the volumes folder that opens / adds one copy of the rules
+caught: every link in the worktrees folder skipped
+    breaker fr1 W8: a link in the agent worktrees folder that leads into the session's own worktree is not denied;
+caught: an entry compared by its own path only
+    breaker fr1 W8: a link in the agent worktrees folder that leads into the session's own worktree is not denied;
+caught: a folder that holds one is allowed
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+caught: a folder inside one is allowed
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+caught: a folder compared by its path as given only
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+caught: every folder of the repository refused
+    breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refu
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+caught: the state folder not checked
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+caught: the company folder not checked
+    breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is 
+17 of 17 wrong implementations caught

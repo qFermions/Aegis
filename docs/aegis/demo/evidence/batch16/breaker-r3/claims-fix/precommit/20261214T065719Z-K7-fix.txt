@@ -1,0 +1,18 @@
+staged for commit "K7-fix" on wip/b16-br3-claims at parent b2d64de9:
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-corpus-extra.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-corpus-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-green-run1-timing.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-timing.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-wrong.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/corpus-notes.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/dnew.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/timing.js
+M	docs/aegis/rules-register.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,8 @@
+staged for commit "progress-usage-limit" on feat/batch13-answer-shape at parent 11aa2684:
+A	docs/aegis/demo/evidence/batch16/task24-slack-docs-scout.md
+A	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

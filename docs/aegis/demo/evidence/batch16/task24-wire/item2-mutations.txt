@@ -1,0 +1,16 @@
+Item 2 mutations: each line is one wrong implementation, then the named test file run.
+caught: the app's own lookup deps used for a company customer too (ℹ fail 1)
+    ✖ failing tests:
+    ✖ two companies in one config: customer A's thread reaches none of B's people, devices or guides (71.995959ms)
+caught: a company's devices file left out of the denied files (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the wall with company folders: every company's directory file, devices file and folder are denied (20.834042ms)
+caught: the company folders left out of the denied folders (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the wall with company folders: every company's directory file, devices file and folder are denied (21.247333ms)
+caught: the devices file left out of the guides-folder check (ℹ fail 1)
+    ✖ a company customer keeps every check of the config (10.236ms)
+    ✖ failing tests:
+caught: fields beside a company folder ignored (ℹ fail 1)
+    ✖ a company customer keeps every check of the config (9.847958ms)
+    ✖ failing tests:

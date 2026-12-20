@@ -1,0 +1,62 @@
+'use strict';
+// breaker r2 probe: Outbox G1 variants and charter values, on invented fixtures in a temp folder under the scratch folder
+const fs = require('node:fs'); const path = require('node:path');
+const R = process.argv[2];
+const { Outbox } = require(path.join(R, 'apps/slack/src/outbox.js'));
+const { postDraft } = require(path.join(R, 'apps/slack/src/post.js'));
+const { autoPostAllowed } = require(path.join(R, 'apps/slack/src/charter.js'));
+const base = fs.mkdtempSync(path.join(process.env.TMPDIR, 'p1-'));
+const ob = new Outbox(base);
+const mk = (reply) => ob.add({ customerId: 'acme', threadKey: 'T1:C1:1.1', channel: 'C1', threadTs: '1.1', messageTs: '1.1', askerReply: reply, itNote: 'n' });
+const r = (label, fn) => { try { const v = fn(); console.log(label, '->', typeof v === 'object' && v ? JSON.stringify({ id: v.id, status: v.status }) : String(v)); } catch (e) { console.log(label, '-> THROWS', e.name, e.message.slice(0, 110)); } };
+const A = mk('reply A'); ob.approve(A.id, 'pat');
+const B = mk('reply B');
+// 1a symlink named B.json -> A.json (approved)
+fs.renameSync(ob.file(B.id), ob.file(B.id) + '.bak'); fs.symlinkSync(ob.file(A.id), ob.file(B.id));
+r('1a get(B) with B.json a symlink to approved A', () => ob.get(B.id));
+r('1a markPosted(B) via symlink', () => ob.markPosted(B.id, {}));
+fs.unlinkSync(ob.file(B.id)); fs.renameSync(ob.file(B.id) + '.bak', ob.file(B.id));
+// 1b hard link
+fs.renameSync(ob.file(B.id), ob.file(B.id) + '.bak'); fs.linkSync(ob.file(A.id), ob.file(B.id));
+r('1b get(B) with B.json a hard link to approved A', () => ob.get(B.id));
+fs.unlinkSync(ob.file(B.id)); fs.renameSync(ob.file(B.id) + '.bak', ob.file(B.id));
+// 1c ids: case, unicode, separators, .., NUL, long, trailing newline, array
+const ids = { upperHex: A.id.toUpperCase(), lowerTZ: A.id.toLowerCase(), fullwidthDigit: A.id.replace(/^2/, '２'), slash: `../outbox/${A.id}`, dotdot: '..', nul: `${A.id}\u0000`, long: 'a'.repeat(5000), trailingNL: `${A.id}\n`, arrayOfId: [A.id] };
+for (const [k, v] of Object.entries(ids)) r(`1c get(${k})`, () => ob.get(v));
+// 1c' on this (case-insensitive?) FS a file under a lower-case-t name is read by the real id
+const lowerName = path.join(ob.dir, `${A.id.replace('T', 't')}.json`);
+let ci = false; try { fs.statSync(lowerName); ci = true; } catch {}
+console.log('1c fs is case-insensitive:', ci);
+// 1d a hand-written file with its own id and status approved
+const H = mk('reply H'); const h = JSON.parse(fs.readFileSync(ob.file(H.id), 'utf8')); h.status = 'approved'; h.history.push({ at: 'x', by: 'nobody', action: 'approved' }); fs.writeFileSync(ob.file(H.id), JSON.stringify(h));
+r('1d get(H) hand-written approved with matching id', () => ob.get(H.id));
+(async () => {
+  const customer = { id: 'acme', teamId: 'T1', helpChannels: ['C1'], itChannel: 'C9' };
+  const sent = []; const poster = { postMessage: async (m) => { sent.push(m.channel); return { ts: '9.9' }; } };
+  // 3 post of a never-approved draft, with and without auto, against a repoRoot whose charter is the committed one
+  const C = mk('reply C');
+  for (const opts of [{}, { auto: 'true' }, { auto: 1 }]) { try { await postDraft(ob.get(C.id), poster, customer, opts); console.log('3 post unapproved', JSON.stringify(opts), '-> POSTED'); } catch (e) { console.log('3 post unapproved', JSON.stringify(opts), '->', e.name, e.message.slice(0, 80)); } }
+  try { await postDraft(ob.get(C.id), poster, customer, { auto: true, repoRoot: R }); console.log('3 auto true, committed charter -> POSTED'); } catch (e) { console.log('3 auto true, committed charter ->', e.name, e.message.slice(0, 90)); }
+  // 5 wrong channel/customer
+  const W = mk('reply W'); ob.approve(W.id, 'pat'); const w = ob.get(W.id);
+  for (const [k, d, c] of [['IT channel as draft.channel', { ...w, channel: 'C9' }, customer], ['other customer draft', { ...w, customerId: 'other' }, customer], ['other customer cfg same channel id', w, { ...customer, id: 'acme', helpChannels: ['C2'] }]]) {
+    try { await postDraft(d, poster, c); console.log('5', k, '-> POSTED to', sent.slice(-2)); } catch (e) { console.log('5', k, '->', e.name, e.message.slice(0, 80)); }
+  }
+  console.log('posts made so far:', sent.length);
+  // 4 charter values
+  const root = (entry, raw) => { const d = fs.mkdtempSync(path.join(base, 'root-')); fs.mkdirSync(path.join(d, 'config')); if (raw !== undefined || entry !== undefined) fs.writeFileSync(path.join(d, 'config', 'charter.json'), raw !== undefined ? raw : JSON.stringify({ slack_auto_post: entry })); return d; };
+  const ok = { owner_allowed: true, decided_by: 'owner', decided_on: '2026-11-20', workspace: 'T1' };
+  const cases = {
+    missing: [undefined, undefined], malformed: [undefined, '{"slack_auto_post": {'], unreadableDir: [undefined, null],
+    otherTeam: [{ ...ok, workspace: 'T2' }], lowerTeam: [{ ...ok, workspace: 't1' }],
+    zeroWidthBy: [{ ...ok, decided_by: '​' }], wordJoinerBy: [{ ...ok, decided_by: '⁠' }], softHyphenBy: [{ ...ok, decided_by: '­' }], bomBy: [{ ...ok, decided_by: '﻿' }], nbspBy: [{ ...ok, decided_by: ' ' }],
+    feb30: [{ ...ok, decided_on: '2026-02-30' }], year0000: [{ ...ok, decided_on: '0000-01-01' }], future: [{ ...ok, decided_on: '9999-12-31' }], zeroWidthOn: [{ ...ok, decided_on: '2026-11-20​' }],
+    protoKey: [undefined, '{"__proto__": {"slack_auto_post": {"owner_allowed": true, "decided_by": "o", "decided_on": "2026-11-20", "workspace": "T1"}}}'],
+    dupKeyFalseThenTrue: [undefined, '{"slack_auto_post": {"owner_allowed": false, "decided_by": "o", "decided_on": "2026-11-20", "workspace": "T1", "owner_allowed": true}}'],
+    control: [ok],
+  };
+  for (const [k, [entry, raw]] of Object.entries(cases)) {
+    let d; if (raw === null) { d = fs.mkdtempSync(path.join(base, 'root-')); fs.mkdirSync(path.join(d, 'config')); fs.mkdirSync(path.join(d, 'config', 'charter.json')); } else d = root(entry, raw);
+    const res = autoPostAllowed(d, 'T1'); console.log('4', k, '->', res.allowed ? 'ALLOWED' : 'refused', '|', JSON.stringify(res.reason).slice(0, 90));
+  }
+})();

@@ -1,0 +1,16 @@
+rerun of the breaker's p2-page on the fix at bcbc8bd5 (a copy of its probe; only the repository root it is given changed). Raw control characters in the output are written as <U+XXXX>; paths masked.
+$ TMPDIR=<tmp> node p2-page.js <repo> <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-outbox-only/probes/p2-out
+{"tag":"P1","approveStatus":303,"postStatus":303,"draftStatus":"posted","history":["aegis | drafted","a⠀person (review post) | approved","a person (review post) | posted"]}
+{"tag":"P2","approveStatus":303,"postStatus":null,"draftStatus":"approved","history":["aegis | drafted","auto‐post (owner charter) | approved"]}
+{"tag":"P3","approveStatus":303,"postStatus":null,"draftStatus":"approved","history":["aegis | drafted","aegis⠀ | approved"]}
+{"tag":"P4","approveStatus":400,"postStatus":null,"draftStatus":"draft","history":["aegis | drafted"]}
+
+The page as served (lines naming who approved):
+History   2026-12-14T11:02:28.758Z aegis: drafted  2026-12-14T11:02:28.783Z person &quot;a⠀person (review post)&quot;: approved  2026-12-14T11:02:28.914Z a person (review post): posted
+History   2026-12-14T11:02:29.214Z aegis: drafted  2026-12-14T11:02:29.224Z person &quot;auto‐post (owner charter)&quot;: approved
+Approved by person &quot;auto‐post (owner charter)&quot;. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.
+History   2026-12-14T11:02:29.404Z aegis: drafted  2026-12-14T11:02:29.413Z person &quot;aegis⠀&quot;: approved
+Approved by person &quot;aegis⠀&quot;. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.
+
+fake Slack chat.postMessage calls: 2
+exit 0

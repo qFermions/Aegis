@@ -1,0 +1,107 @@
+wrong implementation SW-no-indent: continuation rows start at column 0 instead of under the indent
+the test it is named in: review.test.js "review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do"
+applied by hand on top of c9cc92c8, never committed; restored afterward
+before: sha256 f67aa8a02d766e305a1ca2a3432d8f6b8c70dfc959c2f5d5d4bb1271cf017cef apps/slack/src/review.js
+wrong: sha256 3ccb864b7c7507a3753d0f4642d6f77ec07d0aad0c7954ca2b395425d58b01b7 apps/slack/src/review.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/review.js b/apps/slack/src/review.js
+index 37d779a6..0f6140e8 100644
+--- a/apps/slack/src/review.js
++++ b/apps/slack/src/review.js
+@@ -53,7 +53,7 @@ const cut = (line) => {
+   let width = 0;
+   for (const c of line) {
+     const w = c === '\t' ? 8 : c < '\u{A0}' ? 1 : 2;
+-    if (width + w > 79) { rows.push(INDENT); width = INDENT.length; }
++    if (width + w > 79) { rows.push(''); width = 0; }
+     rows[rows.length - 1] += c;
+     width += w;
+   }
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js
+✔ list and show: the draft with its reply, note, lookup log, problems and history (30.511958ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (29.833833ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (40.765084ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (48.722084ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (49.219083ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (412.940833ms)
+✔ a post that fails with a bare value names that value, never undefined (10.450167ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (159.371875ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (29.276667ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (38.754375ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (62.744333ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (57.138375ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (58.246708ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (38.842458ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (25.6505ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (5.906917ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (6.9235ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (5.710292ms)
+✔ review approve names the problems on one line, with each control written visibly (5.091917ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (218.081125ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (380.196417ms)
+✔ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (179.6865ms)
+✔ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (88.202167ms)
+✔ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (5.681833ms)
+✖ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (10.268041ms)
+✔ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (136.808583ms)
+✖ review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do (11.111208ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 25
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2584.92825
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:660:1
+✖ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (10.268041ms)
+  AssertionError [ERR_ASSERTION]: [U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0020 U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072] a row of its own: " 2026-12-13T09:00:00.000Z owner\" approved"
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:668:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:727:1
+✖ review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do (11.111208ms)
+  AssertionError [ERR_ASSERTION]: plain terminal, rows at column 0:
+  Draft 20261214T112820639Z-75d706ef (draft), customer cust-a, channel C0HELPA, t
+  hread x                                                                        
+  Reply to the asker:
+  xHistory:                                                                      
+  IT note:
+  　History:                                                                     
+  Lookups (the log this draft's claims are held to):
+  1. directory U0ASKER: ok: x                                                    
+  Problems:
+  - xx　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　
+  　History:                                                                     
+  History:
+  2026-12-14T11:28:20.639Z aegis drafted
+  
+  13 !== 9
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:750:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 13,
+    expected: 9,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 f67aa8a02d766e305a1ca2a3432d8f6b8c70dfc959c2f5d5d4bb1271cf017cef apps/slack/src/review.js
+$ git diff --quiet: exit 0 (restored)

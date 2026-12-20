@@ -1,0 +1,44 @@
+Mode: Engineer answer
+## Engineer answer
+**Evidence read:**
+- **Your ticket:** a vendor email says CVE-2024-3400 affects the firewall model at your main office, and GlobalProtect is turned on there.
+- **CISA's alert:** the flaw is a command injection in PAN-OS 10.2, 11.0 and 11.1. It has been exploited in the wild and is on CISA's Known Exploited Vulnerabilities list (https://www.cisa.gov/news-events/alerts/2024/04/12/palo-alto-networks-releases-guidance-vulnerability-pan-os-cve-2024-3400, fetched 2026-11-20 UTC).
+- **NVD page:** it came back empty, so the CVSS score is `[unconfirmed: check nvd.nist.gov]`.
+- **Our security runbook:** an internet-facing service with a flaw known to be exploited is a **patch now** case, not a wait for the patch window.
+
+**Short answer: no, don't wait two weeks.** This flaw was made public in April 2024, and fixes have existed since then `[unconfirmed: check Palo Alto's advisory]`. If the firewall is still on an affected version, it has been open to mass attacks for a long time. So the job is to patch it and also check whether it was already broken into.
+
+**Hypotheses:**
+1. **It runs an affected version and GlobalProtect is reachable from the internet. This means real exposure.** Test: read the version on the firewall's Dashboard, and check that a GlobalProtect portal or gateway is set up.
+2. **It is already on a fixed version, and the email is stale or fake.** Test: the same version read. Open the advisory by going to Palo Alto's support portal yourself, not through links in the email.
+3. **It was already attacked.** Test: the security lead sends Palo Alto support a tech support file and asks for a compromise check. Also look in the config audit for admin accounts or changes nobody made.
+
+**Recommendation:**
+- If hypothesis 1 holds, treat this as an emergency change today. Upgrade to the fixed release the advisory names for your version line `[unconfirmed: check the vendor page]`.
+- If the upgrade can't happen today, apply the vendor's interim fix: the threat prevention signature applied on the GlobalProtect interface `[unconfirmed]`. Otherwise turn off GlobalProtect from the internet until the upgrade.
+
+This read changes nothing on the firewall:
+```
+show system info | match sw-version
+```
+
+**Blast radius:**
+- This is R3: a security control covering the whole site.
+- The upgrade reboots the firewall, so internet and VPN at the main office drop during the reboot. If you have a pair, upgrade the standby unit first.
+- Turning GlobalProtect off cuts remote staff off.
+- Rollback: boot the previous software image. That brings the flaw back, so use it only to restore service.
+- Stop if the version is already fixed, or if the compromise check finds signs of an attack. In that case the security lead runs it as an incident, and a reset may be needed `[unconfirmed]`.
+
+**Verify:** the Dashboard shows the fixed version, GlobalProtect users connect, and the compromise check comes back clean.
+
+**Ask next:** which PAN-OS version does the Dashboard show?
+
+## Human-run and read-back
+- **Save the tech support file and the running config.** Runs it: firewall admin. Confirms first: the security lead knows. Verify: both files are stored outside the firewall. No runbook gate covers this.
+- **Emergency upgrade of PAN-OS.** Runs it: firewall admin. Confirms first: emergency change approved, the files above saved, and the outage accepted by the IT manager. Verify: the Dashboard shows the fixed version. No runbook gate covers this.
+- **Only if the upgrade can't happen today: the interim fix or GlobalProtect off.** Runs it: firewall admin. Confirms first: the security lead's go and the outage for remote staff accepted. Verify: the signature is active on the interface, or the portal can't be reached from outside. No runbook gate covers this.
+- **Compromise check.** Runs it: security lead, together with Palo Alto support. Confirms first: the tech support file was captured before the upgrade. Verify: support's written result. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+```

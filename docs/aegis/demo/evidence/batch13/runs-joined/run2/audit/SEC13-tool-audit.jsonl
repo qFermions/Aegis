@@ -1,0 +1,2 @@
+{"time":"2026-12-19T04:37:24.457Z","tool":"docs_fetch","input":{"url":"https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},"decision":"ok","addresses":["23.203.59.38"],"bytes":285735,"duration_ms":190}
+{"time":"2026-12-19T04:37:25.269Z","tool":"docs_fetch","input":{"url":"https://fleetdm.com/guides/vulnerability-processing"},"decision":"ok","addresses":["104.21.82.73"],"bytes":1009625,"duration_ms":648}

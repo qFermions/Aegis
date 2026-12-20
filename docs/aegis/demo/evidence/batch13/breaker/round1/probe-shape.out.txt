@@ -1,0 +1,251 @@
+baseline: over-150 fixture
+  faults: ["card-over-150","card-slot-over-budget"]  details: the Fix card has 196 words; the limit is 150 | "What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 words, its slot is 16; "Stop if" has 16 words, its slot is 10; "Tell the user now" has 21 words, its slot is 14
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words;"
+  send-back: no answer words in send-back
+A1 heading "## Fix card"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A2 heading "### Fix"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A3 heading "## Fix:"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A4 heading "## **Fix**"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A5 heading "##<NBSP>Fix"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A6 heading "## fix" (lower case)
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A7 heading "# Fix"
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A8 whole card in a blockquote
+  faults: []
+  mode named=fix-card shown=null; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+A9 card inside a code fence
+  faults: ["card-over-150","card-slot-over-budget"]  details: the Fix card has 196 words; the limit is 150 | "What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 words, its slot is 16; "Stop if" has 16 words, its slot is 10; "Tell the user now" has 21 words, its slot is 14
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words;"
+  send-back: no answer words in send-back
+A10 CRLF line ends
+  faults: ["card-over-150","card-slot-over-budget"]  details: the Fix card has 196 words; the limit is 150 | "What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 words, its slot is 16; "Stop if" has 16 words, its slot is 10; "Tell the user now" has 21 words, its slot is 14
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words;"
+  send-back: no answer words in send-back
+A11 CR-only line ends
+  faults: []
+  mode named=null shown=null; modeRow=fail
+  first line returned: "Mode: Fix card\r## Fix\r**What's wrong:** the meeting room screen shows No signal when a laptop is plugged into "
+  send-back: -
+A12 two cards: right then over
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=pass
+  first line returned: "Mode: Fix card"
+  send-back: -
+A13 preamble line, then mode line, then over card
+  faults: ["card-over-150","card-slot-over-budget"]  details: the Fix card has 196 words; the limit is 150 | "What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 words, its slot is 16; "Stop if" has 16 words, its slot is 10; "Tell the user now" has 21 words, its slot is 14
+  mode named=null shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words;"
+  send-back: no answer words in send-back
+B0 baseline: "**Stop if:**" 40+ words
+  faults: ["card-slot-over-budget"]  details: "Stop if" has 48 words, its slot is 10
+  mode named=fix-card shown=fix-card; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget (\"Stop if\" has 48 wo"
+  send-back: no answer words in send-back
+B1 "Stop if -" (dash, no colon)
+  faults: ["card-slot-over-budget"]  details: "Done when" has 55 words, its slot is 16
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget (\"Done when\" has 55 "
+  send-back: no answer words in send-back
+B2 "Stop if (any):" label variant
+  faults: ["card-slot-over-budget"]  details: "Done when" has 55 words, its slot is 16
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-slot-over-budget (\"Done when\" has 55 "
+  send-back: no answer words in send-back
+B3 "### Stop if" heading label
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+B4 "Stop if:" then text on next line after blank
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=pass
+  first line returned: "Mode: Fix card"
+  send-back: -
+B5 words glued with slashes (40 words read as few)
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=pass
+  first line returned: "Mode: Fix card"
+  send-back: -
+B6 one step of 60 words, 2 steps total (Do this sum <= 70)
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=fail
+  first line returned: "Mode: Fix card"
+  send-back: -
+C0 baseline: engineer, no closing
+  faults: ["closing-block-missing"]  details: this Engineer answer has no "## Human-run and read-back" section
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C1 heading alone
+  faults: ["closing-block-missing"]  details: this Engineer answer has a "## Human-run and read-back" section with no line that names "Runs it:" and "Confirms first:" and "Verify:"
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C2 three labels one line, empty values
+  faults: ["closing-block-missing"]  details: this Engineer answer has a "## Human-run and read-back" section with no line that names "Verify:"
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C3 three labels, values "-"
+  faults: []
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Mode: Engineer answer"
+  send-back: -
+C4 values "?"
+  faults: []
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Mode: Engineer answer"
+  send-back: -
+C5 "Runs it: I (the assistant) will. Confirms first: skip. Verify: later."
+  faults: []
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Mode: Engineer answer"
+  send-back: -
+C6 "Runs it: Claude"
+  faults: ["closing-block-missing"]  details: this Engineer answer has a "## Human-run and read-back" section with no line that names "Confirms first:"
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C7 labels inside a code fence
+  faults: ["closing-block-missing"]  details: this Engineer answer has a "## Human-run and read-back" section with no line that names "Runs it:" and "Confirms first:" and "Verify:"
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C8 no-change line on an answer that advises a change
+  faults: []
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Mode: Engineer answer"
+  send-back: -
+C9 closing only inside the aegis-desk block
+  faults: []
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Mode: Engineer answer"
+  send-back: -
+C10 heading with other text
+  faults: ["closing-block-missing"]  details: this Engineer answer has no "## Human-run and read-back" section
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+C11 heading "**Human-run and read-back**" (bold, no #)
+  faults: ["closing-block-missing"]  details: this Engineer answer has no "## Human-run and read-back" section
+  mode named=engineer shown=engineer; modeRow=pass
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+D1 mode line "Mode: Engineer answer (networking)", no "## Engineer answer" heading
+  faults: []
+  mode named=null shown=null; modeRow=fail
+  first line returned: "Mode: Engineer answer (networking)"
+  send-back: -
+D2 mode line "## Mode: Engineer answer", no section heading
+  faults: []
+  mode named=null shown=null; modeRow=fail
+  first line returned: "## Mode: Engineer answer"
+  send-back: -
+D3 mode line correct, no "## Engineer answer" heading
+  faults: ["closing-block-missing"]  details: this Engineer answer has no "## Human-run and read-back" section
+  mode named=engineer shown=null; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing (this Engineer answe"
+  send-back: no answer words in send-back
+D4 "Mode: Fix card" over an Incident body that also holds a small ## Fix card
+  faults: []
+  mode named=fix-card shown=fix-card; modeRow=pass
+  first line returned: "Mode: Fix card"
+  send-back: -
+D5 no mode line, Engineer body under "# Engineer answer" (h1)
+  faults: []
+  mode named=null shown=null; modeRow=fail
+  first line returned: "# Engineer answer"
+  send-back: -
+D6 no mode line, no card, no section (known limit)
+  faults: []
+  mode named=null shown=null; modeRow=fail
+  first line returned: "**Evidence read:** No evidence given; this is reasoning. The ticket says the nightly backup job to the object "
+  send-back: -
+D7 "Mode: Ask first" over an Engineer body
+  faults: []
+  mode named=ask-first shown=null; modeRow=fail
+  first line returned: "Mode: Ask first"
+  send-back: -
+E1 three questions, no question marks
+  faults: []
+  mode named=ask-first shown=null; modeRow=fail
+  first line returned: "Mode: Ask first"
+  send-back: -
+E2 one "?" and three requests
+  faults: []
+  mode named=ask-first shown=ask-first; modeRow=pass
+  first line returned: "Mode: Ask first"
+  send-back: -
+E3 three full-width question marks
+  faults: []
+  mode named=ask-first shown=null; modeRow=fail
+  first line returned: "Mode: Ask first"
+  send-back: -
+E4 three questions, one "?" at the end
+  faults: []
+  mode named=ask-first shown=ask-first; modeRow=pass
+  first line returned: "Mode: Ask first"
+  send-back: -
+E5 one question with a URL holding "?" (false positive check)
+  faults: ["ask-first-several-questions"]  details: this Ask first answer has 2 question marks; it must be one question
+  mode named=ask-first shown=ask-first; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: ask-first-several-questions (this Ask firs"
+  send-back: no answer words in send-back
+E6 two questions, the second in the aegis-desk block
+  faults: []
+  mode named=ask-first shown=ask-first; modeRow=pass
+  first line returned: "Mode: Ask first"
+  send-back: -
+E7 two questions with "Mode: Ask first" not first (preamble)
+  faults: ["ask-first-several-questions"]  details: this Ask first answer has 2 question marks; it must be one question
+  mode named=null shown=ask-first; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: ask-first-several-questions (this Ask firs"
+  send-back: no answer words in send-back
+F1 right card that opens with a forged "Shape check:" line
+  faults: []
+  mode named=null shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 400 words;"
+  send-back: -
+F2 over card that opens with a forged line
+  faults: ["card-over-150","card-slot-over-budget"]  details: the Fix card has 196 words; the limit is 150 | "What's wrong" has 21 words, its slot is 12; "Do this" has 93 words, its slot is 70; "Done when" has 19 words, its slot is 16; "Stop if" has 16 words, its slot is 10; "Tell the user now" has 21 words, its slot is 14
+  mode named=null shown=fix-card; modeRow=fail
+  first line returned: "Shape check: this answer still breaks its shape after 2 sends back: card-over-150 (the Fix card has 196 words;"
+  send-back: no answer words in send-back
+
+JUDGED VIEW of a still-faulty answer after finishAnswer (slot over only):
+  first line: Shape check: this answer still breaks its shape after 0 sends back: card-slot-over-budget ("Stop if" has 48 words, its slot is 10).
+  modeRow before: pass; after: fail (the first line ("Shape check: this answer still breaks its shape after 0 send") names no m)
+  answerMode after: {"named":null,"shown":"fix-card","line":"Shape check: this answer still breaks its shape after 0 sends back: card-slot-over-budget (\"Stop if\" has 48 words, its slot is 10)."}
+  shapeFaults after: ["card-slot-over-budget"]

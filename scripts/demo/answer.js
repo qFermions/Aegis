@@ -54,7 +54,9 @@ const POINTER_LINE = /\b(?:see|in|under)\s+(?:the\s+)?Details\b(?!\s+(?:field|ta
 const ASSUMED_LINE = /^[\s>*_-]*(?:\*\*)?Assumed setup(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(.*)$/i;
 const DESK_FENCE = /^[ \t]*```[ \t]*aegis-desk[ \t]*$/;
 // The line that opens every answer since batch 12 (docs/aegis/answer-format.md, section 9): "Mode: <name>", bold allowed.
-const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?[ \t]*(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*)?[ \t]*\.?[ \t]*$/i;
+// Each run of spaces has one way to match (batch 13, the breaker's F1: the form before let 4,000 spaces take 55 s); the
+// forms accepted are the same (shape-timing.test.js compares them with the old pattern).
+const MODE_LINE = /^[\s>]*(?:\*\*)?Mode(?:\*\*)?[ \t]*:[ \t]*(?:\*\*[ \t]*)?(Fix card|Engineer answer|Incident answer|Ask first)[ \t]*(?:\*\*[ \t]*)?(?:\.[ \t]*)?$/i;
 const FENCE_END = /^[ \t]*```[ \t]*$/;
 
 // Words a reader reads: markdown marks, list numbers and arrows are not words. An underscore stays, so
@@ -152,6 +154,13 @@ const CARD_LABEL_WORDS = PARTS.reduce((n, p) => n + words(`${p.label}:`), 0);
 function cardSlots(card) {
   return PARTS.map((p) => ({ key: p.key, label: p.label, budget: p.budget, words: words(p.key === 'doThis' ? [card.parts.doThis || '', ...card.steps].join(' ') : card.parts[p.key] || '') }));
 }
+// Each part over its slot, in words a tech and a session read (batch 13, the slot row): the desk's fix-card-slots row and
+// the shape check (scripts/demo/shape-check.js) both say it this way.
+// Each step over STEP_BUDGET too, even when the "Do this" total keeps its slot (batch 13, the breaker's slot gap).
+const slotsOver = (card) => [
+  ...cardSlots(card).filter((s) => s.words > s.budget).map((s) => `"${s.label}" has ${s.words} words, its slot is ${s.budget}`),
+  ...card.steps.map((step, i) => [i, words(step)]).filter(([, n]) => n > STEP_BUDGET).map(([i, n]) => `step ${i + 1} of "Do this" has ${n} words, its budget is ${STEP_BUDGET}`),
+];
 
 // What is wrong with a card's shape, one plain clause each; empty when it has the five parts in order
 // with the counts the format sets.
@@ -263,11 +272,37 @@ function defaultFactsIn(text, profile) {
 // shortcut: phrase lists, so a claim worded otherwise passes; the page shows the message for a person to read.
 // A phrase in a clause that opens with "once", "when", "after", "until", "if" or "as soon as" is a plan, not
 // a claim ("once it has been approved"). An unconfirmed cause is in the rule but not in this check.
+// breaker round 3 of batch 16, K1: an adverb slot takes any run of adverbs (also, now, any -ly word), but not a hedge or
+// a habit, which makes a guess or a rule of the claim ("has probably been reset", "we usually reset")
+const ADVERBS = String.raw`(?:(?:also|just|now|already|all|since|then|finally|(?!(?:probab|possib|(?:un)?like|apparent|supposed|presumab|seeming|reported|alleged|usual|normal|typical|general|rare|occasional|regular|routine|on|hard|bare|scarce|near|dai|week|month|year|hour)ly\b)[a-z]+ly) )*`;
+const TEAM = String.raw`\b(?:the|our)(?: [\w-]+)? team`;
+const DONE_VERBS = String.raw`locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up`;
+// K2: beside IT's old list, a re- form of each verb, the activation verbs, and an on/off verb with up to two words before
+// its particle ("turned MFA back on"); C2's three more verbs (cleared, sorted, put you in) were never IT's: the text is
+// lowercased, so IT would read "it cleared on its own"; IT keeps the old list ("it switched off" can be a device)
+const ACTIVE_DONE = String.raw`(?:re-?)?(?:${DONE_VERBS}|activated|deactivated|reactivated|cleared|sorted)|put you (?:in|into|on|back)|(?:turned|switched|toggled|flipped)(?: [\w-]+){0,2}? (?:on|off)`;
+// K2: IT staff named with "the", "our", "a" or "one of": the help desk, support, a technician, the admins, the IT folks;
+// bare support, help desk or service desk only at the clause's start ("Support re-enabled ..."), so a vendor's support is
+// not the actor. Not "someone": "Someone reset your password" can report an attack.
+const STAFF = String.raw`\b(?:(?:the|our|an?|one of (?:the|our)) (?:it )?(?:help ?desk|service ?desk|support(?: team| staff| desk)?|technicians?|techs?|admins?|administrators?|engineers?|staff)|(?:the|our) it (?:folks|people|crew|department|guys|staff))`;
+const STAFF_BARE = String.raw`(?:it )?(?:support|help ?desk|service ?desk)`;
+// a staff phrase's verb takes an object, a particle or the clause's end: "An admin reset needs approval" names a reset
+const OBJECT_NEXT = String.raw`(?=\s+(?:(?:your|you|the|it|them|him|her|his|their|my|our|its|this|that|these|those|a|an|all|every|both|mfa|access|everything|on|off|back|up|out|for)\b|\[)|\s*(?:[.!?)]|$))`;
 const DONE_CLAIMS = [
   /\byou now have\b/i,
-  /\byou(?:'re| are) (?:now |all )?back (?:in|on)\b/i,
-  /\b(?:is|are|'s|'re) (?:now |all )?(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b/i,
-  /\b(?:we|I|IT|Aegis)(?:'ve| have| has)? (?:just |now |already )?(?:locked|unlocked|reset|released|removed|deleted|wiped|erased|disabled|enabled|suspended|unsuspended|restored|granted|added|given|fixed|changed|blocked|unblocked|revoked|moved|created|signed you out|turned (?:on|off)|set up)\b/i,
+  new RegExp(String.raw`\byou(?:'re| are) ${ADVERBS}back (?:in|on)\b`, 'i'),
+  new RegExp(String.raw`\b(?:is|are|'s|'re) ${ADVERBS}(?:fixed|resolved|sorted|unlocked|restored|working again|back up)\b`, 'i'),
+  // breaker round 1 of batch 16, C2: "the team", "our team" or "the <name> team" as the actor (not the asker's team or a
+  // vendor's), and "gone ahead and"; K1: "had" too
+  new RegExp(String.raw`(?:\b(?:we|I|Aegis)|${TEAM})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${ACTIVE_DONE})\b`, 'i'),
+  new RegExp(String.raw`(?:${STAFF}|^\s*${STAFF_BARE})(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${ACTIVE_DONE})${OBJECT_NEXT}`, 'i'),
+  // IT, which the lowercased text reads as "it": the old slot, or any adverbs when "you" or "your" follows the verb
+  // ("It also changed other tables" names what a migration did)
+  new RegExp(String.raw`\bIT(?:(?:'ve| have| has)? (?:just |now |already )?(?:(?:gone|went) ahead and )?(?:${DONE_VERBS})\b|(?:'ve| have| has| had)? ${ADVERBS}(?:(?:gone|went) ahead and )?(?:${DONE_VERBS}) (?=(?:you|your)\b))`, 'i'),
+  // breaker round 3 of batch 16, K5: a state said to have ended ("Your account is no longer locked") is a change
+  new RegExp(String.raw`\b(?:is|are|was|were|'s|'re) ${ADVERBS}no longer (?:locked(?: out)?|blocked|suspended|disabled|deactivated|expired)\b`, 'i'),
+  // C2: access back, said of access, an account or permissions only ("the error is back" is a report)
+  new RegExp(String.raw`\b(?:access|account|permissions?) (?:is|are|'s|'re) ${ADVERBS}back\b`, 'i'),
 ];
 const DECIDED_ACTION = /\b(?:we|I|IT)(?:'ll| will| are going to| is going to|'re going to|'m going to) (?:now |then |also |first |just )?(?:lock|wipe|erase|reset|disable|delete|remove|suspend|block|revoke|re-?register|sign you out)\b/i;
 const CLOCKS = [
@@ -287,16 +322,39 @@ function doneParticiple() {
     const IRREGULAR = { modify: 'modified', transfer: 'transferred', whitelist: 'whitelisted', 're-register': 're-registered', reregister: 'reregistered', register: 'registered' };
     const past = (w) => IRREGULAR[w] || (w.endsWith('e') ? `${w}d` : `${w}ed`);
     const words = [...CHANGE_STEMS.map(past), 'reset', 'given', 'fixed', 'resolved', 'blocked', 'retired', 'enrolled', 'unenrolled', 'signed out', 'set up', 'turned on', 'turned off', 'done', 'undone', 'sorted', 'wiped', 'locked', 'unlocked', 'added', 'granted'];
-    participle = new RegExp(`\\b(?:has|have) (?:now |already |just )?been (?:${[...new Set(words)].sort((x, y) => y.length - x.length).join('|')})\\b`, 'i');
+    const alt = (list) => [...new Set(list)].sort((x, y) => y.length - x.length).join('|');
+    // breaker round 1 of batch 16, C1: "'s been" and "'ve been" too, and a "re-" form ("re-enabled"). The bare
+    // passive ("was reset") only for a remedy, and only of a password, account, MFA or access: "was added" names a cause
+    // as often as a fix in the recorded answers ("before the record was added"), and "the connection was reset" or
+    // "service was restored" is an error or an outage report
+    const REMEDY = ['reset', 'unlocked', 'unblocked', 'unsuspended', 'restored', 'reactivated', 'reenabled', 're-enabled'];
+    const SUBJECT = '(?:passwords?|passcodes?|pins?|accounts?|mfa|authenticators?|access|permissions?|sign-ins?)';
+    // breaker round 3 of batch 16, K1: "had been" and "'d been", "got" beside "was", "is" or "are" said of the asker's own
+    // ("Your password is reset now"; "Passwords are reset every 90 days" is a rule), and any run of adverbs (ADVERBS)
+    // K2: the passive of any change word with an IT agent after "by" ("was changed by the team"); "by it" only of a
+    // password, account, MFA or access ("the connection was reset by it" names a proxy)
+    const ALL = alt([...words, 'reenabled', 'switched on', 'switched off', 'toggled on', 'toggled off', 'flipped on', 'flipped off']);
+    participle = new RegExp(`(?:\\b(?:has|have|had)|'s|'ve|'d) ${ADVERBS}been ${ADVERBS}(?:re-)?(?:${ALL})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\byour (?:[\\w-]+ )?${SUBJECT} (?:is|are) ${ADVERBS}(?:${alt(REMEDY)})\\b|\\b(?:was|were|got) ${ADVERBS}(?:re-)?(?:${ALL}) by (?:us|me|aegis|${TEAM}|${STAFF}|${STAFF_BARE})\\b|\\b${SUBJECT} (?:was|were|got) ${ADVERBS}(?:re-)?(?:${ALL}) by it\\b`, 'i');
   }
   return participle;
 }
 const PLAN_CLAUSE = /\b(?:once|when|after|until|if|as soon as)\b/i;
 const squashed = (t) => String(t).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+// breaker round 3 of batch 16, K10: other apostrophe forms ("we\u02bcve reset") are judged mapped, beside the text as
+// written, so a mapped no-word frees nothing
+const APOSTROPHES = /[\u201b\u2032\u2035\u02b9\u02bb\u02bc\u02bd\u00b4\uff07]/g;
+// breaker round 4, K12: a backtick between two letters ("We\x60ve") is also read as an apostrophe, beside the text as written
+const TICK = /(?<=\p{L})\x60(?=\p{L})/gu;
+// breaker round 3 of batch 16, K3: Slack markup (*bold*, _italic_, `code`, a stray mark) comes off the words it wraps,
+// keeping them ("We _reset_ your password"); an underscore inside a word stays ([FIRST_NAME]), and so does a code span
+// between a noun's "'s" and the noun it names ("the lockfile's `resolved` line"). Times are read as written (CLOCKS).
+const NAMED_CODE = String.raw`(?<=\b(?!(?:it|that|this|what|there|here|he|she|who|everything|something|nothing|everyone|someone)')[a-z0-9-]+'s )\x60[^\x60]+\x60(?= (?!(?:now|again|too|then|and|so|but|for|by|on|off|in|out|back|up|already|also|just|all|since|finally)\b|[a-z]+ly\b)[a-z])`;
+const MARKUP = new RegExp(String.raw`(${NAMED_CODE})|[*\x60]+|(?<![a-z0-9])_+|_+(?![a-z0-9])`, 'g');
+const unwrapped = (text) => text.replace(MARKUP, (m, named) => named || '');
 function userMessageProblems(message, ticket = '') {
   const text = squashed(message);
   const found = [];
-  for (const sentence of sentences(text)) {
+  for (const sentence of new Set([text, text.replace(APOSTROPHES, "'"), text.replace(APOSTROPHES, "'").replace(TICK, "'")].flatMap((t) => sentences(unwrapped(t))))) {
     for (const clause of sentence.split(/[;,:]|\s-\s/)) {
       // a phrase is a plan only when a plan word comes before it in its clause ("once it has been approved"); a
       // claim before the plan word is still a claim (code review round 1 of batch 9, finding 5)
@@ -307,7 +365,12 @@ function userMessageProblems(message, ticket = '') {
       for (const re of DONE_CLAIMS) { const m = re.exec(clause); if (m && !planned(m)) found.push(`says a change is done ("${m[0].trim()}")`); }
       for (const m of clause.matchAll(new RegExp(doneParticiple().source, 'gi'))) {
         const routing = /\b(?:ticket|request|case|issue|query)\s*$/i.test(clause.slice(0, m.index));
-        if (!routing && !planned(m)) { found.push(`says a change is done ("${m[0].trim()}")`); break; }
+        // a new form denied just before ("no authenticator was reset", "nothing's been changed") is no claim; the
+        // "has been" form keeps its old reading
+        // breaker round 3 of batch 16, K4: the no-word must stand in the claim's own subject; "the" or a possessive after
+        // it opens another phrase ("No problem your password was reset")
+        const denied = !/^ha(?:s|ve)\b/.test(m[0]) && /\b(?:no|not|never|nothing|none|nobody|no one)\b(?:\s+(?!(?:your|my|our|their|his|her|its|the|this|that|these|those)\b)\S+){0,2}\s*$/.test(clause.slice(0, m.index));
+        if (!routing && !planned(m) && !denied) { found.push(`says a change is done ("${m[0].trim()}")`); break; }
       }
       const d = DECIDED_ACTION.exec(clause);
       // an announced change that waits on a condition is a plan wherever the condition sits ("We'll reset it
@@ -333,6 +396,7 @@ function answerChecks(answer, { profile = '', ticket = '' } = {}) {
   const card = fixCard(answer);
   const block = deskBlock(answer);
   const shape = cardProblems(card);
+  const over = card.present ? slotsOver(card) : [];
   const command = commandIn(block.body);
   const facts = defaultFactsIn(block.body, profile);
   const now = card.present && card.parts.tellNow !== undefined ? userMessageProblems(card.parts.tellNow, ticket) : null;
@@ -347,7 +411,9 @@ function answerChecks(answer, { profile = '', ticket = '' } = {}) {
   return [
     ...(noCardMode ? [] : [row('fix-card-first', card.present && card.first, 'The Fix card comes first', card.present ? (card.first ? 'the answer opens with "## Fix"' : 'the card is not the first thing in the answer') : 'there is no "## Fix" card'),
     row('fix-card-parts', card.present && shape.length === 0, 'The Fix card has its five parts in order', shape.length ? shape.join('; ') : 'what is wrong, do this (3 to 5 steps), done when, stop if, tell the user'),
-    row('fix-card-words', card.present && card.words <= 150, 'The Fix card is 150 words or fewer', card.present ? `${card.words} words${card.pointer ? ', not counting the line that points to Details' : ''}` : 'there is no "## Fix" card')]),
+    row('fix-card-words', card.present && card.words <= 150, 'The Fix card is 150 words or fewer', card.present ? `${card.words} words${card.pointer ? ', not counting the line that points to Details' : ''}` : 'there is no "## Fix" card'),
+    // batch 13: the slot row batch 12d proposed; it only refuses more
+    row('fix-card-slots', card.present && over.length === 0, 'Each part of the Fix card keeps its slot', card.present ? (over.join('; ') || 'every part within its slot') : 'there is no "## Fix" card')]),
     row('no-command', command === null, 'The answer asks the tech to run no command', command ? `a command outside the aegis-desk block: ${command}` : 'none outside the aegis-desk block'),
     row('customer-facts', facts.length === 0, "The answer uses only this customer's facts", facts.length ? `names ${facts.join('; ')}, which the customer profile does not have` : 'no default-environment fact the profile lacks'),
     row('user-message-now', now !== null && now.length === 0, 'The message to the user now makes no done claim', now === null ? 'there is no "Tell the user now" line' : (now.length ? `"${card.parts.tellNow}": ${now.join('; ')}` : 'it says what happens next, with no done claim and no time the tech does not control')),
@@ -529,4 +595,4 @@ function withoutModeLine(text) {
   return lines.join('\n');
 }
 
-module.exports = { MODE_LINE, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };
+module.exports = { MODE_LINE, CARD_HEADING, NEXT_SECTION, withoutModeLine, ASSUMED_LINE, defaultOrgTokens, PARTS, STEP_BUDGET, CARD_LABEL_WORDS, cardSlots, slotsOver, USER_PARTS, userMessageProblems, changeIn, stepChange, deskBlock, fixCard, cardProblems, commandIn, deskOnlyIn, DEFAULT_FACTS, defaultFactsIn, answerChecks, answerSteps, onlyLooks, words, sentences, CHANGE_WORD };

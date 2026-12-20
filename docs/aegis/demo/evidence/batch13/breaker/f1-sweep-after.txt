@@ -1,0 +1,8 @@
+shapeFaults: all under 300 ms
+fixCard: all under 300 ms
+cardSlots: all under 300 ms
+splitClosing: all under 300 ms
+closingPartIn: all under 300 ms
+askFirstProblems: all under 300 ms
+answerMode: all under 300 ms
+runChecks: all under 300 ms

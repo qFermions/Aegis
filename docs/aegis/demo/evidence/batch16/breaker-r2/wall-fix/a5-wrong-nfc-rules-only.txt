@@ -1,0 +1,46 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index fdb87b4b..3973849d 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -190,7 +190,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+   for (const f of files) for (const form of [path.resolve(f), effectivePath(f)]) add(absoluteReadRule(form));
+   // breaker r2 A5: the Mac opens a path under its NFC and its NFD spelling alike, and a rule names characters, so each
+   // rule whose path changes under either form is written in both (rules only grow)
+-  for (const rule of [...rules]) for (const form of ['NFC', 'NFD']) add(rule.normalize(form));
++  for (const rule of [...rules]) for (const form of ['NFC']) add(rule.normalize(form));
+   return rules;
+ }
+ 
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A5 scripts/eval/judged/git-wall.test.js
+(at 38c4279a on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (12.756208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.545417
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:234:1
+✖ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (12.756208ms)
+  AssertionError [ERR_ASSERTION]: <tmp>/git-wall-form-ME87N9/café/company/devices.json
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/git-wall.test.js:241:189)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

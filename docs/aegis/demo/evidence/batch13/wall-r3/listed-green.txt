@@ -1,0 +1,45 @@
+# item 2 green: the fix in backends.js (uncommitted, on parent fbb41581), from this linked worktree, TMPDIR=/private/tmp
+# TMPDIR=/private/tmp node --test scripts/eval/judged/git-wall.test.js
+✔ the deny rules name .git itself and everything under it (6.163ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (21.116708ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.602209ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (6.263917ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (2.767042ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (4.2535ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.659584ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (20.238375ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (20.944083ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (16.413667ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.726
+# exit 0
+
+# TMPDIR=/private/tmp node --test --test-name-pattern 'the read limits' scripts/eval/judged/backends.test.js
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (30.535959ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+# probe of this real linked worktree, run from its root
+worktrees git lists, this one apart: 31, each denied whole: 31
+this worktree denied whole: false
+rules before this fix: 112, after: 112, old order kept: true, removed: 0, each once: true
+
+# the plain checkout copy (<scratch>/aegis-plain, .git a folder from git init), its three changed files refreshed from this worktree's working tree
+# TMPDIR=/private/tmp node --test --test-name-pattern 'the read limits|linked worktree|plain checkout' scripts/eval/judged/backends.test.js scripts/eval/judged/git-wall.test.js
+.git is a folder; files same as the worktree's: 0 differ
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (26.379833ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (2.093875ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (9.738958ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (4.260875ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (6.997042ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (1.034125ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0

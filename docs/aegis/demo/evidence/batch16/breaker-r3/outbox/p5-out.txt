@@ -1,0 +1,4 @@
+name ["x\u001b[2K\r2026-12-14T00:00:00.000Z owner"] approved: ok
+review show bytes of the history (JSON-escaped here): "2026-12-14T06:03:20.720Z aegis drafted\n2026-12-14T06:03:20.721Z x\u001b[2K\r2026-12-14T00:00:00.000Z owner approved\n"
+raw ESC (0x1b) written to stdout: true; raw CR written: true
+a terminal draws that line as: "2026-12-14T00:00:00.000Z owner approved" (ESC[2K erases the line so far, CR returns to its start)

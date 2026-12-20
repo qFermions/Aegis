@@ -1,0 +1,6 @@
+staged for commit "t4-change-discipline" on worktree-agent-adad7ba5845ca538a at parent 916ac163:
+M	docs/aegis/answer-format.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

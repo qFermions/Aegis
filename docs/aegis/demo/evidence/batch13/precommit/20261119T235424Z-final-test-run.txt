@@ -1,0 +1,10 @@
+staged for commit "final-test-run" on worktree-agent-aad884b37a34cd3f4 at parent d1c01671:
+M	docs/aegis/demo/evidence/batch13/task2/verdict-changes-batch12d.txt
+M	docs/aegis/demo/evidence/batch13/task2/verdict-changes-probe-run.txt
+A	docs/aegis/demo/evidence/batch13/task5/final-test-run-failing-names.txt
+A	docs/aegis/demo/evidence/batch13/task5/final-test-run.txt
+M	docs/aegis/demo/evidence/batch13/task5/side-by-side-with-probe-run.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

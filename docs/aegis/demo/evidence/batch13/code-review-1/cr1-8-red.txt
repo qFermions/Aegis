@@ -1,0 +1,38 @@
+$ node --test --test-name-pattern CR1-8 scripts/eval/judged/report.test.js
+✖ CR1-8: the shape measures count each answer, the follow-up's record too (1.183834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.485791
+
+✖ failing tests:
+
+test at scripts/eval/judged/report.test.js:229:1
+✖ CR1-8: the shape measures count each answer, the follow-up's record too (1.183834ms)
+  AssertionError [ERR_ASSERTION]: three answers with a record, one follow-up with none
+  + actual - expected
+  
+    [
+  +   2,
+  +   0
+  -   3,
+  -   1
+    ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/report.test.js:233:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 0 ],
+    expected: [ 3, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

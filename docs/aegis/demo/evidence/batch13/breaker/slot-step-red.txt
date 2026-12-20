@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern a step over its own budget scripts/demo/card-slot-row.test.js
+✖ a step over its own budget is named, even when the "Do this" total keeps its slot (6.499125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.320833
+
+✖ failing tests:
+
+test at scripts/demo/card-slot-row.test.js:53:1
+✖ a step over its own budget is named, even when the "Do this" total keeps its slot (6.499125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'pass' !== 'fail'
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/card-slot-row.test.js:59:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'fail',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

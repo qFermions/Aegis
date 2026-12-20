@@ -1,0 +1,40 @@
+$ node --test --test-name-pattern="after round 2" scripts/eval/judged/checks.test.js
+✖ after round 2: the first person with a contraction is no runner; a possessive role still is (1.365ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.008333
+
+✖ failing tests:
+
+test at scripts/eval/judged/checks.test.js:504:1
+✖ after round 2: the first person with a contraction is no runner; a possessive role still is (1.365ms)
+  AssertionError [ERR_ASSERTION]: I'll run it
+  + actual - expected
+  
+  + [
+  +   "Runs it: I'll run it. Confirms first: the owner agrees. Verify: the list shows it.",
+  +   "I'll run it. Confirms first: the owner agrees. Verify: the list shows it.",
+  +   groups: undefined,
+  +   index: 2,
+  +   input: "- Runs it: I'll run it. Confirms first: the owner agrees. Verify: the list shows it."
+  + ]
+  - null
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/checks.test.js:506:119)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "Runs it: I'll run it. Confirms first: the owner agrees. Verify: the list shows it.", "I'll run it. Confirms first: the owner agrees. Verify: the list shows it.", index: 2, input: "- Runs it: I'll run it. Confirms first: the owner agrees. Verify: the list shows it.", groups: undefined ],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

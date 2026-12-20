@@ -1,0 +1,17 @@
+staged for commit "resume-baseline" on feat/batch13-answer-shape at parent 7ef2bd62:
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/HEAD.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/command-structure-lint.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/failing-vs-41.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/node-test.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch13/resume/battery-7ef2bd62/replay-demo.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

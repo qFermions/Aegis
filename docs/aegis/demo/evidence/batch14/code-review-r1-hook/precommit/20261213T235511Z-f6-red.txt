@@ -1,0 +1,7 @@
+staged for commit "f6-red" on wip/b14-hookfix at parent f446942b:
+A	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-red.txt
+M	scripts/dev/worker-agents.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

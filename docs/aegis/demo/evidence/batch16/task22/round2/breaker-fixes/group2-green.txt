@@ -1,0 +1,16 @@
+group2, green run at 9930691f with these files changed, 2026-12-19T14:48:29Z:
+apps/slack/src/app.js
+apps/slack/src/send-back.js
+apps/slack/src/send-back.test.js
+apps/slack/src/session.js
+scripts/eval/thread/run.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^(SB10|BA|the audit record keeps)" apps/slack/src/send-back.test.js scripts/eval/thread/run.test.js
+✔ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (1376.067042ms)
+✔ BA1 to BA4: the answer with the fewest untrue or unsafe statements goes out, then the one with the fewest problems in all (2649.52975ms)
+✔ BA5: a reply that holds the it-note block is no reply, in the hook and in the app (959.030417ms)
+✔ BA7: the calls made after the stored answer stay in the draft, in a field of their own (540.9925ms)
+✔ the audit record keeps the calls the session made after the stored answer, apart from those the answer is held to (849.632042ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0

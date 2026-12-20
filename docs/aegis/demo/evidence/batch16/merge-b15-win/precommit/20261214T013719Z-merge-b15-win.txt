@@ -1,0 +1,11 @@
+staged for commit "merge-b15-win" on wip/b16-boss at parent 9a1de337:
+M	apps/slack/src/session.test.js
+M	checks.md
+A	docs/aegis/demo/evidence/batch15/ci-windows/green-local.txt
+A	docs/aegis/demo/evidence/batch15/ci-windows/precommit/20261214T013529Z-fix-windows-rule-form.txt
+A	docs/aegis/demo/evidence/batch15/ci-windows/red-windows-ci.txt
+A	docs/aegis/demo/evidence/batch16/merge-b15-win/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

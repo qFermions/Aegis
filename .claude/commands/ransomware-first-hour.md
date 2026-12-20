@@ -40,6 +40,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase A: Declare it (R0)
 
+**Vendor page first (answer-format section 10, rule 2):** what each device action does and does not stop is fetched before Phase B rests on it: Defender on learn.microsoft.com, Jamf on learn.jamf.com, Intune on learn.microsoft.com; CISA's ransomware guide on www.cisa.gov. The address a ransom note gives is never probed.
+
 1. Phone the security on-call. Say: what was seen (renamed files, a note, many files changing), where (`[DEVICE_NAME]`, which share or server), when first seen (UTC), what was done.
 2. Ask the person at the device to leave it on, unplug its network cable or turn off its Wi-Fi if they can, and not to log off or restart.
 3. Start the timeline: every action, its time (UTC) and who did it.
@@ -77,7 +79,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 ## Phase D: Scope
 
 1. Which devices show the same alert, file names or note (Defender, the endpoint tool, the file server's recent changes).
-2. Which accounts touched the encrypted files: an account encrypting a share from many devices is compromised; an admin account is the worst case. Blocking accounts is the security lead's decision (`/identity-compromise` Phase E).
+2. Which accounts touched the encrypted files: an account encrypting a share from many devices is compromised; an admin account is the worst case. Blocking accounts is the security lead's decision (`/identity-compromise` Phase B).
 3. Whether anything left: large uploads, new outbound connections, a new cloud storage app. Ransomware groups often copy before they encrypt.
 
 ## Phase E: Protect the backups

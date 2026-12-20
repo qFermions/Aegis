@@ -1,0 +1,7 @@
+staged for commit "w2-wrong" on wip/b16-r3-wall at parent f76cc301:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-wrong-one-slash.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-wrong-two-spellings-only.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

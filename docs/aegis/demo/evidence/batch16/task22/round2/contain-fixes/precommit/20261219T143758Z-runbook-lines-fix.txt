@@ -1,0 +1,27 @@
+staged for commit "runbook-lines-fix" on wip/b16-fr3-contain at parent 41eef491:
+M	.claude/commands/gws-password-reset.md
+M	.claude/commands/okta-user-lifecycle.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/okta-user-lifecycle.md
+    ⚠️  WARN  Line 337: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 365: Okta session or user deletion (DELETE /api/v1/users…)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 393: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 449: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 505: Okta session or user deletion (DELETE /api/v1/users…)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  5 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

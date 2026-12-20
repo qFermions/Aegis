@@ -1,0 +1,72 @@
+staged for commit "merge-b15-adapters" on wip/b15-boss at parent 6ad2afae:
+A	apps/slack/fixtures/adapters/fleet-host-one.json
+A	apps/slack/fixtures/adapters/jamf-inventory-none.json
+A	apps/slack/fixtures/adapters/jamf-inventory-one.json
+A	apps/slack/fixtures/adapters/jamf-token.json
+A	apps/slack/fixtures/directory/customer-a.json
+A	apps/slack/fixtures/directory/customer-b.json
+A	apps/slack/fixtures/guides/customer-a/network/wifi.txt
+A	apps/slack/fixtures/guides/customer-a/printer-notes.md
+A	apps/slack/fixtures/guides/customer-a/vpn-connect.md
+A	apps/slack/fixtures/guides/customer-a/vpn-handbook.pdf
+A	apps/slack/fixtures/guides/customer-b/vpn-reset.md
+A	apps/slack/fixtures/images/one-pixel.png.b64
+A	apps/slack/src/attachments.js
+A	apps/slack/src/attachments.test.js
+A	apps/slack/src/claims.js
+A	apps/slack/src/claims.test.js
+A	apps/slack/src/devices.js
+A	apps/slack/src/devices.test.js
+A	apps/slack/src/guides.js
+A	apps/slack/src/guides.test.js
+A	apps/slack/src/identity.js
+A	apps/slack/src/identity.test.js
+A	apps/slack/src/lookups.js
+A	apps/slack/src/lookups.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/attachments-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/attachments-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/claims-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/claims-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/devices-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/devices-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/guides-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/guides-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/identity-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/identity-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/lookups-green.txt
+A	docs/aegis/demo/evidence/batch15/adapters/lookups-red.txt
+A	docs/aegis/demo/evidence/batch15/adapters/suite.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082153Z-identity-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082212Z-identity-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082326Z-devices-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082430Z-devices-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082505Z-lookups-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082536Z-lookups-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T082825Z-claims-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083220Z-claims-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083307Z-guides-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083416Z-guides-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083510Z-attachments-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083527Z-attachments-red.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T083639Z-attachments-green.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261120T123227Z-adapters-suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/fixtures/adapters/fleet-host-one.json
+    ⚠️  WARN  Line 4: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: apps/slack/fixtures/adapters/jamf-inventory-one.json
+    ⚠️  WARN  Line 7: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  2 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

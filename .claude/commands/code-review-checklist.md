@@ -25,6 +25,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** know what the change claims to do, how big it is, and what the branch requires before a merge.
 
+**Vendor page first (answer-format section 10, rule 2):** what the branch's rules enforce (a ruleset, required reviews, required checks) is fetched from docs.github.com before the review says what the merge needs; a library's behaviour the change rests on is marked unconfirmed unless its maker's docs are on the docs list.
+
 1. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Settings → (Code, planning, and automation) Branches, and Rules → Rulesets: read what `[BRANCH_NAME]` requires (approvals, status checks, code owners) (B-03, B-04 in `docs/aegis/g3/vendor-facts.md`).
 2. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Pull requests → `[PR_NUMBER]`: read the description and the linked ticket. No description of why: ask for it before reviewing the code.
 3. Read the checks: every required check green, or the reason it is not.

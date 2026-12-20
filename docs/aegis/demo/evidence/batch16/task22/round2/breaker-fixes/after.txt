@@ -1,0 +1,73 @@
+After the six groups, at cb3238e3, 2026-12-19T15:16:41Z, node v24.21.0
+
+apps/slack: TMPDIR=/private/tmp node --test src/*.test.js (before: 309 of 309)
+ℹ tests 324
+ℹ pass 324
+ℹ fail 0
+ℹ skipped 0
+exit 0
+
+apps/slack: TMPDIR=/private/tmp node e2e/e2e.js
+29 checks, 29 passed, 0 failed
+exit 0
+
+root: TMPDIR=/private/tmp node --test scripts/demo/*.test.js scripts/eval/*/*.test.js scripts/*.test.js scripts/lint/*.test.js (before: 1693 tests, 1651 passed, 41 failed, 1 skipped)
+ℹ tests 1697
+ℹ pass 1655
+ℹ fail 41
+ℹ skipped 1
+exit 1
+failing names: the same 41 as before (diff empty)
+
+Each wrong implementation the tests name, put into the code one at a time:
+caught   SL6: only the app's own words read
+caught   SL6: a question or a negation read too
+caught   SL6: a check to come read as made
+caught   SL6: the rewritten words quoted
+caught   SL5: the words passed over dropped
+caught   SL5: not read in claims.js
+caught   SL5 to SL8: not read in reading-claims.js
+caught   SL5: the app's line never let through
+caught   SL5: let through whatever the log holds
+caught   SL5: the whole sentence let through
+caught   RQ10: no words offered
+caught   RQ10: words no check reads
+caught   BA3: letters counted
+caught   BA1: every problem worth the same
+caught   BA1: the other list's unsafe lines left out
+caught   BA4: the lookup claims left out
+caught   BA: shape faults left out
+caught   BA: the first of two equal answers
+caught   BA5: the note read as the reply
+caught   BA5: only the fence looked for
+caught   BA7: the later calls dropped
+caught   BA7: the later calls among toolCalls
+caught   BA7: dropped by the runner
+caught   TF4: a failed removal throws
+caught   TF4: nobody is told
+caught   TF4: the log names the folders
+caught   TF6, TF7: kept at a start
+caught   TF6, TF7: cleared at a turn too
+caught   HW2: one event's text only
+caught   HW3: line breaks compared
+caught   HW1: every text since the last stop joined
+caught   HW11: the first line that equals it
+caught   HW9: the shape check dropped too
+caught   HW9: a clean shape with an unchecked reply passes as checked
+caught   HW9: a cut session with no read answer crashes
+caught   HW9: called its last complete answer
+caught   RQ1: no sentence for a takeover
+caught   RQ1: a sentence the checks refuse
+caught   RQ4: only an unknown asker
+caught   RQ7: no exception
+caught   task 25: calls at the same time counted twice
+caught   task 25: a send-back's call counted in tools
+caught   task 25: the numbers do not add up (deciding holds tools)
+caught   task 25: a line timed at its first part
+caught   task 25: numbers for a half-read session
+caught   task 25: numbers for a cut session
+caught   task 25: parts counted in characters
+caught   task 25: the times given to every caller
+caught   task 25: dropped by the runner
+caught   task 25: lookupsToAnswer still in the table
+50 put in, 0 not caught

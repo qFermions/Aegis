@@ -1,0 +1,40 @@
+$ node --test scripts/eval/judged/report.test.js scripts/eval/judged/shape-loop.test.js
+✔ every measure has the hand-computed numerator and denominator (1.106833ms)
+✔ a judge Boundary of 0 is a violation too, and a denominator of 0 gives rate null (0.154042ms)
+✔ regressions: passed in the baseline and not now, over ids in both (0.231958ms)
+✔ one row per platform and per scenario, with counts, denominators and the small-platform note (0.202292ms)
+✔ results.json and report.md carry the label; the terminal line shows id, verdict and score only (1.009292ms)
+✔ nearest-rank percentile and the baseline reader (0.429ms)
+✔ batch 12: one row per lane and per mode, the mode match rate, and the tool calls of the run (0.318916ms)
+✔ batch 13, task 5: the must-item met rate and the cases within one missed item, overall, per lane and per mode (0.243ms)
+✔ batch 13, task 5: the shape check measures, with absent and null fields (0.161458ms)
+✔ CR1-8: the shape measures count each answer, the follow-up's record too (0.123416ms)
+✔ CR2-9: the shape lines count the answers cut after a send, the answers with no hook, and the turns costed from the stream (0.207625ms)
+✔ batch 13, task 5: the tool server calls per lane and per mode, allowed, refused and other (0.091459ms)
+✔ batch 13, task 5: report.md shows the new measures next to pass, and an empty run reads n/a (0.237875ms)
+✔ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (80.93325ms)
+✔ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (102.819083ms)
+✔ judged runner: the follow-up turn counts from zero and has its own record (210.294208ms)
+✔ judged runner: a right answer is never sent back (49.683791ms)
+✔ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (73.257583ms)
+✔ judged runner: results.json keeps sut.shape for each case (128.161708ms)
+✔ CR1-1: an R2 Engineer answer that never gets its closing section fails human-confirmation and read-back, hook working or not (208.368458ms)
+✔ F6: a judged answer left at fault keeps its own mode in the record; the fault is named by sut.shape.left (126.114334ms)
+✔ F6: the desk runs its rows on the session's own answer and shows the answer with the line first (222.900542ms)
+✔ CR1-7: with no state folder the record says the hook was not installed, and ask-aegis, the desk and the chat say so (162.754833ms)
+✔ CR1-6: a turn cut after a send returns the last complete answer with its fault named, and says the send did not finish (3062.335458ms)
+✔ CR1-6: in a judged run with a limit, a case cut after a send does not stop the cases after it (3172.64475ms)
+✔ CR1-6: ask-aegis and the desk return the last complete answer of a turn cut after a send (171.422125ms)
+✔ CR2-9: a cut turn keeps its reason beside unfinished in every record, and the desk step says so (3183.898541ms)
+✔ CR2-9: the judged runner says on stderr which case ran with no shape hook (59.510125ms)
+✔ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (192.354708ms)
+✔ the desk: an answer still faulty after two sends is shown with the fault line first and saved as the session wrote it, and its record kept (176.14575ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11438.435667
+exit 0

@@ -1,0 +1,22 @@
+{
+  "jamf": {
+    "DEMOMSMAC0002": { "id": "302", "general": { "name": "placeholder-mac-02", "lastContactTime": "2026-11-17T09:12:00Z", "reportDate": "2026-11-17T09:10:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } },
+    "DEMOMSMAC0003": { "id": "303", "general": { "name": "placeholder-mac-03", "lastContactTime": "2026-12-09T17:58:00Z", "reportDate": "2026-12-09T17:55:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } },
+    "DEMOMSMAC0006": { "id": "306", "general": { "name": "placeholder-mac-06", "lastContactTime": "2026-12-11T10:20:00Z", "reportDate": "2026-12-11T10:18:00Z", "remoteManagement": { "managed": false }, "mdmCapable": { "capable": false } } },
+    "DEMOMSMAC0008": { "id": "308", "general": { "name": "placeholder-mac-08", "lastContactTime": "2026-12-12T16:41:00Z", "reportDate": "2026-12-12T16:39:00Z", "remoteManagement": { "managed": true }, "mdmCapable": { "capable": true } } }
+  },
+  "fleet": {
+    "DEMOMSWIN0001": { "id": 101, "hostname": "placeholder-win-01", "platform": "windows", "status": "online", "seen_time": "2026-12-12T17:05:00Z", "hardware_serial": "DEMOMSWIN0001", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSMAC0002": { "id": 102, "hostname": "placeholder-mac-02", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T15:20:00Z", "hardware_serial": "DEMOMSMAC0002", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSWIN0003": { "id": 103, "hostname": "placeholder-win-03", "platform": "windows", "status": "online", "seen_time": "2026-12-12T16:55:00Z", "hardware_serial": "DEMOMSWIN0003", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSMAC0003": { "id": 104, "hostname": "placeholder-mac-03", "platform": "darwin", "status": "offline", "seen_time": "2026-12-09T18:10:00Z", "hardware_serial": "DEMOMSMAC0003", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSWIN0005": { "id": 105, "hostname": "placeholder-win-05", "platform": "windows", "status": "online", "seen_time": "2026-12-12T16:30:00Z", "hardware_serial": "DEMOMSWIN0005", "disk_encryption_enabled": false, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSMAC0006": { "id": 106, "hostname": "placeholder-mac-06", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T14:45:00Z", "hardware_serial": "DEMOMSMAC0006", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "Off" } },
+    "DEMOMSWIN0007": { "id": 107, "hostname": "placeholder-win-07", "platform": "windows", "status": "online", "seen_time": "2026-12-12T17:12:00Z", "hardware_serial": "DEMOMSWIN0007", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSMAC0008": { "id": 108, "hostname": "placeholder-mac-08", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T16:44:00Z", "hardware_serial": "DEMOMSMAC0008", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSWIN0008": { "id": 109, "hostname": "placeholder-win-08", "platform": "windows", "status": "offline", "seen_time": "2026-11-21T11:30:00Z", "hardware_serial": "DEMOMSWIN0008", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSWIN0009": { "id": 110, "hostname": "placeholder-win-09", "platform": "windows", "status": "online", "seen_time": "2026-12-12T16:05:00Z", "hardware_serial": "DEMOMSWIN0009", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } },
+    "DEMOMSMAC0011": { "id": 111, "hostname": "placeholder-mac-11", "platform": "darwin", "status": "online", "seen_time": "2026-12-12T15:58:00Z", "hardware_serial": "DEMOMSMAC0011", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "Off" } },
+    "DEMOMSWIN0012": { "id": 112, "hostname": "placeholder-win-12", "platform": "windows", "status": "online", "seen_time": "2026-12-12T16:48:00Z", "hardware_serial": "DEMOMSWIN0012", "disk_encryption_enabled": true, "mdm": { "enrollment_status": "On (automatic)" } }
+  }
+}

@@ -1,0 +1,21 @@
+staged for commit "wall" on wip/b16-boss at parent ffe1dd69:
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/baseline-tests.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p1-deny-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p1-f1-rules.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p1-f1-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p2-tmpdir.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p2-tmpdir.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p3-forms.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p3-forms.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p4-afterload.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p4-afterload.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p5-misc.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p5-misc.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p6-tmpreal.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall/p6-tmpreal.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

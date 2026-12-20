@@ -1,0 +1,11 @@
+staged for commit "task24-launch-tests" on wip/b16-launch at parent c4817c09:
+A	apps/slack/src/launch.test.js
+A	apps/slack/src/owner-setup.test.js
+A	docs/aegis/demo/evidence/batch16/task24-launch/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/baseline-suite.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task24-launch/red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

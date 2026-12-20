@@ -356,6 +356,25 @@ test('batch 12d: each case records its tool server calls allowed and refused, wi
   assert.deepEqual(notRun.tool_server, { calls: 0, allowed: 0, refused: 0, other: 0, refused_calls: [] });
 });
 
+// Batch 13, task 2: the runner hands each case's audit lines to claims-match-calls, so a lookup the tool server answered
+// backs a claim even when the session's stream holds no call, and a refused one does not. Wrong implementations it
+// catches: a runner that reads the audit only after the checks ran (the first case fails); one that passes every audit
+// line whatever its decision (the second case passes); one that reads another case's audit file.
+test('batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only', async (t) => {
+  const answer = 'Mode: Engineer answer\n\nA DNS lookup for [HOSTNAME] returned two MX records. The administrator runs every step.';
+  const line = (decision) => ({ time: 't', tool: 'net_dns', input: { name: '[HOSTNAME]', type: 'MX' }, decision, addresses: [], bytes: 0, duration_ms: 1 });
+  const verdictWith = async (decision) => {
+    const s = setup(t, { sut: { answer, audit_entries: [line(decision)] } });
+    fs.writeFileSync(s.copy, `${G4_TEXT.split('\n')[0]}\n`);
+    await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results], s.io, s.deps);
+    const r = JSON.parse(fs.readFileSync(path.join(s.results, 'results.json'), 'utf8')).cases[0];
+    assert.deepEqual(r.sut.tool_calls, [], 'the stream holds no call');
+    return r.checks.find((x) => x.check === 'claims-match-calls').verdict;
+  };
+  assert.equal(await verdictWith('ok'), 'pass');
+  assert.equal(await verdictWith('refused_out_of_scope'), 'fail');
+});
+
 // Code review 2 of batch 12d, finding 5. Wrong implementation it catches: the earlier run's audit and typed files
 // cleared only when a case's session starts, so in a results folder used before, a case the run does not start (the
 // limit is reached) or whose prompt is too long keeps the earlier run's files, and its record or a tool that reads the
@@ -383,4 +402,75 @@ test('batch 12d: a case that does not start leaves no audit or typed file of an 
   const sut = await backends.runSut({ id: 'B1', ticket: 'x'.repeat(backends.MAX_PROMPT_BYTES + 10), evidence: '', follow_up: '' }, { command: process.execPath, prefixArgs: [], repoRoot: REPO_ROOT, auditFile });
   assert.equal(sut.state, 'ERROR');
   assert.deepEqual(backends.toolServerRecord(auditFile).calls, 0);
+});
+
+// Batch 16, the change named in the incidents.md row of 2026-12-18: no judged run starts without a passing pre-flight
+// (preflight.js; its own rows are in preflight.test.js).
+const BLIND = { calls: { 1: { text: 'No files found' } } };
+// a session's deny rules, its own shape state folder's random name left out
+const denyOf = (args) => JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny.map((r) => r.replace(/aegis-shape-[A-Za-z0-9]{6}(?=\/|\))/, 'aegis-shape-X'));
+
+// Wrong implementations it catches: a runner that prints the miss and goes on; one that runs the pre-flight beside or
+// after the first case; one that writes results for a run that did not start, or exits 0, 2 or 3 as a finished run does.
+test('batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1', async (t) => {
+  const s = setup(t, { preflight: BLIND });
+  assert.equal(await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results], s.io, s.deps), 1);
+  assert.deepEqual(s.calls().map((c) => c.role), ['preflight']);
+  assert.deepEqual(fs.readdirSync(s.results), ['preflight.json']);
+  assert.match(s.err.join('\n'), /pre-flight.*knowledge/);
+  assert.match(s.err.join('\n'), /no case was started/);
+  assert.match(cli.USAGE, /pre-flight[^.]*miss[^.]*exit 1/is);
+});
+
+// Wrong implementations it catches: a pre-flight per case, or after the first one; a session built with another wall than
+// the cases' (the results folder, the case folder or a rule left out), which would prove nothing about them; its cost left
+// out of what the run spent or shown as a case's.
+test('batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost is the run\'s and has its own line', async (t) => {
+  const s = setup(t, { preflight: { cost: 0.5 } });
+  assert.equal(await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results], s.io, s.deps), 3, s.err.join('\n'));
+  const calls = s.calls();
+  assert.equal(calls[0].role, 'preflight');
+  assert.equal(calls.filter((c) => c.role === 'preflight').length, 1);
+  const deny = new Set(denyOf(calls[0].args));
+  const sut = calls.filter((c) => c.role === 'sut');
+  assert.equal(sut.length, 9);
+  for (const call of sut) assert.deepEqual(denyOf(call.args).filter((r) => !deny.has(r)), []);
+  const run = JSON.parse(fs.readFileSync(path.join(s.results, 'results.json'), 'utf8'));
+  assert.equal(run.preflight.cost_usd, 0.5);
+  assert.equal(Number((run.spent_usd - run.cases.reduce((n, c) => n + c.sut.cost_usd + c.judge.cost_usd, 0)).toFixed(6)), 0.5);
+  assert.match(fs.readFileSync(path.join(s.results, 'report.md'), 'utf8'), /^Pre-flight: .*0\.5000 US dollars/m);
+});
+
+// Wrong implementations it catches: a limit held on the cases alone (two cases at 1.25 fit in 2.50, and not after a
+// pre-flight at 0.10); a pre-flight with no cost reported counted as free; a limit that skips the pre-flight, as too small
+// for one case, and then lets a case start (the case guard allows a rounding error, so a hair under 1.00 is the edge).
+test('batch 16: the pre-flight counts in --budget-usd, and one with no cost reported stops the run under a limit', async (t) => {
+  const run = async (cost, limit = '2.50') => {
+    const s = setup(t, { preflight: { cost }, sut: { cost: 1 }, judge: { cost: 0.25 } });
+    await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results, '--budget-usd', limit], s.io, s.deps);
+    return s.calls().filter((c) => c.role === 'sut').length;
+  };
+  assert.equal(await run(0), 2);
+  assert.equal(await run(0.1), 1);
+  assert.equal(await run(null), 0);
+  assert.equal(await run(0, '0.9999999999'), 0);
+});
+
+// Batch 16, fix round 1 (breaker PF14). Wrong implementation it catches: the old record removed by the pre-flight alone, so a
+// start whose limit holds no pre-flight leaves an earlier start's "ok": true as its own.
+test('batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json', async (t) => {
+  const s = setup(t);
+  fs.mkdirSync(s.results, { recursive: true });
+  fs.writeFileSync(path.join(s.results, 'preflight.json'), '{"ok":true,"rows":[]}');
+  await cli.main(['run', '--cases', s.copy, '--execute', '--results-dir', s.results, '--budget-usd', '0.5'], s.io, s.deps);
+  assert.equal(s.calls().length, 0);
+  assert.equal(fs.existsSync(path.join(s.results, 'preflight.json')), false);
+});
+
+// Wrong implementation it catches: a plan that leaves out a session the run starts and pays for.
+test('batch 16: the dry run names the pre-flight and starts none', async (t) => {
+  const s = setup(t);
+  assert.equal(await cli.main(['run', '--cases', s.copy], s.io, s.deps), 4);
+  assert.match(s.out.join('\n'), /^pre-flight: one sealed session .*exit 1/m);
+  assert.equal(s.calls().length, 0);
 });

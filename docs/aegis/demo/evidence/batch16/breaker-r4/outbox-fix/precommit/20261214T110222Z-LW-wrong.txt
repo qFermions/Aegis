@@ -1,0 +1,14 @@
+staged for commit "LW-wrong" on wip/b16-r4-outbox at parent 61cc9df4:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-change-takes-any.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-charter-raw.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-kind-ignored.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-mark-drops-joiners.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-no-cut.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-no-length.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-page-no-length.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-page-unmarked.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/LW-wrong-unmarked.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

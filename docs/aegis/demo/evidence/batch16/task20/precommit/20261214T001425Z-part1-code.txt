@@ -1,0 +1,8 @@
+staged for commit "part1-code" on wip/b16-runner at parent 1c318c01:
+A	docs/aegis/demo/evidence/batch16/task20/part1-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part1-mutations.txt
+A	scripts/eval/thread/run.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

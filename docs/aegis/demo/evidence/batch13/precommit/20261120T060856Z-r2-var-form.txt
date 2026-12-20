@@ -1,0 +1,7 @@
+staged for commit "r2-var-form" on feat/batch13-answer-shape at parent ad3e3717:
+A	docs/aegis/demo/evidence/batch13/breaker/r2-var-form-green.txt
+M	scripts/demo/shape-check.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,23 @@
+K1 stop 1 (p1, active false): SEND (1); exit 0; 29 ms
+K1 stop 2 (p2, active true): SEND (2); exit 0; 30 ms
+K1 stop 3 (p3, active true): systemMessage (fault shown); exit 0; 30 ms
+K1 stop 4 (p4, active true): systemMessage (fault shown); exit 0; 30 ms
+K1 stop 5 (p5, active true): systemMessage (fault shown); exit 0; 27 ms
+K1 state: sends 2, key prompt:p1, last "Mode: Ask first\nWhich laptop? "
+K2 stop 1 (none): SEND (1); exit 0; 28 ms
+K2 stop 2 (p1, active): SEND (2); exit 0; 28 ms
+K2 stop 3 (none, active): systemMessage (fault shown); exit 0; 29 ms
+K3 message 1 stop 3: systemMessage (fault shown); exit 0; 29 ms
+K3 message 2 stop 1 (p2, active false): SEND (1); exit 0; 29 ms
+K4 message 2 stop 1 (p2, active TRUE): systemMessage (fault shown); exit 0; 29 ms
+K5 stop 1, state deleted before: SEND (1); exit 0; 28 ms
+K5 stop 2, state deleted before: SEND (1); exit 0; 29 ms
+K5 stop 3, state deleted before: SEND (1); exit 0; 30 ms
+L1 after send then good answer: sends 1, key prompt:p1, last "Mode: Ask first\nWhich laptop i"; recoverTurn answer "Mode: Ask first\nWhich laptop is it?"; returned first line "Mode: Ask first"
+L2 stop 2 with a 300 KB answer: SEND (2); exit 0; 36 ms
+L2 state: sends 2, key prompt:p1, last null; recoverTurn null
+L3 stop 2 with a 5 MB answer: stop goes ahead; exit 1; 32 ms; stderr: aegis shape check: input too large; the answer was not checked and the
+L3 state: sends 1, key prompt:p1, last "Mode: Ask first\nWhich laptop? "; recoverTurn answer is the earlier one: "Mode: Ask first\nWhich laptop? Since when?"
+L4 send, then an event with no message: sends 1, key prompt:p1, last null; recoverTurn null
+T1 hook on a 3.9 MB closing-heading line: SEND (1); exit 0; 47 ms
+T2 hook on a 3.9 MB first line: SEND (1); exit 0; 47 ms

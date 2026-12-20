@@ -1,0 +1,90 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=W3|A5 apps/slack/src/config.test.js scripts/eval/judged/git-wall.test.js
+(at e9cb21bc on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the new and changed tests, before the fix: backends.js and config.js unchanged)
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (36.268334ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (40.68275ms)
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (35.716125ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (1499.007083ms)
+✖ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (235.680833ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2021.226709
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:263:1
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (36.268334ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: expected a refusal matching /guides folder of cust-a has letters with more than one Unicode spelling/
+      at refused (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:34:41)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:283:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/config.test.js:398:1
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (35.716125ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a state folder in NFC',
+  +   'a state folder through a plain-named link',
+  +   'a guides folder in NFD',
+  +   'a directory file in NFC',
+  +   'a company folder in NFC',
+  +   'the config file'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:422:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a state folder in NFC', 'a state folder through a plain-named link', 'a guides folder in NFD', 'a directory file in NFC', 'a company folder in NFC', 'the config file' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:237:1
+✖ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (235.680833ms)
+  AssertionError [ERR_ASSERTION]: each of these built its rules, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a run folder in NFD',
+  +   'a run folder in NFC',
+  +   'a case folder in NFC',
+  +   'a denied file in NFD',
+  +   'a denied file in NFC'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/git-wall.test.js:252:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a run folder in NFD', 'a run folder in NFC', 'a case folder in NFC', 'a denied file in NFD', 'a denied file in NFC' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

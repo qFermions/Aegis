@@ -1,0 +1,16 @@
+staged for commit "task26-docs" on wip/b16-charter at parent a876dd27:
+M	apps/slack/DESIGN.md
+A	docs/aegis/demo/evidence/batch16/task26/doc-line-check.txt
+A	docs/aegis/demo/evidence/batch16/task26/green-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/green-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task26/red-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/red-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/suite-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/suite-unit.txt
+A	docs/aegis/slack/charter-decision.md
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

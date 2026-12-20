@@ -1,0 +1,9 @@
+staged for commit "r2-false-sends" on feat/batch13-answer-shape at parent 8b061b02:
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch13/breaker/r2-false-sends-green.txt
+M	scripts/demo/shape-check.js
+M	scripts/demo/shape-check.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

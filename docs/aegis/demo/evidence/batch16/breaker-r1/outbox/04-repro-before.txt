@@ -1,0 +1,9 @@
+G1 reproduction on c7598ed5 (no edit yet): node <scratchpad>/g1-repro.js <worktree>, a script outside the repository that runs the breaker's steps through review.js main with a recording poster
+draft A 20261214T014202957Z-f55baf91; copy id B 20261214T014202957Z-ffffffff
+review approve A: exit 0
+cp A.json B.json
+review post B (1st): exit 0; replies sent so far: 1; A on disk posted, B on disk approved; lock files: none
+review post B (2nd): exit 1, stderr: review: draft 20261214T014202957Z-f55baf91 is posted, not approved; replies sent so far: 2; A on disk posted, B on disk approved; lock files: 20261214T014202957Z-f55baf91.posting
+review post A: exit 1, stderr: review: draft 20261214T014202957Z-f55baf91 is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if the reply is not there, run review clear 20261214T014202957Z-f55baf91 --by <name> and post again; replies sent so far: 2
+review reject B: exit 1, stderr: review: draft 20261214T014202957Z-f55baf91 is posted, not draft or approved; A on disk posted, B on disk approved; lock files: 20261214T014202957Z-f55baf91.posting
+exit 0

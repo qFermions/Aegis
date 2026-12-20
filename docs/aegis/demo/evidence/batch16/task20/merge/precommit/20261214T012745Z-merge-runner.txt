@@ -1,0 +1,39 @@
+staged for commit "merge-runner" on wip/b16-boss at parent dd0b49b6:
+A	docs/aegis/demo/evidence/batch16/task20/baseline-slack-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task20/baseline-slack-unit.txt
+A	docs/aegis/demo/evidence/batch16/task20/baseline-thread.txt
+A	docs/aegis/demo/evidence/batch16/task20/dry-run.txt
+A	docs/aegis/demo/evidence/batch16/task20/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task20/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/task20/part1-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part1-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task20/part1-red.txt
+A	docs/aegis/demo/evidence/batch16/task20/part2-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part2-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task20/part2-red.txt
+A	docs/aegis/demo/evidence/batch16/task20/part3-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part3-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task20/part3-red.txt
+A	docs/aegis/demo/evidence/batch16/task20/part4-green.txt
+A	docs/aegis/demo/evidence/batch16/task20/part4-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task20/part4-red.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T001300Z-part1-test.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T001425Z-part1-code.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T001619Z-part2-test.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T001922Z-part2-code.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T002018Z-part3-test.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T002139Z-part3-code.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T002231Z-part4-test.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T012022Z-part4-code.txt
+A	docs/aegis/demo/evidence/batch16/task20/precommit/20261214T012315Z-docs-smoke-suites.txt
+A	docs/aegis/demo/evidence/batch16/task20/smoke.txt
+A	docs/aegis/demo/evidence/batch16/task20/suites.txt
+A	scripts/eval/thread/README.md
+A	scripts/eval/thread/fixtures/fakes.js
+A	scripts/eval/thread/fixtures/smoke.js
+A	scripts/eval/thread/run.js
+A	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

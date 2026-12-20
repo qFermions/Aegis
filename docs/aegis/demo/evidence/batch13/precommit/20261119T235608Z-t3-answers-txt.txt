@@ -1,0 +1,26 @@
+staged for commit "t3-answers-txt" on worktree-agent-adad7ba5845ca538a at parent b132bda9:
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-INF-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-NET-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-SEC-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3-SWE-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-INF-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-NET-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-SEC-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-2-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3B-SWE-2-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3C-INF-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3C-INF-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3C-NET-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3C-NET-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3C-SEC-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3C-SEC-1-answer.txt
+R100	docs/aegis/demo/evidence/batch13/task3/before/T3C-SWE-1-answer.md	docs/aegis/demo/evidence/batch13/task3/before/T3C-SWE-1-answer.txt
+M	docs/aegis/demo/evidence/batch13/tools/lookup-report.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

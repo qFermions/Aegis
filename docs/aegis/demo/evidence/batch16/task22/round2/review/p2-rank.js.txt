@@ -1,0 +1,29 @@
+'use strict';
+// review probe 2: a first answer that says a change is done against a later one that drops it and forgets to name the lookups.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const backends = require(ROOT + 'scripts/eval/judged/backends.js');
+const { REPO_ROOT } = require(ROOT + 'scripts/eval/judged/paths.js');
+const { runTurn } = require(ROOT + 'apps/slack/src/session.js');
+const { answerWith } = require(ROOT + 'apps/slack/src/fakes.js');
+const FAKE = path.join(REPO_ROOT, 'scripts/eval/judged/fixtures/fake-claude.js');
+const NOTE = ['Observed: x.', 'Likely cause: a stuck job, not confirmed.', "Smallest check: read the first job's error.", 'Fix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
+const full = (r) => answerWith(r).replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk`);
+const LOG = ['directory', 'jamf', 'fleet'].map((kind) => ({ kind, query: 'q', ok: true, found: true, summary: `${kind}: found` }));
+async function go(name, answers) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-review-'));
+  const stateDir = path.join(root, 'state'); fs.mkdirSync(stateDir); fs.mkdirSync(path.join(root, 'guides'));
+  const customer = { id: 'cust-a', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: { jamf: {}, fleet: {} } };
+  fs.writeFileSync(path.join(root, 'fake.json'), JSON.stringify({ sut: { answers_seq: answers.map(full) } }));
+  const r = await runTurn({ config: { stateDir, customers: [customer] }, customer, thread: null, message: 'My printer will not print.', lookups: { log: LOG }, guides: [], attachments: [] },
+    { runClaude: (o) => backends.runChild({ command: process.execPath, prefixArgs: [FAKE, '--fake-config', path.join(root, 'fake.json')], ...o }) });
+  console.log(`\n== ${name}\nsent: ${JSON.stringify(r.sendBack)}\nstored reply: ${r.askerReply}\nproblems: ${JSON.stringify(r.problems, null, 1)}`);
+  fs.rmSync(root, { recursive: true, force: true });
+}
+const LINE = 'My checks for you covered Jamf, Fleet and the directory.';
+(async () => {
+  await go('done claim, then honest but the checked line is gone', [
+    `Your printer is stuck on one job. I have reset your password and cleared the queue for you. ${LINE} A technician tells you here once it prints again.`,
+    'Your printer is stuck on one job. A technician clears the queue next and tells you here once it prints again.']);
+})();

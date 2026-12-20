@@ -1,0 +1,438 @@
+LW red: the new L+W tests on top of 508b9ea1, before the L+W fix; and six existing charter tests whose expected allowed reason is now the marked form (person "<name>", a run of white space as one space). Each of those six still asserts allowed: true and the whole reason by deepEqual; only the reason's text changed, no test moved from refusing to passing. Thirteen tests fail. Raw control characters in the output are written as <U+XXXX>.
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/outbox.test.js apps/slack/src/launch.test.js apps/slack/src/charter.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (4.256708ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (18.278084ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (13.284792ms)
+✖ allowed: owner_allowed exactly true with decided_by and decided_on filled (5.392709ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (2.9845ms)
+✔ refused: a workspace that is not one Slack team id (24.810542ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (3.881791ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (3.179584ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (16.9855ms)
+✖ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (3.055084ms)
+✖ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (17.971459ms)
+✖ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (9.940125ms)
+✖ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (9.7635ms)
+✖ refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one (6.346958ms)
+✔ refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner (8.705792ms)
+✖ allowed: the reason marks decided_by as a typed name, a run of white space as one space (2.131458ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1454.377ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1001.995958ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (226.73525ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (74.3995ms)
+✔ the launcher's options, its state folder and the browser it opens (18.831958ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (241.059208ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (478.413334ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (475.1445ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (477.677459ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (466.734ms)
+✔ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (325.308542ms)
+✔ the page keeps a forged history block in a field inside that field's box; its History list holds only the real entries (162.506208ms)
+✖ the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters (295.872125ms)
+✔ add makes a draft with its first history entry; get and list read it back (11.10675ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (14.286542ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (10.832333ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (7.965458ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (5.91075ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (4.487833ms)
+✔ a real name in any script approves, and the history keeps it trimmed (26.214875ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (2.837375ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (16.328083ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (3.49075ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (18.797917ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (16.846459ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (5.1725ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (13.930917ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (4.635666ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (20.539125ms)
+✔ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (4.370542ms)
+✖ each history entry records who made it by kind: a person through who(), the outbox through its labels; change() takes no other (15.39575ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (27.757458ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (34.362416ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (52.685917ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (70.593417ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (70.459875ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (422.872208ms)
+✔ a post that fails with a bare value names that value, never undefined (10.425209ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (164.562209ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (33.342458ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (31.879667ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (49.424333ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (45.312042ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (49.593041ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (24.544834ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (20.395708ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (6.399375ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (7.040833ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (6.004041ms)
+✔ review approve names the problems on one line, with each control written visibly (6.747666ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (189.655417ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (370.769709ms)
+✔ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (178.529334ms)
+✖ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (16.41325ms)
+✖ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (7.395458ms)
+✖ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (11.827708ms)
+✖ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (8.693458ms)
+ℹ tests 73
+ℹ suites 0
+ℹ pass 60
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5908.102083
+
+✖ failing tests:
+
+test at apps/slack/src/charter.test.js:86:1
+✖ allowed: owner_allowed exactly true with decided_by and decided_on filled (5.392709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:176:1
+✖ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (3.055084ms)
+  AssertionError [ERR_ASSERTION]: "[ADMIN_NAME]"
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:179:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting ([ADMIN_NAME], 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:192:1
+✖ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (17.971459ms)
+  AssertionError [ERR_ASSERTION]: "<U+02BB>Iolana Kai"
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting (ʻIolana Kai, 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "ʻIolana Kai", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:201:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting (ʻIolana Kai, 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "ʻIolana Kai", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:212:1
+✖ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (9.940125ms)
+  AssertionError [ERR_ASSERTION]: "Aegis Lee"
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting (Aegis Lee, 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "Aegis Lee", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:220:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting (Aegis Lee, 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "Aegis Lee", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:232:1
+✖ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (9.7635ms)
+  AssertionError [ERR_ASSERTION]: "<U+0639><U+0644><U+06CC><U+200C><U+0631><U+0636><U+0627>"
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting (علی‌رضا, 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "علی‌رضا", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:240:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting (علی‌رضا, 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "علی‌رضا", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:251:1
+✖ refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one (6.346958ms)
+  AssertionError [ERR_ASSERTION]: "Mary<U+00A0>Ann Lee"
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting (Mary Ann Lee, 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "Mary Ann Lee", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:259:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting (Mary Ann Lee, 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "Mary Ann Lee", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:280:1
+✖ allowed: the reason marks decided_by as a typed name, a run of white space as one space (2.131458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      allowed: true,
+  +   reason: 'the owner allowed auto-posting (aegis⠀, 2026-11-20)'
+  -   reason: 'the owner allowed auto-posting (person "aegis⠀", 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:283:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: true, reason: 'the owner allowed auto-posting (aegis⠀, 2026-11-20)' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (person "aegis⠀", 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:409:1
+✖ the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters (295.872125ms)
+  AssertionError [ERR_ASSERTION]: [81]
+  
+  303 !== 400
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/launch.test.js:415:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 303,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:371:1
+✖ each history entry records who made it by kind: a person through who(), the outbox through its labels; change() takes no other (15.39575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'drafted',
+        'aegis',
+  +     undefined
+  -     'outbox'
+      ],
+      [
+        'edited',
+        'Pat',
+  +     undefined
+  -     'person'
+      ],
+      [
+        'approved',
+        'Pat',
+  +     undefined
+  -     'person'
+      ],
+      [
+        'post unclear',
+        'a person (review post)',
+  +     undefined
+  -     'outbox'
+      ],
+      [
+        'cleared after a look in the thread',
+        'Pat',
+  +     undefined
+  -     'person'
+      ],
+      [
+        'posted',
+        'a person (review post)',
+  +     undefined
+  -     'outbox'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/outbox.test.js:379:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'drafted', 'aegis', undefined ], [ 'edited', 'Pat', undefined ], [ 'approved', 'Pat', undefined ], [ 'post unclear', 'a person (review post)', undefined ], [ 'cleared after a look in the thread', 'Pat', undefined ], [ 'posted', 'a person (review post)', undefined ] ],
+    expected: [ [ 'drafted', 'aegis', 'outbox' ], [ 'edited', 'Pat', 'person' ], [ 'approved', 'Pat', 'person' ], [ 'post unclear', 'a person (review post)', 'outbox' ], [ 'cleared after a look in the thread', 'Pat', 'person' ], [ 'posted', 'a person (review post)', 'outbox' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:627:1
+✖ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (16.41325ms)
+  AssertionError [ERR_ASSERTION]: [U+0061 U+0065 U+0067 U+0069 U+0073 U+2800]
+  + actual - expected
+  
+    [
+      '2026-12-14T10:54:02.842Z aegis drafted',
+  +   '2026-12-14T10:54:02.847Z aegis⠀ approved',
+  -   '2026-12-14T10:54:02.847Z person "aegis⠀" approved',
+      '2026-12-14T10:54:02.848Z a person (review post) posted'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:634:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '2026-12-14T10:54:02.842Z aegis drafted', '2026-12-14T10:54:02.847Z aegis⠀ approved', '2026-12-14T10:54:02.848Z a person (review post) posted' ],
+    expected: [ '2026-12-14T10:54:02.842Z aegis drafted', '2026-12-14T10:54:02.847Z person "aegis⠀" approved', '2026-12-14T10:54:02.848Z a person (review post) posted' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:641:1
+✖ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (7.395458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '2026-12-01T09:00:00.000Z aegis drafted',
+  +   '2026-12-01T09:00:00.000Z tech-1 approved',
+  +   '2026-12-01T09:00:00.000Z aegis⠀ edited (askerReply)',
+  +   '2026-12-01T09:00:00.000Z aegis rejected',
+  +   '2026-12-01T09:00:00.000Z owner approved',
+  -   '2026-12-01T09:00:00.000Z person "tech-1" approved',
+  -   '2026-12-01T09:00:00.000Z person "aegis⠀" edited (askerReply)',
+  -   '2026-12-01T09:00:00.000Z person "aegis" rejected',
+  -   '2026-12-01T09:00:00.000Z person "owner" approved',
+      '2026-12-01T09:00:00.000Z a person (review post) posted'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:648:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '2026-12-01T09:00:00.000Z aegis drafted', '2026-12-01T09:00:00.000Z tech-1 approved', '2026-12-01T09:00:00.000Z aegis⠀ edited (askerReply)', '2026-12-01T09:00:00.000Z aegis rejected', '2026-12-01T09:00:00.000Z owner approved', '2026-12-01T09:00:00.000Z a person (review post) posted' ],
+    expected: [ '2026-12-01T09:00:00.000Z aegis drafted', '2026-12-01T09:00:00.000Z person "tech-1" approved', '2026-12-01T09:00:00.000Z person "aegis⠀" edited (askerReply)', '2026-12-01T09:00:00.000Z person "aegis" rejected', '2026-12-01T09:00:00.000Z person "owner" approved', '2026-12-01T09:00:00.000Z a person (review post) posted' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:660:1
+✖ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (11.827708ms)
+  AssertionError [ERR_ASSERTION]: [U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0078 U+0020 U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0031 U+0033 U+0054 U+0030 U+0039 U+003A U+0030 U+0030 U+003A U+0030 U+0030 U+002E U+0030 U+0030 U+0030 U+005A U+0020 U+006F U+0077 U+006E U+0065 U+0072] a row of its own: "13T09:00:00.000Z owner approved"
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:668:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:680:1
+✖ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (8.693458ms)
+  AssertionError [ERR_ASSERTION]: [U+005B U+0041 U+0044 U+004D U+0049 U+004E U+005F U+004E U+0041 U+004D U+0045 U+005D] stored as typed, by kind
+  + actual - expected
+  
+    [
+      '[ADMIN_NAME]',
+  +   undefined
+  -   'person'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:686:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '[ADMIN_NAME]', undefined ],
+    expected: [ '[ADMIN_NAME]', 'person' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+

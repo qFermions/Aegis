@@ -1,0 +1,22 @@
+// boss probe (code review round 2): other joining words between a found state and a not-found, under the K11 split
+const path = require('path');
+const root = path.resolve(process.argv[2]);
+const { replyChecks } = require(path.join(root, 'apps/slack/src/contract.js'));
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on the floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const swap = (s) => GOOD.replace('I have not confirmed yet what made the job stick.', s);
+const ctx = (log) => ({ asked: ASKED, setup: '', log, guides: [], toolCalls: [] });
+const none = [DIR, entry('jamf', { found: false })];
+for (const join of ['and', 'AND', 'but', 'yet', '&', 'plus', 'though it', 'while it', ', but', ', and it']) {
+  const s = `Jamf lists your Mac as enrolled ${join} did not show it under Lost Mode.`.replace(' ,', ',');
+  const d = replyChecks(swap(s), ctx(none)).d;
+  console.log(`${JSON.stringify(join).padEnd(12)} | ${d.some((p) => /read found nothing/.test(p)) ? 'HELD  ' : 'passes'} | ${s}`);
+}

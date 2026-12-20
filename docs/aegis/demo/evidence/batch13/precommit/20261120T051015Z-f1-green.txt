@@ -1,0 +1,12 @@
+staged for commit "f1-green" on worktree-agent-afa9f66b87844939d at parent 80d7ccce:
+A	docs/aegis/demo/evidence/batch13/breaker/f1-forms-table.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-green.txt
+A	docs/aegis/demo/evidence/batch13/breaker/f1-sweep-after.txt
+A	docs/aegis/demo/evidence/batch13/breaker/tools/forms-table.js
+A	docs/aegis/demo/evidence/batch13/breaker/tools/reader-sweep.js
+M	scripts/demo/answer.js
+M	scripts/eval/judged/checks.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

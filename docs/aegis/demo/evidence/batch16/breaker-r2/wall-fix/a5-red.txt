@@ -1,0 +1,81 @@
+$ node --test --test-name-pattern=breaker r2 A5|the deny list is pinned scripts/eval/judged/paths.test.js apps/slack/src/config.test.js scripts/eval/judged/git-wall.test.js scripts/eval/judged/backends.test.js
+(at ba50a336 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (5.08375ms)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (66.46775ms)
+✖ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (18.256208ms)
+✖ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (1.511333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.31275
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:263:1
+✖ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (5.08375ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'one guides folder spelled two ways',
+  +   'one directory file, not made yet, spelled two ways',
+  +   'a directory file inside a guides folder spelled the other way',
+  +   'a state folder inside a guides folder spelled the other way'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:280:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'one guides folder spelled two ways', 'one directory file, not made yet, spelled two ways', 'a directory file inside a guides folder spelled the other way', 'a state folder inside a guides folder spelled the other way' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:234:1
+✖ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (18.256208ms)
+  AssertionError [ERR_ASSERTION]: <tmp>/git-wall-form-Hm60z3/café/runs/r1/run.json
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/git-wall.test.js:241:189)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/paths.test.js:109:1
+✖ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (1.511333ms)
+  AssertionError [ERR_ASSERTION]: ["/x/café/guides","/x/café/guides"]
+  + actual - expected
+  
+  + '/x/café/guides'
+  - '/x/café/guides'
+           ^
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/paths.test.js:112:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/x/café/guides',
+    expected: '/x/café/guides',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

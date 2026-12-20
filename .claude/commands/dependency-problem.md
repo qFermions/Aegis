@@ -33,6 +33,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** which package, which version, how it got here, and what changed.
 
+**Lookup first (answer-format section 10):** the package and version in the evidence get a registry lookup before the answer: `https://pypi.org/pypi/[PACKAGE_NAME]/[PACKAGE_VERSION]/json` or `https://registry.npmjs.org/[PACKAGE_NAME]/[PACKAGE_VERSION]` (on npm, a metadata path only). A 404 says that version is not on the public index; a 200 that it is. An internal package name gets the same lookup: a name free on the public index is one anyone can claim. Dependabot's behaviour is fetched from docs.github.com; npm's and pip's own sites are not on the docs list, so their facts rest on this runbook's sources.
+
 1. github.com → `[@Aegion_GITHUB_ORG]/[REPO_NAME]` → Settings → Advanced Security: read whether Dependabot alerts and security updates are on [unconfirmed: check in the GitHub UI]. A Dependabot security update proposes the minimum patched version, and cannot move a transitive dependency when its parent must change too (EV-22). Open alerts are triaged in `/github-security-alerts`.
 2. Read the first error of the failing install or build, not the last line (`reading-evidence.md`).
 3. Find what changed: the lockfile diff since the last green build, and whether the failing version came in through a range (`^` means compatible, `~` approximately equivalent, EV-35) or through a change of ours.

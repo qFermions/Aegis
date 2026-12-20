@@ -1,0 +1,11 @@
+TMPDIR for this run: <tmp>; os.tmpdir(): <tmp>
+5.1 bravo directory file given as /tmp/...: as given DENIED | /private form DENIED
+5.2 a thread record, state given as /tmp/...: as given DENIED | /private form DENIED
+5.3 a bravo attachment under the app-made root (link form): as given DENIED | /private form DENIED
+5.4 W2 form under the boot volume link (/Volumes/Macintosh HD/System/Volumes/Data/...): NOT DENIED; plain W2 form: DENIED
+== TMPDIR=/private/var/... (resolved spelling)
+TMPDIR for this run: /private<tmp>; os.tmpdir(): /private<tmp>
+5.3 a bravo attachment under the app-made root (/private form): as given DENIED | /private form DENIED
+  console.log('5.3b link form ' + att.slice('/private'.length).replace(/folders/[^/]+/[^/]+/,'folders/<u>') + ': ' + (covered(deny, path.join(att.slice('/private'.length), 'bravo/1.png')) ? 'DENIED' : 'NOT DENIED') + ', opens: ' + fs.existsSync(path.join(att.slice('/private'.length), 'bravo/1.png'))); show(`5.3 a bravo attachment under the app-made root (${att.startsWith('/private/') ? '/private form' : 'link form'})`, path.join(att, 'bravo/1.png'));
+5.3b the same attachment by its /var link spelling: NOT DENIED, opens: true
+5.3 a bravo attachment under the app-made root (/private form): as given DENIED | /private form DENIED

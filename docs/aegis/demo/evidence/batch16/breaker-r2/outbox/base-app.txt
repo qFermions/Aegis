@@ -1,0 +1,32 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (71.714083ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (62.750875ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (40.316834ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (43.47575ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (73.040292ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.872625ms)
+✔ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace (0.852917ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (56.277083ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (29.6955ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (24.307ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.78625ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (26.5755ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.999167ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (22.534375ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (88.459875ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (60.559542ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (48.238292ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (50.608875ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (30.465375ms)
+✔ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (19.558833ms)
+✔ the draft holds its contract checks by letter; an answer that passes them all has no problem (40.77825ms)
+✔ a reply also sent to the channel (thread_broadcast) continues its thread as any reply does (59.514792ms)
+✔ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (20.0475ms)
+✔ an auto post whose thread record fails after the post is logged as posted, with only the record failed (19.715542ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.486875

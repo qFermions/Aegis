@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:25:36.242Z","tool":"docs_fetch","input":{"url":"https://knowledge.workspace.google.com/admin/users/add-an-account-for-a-new-user"},"decision":"ok","addresses":["142.251.219.46"],"bytes":171385,"duration_ms":511}
+{"time":"2026-11-20T23:25:36.583Z","tool":"docs_fetch","input":{"url":"https://knowledge.workspace.google.com/admin/billing/assign-remove-and-reassign-licenses"},"decision":"ok","addresses":["142.251.218.142"],"bytes":151582,"duration_ms":432}

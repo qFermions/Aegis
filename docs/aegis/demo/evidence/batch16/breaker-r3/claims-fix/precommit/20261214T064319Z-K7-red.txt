@@ -1,0 +1,7 @@
+staged for commit "K7-red" on wip/b16-br3-claims at parent fd3eec70:
+M	apps/slack/src/contract.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K7-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

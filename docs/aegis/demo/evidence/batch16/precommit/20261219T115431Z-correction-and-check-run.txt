@@ -1,0 +1,13 @@
+staged for commit "correction-and-check-run" on wip/b16-boss at parent 0687e850:
+M	docs/aegis/demo/evidence/batch16/predictions-addendum.md
+A	docs/aegis/demo/evidence/batch16/task22/round1/check-run/preflight.json.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/check-run/report.md.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/check-run/results.jsonl.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/check-run/run.json.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/check-run/summary.json.txt
+M	docs/aegis/demo/evidence/batch16/task22/run1-causes.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

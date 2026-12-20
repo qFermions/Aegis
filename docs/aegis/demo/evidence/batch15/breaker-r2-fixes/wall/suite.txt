@@ -1,0 +1,101 @@
+Whole repository, node v24.21.0 on macOS, no pwsh on this Mac, run from the worktree root.
+
+=== At c270a8bf: TMPDIR=/private/tmp node --test; node docs/aegis/demo/evidence/batch13/tools/compare-failing.js <that output> docs/aegis/demo/evidence/batch12/baseline/failing-names.txt
+failing in this run: 42; in the baseline list: 41
+failing now and not in the baseline: 1
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2821
+ℹ pass 2778
+ℹ fail 42
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+The one name beyond the 41, as its assertion reads:
+  AssertionError [ERR_ASSERTION]: docs/aegis/demo/evidence/batch14/task7/register/suite.txt
+(a batch 14 file this branch does not touch; round 1's breaker-fixes/suite.txt reports the same 42.)
+The failing test names of this run, as the runner listed them:
+✖ PowerShell AST analyzer rejects bypass-shaped control flow
+✖ actual checkpoint revalidation rejects drift or deletion and result failure preserves a proven assignment ID
+✖ automation-bulk-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-bulk-license: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-assignment: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-token-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ device-full-wipe: actual source gate is AST-dominated, explicit, and fail-closed
+✖ group rollback distinguishes verified recovery, unresolved recovery, and successful forward state
+✖ install-exchange-quarantine: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-spam: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-whitelist: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-graph-conditional-access: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-teams-module: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mailbox-permission-remove: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mfa-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ no file of this batch holds a long dash
+✖ password-cloud-reset: actual source gate is AST-dominated, explicit, and fail-closed
+✖ password-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ print-queue-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ printer cleanup reports immutable completed, failed, and not-attempted sets when removal and restart fail
+✖ quarantine-permanent-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-all: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-one: actual source gate is AST-dominated, explicit, and fail-closed
+✖ restricted-entity-unblock: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-location: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-change: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-policy-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-whatif-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-account-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-ad-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-cloud-gap-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ sharepoint-access-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+
+=== At 4f63e8b3 (the base, before any change), plain node --test with the default TMPDIR (a /var/folders path):
+failing in this run: 64; in the baseline list: 41
+failing now and not in the baseline: 23
+  + Git ignore drift before or after installation fails closed without a trackable report
+  + a concurrent create is preserved and causes rollback instead of clobber
+  + a concurrently replaced target is preserved even when its content matches the report
+  + a concurrently replaced temp is preserved when its filesystem identity changes
+  + a filesystem without a stable nonzero inode fails closed and preserves the unresolved temp
+  + a target created after temp preparation wins the race and is never clobbered
+  + an injected install failure rolls back installed targets and reports partial state
+  + batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had
+  + batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts
+  + default execution computes a target-bound preview and writes nothing
+  + default mode previews every target and performs no filesystem write
+  + existing and partial memory remain read-only until a force plan is exactly authorized
+  + force execution detects drift after backup and never installs over the changed target
+  + force replacement requires its own exact plan and creates a verified checkpoint
+  + install failure removes only the identity-bound invocation temp
+  + missing, generic, wrong-case, and whitespace-modified confirmations cause zero writes
+  + no file of this batch holds a long dash
+  + post-install read-back failure rolls back the identity-bound target
+  + rollback unlink failure preserves the installed report and reports unresolved state
+  + temp cleanup failure preserves the invocation temp and reports its exact unresolved state
+  + the default run prints the preview, writes nothing and exits 0
+  + the exact initial-create phrase installs the target set once
+  + write, fsync, and close failures clean ignored invocation-owned temps with exact partial state
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2819
+ℹ pass 2754
+ℹ fail 64
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+The 22 extra names besides the long dash (scripts/security-audit.test.js 11, scripts/init-memory.test.js 5, scripts/command-safety-gates.test.js 3, scripts/eval/judged/cli.test.js 2, scripts/gws-posture-audit.test.js 1) fail at the base with the default TMPDIR, before any change, and pass at c270a8bf with TMPDIR=/private/tmp; security-audit's message names the link ("Unsafe symbolic-link or junction/reparse path component: /var"). This is why the whole repository is run with TMPDIR=/private/tmp, as round 1 and batch 13 ran it.
+
+=== app.js's folder calls inside a closed (0300) customer folder, one-off check in a scratch folder: mkdirSync recursive on it, mkdtempSync in it, a file written in the turn folder, readdirSync of it, rmSync of the turn folder
+node v24.21.0 mode 300 list: EACCES turn removed: true

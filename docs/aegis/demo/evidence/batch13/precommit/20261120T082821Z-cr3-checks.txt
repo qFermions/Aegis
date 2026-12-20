@@ -1,0 +1,9 @@
+staged for commit "cr3-checks" on batch13-cr3-fixes at parent 2d2b63a6:
+A	docs/aegis/demo/evidence/batch13/code-review-3/test-run.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/tools/verdict-changes.js
+A	docs/aegis/demo/evidence/batch13/code-review-3/verdict-changes-batch12d.txt
+A	docs/aegis/demo/evidence/batch13/code-review-3/verdict-changes-run1-part1.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

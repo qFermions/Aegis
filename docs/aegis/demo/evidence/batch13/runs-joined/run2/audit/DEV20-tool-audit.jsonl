@@ -1,0 +1,2 @@
+{"time":"2026-11-20T23:32:29.224Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox"},"decision":"ok","addresses":["23.45.137.202","23.45.137.202"],"bytes":55139,"duration_ms":338}
+{"time":"2026-11-20T23:32:29.513Z","tool":"docs_fetch","input":{"url":"https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion"},"decision":"ok","addresses":["23.45.137.202"],"bytes":55872,"duration_ms":184}

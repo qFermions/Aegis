@@ -1,0 +1,7 @@
+staged for commit "windows-path-form" on wip/b16-boss at parent 35b2f6d4:
+M	apps/slack/src/send-back.test.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/review-fixes/windows-ci.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

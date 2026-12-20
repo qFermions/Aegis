@@ -1,0 +1,4 @@
+live-after.txt: 57 refusals, 41 that name the file or folder asked for, 16 that name its folder's rule after the hook
+live-before-run1-part2.txt: 57 refusals, 41 that name the file or folder asked for, 16 that name its folder's rule after the hook
+live-wall.txt: 57 refusals, 41 that name the file or folder asked for, 16 that name its folder's rule after the hook
+171 of 171 saved refusals count

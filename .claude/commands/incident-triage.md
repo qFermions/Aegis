@@ -41,6 +41,8 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 **Purpose:** know what was seen, where, and since when, before anything changes.
 
+**Lookup first (answer-format section 10):** in this phase, the organisation's own public name or certificate in the ticket (a record that changed, a certificate nobody requested) gets its lookup, dated, as evidence; a host the ticket gives as suspect is never probed. A product's behaviour that a Phase D step rests on is fetched from its vendor's page before Phase D (the hosts by vendor: `knowledge/security/method.md`, "Using the lookup tools").
+
 1. Read the ticket for the smells in `knowledge/security/method.md` ("Smells"). One is enough.
 2. Read the first evidence source for the platform, without changing anything:
    - Microsoft: Microsoft Entra admin center → Entra ID → Monitoring & health → Sign-in logs, filtered to `[UPN]`; Microsoft Defender portal → Incidents & alerts.
@@ -77,8 +79,8 @@ Pick the lightest step that stops the harm. Each row's change sits behind the ga
 
 | What is compromised | First containment | Who decides | Runbook |
 |---|---|---|---|
-| An account (Entra, Okta, Google) | End sessions and tokens, then reset the password over a verified channel | The tech, with security told; a block or suspend: the security lead | `/identity-compromise` |
-| A mailbox (rules, forwarding, sent mail) | Capture, then turn off the forwarding and the rule | The tech, with security told | `/identity-compromise`, `/phishing-bec` |
+| An account (Entra, Okta, Google) | Reset the password to one nobody holds yet, then end the sessions and tokens straight after; the new password is handed over later, on a verified channel | The tech, with security told; a block or suspend: the security lead | `/identity-compromise` |
+| A mailbox (rules, forwarding, sent mail) | Capture; the account row above first; then turn off the forwarding and the rule | The tech, with security told | `/identity-compromise`, `/phishing-bec` |
 | A key, token or secret | Revoke or rotate at the issuer | The credential owner with the security lead; the security lead alone when it is in use | `/leaked-key` |
 | An app with access it should not have | Disable it or remove the grant | The security lead with the app owner | `/oauth-app-review` |
 | A device with malware or ransomware | Isolate from the network; do not power off | The security lead or on-call | `/ransomware-first-hour` |
@@ -129,7 +131,7 @@ The `aegis-desk` block closes the answer and lists only the gates to run now (an
 ## ⚠️ Risk warning
 
 - **A routine ask can hide an incident.** A reset, a new phone or a locked account with a smell inside it gets the escalation step before the routine step.
-- **Containment destroys evidence.** A session end, a password reset or a reimage changes logs and state; capture first unless the decider calls it urgent.
+- **Containment destroys evidence.** A password reset, a session end or a reimage changes logs and state; capture first unless the decider calls it urgent.
 - **Severity said too early sticks.** Say what is known, mark what is not, and let the security lead lower it after the "who else, what left" read.
 - **The attacker may read the mail.** Escalate and coordinate by phone when a mailbox or chat may be compromised.
 

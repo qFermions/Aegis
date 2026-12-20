@@ -1,0 +1,30 @@
+Item 3 mutations: each line is one wrong implementation, then the named test file run.
+caught: problems listed without their letter (ℹ fail 4)
+    ✖ failing tests:
+    ✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (43.945458ms)
+    ✖ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (39.628583ms)
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (19.929083ms)
+    ✖ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (17.91925ms)
+caught: no structured record returned (ℹ fail 2)
+    ✖ failing tests:
+    ✖ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (4.069708ms)
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (20.074042ms)
+caught: replyProblems' other items dropped (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (18.459917ms)
+caught: the it-note checks not run (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (20.56125ms)
+caught: the reply checks run on the whole answer (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (19.695417ms)
+caught: the lookup claim check over the whole answer dropped (ℹ fail 2)
+    ✖ failing tests:
+    ✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (16.590917ms)
+    ✖ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (22.637458ms)
+caught: the reply checks run on an empty reply when there is none (ℹ fail 1)
+    ✖ failing tests:
+    ✖ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (3.697166ms)
+caught: the checks record not stored on the draft (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft holds its contract checks by letter; an answer that passes them all has no problem (19.832709ms)

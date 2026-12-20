@@ -1,0 +1,1 @@
+{"time":"2026-12-19T05:08:32.471Z","tool":"docs_fetch","input":{"url":"https://nodejs.org/api/cli.html#--unhandled-rejectionsmode"},"decision":"refused_not_allowlisted","reason":"nodejs.org is not on the docs allowlist (config/docs-allowlist.json)","addresses":[],"bytes":0,"duration_ms":4}

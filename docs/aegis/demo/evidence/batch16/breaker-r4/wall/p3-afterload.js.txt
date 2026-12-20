@@ -1,0 +1,57 @@
+// probe 3 (target b): order of events between a clean load and a turn, neighbours of W4 (which checks only the guides
+// folder's own identity at each search). Each attempt builds a fresh fixture, loads it clean, makes one change, then runs
+// the turn's own readers: guidesFor().find and makeDirectory().lookup. Invented fixtures only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { guidesFor } = require(W + '/apps/slack/src/guides.js');
+const { makeDirectory } = require(W + '/apps/slack/src/identity.js');
+const mk = (ROOT, name, id, team, ch, it, page, person) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id} setup`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), JSON.stringify(person)); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} }));
+  if (page) fs.writeFileSync(path.join(at, 'guides/vpn.md'), page); return at; };
+const fixture = (tag) => {
+  const ROOT = fs.mkdtempSync(path.join(__dirname, `fx3${tag}-`));
+  const A = mk(ROOT, 'acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', '# VPN\ninvented-acme-only vpn steps\n', { U0ACME01: { account: 'ash@[@Aegion_DOMAIN]', display: 'AcmeAsh', deviceSerials: ['ACMESER001'] } });
+  const B = mk(ROOT, 'bravo', 'bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', null, { U0BRAVO01: { account: 'birch@[@Aegion_DOMAIN]', display: 'BravoBirch', deviceSerials: [] } });
+  fs.mkdirSync(path.join(ROOT, 'state'));
+  const file = path.join(ROOT, 'config.json'); fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(ROOT, 'state'), customers: [{ company: A }, { company: B }] }));
+  return { ROOT, A, B, file, config: loadConfig(file) };
+};
+const fresh = (fx) => { try { loadConfig(fx.file); return 'LOADED'; } catch (e) { return 'refused: ' + e.message.split(fx.ROOT).join('<fx>'); } };
+const search = (c, words) => { try { return JSON.stringify(c && guidesFor(c).find(words)); } catch (e) { return 'refused: ' + e.message; } };
+const look = (c, id) => { try { return JSON.stringify(makeDirectory(c).lookup(id)); } catch (e) { return 'error: ' + e.message.split(c.company.dir).join('<co>'); } };
+
+{ // 3.1 A's guides folder renamed into B's guides folder after load (B's folder keeps its identity)
+  const fx = fixture('a'); const bravo = fx.config.customers[1];
+  console.log('3.1 before: bravo search vpn:', search(bravo, ['vpn']));
+  fs.renameSync(path.join(fx.A, 'guides'), path.join(fx.B, 'guides', 'moved-in'));
+  console.log('3.1 after A/guides renamed to B/guides/moved-in: bravo search vpn:', search(bravo, ['vpn']), '| fresh load:', fresh(fx));
+}
+{ // 3.2 A's directory file renamed into B's guides folder as a text page after load (one name, nlink 1)
+  const fx = fixture('b'); const bravo = fx.config.customers[1];
+  fs.renameSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'guides', 'people.txt'));
+  console.log('3.2 after A/directory.json renamed to B/guides/people.txt: bravo search ash:', search(bravo, ['ash', 'acmeash']), '| fresh load:', fresh(fx));
+}
+{ // 3.3 B's directory file replaced by a symbolic link to A's after load
+  const fx = fixture('c'); const bravo = fx.config.customers[1];
+  console.log('3.3 before: bravo lookup U0ACME01:', look(bravo, 'U0ACME01'));
+  fs.rmSync(path.join(fx.B, 'directory.json')); fs.symlinkSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'directory.json'));
+  console.log('3.3 after B/directory.json became a link to A/directory.json: bravo lookup U0ACME01:', look(bravo, 'U0ACME01'), '| fresh load:', fresh(fx));
+}
+{ // 3.4 B's directory file replaced by a hard link to A's after load
+  const fx = fixture('d'); const bravo = fx.config.customers[1];
+  fs.rmSync(path.join(fx.B, 'directory.json')); fs.linkSync(path.join(fx.A, 'directory.json'), path.join(fx.B, 'directory.json'));
+  console.log('3.4 after B/directory.json became a hard link to A/directory.json: bravo lookup U0ACME01:', look(bravo, 'U0ACME01'), '| fresh load:', fresh(fx));
+}
+{ // 3.5 control: B's company folder (the guides folder's parent) replaced by a link to A's after load: W4 catches it
+  const fx = fixture('e'); const bravo = fx.config.customers[1];
+  fs.renameSync(fx.B, fx.B + '-old'); fs.symlinkSync(fx.A, fx.B);
+  console.log('3.5 control, after B company folder became a link to A: bravo search vpn:', search(bravo, ['vpn']), '| bravo lookup U0ACME01:', look(bravo, 'U0ACME01'));
+}
+{ // 3.6 B's guides folder replaced by a link to the boot volume spelling of A's guides after load: W4 by identity
+  const fx = fixture('f'); const bravo = fx.config.customers[1];
+  const boot = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).find((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+  fs.rmSync(path.join(fx.B, 'guides'), { recursive: true }); fs.symlinkSync(boot + path.join(fx.A, 'guides'), path.join(fx.B, 'guides'));
+  console.log('3.6 after B/guides became a link to the boot volume spelling of A/guides: bravo search vpn:', search(bravo, ['vpn']));
+}

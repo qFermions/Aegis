@@ -34,13 +34,13 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 1. Phase A: how far did it get, and escalate (R0).
 2. Phase B: block the sender, then soft-delete the message from every mailbox.
 3. Phase C: a typed password or approved prompt goes to `/identity-compromise`; an opened attachment goes to device isolation.
-4. Phase D: a mailbox that sent or forwarded goes to `/identity-compromise` Phase D.
+4. Phase D: a mailbox that sent or forwarded goes to `/identity-compromise`, from its Phase A.
 5. Phase E: payment fraud, SEV-1.
 6. Phase F: who else, and what left (R0).
 
 ## Phase A: How far did it get (R0)
 
-1. Read the headers (`knowledge/security/reading-evidence.md`, message headers): Authentication-Results, From against Reply-To and Return-Path. A DNS lookup can show the sending domain's SPF and DMARC records; report what it returned with the tool and the date. Never open the link or the attachment, and never probe the link's host.
+1. Read the headers (`knowledge/security/reading-evidence.md`, message headers): Authentication-Results, From against Reply-To and Return-Path. A DNS lookup can show the SPF record of a sending domain the person typed; its DMARC record (`_dmarc.<domain>`) only when they typed that full name, since the tool refuses a subdomain (answer-format section 10). Report what it returned with the tool and the date. Never open the link or the attachment, and never probe the link's host.
 2. Find every recipient: Microsoft Defender portal → Email & collaboration → Explorer, filtered on the sender or the subject [unconfirmed: check the vendor page for the menu path]; or Exchange admin center → Mail flow → Message trace.
 3. Size it with `decision-trees.md` tree 7 and escalate at that level.
 
@@ -99,7 +99,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase D: The mailbox sent or forwarded mail the person did not
 
-The mailbox is taken over: `/identity-compromise` (capture, sessions, password, then its forwarding and inbox rule gates). Then warn the people who got mail from it, with words the security lead approves, by a channel other than that mailbox.
+The mailbox is taken over: `/identity-compromise` (capture, password, sessions, then its forwarding and inbox rule gates). Then warn the people who got mail from it, with words the security lead approves, by a channel other than that mailbox.
 
 ## Phase E: Payment fraud (SEV-1)
 

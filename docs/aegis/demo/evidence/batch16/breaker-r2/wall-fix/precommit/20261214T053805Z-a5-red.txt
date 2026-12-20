@@ -1,0 +1,12 @@
+staged for commit "a5-red" on wip/b16-br2-wall at parent ba50a336:
+M	apps/slack/src/config.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-apfs-measure.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-apfs-measure.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall-fix/a5-red.txt
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/git-wall.test.js
+M	scripts/eval/judged/paths.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

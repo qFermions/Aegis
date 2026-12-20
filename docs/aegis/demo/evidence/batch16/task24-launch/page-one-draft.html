@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aegis Slack demo: review page</title><style>body{font:16px/1.45 system-ui,sans-serif;max-width:60rem;margin:1rem auto;padding:0 1rem;color:#1a1a1a}
+pre{white-space:pre-wrap;font:inherit;background:#f4f4f4;padding:.5rem;margin:.25rem 0}
+.box{border:1px solid #bbb;padding:.5rem 1rem;margin:1rem 0}.note{background:#fff7d6;border-color:#d9b500}
+.bad{background:#fde8e8;border-color:#c33}.sim{background:#e8f0fe;border-color:#3367d6}.ok{color:#1b6b1b}.fail{color:#b00}
+label{display:block;margin:.5rem 0}textarea,select,input{font:inherit;width:100%;box-sizing:border-box}
+button{font:inherit;padding:.3rem 1rem;margin:.5rem .5rem 0 0}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.2rem .5rem;text-align:left;vertical-align:top}</style></head><body>
+<h1>Aegis Slack demo: review page</h1>
+<p class="box sim"><strong>Simulated sessions</strong> (started with --fake-session): no model reads the messages, and every draft holds the same fixed text. This shows the steps, not real answers.</p>
+<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: Demo company (invented). Threads and drafts are kept in &lt;tmp&gt;/state; delete that folder when you are done.</p>
+<div class="box"><h2>Ask as a demo person</h2><form method="post" action="/send"><input type="hidden" name="csrf" value="&lt;token&gt;">
+<label>Who is asking <select name="user"><option value="UDMS01">Ash (UDMS01)</option><option value="UDMS02">Birch (UDMS02)</option><option value="UDMS03">Cedar (UDMS03)</option><option value="UDMS04">Elm (UDMS04)</option><option value="UDMS05">Fern (UDMS05)</option><option value="UDMS06">Hazel (UDMS06)</option><option value="UDMS07">Ivy (UDMS07)</option><option value="UDMS08">Juniper (UDMS08)</option><option value="UDMS09">Linden (UDMS09)</option><option value="UDMS10">Maple (UDMS10)</option><option value="UDMS11">Oak (UDMS11)</option><option value="UDMS12">Rowan (UDMS12)</option></select></label>
+<label>Where <select name="thread"><option value="new">A new thread</option><option value="1797211505.865000">A reply in the thread 1797211505.865000 started by Oak (UDMS11)</option></select></label>
+<label>Their message <textarea name="text" rows="4" required maxlength="4000"></textarea></label>
+<button>Send as this person</button></form></div>
+
+<h2>Threads</h2>
+<div class="box"><h3>Thread 1797211505.865000, started by Oak (UDMS11)</h3><p><strong>Oak (UDMS11) wrote:</strong></p><pre>hey, my files are being weird again</pre><div class="box" id="draft-20261214T012505930Z-e238d8dd">
+<h4>Draft 20261214T012505930Z-e238d8dd: draft</h4>
+<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>
+
+
+<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>
+<h5>IT note</h5><pre>Lookups ran 2026-12-14T01:25:05.868Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</pre>
+<h5>Lookups the app ran</h5><ul><li>directory UDMS11: ok: directory: account oak@[@Aegion_DOMAIN] (Oak), 1 device serial(s) assigned</li><li>jamf DEMOMSMAC0011: ok: Jamf: no computer record for serial DEMOMSMAC0011</li><li>fleet DEMOMSMAC0011: ok: Fleet: host for serial DEMOMSMAC0011; status online; last seen 2026-12-12T15:58:00Z; MDM enrollment Off; disk encryption on</li></ul>
+<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>
+<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>
+<h5>History</h5><ul><li>2026-12-14T01:25:05.930Z aegis: drafted</li></ul>
+<form method="post" action="/drafts/20261214T012505930Z-e238d8dd/approve"><input type="hidden" name="csrf" value="&lt;token&gt;">
+<label>Reply to the asker (change it here if you want)<textarea name="reply" rows="7">
+This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</textarea></label>
+<label>IT note (change it here if you want)<textarea name="note" rows="9">
+Lookups ran 2026-12-14T01:25:05.868Z against Demo company (invented) (simulated: demo company, fake directory and MDM).
+Observed: a simulated session; no model read the thread.
+Likely cause: not known; this is a simulated draft.
+Smallest check: none.
+Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.
+Prevention: none.</textarea></label>
+<label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><p>Approve saves any change you made as an edit first. Nothing is posted until you press Post.</p>
+<button>Approve</button><button formaction="/drafts/20261214T012505930Z-e238d8dd/reject">Reject</button></form></div></div>
+<h2>What the fake Slack received</h2>
+<p>Nothing yet.</p>
+</body></html>

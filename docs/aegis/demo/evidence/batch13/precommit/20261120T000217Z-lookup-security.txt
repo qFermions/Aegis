@@ -1,0 +1,26 @@
+staged for commit "lookup-security" on worktree-agent-adad7ba5845ca538a at parent a79068bf:
+M	.claude/commands/identity-compromise.md
+M	.claude/commands/incident-triage.md
+M	.claude/commands/leaked-key.md
+M	.claude/commands/oauth-app-review.md
+M	.claude/commands/phishing-bec.md
+M	.claude/commands/ransomware-first-hour.md
+M	.claude/commands/vuln-triage.md
+M	docs/aegis/ladder-audit.md
+M	knowledge/security/method.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/leaked-key.md
+    ⚠️  WARN  Line 240: git push --force - can overwrite remote history
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

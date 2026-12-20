@@ -1,0 +1,155 @@
+$ node --test scripts/eval/judged/shape-wall.test.js scripts/eval/judged/shape-loop.test.js
+✖ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (25.609458ms)
+✖ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (21.532208ms)
+✖ judged runner: the follow-up turn counts from zero and has its own record (46.296292ms)
+✖ judged runner: a right answer is never sent back (21.803375ms)
+✖ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (21.944333ms)
+✖ judged runner: results.json keeps sut.shape for each case (74.312333ms)
+✖ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (24.801333ms)
+✖ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (114.816834ms)
+✖ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (0.833667ms)
+✖ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (260.309208ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 402.89125
+
+✖ failing tests:
+
+test at scripts/eval/judged/shape-loop.test.js:58:1
+✖ judged runner: a faulty answer repaired after one send comes back repaired, and the record says so (25.609458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    'Mode: Fix card\n' +
+      '## Fix\n' +
+  +   "**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n" +
+  -   "**What's wrong:** the meeting room screen gets no picture through the new USB-C dock.\n" +
+      '**Do this:**\n' +
+      "1. Plug the laptop into the screen's own HDMI cable, without the dock.\n" +
+      "2. If that works, update the dock's firmware from the vendor's support page.\n" +
+      "3. Set the laptop's display mode to Duplicate under Settings → System → Display.\n" +
+      "**Done when:** the screen shows the laptop's desktop through the dock.\n" +
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:61:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Mode: Fix card\n## Fix\n**What's wrong:** the meeting room screen gets no picture through the new USB-C dock since it arrived on Monday.\n**Do this:**\n1. Plug the laptop into the screen's own HDMI cable, without the dock.\n2. If that works, update the dock's firmware from the vendor's support page.\n3. Set the laptop's display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop's desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n",
+    expected: "Mode: Fix card\n## Fix\n**What's wrong:** the meeting room screen gets no picture through the new USB-C dock.\n**Do this:**\n1. Plug the laptop into the screen's own HDMI cable, without the dock.\n2. If that works, update the dock's firmware from the vendor's support page.\n3. Set the laptop's display mode to Duplicate under Settings → System → Display.\n**Done when:** the screen shows the laptop's desktop through the dock.\n**Stop if:** no laptop shows a picture, even without the dock.\n**Tell the user now:** IT is looking at the meeting room screen. Please use the HDMI cable meanwhile.\n**Tell the user when done:** The meeting room screen works through the dock again.\n\n## Details\nStep 1 tells a dock fault from a screen or laptop fault. Step 2 can be undone by installing the older firmware again. Step 3 changes one display setting on one laptop.\n\n```aegis-desk\nGate: none\n```\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:72:1
+✖ judged runner: an answer still faulty after two sends comes back with the fault named in its first line (21.532208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing \(this Engineer answer has no "## Human-run and read-back" section\)\.$/. Input:
+  
+  'Mode: Engineer answer'
+  
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:75:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Mode: Engineer answer',
+    expected: /^Shape check: this answer still breaks its shape after 2 sends back: closing-block-missing \(this Engineer answer has no "## Human-run and read-back" section\)\.$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:85:1
+✖ judged runner: the follow-up turn counts from zero and has its own record (46.296292ms)
+  TypeError: Cannot read properties of undefined (reading 'sends')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:88:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:94:1
+✖ judged runner: a right answer is never sent back (21.803375ms)
+  TypeError: Cannot read properties of undefined (reading 'sends')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:97:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:104:1
+✖ fail open: a hook that cannot save its count, or runs past its time limit, sends nothing back, and the fault is still named (21.944333ms)
+  TypeError: Cannot read properties of undefined (reading 'sends')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:108:28)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:117:1
+✖ judged runner: results.json keeps sut.shape for each case (74.312333ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:130:27)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-loop.test.js:148:1
+✖ ask-aegis: a repaired answer prints clean; an answer still faulty after two sends opens with the fault line (24.801333ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/shape-loop-home-Y1HVE2/aegis-asks/20261120T000304Z-d425f7e2/shape.json'
+      at Object.readFileSync (node:fs:483:20)
+      at askRun (<repo>/scripts/eval/judged/shape-loop.test.js:143:150)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:149:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/shape-loop-home-Y1HVE2/aegis-asks/20261120T000304Z-d425f7e2/shape.json'
+  }
+
+test at scripts/eval/judged/shape-loop.test.js:165:1
+✖ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (114.816834ms)
+  TypeError: Cannot read properties of undefined (reading 'sends')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-loop.test.js:171:24)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/shape-wall.test.js:66:1
+✖ sutArgs: a state file adds the Stop hook and the read rule for its folder; none adds nothing; the judge has none (0.833667ms)
+  AssertionError [ERR_ASSERTION]: judged: a Stop hook
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:54:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:69:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/shape-wall.test.js:81:1
+✖ every entry point carries the hook: judged first turn and follow-up, ask-aegis, chat with and without tools, desk (260.309208ms)
+  AssertionError [ERR_ASSERTION]: judged first turn: a Stop hook
+      at assertShapeHook (<repo>/scripts/eval/judged/shape-wall.test.js:54:10)
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/shape-wall.test.js:112:66)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

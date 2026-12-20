@@ -189,6 +189,57 @@ test('CLAUDE.md names the closing section of Engineer and Incident answers and t
   assert.match(claude, /six slots, at most 150 words/);
 });
 
+// Batch 13, task 6. Wrong implementations this catches: the table deleted instead of moved; CLAUDE.md left without the
+// names of the default systems, so a session could not write the Assumed setup line without opening another file; no
+// pointer to where the table went; the line that a customer profile replaces the block dropped with the table.
+test('the default environment table lives in docs/aegis/operator-context.md, and CLAUDE.md still names the default systems and points there', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const context = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'operator-context.md'), 'utf8');
+  for (const row of ['| Licensing | Microsoft 365 Business Premium |', '| Sync interval | ~30 min default; force with `Start-ADSyncSyncCycle -PolicyType Delta` |', '| MFA | Microsoft Authenticator (primary) + SMS fallback |', '| Admin portals |']) {
+    assert.ok(context.includes(row), `operator-context.md holds the row ${row}`);
+    assert.ok(!claude.includes(row), `CLAUDE.md no longer holds the row ${row}`);
+  }
+  const block = claude.slice(claude.indexOf('## Default environment'), claude.indexOf('## Core Behavior Rules'));
+  assert.match(block, /customer profile, when given, replaces this whole block/);
+  for (const name of ['[@Aegion_DOMAIN]', 'Microsoft 365 Business Premium', 'Entra Connect', 'Intune', 'Microsoft Authenticator', 'SMS fallback', 'Meraki', 'Jira Service Management']) {
+    assert.ok(block.includes(name), `CLAUDE.md still names ${name}`);
+  }
+  assert.match(block, /`docs\/aegis\/operator-context\.md`/);
+});
+
+// Batch 13, task 6. Wrong implementation this catches: a long dash left in, or put back into, the two files every
+// session's rules come from (the repository's rule is none anywhere; these two still held twelve).
+test('CLAUDE.md and the placeholder dictionary hold no long dash', () => {
+  for (const file of ['CLAUDE.md', path.join('modules', 'security', 'placeholder-dictionary.md')]) {
+    const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => l.includes('\u2014'));
+    assert.deepEqual(lines.map(([n]) => n), [], `${file}: lines with a long dash`);
+  }
+});
+
+// Batch 13, tasks 3 and 4. Wrong implementations this catches: the lookup rules written in the answer format only, so a
+// session that never opens that file makes no lookup (the lanes builder saw two-turn sessions do exactly that); CLAUDE.md
+// still telling an Ask first answer to carry the Assumed setup line, against section 7 and the desk's own row.
+test('CLAUDE.md carries the lookup rule in one sentence and leaves the Assumed setup line off Ask first', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const format = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'answer-format.md'), 'utf8');
+  assert.match(claude, /Look it up first: a public host, URL or certificate in the ticket[^;]*gets its lookup, and a vendor's behaviour its docs-list page, before answering/);
+  assert.match(claude, /report a refused or failed lookup as such \(answer-format section 10\)/);
+  assert.match(format, /^## 10\. Looking things up before answering/m);
+  assert.match(format, /\*\*Rule 1: probe the public name the ticket gives, before answering\.\*\*/);
+  assert.match(format, /\*\*Rule 2: fetch the vendor's page when the answer rests on how a product behaves\.\*\*/);
+  assert.match(format, /at most 5 different typed hosts/, 'rule 1 names the typed host limit of the tool server');
+  assert.match(claude, /No setup given, no system named and not Ask first:/);
+});
+
+// Code review 1 of batch 13, finding 3. Wrong implementation this catches: the lookup sentence in CLAUDE.md without the
+// exception the answer format gives, so a session that reads only CLAUDE.md connects to a host a phishing ticket pasted.
+test('the lookup sentence in CLAUDE.md keeps the suspect-host exception of answer-format section 10', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const format = fs.readFileSync(path.join(ROOT, 'docs', 'aegis', 'answer-format.md'), 'utf8');
+  assert.match(claude, /Look it up first:[^\n]*never a web or certificate lookup of a host the ticket gives as suspect/);
+  assert.match(format, /A host the ticket gives as suspect[^\n]*gets no web or certificate lookup/);
+});
+
 test('CLAUDE.md stays within the 40k-char limit its banner pins (chars, LF-normalized)', () => {
   const content = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(content.length <= 40000, `CLAUDE.md is ${content.length} chars; Claude Code truncates the tail past 40,000`);

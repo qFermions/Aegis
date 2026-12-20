@@ -30,7 +30,8 @@
     "scripts/mcp/**",
     "scripts/eval/judged/backends.js",
     "package.json",
-    "package-lock.json"
+    "package-lock.json",
+    "apps/slack/**"
   ],
   "B": [
     "scripts/**",

@@ -1,0 +1,13 @@
+staged for commit "adapters-off" on wip/b16-boss at parent bb1548bc:
+A	docs/aegis/demo/evidence/batch16/predictions-addendum.md
+A	docs/aegis/demo/evidence/batch16/task21/adapters-off/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task21/adapters-off/green.txt
+A	docs/aegis/demo/evidence/batch16/task21/adapters-off/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task21/adapters-off/red.txt
+M	scripts/eval/thread/README.md
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

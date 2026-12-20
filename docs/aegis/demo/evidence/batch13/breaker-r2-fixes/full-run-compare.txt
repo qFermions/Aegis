@@ -1,0 +1,100 @@
+# Whole repository at 3c1ccf26 (wip/b13-r2fix head), node v24.21.0, 2026-12-13T23:33Z
+
+## Run A: TMPDIR=/private/tmp node --test (the form the batch 13 comparisons use, see code-review.md CR2-2)
+$ TMPDIR=/private/tmp node --test > <scratch>/final-private-tmp.txt 2>&1
+ℹ tests 2717
+ℹ pass 2675
+ℹ fail 41
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+$ node docs/aegis/demo/evidence/batch13/tools/compare-failing.js <scratch>/final-private-tmp.txt docs/aegis/demo/evidence/batch12/baseline/failing-names.txt
+failing in this run: 41; in the baseline list: 41
+failing now and not in the baseline: 0
+in the baseline and passing now: 0
+SAME 41 NAMES
+ℹ tests 2717
+ℹ pass 2675
+ℹ fail 41
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+
+## Run B: node --test with the default TMPDIR (/var/folders/..., a link to /private/var/folders/...)
+$ node --test > <scratch>/final-default-tmp.txt 2>&1
+ℹ tests 2717
+ℹ pass 2653
+ℹ fail 63
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+$ node docs/aegis/demo/evidence/batch13/tools/compare-failing.js <scratch>/final-default-tmp.txt docs/aegis/demo/evidence/batch12/baseline/failing-names.txt
+failing in this run: 63; in the baseline list: 41
+failing now and not in the baseline: 22
+  + Git ignore drift before or after installation fails closed without a trackable report
+  + a concurrent create is preserved and causes rollback instead of clobber
+  + a concurrently replaced target is preserved even when its content matches the report
+  + a concurrently replaced temp is preserved when its filesystem identity changes
+  + a filesystem without a stable nonzero inode fails closed and preserves the unresolved temp
+  + a target created after temp preparation wins the race and is never clobbered
+  + an injected install failure rolls back installed targets and reports partial state
+  + batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had
+  + batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts
+  + default execution computes a target-bound preview and writes nothing
+  + default mode previews every target and performs no filesystem write
+  + existing and partial memory remain read-only until a force plan is exactly authorized
+  + force execution detects drift after backup and never installs over the changed target
+  + force replacement requires its own exact plan and creates a verified checkpoint
+  + install failure removes only the identity-bound invocation temp
+  + missing, generic, wrong-case, and whitespace-modified confirmations cause zero writes
+  + post-install read-back failure rolls back the identity-bound target
+  + rollback unlink failure preserves the installed report and reports unresolved state
+  + temp cleanup failure preserves the invocation temp and reports its exact unresolved state
+  + the default run prints the preview, writes nothing and exits 0
+  + the exact initial-create phrase installs the target set once
+  + write, fsync, and close failures clean ignored invocation-owned temps with exact partial state
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2717
+ℹ pass 2653
+ℹ fail 63
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+
+## Are run B's 22 extra names this work's? The same four test files at the base commit 9ddadf07 (an exported copy) and at head, default TMPDIR
+$ for f in <the four files>; do grep -cE 'backends|ask-aegis' $f; done
+scripts/security-audit.test.js: 0
+scripts/init-memory.test.js: 0
+scripts/gws-posture-audit.test.js: 0
+scripts/eval/judged/cli.test.js: 6
+$ git archive 9ddadf07 | tar -x -C <scratch>/base-9ddadf07; cd there; node --test scripts/security-audit.test.js scripts/init-memory.test.js scripts/gws-posture-audit.test.js scripts/eval/judged/cli.test.js
+ℹ tests 62
+ℹ pass 40
+ℹ fail 22
+$ (at head) node --test <the same four files>
+ℹ tests 62
+ℹ pass 40
+ℹ fail 22
+$ node docs/aegis/demo/evidence/batch13/tools/compare-failing.js <scratch>/head-default-tmp-4files.txt <scratch>/base-4files-failing.txt   (the base run's 22 failing names as the list)
+failing in this run: 22; in the baseline list: 22
+failing now and not in the baseline: 0
+in the baseline and passing now: 0
+SAME 41 NAMES
+ℹ tests 62
+ℹ pass 40
+ℹ fail 22
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+      at Test.run (node:internal/test_runner/test:1467:12)
+(the tool prints the words SAME 41 NAMES whenever the two name sets match, whatever their size: here both sets are the 22 names)
+$ run B's 22 extra names not failing at base: 0
+
+Reading: run A shows the same 41 PowerShell-only names as the batch 12 baseline and nothing else. Run B's 22 extra names all fail the
+same way at the base commit under the default TMPDIR (a /var link refused by security-audit.js and init-memory, and the two cli.test.js
+/var against /private/var compares of CR2-2), so they come from the machine's temporary folder, not from this work.

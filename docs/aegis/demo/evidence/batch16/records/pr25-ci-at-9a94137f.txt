@@ -1,0 +1,25 @@
+gh run view of PR #25's four runs at d7ccc0d2 and 9a94137f, read 2026-12-20T00:03Z by the batch 16 boss
+
+Release Gate #206 at 9a94137fcb406ed69703050855ff9ebd9e976f11: SUCCESS
+SUCCESS | Tests and full-tree scan (ubuntu-latest) | https://github.com/qFermions/Aegis/actions/runs/50512038405/job/155858250643 | 2026-12-19T16:39:54Z
+SUCCESS | Tests and full-tree scan (windows-latest) | https://github.com/qFermions/Aegis/actions/runs/50512038405/job/155858251078 | 2026-12-19T16:46:04Z
+
+CI #161 at 9a94137fcb406ed69703050855ff9ebd9e976f11: SUCCESS
+SUCCESS | risk-tier | https://github.com/qFermions/Aegis/actions/runs/50512038368/job/155858250677 | 2026-12-19T16:37:05Z
+SUCCESS | verify | https://github.com/qFermions/Aegis/actions/runs/50512038368/job/155858250943 | 2026-12-19T16:40:30Z
+SUCCESS | detect | https://github.com/qFermions/Aegis/actions/runs/50512038368/job/155858250950 | 2026-12-19T16:37:02Z
+SUCCESS | evals | https://github.com/qFermions/Aegis/actions/runs/50512038368/job/155859395964 | 2026-12-19T16:41:04Z
+
+Release Gate #205 at d7ccc0d264ebdbe2200f84d9d38274fe3b64988e: FAILURE
+FAILURE | Tests and full-tree scan (windows-latest) | https://github.com/qFermions/Aegis/actions/runs/50511009386/job/155855085928 | 2026-12-19T16:32:14Z
+SUCCESS | Tests and full-tree scan (ubuntu-latest) | https://github.com/qFermions/Aegis/actions/runs/50511009386/job/155855086286 | 2026-12-19T16:30:16Z
+
+CI #160 at d7ccc0d264ebdbe2200f84d9d38274fe3b64988e: SUCCESS
+SUCCESS | risk-tier | https://github.com/qFermions/Aegis/actions/runs/50511009327/job/155855086613 | 2026-12-19T16:27:14Z
+SUCCESS | verify | https://github.com/qFermions/Aegis/actions/runs/50511009327/job/155855086956 | 2026-12-19T16:29:49Z
+SUCCESS | detect | https://github.com/qFermions/Aegis/actions/runs/50511009327/job/155855086980 | 2026-12-19T16:27:23Z
+SUCCESS | evals | https://github.com/qFermions/Aegis/actions/runs/50511009327/job/155855981503 | 2026-12-19T16:30:07Z
+
+git diff --stat d7ccc0d2..9a94137f -- . ':!docs' ':!progress.md'
+ apps/slack/src/send-back.test.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)

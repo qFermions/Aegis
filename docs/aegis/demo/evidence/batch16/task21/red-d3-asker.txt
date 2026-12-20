@@ -1,0 +1,42 @@
+Red run of one more d3 assert, against the first d3 code (uncommitted): the asker's own could-not ('you could not access your account') and a failure a read found ('its last check-in failed') read as Aegis saying it could not check:
+$ TMPDIR=/private/tmp node --test --test-name-pattern="d3" apps/slack/src/contract.test.js
+✔ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (30.32825ms)
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (2.005ms)
+✔ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.043ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.17225
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:191:1
+✖ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (2.005ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   `says it could not check the directory lookup, which ran: "Since you could not access your account this morning, I checked your laptop's record in Jamf"`,
+  +   `says it could not check the jamf lookup, which ran: "Since you could not access your account this morning, I checked your laptop's record in Jamf"`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:200:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `says it could not check the directory lookup, which ran: "Since you could not access your account this morning, I checked your laptop's record in Jamf"`, `says it could not check the jamf lookup, which ran: "Since you could not access your account this morning, I checked your laptop's record in Jamf"` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,14 @@
+$ bash -c echo "shape.json:"; cat "$1/shape.json"; node -e "const r=require(process.argv[1]);console.log(JSON.stringify({models:Object.keys(r.modelUsage||{}),num_turns:r.num_turns,cost_usd:r.total_cost_usd,subtype:r.subtype,duration_ms:r.duration_ms}))" "$1/result.json"; echo "first line: $(head -1 "$1/answer.md")" _ <scratch>/real4/ask1
+shape.json:
+{
+  "sends": 0,
+  "faults": [
+    []
+  ],
+  "left": [],
+  "extra_ms": 281,
+  "extra_cost_usd": 0
+}
+{"models":["claude-opus-5-5"],"num_turns":4,"cost_usd":0.4324642,"subtype":"success","duration_ms":42764}
+first line: Mode: Fix card
+exit 0

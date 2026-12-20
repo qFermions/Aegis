@@ -1,0 +1,30 @@
+staged for commit "merge-r2-claims" on wip/b15-boss at parent e3dbcb7f:
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-hedge-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-hedge-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-hedge-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-question-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-question-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-question-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C1-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C2-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/R2-C2-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/claims/suites.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211059Z-breaker-r2-C1-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211448Z-breaker-r2-C1-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211558Z-breaker-r2-C2-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211736Z-breaker-r2-C2-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211933Z-breaker-r2-C1-question-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212001Z-breaker-r2-C1-question-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212207Z-breaker-r2-C1-hedge-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212226Z-breaker-r2-C1-hedge-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212348Z-breaker-r2-claims-fixes-md.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

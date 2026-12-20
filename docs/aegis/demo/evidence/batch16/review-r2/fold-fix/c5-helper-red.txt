@@ -1,0 +1,33 @@
+$ node --test --test-name-pattern=code review r2 scripts/eval/judged/paths.test.js
+(at ba904047 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✖ code review r2: insideOnDisk joins paths spelled alike, or ones both the fold and the volume join (3.516542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.157
+
+✖ failing tests:
+
+test at scripts/eval/judged/paths.test.js:123:1
+✖ code review r2: insideOnDisk joins paths spelled alike, or ones both the fold and the volume join (3.516542ms)
+  AssertionError [ERR_ASSERTION]: the Data volume spelling the fold never joined
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/judged/paths.test.js:140:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

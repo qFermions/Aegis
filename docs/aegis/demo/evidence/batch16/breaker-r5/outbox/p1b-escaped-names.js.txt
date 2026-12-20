@@ -1,0 +1,24 @@
+'use strict';
+// p1b-escaped-names.js (breaker r5): approver names whose escaping doubles them (a letter then 79 quotes or 79 backslashes),
+// review show drawn by p1's 80-column model (rows printed as they are, cut by review.js; each printed line checked under 80).
+const repo = process.argv[2];
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const review = require(`${repo}/apps/slack/src/review.js`);
+const { Outbox } = require(`${repo}/apps/slack/src/outbox.js`);
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p1b-'));
+fs.mkdirSync(path.join(root, 'g'));
+const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'g'), directory: { kind: 'fake', file: 'x' } }] };
+const file = path.join(root, 'c.json'); fs.writeFileSync(file, JSON.stringify(config));
+const box = new Outbox(config.stateDir);
+const base = { customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'ok', itNote: '', lookups: [], problems: [] };
+(async () => {
+  for (const name of [`a${'"'.repeat(79)}`, `a${'\\'.repeat(79)}`, `a${'" approved\n'.slice(0, 10).repeat(7)}`.slice(0, 80)]) {
+    const d = box.add(base);
+    const err = []; const code = await review.main(['approve', d.id, '--by', name, '--config', file], {}, { out: () => {}, err: (s) => err.push(s) });
+    const out = []; await review.main(['show', d.id, '--config', file], {}, { out: (s) => out.push(s), err: () => {} });
+    const hist = out.join('').split('\n'); const h = hist.slice(hist.indexOf('History:'));
+    console.log(`name ${JSON.stringify(name).slice(0, 40)}... (${name.length} units): approve exit ${code} ${err.join('').trim().slice(0, 90)}`);
+    for (const r of h) console.log(`   |${r}   [${[...r].length} cols]`);
+  }
+  fs.rmSync(root, { recursive: true, force: true });
+})();

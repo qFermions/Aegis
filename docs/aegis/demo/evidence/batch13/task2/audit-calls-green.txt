@@ -1,0 +1,54 @@
+$ TMPDIR=<tmp> node --test scripts/demo/expert-rules.test.js scripts/eval/judged/cli.test.js scripts/eval/judged/wiring.test.js
+✔ each judgment rule: two fixture pairs on two platforms, the pass answer passes and the fail answer fails (21.5355ms)
+✔ rule e in the judged runner: fix-card-fits fails a card over 150 words and passes one within (2.785792ms)
+✔ rule a applies on a smell and only on a smell (1.810916ms)
+✔ rule a needs who and what they need, not the word security alone (0.139917ms)
+✔ rule b applies to new access only, and asks for an end date only when the access is temporary (0.146791ms)
+✔ rule c: not an account recovery, and a secret needs a revoke before any cleanup (0.123584ms)
+✔ rule d: evidence given means the answer may proceed; advice before the question fails (0.107542ms)
+✔ the mode row: first line names the mode, and the answer holds that mode's parts within its budget (1.8705ms)
+✔ claims of a check match the reading record, or are about what the asker sent (1.700125ms)
+✔ a fetched page is cited with its date, and only a page the record holds is called fetched (0.205667ms)
+✔ the asker reply: no stock opening, claims need calls, and a reply to a reporter for someone else passes (7.761667ms)
+✔ claims: a checklist item, a "Done when" condition and the noun read-back are not claims; a plain claim still is (0.100417ms)
+✔ rule a: network smells of compromise apply; claims: each claimed check in a sentence needs its own call (0.134208ms)
+✔ the mode row reads no part label inside a fenced code block (0.096375ms)
+✔ code review 1, class B: past claims after a time word, every claim in a sentence, and actor-less lookup reports need their calls (0.168ms)
+✔ code review 1, class F: a negated replace or cleanup is not the step; a real unsafe order still fails (0.247125ms)
+✔ code review 1, class G: two or three Options, and an answer with both Hypotheses and Options is told so (0.524458ms)
+✔ code review 2, class B2: what a claim is, and what is not (0.1355ms)
+✔ code review 2, class F2: a negation governs only its own words, bold or not, for every step of the rule (0.071416ms)
+✔ code review 3, class B3: the claim reader against every probe of the three reviews (0.480542ms)
+✔ code review 3, class F3: the recovery rule against every probe of the three reviews (0.155292ms)
+✔ batch 13: a "Read-back:" line is a check to come, not a claim; the same words with no label still are (0.038208ms)
+✔ batch 13, task 2: claims-match-calls counts an answered call in the tool server audit file (0.102667ms)
+✔ batch 13, task 2: claims-match-calls still fails a claim whose only audit call was refused or failed, of another kind, or absent (0.071417ms)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (3.132291ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (164.06475ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (390.03875ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (354.979375ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (348.402459ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (310.581375ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (22.771333ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (364.588292ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (3445.772792ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (43.24575ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (84.217209ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (82.432375ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (42.332916ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (84.300708ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.409875ms)
+✔ the eval README has a section on the runner with its commands, locations and label (0.53125ms)
+✔ readiness row 9 names the runner and the calibration step, stays owner only, and the gate reads NOT PASSED (0.379209ms)
+✔ capability-map row 26 reads implemented but unverified and names the runner (0.792584ms)
+✔ CI dry-runs the runner on the DEV set copied out of the repository, and runs node --test (0.196042ms)
+✔ the explainer exists and is under 60 lines (0.157458ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5786.038958
+exit 0

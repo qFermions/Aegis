@@ -1,0 +1,21 @@
+'use strict';
+// breaker r2 probe: the reply text changed in the draft file by hand after approval (not through review edit), then review post with a fake poster
+const fs = require('node:fs'); const path = require('node:path');
+const R = process.argv[2]; const S = process.argv[3];
+const review = require(path.join(R, 'apps/slack/src/review.js'));
+const { Outbox } = require(path.join(R, 'apps/slack/src/outbox.js'));
+(async () => {
+  const root = fs.mkdtempSync(path.join(S, 'p4-')); const state = path.join(root, 'state'); const guides = path.join(root, 'guides'); fs.mkdirSync(guides);
+  const cfg = path.join(root, 'config.json');
+  fs.writeFileSync(cfg, JSON.stringify({ stateDir: state, customers: [{ id: 'cust-a', teamId: 'TAAAA', helpChannels: ['CHELPA'], itChannel: 'CITA', guidesDir: guides, directory: { kind: 'fake', file: path.join(root, 'dir.json') } }] }));
+  fs.writeFileSync(path.join(root, 'dir.json'), '{}');
+  const ob = new Outbox(state);
+  const d = ob.add({ customerId: 'cust-a', threadKey: 'TAAAA:CHELPA:1.1', channel: 'CHELPA', threadTs: '1.1', messageTs: '1.1', askerReply: 'APPROVED TEXT', itNote: 'note' });
+  ob.approve(d.id, 'pat');
+  const j = JSON.parse(fs.readFileSync(ob.file(d.id), 'utf8')); j.askerReply = 'TEXT NO PERSON APPROVED'; fs.writeFileSync(ob.file(d.id), JSON.stringify(j));
+  const sent = []; const out = [];
+  const code = await review.main(['post', d.id, '--config', cfg], {}, { poster: { postMessage: async (m) => { sent.push(m); return { ts: '2.2' }; } }, out: (s) => out.push(s), err: (s) => out.push(s) });
+  console.log('exit', code, '|', out.join('').trim());
+  console.log('sent:', sent.map((m) => `${m.channel}${m.thread_ts ? `@${m.thread_ts}` : ''}: ${m.text.split('\n').pop()}`).join(' | '));
+  console.log('history:', ob.get(d.id).history.map((h) => `${h.by} ${h.action}`).join(', '));
+})().catch((e) => { console.error('PROBE ERROR', e); process.exit(1); });

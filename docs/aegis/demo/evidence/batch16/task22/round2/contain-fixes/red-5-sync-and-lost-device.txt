@@ -1,0 +1,20 @@
+node --test scripts/containment-order.test.js at the test commit, before the fix (paths masked)
+✔ tree 4, the method and the safe changes close the way in before they end the sessions (0.976625ms)
+✔ every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates (2.10575ms)
+✔ no sentence of the security knowledge or of a runbook puts the session end before the reset (17.403375ms)
+✔ a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back (0.252709ms)
+✖ a playbook does not leave the sessions open while a synced account waits for its sync (0.499042ms)
+✖ a lost device's sessions end at once, and a password someone else may hold goes to IR-01 (0.114541ms)
+✔ IR-01 puts the password reset before the session end and before its gate (0.099209ms)
+✔ a line about an attacker or a triage step says how the way in is closed before it ends a session (10.028875ms)
+✔ a takeover moves the identity check to the hand-over, and no ordinary reset is freed from it (1.212083ms)
+✔ the takeover runbook says what holds in place of the identity check, and that the check is still done (0.328041ms)
+✔ the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in (0.078334ms)
+ℹ tests 11
+ℹ pass 9
+ℹ fail 2
+✖ failing tests:
+✖ a playbook does not leave the sessions open while a synced account waits for its sync (0.499042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ a lost device's sessions end at once, and a password someone else may hold goes to IR-01 (0.114541ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\bat once\b[^.]*\bwait\b[^.]*\bpassword someone else may hold\b[^.]*\. If that may be so here, work IR-01\b/i. Input:

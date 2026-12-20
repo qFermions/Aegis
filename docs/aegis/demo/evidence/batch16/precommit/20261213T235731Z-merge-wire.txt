@@ -1,0 +1,69 @@
+staged for commit "merge-wire" on wip/b16-boss at parent c2ff6f39:
+M	apps/slack/DESIGN.md
+M	apps/slack/demo/replay.js
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+A	apps/slack/src/company.js
+A	apps/slack/src/company.test.js
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+M	apps/slack/src/devices.js
+M	apps/slack/src/fakes.js
+M	apps/slack/src/identity.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/outbox.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+A	apps/slack/src/simulated.js
+A	apps/slack/src/simulated.test.js
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234612Z-t24-item1-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234713Z-t24-item1-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234853Z-t24-item2-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234932Z-t24-item2-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235002Z-t24-item3-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235026Z-t24-item3-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235057Z-t24-item4-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235147Z-t24-item4-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235253Z-t24-item5-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235418Z-t24-item5-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235513Z-t24-runner-test.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235544Z-t24-runner-feat.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T235621Z-t24-design-suite.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/baseline-unit.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item1-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item1-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item1-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item2-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item2-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item2-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item3-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item3-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item3-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item4-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item4-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item4-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item5-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item5-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item5-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/runner-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/runner-mutations.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/runner-red.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/suite.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/demo/replay.js
+    ⚠️  WARN  Line 103: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

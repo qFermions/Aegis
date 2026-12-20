@@ -1,0 +1,38 @@
+// probe 3 (targets a and b): Unicode spellings past the A5 fix. (i) a denied path whose read mixes NFC and NFD across or
+// within characters; (ii) whether APFS joins names that differ by a default-ignorable or a compatibility form, and if so
+// whether loadConfig's fold joins them too. Invented folders in scratch.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { readDenyRules } = require(W + '/scripts/eval/judged/backends.js');
+const { foldCase } = require(W + '/scripts/eval/judged/paths.js');
+const ROOT = fs.mkdtempSync('<tmp>');
+const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '');
+const covered = (deny, f) => deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1)));
+const esc = (s) => s.replace(ROOT, '<fx>').replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+// (i) a state folder "été" (NFC, two composed letters) holding a thread file; the rules for it as a case folder
+const nfcName = 'été';
+const dir = path.join(ROOT, nfcName); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'thread.json'), '{}');
+const one = path.join(ROOT, 'xệ'); fs.mkdirSync(one); fs.writeFileSync(path.join(one, 'f.json'), '{}'); // U+1EC7 e with circumflex and dot below
+const deny = readDenyRules(null, [dir, one], undefined, []);
+const reads = [
+  ['NFC as made', path.join(ROOT, nfcName, 'thread.json')],
+  ['NFD whole', path.join(ROOT, nfcName.normalize('NFD'), 'thread.json')],
+  ['mixed: first NFC, second NFD', path.join(ROOT, 'été', 'thread.json')],
+  ['mixed: first NFD, second NFC', path.join(ROOT, 'été', 'thread.json')],
+  ['one letter NFC', path.join(one, 'f.json')],
+  ['one letter NFD (e, dot below, circumflex)', path.join(ROOT, 'xệ', 'f.json')],
+  ['one letter part composed (e-circumflex then dot below)', path.join(ROOT, 'xệ', 'f.json')],
+  ['one letter part composed (e-dot-below then circumflex)', path.join(ROOT, 'xệ', 'f.json')],
+  ['one letter non-canonical order (e, circumflex, dot below)', path.join(ROOT, 'xệ', 'f.json')],
+];
+for (const [what, p] of reads) {
+  let opens; try { fs.statSync(p); opens = 'opens'; } catch (e) { opens = e.code; }
+  console.log(`(i) ${what}: ${esc(p)}: ${covered(deny, p) ? 'DENIED' : 'not denied'} (${opens})`);
+}
+// (ii) does APFS make one name of these pairs, and does foldCase?
+const pairs = [['a​b', 'ab'], ['a‌b', 'ab'], ['a‍b', 'ab'], ['a­b', 'ab'], ['a﻿b', 'ab'], ['a⁠b', 'ab'], ['ａb', 'ab'], ['ạ̈', 'ạ̈'], ['가', '가'], ['Ωx', 'ωx'], ['ςx', 'σx'], ['ͅx', 'ιx'], ['ẛx', 'ṡx'], ['ﬆx', 'stx'], ['ևx', 'եւx'], ['ᏸx', 'Ᏸx'], ['ꭰx', 'Ꭰx'], ['Აx', 'აx']];
+for (const [x, y] of pairs) {
+  const d = fs.mkdtempSync(path.join(ROOT, 'pair-'));
+  let apfs; try { fs.mkdirSync(path.join(d, x)); fs.mkdirSync(path.join(d, y)); apfs = false; } catch (e) { apfs = e.code === 'EEXIST'; }
+  console.log(`(ii) ${esc(x)} | ${esc(y)}: APFS one name? ${apfs} / foldCase equal? ${foldCase(x) === foldCase(y)}`);
+}

@@ -1,0 +1,7 @@
+staged for commit "contractions-red" on feat/batch13-answer-shape at parent f251c86c:
+A	docs/aegis/demo/evidence/batch13/code-review-2/contractions-red.txt
+M	scripts/eval/judged/checks.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

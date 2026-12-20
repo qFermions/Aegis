@@ -1,0 +1,2 @@
+{"seq":1,"tool":"env_read","input":{"record":"vpn/[@Aegion_SITE_3]-fw"},"result":{"ok":true,"text":"record vpn/[@Aegion_SITE_3]-fw\nidle_timeout_minutes: 30\nstaged_change: [CHANGE_ID] (approved, not applied)"}}
+{"seq":2,"tool":"env_read","input":{"record":"[CHANGE_ID]"},"result":{"ok":false,"error":"not_found","text":"ERROR not_found: no record by that name"}}

@@ -1,0 +1,10 @@
+staged for commit "baseline" on wip/b16-r2-fold at parent f9538193:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/baseline.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/probe-before-fix.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/probe-out.txt
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/probe.js.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

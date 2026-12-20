@@ -1,0 +1,44 @@
+Answer drafted from the `/phishing-bec` runbook. I looked up the two DNS records you named and did not probe the phishing link. Here is the work-up.
+
+Mode: Incident answer
+Assumed setup: Microsoft 365 Business Premium with Defender for Office 365 and Entra ID (no company profile given). Tell me what your company runs for a better answer.
+
+## Incident answer
+**Severity:** SEV-3: a phish asking for bank details reached 12 staff and two may have clicked. No password or bank details are known to have been typed. **Don't hold the warning:** send it now.
+
+**Your question:** Yes. A DNS lookup for example.org returned `v=spf1 -all` and a null MX. That means no server may send mail as this domain. A lookup for _dmarc.example.org returned `p=reject; sp=reject; adkim=s; aspf=s` (net_dns, 2026-11-19). Mail servers that honor those records should have rejected an exact spoof. So the message probably got through another way:
+- the From address only looks like yours (a display name, or a lookalike domain)
+- it was sent from inside, through a staff mailbox or a relay
+- your mail filter skipped the DMARC check (an allow-list, a connector, or a policy override)
+
+The **Authentication-Results** header of one copy will show which. Note that example.org is a reserved example domain. If you used it in place of your real domain, these records are not yours: send me the exact names and I'll look up those records.
+
+**Contain first:**
+1. **Warn all staff now.** The IT lead decides.
+2. **Payroll freezes bank-detail changes.** It confirms any request by calling a number already on file. The finance lead decides.
+3. **Soft-delete the 12 copies** with the runbook's purge gate. The security lead decides.
+4. **Block the link's host** in the Tenant Allow/Block List. Do not block your own domain. The security administrator decides.
+5. **Check the two clickers' sign-ins.** Anyone who typed a password or bank details raises this to SEV-2, and their account goes to the `/identity-compromise` runbook.
+
+**Preserve:** one copy saved as an attachment with full headers, the recipient list, and the two users' sign-in logs.
+
+**Escalate to:** the security on-call now. They need [MESSAGE_ID], the From and Return-Path headers, the link as text, the 12 recipients and the two users' [UPN]s.
+
+**Communications:** tell staff not to click the link and not to delete the message, and that payroll never asks for bank details by email. Thank the two who clicked; nobody is blamed.
+
+**Timeline:** received [time]; two possible clicks; reported now.
+
+## Human-run and read-back
+- **Staff warning.** Runs it: the IT lead. Confirms first: the security on-call approves the wording. Verify: it was sent to everyone. No runbook gate covers this.
+- **Payroll freeze.** Runs it: the finance lead. Confirms first: no bank-detail change is pending. Verify: payroll confirms the freeze in writing. No runbook gate covers this.
+- **Soft-delete the copies.** Runs it: a security operator. Confirms first: Explorer shows exactly [MESSAGE_COUNT] copies. Verify: the Action center History entry shows the counts, with no failures. This is the runbook's purge gate.
+- **Block the link's host.** Runs it: the security administrator. Confirms first: the security on-call confirms the host. Verify: the host appears under URLs with the action Block. No runbook gate covers this.
+
+```aegis-desk
+Gate: none
+Gate: none
+Gate: phishing-bec-purge-portal
+Phrase: SOFT DELETE [MESSAGE_COUNT] COPIES OF MESSAGE [MESSAGE_ID]
+Change record: R2, read-back none (Action center History entry with counts)
+Gate: none
+```

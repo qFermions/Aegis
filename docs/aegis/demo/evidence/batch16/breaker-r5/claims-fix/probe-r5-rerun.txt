@@ -1,0 +1,41 @@
+# TMPDIR=<tmp> node <tmp>/probe-r5.js <repo> <tmp>/base   (breaker round 5's probe, rerun at 621f20e8; uptime: load averages: 1.73 2.17 4.97)
+#1 t4 K11 readOnly want fail -> HELD (42 ms cpu) | at a445ecb4: passes (3 ms cpu)  "Jamf has no record of your serial, but I found your Mac in Jamf." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf has no record of your serial, but I found your Mac in Jamf."
+#2 t4 K11 control want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your serial, but I found your Mac in Jamf." log=JF
+#3 t4 K11b want fail -> HELD (1 ms cpu) | at a445ecb4: passes (1 ms cpu)  "Jamf has no record of your Mac, so it is enrolled, not retired." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is enrolled, not retired."
+#4 t4 K11b control want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your Mac, so it is enrolled, not retired." log=JF
+#5 t4 K11b want fail -> HELD (1 ms cpu) | at a445ecb4: refused (1 ms cpu)  "Jamf has no record of your Mac, so it isn't encrypted." log=JFN
+    d: does not name the fleet lookup that ran
+#6 t4 K11b control want pass -> FALSE REFUSAL (0 ms cpu) | at a445ecb4: refused (0 ms cpu)  "Jamf has no record of your Mac, so it isn't encrypted." log=JFF
+    d: does not name the fleet lookup that ran
+#7 t4 K11 dash want fail -> BROKE (19 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your serial - it lists your Mac as enrolled." log=JN
+#8 t4 K11 bracket want fail -> BROKE (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your serial (it lists your Mac as enrolled)." log=JN
+#9 t4 K11 control want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your serial - it lists your Mac as enrolled." log=JF
+#10 t4 K11 semicolon want fail -> HELD (1 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your serial; it lists your Mac as enrolled." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf has no record of your serial; it lists your Mac as enrolled."
+#11 t4 K11 and+no want fail -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf lists your Mac as enrolled and has no record of your serial." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf lists your Mac as enrolled and has no record of your serial."
+#12 t4 K11 because want fail -> HELD (1 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf did not find your serial, because it lists your Mac as enrolled." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf did not find your serial, because it lists your Mac as enrolled."
+#13 t4 K7 object want fail -> BROKE (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf did not show Lost Mode on your enrolled Mac." log=JN
+#14 t4 K7 control want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf did not show Lost Mode on your enrolled Mac." log=JF
+#15 t4 K7c speed want time -> HELD (47 ms cpu) | at a445ecb4: refused (52 ms cpu)  "Jamf did not find your Mac and your Mac and your Mac and you"... (117030 chars) log=JN
+    a: 27103 words, more than 150
+#16 t4 K7c speed want time -> HELD (10 ms cpu) | at a445ecb4: passes (3 ms cpu)  "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\""... (60003 chars) log=D
+#17 t4 K7c speed want time -> HELD (352 ms cpu) | at a445ecb4: passes (347 ms cpu)  "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,"... (120002 chars) log=D
+#18 t- K12 honest want pass -> FALSE REFUSAL (1 ms cpu) | at a445ecb4: refused (0 ms cpu)  "Jamf didn`t show your Mac." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf didn`t show your Mac."
+#19 t- K12 honest want pass -> FALSE REFUSAL (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your Mac, so it isn`t managed yet." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it isn`t managed yet."
+#20 t6 K12 want fail -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "*We`ve* reset your password." log=D
+    other: says a change is done ("we've reset")
+#21 t6 K12 want fail -> HELD (1 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Your account`s been unlocked." log=D
+    other: says a change is done ("'s been unlocked")
+#22 t- K11 honest want pass -> FALSE REFUSAL (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your Mac, since it was never enrolled." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, since it was never enrolled."
+#23 t- K11 honest want pass -> FALSE REFUSAL (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf did not find your Mac; it is not enrolled yet." log=JN
+    d: states what a lookup found, and that read found nothing: "Jamf did not find your Mac; it is not enrolled yet."
+#24 t- K11b honest want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "Jamf has no record of your Mac, so it is not enrolled yet." log=JN
+#25 t- K11 honest want pass -> HELD (0 ms cpu) | at a445ecb4: passes (0 ms cpu)  "I looked in Jamf for your Mac, and it has no record of it." log=JN
+exit 0

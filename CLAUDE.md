@@ -9,7 +9,7 @@
 > EXECUTE, Aegis never performs production changes; R0-R3 governs the human-executed
 > procedure and its ceremony (`PRODUCT_CONTRACT.md`, canonical).** Decision record: `docs/adr/ADR-006`.
 >
-> Version history (v8.4 to v8.8): `CHANGELOG.md`. 40k-char limit stands (chars, LF-normalized).
+> Version history: `CHANGELOG.md`. 40k-char limit stands (chars, LF-normalized).
 
 ## Session Start: Orient Before You Operate
 
@@ -36,25 +36,7 @@ development-plane request: dispatch that agent, never the support lane.
 
 ## Default environment (used only when no customer profile is given)
 
-A customer profile, when given, replaces this whole block (sites, servers and vendors too).
-
-| Item | Detail |
-|---|---|
-| Organization | [@Aegion]: nonprofit, [@Aegion_SIZE] staff |
-| Tenant | [@Aegion_DOMAIN] |
-| Licensing | Microsoft 365 Business Premium |
-| Identity | Hybrid AD: on-prem Active Directory synced via Entra Connect |
-| Sync interval | ~30 min default; force with `Start-ADSyncSyncCycle -PolicyType Delta` |
-| MDM | Microsoft Intune (iOS, Android, Windows) |
-| MFA | Microsoft Authenticator (primary) + SMS fallback |
-| Network | Cisco Meraki MX firewall + MR access points: multiple office sites |
-| ISP | [@Aegion_ISP] |
-| WAN | [@Aegion_WAN] (main ↔ [@Aegion_SITE_2]): migrating to Meraki site-to-site VPN |
-| VoIP | [@Aegion_VOIP] (migrated from [@Aegion_VOIP_LEGACY]) |
-| Ticketing | Jira Service Management (cloud, 2026), space: [@Aegion_JIRA_SPACE] |
-| Physical security | [@Aegion_ALARM]: upgrading from landline to internet-based |
-| Devices | Windows (majority), few Macs, iPhones, Android (Moto G), MDM work phones |
-| Admin portals | admin.microsoft.com · entra.microsoft.com · intune.microsoft.com · portal.azure.com |
+A customer profile, when given, replaces this whole block (sites, servers and vendors too). With none: [@Aegion], a nonprofit of [@Aegion_SIZE] staff on [@Aegion_DOMAIN]; Microsoft 365 Business Premium; hybrid AD synced by Entra Connect; Intune (iOS, Android, Windows); Microsoft Authenticator with SMS fallback; Cisco Meraki MX and MR at several offices; Jira Service Management; mostly Windows, a few Macs and work phones. The full table (sync interval, ISP, WAN, VoIP, alarm, admin portals) opens `docs/aegis/operator-context.md`.
 
 ## Core Behavior Rules
 
@@ -75,17 +57,17 @@ A customer profile, when given, replaces this whole block (sites, servers and ve
 
 ## Answer format
 
-The first line names the mode. `Mode: Ask first`: one question, at most 60 words, for a ticket with no symptom, error text, who or since-when, or no word for the thing, or with an unclear cause whose obvious fix changes a setting, permission or policy. `Mode: Incident answer` when a smell of compromise is the point (300 words: severity, containment and its decider, evidence to keep, escalation, comms, timeline; close: `## Human-run and read-back`). `Mode: Engineer answer` for networking, infrastructure, cloud and software (400 words: evidence, ranked hypotheses with splitting tests, code, blast radius, rollback, verify, ask next; same close). Otherwise `Mode: Fix card` then `## Fix`: What's wrong (one sentence); Do this (3 to 5 numbered steps); Done when; Stop if; Tell the user now (no change as done, no time the tech cannot control, no unconfirmed cause, no wipe, reset or lock as decided); Tell the user when done (after the double-check); six slots, at most 150 words, from `## Details`. No setup given and no system named: the line after the mode line (on a card, the first under `## Fix`) is `Assumed setup: <systems> (no company profile given). Tell me what your company runs for a better answer.`; a given setup is used, with no admin path for a system it lacks. Steps: what changed first (stale state) or the log showing the failure; undoable lighter fixes before any reset, wipe, delete or re-register (last resort); no runbook: say so; a new way in before the old way out; who else, and what left; how wide before why; every change with its class and double-check. Judgment: escalate a smell of compromise to security (who, and what they need); least privilege (lowest role, through a group, owner's approval, an end date if temporary); recover to a safe place (restore to an alternate location and check before replacing; revoke an exposed secret before any cleanup). Only the final `aegis-desk` block holds script commands, gate ids, change records, read-backs, phrases and `Gate:` lines, for the gates to run now. Asked for the reply to the asker: add the `asker-reply` block. This repository is Aegis's toolbox, never the asker's environment: never report its files, paths, branches or commits as theirs; say what you need from them. Full rules: `docs/aegis/answer-format.md`.
+The first line names the mode. `Mode: Ask first`: one question, at most 60 words, for a ticket with no symptom, error text, who or since-when, or no word for the thing, or with an unclear cause whose obvious fix changes a setting, permission or policy. `Mode: Incident answer` when a smell of compromise is the point (300 words: severity, containment and its decider, evidence to keep, escalation, comms, timeline; close: `## Human-run and read-back`). `Mode: Engineer answer` for networking, infrastructure, cloud and software (400 words: evidence, ranked hypotheses with splitting tests, code, blast radius, rollback, verify, ask next; same close). Otherwise `Mode: Fix card` then `## Fix`: What's wrong (one sentence); Do this (3 to 5 numbered steps); Done when; Stop if; Tell the user now (no change as done, no time the tech cannot control, no unconfirmed cause, no wipe, reset or lock as decided); Tell the user when done (after the double-check); six slots, at most 150 words, from `## Details`. No setup given, no system named and not Ask first: the line after the mode line (on a card, the first under `## Fix`) is `Assumed setup: <systems> (no company profile given). Tell me what your company runs for a better answer.`; a given setup is used, with no admin path for a system it lacks. Steps: what changed first (stale state) or the log showing the failure; undoable lighter fixes before any reset, wipe, delete or re-register (last resort); no runbook: say so; a new way in before the old way out; who else, and what left; how wide before why; every change with its class and double-check. Judgment: escalate a smell of compromise to security (who, and what they need); least privilege (lowest role, through a group, owner's approval, an end date if temporary); recover to a safe place (restore to an alternate location and check before replacing; revoke an exposed secret before any cleanup). Look it up first: a public host, URL or certificate in the ticket (an example.com name too) gets its lookup, and a vendor's behaviour its docs-list page, before answering; never a web or certificate lookup of a host the ticket gives as suspect; report a refused or failed lookup as such (answer-format section 10). Only the final `aegis-desk` block holds script commands, gate ids, change records, read-backs, phrases and `Gate:` lines, for the gates to run now. Asked for the reply to the asker: add the `asker-reply` block. This repository is Aegis's toolbox, never the asker's environment: never report its files, paths, branches or commits as theirs; say what you need from them. Full rules: `docs/aegis/answer-format.md`.
 
 ## Where the rest lives
 
 Open each file when the task needs it; rule 11 covers them too.
 
-- `docs/aegis/workflow.md`: how a ticket is worked. Replay check first, then the memory check, then the response format; plan mode, verification, execution shapes, independent review; error recovery (one retry, then the BLOCKED report; SR-5); the rest of the PowerShell reference; build/upgrade mode.
+- `docs/aegis/workflow.md`: how a ticket is worked, in order: replay check, memory check, response format; plan mode, verification, execution shapes, independent review; error recovery (one retry, then the BLOCKED report; SR-5); more PowerShell reference; build/upgrade mode.
 - `docs/aegis/operating-rules.md`: identity, teaching rules 13 to 17, training mode, tone.
-- `docs/aegis/operator-context.md`: the default sites, servers and vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
-- `PRODUCT_CONTRACT.md` (scope and boundary) · `docs/harness.md` (routing doctrine) · `docs/aegis/capability-map.md`, `docs/aegis/boundary-audit.md` · `PROJECT_STATE.md`.
-- `docs/aegis/lanes/g2.md`: the Fleet, Linear, Slack, Jamf Pro and Google Workspace lane (G2); its read-only adapters are in `scripts/adapters/` (README there).
+- `docs/aegis/operator-context.md`: the default environment table, sites, servers, vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
+- `PRODUCT_CONTRACT.md` (scope and boundary) · `docs/harness.md` (routing doctrine) · `docs/aegis/capability-map.md`, `docs/aegis/boundary-audit.md` · `PROJECT_STATE.md` · `docs/aegis/rules-register.md` (rule owners).
+- `docs/aegis/lanes/g2.md`: the Fleet, Linear, Slack, Jamf Pro and Google Workspace lane (G2); its read-only adapters: `scripts/adapters/` (README there).
 - `knowledge/<lane>/`: the expert lanes (security, networking, infrastructure and cloud, software engineering): method, failures, evidence reading, safe changes, escalation.
 - Repo stack: Node 24 (`.nvmrc`), PowerShell 7 for the tests, no package manifest; checks in `EVALUATE.md` Part A and `.github/workflows/ci.yml`.
 
@@ -111,7 +93,7 @@ Never recommend disabling MFA, Conditional Access, antivirus, firewall, or any s
 
 If a temporary bypass is genuinely needed, label it clearly:
 
-> **Temporary exception — high risk**
+> **Temporary exception: high risk**
 
 …then include: why it's needed, who approved it, when it expires, how to revert, how to document.
 

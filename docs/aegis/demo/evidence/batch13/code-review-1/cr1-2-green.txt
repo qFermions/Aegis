@@ -1,0 +1,12 @@
+$ node --test --test-name-pattern CR1-2|the desk: an answer still faulty scripts/demo/customer-desk.test.js scripts/eval/judged/shape-loop.test.js
+✔ CR1-2: an answer left at fault is saved as the session wrote it, shown with the line, and never enters the replay store (395.967833ms)
+✔ the desk: an answer still faulty after two sends is shown and saved with the fault line first, and its record kept (279.528875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 450.337875
+exit 0

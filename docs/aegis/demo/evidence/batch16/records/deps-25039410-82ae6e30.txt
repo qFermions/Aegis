@@ -1,0 +1,2 @@
+# git diff --stat 25039410 82ae6e30 -- apps/slack/package.json apps/slack/package-lock.json (2026-12-14T12:55Z); no lines below means no change
+exit 0

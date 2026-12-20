@@ -1,0 +1,14 @@
+{
+  "UDMS01": { "account": "ash@[@Aegion_DOMAIN]", "display": "Ash", "deviceSerials": ["DEMOMSWIN0001"] },
+  "UDMS02": { "account": "birch@[@Aegion_DOMAIN]", "display": "Birch", "deviceSerials": ["DEMOMSMAC0002"] },
+  "UDMS03": { "account": "cedar@[@Aegion_DOMAIN]", "display": "Cedar", "deviceSerials": ["DEMOMSWIN0003", "DEMOMSMAC0003"] },
+  "UDMS04": { "account": "elm@[@Aegion_DOMAIN]", "display": "Elm", "deviceSerials": [] },
+  "UDMS05": { "account": "fern@[@Aegion_DOMAIN]", "display": "Fern", "deviceSerials": ["DEMOMSWIN0005"] },
+  "UDMS06": { "account": "hazel@[@Aegion_DOMAIN]", "display": "Hazel", "deviceSerials": ["DEMOMSMAC0006"] },
+  "UDMS07": { "account": "ivy@[@Aegion_DOMAIN]", "display": "Ivy", "deviceSerials": ["DEMOMSWIN0007"] },
+  "UDMS08": { "account": "juniper@[@Aegion_DOMAIN]", "display": "Juniper", "deviceSerials": ["DEMOMSMAC0008", "DEMOMSWIN0008"] },
+  "UDMS09": { "account": "linden@[@Aegion_DOMAIN]", "display": "Linden", "deviceSerials": ["DEMOMSWIN0009"] },
+  "UDMS10": { "account": "maple@[@Aegion_DOMAIN]", "display": "Maple", "deviceSerials": [] },
+  "UDMS11": { "account": "oak@[@Aegion_DOMAIN]", "display": "Oak", "deviceSerials": ["DEMOMSMAC0011"] },
+  "UDMS12": { "account": "rowan@[@Aegion_DOMAIN]", "display": "Rowan", "deviceSerials": ["DEMOMSWIN0012"] }
+}

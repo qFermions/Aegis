@@ -1,0 +1,11 @@
+# node probe-joins.js <the claims builder's worktree at d66d2cad>, run by the boss, 2026-12-14, simulated log entries only
+"and"        | HELD   | Jamf lists your Mac as enrolled and did not show it under Lost Mode.
+"AND"        | passes | Jamf lists your Mac as enrolled AND did not show it under Lost Mode.
+"but"        | HELD   | Jamf lists your Mac as enrolled but did not show it under Lost Mode.
+"yet"        | passes | Jamf lists your Mac as enrolled yet did not show it under Lost Mode.
+"&"          | passes | Jamf lists your Mac as enrolled & did not show it under Lost Mode.
+"plus"       | passes | Jamf lists your Mac as enrolled plus did not show it under Lost Mode.
+"though it"  | HELD   | Jamf lists your Mac as enrolled though it did not show it under Lost Mode.
+"while it"   | passes | Jamf lists your Mac as enrolled while it did not show it under Lost Mode.
+", but"      | HELD   | Jamf lists your Mac as enrolled, but did not show it under Lost Mode.
+", and it"   | HELD   | Jamf lists your Mac as enrolled, and it did not show it under Lost Mode.

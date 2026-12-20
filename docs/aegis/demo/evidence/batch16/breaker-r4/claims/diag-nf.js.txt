@@ -1,0 +1,8 @@
+'use strict';
+// diag-nf.js: contract.js lines 68-82 (NOT_FOUND and its parts) evaluated from the worktree's source, to see which part exempts #15 and #16.
+const fs = require('node:fs');
+const src = fs.readFileSync('<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src/contract.js', 'utf8').split('\n').slice(67, 82).join('\n');
+const { NOT_FOUND_RECORD, NOT_FOUND } = new Function(`${src}\nreturn { NOT_FOUND_RECORD, NOT_FOUND };`)();
+for (const s of ['Jamf shows your Mac as enrolled, and there is no record of a second Mac.', 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.']) {
+  console.log(JSON.stringify(s), 'NOT_FOUND_RECORD', NOT_FOUND_RECORD.test(s), 'NOT_FOUND', NOT_FOUND.test(s));
+}

@@ -1,0 +1,22 @@
+staged for commit "progress-push" on wip/b16-boss at parent 763d2176:
+M	checks.md
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/HEAD.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/command-structure-lint.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/ladder.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/node-test-tripwire-vs-41.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/node-test-vs-41.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/node-test.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/replay-demo.txt
+A	docs/aegis/demo/evidence/batch16/battery-763d2176/run.log.txt
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,45 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index d106eabd..c4d0783f 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -97,7 +97,7 @@ function loadConfig(file) {
+   // device and inode name it. A file that cannot be read for them (one not made yet) has none: the compare above holds
+   // for it, and a lookup could not read it either
+   const sameFile = (files, what) => {
+-    const ids = files.map((f) => { try { const s = fs.statSync(f, { bigint: true }); return `${s.dev}:${s.ino}`; } catch { return null; } });
++    const ids = files.map((f) => { try { const s = fs.statSync(f, { bigint: true }); return `${s.dev}:${s.ino}`; } catch { return 'unreadable'; } });
+     const i = ids.findIndex((id, k) => id !== null && ids.indexOf(id) !== k);
+     if (i >= 0) fail(`two customers have the same ${what} (one file under two names): ${files[i]}`);
+   };
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A[23] apps/slack/src/config.test.js
+(at ca20a4f4 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (2.515667ms)
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (2.221792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.140709
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:242:1
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (2.221792ms)
+  Error [ConfigError]: two customers have the same directory file (one file under two names): <tmp>/aegis-slack-config-cgZXvv/people-cust-b.json
+      at fail (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.js:34:35)
+      at sameFile (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.js:102:17)
+      at loadConfig (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.js:104:3)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:256:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+exit 1

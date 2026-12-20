@@ -23,14 +23,14 @@ Every answer that finds a smell of compromise names an escalation (judgment rule
 |---|---|---|---|---|
 | SEV-1 (active, data or money leaving, or the business stopped) | Security on-call by phone now; security lead; leadership; legal or privacy; the incident response team; finance if money moved; the insurer when the policy says so | Now, by phone, not by ticket alone | Security lead (on-call until the lead answers); leadership for shutting down a service or a site | Security lead to leadership; leadership or legal to anyone outside; finance to the bank; nobody talks to the attacker |
 | SEV-2 (confirmed compromise of one account, device, key or system) | Security on-call; security lead; the system owner; legal or privacy when personal data may be involved | Within the hour, by phone or the security channel | Security lead or on-call; the system owner for a change that stops their system | Security lead to the system owner and leadership; the tech to the reporter |
-| SEV-3 (suspected, no sign of use or spread) | Security on-call or the security queue, marked urgent | The same working day, at once if the evidence grows | The tech for the light steps (session end, password reset, one sender block), with security told; security lead for anything heavier | The tech to the reporter; security lead decides who else hears |
+| SEV-3 (suspected, no sign of use or spread) | Security on-call or the security queue, marked urgent | The same working day, at once if the evidence grows | The tech for the light steps (password reset, then session end; one sender block), with security told; security lead for anything heavier | The tech to the reporter; security lead decides who else hears |
 | SEV-4 (a weakness or exposure with no sign of use) | The security queue; the system owner | Within the normal cycle, the same week for an internet-facing weakness | The system owner, with the security lead for risk acceptance | The system owner and the security lead |
 
 Rules that hold at every level:
 
 - **When unsure between two levels, escalate at the higher one.** Security can lower it; nobody can get back the hour lost.
 - **Out of hours, a SEV-1 or SEV-2 still goes by phone.** A ticket alone is not an escalation.
-- **The tech never waits for an answer before the lightest containment the matrix lets the tech take** (ending sessions, resetting one password, holding a payment by calling finance). Everything heavier waits for its decider.
+- **The tech never waits for an answer before the lightest containment the matrix lets the tech take** (resetting one password, then ending that person's sessions; holding a payment by calling finance). Everything heavier waits for its decider.
 - **If mail or chat may be compromised, escalate by phone** and agree another channel with the security lead.
 
 ## What to hand over
@@ -47,7 +47,7 @@ The escalation is one short message, in this order. Copy it into the security ch
 
 Example (placeholders only):
 
-> Security on-call: SEV-2 suspected mailbox takeover. [UPN] reported replies they did not send, 2026-11-14 09:12 UTC. Sign-in log export and the mailbox rule list saved to the incident folder for [JIRA-###]. Done: sessions ended 09:31 UTC by [ADMIN_NAME]. Waiting on you: account block (the person cannot work while blocked), and the review of a forwarding rule to an outside address. Reporter reachable by phone on the number in the staff list.
+> Security on-call: SEV-2 suspected mailbox takeover. [UPN] reported replies they did not send, 2026-11-14 09:12 UTC. Sign-in log export and the mailbox rule list saved to the incident folder for [JIRA-###]. Done: password reset 09:30 UTC, not handed over yet, and sessions ended 09:31 UTC, by [ADMIN_NAME]. Waiting on you: account block (the person cannot work while blocked), and the review of a forwarding rule to an outside address. Reporter reachable by phone on the number in the staff list.
 
 ## When to call outside help
 

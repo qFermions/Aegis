@@ -1,0 +1,81 @@
+'use strict';
+// Area 6 of round 7: the order of containment in the texts people and sessions read. Reads the repository, changes nothing.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const read = (f) => fs.readFileSync(path.join(h.REPO, f), 'utf8');
+const IR = read('modules/security/incident_response.md');
+const ID = read('.claude/commands/identity-compromise.md');
+const commands = fs.readdirSync(path.join(h.REPO, '.claude/commands')).filter((f) => f.endsWith('.md'));
+const md = (dir) => fs.readdirSync(path.join(h.REPO, dir), { recursive: true }).filter((f) => f.endsWith('.md') && !/evidence|batch1\d|\/owner\/|^g[23]\//.test(f)).map((f) => path.join(dir, f));
+const playbook = (n) => IR.split(/^## (?=IR-)/m).find((p) => p.startsWith(`IR-0${n} `));
+
+// The only step of these playbooks that can be run is the session end; what closes the way in is a step called "Prepare"
+// in another runbook. A step that ends the sessions has to wait for it.
+for (const [n, what] of [[1, 'a compromised account'], [4, 'ransomware'], [5, 'an admin account']]) {
+  test(`CO${n === 1 ? 1 : n === 4 ? 2 : 3} IR-0${n}, ${what}: the session end waits until the way in is closed, not only prepared`, () => {
+    const contain = playbook(n).split(/^### (?=Contain)/m)[1].split(/^### /m)[0];
+    const at = contain.search(/Request Entra session revocation/);
+    const step = contain.slice(at - 1400 < 0 ? 0 : at - 1400, at + 260);
+    assert.match(contain.slice(0, at), /Prepare source-authoritative sign-in containment/, 'premise');
+    assert.match(step, /(?:only after|once|wait until|when) [^.]{0,80}(?:block|reset|closed|contain)/i, 'nothing says so');
+  });
+}
+test('CO4 IR-01: the password reset stands before the session end where no block was decided', () => {
+  const contain = playbook(1).split(/^### Contain/m)[1].split(/^### /m)[0];
+  const [ends, reset] = [contain.search(/^2\. \*\*Request Entra session revocation/m), contain.search(/^\d\. \*\*Prepare the authoritative password reset/m)];
+  assert.ok(ends > 0 && reset > 0, 'premise');
+  assert.ok(reset < ends, 'step 2 ends the sessions, step 3 resets the password');
+});
+test('CO5 the Google runbook\'s warning about an attacker under Okta sign-in closes the way in at Okta before it ends the Okta session', () => {
+  const line = read('.claude/commands/gws-password-reset.md').split('\n').find((l) => /Cookie reset under SSO/.test(l));
+  assert.match(line, /attacker/, 'premise');
+  assert.match(line, /(?:reset|suspend|block)[^.]*Okta[^.]*(?:,|then|before)[^.]*session|Okta password[^.]*first/i, line);
+});
+test('CO6 the Okta reset gate the takeover runbook sends the tech to can be used before the person was reached', () => {
+  assert.match(ID, /`okta-user-lifecycle-reset-password-portal`, with \*\*Create a temporary password\*\*/, 'premise: Phase B sends the tech there');
+  assert.match(ID, /Nobody holds it until the sessions are ended \(Phase C\); then use a call/, 'premise: the person is reached after Phase C');
+  const gate = read('.claude/commands/okta-user-lifecycle.md').split('\n').find((l) => l.startsWith('**PORTAL ACTION [okta-user-lifecycle-reset-password-portal]'));
+  assert.doesNotMatch(gate, /Only after identity is verified out of band/, gate);
+});
+test('CO7 so can the Google one', () => {
+  const t = read('.claude/commands/gws-password-reset.md');
+  assert.match(ID, /`gws-password-reset-password-portal`, with a generated password/, 'premise');
+  assert.doesNotMatch(t, /Verify the requester before Phase B/, 'the gate\'s own runbook holds the reset until the requester is verified; no exception for a takeover');
+});
+test('CO8 every phase letter another text gives for the takeover runbook names the right phase', () => {
+  const heads = Object.fromEntries([...ID.matchAll(/^## Phase ([A-G]): (.+)$/gm)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(heads), ['A', 'B', 'C', 'D', 'E', 'F']);
+  const refs = [...md('.claude/commands'), ...md('knowledge'), ...md('modules'), ...md('docs/aegis')].filter((f) => !f.endsWith('identity-compromise.md')).flatMap((f) => [...read(f).matchAll(/([^.|\n]*)`?\/?identity-compromise(?:\.md)?`?[^.|\n]{0,20}Phases? ([A-G])(?: to ([A-G]))?/g)].map((m) => [f, m[2], m[3], m[1].trim().slice(-70)]));
+  console.log(refs.map((r) => r.join(' | ')).join('\n'));
+  assert.ok(refs.length >= 3);
+  for (const [f, a, b] of refs) for (const l of [a, b].filter(Boolean)) assert.ok(heads[l], `${f}: Phase ${l}`);
+  for (const m of ID.matchAll(/Phases? ([A-G])\b/g)) assert.ok(heads[m[1]], `inside the runbook: Phase ${m[1]}`);
+});
+test('CO9 every gate the takeover runbook names is in the runbook it names', () => {
+  const missing = [];
+  for (const row of ID.split('\n').filter((l) => l.startsWith('|') && /-portal`/.test(l))) {
+    const books = [...row.matchAll(/`\/([a-z0-9-]+)`/g)].map((m) => m[1]);
+    for (const g of [...row.matchAll(/`([a-z0-9-]+-portal)`/g)].map((m) => m[1])) if (!(books.length ? books : ['identity-compromise']).some((b) => commands.includes(`${b}.md`) && read(`.claude/commands/${b}.md`).includes(`SAFETY GATE [${g}]`))) missing.push(`${g}: ${books.join(', ')}`);
+  }
+  assert.deepEqual(missing, []);
+});
+test('CO10 an Okta reset by the portal leaves a state in which Phase C can be run as it is written', () => {
+  // the runbook itself: Okta offers the clear only for an Active user, and a reset takes the user out of Active
+  assert.match(ID, /after a reset, run it as soon as the status reads Active/, 'the text covers it');
+});
+test('CO11 no text outside the takeover runbooks names the session clear as a step of its own for a compromise', () => {
+  const t = read('.claude/commands/okta-user-lifecycle.md');
+  const purpose = t.split('\n').find((l) => /^\*\*Purpose:\*\* sign the user out everywhere/.test(l));
+  assert.doesNotMatch(purpose, /triage step/, purpose);
+});
+test('CO12 the request, the contract and the tree give one order', () => {
+  const { SLACK_REQUEST } = h.at('apps/slack/src/contract.js');
+  for (const [name, t] of [['request', SLACK_REQUEST], ['contract', read('docs/aegis/slack/reply-contract.md')], ['tree', read('knowledge/security/decision-trees.md')]]) {
+    const s = t.replace(/\s+/g, ' ');
+    const [a, b, c] = [/close the way in/i, /end the sessions and tokens/i, /remove what the attacker added/i].map((re) => s.search(re));
+    assert.ok(a >= 0 && a < b && b < c, `${name}: ${a}, ${b}, ${c}`);
+  }
+});

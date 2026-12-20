@@ -1,0 +1,7 @@
+staged for commit "check-run-1-prediction" on wip/b16-boss at parent ab626208:
+M	docs/aegis/demo/evidence/batch16/predictions-addendum.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

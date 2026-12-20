@@ -1,0 +1,10 @@
+staged for commit "g1-tidy" on wip/b16-fr3-claims at parent ddd0c096:
+M	apps/slack/src/claims.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/send-back.test.js
+M	docs/aegis/rules-register.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

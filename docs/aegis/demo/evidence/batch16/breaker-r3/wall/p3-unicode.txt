@@ -1,0 +1,27 @@
+(i) NFC as made: <fx>/\u00e9t\u00e9/thread.json: DENIED (opens)
+(i) NFD whole: <fx>/e\u0301te\u0301/thread.json: DENIED (opens)
+(i) mixed: first NFC, second NFD: <fx>/\u00e9te\u0301/thread.json: not denied (opens)
+(i) mixed: first NFD, second NFC: <fx>/e\u0301t\u00e9/thread.json: not denied (opens)
+(i) one letter NFC: <fx>/x\u1ec7/f.json: DENIED (opens)
+(i) one letter NFD (e, dot below, circumflex): <fx>/xe\u0323\u0302/f.json: DENIED (opens)
+(i) one letter part composed (e-circumflex then dot below): <fx>/x\u00ea\u0323/f.json: not denied (opens)
+(i) one letter part composed (e-dot-below then circumflex): <fx>/x\u1eb9\u0302/f.json: not denied (opens)
+(i) one letter non-canonical order (e, circumflex, dot below): <fx>/xe\u0302\u0323/f.json: not denied (opens)
+(ii) a\u200bb | ab: APFS one name? false / foldCase equal? false
+(ii) a\u200cb | ab: APFS one name? false / foldCase equal? false
+(ii) a\u200db | ab: APFS one name? false / foldCase equal? false
+(ii) a\u00adb | ab: APFS one name? false / foldCase equal? false
+(ii) a\ufeffb | ab: APFS one name? false / foldCase equal? false
+(ii) a\u2060b | ab: APFS one name? false / foldCase equal? false
+(ii) \uff41b | ab: APFS one name? false / foldCase equal? false
+(ii) a\u0308\u0323 | a\u0323\u0308: APFS one name? true / foldCase equal? true
+(ii) \u1100\u1161 | \uac00: APFS one name? true / foldCase equal? true
+(ii) \u2126x | \u03c9x: APFS one name? true / foldCase equal? true
+(ii) \u03c2x | \u03c3x: APFS one name? true / foldCase equal? true
+(ii) \u0345x | \u03b9x: APFS one name? true / foldCase equal? true
+(ii) \u1e9bx | \u1e61x: APFS one name? true / foldCase equal? true
+(ii) \ufb06x | stx: APFS one name? true / foldCase equal? true
+(ii) \u0587x | \u0565\u0582x: APFS one name? true / foldCase equal? true
+(ii) \u13f8x | \u13f0x: APFS one name? true / foldCase equal? true
+(ii) \uab70x | \u13a0x: APFS one name? true / foldCase equal? true
+(ii) \u1c90x | \u10d0x: APFS one name? true / foldCase equal? true

@@ -6,12 +6,14 @@ Every change in an incident has a blast radius (who and what it touches), a pers
 
 ## Identity
 
+On an account someone else may be using, the first two rows close the way in and come first; the sessions are ended straight after (`decision-trees.md`, tree 4).
+
 | Change | Blast radius | Applied by | Rollback | Stop if | Gate (runbook) |
 |---|---|---|---|---|---|
-| End one user's Entra sessions | One person signs in again; app sessions already open can last until they expire | A user administrator | None needed | The identity is synced and the plan needs the on-premises side too | `security-session-revoke-portal` (`/security-alert-triage`), R2 |
-| Clear one user's Okta sessions, with tokens | One person signs in again everywhere Okta signs them in | An Okta admin | None needed | The user is suspended or deactivated already (it already signed them out) | `okta-user-lifecycle-clear-sessions-portal` (`/okta-user-lifecycle`), R1 |
+| Reset a password | One person; the new password goes over a verified channel, never by email to the possibly read mailbox | A user or helpdesk administrator | Another reset | No verified channel to the person exists yet (while a takeover is being contained, this holds the hand-over, not the reset) | `/password-reset`, `/okta-user-lifecycle`, `/gws-account-containment` |
 | Suspend one Google account | One person stops working; their shared files stay | A Google admin with user management | Unsuspend | The person is a super admin and the plan has no second admin ready | `gws-account-containment-suspend-portal` (`/gws-account-containment`), R2 |
-| Reset a password | One person; the new password goes over a verified channel, never by email to the possibly read mailbox | A user or helpdesk administrator | Another reset | No verified channel to the person exists yet | `/password-reset`, `/okta-user-lifecycle`, `/gws-account-containment` |
+| End one user's Entra sessions | One person signs in again; app sessions already open can last until they expire | A user administrator | None needed | The identity is synced and the plan needs the on-premises side too | `security-session-revoke-portal` (`/security-alert-triage`), R2 |
+| Clear one user's Okta sessions, with tokens | One person signs in again everywhere Okta signs them in | An Okta admin | None needed | The user is suspended or deactivated already (it already signed them out); after a reset, the status is not Active yet: Okta offers the clear only for an Active user (SV-92) | `okta-user-lifecycle-clear-sessions-portal` (`/okta-user-lifecycle`), R1 |
 | Remove an attacker-added sign-in method | One person; they need a new way in first | An authentication administrator | The person registers again | No new way in is ready (answer-format section 2, "A new way in before the old way out") | `/mfa-issue`, `/okta-mfa-reset`, `/gws-2sv-reset` |
 | Turn off mailbox forwarding | One mailbox's outgoing copies stop | An Exchange recipient administrator | Turn it back on to the recorded address, only if legitimate | The forwarding is a documented business process with an owner | `identity-compromise-forwarding-off-portal` (`/identity-compromise`), R1 |
 | Turn off one inbox rule | One mailbox's rule stops acting | The person, in Outlook on the web, guided on a verified call | Turn it back on | The rule is hidden from Outlook on the web: hand it to the security team | `identity-compromise-inbox-rule-off-portal` (`/identity-compromise`), R1 |

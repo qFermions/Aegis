@@ -1,0 +1,79 @@
+wrong implementation F's list-no-cut on the new list code: the reply not cut at its first line break, its line breaks written visibly, to show the changed F tests still refuse it
+the test it is named in: review.test.js "review list cuts each field at its first line break: a reply that starts x\\r<id>  approved is listed as the draft it is" and "review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are" (the two tests whose list expectations changed)
+applied by hand on top of 64066c9f, never committed; restored afterward
+before: sha256 66e31446e0cc5c12c49ce1d34cfb8e6e858f58b0dd50ae4b6429d84be81c0b25 apps/slack/src/review.js
+wrong: sha256 9367311a64398f54abe066f383ddedab23acd06e4325b5911764e2ede2d0be48 apps/slack/src/review.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/review.js b/apps/slack/src/review.js
+index 5372ed7c..ef8af456 100644
+--- a/apps/slack/src/review.js
++++ b/apps/slack/src/review.js
+@@ -70,7 +70,7 @@ const lines = (d) => [
+   '',
+ ].join('\n');
+ // review list: each field cut at its first line break, then written visibly
+-const first = (s, n = Infinity) => visible([...String(s).split(/\r?\n/)[0]].slice(0, n).join(''));
++const first = (s, n = Infinity) => visible([...String(s)].slice(0, n).join(''));
+ 
+ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
+   const out = deps.out || ((s) => process.stdout.write(s));
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js
+✔ list and show: the draft with its reply, note, lookup log, problems and history (73.215042ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (95.586292ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (244.292709ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (250.891291ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (231.847459ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (2112.701583ms)
+✔ a post that fails with a bare value names that value, never undefined (54.761375ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (381.764458ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (45.93925ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (148.355583ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (317.054375ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (257.541416ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (375.716041ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (228.318167ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (69.07125ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (87.734625ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (88.865833ms)
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (28.480708ms)
+✔ review approve names the problems on one line, with each control written visibly (25.792459ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (340.506958ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (602.338708ms)
+✔ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (371.994792ms)
+✔ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (348.812458ms)
+✔ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (22.203625ms)
+✔ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (319.313166ms)
+✔ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (744.146041ms)
+✔ review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do (77.664084ms)
+✔ review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows (36.28675ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 27
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9365.969834
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:480:1
+✖ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (28.480708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /  first line$/. Input:
+  
+  '20261214T114328255Z-534d0c43  draft  cust-a  C0HELPA  0 problems  first line<U+'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:492:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '20261214T114328255Z-534d0c43  draft  cust-a  C0HELPA  0 problems  first line<U+',
+    expected: /  first line$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 66e31446e0cc5c12c49ce1d34cfb8e6e858f58b0dd50ae4b6429d84be81c0b25 apps/slack/src/review.js
+$ git diff --quiet: exit 0 (restored)

@@ -1,0 +1,14 @@
+// w10-age.js <repo copy>: loads a config whose customer keeps its guides in that copy's own knowledge folder, and says
+// whether a turn's deny rules then name that folder. Starts no session.
+const fs = require('fs'), os = require('os'), path = require('path');
+const repo = fs.realpathSync(process.argv[2]);
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-w10-')));
+fs.mkdirSync(path.join(root, 'state')); fs.writeFileSync(path.join(root, 'people.json'), '{}');
+const file = path.join(root, 'config.json');
+fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(root, 'state'), customers: [{ id: 'a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(repo, 'knowledge'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: {} }] }));
+try {
+  const c = require(path.join(repo, 'apps/slack/src/config.js')).loadConfig(file);
+  const rules = require(path.join(repo, 'scripts/eval/judged/backends.js')).readDenyRules(c.stateDir, c.customers.map((x) => x.guidesDir));
+  console.log(`loaded; a rule on the whole knowledge folder: ${rules.some((r) => r.endsWith('/knowledge/**)'))}`);
+} catch (e) { console.log(`refused: ${e.message.split(':')[0]}`); }
+fs.rmSync(root, { recursive: true, force: true });

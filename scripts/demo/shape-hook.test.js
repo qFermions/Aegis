@@ -177,6 +177,31 @@ test('shapeHooks: one Stop hook in exec form, this Node binary, the hook by its 
   assert.ok(shape.HOOK_TIMEOUT_S > 0 && shape.HOOK_TIMEOUT_S <= 60);
 });
 
+// Batch 16, task 22, fix round 1: only a Slack session's hook is given a turn folder (--reply). Wrong implementations this
+// catches: the reply contract's checks run for every caller (ask-aegis, the chat, the desk and the judged and retrieval
+// runners would be sent back for a missing it-note), and a send whose words changed for them.
+test('the other callers: no turn folder in the hook\'s command, and the same text as before the Slack checks', (t) => {
+  const { askArgs } = require('../ask-aegis.js');
+  const { chatArgs } = require('../aegis-chat.js');
+  const { sutArgs } = require('../eval/judged/backends.js');
+  const file = stateFile(t);
+  const sessions = {
+    'ask-aegis': [askArgs('P', os.tmpdir(), '1', null, { shapeFile: file }), ['--ticket']],
+    'the judged and retrieval runners': [sutArgs({ prompt: 'P', shapeFile: file }), ['--ticket']],
+    chat: [chatArgs(null, os.tmpdir(), null, null, { shapeFile: file, typedFile: '/x/typed.txt' }), []],
+  };
+  for (const [name, [args, flags]] of Object.entries(sessions)) {
+    const [stop] = JSON.parse(args[args.indexOf('--settings') + 1]).hooks.Stop;
+    assert.deepEqual(stop.hooks, [{ type: 'command', command: process.execPath, args: [shape.HOOK_PATH, file, ...flags], timeout: shape.HOOK_TIMEOUT_S }], name);
+  }
+  const r = hook(file, event(read('ask-first-two-questions.md')), { extra: ['--ticket'] });
+  assert.deepEqual(r.json, { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: [
+    'Aegis shape check, send 1 of 2: this answer breaks its own shape (docs/aegis/answer-format.md).',
+    '- ask-first-several-questions: this Ask first answer has 2 question marks; it must be one question. Ask exactly one question (one question mark, at most 60 words) and nothing else.',
+    'Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.',
+  ].join('\n') } });
+});
+
 // Wrong implementation this catches: a state folder inside the repository (a session could read it) or shared between
 // sessions (two sessions would count each other's sends).
 test('newShapeFile: a fresh private folder outside the repository for each session, removed by dropShapeFile', () => {

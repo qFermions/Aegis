@@ -1,0 +1,157 @@
+N3b red: the new N3b tests on top of e399a260 on wip/b16-r3-names, before the N3b fix (outbox.js as at the N2b fix)
+$ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (4.732667ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (15.831459ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (11.574125ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (4.220375ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (4.528375ms)
+✔ refused: a workspace that is not one Slack team id (21.641083ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (3.556208ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (3.491417ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (22.748875ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (11.280083ms)
+✔ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (19.817083ms)
+✔ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (13.533292ms)
+✔ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (11.823666ms)
+✔ refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one (9.106708ms)
+✖ refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner (3.048959ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1548.827583ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1132.41975ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (299.62025ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (116.884542ms)
+✔ the launcher's options, its state folder and the browser it opens (27.42675ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (354.149959ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (663.381875ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (584.9395ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (529.104792ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (514.459583ms)
+✖ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (186.520416ms)
+✔ add makes a draft with its first history entry; get and list read it back (11.254541ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (11.97825ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (9.719541ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (5.061167ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (6.17775ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (4.4215ms)
+✔ a real name in any script approves, and the history keeps it trimmed (19.834167ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (3.08725ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (13.218334ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (3.743416ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (15.273708ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (9.599125ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (5.750208ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (9.874667ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (4.584833ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (13.685625ms)
+✖ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (3.276333ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (23.226708ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (22.65525ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (37.531333ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (46.685167ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (52.099666ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (498.441917ms)
+✔ a post that fails with a bare value names that value, never undefined (10.019708ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (165.805833ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (20.703458ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (27.847584ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (39.8075ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (35.103709ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (37.992ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (27.359833ms)
+✖ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (9.348209ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 54
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6197.140833
+
+✖ failing tests:
+
+test at apps/slack/src/charter.test.js:265:1
+✖ refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner (3.048959ms)
+  AssertionError [ERR_ASSERTION]: "tech<U+206A>1"
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/charter.test.js:268:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:378:1
+✖ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (186.520416ms)
+  AssertionError [ERR_ASSERTION]: approve by [U+0074 U+0065 U+0063 U+0068 U+206A U+0031]
+  + actual - expected
+  
+    [
+  +   303,
+  +   false
+  -   400,
+  -   true
+    ]
+  
+      at pageNames (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:340:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:379:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 303, false ],
+    expected: [ 400, true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:353:1
+✖ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (3.276333ms)
+  AssertionError [ERR_ASSERTION]: named("tech<U+206A>1")
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:358:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:423:1
+✖ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (9.348209ms)
+  AssertionError [ERR_ASSERTION]: approve --by [U+0074 U+0065 U+0063 U+0068 U+002D U+0031 U+206E]: approved 20261214T070400248Z-c8b30667 by tech-1<U+206E>, with these problems shown: reply: it has a list
+  
+  
+  0 !== 1
+  
+      at refusedEverywhere (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:370:12)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:425:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

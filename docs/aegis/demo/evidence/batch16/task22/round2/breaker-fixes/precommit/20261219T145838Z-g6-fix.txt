@@ -1,0 +1,12 @@
+staged for commit "g6-fix" on wip/b16-fr3-claims at parent f50e8b86:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/app.js
+M	apps/slack/src/send-back.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group6-green.txt
+M	scripts/eval/judged/backends.js
+M	scripts/eval/thread/run.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

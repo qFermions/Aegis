@@ -34,7 +34,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 1. Phase A: how far did it get, and escalate (R0).
 2. Phase B: block the sender, then soft-delete the message from every mailbox.
 3. Phase C: a typed password or approved prompt goes to `/identity-compromise`; an opened attachment goes to device isolation.
-4. Phase D: a mailbox that sent or forwarded goes to `/identity-compromise` Phase D.
+4. Phase D: a mailbox that sent or forwarded goes to `/identity-compromise`, from its Phase A.
 5. Phase E: payment fraud, SEV-1.
 6. Phase F: who else, and what left (R0).
 
@@ -99,7 +99,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 
 ## Phase D: The mailbox sent or forwarded mail the person did not
 
-The mailbox is taken over: `/identity-compromise` (capture, sessions, password, then its forwarding and inbox rule gates). Then warn the people who got mail from it, with words the security lead approves, by a channel other than that mailbox.
+The mailbox is taken over: `/identity-compromise` (capture, password, sessions, then its forwarding and inbox rule gates). Then warn the people who got mail from it, with words the security lead approves, by a channel other than that mailbox.
 
 ## Phase E: Payment fraud (SEV-1)
 

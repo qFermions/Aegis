@@ -1,0 +1,21 @@
+$ TMPDIR=<tmp> node p3-unicode.js
+(the breaker's probe ../wall/p3-unicode.js.txt rerun unchanged but for two lines: W points at this worktree and its scratch folder is made under <tmp>; at 9e359aa1 on wip/b16-r3-wall, node v24.21.0)
+(the copy run equals the saved probe with those two lines changed)
+<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/backends.js:89
+  if (formsDiffer(p)) throw new Error(`a deny rule cannot hold this path (its letters have more than one Unicode spelling, NFC and NFD, and the Mac opens every mix of them): ${p}`);
+                      ^
+
+Error: a deny rule cannot hold this path (its letters have more than one Unicode spelling, NFC and NFD, and the Mac opens every mix of them): <tmp>/b16-r3-probe-zu5b2o/été
+    at absoluteReadRule (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/backends.js:89:29)
+    at readDenyRules (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/backends.js:213:20)
+    at Object.<anonymous> (<tmp>/claude-501/s/278534382880/scratchpad/b16-r3-wall-only/probes/p3-unicode.js:16:14)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.21.0
+exit 1

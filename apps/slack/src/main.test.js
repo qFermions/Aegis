@@ -17,12 +17,18 @@ const { charterRoot } = require('./fakes.js');
 
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
-function configFile(autoPost) {
+// one customer per team id, in order: the first is cust-a as it always was, the next ones cust-b and cust-c
+function configFile(autoPost, teams = ['T0AAAA1']) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-slack-main-'));
   made.push(root);
-  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  fs.mkdirSync(path.join(root, 'state'));
+  const customers = teams.map((teamId, i) => {
+    const x = 'ABC'[i];
+    fs.mkdirSync(path.join(root, `guides-${x.toLowerCase()}`));
+    return { id: `cust-${x.toLowerCase()}`, teamId, helpChannels: [`C0HELP${x}`], itChannel: `C0IT${x}`, guidesDir: path.join(root, `guides-${x.toLowerCase()}`), directory: { kind: 'fake', file: i ? `x-${x}` : 'x' } };
+  });
   const file = path.join(root, 'config.json');
-  fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(root, 'state'), autoPost, customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] }));
+  fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(root, 'state'), autoPost, customers }));
   return file;
 }
 const BOTH = { SLACK_BOT_TOKEN: 'not-a-real-token', SLACK_APP_TOKEN: 'not-a-real-token' };
@@ -49,6 +55,21 @@ test('checks the charter first: with autoPost on and the charter refusing, AutoP
       const receivers = [];
       await assert.rejects(main(['--config', configFile(true)], env, { repoRoot, makeReceiver: (o) => receivers.push(o) }), AutoPostRefused);
       assert.equal(receivers.length, 0);
+    }
+  }
+});
+
+// Batch 16, task 26. Wrong implementation it catches: main.js checking the charter without the teams (the batch 15 start),
+// so a config with a customer in another workspace gets as far as the tokens and a receiver; or a check of the first
+// customer only.
+test('with autoPost on, a customer whose team is not the charter\'s workspace stops the start before any receiver', async () => {
+  const repoRoot = charterRoot(true, 'T0AAAA1');
+  made.push(repoRoot);
+  for (const teams of [['T0BBBB2'], ['T0AAAA1', 'T0BBBB2'], ['T0BBBB2', 'T0AAAA1']]) {
+    for (const env of [{}, BOTH]) {
+      const receivers = [];
+      await assert.rejects(main(['--config', configFile(true, teams)], env, { repoRoot, makeReceiver: (o) => receivers.push(o) }), (e) => e instanceof AutoPostRefused && e.message.includes('T0BBBB2'), teams.join(', '));
+      assert.equal(receivers.length, 0, teams.join(', '));
     }
   }
 });

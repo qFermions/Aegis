@@ -1,0 +1,9 @@
+sharp s (case fold, ASCII name): made U+0073 U+0074 U+0072 U+0061 U+0073 U+0073 U+0065 ok=true; other U+0073 U+0074 U+0072 U+0061 U+00DF U+0065 opens=true; formsDiffer(made)=false; other spelling READABLE
+capital sharp s: made U+0073 U+0074 U+0072 U+0061 U+0073 U+0073 U+0065 ok=true; other U+0053 U+0054 U+0052 U+0041 U+1E9E U+0045 opens=true; formsDiffer(made)=false; other spelling READABLE
+fi ligature (case fold): made U+0066 U+0069 U+006C U+0065 ok=true; other U+FB01 U+006C U+0065 opens=true; formsDiffer(made)=false; other spelling READABLE
+Dives Akuru U+11938 vs its NFD (Unicode 13): made U+11935 U+11930 U+0078 ok=true; other U+11938 U+0078 opens=true; formsDiffer(made)=true; rule builder throws (fail closed)
+q with dot above (no precomposed form): made U+0071 U+0307 U+0078 ok=true; other U+0071 U+0307 U+0078 opens=true; formsDiffer(made)=false; other spelling denied
+Hangul jamo vs syllable: made U+1100 U+1161 U+0078 ok=true; other U+AC00 U+0078 opens=true; formsDiffer(made)=true; rule builder throws (fail closed)
+zero width joiner inside: made U+0061 U+0062 ok=true; other U+0061 U+200D U+0062 opens=false; formsDiffer(made)=false; other spelling READABLE
+ASCII link to an Ohm-named company folder, guides given through it: refused at load: the guides folder of acme has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: <fx>/plainlink/guides
+the same folder in the rule builder: throws: a deny rule cannot hold this path (its letters have more than one Unicode spelling: it is not already in both NFC and NFD, and the Mac opens every mix of them): <fx>/co-Ω/guides

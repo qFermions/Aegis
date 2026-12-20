@@ -1,0 +1,21 @@
+p4b on the base, b4820277 (extracted with git archive into a scratch folder, apps/slack/node_modules linked from the worktree): the same probe as p4b-races-fix.out.txt, to show it finds the breaker's R1, R2 and R3 on the code before the fix. Raw control characters in the output are written as <U+XXXX>; paths masked.
+$ TMPDIR=<tmp> node p4b-races.js <tmp>/b16-r4-outbox-only/base
+R1 tech-2 edit in the span: exit 0; draft then {"status":"draft","reply":"T2: tech-2 changed this.","history":["aegis drafted","tech-2 edited"]}
+R1 tech-1 approve (child): checked
+wrote approved
+R1 final: {"status":"approved","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved"]}
+
+R2 review post in the span: exit 0 ; draft then {"status":"posted","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved","a person (review post) posted"]}
+R2 tech-2 edit (child): checked
+wrote draft
+R2 after both: {"status":"draft","reply":"T2: tech-2 changed this.","history":["aegis drafted","tech-1 approved","tech-2 edited"]}; lock file present: false
+R2 approve and post again: exits 0, 0  
+R2 final: {"status":"posted","reply":"T2: tech-2 changed this.","history":["aegis drafted","tech-1 approved","tech-2 edited","tech-2 approved","a person (review post) posted"]}
+R2 replies the fake Slack received in thread 1700000100.000100: ["T1: your printer is not broken.","T2: tech-2 changed this."]
+
+R3 review post in the span: exit 0; reject (child): checked
+wrote rejected
+R3 final: {"status":"rejected","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved","tech-1 rejected"]}
+
+all chat.postMessage calls: 3; with an Authorization header: 0
+exit 0

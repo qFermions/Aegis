@@ -1,0 +1,60 @@
+✔ the deny rules name .git itself and everything under it (11.789792ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (51.50725ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.572375ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (9.072125ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (2.950167ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (5.589542ms)
+✔ breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved (13.537792ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (198.67225ms)
+✔ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (57.224083ms)
+✔ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (7.324542ms)
+✔ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (4.392834ms)
+✔ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (9.464958ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.780291ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (34.602458ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (33.215041ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (14.365125ms)
+✔ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and under the boot volume's /Volumes link; another volume stays readable (23.261542ms)
+✔ no deny rule, with the links of its folder followed, holds the knowledge, the runbooks or the docs a session searches (19.430333ms)
+✔ breaker fr1 W2, W3: a boot volume whose name no deny rule can hold is refused by the rule builder, as any other path is (14.017083ms)
+✔ breaker fr1 W6: each entry of the volumes folder that opens / adds one copy of the rules (28.285208ms)
+✖ breaker fr1 W8: a link in the agent worktrees folder that leads into the session's own worktree is not denied; one that leads elsewhere is (4.565125ms)
+✔ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (176.452875ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 767.305958
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:501:1
+✖ breaker fr1 W8: a link in the agent worktrees folder that leads into the session's own worktree is not denied; one that leads elsewhere is (4.565125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'own',
+      'other',
+      'away',
+      'y'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/judged/git-wall.test.js:513:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'own', 'other', 'away', 'y' ],
+    expected: [ 'other', 'away', 'y' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

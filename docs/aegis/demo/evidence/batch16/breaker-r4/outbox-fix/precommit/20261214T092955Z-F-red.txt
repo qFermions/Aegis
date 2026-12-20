@@ -1,0 +1,8 @@
+staged for commit "F-red" on wip/b16-r4-outbox at parent 2184840b:
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/F-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

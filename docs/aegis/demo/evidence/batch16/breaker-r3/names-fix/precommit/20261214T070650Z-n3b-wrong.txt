@@ -1,0 +1,8 @@
+staged for commit "n3b-wrong" on wip/b16-r3-names at parent e8c76967:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n3b-wrong-W3e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n3b-wrong-W3f.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n3b-wrong-W3g.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

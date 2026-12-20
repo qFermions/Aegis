@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern=breaker r2 B2|the deny list is pinned|a plain checkout scripts/eval/judged/git-wall.test.js scripts/eval/judged/backends.test.js
+(at 3cc0c169 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (44.731958ms)
+✖ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (3.500542ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.992708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.545916
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:267:1
+✖ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (3.500542ms)
+  AssertionError [ERR_ASSERTION]: given: the listed worktree
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/git-wall.test.js:278:63)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

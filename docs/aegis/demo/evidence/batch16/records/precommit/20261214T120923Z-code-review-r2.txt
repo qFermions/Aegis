@@ -1,0 +1,11 @@
+staged for commit "code-review-r2" on wip/b16-boss at parent 7d6b24b9:
+M	checks.md
+A	docs/aegis/demo/evidence/batch16/records/code-review-r2-findings.md
+A	docs/aegis/demo/evidence/batch16/records/code-review-r2/probe-case.js.txt
+A	docs/aegis/demo/evidence/batch16/records/code-review-r2/probe-case.txt
+A	docs/aegis/demo/evidence/batch16/records/code-review-r2/probe-joins.js.txt
+A	docs/aegis/demo/evidence/batch16/records/code-review-r2/probe-joins.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

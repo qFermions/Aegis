@@ -1,0 +1,12 @@
+✔ a post that fails with a bare value names that value, never undefined (0.918792ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (24.931792ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (3.868083ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (3.479792ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 518.275667

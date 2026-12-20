@@ -1,0 +1,5 @@
+old claims on plain "I could not check it your account is locked.": []
+old claims on plain "I could not check why your account is locked.": []
+old claims on plain "I could not check it so your account is locked.": []
+old claims on plain "I was unable to check it while your account is locked.": []
+new replyChecks on the opener form: {"d":["says it could not check the directory lookup, which ran: \"If Jamf holds your Mac I could not check why your account is locked.\"","says it could not check the jamf lookup, which ran: \"If Jamf holds your Mac I could not check why your account is locked.\""]}

@@ -1,0 +1,43 @@
+Batch 16, breaker round 3, claims fix round 3. Written before the first edit, at 293eb306; not rewritten after.
+
+The question: can the claims gaps breaker round 3 found be refused by class, without newly refusing an honest line?
+Expected: yes for all nine classes below, each with one change on the axis the class names.
+
+Expected fix per class (K1 to K9):
+- K1 done claims, auxiliary and adverb slots (scripts/demo/answer.js doneParticiple and DONE_CLAIMS): the auxiliary slot
+  takes "had been" and "'d been" beside "has/have been"; the bare passive of a remedy (only of a password, account, MFA or
+  access, as round 1) takes got/gets/is/are/'s/'re beside was/were; each adverb slot takes any run of adverbs (also, now,
+  just, already, all, any -ly word) except hedge and frequency adverbs (probably, likely, usually, normally ...), which
+  would turn a rule or a guess into a claim. Risk: "is reset" read in a process line ("Your password is reset through
+  the portal"); the corpus run decides.
+- K2 done claims, subjects and verbs (DONE_CLAIMS): the actor slot takes IT staff noun phrases (help desk, service desk,
+  support, IT folks, technician, admin, engineer) beside we/I/IT/Aegis/the team; a passive with such an agent ("was
+  changed by the team") is a claim for any change word; the verb slot takes a re- prefix and the remedy verbs, and an
+  on/off phrasal verb (switched, toggled, flipped on/off) beside "turned on/off".
+- K3 done claims inside markup: userMessageProblems unwraps Slack markup (* _ ~ `) on the message only, keeping the
+  inner words, as claims.js already does; the ticket text is not unwrapped, so no time match newly passes.
+- K4 no-word with no comma: the denial exemption holds only when the no-word sits in the claim's own subject phrase,
+  i.e. no determiner or possessive (your, the, my ...) stands between it and the claim.
+- K5 account state forms (apps/slack/src/claims.js, contract.js): the adverb slot after the verb takes "no longer",
+  "currently" and any non-hedge -ly word; the subject takes sign-in/login/log-in/logon beside account; a pronoun "it"
+  after a comma that follows the account noun keeps the noun; a soft line break inside a sentence is also read joined
+  (a sentence judged either way counts, so it only adds); every apostrophe form (U+02BC and others) maps to "'".
+- K6 lookup actors and verbs (claims.js ACTOR, NAMED_ACTOR, PRODUCT_REPORT): noun-phrase reads ("had a look", "took a
+  look", "ran a check") with any actor; the named actor takes IT staff nouns with folks/people and someone/somebody;
+  the product report takes holds/contains/keeps/displays/indicates/confirms and similar report verbs.
+- K7 not-found exemption (contract.js NOT_FOUND): narrowed to a not-found that governs a record, account, person or
+  device (or a pronoun for one), so "no problems found" no longer exempts; it stays a subset of today's pattern, so
+  "Jamf found no Mac under your name" stays refused (a false refusal this round must not fix).
+- K8 presupposing question (claims.js QUESTION): a factive question ("Did you know / notice / see / realize ... ?",
+  "Were you aware ...?") has its complement judged as a statement; a plain question stays exempt.
+- K9 request names (contract.js SLACK_REQUEST line and docs/aegis/slack/reply-contract.md:20-21): "their device
+  records" becomes "their device record" and "a probe" becomes names d2 accepts for each probe kind (the DNS records,
+  the web page, the certificate); d2 is not changed.
+
+Verified means, per class: a red test, committed alone, fails on the breaker's phrasings while its honest controls
+pass; the fix, committed alone, turns it green; the wrong implementation its comment names, applied and then restored,
+fails the test (saved, never committed); round 1's delta.js run from 293eb306 to the fix shows every newly refused
+corpus line as a real claim of a change or of an unrun lookup, each listed with its reason, or the fix is changed; the
+five false refusals the breaker listed stay refused (none fixed, none made worse). At the end: the declared suites
+(apps/slack/src, scripts/eval/thread, scripts/lint/rules-register, scripts/demo) and the e2e pass as at the baseline
+plus the new tests; probe3.js gives HELD for every row except the five false refusals.

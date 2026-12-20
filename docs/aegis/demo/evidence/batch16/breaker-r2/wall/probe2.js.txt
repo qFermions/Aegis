@@ -1,0 +1,112 @@
+'use strict';
+// Breaker r2 probe 2: the deny-rule builder and the session wall, on invented fixtures. Run: node probe2.js <repo>
+const fs = require('node:fs');
+const path = require('node:path');
+const REPO = process.argv[2];
+const backends = require(path.join(REPO, 'scripts/eval/judged/backends.js'));
+const { effectivePath } = require(path.join(REPO, 'scripts/eval/judged/paths.js'));
+const { loadConfig } = require(path.join(REPO, 'apps/slack/src/config.js'));
+const { runTurn } = require(path.join(REPO, 'apps/slack/src/session.js'));
+
+const out = (k, v) => console.log(`${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+const abs = (p) => `Read(//${p.split(path.sep).join('/').replace(/^\/+/, '')})`;
+const globOf = (r) => r.slice('Read('.length, -1);
+const denies = (rules, file) => rules.some((r) => path.posix.matchesGlob(globOf(abs(file)), globOf(r)));
+const base = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR, 'p2-')));
+const W = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof v === 'string' ? v : JSON.stringify(v)); };
+
+// the git-wall.test.js fixture: a main checkout and linked worktrees, as git writes them
+const main = path.join(base, 'main');
+fs.mkdirSync(path.join(main, '.git', 'worktrees'), { recursive: true });
+const worktree = (at, name) => {
+  const gitDir = path.join(main, '.git', 'worktrees', name);
+  fs.mkdirSync(gitDir, { recursive: true });
+  fs.writeFileSync(path.join(gitDir, 'commondir'), '../..\n');
+  fs.writeFileSync(path.join(gitDir, 'gitdir'), `${path.join(at, '.git')}\n`);
+  fs.mkdirSync(at, { recursive: true });
+  fs.writeFileSync(path.join(at, '.git'), `gitdir: ${gitDir}\n`);
+  return at;
+};
+const x = worktree(path.join(main, '.claude', 'worktrees', 'x'), 'x');
+
+// B1: W1 with the worktree's denied file spelled in another letter case (one folder on this APFS volume)
+const company = path.join(x, 'config', 'demo-company');
+fs.mkdirSync(company, { recursive: true });
+const variant = company.replace(`${path.sep}main${path.sep}`, `${path.sep}MAIN${path.sep}`);
+out('B1 the variant names the same folder', fs.existsSync(variant) && fs.statSync(variant).ino === fs.statSync(company).ino);
+out('B1 effectivePath(variant) keeps the variant case', effectivePath(variant).includes(`${path.sep}MAIN${path.sep}`));
+const r1 = backends.readDenyRules(null, [variant], x, [path.join(variant, 'directory.json')]);
+out('B1 main twin of company folder denied (given-case form)', denies(r1, path.join(main, 'config', 'demo-company', 'directory.json')));
+out('B1 worktree own company folder, canonical spelling, denied (node matcher)', denies(r1, path.join(company, 'directory.json')));
+const r1ok = backends.readDenyRules(null, [company], x, [path.join(company, 'directory.json')]);
+out('B1 control: canonical spelling gets the main twin', denies(r1ok, path.join(main, 'config', 'demo-company', 'directory.json')));
+
+// B2: a session started from the main checkout, with a linked worktree outside <main>/.claude/worktrees
+const y = worktree(path.join(base, 'elsewhere', 'y'), 'y');
+W(path.join(y, 'config', 'demo-company', 'directory.json'), {});
+const fromMain = backends.readDenyRules(null, [path.join(main, 'config', 'demo-company')], main, [path.join(main, 'config', 'demo-company', 'directory.json')]);
+out('B2 from main: sibling worktree y/config/demo-company/directory.json denied', denies(fromMain, path.join(y, 'config', 'demo-company', 'directory.json')));
+out('B2 from main: sibling worktree y/progress.md denied', denies(fromMain, path.join(y, 'progress.md')));
+out('B2 from main: agent worktree x/progress.md denied (control)', denies(fromMain, path.join(x, 'progress.md')));
+const fromX = backends.readDenyRules(null, [], x);
+out('B2 control from x: sibling y denied whole', denies(fromX, path.join(y, 'progress.md')));
+
+// B3: characters RULE_UNSAFE lets through
+for (const [name, p] of Object.entries({ bang: '/x/!acme', bangFirst: '/!state', hash: '/x/#acme', hashFirst: '/#state', tilde: '/x/~acme', dotEnd: '/x/acme.', nel: '/x/a\u0085b', lsepMid: '/x/a b', nbspEnd: '/x/acme ', zwsp: '/x/acme​', c1: '/x/a\u009bb', plus: '/x/+acme', at: '/x/@acme', extglobBang: '/x/!acme' })) {
+  out(`B3 ruleUnsafe ${name}`, backends.ruleUnsafe(p));
+}
+// node's matcher on what passes: does a rule built from such a path match its own folder and only it?
+for (const p of ['/x/!acme', '/x/#acme', '/x/~acme', '/x/acme.']) {
+  const rule = globOf(abs(path.join(p, '**')));
+  out(`B3 node matcher ${p}: own file / sibling acme`, [path.posix.matchesGlob(`//${p.slice(1)}/f.json`, rule), path.posix.matchesGlob('//x/acme/f.json', rule)]);
+}
+
+// B4: claudeMdExcludes take the home folder unchecked
+const excl = backends.excludedMemoryFiles(REPO, '<fake-home>/a[1]');
+const homeRule = excl.find((e) => e === '<fake-home>/a[1]/CLAUDE.md');
+out('B4 claudeMdExcludes holds the home path unrefused', Boolean(homeRule));
+out('B4 node matcher: that exclusion matches the literal file', path.posix.matchesGlob('<fake-home>/a[1]/CLAUDE.md', homeRule));
+
+// B6/B7: the attachments deny rules a session gets, and the folder modes while it runs
+const mk = (dir, id, team, help, it) => {
+  W(path.join(dir, 'company.json'), { id, label: `Invented ${id}`, stack: 'microsoft', teamId: team, helpChannel: help, itChannel: it, setup: 'Invented.', note: '' });
+  W(path.join(dir, 'directory.json'), {}); W(path.join(dir, 'devices.json'), { jamf: {}, fleet: {} });
+  fs.mkdirSync(path.join(dir, 'guides'), { recursive: true });
+};
+mk(path.join(base, 'acme'), 'acme', 'T0ACME', 'C0AHELP', 'C0AIT');
+mk(path.join(base, 'globex'), 'Globex', 'T0GLOBEX', 'C0GHELP', 'C0GIT');
+const cfgFile = path.join(base, 'cfg.json');
+W(cfgFile, { stateDir: path.join(base, 'state'), customers: [{ company: path.join(base, 'acme') }, { company: path.join(base, 'globex') }] });
+const config = loadConfig(cfgFile);
+const acme = config.customers.find((c) => c.id === 'acme');
+const att = path.join(base, 'att');
+const globexTurn = path.join(att, 'Globex', 'turn-abc123');
+W(path.join(globexTurn, '1-screen.png'), 'x');
+let seen = null;
+const runClaude = async ({ args }) => {
+  const deny = JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny;
+  const listAcme = (() => { try { fs.readdirSync(path.join(att, 'acme')); return 'listable'; } catch (e) { return e.code; } })();
+  seen = {
+    otherFileDenied: denies(deny, path.join(globexTurn, '1-screen.png')),
+    otherFileDeniedResolved: deny.includes(abs(path.join(effectivePath(path.join(att, 'Globex')), '**'))),
+    otherFileLowercaseDenied: denies(deny, path.join(att, 'globex', 'turn-abc123', '1-screen.png')),
+    otherFolderEntryDenied: denies(deny, path.join(att, 'Globex')),
+    rootDenied: denies(deny, att),
+    rootListing: fs.readdirSync(att),
+    ownFolderMode: (fs.statSync(path.join(att, 'acme')).mode & 0o777).toString(8),
+    ownFolderListing: listAcme,
+    otherFolderMode: (fs.statSync(path.join(att, 'Globex')).mode & 0o777).toString(8),
+  };
+  return { code: 0, stdout: '', stderr: '', state: 'ERROR' };
+};
+(async () => {
+  await runTurn({ config, customer: acme, thread: null, message: 'My printer will not print.', lookups: { log: [] }, guides: [], attachments: [], attachmentsRoot: att }, { runClaude, lookupClaimProblems: () => [] });
+  out('B6/B7 acme session view', seen);
+  out('B7 acme folder mode after the session', (fs.statSync(path.join(att, 'acme')).mode & 0o777).toString(8));
+  // B5: a temp folder whose path the rule builder refuses
+  const odd = path.join(base, 'tmp (1)'); fs.mkdirSync(odd);
+  const { execFileSync } = require('node:child_process');
+  let res;
+  try { res = execFileSync(process.execPath, ['-e', `try{require(${JSON.stringify(path.join(REPO, 'scripts/eval/judged/backends.js'))}).readDenyRules();console.log('built')}catch(e){console.log('threw: '+e.message.slice(0,80))}`], { env: { ...process.env, TMPDIR: odd }, encoding: 'utf8' }); } catch (e) { res = String(e); }
+  out('B5 TMPDIR with "(": readDenyRules', res.trim());
+})().catch((e) => { console.error('probe error', e); process.exit(1); });

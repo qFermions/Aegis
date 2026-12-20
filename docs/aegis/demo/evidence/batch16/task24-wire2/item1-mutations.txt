@@ -1,0 +1,11 @@
+Item 1 mutations: each line is one wrong implementation in src/session.js, then src/session.test.js run.
+caught: ask-aegis.js's REPLY_REQUEST kept beside the contract's request (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.682166ms)
+caught: the contract's request put in a data block (ℹ fail 2)
+    ✖ failing tests:
+    ✖ the second message continues the thread: the first is in the prompt as data, with its author kind (1.073667ms)
+    ✖ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.530875ms)
+caught: the batch 15 line that calls the rest of the answer the IT note kept (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.731792ms)

@@ -1,0 +1,28 @@
+$ node --test scripts/eval/judged/paths.test.js scripts/lint/rules-register.test.js
+(at a8ab2130 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ a case file inside the repository is refused, by its given path and by a relative path (0.770833ms)
+✔ a symlink outside the repository that points into it is refused (0.592958ms)
+✔ a copy outside the repository is accepted; a missing file is refused (0.61725ms)
+✔ results: outside allowed, ignored allowed, not-ignored refused, ignored-but-tracked refused, the root refused (68.795875ms)
+✔ results: a symlink outside the repository that points into a tracked folder is refused (28.395625ms)
+✔ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (0.132542ms)
+✔ the default results directory is under .aegis-state/evals and is ignored in this repository (23.095542ms)
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (15.577292ms)
+✔ task 7: every id is unique (6.578125ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (7.051583ms)
+✔ task 7: every row names a line that exists and holds its quoted key words (18.280375ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (7.449333ms)
+✔ task 7: every numbered answer-format section has a row (7.053833ms)
+✔ task 7: the register holds no long dash (6.415458ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (531.137458ms)
+✔ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (273.951ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (0.251666ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 904.697458
+exit 0

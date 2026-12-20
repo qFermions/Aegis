@@ -1,7 +1,8 @@
 'use strict';
 // post.js: posts one draft (batch 15, apps/slack/DESIGN.md). The reply to the asker goes in the asker's thread and the IT
 // note to the customer's IT channel. Refused, with nothing posted: a draft that is not approved, unless auto is true and
-// the owner's charter allows auto-posting and the draft has no problems; a draft of another customer or for a channel that
+// the owner's charter allows auto-posting in this customer's workspace (its teamId) and the draft has no problems; a draft
+// of another customer or for a channel that
 // is not one of the customer's help channels; a draft with no reply. poster.postMessage({ channel, thread_ts, text }) is
 // Slack's chat.postMessage (a fake in tests). Aegis advises; this posts text a person approved, and changes nothing else.
 
@@ -24,7 +25,7 @@ async function postDraft(draft, poster, customer, { auto = false, repoRoot = REP
   const unapproved = draft.status !== 'approved';
   if (unapproved) {
     if (auto !== true || draft.status !== 'draft') refuse(`the draft is ${draft.status}, not approved`);
-    requireAutoPostAllowed(repoRoot);
+    requireAutoPostAllowed(repoRoot, customer.teamId);
     if ((draft.problems || []).length) refuse('the draft has problems a person must read first');
   }
   if (String(draft.askerReply || '').trim() === '') refuse('the draft has no reply to the asker');

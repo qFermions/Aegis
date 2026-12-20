@@ -1,0 +1,30 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K6' apps/slack/src/contract.test.js   (red: the test before the fix)
+✖ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (757.722ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1038.081416
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:476:1
+✖ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (757.722ms)
+  AssertionError [ERR_ASSERTION]: I had a look in Fleet for your laptop.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:480:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

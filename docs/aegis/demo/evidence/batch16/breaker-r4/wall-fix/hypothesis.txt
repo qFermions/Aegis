@@ -1,0 +1,37 @@
+Batch 16, breaker round 4, wall fixes (F1, F2(i), F3): hypothesis and what verified means, written before the first edit,
+at b4820277 on wip/b16-r4-wall, after the baseline (baseline.txt: suites 902 of 902, e2e 29 of 29). Not rewritten afterward.
+
+Hypothesis (what I expect each fix to be):
+- F1 (scripts/eval/judged/backends.js, readDenyRules): one pass after every rule is built and before the NFC/NFD pass.
+  For each pair of a link and its real folder (/tmp and /private/tmp, /var and /private/var, /etc and /private/etc, and
+  os.tmpdir() and systemTempDir() when either is a link), every rule whose path starts with one spelling is written under
+  the other too, both ways: the swap shapeDirForms makes for the shape folders, applied to every rule (customers' folders
+  and files, attachments, the repository's own denied patterns, as given and as resolved). On darwin, every entry of
+  /Volumes whose real path is / is denied whole (the entry and /**), found by fs.realpathSync, never by its name. The
+  volumes folder is a fifth parameter (default /Volumes) so a test can give a simulated one with a link named otherwise.
+  The pinned deny-list test gains the /Volumes rules under its darwin gate (a listed deviation: it expects more rules).
+- F2(i): formsDiffer becomes "the path is not already in both NFC and NFD" (p !== NFC(p) || p !== NFD(p)). Its two
+  callers (absoluteReadRule, the rule builder; config.js, the load check after W3's) refuse the canonical singletons
+  (Ohm, Kelvin and Angstrom signs, U+037E, U+0387, U+1FEF, CJK compatibility ideographs) naming the path. The old check
+  is a subset, so nothing refused today passes. F2(ii) (plain K, ; and ` opening under a singleton) is not touched.
+- F3: loadConfig records each customer's directoryId and devicesId (device and inode) beside guidesId, and gives every
+  customer two sets: the identities of every customer's directory, devices and config file (pages to skip), and of the
+  other customers' guides and company folders and the state folder (folders to refuse). identity.js reads the directory
+  file only after an lstat (a link is refused), through a descriptor opened without following a link, and refuses it on
+  fstat when it has more than one name or is not the recorded identity; runLookups lets that refusal out, so app.js's
+  attempt() records it in the draft's problems as it records W4's, and the turn goes on with no identity. The devices file
+  is read once at load (company.js keeps it in memory), so a lookup never reads it again; its identity serves the skip.
+  guides.js refuses a walked folder whose identity is in the refused set (naming the customer) and skips a page whose
+  identity is in the skip set.
+
+What verified means for this task:
+- per finding, a new test that fails on b4820277 for the breaker's cases (saved red), passes after the fix (saved green),
+  and fails again under at least one named wrong implementation (saved, file restored from git, git diff --quiet);
+- the breaker's probes p1 to p5 rerun from copies with only the repository root changed, each attempt denied or refused;
+- the honest controls still pass: two customers side by side, the demo company with its state folder outside the
+  repository, a guides folder through a plain link, paths given as /private/tmp and as /tmp, a page added to a
+  customer's own guides after load; the full suites (902 at baseline, plus the new tests) and the e2e 29 of 29.
+
+What would prove this wrong: a /Volumes entry other than the boot volume denied (an honest folder on another volume
+refused); a Greek Omega, sharp s or CJK name refused; an in-place edit of directory.json refused at lookup; a turn whose
+lookup is refused that still carries the other customer's person into the prompt or the draft.

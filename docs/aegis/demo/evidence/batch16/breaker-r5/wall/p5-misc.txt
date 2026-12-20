@@ -1,0 +1,3 @@
+5.1 B directory replaced by a FIFO after load: the lookup BLOCKED (no refusal, child killed after 4 s)
+5.2 denied  <fx>/attach/acme/turn-Ab12Cd/1-screen.png
+5.2 READABLE <fx>/attach/bravo/turn-Ab12Cd/1-screen.png

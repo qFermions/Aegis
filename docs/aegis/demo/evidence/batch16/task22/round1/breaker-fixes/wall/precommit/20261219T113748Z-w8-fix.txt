@@ -1,0 +1,7 @@
+staged for commit "w8-fix" on wip/b16-fr1-wallfix at parent 5acd101c:
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/w8-green.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,483 @@
+✔ the SUT and judge command lines match the spec; --web moves the web tools to the allowed set (144.527542ms)
+✔ both sessions load only the repository's own settings, also when resumed, on the web, or with a judge model (batch 6, task 9) (62.453875ms)
+✔ the tool server is on by default for the system under test, never for the judge, and off leaves the old argv (batch 12) (645.165125ms)
+✔ batch 12d: sutArgs hands the server the typed file, and the prompt hook only when asked; off and the judge get neither (63.924208ms)
+✔ batch 12d: runSut writes the person's words to the typed file before the first turn, and the follow-up before the second (532.551542ms)
+✔ batch 12d: runSut starts each case with an empty audit file, and a typed file that cannot be written does not stop the run (642.786125ms)
+✔ batch 12d: toolServerRecord counts allowed, refused and other calls from the audit file and lists each refused call (0.719833ms)
+✔ the exclusions cover the judge's temporary folder too, and never the repository's own CLAUDE.md (batch 6, code review 1 finding 7) (12.7595ms)
+✔ under a stale TMPDIR the exclusions cover the system temporary folder the judge falls back to (0.417875ms)
+✔ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.237542ms)
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (25.564042ms)
+✔ sutArgs takes no persistence only when asked, and the judge never persists (batch 7, task 5) (37.100791ms)
+✔ the prompt is the ticket, plus the evidence after the pasted-evidence header (0.122667ms)
+✔ the scrub list is every NAME= of .env.example plus the secret suffixes (0.343666ms)
+✔ the child runs from the repository root with a scrubbed environment (names only are checked) (184.735667ms)
+✔ a case with a follow_up resumes the first turn's session and records both answers, turns, cost and model (311.014166ms)
+✔ a slow child is stopped at the timeout: state TIMEOUT, and SIGKILL follows a child that ignores SIGTERM (823.02ms)
+✔ output that is not stream-json, an error result, or a missing executable is ERROR (84.732375ms)
+✔ parseStream takes the result text, else the last assistant text, and counts invalid lines (0.139041ms)
+✔ batch 12: summarizeTurn records the tools and MCP servers the init event listed (0.131834ms)
+✖ the case folder joins the deny list in its given and resolved forms, after the pinned rules (17.908625ms)
+✔ caseFolders gives the folders to deny, and refuses a folder that holds the repository (1.833ms)
+✔ the dry run still exits 4 and its command preview lists the case folder rule, through main and the real CLI (148.592417ms)
+✔ every system-under-test turn of a run denies the case folder, the follow-up included (1967.863291ms)
+✔ a case file in a folder that holds the repository is refused (exit 1) before anything is read or started (1.186459ms)
+✔ the stream gives one record per tool call: Read, Grep, Glob, Agent, a subagent call, a refused read, a long pattern (0.380458ms)
+✔ outsideReads names each path read outside the repository, in its given or its real form (1.336334ms)
+✔ code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not (1.875916ms)
+✔ code review r2: a read through a dotless-i twin that is a link into the repository is flagged (0.73425ms)
+✔ caseVerdict: reads inside the repository leave the verdict; a read outside makes it INCONCLUSIVE and names the path (0.280125ms)
+✔ the Fix card word count: per case by the desk's counter, null with no card, and min, median and max in the summary (1.083084ms)
+✔ a run records the tool calls, the outside reads and the card words in results.json and report.md (4313.355791ms)
+✔ report.md lists each case's Fix card word count in its Cases table, and "none" for an answer with no card (0.177667ms)
+✔ the deny rules name .git itself and everything under it (15.307666ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (56.611625ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (4.480125ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (11.624125ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (5.669833ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (7.685416ms)
+✔ breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved (19.775375ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (263.429792ms)
+✔ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (58.891916ms)
+✔ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (8.931083ms)
+✔ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (4.412875ms)
+✔ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (12.123583ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.846ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (54.669542ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (54.226708ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (16.977875ms)
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (26.374083ms)
+✖ no deny rule, with the links of its folder followed, holds the knowledge, the runbooks or the docs a session searches (28.529ms)
+✔ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (402.045458ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 48
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6508.1375
+
+✖ failing tests:
+
+test at scripts/eval/judged/backends.test.js:310:1
+✖ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (25.564042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+  ...
+      'Read(//.vol/**)',
+  +   'Read(//Volumes/Macintosh HD)',
+  +   'Read(//Volumes/Macintosh HD/**)',
+      'Read(/<home>/aegis-demo-runs/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/**)',
+  -   'Read(//Volumes/Macintosh HD<tmp>*/**)',
+  -   'Read(//Volumes/Macintosh HD/tmp/aegis-shape-*/**)',
+  -   'Read(//Volumes/Macintosh HD/proc)',
+  -   'Read(//Volumes/Macintosh HD/proc/**)',
+  -   'Read(//Volumes/Macintosh HD/System/Volumes/Data)',
+  -   'Read(//Volumes/Macintosh HD/System/Volumes/Data/**)',
+  -   'Read(//Volumes/Macintosh HD/.nofollow)',
+  -   'Read(//Volumes/Macintosh HD/.nofollow/**)',
+  -   'Read(//Volumes/Macintosh HD/.resolve)',
+  -   'Read(//Volumes/Macintosh HD/.resolve/**)',
+  -   'Read(//Volumes/Macintosh HD/.vol)',
+  -   'Read(//Volumes/Macintosh HD/.vol/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/aegis-demo-runs/**)'
+    ]
+  
+      at assertPinned (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/backends.test.js:390:12)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/backends.test.js:394:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss/**)', 'Read(/<home>/Code/Aegis/.git)', 'Read(/<home>/Code/Aegis/.git/**)', 'Read(/<tmp>*/**)', 'Read(//tmp/aegis-shape-*/**)', 'Read(//proc)', 'Read(//proc/**)', 'Read(//System/Volumes/Data)', 'Read(//System/Volumes/Data/**)', 'Read(//.nofollow)', 'Read(//.nofollow/**)', 'Read(//.resolve)', 'Read(//.resolve/**)', 'Read(//.vol)', 'Read(//.vol/**)', 'Read(//Volumes/Macintosh HD)', 'Read(//Volumes/Macintosh HD/**)', 'Read(/<home>/aegis-demo-runs/**)' ],
+    expected: [ 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss)', 'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss/**)', 'Read(/<home>/Code/Aegis/.git)', 'Read(/<home>/Code/Aegis/.git/**)', 'Read(/<tmp>*/**)', 'Read(//tmp/aegis-shape-*/**)', 'Read(//proc)', 'Read(//proc/**)', 'Read(//System/Volumes/Data)', 'Read(//System/Volumes/Data/**)', 'Read(//.nofollow)', 'Read(//.nofollow/**)', 'Read(//.resolve)', 'Read(//.resolve/**)', 'Read(//.vol)', 'Read(//.vol/**)', 'Read(/<home>/aegis-demo-runs/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss/**)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git)', 'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/**)', 'Read(//Volumes/Macintosh HD<tmp>*/**)', 'Read(//Volumes/Macintosh HD/tmp/aegis-shape-*/**)', 'Read(//Volumes/Macintosh HD/proc)', 'Read(//Volumes/Macintosh HD/proc/**)', 'Read(//Volumes/Macintosh HD/System/Volumes/Data)', 'Read(//Volumes/Macintosh HD/System/Volumes/Data/**)', 'Read(//Volumes/Macintosh HD/.nofollow)', 'Read(//Volumes/Macintosh HD/.nofollow/**)', 'Read(//Volumes/Macintosh HD/.resolve)', 'Read(//Volumes/Macintosh HD/.resolve/**)', 'Read(//Volumes/Macintosh HD/.vol)', 'Read(//Volumes/Macintosh HD/.vol/**)', 'Read(//Volumes/Macintosh HD<home>/aegis-demo-runs/**)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/exam-wall.test.js:68:1
+✖ the case folder joins the deny list in its given and resolved forms, after the pinned rules (17.908625ms)
+  AssertionError [ERR_ASSERTION]: the pinned rules, then each under the boot volume
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+  ...
+      'Read(//Volumes/Macintosh HD)',
+  +   'Read(//Volumes/Macintosh HD/**)',
+      'Read(/<home>/aegis-demo-runs/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/worktrees/b16-boss/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.git/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/progress.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/checks.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/review/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/aegis/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/explainers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/scripts/demo/customers/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/scripts/demo/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/scripts/eval/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/aegis/**/evidence/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.aegis-state/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/aegis/**/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/baseline/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-head)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-head/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-r2fix)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-r3wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-runs)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b13-runs/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-boss)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-boss/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-cr1)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-hookfix)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-keyword)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-lane)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-lane/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-replay)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-replay/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-rules)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-rules/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runner)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runner/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-today)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-adapters)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-boss)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-boss/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-core)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-core/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-cr1)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-fix1)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-fix2)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r2-wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r3-claims)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b15-r3-claims/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-base)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-base/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-claims)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-claims/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-outbox)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-outbox/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br1-wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br2-names)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br2-names/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br2-wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br3-claims)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-br3-claims/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-break)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-break/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-charter)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-charter/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-contract)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-contract/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-launch)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-launch/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r2-fold)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r3-names)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r3-names/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r3-wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r4-outbox)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r4-outbox/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r4-wall)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-rule)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-rule/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-runner)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-runner/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-runs)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-runs/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-threads)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-threads/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-wire)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-wire/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/report.md)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/report.md/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/results.json)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/results.json/**)',
+  -   'Read(//Volumes/Macintosh HD<home>/Code/Aegis/docs/aegis/batch12/lanes/**)',
+  -   'Read(//Volumes/Macintosh HD<tmp>*/**)',
+  -   'Read(//Volumes/Macintosh HD/tmp/aegis-shape-*/**)',
+  -   'Read(//Volumes/Macintosh HD/proc)',
+  -   'Read(//Volumes/Macintosh HD/proc/**)',
+  -   'Read(//Volumes/Macintosh HD/System/Volumes/Data)',
+  -   'Read(//Volumes/Macintosh HD/System/Volumes/Data/**)',
+  -   'Read(//Volumes/Macintosh HD/.nofollow)',
+  -   'Read(//Volumes/Macintosh HD/.nofollow/**)',
+  -   'Read(//Volumes/Macintosh HD/.resolve)',
+  -   'Read(//Volumes/Macintosh HD/.resolve/**)',
+  -   'Read(//Volumes/Macintosh HD/.vol)',
+  -   'Read(//Volumes/Macintosh HD/.vol/**)',
+  -   'Read(//Volumes/Macintosh HD/Volumes/Macintosh HD)',
+  -   'Read(//Volumes/Macintosh HD<home>/aegis-demo-runs/**)'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/exam-wall.test.js:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',                         'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)',                  'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)',                     'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)',           'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)',           'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)',                'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)',
+      'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss)',                                        'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss/**)',
+      'Read(/<home>/Code/Aegis/.git)',                                                           'Read(/<home>/Code/Aegis/.git/**)',
+      'Read(/<home>/Code/Aegis/progress.md)',                                                    'Read(/<home>/Code/Aegis/checks.md)',
+      'Read(/<home>/Code/Aegis/docs/review/**)',                                                 'Read(/<home>/Code/Aegis/docs/aegis/demo/**)',
+      'Read(/<home>/Code/Aegis/docs/explainers/**)',                                             'Read(/<home>/Code/Aegis/scripts/demo/customers/**)',
+      'Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)',                            'Read(/<home>/Code/Aegis/scripts/demo/**)',
+      'Read(/<home>/Code/Aegis/scripts/eval/**)',                                                'Read(/<home>/Code/Aegis/docs/evidence/**)',
+      'Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)',                                      'Read(/<home>/Code/Aegis/.aegis-state/**)',
+      'Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)',                                      'Read(/<home>/Code/Aegis/docs/baseline/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)',                       'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)',                              'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)',                                    'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)',                                      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)',                                    'Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)',                             'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)',                               'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)',                                 'Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)',                                      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims/**)',
+      ... 62 more items
+    ],
+    expected: [
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md)',                         'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/checks.md)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/review/**)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/demo/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/explainers/**)',                  'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/customers/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl)', 'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/demo/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/**)',                     'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/evidence/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/evidence/**)',           'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.aegis-state/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/**/baseline/**)',           'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/baseline/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.claude/worktrees/**)',                'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/docs/aegis/batch12/lanes/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/**)',
+      'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss)',                                        'Read(/<home>/Code/Aegis/.git/worktrees/b16-boss/**)',
+      'Read(/<home>/Code/Aegis/.git)',                                                           'Read(/<home>/Code/Aegis/.git/**)',
+      'Read(/<home>/Code/Aegis/progress.md)',                                                    'Read(/<home>/Code/Aegis/checks.md)',
+      'Read(/<home>/Code/Aegis/docs/review/**)',                                                 'Read(/<home>/Code/Aegis/docs/aegis/demo/**)',
+      'Read(/<home>/Code/Aegis/docs/explainers/**)',                                             'Read(/<home>/Code/Aegis/scripts/demo/customers/**)',
+      'Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)',                            'Read(/<home>/Code/Aegis/scripts/demo/**)',
+      'Read(/<home>/Code/Aegis/scripts/eval/**)',                                                'Read(/<home>/Code/Aegis/docs/evidence/**)',
+      'Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)',                                      'Read(/<home>/Code/Aegis/.aegis-state/**)',
+      'Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)',                                      'Read(/<home>/Code/Aegis/docs/baseline/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)',                       'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)',                              'Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)',                      'Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)',                                    'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)',                                      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)',                                    'Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)',                                   'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)',                             'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)',                               'Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)',                                 'Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)',                                      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)',                                     'Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)',                                  'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall/**)',
+      'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims)',                                'Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims/**)',
+      ... 222 more items
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:393:1
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (26.374083ms)
+  AssertionError [ERR_ASSERTION]: readable under another spelling
+  + actual - expected
+  
+  + [
+  +   'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md',
+  +   'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl',
+  +   'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/HEAD'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/git-wall.test.js:440:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/progress.md', 'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/dev-cases.jsonl', 'boot volume: /Volumes/Macintosh HD<home>/Code/Aegis/.claude/worktrees/b16-boss/.git/HEAD' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:450:1
+✖ no deny rule, with the links of its folder followed, holds the knowledge, the runbooks or the docs a session searches (28.529ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'Read(//Volumes/Macintosh HD)',
+  +   'Read(//Volumes/Macintosh HD/**)',
+  +   'Read(/<tmp> Disk)',
+  +   'Read(/<tmp> Disk/**)',
+  +   'Read(//tmp/git-wall-blind-8tltz2/Volumes/Boot Disk)',
+  +   'Read(//tmp/git-wall-blind-8tltz2/Volumes/Boot Disk/**)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-boss/scripts/eval/judged/git-wall.test.js:468:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Read(//Volumes/Macintosh HD)', 'Read(//Volumes/Macintosh HD/**)', 'Read(/<tmp> Disk)', 'Read(/<tmp> Disk/**)', 'Read(//tmp/git-wall-blind-8tltz2/Volumes/Boot Disk)', 'Read(//tmp/git-wall-blind-8tltz2/Volumes/Boot Disk/**)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,7 @@
+staged for commit "w10-red" on wip/b16-fr1-wallfix at parent 99e836e6:
+M	apps/slack/src/config.test.js
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/w10-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,26 @@
+staged for commit "merge-wall5" on wip/b16-boss at parent c849691a:
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/precommit/20261214T112709Z-hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/precommit/20261214T112727Z-r5-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/precommit/20261214T112747Z-r5-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/precommit/20261214T112827Z-r5-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/precommit/20261214T120153Z-r5-final.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/quiz-answers.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/quiz.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-folder-not-file.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-identity-at-first-search.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/r5-wrong-skip-by-name.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/suites-rerun-three.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/suites-rerun-two.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/suites-run2.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/suites-run3.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

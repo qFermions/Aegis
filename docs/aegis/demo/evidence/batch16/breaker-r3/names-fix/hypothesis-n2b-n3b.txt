@@ -1,0 +1,16 @@
+Hypothesis for the follow-up (N2b, N3b), written before its first edit (branch wip/b16-r3-names at e264a8bf). Not rewritten afterward.
+The baseline for this follow-up is suites.txt at e264a8bf: 639 of 639 unit tests, e2e 29 of 29; nothing has changed since.
+
+What I expect each fix to be (both in nameProblem() and fold() in apps/slack/src/outbox.js, so the outbox, review, the
+review page and the charter all get them, as N1 to N3 did):
+- N2b: fold() collapses every run of white space and space separators ([\s\p{Zs}]+) to one space after NFKC and before
+  the trim, so "a  person (review post)" or a label with U+1680 or two no-break spaces inside reads as the label. NFKC
+  already maps the no-break space and most other space separators to U+0020 (a single U+00A0 inside a label is refused
+  today), so the runs are the real gap, and U+1680 is the one space separator NFKC leaves as it is. A real name with a
+  no-break space or a double space is not a label and still passes; the name is stored as typed (trimmed), not collapsed.
+- N3b: the refused set gains U+206A to U+206F and U+FFF9 to U+FFFB. The refusal message stays the same (they are format
+  controls); the zero-width joiner and non-joiner are still not in the set.
+
+What "verified" means: per finding a red run saved failing and committed with its tests alone, then the fix with its
+green run committed alone; for each new test one wrong implementation applied, run (that test failing), restored from
+git and checked with git diff --quiet; the suites and e2e rerun at the end and saved: 639 plus the new tests, 29 of 29.

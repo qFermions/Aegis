@@ -1,0 +1,9 @@
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (36.442792ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1882.288583

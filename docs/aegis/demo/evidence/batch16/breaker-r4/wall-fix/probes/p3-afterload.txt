@@ -1,0 +1,11 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p3-afterload.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p3-afterload.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+3.1 before: bravo search vpn: []
+3.1 after A/guides renamed to B/guides/moved-in: bravo search vpn: refused: the guides folder of bravo holds another customer's guides folder, moved in after load; restart the app to check it again | fresh load: refused: customers[0]: guides/ is missing or not a folder
+3.2 after A/directory.json renamed to B/guides/people.txt: bravo search ash: [] | fresh load: refused: customers[0]: directory.json: cannot be read (ENOENT)
+3.3 before: bravo lookup U0ACME01: null
+3.3 after B/directory.json became a link to A/directory.json: bravo lookup U0ACME01: error: the directory file of bravo is a link; restart the app to check it again | fresh load: refused: two customers have the same directory file: <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/fx3c-vmrp3v/acme/directory.json
+3.4 after B/directory.json became a hard link to A/directory.json: bravo lookup U0ACME01: error: the directory file of bravo has more than one name (a hard link); restart the app to check it again | fresh load: refused: two customers have the same directory file (one file under two names): <fx>/bravo/directory.json
+3.5 control, after B company folder became a link to A: bravo search vpn: refused: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again | bravo lookup U0ACME01: error: the directory file of bravo is not the file loaded with the config (replaced or moved after load); restart the app to check it again
+3.6 after B/guides became a link to the boot volume spelling of A/guides: bravo search vpn: refused: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again
+exit 0

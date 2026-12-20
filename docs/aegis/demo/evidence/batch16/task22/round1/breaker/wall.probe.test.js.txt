@@ -1,0 +1,105 @@
+'use strict';
+// Area 4, the wall's rules after 70b76e9e. Simulated checkouts and a simulated volumes folder only. A red test is a break.
+const h = require('./helpers.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { readDenyRules } = h.backends;
+const mac = { skip: process.platform === 'darwin' ? false : 'the boot volume\'s link is the Mac\'s' };
+const rule = (p) => `Read(/${p})`;
+// a simulated volumes folder holding one link to /
+const volumes = (name, to = '/') => { const v = path.join(h.tmp(), 'Volumes'); fs.mkdirSync(v); fs.symlinkSync(to, path.join(v, name)); return v; };
+// a simulated main checkout with a linked worktree in .claude/worktrees
+function checkout() {
+  const main = path.join(h.tmp(), 'main');
+  const x = path.join(main, '.claude', 'worktrees', 'x');
+  const gitDir = path.join(main, '.git', 'worktrees', 'x');
+  fs.mkdirSync(gitDir, { recursive: true });
+  fs.mkdirSync(path.join(x, 'knowledge'), { recursive: true });
+  fs.writeFileSync(path.join(gitDir, 'commondir'), '../..\n');
+  fs.writeFileSync(path.join(gitDir, 'gitdir'), `${path.join(x, '.git')}\n`);
+  fs.writeFileSync(path.join(x, '.git'), `gitdir: ${gitDir}\n`);
+  return { main, x };
+}
+// the rules whose folder, with its links followed, is the file's folder or holds it
+const blinding = (rules, file) => rules.filter((r) => {
+  const at = r.slice('Read(/'.length, -1).replace(/\/\*\*$/, '');
+  if (at.includes('*')) return false;
+  try { const real = fs.realpathSync(at || '/'); return file === real || file.startsWith(real === '/' ? '/' : `${real}/`); } catch { return false; }
+});
+
+test('W1 every rule has its twin under the boot volume\'s link', mac, () => {
+  const v = volumes('Boot Disk');
+  const rules = readDenyRules(null, [], h.REPO, [], v);
+  const under = `Read(/${v}/Boot Disk/`;
+  const plain = rules.filter((r) => !r.startsWith(under));
+  assert.ok(plain.length > 100);
+  assert.deepEqual(plain.filter((r) => !rules.includes(`${under}${r.slice('Read(//'.length)}`)), []);
+});
+test('W2 a boot volume named with a bracket: its rules are refused, as every other path a rule cannot hold is', mac, () => {
+  const v = volumes('Mac [1]');
+  assert.throws(() => readDenyRules(null, [], h.REPO, [], v), /a deny rule cannot hold this path/, 'rules were built that name other paths: "Mac [1]" is read as "Mac 1"');
+});
+test('W3 a boot volume named with two accented letters: every spelling the Mac opens has a rule, or it is refused', mac, () => {
+  const v = volumes('\u00e9\u00e9');
+  let rules;
+  try { rules = readDenyRules(null, [], h.REPO, [], v); } catch { return; }
+  const mixed = `Read(/${v}/\u00e9e\u0301/${path.join(h.REPO, 'progress.md').slice(1)})`;
+  assert.ok(rules.includes(mixed), 'the spelling with one letter composed and one not has no rule');
+});
+test('W4 a boot link reached through another link is found', mac, () => {
+  const v = volumes('B');
+  fs.symlinkSync(path.join(v, 'B'), path.join(v, 'A'));
+  const rules = readDenyRules(null, [], h.REPO, [], v);
+  for (const n of ['A', 'B']) assert.ok(rules.includes(rule(`${v}/${n}${path.join(h.REPO, 'progress.md')}`)), n);
+});
+test('W5 the same file through the boot link twice is named by a rule', mac, () => {
+  const v = volumes('B');
+  const rules = readDenyRules(null, [], h.REPO, [], v);
+  assert.ok(rules.includes(rule(`${v}/B${v}/B${path.join(h.REPO, 'progress.md')}`)), 'no rule names it; before 70b76e9e the rule on the whole link did');
+});
+test('W6 each entry of the volumes folder that opens / adds one copy of the rules, not a doubling of the list', mac, () => {
+  const v = volumes('A');
+  const count = () => readDenyRules(null, [], h.REPO, [], v).length;
+  const one = count();
+  const counts = [one];
+  for (const n of ['B', 'C']) { fs.symlinkSync('/', path.join(v, n)); counts.push(count()); }
+  console.log(`W6 rules with one, two and three such entries: ${counts.join(', ')}`);
+  assert.deepEqual(counts, [one, one * 1.5, one * 2]);
+});
+test('W7 from this checkout no rule, links followed, holds what a session must read', () => {
+  const rules = readDenyRules();
+  for (const p of ['knowledge', '.claude/commands', 'docs/aegis/answer-format.md', 'CLAUDE.md', 'modules/security/security-doctrine.md', 'config/demo-company']) assert.deepEqual(blinding(rules, fs.realpathSync(path.join(h.REPO, p))), [], p);
+});
+test('W8 a link in the agent worktrees folder to this worktree\'s knowledge does not deny the session its knowledge', () => {
+  const { main, x } = checkout();
+  const before = blinding(readDenyRules(null, [], x), path.join(x, 'knowledge'));
+  assert.deepEqual(before, [], 'control');
+  fs.symlinkSync(path.join(x, 'knowledge'), path.join(main, '.claude', 'worktrees', 'k'));
+  assert.deepEqual(blinding(readDenyRules(null, [], x), path.join(x, 'knowledge')), []);
+});
+test('W9 a worktree git lists that is gone, or moved and left as a link to this one, denies this one nothing', () => {
+  const { main, x } = checkout();
+  for (const [name, to] of [['gone', null], ['moved', x]]) {
+    const g = path.join(main, '.git', 'worktrees', name);
+    fs.mkdirSync(g);
+    fs.writeFileSync(path.join(g, 'gitdir'), `${path.join(main, '..', name, '.git')}\n`);
+    if (to) fs.symlinkSync(to, path.join(main, '..', name));
+  }
+  assert.deepEqual(blinding(readDenyRules(null, [], x), path.join(x, 'knowledge')), []);
+});
+test('W10 a customer whose guides folder is this repository\'s knowledge is refused at load, not found blind later', () => {
+  const { loadConfig } = h.at('apps/slack/src/config.js');
+  const root = h.tmp();
+  fs.mkdirSync(path.join(root, 'state'));
+  fs.writeFileSync(path.join(root, 'people.json'), '{}');
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(root, 'state'), customers: [{ id: 'a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(h.REPO, 'knowledge'), directory: { kind: 'fake', file: path.join(root, 'people.json') }, devices: {} }] }));
+  assert.throws(() => loadConfig(file), /guides folder/, 'loaded: every session of every customer is then denied knowledge/**');
+});
+test('W11 a worktree added after the rules were built (known shortcut, here as the control): the next session\'s rules name it', () => {
+  const { main, x } = checkout();
+  fs.mkdirSync(path.join(main, '.claude', 'worktrees', 'later'));
+  assert.ok(readDenyRules(null, [], x).includes(rule(`${path.join(main, '.claude', 'worktrees', 'later')}/**`)));
+});

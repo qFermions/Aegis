@@ -1,0 +1,17 @@
+attempt 1 firmlink: B guidesDir = A guidesDir spelled 1 firmlink: LOADED
+   B's guide search: ["vpn.md: # VPN Acme-only page: invented-acme-secret vpn steps"]
+attempt 2 /.nofollow: B guidesDir = A guidesDir spelled 2 /.nofollow: LOADED
+   B's guide search: ["vpn.md: # VPN Acme-only page: invented-acme-secret vpn steps"]
+attempt 3 /.vol: B guidesDir = A guidesDir spelled 3 /.vol: refused: the guides folder of bravo does not exist: /.vol/16777232/23510098
+attempt 4 /.resolve/1: B guidesDir = A guidesDir spelled 4 /.resolve/1: refused: the guides folder of bravo does not exist: /.resolve/1<fx>/case4/a/guides
+attempt 5 company B guides/ -> link to A guides by firmlink spelling: LOADED
+   B's guide search: ["vpn.md: # VPN Acme-only page: invented-acme-secret vpn steps"]
+attempt 6: B guidesDir = stateDir spelled by firmlink: LOADED
+   B's guide search: ["turns/0011223344556677/typed.txt: acme asker typed: my vpn invented-acme-typed"]
+attempt 7: A directory file p/people.txt; B guidesDir = p spelled by firmlink: LOADED
+   B's guide search for 'invented': [{"path":"people.txt","excerpt":"{\"U0ACME1\":{\"account\":\"invented.person@[@Aegion_DOMAIN]\",\"display\":\"Invented\",\"deviceSerials\":[\"INV0001\"]}}"}]
+attempt 7 control: same, B guidesDir plain: refused: the directory file of acme is inside the guides folder of bravo; a guide search would quote it
+attempt 8a firmlink: B directory file = A's spelled 8a firmlink: refused: two customers have the same directory file (one file under two names): /System/Volumes/Data<fx>/case8/a/dir.json
+attempt 8b /.nofollow: B directory file = A's spelled 8b /.nofollow: refused: two customers have the same directory file (one file under two names): /.nofollow<fx>/case9/a/dir.json
+attempt 8c /.vol: B directory file = A's spelled 8c /.vol: refused: two customers have the same directory file (one file under two names): /.vol/16777232/23510194
+attempt 9: config file b/guides/config.txt, B guides by firmlink: LOADED

@@ -1,0 +1,55 @@
+staged for commit "merge-wall3" on wip/b16-boss at parent 7e043c1b:
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+M	apps/slack/src/guides.js
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/p1-config-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/p2-deny-rules-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/p2-rules-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/p3-unicode-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/p4-afterload-after-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T064308Z-baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T064509Z-w1-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T064604Z-w1-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T064629Z-w1-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T064713Z-w2-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065011Z-w2-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065044Z-w2-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065240Z-w3-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065610Z-w3-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065916Z-w3-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T065929Z-w4-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T070021Z-w4-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T070045Z-w4-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T070147Z-probes.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T070701Z-suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/precommit/20261214T070715Z-quiz.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/quiz-answers.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/quiz.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w1-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w1-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w1-wrong-given-path-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w1-wrong-no-walk-up.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-wrong-one-slash.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-wrong-two-spellings-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w3-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w3-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w3-wrong-given-path-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w3-wrong-not-nfc-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w4-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w4-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w4-wrong-real-path.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w4-wrong-recorded-at-first-search.txt
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

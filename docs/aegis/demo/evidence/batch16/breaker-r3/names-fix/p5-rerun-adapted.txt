@@ -1,0 +1,17 @@
+p5 rerun, adapted only so it runs past the direct outbox.approve that now throws: the same copy as p5-rerun-as-written.txt with the change below, run at a5c8116e, node v24.21.0, TMPDIR=/private/tmp
+--- the adaptation ---
+16c16
+<   outbox.approve(d.id, by);
+---
+>   let ok = 'ok'; try { outbox.approve(d.id, by); } catch (e) { ok = `refused (adapted: ${e.message})`; }
+19c19
+<   console.log(`name [${JSON.stringify(by)}] approved: ok`);
+---
+>   console.log(`name [${JSON.stringify(by)}] approved: ${ok}`);
+--- output ---
+name ["x\u001b[2K\r2026-12-14T00:00:00.000Z owner"] approved: refused (adapted: say who you are with --by <name>: a name holds no control character, line break or bidirectional control)
+review show bytes of the history (JSON-escaped here): "2026-12-14T06:51:18.663Z aegis drafted\n"
+raw ESC (0x1b) written to stdout: false; raw CR written: false
+a terminal draws that line as: "2026-12-14T00:00:00.000Z owner approved" (ESC[2K erases the line so far, CR returns to its start)
+exit 0
+The last line of the p5 output is a fixed sentence the probe prints whatever happened; the measured lines are the two before it (no raw ESC or CR written, the history holds only the drafted line).

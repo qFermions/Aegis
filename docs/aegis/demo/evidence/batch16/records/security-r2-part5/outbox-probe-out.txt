@@ -1,0 +1,44 @@
+approve id "../../escape": refused (OutboxError: no draft with id ../../escape)
+  files made: none
+approve id "/tmp/x": refused (OutboxError: no draft with id /tmp/x)
+  files made: none
+approve id "20261214T000000000Z-0000000a/../../y": refused (OutboxError: no draft with id 20261214T000000000Z-0000000a/../../y)
+  files made: none
+approve id "": refused (OutboxError: no draft with id )
+  files made: none
+approve while a post holds the lock: refused (OutboxError: draft 20261214T121412040Z-84bbc07a is being posted, or a post of it failed or was cut and may have reached Sla)
+status after: draft
+lockPost while a cut change holds it: refused (OutboxError: draft 20261214T121412040Z-84bbc07a is held by a person's change that was cut before it ended: look at it with )
+approve while a cut change holds it: refused (OutboxError: draft 20261214T121412040Z-84bbc07a is held by a person's change that was cut before it ended: look at it with )
+clear a cut change: ok draft
+  lock left: false
+clear while a change runs: refused (OutboxError: draft 20261214T121412040Z-84bbc07a is being changed by a person now (process 56211): try again once that chang)
+heldByChange on a cut post: ""
+approve while a cut post holds it: refused (OutboxError: draft 20261214T121412040Z-84bbc07a is being posted, or a post of it failed or was cut and may have reached Sla)
+approve, free: ok approved
+  lock left after approve: false
+who "aegis": refused (OutboxError: say who you are with --by <name>: "aegis" is the outbox's own label for a change no person made, not a person')
+who "AEGIS ": refused (OutboxError: say who you are with --by <name>: "aegis" is the outbox's own label for a change no person made, not a person')
+who "a person (review post)": refused (OutboxError: say who you are with --by <name>: "a person (review post)" is the outbox's own label for a change no person ma)
+who "auto-post (owner charter)": refused (OutboxError: say who you are with --by <name>: "auto-post (owner charter)" is the outbox's own label for a change no person)
+who "auto-post  (owner charter)": refused (OutboxError: say who you are with --by <name>: "auto-post (owner charter)" is the outbox's own label for a change no person)
+who "xxxxxx...(81)": refused (OutboxError: say who you are with --by <name>: a name is at most 80 characters, as the review page takes)
+who " xxxxx...(81)": refused (OutboxError: say who you are with --by <name>: a name is at most 80 characters, as the review page takes)
+who "Pat\" approved": ok rejected
+who "Pat\\": ok rejected
+who "Pat Example": ok rejected
+who "Pat approved": ok rejected
+history as shown: outbox|aegis  ||  person|person "Pat Example"  ||  person|person "Pat\" approved"  ||  person|person "Pat\\"  ||  person|person "Pat approved"
+legacy entry no kind, by aegis: aegis
+legacy entry no kind, by Aegis: person "Aegis"
+entry kind outbox, by a name: person "Pat"
+entry kind person, by a label: person "aegis"
+change() with no kind: refused (OutboxError: a history entry is made by a person, through who(), or by the outbox under one of its own labels)
+change() kind outbox, not a label: refused (OutboxError: a history entry is made by a person, through who(), or by the outbox under one of its own labels)
+show rows: 68
+rows wider than 79 columns: 0
+rows at column 0 not the code's own: ["2026-12-14T00:01:00.000Z person \"Pat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+rows holding a raw control or separator: 0
+History rows at column 0: ["2026-12-14T00:00:00.000Z aegis drafted","2026-12-14T00:01:00.000Z person \"Pat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+list row: ["20261214T000000000Z-0000000a  draft, post unclear  acme  C1  1 problem  ok<U+00"]
+list rows wider than 79: 0

@@ -1,0 +1,33 @@
+A0 first post fails unclear: exit 2; lock present true; {"status":"approved","postUnclear":"socket hang up","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved","a person (review post) post unclear"]}
+A1 tech-1 clear while tech-2's clear is held: exit 0 ; lock present false
+A2 tech-1's post in flight: lock present true (2026-12-14T12:14:04.704Z pid 55839)
+A3 tech-2's clear (child) ends: checked | wrote approved (exit 0); lock present false
+A4 a second post now: exit 0 
+A5 tech-1's post ends: exit 1 review: draft 20261214T121404547Z-be35c5a2 is posted, not approved
+A6 final: {"status":"posted","postUnclear":null,"reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved","a person (review post) post unclear","tech-2 cleared after a look in the thread","a person (review post) posted"]}
+A7 replies the fake Slack received in thread 1700000100.000100: 2 ["T1: your printer is not broken.","T1: your printer is not broken."]
+
+B1 clear while an edit holds the lock: exit 1 review: draft 20261214T121406327Z-9d0da0bc is being changed by a person now (process 55910): try again once that change ends
+B2 post while an edit holds the lock: exit 1 review: draft 20261214T121406327Z-9d0da0bc is being changed by a person now (process 55910): try again once that change ends
+B3 edit (child): checked | wrote draft (exit 0); final {"status":"draft","postUnclear":null,"reply":"T2: changed.","history":["aegis drafted","tech-2 edited"]}; lock present false
+
+C1 edit cut before its unlock (child): checked | cut before unlock (exit 9); lock: 2026-12-14T12:14:08.164Z pid 56105 change
+C2 post: exit 1 review: draft 20261214T121408033Z-3d00c32e is held by a person's change that was cut before it ended: look at it with review show 20261214T121408033Z-3d00c32e, then run review clear 20261214T121408033
+C2 approve: exit 1 review: draft 20261214T121408033Z-3d00c32e is held by a person's change that was cut before it ended: look at it with review show 20261214T121408033Z-3d00c32e, then run review clear 20261214T121408033
+C2 clear: exit 0 
+C2 approve: exit 0 
+C2 post: exit 0 
+C3 final {"status":"posted","postUnclear":null,"reply":"T2: changed and cut.","history":["aegis drafted","tech-1 approved","tech-2 edited","tech-1 cleared the lock of a cut change","tech-1 approved","a person (review post) posted"]}; replies ["T2: changed and cut."]
+
+D1 setTimings has read the draft (draft); another process: wrote rejected
+D2 after setTimings wrote: {"status":"draft","postUnclear":null,"reply":"T1: your printer is not broken.","history":["aegis drafted"]}
+
+E-edit1 between add and the post's lock, another process: wrote draft
+E-edit2 the fake poster received: ["C0HELPA: Your printer is not broken: its queue is stuck on one job.\n\n","C0ITA: IT note for the help thread 1700000500.000100 in <#C0HELPA> "]
+E-edit3 the draft: status posted; reply now "A person changed this reply: do not send the first one."; history ["aegis drafted","tech-1 edited","auto-post (owner charter) posted"]; lock present false
+E-edit4 the app logged: []
+
+E-reject1 between add and the post's lock, another process: wrote rejected
+E-reject2 the fake poster received: ["C0HELPA: Your printer is not broken: its queue is stuck on one job.\n\n","C0ITA: IT note for the help thread 1700000500.000100 in <#C0HELPA> "]
+E-reject3 the draft: status rejected; reply now "Your printer is not broken: its queue is stuck on one job.\n\n"; history ["aegis drafted","tech-1 rejected"]; lock present true
+E-reject4 the app logged: ["draft 20261214T121410621Z-fe8f922f may have been auto-posted (draft 20261214T121410621Z-fe8f922f is rejected, not draft or approved): look i"]

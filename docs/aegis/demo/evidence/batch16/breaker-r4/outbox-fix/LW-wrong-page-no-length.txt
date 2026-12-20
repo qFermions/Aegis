@@ -1,0 +1,124 @@
+wrong implementation LW-page-no-length: the page's nameOf without the raw 80-character check (who() checks the trimmed name)
+the test it is named in: launch.test.js "the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters"
+applied by hand on top of 61cc9df4, never committed; restored afterward
+before: sha256 efe9f8bcdc2fea6df846f6af29d6bff829d9d691273b43953ed05eb42688a800 apps/slack/src/page.js
+wrong: sha256 83a77d1fedd097c72acef09ecc7cbb9787989bb207878cd6717a38ad9cde2947 apps/slack/src/page.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/page.js b/apps/slack/src/page.js
+index 06702aa1..947e1f4c 100644
+--- a/apps/slack/src/page.js
++++ b/apps/slack/src/page.js
+@@ -214,7 +214,6 @@ function draftOf(ctx, id) {
+ function nameOf(form) {
+   const raw = String(form.get('by') || '');
+   // breaker r4 W: what the name field takes (maxlength 80), held here for a form sent without the page
+-  if (raw.length > 80) throw new Refused(400, 'A name is at most 80 characters, as the name field takes.');
+   const by = raw.trim();
+   if (!named(by)) throw new Refused(400, 'Type your name first: it goes into the draft\'s history.');
+   return by;
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/outbox.test.js apps/slack/src/launch.test.js apps/slack/src/charter.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (5.829333ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (25.713292ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (12.989ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (4.879333ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (5.909125ms)
+✔ refused: a workspace that is not one Slack team id (30.479959ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (6.240458ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (3.134792ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (20.099459ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (13.465709ms)
+✔ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (22.516708ms)
+✔ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (13.101417ms)
+✔ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (14.566292ms)
+✔ refused: decided_by that is a label spelled with a run of spaces or a space separator; allowed: a spaced name that is not one (10.601042ms)
+✔ refused: decided_by holding a deprecated format character or an interlinear annotation character; allowed: a name with a joiner (9.976292ms)
+✔ allowed: the reason marks decided_by as a typed name, a run of white space as one space (11.631708ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1760.040833ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (1239.008833ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (260.715292ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (102.681042ms)
+✔ the launcher's options, its state folder and the browser it opens (24.823875ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (324.082292ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (553.522ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (519.960542ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (530.884708ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (514.318333ms)
+✔ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (325.799458ms)
+✔ the page keeps a forged history block in a field inside that field's box; its History list holds only the real entries (156.784208ms)
+✖ the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters (340.937375ms)
+✔ add makes a draft with its first history entry; get and list read it back (13.372334ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (15.629833ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (15.331541ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (10.104459ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (8.540584ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (5.972208ms)
+✔ a real name in any script approves, and the history keeps it trimmed (45.187917ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (5.2825ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (24.682167ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (5.963209ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (23.117375ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (18.9345ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (6.469834ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (13.017208ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (3.606666ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (19.092208ms)
+✔ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (4.812334ms)
+✔ each history entry records who made it by kind: a person through who(), the outbox through its labels; change() takes no other (15.560166ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (44.114541ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (47.657958ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (53.438708ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (81.161625ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (96.403125ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (494.875334ms)
+✔ a post that fails with a bare value names that value, never undefined (8.97725ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (193.916542ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (27.667959ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (37.082417ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (65.260708ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (67.495334ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (78.6665ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (44.396125ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (32.248208ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (6.362416ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (8.727542ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (7.540458ms)
+✔ review approve names the problems on one line, with each control written visibly (9.007375ms)
+✔ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (214.557042ms)
+✔ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (402.170292ms)
+✔ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (206.803833ms)
+✔ review show marks a person's name as typed, whatever it looks like; the outbox's own entries print as they are (125.061375ms)
+✔ review show: an entry with no kind is a person's unless its name is exactly a label; a person's entry is marked even when spelled as one (7.126958ms)
+✔ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (82.574167ms)
+✔ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (169.722333ms)
+ℹ tests 73
+ℹ suites 0
+ℹ pass 72
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6908.216666
+
+✖ failing tests:
+
+test at apps/slack/src/launch.test.js:409:1
+✖ the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters (340.937375ms)
+  AssertionError [ERR_ASSERTION]: [81]
+  
+  409 !== 400
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/launch.test.js:415:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 efe9f8bcdc2fea6df846f6af29d6bff829d9d691273b43953ed05eb42688a800 apps/slack/src/page.js
+$ git diff --quiet: exit 0 (restored)

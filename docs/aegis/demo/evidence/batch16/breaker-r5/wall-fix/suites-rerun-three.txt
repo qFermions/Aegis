@@ -1,0 +1,54 @@
+$ TMPDIR=<tmp> node --test scripts/eval/judged/backends.test.js scripts/eval/judged/budget.test.js scripts/eval/judged/cli.test.js
+(at 01e991fe on wip/b16-r4-wall, the three files that failed in the third full run, rerun alone; none of them loads apps/slack, node v24.21.0)
+✔ the SUT and judge command lines match the spec; --web moves the web tools to the allowed set (127.652375ms)
+✔ both sessions load only the repository's own settings, also when resumed, on the web, or with a judge model (batch 6, task 9) (57.935625ms)
+✔ the tool server is on by default for the system under test, never for the judge, and off leaves the old argv (batch 12) (564.097208ms)
+✔ batch 12d: sutArgs hands the server the typed file, and the prompt hook only when asked; off and the judge get neither (78.244334ms)
+✔ batch 12d: runSut writes the person's words to the typed file before the first turn, and the follow-up before the second (519.971ms)
+✔ batch 12d: runSut starts each case with an empty audit file, and a typed file that cannot be written does not stop the run (1139.270542ms)
+✔ batch 12d: toolServerRecord counts allowed, refused and other calls from the audit file and lists each refused call (1.41825ms)
+✔ the exclusions cover the judge's temporary folder too, and never the repository's own CLAUDE.md (batch 6, code review 1 finding 7) (24.964125ms)
+✔ under a stale TMPDIR the exclusions cover the system temporary folder the judge falls back to (1.284958ms)
+✔ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.624916ms)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (282.964416ms)
+✔ sutArgs takes no persistence only when asked, and the judge never persists (batch 7, task 5) (106.46125ms)
+✔ the prompt is the ticket, plus the evidence after the pasted-evidence header (0.121625ms)
+✔ the scrub list is every NAME= of .env.example plus the secret suffixes (0.354417ms)
+✔ the child runs from the repository root with a scrubbed environment (names only are checked) (347.494875ms)
+✔ a case with a follow_up resumes the first turn's session and records both answers, turns, cost and model (688.776125ms)
+✔ a slow child is stopped at the timeout: state TIMEOUT, and SIGKILL follows a child that ignores SIGTERM (900.61275ms)
+✔ output that is not stream-json, an error result, or a missing executable is ERROR (248.051875ms)
+✔ parseStream takes the result text, else the last assistant text, and counts invalid lines (0.276875ms)
+✔ batch 12: summarizeTurn records the tools and MCP servers the init event listed (0.175875ms)
+✔ --budget-usd stops before the case that could pass the limit, and records the rest as not run (415.921083ms)
+✔ before any case has reported a cost, one more case is taken to cost 1.00 US dollar; a larger limit runs them all (2755.561958ms)
+✔ --budget-usd takes a positive amount; without the flag the results carry no limit (4077.18125ms)
+✔ code review 1: a session that stops with no cost reported stops the run under a limit; the rest are not run (3063.255167ms)
+✔ code review 2: a judge attempt that timed out with no cost stops the run under a limit, even when the retry reports a cost (1802.308083ms)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (51.41275ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (269.4035ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (2820.386542ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (3918.2575ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (3119.875459ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (323.04975ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (15.47175ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (2224.611333ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (16467.22925ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (173.451459ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (406.121583ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (428.84625ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (238.673333ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (433.892334ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.98525ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30941.731125
+exit 0
+
+load before:  4:01  up 2 days, 17:35, 1 user, load averages: 13.50 18.63 16.19
+load after:  4:01  up 2 days, 17:35, 1 user, load averages: 11.04 17.61 15.91

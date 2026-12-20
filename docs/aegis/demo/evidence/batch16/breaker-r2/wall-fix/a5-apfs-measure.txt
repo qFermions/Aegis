@@ -1,0 +1,14 @@
+$ node <tmp>/claude-501/s/278534382880/scratchpad/apfs-measure.js
+(at ba50a336 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+platform darwin; name pair: APFS one name? / NFC then lowercase equal? / the A5 fold equal?
+caf\u00e9 | cafe\u0301: true / true / true
+stra\u00dfe | STRASSE: true / false / true
+\ufb01nance | finance: true / false / true
+\u017fx | sx: true / false / true
+\u1e9ex | ssx: true / false / true
+\u03aa\u0301x | \u0390x: true / false / true
+\u212ax | kx: true / true / true
+\u0130x | i\u0307x: true / true / true
+\u0131x | ix: false / false / true
+a | b: false / false / false
+exit 0

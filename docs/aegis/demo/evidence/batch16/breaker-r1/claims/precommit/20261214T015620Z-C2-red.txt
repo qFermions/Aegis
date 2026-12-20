@@ -1,0 +1,8 @@
+staged for commit "C2-red" on wip/b16-br1-claims at parent 4c7cc12b:
+M	apps/slack/src/contract.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C1-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C2-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

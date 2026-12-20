@@ -1,0 +1,85 @@
+## wrong implementation (a) the "so" clause freed only with a no-word in it (no un- or non- state)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11' apps/slack/src/contract.test.js
+✔ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (1281.456166ms)
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (9.902083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2055.020375
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:607:1
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (9.902083ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your Mac, so it is unmanaged.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is unmanaged."'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is unmanaged."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+## wrong implementation (b) the "so" clause held whatever it says (the rule taken out)
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11' apps/slack/src/contract.test.js
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (1308.788833ms)
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (49.36175ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2222.963125
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (1308.788833ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your Mac, so it is not managed yet.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is not managed yet."'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is not managed yet."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/contract.test.js:607:1
+✖ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (49.36175ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your Mac, so it is unmanaged.
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is unmanaged."'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "Jamf has no record of your Mac, so it is unmanaged."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+restored: cmp-identical to the fixed copy

@@ -1,0 +1,5 @@
+$ node <tmp>/claude-501/s/278534382880/scratchpad/probes/probe4.js <home>/Code/Aegis/.claude/worktrees/b16-br2-wall
+(at b18ecf92 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+W1b missing file: worktree / main twin denied: [true,true]
+W1c company outside the worktree: denied as given: true ; no stray main rule: true
+exit 0

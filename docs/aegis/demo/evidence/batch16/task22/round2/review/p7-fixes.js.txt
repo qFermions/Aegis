@@ -1,0 +1,40 @@
+'use strict';
+// review probe 7: the fixes. (a) seconds after a send whose last answer the hook never saved, with the first not found in the
+// stream; (b) claims freed by finding 4's fix, against 60ac7d0a's reading; (c) pairs of answers.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), cp = require('node:child_process');
+const backends = require(ROOT + 'scripts/eval/judged/backends.js');
+const { REPO_ROOT } = require(ROOT + 'scripts/eval/judged/paths.js');
+const { runTurn } = require(ROOT + 'apps/slack/src/session.js');
+const { answerWith } = require(ROOT + 'apps/slack/src/fakes.js');
+const { replyChecks } = require(ROOT + 'apps/slack/src/contract.js');
+const now = require(ROOT + 'scripts/demo/reading-claims.js');
+const FAKE = path.join(REPO_ROOT, 'scripts/eval/judged/fixtures/fake-claude.js');
+const NOTE = ['Observed: x.', 'Likely cause: a stuck job, not confirmed.', "Smallest check: read the first job's error.", 'Fix (a person runs it): clear the stuck job. Scope: one queue. Rollback: none needed. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
+const full = (r) => answerWith(r).replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk`);
+const log = ['directory', 'jamf', 'fleet'].map((kind) => ({ kind, query: 'q', ok: true, found: true, summary: 'x' }));
+async function go(answers, noStream = false) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-review-')), stateDir = path.join(root, 'state');
+  fs.mkdirSync(stateDir); fs.mkdirSync(path.join(root, 'guides'));
+  const customer = { id: 'cust-a', guidesDir: path.join(root, 'guides'), directory: { kind: 'fake', file: path.join(root, 'p.json') }, devices: { jamf: {}, fleet: {} } };
+  fs.writeFileSync(path.join(root, 'f.json'), JSON.stringify({ sut: { answers_seq: answers } }));
+  return runTurn({ config: { stateDir, customers: [customer] }, customer, thread: null, message: 'My printer will not print.', lookups: { log }, guides: [], attachments: [] }, { runClaude: (o) => {
+    if (noStream) fs.mkdirSync(o.streamFile);
+    return backends.runChild({ command: process.execPath, prefixArgs: [FAKE, '--fake-config', path.join(root, 'f.json')], ...o }); } });
+}
+const LINE = 'My checks for you covered Jamf, Fleet and the directory.', BASE = 'Your printer queue is stuck.', END = 'A technician clears the queue next.';
+(async () => {
+  const good = full(`${BASE} ${LINE} ${END}`);
+  const card = good.replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const a = await go([card, good], true);
+  console.log('(a) stream never written, card fault, then right:', JSON.stringify(a.sendBack));
+  const old = new module.constructor(path.join(REPO_ROOT, 'scripts/demo/old-reading-claims.js')); old.filename = path.join(REPO_ROOT, 'scripts/demo/reading-claims.js'); old.paths = [];
+  old._compile(cp.execFileSync('git', ['show', '60ac7d0a:scripts/demo/reading-claims.js'], { cwd: REPO_ROOT, encoding: 'utf8' }), old.filename);
+  for (const s of ['My check covers the DNS records.', 'This check I ran covers the DNS records.', 'This check covers the DNS records.', 'The check also includes the DNS records.', 'This lookup for you covers the certificate.', 'The check on your account today covers the DNS records.', 'The check that ran covers the web page.', 'This check now covers the documentation page.', 'The check covers Jamf, Fleet and the directory.', 'This check for you covered the DNS records.', 'The check has covered the DNS records.'])
+    console.log('(b)', JSON.stringify(s), 'before', old.exports.claimsWithoutCalls(s, []).length, 'now', now.claimsWithoutCalls(s, []).length, '| whole reply (d), nothing ran but the three:', JSON.stringify(replyChecks(`${BASE} ${LINE} ${s} ${END}`, { asked: 'x', log, kinds: ['directory', 'jamf', 'fleet'] }).d));
+  console.log('(b) jamf failed, "The check covers Jamf":', replyChecks(`I checked your account in the directory. The check covers Jamf. ${END}`, { asked: 'x', log: [log[0], { kind: 'jamf', ok: false, found: null, query: 'q', summary: 'x' }], kinds: ['directory', 'jamf'] }).d);
+  const silent = full(`${BASE} ${END} You will hear from them here.`), long = full(`${BASE} ${LINE} ${'You can keep working while you wait for that. '.repeat(20)}${END}`);
+  const pairs = { 'false done, then silent': [full(`${BASE} I have reset your password. ${LINE}`), silent], 'silent, then false done': [silent, full(`${BASE} I have reset your password. ${LINE}`)], 'long, then silent': [long, silent], 'silent, then long': [silent, long], 'two equal': [long, full(`${BASE} ${LINE} ${'You can keep reading while you wait for that. '.repeat(20)}${END}`)] };
+  for (const [n, [x, y]] of Object.entries(pairs)) { const r = await go([x, y]); console.log('(c)', n, '->', r.answer === x ? 'first' : 'later'); }
+})();

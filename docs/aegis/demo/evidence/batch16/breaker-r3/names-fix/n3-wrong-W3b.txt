@@ -1,0 +1,195 @@
+wrong implementation W3b: refusing every format character (general category Cf) with the controls, which takes in the zero-width joiner and non-joiner
+the test it is named in: outbox.test.js "a name holding a zero-width joiner or non-joiner approves, in several scripts"
+applied by hand on top of fa9801f1, never committed; restored afterward
+before: sha256 0121f15402844084ae0b187bfdc7be737c6f8bc3f95b8c131473fae24d353857 apps/slack/src/outbox.js (git HEAD blob d6a2b99b034901c9d3afd3706d4a9eedf38fccf1)
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index d6a2b99b..7231d2b5 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -33,7 +33,7 @@ const nameProblem = (v) => {
+   if (typeof v !== 'string' || !/(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.test(v)) return 'a name needs at least one letter or digit, and a modifier letter alone (such as U+02D0 or U+30FC) is not one';
+   // breaker r3 N3: a line break would print a second history line in review show, a right-to-left override shows the name
+   // reversed; the zero-width joiner and non-joiner are not in this set, as some scripts spell names with them
+-  if (/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/u.test(v)) return 'a name holds no control character, line break or bidirectional control';
++  if (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(v)) return 'a name holds no control character, line break or bidirectional control';
+   const label = LABEL_OF.get(fold(v));
+   return label ? `"${label}" is the outbox's own label for a change no person made, not a person's name` : '';
+ };
+
+--- $ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js ---
+✔ the committed charter is an open owner decision: auto-posting is refused (8.706125ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (28.558625ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (45.698083ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (4.441333ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (3.892583ms)
+✔ refused: a workspace that is not one Slack team id (89.7775ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (3.735417ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (27.547958ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (19.699583ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (45.449959ms)
+✔ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (19.656917ms)
+✔ refused: decided_by that reads as one of the outbox's own labels; allowed: a name near one (52.768209ms)
+✖ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (16.95925ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (4136.087625ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (2712.027042ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (700.586666ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (346.051666ms)
+✔ the launcher's options, its state folder and the browser it opens (52.138625ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (1025.812208ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (2322.610875ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (3102.525083ms)
+✖ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (1980.104042ms)
+✔ add makes a draft with its first history entry; get and list read it back (69.573541ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (40.718333ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (12.269375ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (95.64525ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (40.9915ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (12.709541ms)
+✔ a real name in any script approves, and the history keeps it trimmed (51.25625ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (4.698458ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (11.838959ms)
+✖ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (4.411542ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (77.308958ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (52.410167ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (40.262042ms)
+✖ a name holding a zero-width joiner or non-joiner approves, in several scripts (2.119125ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (79.772416ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (125.351208ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (122.74925ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (204.500875ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (190.972209ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (1498.359791ms)
+✔ a post that fails with a bare value names that value, never undefined (28.4505ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (272.368125ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (38.138625ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (104.436208ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (108.622334ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (91.460583ms)
+✖ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (182.36775ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 44
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17030.436667
+
+✖ failing tests:
+
+test at apps/slack/src/charter.test.js:232:1
+✖ refused: decided_by holding a control character, a line separator or a bidirectional control; allowed: a name with a joiner (16.95925ms)
+  AssertionError [ERR_ASSERTION]: "<U+0639><U+0644><U+06CC><U+200C><U+0631><U+0636><U+0627>"
+  + actual - expected
+  
+    {
+  +   allowed: false,
+  +   reason: 'owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit'
+  -   allowed: true,
+  -   reason: 'the owner allowed auto-posting (علی‌رضا, 2026-11-20)'
+    }
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/charter.test.js:240:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { allowed: false, reason: 'owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with at least one letter or digit' },
+    expected: { allowed: true, reason: 'the owner allowed auto-posting (علی‌رضا, 2026-11-20)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/launch.test.js:366:1
+✖ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (1980.104042ms)
+  AssertionError [ERR_ASSERTION]: approve by [U+0639 U+0644 U+06CC U+200C U+0631 U+0636 U+0627]
+  
+  400 !== 303
+  
+      at pageNames (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:347:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/launch.test.js:367:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 303,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:221:1
+✖ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (4.411542ms)
+  AssertionError [ERR_ASSERTION]: edit by "ae<U+200B>gis"
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:227:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: OutboxError: say who you are with --by <name>: a name holds no control character, line break or bidirectional control
+        at who (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:43:18)
+        at Outbox.edit (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.js:100:18)
+        at <home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:227:29
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:227:12)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19),
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/outbox.test.js:302:1
+✖ a name holding a zero-width joiner or non-joiner approves, in several scripts (2.119125ms)
+  AssertionError [ERR_ASSERTION]: named("<U+0639><U+0644><U+06CC><U+200C><U+0631><U+0636><U+0627>")
+  
+  false !== true
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/outbox.test.js:305:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:399:1
+✖ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (182.36775ms)
+  AssertionError [ERR_ASSERTION]: review: say who you are with --by <name>: a name holds no control character, line break or bidirectional control
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-names/apps/slack/src/review.test.js:407:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit 1
+after:  sha256 0121f15402844084ae0b187bfdc7be737c6f8bc3f95b8c131473fae24d353857 apps/slack/src/outbox.js
+git diff --quiet on the files after restore: exit 0 (0 means byte for byte the committed files)

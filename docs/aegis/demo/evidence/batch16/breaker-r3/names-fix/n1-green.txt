@@ -1,0 +1,49 @@
+N1 green: the N1 fix in apps/slack/src/outbox.js on top of c61dab66
+$ TMPDIR=/private/tmp node --test --test-reporter=spec apps/slack/src/outbox.test.js apps/slack/src/charter.test.js apps/slack/src/review.test.js apps/slack/src/launch.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (3.916792ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (12.60125ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (8.720667ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (3.335167ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (3.047958ms)
+✔ refused: a workspace that is not one Slack team id (15.468958ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (2.483ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (3.232458ms)
+✔ refused: decided_by with no visible letter or digit, empty, blank or not a string; the reason says a name is needed (15.598ms)
+✔ allowed: a real name in any script, with an accent or a combining mark, trimmed in the reason (6.867833ms)
+✔ refused: decided_by made only of modifier letters; allowed: a name holding one beside other letters (15.076ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (1177.730333ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (793.368667ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (186.1225ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (65.765875ms)
+✔ the launcher's options, its state folder and the browser it opens (15.562167ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (225.09475ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (441.97575ms)
+✔ add makes a draft with its first history entry; get and list read it back (10.458417ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (10.75175ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (6.599458ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (4.662375ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (5.77225ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (3.513084ms)
+✔ a real name in any script approves, and the history keeps it trimmed (22.341041ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (2.878959ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (7.659708ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (21.408375ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (24.512541ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (29.826292ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (41.326708ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (47.292708ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (319.566709ms)
+✔ a post that fails with a bare value names that value, never undefined (5.48525ms)
+✔ clear refuses the lock of a post still running, and still clears one left by a run that is gone (137.20625ms)
+✔ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (16.839083ms)
+✔ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (19.269708ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (25.687459ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3094.6125
+exit 0

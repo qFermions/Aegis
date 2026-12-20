@@ -1,0 +1,12 @@
+'use strict';
+// review probe 1: (a) the speed table with one cut turn among ten; (b) which of two answers goes out.
+require('../../../../../../../../scripts/adapters/socket-tripwire.js');
+const ROOT = '../../../../../../../../';
+const run = require(ROOT + 'scripts/eval/thread/run.js');
+const rec = (k, session, lookupsToAnswer) => ({ thread: 't', turn: k, lane: 'l', state: 'OK', tainted: false, judge: null, send_back: null, cost: { session_usd: 0, judge_usd: 0, unknown: false },
+  timings: { seconds: { messageToLookups: 0.1, lookupsToAnswer, checks: 0.2, store: 0, total: lookupsToAnswer + 0.3, session } },
+  scores: { passes_a_to_g: true, reply: { a: [], b: [], c: [], d: [], e: [], other: [] }, it_note: { f: [] }, outbox: { g: [] }, lookups: { expected: [], ran: [], named: [], expected_not_ran: [], ran_not_named: [] } } });
+const t = { id: 't', lane: 'l', company: 'c', turns: Array.from({ length: 10 }, () => ({})) };
+const split = { start: 5, tools: 40, deciding: 30, writing: 20, sendBacks: 4, end: 1 };
+const of = (n) => new Map(t.turns.map((u, i) => [`t#${i + 1}`, i < n ? rec(i + 1, null, 600) : rec(i + 1, split, 100)]));
+for (const n of [0, 1]) console.log(`${n} of 10 turns with no split:`, JSON.stringify(run.summarize([t], of(n)).speed.l));

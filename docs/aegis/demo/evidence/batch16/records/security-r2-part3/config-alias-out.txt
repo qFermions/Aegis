@@ -1,0 +1,11 @@
+alias exists: true
+baseline LOADED [ '16777232:23875010', '16777232:23875011' ]
+same-folder-via-data-volume REFUSED the guides folders of a and b are the same folder or one is inside the other
+inside-via-data-volume REFUSED the guides folders of a and b are the same folder or one is inside the other
+inside-via-nofollow REFUSED the guides folders of a and b are the same folder or one is inside the other
+state-in-guides-via-alias REFUSED the state folder (stateDir) and the guides folder of a are the same folder or one is inside the other; a guide search would read the thread 
+guides-in-state-via-alias REFUSED the state folder (stateDir) and the guides folder of a are the same folder or one is inside the other; a guide search would read the thread 
+vol-spelling REFUSED the guides folder of b does not exist: /.vol/16777232/23875011
+nfd-name REFUSED the guides folder of b has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: 
+search before swap: [{"path":"vpn.md","excerpt":"vpn guide for a"}]
+search after swap REFUSED: the guides folder of a is not the folder loaded with the config (replaced or moved after load); rest

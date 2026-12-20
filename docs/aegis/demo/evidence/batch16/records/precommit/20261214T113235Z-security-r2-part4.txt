@@ -1,0 +1,20 @@
+staged for commit "security-r2-part4" on wip/b16-boss at parent 991a7575:
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/breaker-inputs-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/breaker-inputs.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/delta-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/fuzz-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/fuzz.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/markup-plain-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/opener-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/opener-plain-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/opener-plain.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/opener.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/rules-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/rules.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part4/suites-out.txt
+M	docs/aegis/demo/evidence/batch16/records/security-review-r2.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

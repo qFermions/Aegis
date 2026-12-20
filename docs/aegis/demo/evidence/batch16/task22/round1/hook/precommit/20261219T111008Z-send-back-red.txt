@@ -1,0 +1,10 @@
+staged for commit "send-back-red" on wip/b16-fr1-hook at parent eb771de0:
+A	apps/slack/src/send-back.test.js
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/hook/red.txt
+M	scripts/demo/shape-hook.test.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

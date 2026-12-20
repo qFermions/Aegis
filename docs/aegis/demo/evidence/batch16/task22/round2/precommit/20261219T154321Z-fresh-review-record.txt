@@ -1,0 +1,18 @@
+staged for commit "fresh-review-record" on wip/b16-boss at parent 70091d7b:
+M	checks.md
+M	docs/aegis/demo/evidence/batch16/predictions-addendum.md
+M	docs/aegis/demo/evidence/batch16/task22/round2/review-fixes/suites.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/fresh-review.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p1-speed-and-rank.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p2-rank.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p3-claims.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p4-hook.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p5-rank-unit.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p6-runner.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/review/p7-fixes.js.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

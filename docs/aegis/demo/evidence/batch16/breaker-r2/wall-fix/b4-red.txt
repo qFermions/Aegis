@@ -1,0 +1,31 @@
+$ node --test --test-name-pattern=breaker r2 B4 scripts/eval/judged/backends.test.js
+(at c7eca093 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.907625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.839417
+
+✖ failing tests:
+
+test at scripts/eval/judged/backends.test.js:299:1
+✖ breaker r2 B4: an exclusion whose folder a pattern cannot hold is refused, the home folder included; plain folders still build (0.907625ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: a home folder with [ ]
+      at refused (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/backends.test.js:300:40)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/backends.test.js:302:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /cannot hold this path/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,91 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r4 F3 apps/slack/src/config.test.js
+(at 22e63a6a on wip/b16-r4-wall, the three new F3 tests only, before the fix: config.js, guides.js, identity.js and lookups.js unchanged since the F2(i) fix, node v24.21.0)
+✖ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (9.296042ms)
+✖ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (9.26775ms)
+✖ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (184.463167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 262.13675
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:511:1
+✖ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (9.296042ms)
+  AssertionError [ERR_ASSERTION]: B's lookup read another company's people, or was not refused for this reason
+  + actual - expected
+  
+  + [
+  +   `B's directory file made a link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`,
+  +   `B's directory file made a hard link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`,
+  +   `A's directory file moved into B's place: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`,
+  +   `B's company folder made a link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:532:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ `B's directory file made a link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`, `B's directory file made a hard link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`, `A's directory file moved into B's place: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})`, `B's company folder made a link to A's: not refused ({"account":"asha@[@Aegion_DOMAIN]","display":"Ash","deviceSerials":["SIMA0001"]})` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/config.test.js:549:1
+✖ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (9.26775ms)
+  AssertionError [ERR_ASSERTION]: B's search quoted these, or a folder was not refused for this reason
+  + actual - expected
+  
+  + [
+  +   "A's guides folder moved in: not refused (moved-in/printers.md, printers.md)",
+  +   "A's company folder moved in: not refused (company-moved/guides/printers.md, printers.md)",
+  +   'the state folder moved in: not refused (printers.md, state-moved/note.md)',
+  +   "A's directory file moved in as a page: people.txt, printers.md",
+  +   "A's devices file moved in as a page: devices.md, printers.md",
+  +   'the config file moved in as a page: config.txt, printers.md',
+  +   "B's own directory file moved in as a page: own.txt, printers.md"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:580:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "A's guides folder moved in: not refused (moved-in/printers.md, printers.md)", "A's company folder moved in: not refused (company-moved/guides/printers.md, printers.md)", 'the state folder moved in: not refused (printers.md, state-moved/note.md)', "A's directory file moved in as a page: people.txt, printers.md", "A's devices file moved in as a page: devices.md, printers.md", 'the config file moved in as a page: config.txt, printers.md', "B's own directory file moved in as a page: own.txt, printers.md" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/config.test.js:595:1
+✖ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (184.463167ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^the lookups failed \(the directory file of company-b is a link; restart the app to check it again\)$/m. Input:
+  
+  'reply (d): does not name the directory lookup that ran\n' +
+    'reply (d): does not name the jamf lookup that ran\n' +
+    'reply (d): does not name the fleet lookup that ran\n' +
+    'it-note (f): the answer holds no it-note block'
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:611:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'reply (d): does not name the directory lookup that ran\nreply (d): does not name the jamf lookup that ran\nreply (d): does not name the fleet lookup that ran\nit-note (f): the answer holds no it-note block',
+    expected: /^the lookups failed \(the directory file of company-b is a link; restart the app to check it again\)$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit 1

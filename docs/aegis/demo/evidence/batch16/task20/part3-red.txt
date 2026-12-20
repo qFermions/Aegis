@@ -1,0 +1,27 @@
+$ node --test scripts/eval/thread/run.test.js   (part 3 red: tainted turns, the limit, no cost, usage limit; at the part 2 code; 2026-12-14T00:20:16Z, at 6a9a8e5a)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (5.489958ms)
+✔ --only picks threads, and an id the file does not hold is refused (1.924583ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (2.549958ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.280792ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (270.006583ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (109.411917ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (64.720583ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (65.420875ms)
+✖ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (358.09625ms)
+✖ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (199.043875ms)
+✖ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (182.690792ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 8
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1309.842875
+✖ failing tests:
+✖ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (358.09625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (199.043875ms)
+  AssertionError [ERR_ASSERTION]: 0.55 a turn: a third would pass 1.60 (1.10 spent, 0.55 guessed)
+✖ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (182.690792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:

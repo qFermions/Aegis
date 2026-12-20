@@ -1,0 +1,12 @@
+✔ review show cuts a history row before column 80, so no name wraps into a row of its own; a name over 80 characters is refused (86.798209ms)
+✔ review show prints a real name in any script as typed, a run of spaces as one; the history keeps it as typed (183.133791ms)
+✔ review show: no row of a field starts at column 0 of an 80-column terminal, whatever the field holds; only the code's own rows do (13.22125ms)
+✔ review list: each row stays one row of an 80-column terminal, whatever the reply holds; the reply shows as far as the row allows (12.811875ms)
+ℹ tests 107
+ℹ suites 0
+ℹ pass 107
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7538.353042

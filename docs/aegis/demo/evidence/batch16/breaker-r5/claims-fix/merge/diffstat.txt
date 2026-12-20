@@ -1,0 +1,4 @@
+# Claims fix round 5's merge: git diff --numstat 588dac94 862bb9ab -- apps scripts (2026-12-14T12:55Z)
+10	2	apps/slack/src/claims.js
+4	4	apps/slack/src/contract.js
+42	0	apps/slack/src/contract.test.js

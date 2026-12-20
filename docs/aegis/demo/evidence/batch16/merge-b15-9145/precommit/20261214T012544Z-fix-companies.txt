@@ -1,0 +1,9 @@
+staged for commit "fix-companies" on wip/b16-boss at parent 6d62b32f:
+M	apps/slack/src/app.test.js
+M	apps/slack/src/company.js
+M	apps/slack/src/company.test.js
+A	docs/aegis/demo/evidence/batch16/merge-b15-9145/suites-after.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

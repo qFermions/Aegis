@@ -1,0 +1,8 @@
+staged for commit "final" on wip/b16-rule at parent 313c8c52:
+A	docs/aegis/demo/evidence/batch16/task21/final-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task21/final-suite.txt
+A	docs/aegis/demo/evidence/batch16/task21/probes.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

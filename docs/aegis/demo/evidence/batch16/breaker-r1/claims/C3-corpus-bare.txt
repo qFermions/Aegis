@@ -1,0 +1,6 @@
+$ node docs/aegis/demo/evidence/batch16/breaker-r1/claims/c3-bare.js /private/tmp/claude-501/s/278534382880/scratchpad/br1/prev-C3 .
+(at bf80833d on wip/b16-br1-claims; source files changed since that commit: 2)
+[] -> []  If you are locked out you need to call IT.
+[] -> []  Once you are locked out you must call IT.
+[] -> ["claims a lookup that did not run: \"Your password expired.\" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry"]  Your password expired.
+exit 0

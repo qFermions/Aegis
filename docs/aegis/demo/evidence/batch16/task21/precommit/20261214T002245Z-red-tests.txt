@@ -1,0 +1,13 @@
+staged for commit "red-tests" on wip/b16-rule at parent c4817c09:
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/lookups.test.js
+M	apps/slack/src/session.test.js
+M	apps/slack/src/simulated.test.js
+A	docs/aegis/demo/evidence/batch16/task21/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task21/baseline-suite.txt
+A	docs/aegis/demo/evidence/batch16/task21/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task21/red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

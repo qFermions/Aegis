@@ -8,7 +8,7 @@ Each entry: the symptom as people report it, the likely causes ranked most likel
 
 - **Likely causes:** (1) someone has the password and is trying to get past MFA by repeated prompts (ATT&CK T1621); (2) an old device or app of the person's own retrying with a stale password; (3) a sync or mail client on a new phone set up halfway.
 - **Smallest test:** the identity provider's sign-in log for the prompts' source: an address, place and client the person does not use means cause 1; the person's own device and app means 2 or 3.
-- **Fix:** cause 1 is SEV-3 (all denied) or SEV-2 (one approved): escalate to the security on-call, then `/identity-compromise` (end sessions, reset the password over a verified channel, check for a new method). Causes 2 and 3: update or remove the stale app on the person's device. Never reset MFA "for the new phone" before the log is read.
+- **Fix:** cause 1 is SEV-3 (all denied) or SEV-2 (one approved): escalate to the security on-call, then `/identity-compromise` (reset the password, end the sessions straight after, check for a new method, hand the new password over a verified channel). Causes 2 and 3: update or remove the stale app on the person's device. Never reset MFA "for the new phone" before the log is read.
 - **Rollback:** none needed for a session end; a password reset is replaced by another reset.
 
 ## 2. A sign-in from a country the person was not in
@@ -22,7 +22,7 @@ Each entry: the symptom as people report it, the likely causes ranked most likel
 
 - **Likely causes:** (1) the mailbox is taken over and sending from inside; (2) someone spoofs the person's address from outside; (3) a lookalike domain.
 - **Smallest test:** the person's Sent Items and the message trace: a copy sent from the mailbox means 1; no trace from the tenant and failed SPF, DKIM or DMARC on a recipient's copy means 2; a different domain in the From means 3.
-- **Fix:** 1: SEV-2, escalate, `/identity-compromise` (rules, forwarding, sessions, password), then `/phishing-bec` for the recipients. 2 or 3: `/phishing-bec` (warn recipients, block the lookalike, check the organisation's own DMARC policy).
+- **Fix:** 1: SEV-2, escalate, `/identity-compromise` (password, sessions, then the rules and the forwarding), then `/phishing-bec` for the recipients. 2 or 3: `/phishing-bec` (warn recipients, block the lookalike, check the organisation's own DMARC policy).
 - **Rollback:** a sender block is removed from the block list; a purge is moved back by the remediation's "move to inbox".
 
 ## 4. An outside forwarding address on a mailbox
@@ -83,9 +83,9 @@ Each entry: the symptom as people report it, the likely causes ranked most likel
 
 ## 12. Sessions were revoked but the attacker is still active
 
-- **Likely causes:** (1) an access token still valid (Entra access tokens last one hour by default); (2) an app's own session, which the identity provider cannot revoke; (3) persistence: a new method, an app password, an app grant, a forwarding rule, a second key; (4) another compromised account; (5) a federated identity provider (Okta signing in to Microsoft 365 or Google) where only one side was revoked.
-- **Smallest test:** the newest activity's client, app and credential type: an app grant or app password points to 3; a different account to 4; activity right after the revocation that stops within the hour points to 1.
-- **Fix:** work the whole revocation order (`decision-trees.md`, tree 4) on every provider in the chain; block the account if it keeps happening; escalate if it was not already.
+- **Likely causes:** (1) the way in was still open: the password was not reset and the sign-in not blocked before the sessions were ended, so whoever holds the password signed straight back in; (2) an access token still valid (Entra access tokens last one hour by default); (3) an app's own session, which the identity provider cannot revoke; (4) persistence: a new method, an app password, an app grant, a forwarding rule, a second key; (5) another compromised account; (6) a federated identity provider (Okta signing in to Microsoft 365 or Google) where only one side was revoked.
+- **Smallest test:** the newest activity's client, app and credential type: a new sign-in with the password after the revocation points to 1; an app grant or app password to 4; a different account to 5; activity right after the revocation that stops within the hour points to 2.
+- **Fix:** for 1, reset the password or block the sign-in, then end the sessions again. For the others, work the whole revocation order (`decision-trees.md`, tree 4) on every provider in the chain; block the account if it keeps happening; escalate if it was not already.
 - **Rollback:** unblock only on the security lead's word.
 
 ## 13. A critical CVE shows up on hundreds of devices

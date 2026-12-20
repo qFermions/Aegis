@@ -1,0 +1,8 @@
+staged for commit "sync-and-lost-device-fix" on wip/b16-boss at parent 702e85e0:
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/green-5-sync-and-lost-device.txt
+M	modules/security/incident_response.md
+M	scripts/containment-order.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

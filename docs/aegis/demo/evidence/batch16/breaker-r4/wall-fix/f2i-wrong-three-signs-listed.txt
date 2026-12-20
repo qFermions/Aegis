@@ -1,0 +1,76 @@
+$ TMPDIR=<tmp> bash -c git diff -U0 scripts/eval/judged/backends.js | sed -n '5,20p'; node --test --test-name-pattern='breaker r4 F2' scripts/eval/judged/git-wall.test.js apps/slack/src/config.test.js
+(at ea6d86cb on wip/b16-r4-wall, wrong implementation 'three-signs-listed' applied to scripts/eval/judged/backends.js for this run only (diff below), restored from git after, node v24.21.0)
+@@ -88 +88 @@ const ruleUnsafe = (p) => RULE_UNSAFE.test(rulePath(p));
+-const formsDiffer = (p) => p.normalize('NFC') !== p || p.normalize('NFD') !== p;
++const formsDiffer = (p) => p.normalize('NFC') !== p.normalize('NFD') || /[\u2126\u212A\u212B]/.test(p);
+✖ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (9.782541ms)
+✖ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (243.775875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306.835958
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:433:1
+✖ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (9.782541ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a state folder through a plain-named link',
+  +   'a company folder with a CJK compatibility ideograph'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:448:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a state folder through a plain-named link', 'a company folder with a CJK compatibility ideograph' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:450:1
+✖ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (243.775875ms)
+  AssertionError [ERR_ASSERTION]: each of these built its rules, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'Greek question mark, a run folder',
+  +   'Greek question mark, a case folder',
+  +   'Greek question mark, a denied file',
+  +   'Greek ano teleia, a run folder',
+  +   'Greek ano teleia, a case folder',
+  +   'Greek ano teleia, a denied file',
+  +   'Greek varia, a run folder',
+  +   'Greek varia, a case folder',
+  +   'Greek varia, a denied file',
+  +   'CJK compatibility ideograph, a run folder',
+  +   'CJK compatibility ideograph, a case folder',
+  +   'CJK compatibility ideograph, a denied file'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/scripts/eval/judged/git-wall.test.js:462:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Greek question mark, a run folder', 'Greek question mark, a case folder', 'Greek question mark, a denied file', 'Greek ano teleia, a run folder', 'Greek ano teleia, a case folder', 'Greek ano teleia, a denied file', 'Greek varia, a run folder', 'Greek varia, a case folder', 'Greek varia, a denied file', 'CJK compatibility ideograph, a run folder', 'CJK compatibility ideograph, a case folder', 'CJK compatibility ideograph, a denied file' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

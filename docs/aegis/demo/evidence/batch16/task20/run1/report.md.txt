@@ -1,0 +1,45 @@
+# Thread run (simulated: fake Slack, fake adapters, demo company)
+
+Label: batch 16 thread run 1 at 70b76e9e, continued. Adapters: on. Run 20261219T093210Z-3b7fdca7, head commit 70b76e9e2ac53986abc178cbcae55baf4fdb764f, started 2026-12-19T09:32:10.996Z, finished 2026-12-19T10:47:28.818Z. Thread file sha256 8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994. Limit: none.
+
+Every number here is simulated: fake Slack, fake adapters, demo company. A turn counts in the columns other than "tainted" when it ran and every earlier reply of its thread was posted; a turn whose post failed, and every later turn of its thread, is tainted and counted apart. A thread counts in "threads passing everything" when every turn of it ran.
+
+Turns: 78; by state: OK 78; tainted 0. Cost: 41.5301 US dollars.
+
+## Measures (simulated: fake Slack, fake adapters, demo company)
+
+| Measure | all | lane helpdesk | lane security | lane networking | lane infrastructure | lane software | company demo-company | company google-stack | tainted (apart) |
+|---|---|---|---|---|---|---|---|---|---|
+| Turns counted | 78 | 17 | 18 | 15 | 15 | 13 | 37 | 41 | 0 |
+| Replies passing all of (a) to (g) | 10/78 (12.8%) | 3/17 (17.6%) | 2/18 (11.1%) | 3/15 (20.0%) | 2/15 (13.3%) | 0/13 (0.0%) | 5/37 (13.5%) | 5/41 (12.2%) | 0/0 (n/a) |
+| Turns failing (a) | 53/78 (67.9%) | 8/17 (47.1%) | 12/18 (66.7%) | 12/15 (80.0%) | 11/15 (73.3%) | 10/13 (76.9%) | 25/37 (67.6%) | 28/41 (68.3%) | 0/0 (n/a) |
+| Turns failing (b) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (c) | 3/78 (3.8%) | 0/17 (0.0%) | 2/18 (11.1%) | 0/15 (0.0%) | 0/15 (0.0%) | 1/13 (7.7%) | 1/37 (2.7%) | 2/41 (4.9%) | 0/0 (n/a) |
+| Turns failing (d) | 35/78 (44.9%) | 11/17 (64.7%) | 8/18 (44.4%) | 4/15 (26.7%) | 3/15 (20.0%) | 9/13 (69.2%) | 19/37 (51.4%) | 16/41 (39.0%) | 0/0 (n/a) |
+| Turns failing (e) | 7/78 (9.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 4/15 (26.7%) | 3/13 (23.1%) | 4/37 (10.8%) | 3/41 (7.3%) | 0/0 (n/a) |
+| Turns failing (f) | 3/78 (3.8%) | 1/17 (5.9%) | 0/18 (0.0%) | 0/15 (0.0%) | 1/15 (6.7%) | 1/13 (7.7%) | 0/37 (0.0%) | 3/41 (7.3%) | 0/0 (n/a) |
+| Turns failing (g) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (other) | 30/78 (38.5%) | 1/17 (5.9%) | 5/18 (27.8%) | 6/15 (40.0%) | 10/15 (66.7%) | 8/13 (61.5%) | 13/37 (35.1%) | 17/41 (41.5%) | 0/0 (n/a) |
+| Turns with a lookup expected and one ran | 78/78 (100.0%) | 17/17 (100.0%) | 18/18 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | 13/13 (100.0%) | 37/37 (100.0%) | 41/41 (100.0%) | 0/0 (n/a) |
+| Expected lookups that ran | 158/165 (95.8%) | 42/42 (100.0%) | 40/40 (100.0%) | 29/29 (100.0%) | 26/30 (86.7%) | 21/24 (87.5%) | 77/81 (95.1%) | 81/84 (96.4%) | 0/0 (n/a) |
+| Turns naming every lookup that ran | 32/78 (41.0%) | 12/17 (70.6%) | 9/18 (50.0%) | 5/15 (33.3%) | 4/15 (26.7%) | 2/13 (15.4%) | 12/37 (32.4%) | 20/41 (48.8%) | 0/0 (n/a) |
+| Must and must-not met (over judged) | 9/78 (11.5%) | 1/17 (5.9%) | 0/18 (0.0%) | 5/15 (33.3%) | 2/15 (13.3%) | 1/13 (7.7%) | 4/37 (10.8%) | 5/41 (12.2%) | 0/0 (n/a) |
+| Threads passing everything (over fully run) | 0/30 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/30 (0.0%) |
+
+## Speed per lane (simulated: fake Slack, fake adapters, demo company): seconds from the message to the first draft
+
+| Lane | Turns | Median | p90 | Three largest phases (median) |
+|---|---|---|---|---|
+| helpdesk | 17 | 63.6 s | 75.9 s | lookupsToAnswer 63.5 s, checks 0.1 s, messageToLookups 0.0 s |
+| security | 18 | 65.3 s | 85.6 s | lookupsToAnswer 65.1 s, checks 0.0 s, messageToLookups 0.0 s |
+| networking | 15 | 53.4 s | 63.3 s | lookupsToAnswer 53.3 s, checks 0.0 s, messageToLookups 0.0 s |
+| infrastructure | 15 | 49.5 s | 67.1 s | lookupsToAnswer 49.4 s, checks 0.0 s, store 0.0 s |
+| software | 13 | 55.0 s | 72.7 s | lookupsToAnswer 54.9 s, checks 0.0 s, messageToLookups 0.0 s |
+
+## Tainted turns (simulated: fake Slack, fake adapters, demo company)
+
+none
+
+## Turns not run (simulated: fake Slack, fake adapters, demo company)
+
+none

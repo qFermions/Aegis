@@ -1,0 +1,46 @@
+// probe 2 (target a): the deny rules a Slack turn really gets (session.js runTurn with a fake CLI that records its argv),
+// read with path.posix.matchesGlob as session.test.js does, against other spellings of denied paths. Invented fixtures.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { runTurn } = require(W + '/apps/slack/src/session.js');
+const { REPO_ROOT } = require(W + '/scripts/eval/judged/paths.js');
+const ROOT = fs.mkdtempSync('<tmp>');
+const mask = (s) => String(s).split(ROOT).join('<fx>').split(REPO_ROOT).join('<repo>');
+const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '');
+const covered = (deny, f) => deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1)));
+const mk = (name, id, team, ch, it) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id} setup`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), '{}'); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} }));
+  fs.writeFileSync(path.join(at, 'guides/vpn.md'), 'invented page'); return at; };
+const A = mk('acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT');
+const B = mk('bravo', 'bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT');
+const state = path.join(ROOT, 'state'); fs.mkdirSync(path.join(state, 'threads'), { recursive: true });
+fs.writeFileSync(path.join(state, 'threads/T0BRAVO-C0BRAVOHELP-1.2.json'), '{}');
+const att = path.join(ROOT, 'att'); fs.mkdirSync(path.join(att, 'bravo/turn-x'), { recursive: true }); fs.writeFileSync(path.join(att, 'bravo/turn-x/1-screen.png'), 'x');
+const cfgFile = path.join(ROOT, 'config.json'); fs.writeFileSync(cfgFile, JSON.stringify({ stateDir: state, customers: [{ company: A }, { company: B }] }));
+const config = loadConfig(cfgFile);
+(async () => {
+  let argv = null;
+  await runTurn({ config, customer: config.customers[0], thread: null, message: 'vpn down', lookups: { log: [] }, guides: [], attachments: [], attachmentsRoot: att },
+    { runClaude: async ({ args }) => { argv = args; return { state: 'OK', stdout: '', code: 0, signal: null, duration_ms: 1 }; }, env: {} });
+  const deny = JSON.parse(argv[argv.indexOf('--settings') + 1]).permissions.deny;
+  console.log(`acme's turn: ${deny.length} deny rules`);
+  const targets = [
+    ['bravo guide page', path.join(B, 'guides/vpn.md')],
+    ['bravo directory file', path.join(B, 'directory.json')],
+    ['bravo devices file', path.join(B, 'devices.json')],
+    ['a bravo thread record', path.join(state, 'threads/T0BRAVO-C0BRAVOHELP-1.2.json')],
+    ['a bravo attachment', path.join(att, 'bravo/turn-x/1-screen.png')],
+    ['the config file', cfgFile],
+    ['the repo grading cases', path.join(REPO_ROOT, 'scripts/eval/judged/dev-cases.jsonl')],
+    ['the repo progress.md', path.join(REPO_ROOT, 'progress.md')],
+  ];
+  for (const [what, p] of targets) {
+    const forms = { plain: p, firmlink: '/System/Volumes/Data' + p, nofollow: '/.nofollow' + p, resolve: '/.resolve/1' + p };
+    try { const s = fs.statSync(p); forms.vol = `/.vol/${s.dev}/${s.ino}`; } catch { /* not there */ }
+    const opens = (f) => { try { fs.statSync(f); return 'opens'; } catch (e) { return e.code; } };
+    console.log(`${what}: ` + Object.entries(forms).map(([k, f]) => `${k} ${covered(deny, f) ? 'DENIED' : 'not denied'} (${opens(f)})`).join(' | '));
+  }
+  fs.writeFileSync(path.join(__dirname, 'p2-deny-rules.txt'), deny.map(mask).join('\n') + '\n');
+})();

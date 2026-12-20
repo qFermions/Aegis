@@ -1,0 +1,298 @@
+Red run before any code, at eb771de0 with only the test files changed:
+ M scripts/demo/shape-hook.test.js
+ M scripts/eval/thread/run.test.js
+?? apps/slack/src/send-back.test.js
+$ TMPDIR=/private/tmp node --test apps/slack/src/send-back.test.js
+✖ a reply over the limit is sent back once, and the shorter second answer is the one stored (120.479417ms)
+✖ a third faulty answer goes out with its problems listed, never a third send (74.864125ms)
+✖ shape faults and contract faults together are one send (97.944708ms)
+✖ an answer with no it-note block, or no asker-reply block, is sent back (70.828334ms)
+✖ a lookup the session ran itself counts in the hook as it does after the run, a failed one too (56.863083ms)
+✖ the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after (56.246583ms)
+✖ a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count (30.831416ms)
+✖ a hook past its time limit lets the stop go ahead (45.102416ms)
+✖ a session cut after a send-back still gives its last complete answer (71.48875ms)
+✖ the text sent back holds no word of a hostile reply, asker, guide, setup or log (28.746584ms)
+✖ the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it (28.165625ms)
+✖ the sentences the text offers for each lookup pass the checks (0.133125ms)
+✖ every problem the reply checks can state has its own words (0.075084ms)
+✖ one check run stays under a second on a long answer (28.061583ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.975583
+
+✖ failing tests:
+
+test at apps/slack/src/send-back.test.js:68:1
+✖ a reply over the limit is sent back once, and the shorter second answer is the one stored (120.479417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:70:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:82:1
+✖ a third faulty answer goes out with its problems listed, never a third send (74.864125ms)
+  AssertionError [ERR_ASSERTION]: the first answer and one after each of two sends
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:84:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:92:1
+✖ shape faults and contract faults together are one send (97.944708ms)
+  TypeError: Cannot read properties of undefined (reading 'sent')
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:99:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at apps/slack/src/send-back.test.js:105:1
+✖ an answer with no it-note block, or no asker-reply block, is sent back (70.828334ms)
+  TypeError: Cannot read properties of undefined (reading 'sent')
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:107:41)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at apps/slack/src/send-back.test.js:120:1
+✖ a lookup the session ran itself counts in the hook as it does after the run, a failed one too (56.863083ms)
+  Error: Cannot find module './send-back.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at after (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:139:115)
+      at runClaude (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:55:11) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js' ]
+  }
+
+test at apps/slack/src/send-back.test.js:149:1
+✖ the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after (56.246583ms)
+  AssertionError [ERR_ASSERTION]: the hook is given no turn folder: state.json --ticket
+      at folderOf (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:63:83)
+      at after (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:152:87)
+      at runClaude (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:55:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async runTurn (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/session.js:183:17)
+      at async turn (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:58:18)
+      at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:152:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:180:1
+✖ a bad, missing or huge inputs file, or no stream, lets the stop go ahead with nothing sent and no count (30.831416ms)
+  AssertionError [ERR_ASSERTION]: no inputs file
+  + actual - expected
+  
+    [
+  +   0,
+  -   1,
+      '',
+  +   true
+  -   false
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:193:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, '', true ],
+    expected: [ 1, '', false ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:206:1
+✖ a hook past its time limit lets the stop go ahead (45.102416ms)
+  TypeError: Cannot read properties of undefined (reading 'left')
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:211:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at apps/slack/src/send-back.test.js:216:1
+✖ a session cut after a send-back still gives its last complete answer (71.48875ms)
+  AssertionError [ERR_ASSERTION]: reply (a): 190 words, more than 150
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:219:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:244:1
+✖ the text sent back holds no word of a hostile reply, asker, guide, setup or log (28.746584ms)
+  TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+      at <home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:249:23
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:245:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at apps/slack/src/send-back.test.js:260:1
+✖ the text names the check, the count, the sentence and the lookup's kind, and ends with how to repair it (28.165625ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:263:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /^Aegis shape check, send 1 of 2: /,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/send-back.test.js:277:1
+✖ the sentences the text offers for each lookup pass the checks (0.133125ms)
+  Error: Cannot find module './send-back.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:278:38)
+      at Test.runInAsyncScope (node:async_hooks:227:14) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js' ]
+  }
+
+test at apps/slack/src/send-back.test.js:294:1
+✖ every problem the reply checks can state has its own words (0.075084ms)
+  Error: Cannot find module './send-back.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:295:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js' ]
+  }
+
+test at apps/slack/src/send-back.test.js:312:1
+✖ one check run stays under a second on a long answer (28.061583ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/apps/slack/src/send-back.test.js:316:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /reply \(a\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="send-back did|other callers" scripts/eval/thread/run.test.js scripts/demo/shape-hook.test.js
+✔ the other callers: no turn folder in the hook's command, and the same text as before the Slack checks (62.35475ms)
+✖ each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds (386.867ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 432.484208
+
+✖ failing tests:
+
+test at scripts/eval/thread/run.test.js:588:1
+✖ each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds (386.867ms)
+  AssertionError [ERR_ASSERTION]: the shorter second answer is the one posted
+  + actual - expected
+  
+  + "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here."
+  - "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac."
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-hook/scripts/eval/thread/run.test.js:596:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here. IT reads every message you send here.",
+    expected: "Your OneDrive files are not syncing yet, and IT will look at it with you. I checked the directory and found your account, and I read your company's guide on shared files. I could not check your device records in Jamf or Fleet. You did the right thing to report it straight away. What is confirmed is only that the files show red crosses; the cause is not confirmed yet. One thing would help: click the OneDrive cloud icon and send the reason it shows. The IT team picks this up next and will reply here in this thread. Meanwhile keep working on the copies you have open and do not move or delete any of the files with red crosses, so nothing is lost before IT has looked. Your drawings are still on the Mac.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+The one that passes is a guard: the other callers send the same text before and after the change.

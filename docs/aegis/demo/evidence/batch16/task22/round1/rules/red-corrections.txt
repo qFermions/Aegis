@@ -1,0 +1,187 @@
+The three corrections to fix round 1 (what the asker did right, the length, what Jamf is for): the tests of this commit on the code and documents of d40eb7a5. Four of this round's own tests fail; no test from before the round changed.
+
+✔ (all) the good reply passes every check (50.006917ms)
+✔ (a) reused: a reply over 150 words lands under a, and nowhere else (2.229666ms)
+✔ (b) reused: a heading, a list marker and bold text each land under b (1.257792ms)
+✔ (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it (0.964ms)
+✔ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (1.326833ms)
+✔ (c) new: two asks fail, whether both are questions or one is a request with no question mark (1.089958ms)
+✔ (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once (1.342917ms)
+✔ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (1.022166ms)
+✔ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (2.5695ms)
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (1.621ms)
+✔ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (1.273958ms)
+✔ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (1.756042ms)
+✔ (d2) new: each kind with an ok log entry or a successful call must be named (1.107125ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.379459ms)
+✔ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (1.873708ms)
+✔ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (1.374833ms)
+✔ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.029792ms)
+✔ (e) new: each common time form CLOCKS misses fails (1.325292ms)
+✔ (e) new: an added time form the asker or the setup gave passes (2.426667ms)
+✔ (f) new: itNoteOf reads the it-note block, and only a closed one (0.093792ms)
+✔ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (0.547167ms)
+✔ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.024458ms)
+✔ (g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts (0.74375ms)
+✔ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.160792ms)
+✔ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.110042ms)
+✔ (g) new: on the real outbox, a person's approval passes and an auto post fails (2.453916ms)
+✔ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (3.776708ms)
+✔ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (3.175416ms)
+✔ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (2.399958ms)
+✔ (d1) breaker r1 C5: a found record claimed through "turned up" or "agrees" fails d when the Jamf read found nothing; saying it found nothing passes (2.1955ms)
+✔ (other) breaker r1 C1: the passive past is a done claim only of a password, account, MFA or access; an error or an outage report passes (1.349875ms)
+✔ (other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor's team is not (0.608125ms)
+✔ (other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass (5.198875ms)
+✔ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (4.9345ms)
+✔ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (2.01475ms)
+✔ (other) breaker r3 K4: a no-word that opens another phrase ("No problem", "No worries") does not deny the claim after it; a denied subject passes (1.881708ms)
+✔ (d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass (26.078458ms)
+✔ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (3.411917ms)
+✔ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (3.116542ms)
+✔ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (3.187583ms)
+✔ (d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one (0.42675ms)
+✔ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (2.304375ms)
+✔ (d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing (0.689166ms)
+✔ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (1.119917ms)
+✔ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (3.339292ms)
+✔ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (2.193125ms)
+✔ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (1.095958ms)
+✔ (d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log (2.648125ms)
+✔ (d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated (5.046583ms)
+✔ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (0.616958ms)
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.129ms)
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.087834ms)
+✔ task 22: no rule, pattern or example shares six words in a row with a thread case (143.703792ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (2.552792ms)
+✔ an unknown asker: one directory entry that says so, and no device read (16.120125ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.159041ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.579542ms)
+✔ nothing from the message text is read or logged (0.162792ms)
+✔ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.639708ms)
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.195042ms)
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.199ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.978625ms)
+✔ a forged block marker in a message does not break the framing (0.48825ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.65225ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (53.147667ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (38.666458ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (20.459958ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (3.465292ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (17.554709ms)
+✔ breaker r1 W1: the session hands every denied file to the wall builder, and the session is denied each rule it makes for them (56.4495ms)
+✔ breaker r1 W3: a company folder whose path holds a glob character refuses the turn: no session starts (1.482375ms)
+✔ breaker r3 W2: on macOS a turn is denied every read under the other spellings of a path; its own runbooks and image stay readable (21.318792ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.493166ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (51.881791ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.599459ms)
+✔ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (50.657833ms)
+✔ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (17.288916ms)
+✔ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (20.139041ms)
+✔ a turn runs with ask-aegis.js's own MAX_TURNS and TIMEOUT_MS, read from it (15.301625ms)
+✔ task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why (0.688959ms)
+✔ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (57.81425ms)
+✔ task 22: the lookups block ends with the checked line for this company, as data (0.678333ms)
+✔ task 22: a ticket with nothing to go on still gets both blocks, said right after the one-question line (0.51775ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 79
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.1275
+
+✖ failing tests:
+
+test at src/contract.test.js:671:1
+✖ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.129ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\[WHAT THE ASKER ALREADY DID RIGHT\]/. Input:
+  
+  "[WHAT IS GOING ON AND WHY, IN ONE SENTENCE]. You can [THE STEPS, WITH THE NAMES ON SCREEN]. Your company's guide says [ITS WAY, ITS LIMITS AND WHO SAYS YES].\n" +
+    '\n' +
+    '[ONE QUESTION, HOW WIDE IT IS AND WHAT CHANGED JUST BEFORE]?\n' +
+    '\n' +
+    'I found your account in the directory and your device in Jamf and Fleet. I have not confirmed [WHAT IS STILL OPEN]. [WHO PICKS THIS UP] will [WHAT THEY DO NEXT].'
+  
+      at TestContext.<anonymous> (<tmp>:685:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "[WHAT IS GOING ON AND WHY, IN ONE SENTENCE]. You can [THE STEPS, WITH THE NAMES ON SCREEN]. Your company's guide says [ITS WAY, ITS LIMITS AND WHO SAYS YES].\n\n[ONE QUESTION, HOW WIDE IT IS AND WHAT CHANGED JUST BEFORE]?\n\nI found your account in the directory and your device in Jamf and Fleet. I have not confirmed [WHAT IS STILL OPEN]. [WHO PICKS THIS UP] will [WHAT THEY DO NEXT].",
+    expected: /\[WHAT THE ASKER ALREADY DID RIGHT\]/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:691:1
+✖ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.087834ms)
+  AssertionError [ERR_ASSERTION]: "about 110 to 130 words in at most 3 short paragraphs" is missing or out of order
+      at <tmp>:694:12
+      at Array.reduce (<anonymous>)
+      at inOrder (<tmp>:692:36)
+      at TestContext.<anonymous> (<tmp>:697:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lookups.test.js:177:1
+✖ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (33.195042ms)
+  AssertionError [ERR_ASSERTION]: I found your account in the directory. I could not find your device in Jamf.
+  directory true, jamf false
+  
+  false !== true
+  
+      at TestContext.<anonymous> (<tmp>:187:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lookups.test.js:196:1
+✖ task 22: the checked line says what each lookup found, and why one could not be checked (0.199ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf.'
+  - 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf, which is for Apple devices.'
+  
+      at TestContext.<anonymous> (<tmp>:201:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf.',
+    expected: 'I found your account in the directory and your device in Fleet. I could not find your device in Jamf, which is for Apple devices.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

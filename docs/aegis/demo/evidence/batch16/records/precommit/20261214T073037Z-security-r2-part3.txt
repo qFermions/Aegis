@@ -1,0 +1,16 @@
+staged for commit "security-r2-part3" on wip/b16-boss at parent 7fe3c326:
+M	checks.md
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/config-alias-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/config-alias.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/deny-rules-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/fold-subset-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/fold-subset.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/names-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/names.js.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part3/suites-out.txt
+M	docs/aegis/demo/evidence/batch16/records/security-review-r2.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

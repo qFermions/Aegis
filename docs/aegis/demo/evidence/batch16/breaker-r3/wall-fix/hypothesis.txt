@@ -1,0 +1,44 @@
+Batch 16, breaker round 3, wall fixes (W1 to W4): hypothesis and what verified means, written before the first edit, at
+72046388 on wip/b16-r3-wall. Not rewritten afterward.
+
+Hypothesis (what I expect each fix to be):
+- W1 (config.js): the guides, state and "denied file inside a guides folder" compares use real paths only, and macOS keeps
+  /System/Volumes/Data<path> and /.nofollow<path> as spelled through realpath. Beside each path compare, an identity
+  compare: the device and inode of a path and of every folder on its way up to the root, walked along the path as given
+  and as resolved; a guides folder, the state folder or a denied file whose set holds another guides folder's (or the
+  state folder's) device and inode is refused with the message the path compare already gives. A path whose nearest
+  existing part has no real path (the /.vol/<dev>/<ino> and /.resolve spellings) has no folders to walk, so it is refused.
+  Expected, measured in the red test: today a state folder given as the /.vol spelling of a folder inside a guides folder
+  loads too (the breaker tried /.vol for a guides folder only, which realpath already refuses).
+- W2 (backends.js readDenyRules): on darwin, eight rules next to the /proc rules: Read(//System/Volumes/Data) and
+  Read(//System/Volumes/Data/**), and the same for /.nofollow, /.resolve and /.vol. Every session gets them through
+  sutArgs, the Slack session included. The pinned list test in backends.test.js gains these eight (a listed deviation).
+- W3 (backends.js absoluteReadRule and config.js): a path whose NFC and NFD forms differ is refused where every rule is
+  built from a path, and at config load for every folder and file the config names, as given and as resolved, with a
+  message naming the path, checked last so every earlier refusal keeps its message. Expected cost: the A5 tests that build
+  rules for, or load, an accented name (git-wall.test.js A5; config.test.js A5's last "still allowed" line) now meet a
+  refusal; each is changed to expect it (refuse more; listed as deviations).
+- W4 (config.js records, guides.js checks): loadConfig records each customer's guides folder identity (device and inode,
+  following links, at load); the guide search throws when the real folder it is about to walk has another identity, so the
+  app's "the guide search failed" line reaches the reviewer and no page is quoted. A customer made by hand (a test, the demo
+  replay) has no recorded identity and is searched as before.
+
+Verified means:
+- Per finding: a new test run at the parent and saved failing (red), committed alone; the fix committed alone with the same
+  test passing (green); for each test one named wrong implementation applied to the file temporarily, the run saved
+  failing, the file restored byte for byte (git diff empty, shown in the saved file).
+- Controls in the tests that must still pass: two customers with plain sibling folders load; the repository's own
+  config/demo-company loads with a state folder outside the repository; a guides folder reached through a plain link loads
+  and is searched after load; a page added to a customer's own guides after load is found; the session's own runbooks
+  (CLAUDE.md, docs/aegis/workflow.md) and the customer's own attachment folder stay readable under the new rules.
+- The breaker's probes p1 to p4 (their .js.txt copies, pointed at this worktree) rerun after the fixes: each broken attempt
+  refused or denied, the plain spellings unchanged.
+- Every declared suite and the end-to-end run pass at the end (suites.txt) against the baseline here (baseline.txt: 856 of
+  856, 29 of 29).
+
+What would prove this wrong:
+- An honest setup on this Mac refused: a /private/tmp or /Users path whose walk up meets a folder without a real path, or
+  two honest sibling folders that share a device and inode.
+- node's path.posix.matchesGlob (the tests' stand-in for the CLI's matcher) does not match a dot-led segment with **, so a
+  repository file under .claude/worktrees read through an alias spelling may read "not denied" under it even with the
+  whole-prefix rule; the CLI's own matcher is not run here (a real session after the owner's login, B6b).

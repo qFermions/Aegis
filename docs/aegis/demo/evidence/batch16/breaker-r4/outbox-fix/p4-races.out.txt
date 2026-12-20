@@ -1,0 +1,3 @@
+rerun of the breaker's p4-races on the fix at bcbc8bd5 (a copy of its probe; only the repository root it is given changed). Raw control characters in the output are written as <U+XXXX>; paths masked. Exit 124 is the 60 s limit, as expected: p4 holds its child inside fs.existsSync on the .posting file, the lock check the code before the fix made; the fix takes the lock instead and never makes that check, so the child is never held, never prints 'checked', and the parent waits for it until the limit. p4b-races-fix.out.txt is the same probe held just before the draft write instead, and p4b-races-base.out.txt the same on b4820277.
+$ TMPDIR=<tmp> timeout 60 node p4-races.js <repo>
+exit 124

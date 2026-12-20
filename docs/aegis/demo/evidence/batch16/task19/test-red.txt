@@ -1,0 +1,334 @@
+$ node --test scripts/eval/thread/threads.test.js   (before any data file exists; 2026-12-13T23:34:16Z, at 4f63e8b3)
+✖ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (0.332917ms)
+✖ every kind is from the list and appears in at least 2 threads (0.063042ms)
+✖ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.054334ms)
+✖ every turn wrapped as a dev case passes cases.js (0.0425ms)
+✖ askers: at least 2 the directory does not know, every other one in its company directory (0.069208ms)
+✖ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (0.0485ms)
+✖ device reads only for a device the asker holds in that source; network reads only when the thread names a host (0.042375ms)
+✖ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.031792ms)
+✖ hosts are reserved example names, and no file of the set holds a long or medium dash (0.062125ms)
+✖ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.073958ms)
+✖ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.05725ms)
+✖ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.07975ms)
+✖ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.041292ms)
+✖ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.0385ms)
+✖ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.024ms)
+✖ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.025833ms)
+✖ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.023167ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.854958
+
+✖ failing tests:
+
+test at scripts/eval/thread/threads.test.js:131:1
+✖ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (0.332917ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:132:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:153:1
+✖ every kind is from the list and appears in at least 2 threads (0.063042ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:155:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:166:1
+✖ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.054334ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:167:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:185:1
+✖ every turn wrapped as a dev case passes cases.js (0.0425ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:187:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:202:1
+✖ askers: at least 2 the directory does not know, every other one in its company directory (0.069208ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at <repo>/scripts/eval/thread/threads.test.js:203:80
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:203:63)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:217:1
+✖ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (0.0485ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:219:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:234:1
+✖ device reads only for a device the asker holds in that source; network reads only when the thread names a host (0.042375ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at <repo>/scripts/eval/thread/threads.test.js:235:80
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:235:63)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:249:1
+✖ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.031792ms)
+  Error: ENOENT: no such file or directory, open '<repo>/scripts/eval/thread/dev-threads.jsonl'
+      at Object.readFileSync (node:fs:483:20)
+      at readThreads (<repo>/scripts/eval/thread/threads.test.js:79:13)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:250:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/scripts/eval/thread/dev-threads.jsonl'
+  }
+
+test at scripts/eval/thread/threads.test.js:260:1
+✖ hosts are reserved example names, and no file of the set holds a long or medium dash (0.062125ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:265:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:276:3
+✖ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.073958ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:277:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:295:3
+✖ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.05725ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:296:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:314:3
+✖ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.07975ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:315:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:357:3
+✖ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.041292ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/config/demo-company/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:358:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/config/demo-company/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:276:3
+✖ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.0385ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/scripts/eval/thread/companies/google-stack/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:277:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/scripts/eval/thread/companies/google-stack/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:295:3
+✖ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.024ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/scripts/eval/thread/companies/google-stack/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:296:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/scripts/eval/thread/companies/google-stack/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:314:3
+✖ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.025833ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/scripts/eval/thread/companies/google-stack/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:315:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/scripts/eval/thread/companies/google-stack/guides'
+  }
+
+test at scripts/eval/thread/threads.test.js:357:3
+✖ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.023167ms)
+  Error: ENOENT: no such file or directory, scandir '<repo>/scripts/eval/thread/companies/google-stack/guides'
+      at Object.readdirSync (node:fs:1630:26)
+      at loadCompany (<repo>/scripts/eval/thread/threads.test.js:87:21)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/threads.test.js:358:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: '<repo>/scripts/eval/thread/companies/google-stack/guides'
+  }
+exit 1

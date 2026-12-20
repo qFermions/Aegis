@@ -1,0 +1,7 @@
+staged for commit "sb20-test-2" on wip/b16-fr1-sbfix at parent d2de988a:
+M	apps/slack/src/send-back.test.js
+M	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/send-back/SB20-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

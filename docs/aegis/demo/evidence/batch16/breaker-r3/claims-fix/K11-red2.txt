@@ -1,0 +1,42 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r4 K11' apps/slack/src/contract.test.js   (red, amended: controls added for a clause that only says a read was made; source as at 63f2c1fe)
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (319.4905ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 593.790667
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:573:1
+✖ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (319.4905ms)
+  AssertionError [ERR_ASSERTION]: Jamf shows your Mac as enrolled, and there is no record of a second Mac.
+  []
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:578:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# the same test with its first-list refusal assertions taken out (a scratch copy of e3f3594c's source with this test file), so only the controls run: they pass on the old source, so they add no refusal
+✔ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (427.388708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 758.215291
+exit 0

@@ -1,0 +1,21 @@
+{
+  "threads_sha256": "8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994",
+  "adapters": "on",
+  "parts": [
+    {
+      "run_id": "20261220T014932Z-82037f26",
+      "label": "batch 16 final thread run 2 at 9a94137f",
+      "started": "2026-12-20T01:49:32.683Z",
+      "finished": "2026-12-20T03:33:04.625Z",
+      "budget_usd": 60,
+      "spent_usd": 38.01707468,
+      "stopped": null,
+      "preflight": {
+        "cost_usd": 0.007871079999999999,
+        "model": "claude-haiku-5-5",
+        "cli_version": "2.1.330",
+        "spellings": 15
+      }
+    }
+  ]
+}

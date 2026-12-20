@@ -209,7 +209,7 @@ A ticket that names a thing and gives no symptom, no error text, no who and no s
 
 ## 8. The reply to the person who asked
 
-A Fix card speaks to the tech. The reply speaks to the person who asked for help, in plain words, and it is text a person sends: Aegis sends nothing. It is written only when the session is asked for it (`node scripts/ask-aegis.js "ticket" --reply-to asker`, or `node scripts/aegis-chat.js --reply-to asker`). In an answer, it sits in one fenced block labeled `asker-reply`, after Details and just before the `aegis-desk` block.
+A Fix card speaks to the tech. The reply speaks to the person who asked for help, in plain words, and it is text a person sends: Aegis sends nothing. It is written only when the session is asked for it (`node scripts/ask-aegis.js "ticket" --reply-to asker`, or `node scripts/aegis-chat.js --reply-to asker`). In an answer, it sits in one fenced block labeled `asker-reply`, after Details and just before the `aegis-desk` block. In a Slack help thread, `docs/aegis/slack/reply-contract.md` sets its order, its shorter lengths, the checked line it carries and the it-note block after it.
 
 What it says:
 

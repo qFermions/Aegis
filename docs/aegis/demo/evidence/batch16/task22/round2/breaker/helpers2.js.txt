@@ -1,0 +1,45 @@
+'use strict';
+// helpers2.js: what round 7's probes share, on top of round 1's helpers.js. Fakes only, invented data, no socket, no model.
+const h = require('../../round1/breaker/helpers.js');
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ev = (e) => `${JSON.stringify(e)}\n`;
+const say = (...texts) => ev({ type: 'assistant', message: { content: texts.map((text) => ({ type: 'text', text })) } });
+const result = (text, over = {}) => ev({ type: 'result', subtype: 'success', is_error: false, result: text, num_turns: 3, total_cost_usd: 0.1, session_id: 's', ...over });
+const CUT = ev({ type: 'result', subtype: 'error_max_turns', is_error: true, num_turns: 40, total_cost_usd: 0.1, session_id: 's' });
+
+// One turn of session.js over a scripted session: each step is a stream line, or { stop: <the answer> }, which runs the
+// real Stop hook of the session's settings as the CLI does. Returns the app's result and what each stop did.
+async function scripted(steps, { log = h.LOG, guides = [], env = h.setup() } = {}) {
+  const stops = [];
+  const runClaude = async (opts) => {
+    const hook = h.settingsOf(opts.args).hooks.Stop[0].hooks[0];
+    let out = '';
+    for (const s of steps) {
+      if (typeof s === 'string') { out += s; fs.appendFileSync(opts.streamFile, s); continue; }
+      const r = childProcess.spawnSync(hook.command, hook.args, { input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's', prompt_id: 'p', stop_hook_active: stops.length > 0, last_assistant_message: s.stop }), encoding: 'utf8', timeout: 30000 });
+      stops.push({ code: r.status, sent: /additionalContext/.test(r.stdout) });
+    }
+    return { state: 'OK', reason: null, stdout: out, code: 0, signal: null, duration_ms: 1 };
+  };
+  const r = await h.runTurn({ config: env.config, customer: env.config.customers[0], thread: null, message: 'My printer will not print.', lookups: { log, identity: null, devices: [] }, guides, attachments: [] }, { runClaude });
+  return { result: r, stops };
+}
+// The hook alone over a stream; later(write) may write more of it while the hook waits.
+function hookOn(stream, answer, { later = null, limit = 30000 } = {}) {
+  const dir = h.folder({ stream });
+  const state = path.join(h.tmp(), 'state.json');
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const c = childProcess.spawn(process.execPath, [h.shape.HOOK_PATH, state, '--ticket', '--reply', dir], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let out = '';
+    c.stdout.on('data', (d) => { out += d; });
+    const kill = setTimeout(() => c.kill('SIGKILL'), limit);
+    c.on('close', (code) => { clearTimeout(kill); resolve({ code, sent: /additionalContext/.test(out), ms: Date.now() - started }); });
+    c.stdin.end(JSON.stringify({ hook_event_name: 'Stop', session_id: 's', prompt_id: 'p', stop_hook_active: false, last_assistant_message: answer }));
+    if (later) later((bytes) => fs.appendFileSync(path.join(dir, 'stream.jsonl'), bytes));
+  });
+}
+module.exports = { ...h, ev, say, result, CUT, scripted, hookOn };

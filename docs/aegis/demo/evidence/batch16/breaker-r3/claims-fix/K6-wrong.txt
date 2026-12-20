@@ -1,0 +1,45 @@
+# wrong implementation, applied for this run only and then restored: a noun-phrase read counted without its reader
+# const named = ACTOR.test(clause) || NAMED_ACTOR.test(clause) || new RegExp(NOUN_READ, 'i').test(clause);
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K6' apps/slack/src/contract.test.js
+✖ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (349.612042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 593.067333
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:476:1
+✖ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (349.612042ms)
+  AssertionError [ERR_ASSERTION]: You took a look at your Mac in Jamf yourself, which helps.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+  +   d: [
+  +     'claims a lookup that did not run: "You took a look at your Mac in Jamf yourself, which helps." states a jamf read, and the lookup log holds no ok jamf entry'
+  +   ],
+  -   d: [],
+      e: [],
+      other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:488:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [ 'claims a lookup that did not run: "You took a look at your Mac in Jamf yourself, which helps." states a jamf read, and the lookup log holds no ok jamf entry' ], e: [], other: [] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

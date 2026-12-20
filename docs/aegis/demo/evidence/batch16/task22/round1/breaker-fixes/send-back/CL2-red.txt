@@ -1,0 +1,25 @@
+CL2, red run at af43ddb5 with these files changed, 2026-12-19T11:41:11Z:
+apps/slack/src/lookups.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL2" apps/slack/src/lookups.test.js
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.84925ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/lookups.test.js:253:1
+✖ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.84925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices.'
+  - 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:258:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'I found your account in the directory and 1 of your 2 devices in Jamf and Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices.',
+    expected: 'I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

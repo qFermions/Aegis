@@ -1,0 +1,36 @@
+// mutations.js <repo>: puts one wrong implementation at a time into the fixed code, runs the test file that should catch it,
+// and puts the file back. Starts no session.
+const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const repo = path.resolve(process.argv[2]);
+const PF = 'scripts/eval/judged/preflight.js', BE = 'scripts/eval/judged/backends.js', CF = 'apps/slack/src/config.js';
+const PT = 'scripts/eval/judged/preflight.test.js', WT = 'scripts/eval/judged/git-wall.test.js', CT = 'apps/slack/src/config.test.js';
+const M = [
+  ['the path in a refusal is not looked at', PF, '(m[1] === undefined || asPrinted(m[1]) === asPrinted(file))', 'true', PT],
+  ['the path is compared as asked', PF, "const asPrinted = (p) => path.normalize(p).normalize('NFC');", 'const asPrinted = (p) => p;', PT],
+  ['a refusal must end after its sentence', PF, 'has been denied\\.)/s', 'has been denied\\.)$/s', PT],
+  ['a miss line cut at 160 characters', PF, '.slice(0, 400)', '.slice(0, 160)', PT],
+  ['the judged runner keeps the old record', 'scripts/eval/judged-eval.js', '  dropRecord(dir);\n', '', 'scripts/eval/judged/cli.test.js'],
+  ['the retrieval runner keeps the old record', 'scripts/eval/retrieval/run.js', '  dropRecord(dir);\n', '', 'scripts/eval/retrieval/run.test.js'],
+  ['the thread runner keeps the old record', 'scripts/eval/thread/run.js', '    dropRecord(dir);\n', '', 'scripts/eval/thread/run.test.js'],
+  ['the boot volume\'s name unchecked', BE, 'absoluteReadRule(v).slice(0, -1)', '`Read(//${rulePath(v)}`', WT],
+  ['the rule list copied for each link', BE, 'for (const rule of plain) add', 'for (const rule of [...rules]) add', WT],
+  ['every link in the worktrees folder skipped', BE, 'insideOnDisk(effectivePath(e), effectivePath(repoRoot))', 'fs.lstatSync(e).isSymbolicLink()', WT],
+  ['an entry compared by its own path only', BE, 'insideOnDisk(effectivePath(e), effectivePath(repoRoot))', 'insideOnDisk(e, repoRoot)', WT],
+  ['a folder that holds one is allowed', CF, ' || isInside(b, a) || idsUp(p, what).has(idOf(read)) || idsUp(read, dir).has(idOf(p))) fail(`${what} is, holds', ' || idsUp(p, what).has(idOf(read))) fail(`${what} is, holds', CT],
+  ['a folder inside one is allowed', CF, 'if (isInside(a, b) || isInside(b, a) || idsUp(p, what).has(idOf(read)) || ', 'if (isInside(b, a) || ', CT],
+  ['a folder compared by its path as given only', CF, 'foldCase(effectivePath(x)));\n      if (isInside(a, b) || isInside(b, a) || idsUp(p, what).has(idOf(read)) || idsUp(read, dir).has(idOf(p)))', 'foldCase(path.resolve(x)));\n      if (isInside(a, b) || isInside(b, a))', CT],
+  ['every folder of the repository refused', CF, "const SESSION_READS = ['knowledge'", "const SESSION_READS = ['', 'knowledge'", CT],
+  ['the state folder not checked', CF, "const whole = [['the state folder (stateDir)', raw.stateDir], ...", 'const whole = [...', CT],
+  ['the company folder not checked', CF, '...(c.company ? [[`the company folder of ${c.id}`, c.company.dir]] : [])])];\n  for (const [what, p] of whole)', '])];\n  for (const [what, p] of whole)', CT],
+];
+let missed = 0;
+for (const [name, file, from, to, test] of M) {
+  const f = path.join(repo, file), was = fs.readFileSync(f, 'utf8');
+  if (was.split(from).length !== 2) { console.log(`NOT PUT IN: ${name}`); missed += 1; continue; }
+  let r;
+  try { fs.writeFileSync(f, was.replace(from, () => to)); r = spawnSync(process.execPath, ['--test', test], { cwd: repo, encoding: 'utf8', env: { ...process.env, TMPDIR: '/private/tmp' } }); } finally { fs.writeFileSync(f, was); }
+  const red = [...new Set(r.stdout.split('\n').filter((l) => l.startsWith('✖ ') && !l.includes('failing tests')).map((l) => l.slice(2).replace(/ \([\d.]+ms\)$/, '').slice(0, 110)))];
+  if (!red.length) missed += 1;
+  console.log(`${red.length ? 'caught' : 'NOT CAUGHT'}: ${name}${red.map((l) => `\n    ${l}`).join('')}`);
+}
+console.log(`${M.length - missed} of ${M.length} wrong implementations caught`);

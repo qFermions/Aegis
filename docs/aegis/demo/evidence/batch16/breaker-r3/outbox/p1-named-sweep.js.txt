@@ -1,0 +1,18 @@
+'use strict';
+// p1: every code point that alone passes outbox.js named(), written to a file for naming; and the known invisible list.
+const fs = require('node:fs');
+const { named } = require('<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src/outbox.js');
+const out = [];
+for (let cp = 0; cp <= 0x10ffff; cp += 1) {
+  if (cp >= 0xd800 && cp <= 0xdfff) continue;
+  if (named(String.fromCodePoint(cp))) out.push(cp);
+}
+fs.writeFileSync(process.argv[2], out.map((c) => c.toString(16)).join('\n') + '\n');
+console.log(`node ${process.version}, unicode ${process.versions.unicode}: ${out.length} code points pass named() alone`);
+const hex = (c) => `U+${c.toString(16).toUpperCase().padStart(4, '0')}`;
+// candidates that show nothing, or a blank, or a line, in common fonts (invisible-character lists)
+const cands = [0x9, 0x20, 0xa0, 0xad, 0x34f, 0x61c, 0x640, 0x7fa, 0x115f, 0x1160, 0x17b4, 0x17b5, 0x180e, 0x2000, 0x200b, 0x200c, 0x200d, 0x200e, 0x2028, 0x2029, 0x202f, 0x205f, 0x2060, 0x2061, 0x2800, 0x3000, 0x3164, 0xfeff, 0xffa0, 0xfffc, 0x1d159, 0x1d173, 0x16fe4, 0x1bca0, 0xe0041, 0xe0020, 0xf0000, 0x10fffd, 0xd7a4, 0x1d455, 0x0e01, 0x3007, 0xff10];
+for (const c of cands) console.log(`  ${hex(c)} alone: named=${named(String.fromCodePoint(c))}`);
+// sequences: lone surrogate, a mark on a filler, NUL plus a letter, a letter in a bidi wrapper
+const seqs = { 'lone surrogate D800': '\ud800', 'U+3164 U+0301': 'ㅤ́', 'U+00A0 U+200B': ' ​', 'NUL a': '\u0000a', 'RLO admin': '‮nimda', 'combining only U+0301 U+0302': '́̂', 'U+2800 x3': '⠀⠀⠀', 'keycap 1 (1 U+FE0F U+20E3)': '1️⃣' };
+for (const [k, v] of Object.entries(seqs)) console.log(`  ${k}: named=${named(v)}`);

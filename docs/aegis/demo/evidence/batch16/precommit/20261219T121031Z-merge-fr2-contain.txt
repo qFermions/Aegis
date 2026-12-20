@@ -1,0 +1,57 @@
+staged for commit "merge-fr2-contain" on wip/b16-boss at parent 2e7b8088:
+M	.claude/commands/identity-compromise.md
+M	.claude/commands/incident-triage.md
+M	.claude/commands/okta-mfa-reset.md
+M	.claude/commands/phishing-bec.md
+M	.claude/commands/ransomware-first-hour.md
+M	.claude/commands/security-alert-triage.md
+M	docs/aegis/batch12/vendor-facts-security.md
+M	docs/aegis/capability-map.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/places.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/precommit/20261219T120151Z-containment-order-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/precommit/20261219T120951Z-containment-order.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/red.txt
+M	docs/aegis/ladder-audit.md
+M	knowledge/security/README.md
+M	knowledge/security/decision-trees.md
+M	knowledge/security/escalation.md
+M	knowledge/security/failure-catalog.md
+M	knowledge/security/method.md
+M	knowledge/security/safe-changes.md
+M	knowledge/security/sources.md
+A	scripts/containment-order.test.js
+M	scripts/demo/fixtures/batch12/security/incident-good.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/okta-mfa-reset.md
+    ⚠️  WARN  Line 231: Okta session or user deletion (DELETE /api/v1/users…)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 259: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: .claude/commands/security-alert-triage.md
+    ⚠️  WARN  Line 79: Update-MgUser AccountEnabled false - cloud sign-in block
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 112: Disable-* - account/object disable
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 128: Update-MgUser AccountEnabled false - cloud sign-in block
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 154: Revoke-* session/token cmdlet - session or token revocation
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: docs/aegis/capability-map.md
+    ⚠️  WARN  Line 144: Invoke-Expression / IEX - arbitrary code execution
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  7 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

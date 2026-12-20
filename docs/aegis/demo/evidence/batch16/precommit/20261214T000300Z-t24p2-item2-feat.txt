@@ -1,0 +1,24 @@
+staged for commit "t24p2-item2-feat" on wip/b16-wire at parent a95687b9:
+M	apps/slack/demo/replay.js
+M	apps/slack/e2e/e2e.js
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task24-wire2/item2-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire2/item2-mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/demo/replay.js
+    ⚠️  WARN  Line 103: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

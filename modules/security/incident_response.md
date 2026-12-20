@@ -21,6 +21,9 @@ Detection and evidence collection are read-only. Every containment, credential, 
 > **PREVIEW ONLY [ir-account-block]:** Capture alert/sign-in evidence, resolve `OnPremisesSyncEnabled`, and route `[UPN]` to `/security-alert-triage`. Synchronized identities require authoritative AD disable plus a separately confirmed cloud propagation-gap block; cloud-only identities use the cloud-only gate. This playbook cannot block either path.
 
 1. **Prepare source-authoritative sign-in containment immediately** in `/security-alert-triage`
+> **PREVIEW ONLY [ir-password-reset]:** Resolve whether `[UPN]` is synchronized from on-premises AD or is cloud-only, then route the exact identity to `/password-reset`. This incident playbook cannot reset a password; a cloud portal reset is never the authority path for a synchronized identity.
+2. **Prepare the authoritative password reset** with a random temporary value and force-change behavior in `/password-reset`. The value goes to nobody yet. Step 1 or this step closes the way in; whoever holds the old password signs straight back in until one of them is done
+
 <!-- SAFETY GATE [ir-session-revoke] -->
 - **Target:** [UPN]
 - **Effect:** invalidate Entra refresh tokens and browser session cookies after propagation
@@ -30,10 +33,8 @@ Detection and evidence collection are read-only. Every containment, credential, 
 - **Failure behavior:** Empty, declined, `yes`, or any other response means stop; no change is made.
 **PORTAL ACTION [ir-session-revoke]:** From the user's **Overview** action bar, only the exact match authorizes Revoke sessions for `[UPN]`; verify after propagation.
 
-2. **Request Entra session revocation**
+3. **Request Entra session revocation** only after the block (step 1) or the reset (step 2) has been run and read back; a step that is only prepared does not count. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back
    - Entra → Users → [UPN] → Revoke sessions
-> **PREVIEW ONLY [ir-password-reset]:** Resolve whether `[UPN]` is synchronized from on-premises AD or is cloud-only, then route the exact identity to `/password-reset`. This incident playbook cannot reset a password; a cloud portal reset is never the authority path for a synchronized identity.
-3. **Prepare the authoritative password reset** with a random temporary value and force-change behavior in `/password-reset`
 
 ### Eradicate
 <!-- SAFETY GATE [ir-clear-mfa] -->
@@ -56,8 +57,8 @@ Detection and evidence collection are read-only. Every containment, credential, 
 
 ### Recover
 > **PREVIEW ONLY [ir-account-unblock]:** Unblocking sign-in is a separate state change. Prepare evidence and a new action-local gate; this containment gate does not authorize it.
-8. **Unblock sign-in** when investigation is complete
-9. **Re-register MFA** — direct user to aka.ms/mfasetup
+8. **Unblock sign-in** when investigation is complete, and only once the password has been reset (step 2) and read back, so that whoever holds the old one is not back in
+9. **Hand the new password over and re-register MFA**: first prove it is the person, on a call the tech places to the number on file or in person; give the password on that call, never by email or chat; then direct user to aka.ms/mfasetup
 10. **Brief user** on what happened and how to recognize phishing
 
 ### Document
@@ -163,7 +164,7 @@ Ticket: [JIRA-###]
 - **Failure behavior:** Empty, declined, `yes`, or any other response means stop; no change is made.
 **PORTAL ACTION [ir-intune-device-delete]:** Only after wipe completion and the separate exact match, delete that one Intune record. Wipe approval does not authorize deletion.
 2. **Delete from Intune** after wipe completes → Devices → [DEVICE_NAME] → Delete
-3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; a wipe phrase does not authorize identity changes.
+3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; a wipe phrase does not authorize identity changes. Do it at once: the wait in IR-01 is for an account whose password may be in other hands. If that may be so here, work IR-01.
 4. **Document** device name, serial, last sync date, data exposure risk
 
 ### BYOD (Personal Device)
@@ -177,7 +178,7 @@ Ticket: [JIRA-###]
 **PORTAL ACTION [ir-byod-retire]:** Verify Personal ownership and the displayed device ID. Only the exact match authorizes Retire; it never authorizes Full Wipe.
 
 1. **Retire** (removes company data only, preserves personal) — Intune → [DEVICE_NAME] → Retire
-2. **Request Entra session revocation** only through the separate `REVOKE ENTRA SESSIONS FOR [UPN]` gate in IR-01; propagation and app-specific limitations still apply.
+2. **Request Entra session revocation** only through the separate `REVOKE ENTRA SESSIONS FOR [UPN]` gate in IR-01; propagation and app-specific limitations still apply. Do it at once: the wait in IR-01 is for an account whose password may be in other hands. If that may be so here, work IR-01.
 3. No wipe of personal data — do not Full Wipe a BYOD device
 
 ### Document
@@ -215,7 +216,7 @@ Ticket: [JIRA-###]
 1. **Isolate the device** from the network if Defender for Endpoint is licensed
    - security.microsoft.com → Endpoints → Devices → [DEVICE_NAME] → Isolate device
 2. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.
+3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 2, or a password reset through `/password-reset`, has been run and read back; verify after propagation. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back.
 4. **Identify blast radius** — which shares/OneDrive folders were mapped at time of infection?
 
 ### Eradicate
@@ -279,7 +280,7 @@ Ticket: [JIRA-###]
 2. **Remove unauthorized assignments**
    - Entra → Roles & admins → [role] → Assignments → remove unauthorized entry
 3. **Prepare source-authoritative sign-in containment** by resolving `OnPremisesSyncEnabled` and routing `[UPN]` to `/security-alert-triage`; synchronized and cloud-only identities use different action-local gates.
-4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.
+4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01, and only after the block of step 3, or a password reset through `/password-reset`, has been run and read back; verify after propagation. A synced account whose change takes more than a few minutes to reach Entra: end the sessions now, and again after the read-back.
 
 ### Eradicate
 5. **Audit Conditional Access changes** — Entra ID → Monitoring & health → Audit logs → filter by CA

@@ -1,0 +1,19 @@
+Task 21 (check first, and say honestly what was checked), written before the first edit.
+
+Expected approach: the app already runs the directory, Jamf and Fleet reads before the session (app.js), and d1 and d2
+already hold a reply to the log. What is missing: (1) the lookups block shows only the log, so a lookup that never ran
+(a device read with no serial to read, a whole lookup run that failed) leaves no line at all, and nothing says "could not
+be checked"; (2) SLACK_REQUEST and reply-contract.md never ask the reply to name a lookup that could not run; (3) no check
+holds the reply to that. The plan: lookups.js gives the kinds a customer has set up and one line per kind (checked and
+what it found, or could not be checked and why, from the log's own summaries); session.js puts those lines in the lookups
+block and passes the set-up kinds to replyChecks; contract.js adds d3 (each set-up kind with no ok entry is named in a
+sentence that says it could not be checked; a clause that says a kind could not be checked fails when every entry of that
+kind is ok); the register gets an SL section whose rows the lint test holds to the CL and AF checks.
+
+Verified means: a red run of each new test saved before its code and a green run after, each test naming a wrong
+implementation it catches; acceptance tests through simulated.js startSimulated on config/demo-company/ with a fake
+session: adapters on, every set-up lookup runs before the session (MDM calls counted at the session call) and is in the
+prompt; MDM transport failing, and separately directory.json missing: the log says so, the prompt says "could not be
+checked", a reply naming the lookup as checked fails d1, a reply saying it could not check it passes d (d1, d2, d3).
+Suites at the end: node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js
+(baseline 174 of 174) and node apps/slack/e2e/e2e.js (baseline 27 of 27), with no existing assert changed.

@@ -1,0 +1,12 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W1 apps/slack/src/config.test.js
+(at f126b228 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the fix: config.js idsUp and the identity compares, guides.js idOf; the controls in the same test)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (94.703958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.622042
+exit 0

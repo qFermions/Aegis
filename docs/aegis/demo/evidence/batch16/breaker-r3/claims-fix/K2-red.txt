@@ -1,0 +1,31 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K2' apps/slack/src/contract.test.js   (red: the test before the fix)
+✖ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (58.343333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.785458
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:432:1
+✖ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (58.343333ms)
+  AssertionError [ERR_ASSERTION]: The help desk reset your password.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at isDone (<repo>/apps/slack/src/contract.test.js:416:10)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:433:467)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

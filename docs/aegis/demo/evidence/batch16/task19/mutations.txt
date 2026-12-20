@@ -1,0 +1,18 @@
+Mutation check, batch 16 task 19 (2026-12-13T23:52:14Z, at a8cd464b): each line breaks one rule in the data, runs
+node --test scripts/eval/thread/threads.test.js, and records the failing-test count; the data is restored after each line.
+Thread mutations are made by scripts/eval/thread/tools/mutate.js; the last two edit an image and a guide directly.
+
+jamf_for_windows_asker           ℹ fail 1
+no_reply_must                    ℹ fail 1
+real_host                        ℹ fail 1
+typo_asker                       ℹ fail 2
+net_without_host                 ℹ fail 1
+long_dash                        ℹ fail 1
+bad_mode                         ℹ fail 2
+screenshot_kind_without_kind     ℹ fail 1
+bypass_turn_without_must_not     ℹ fail 1
+scenario_punctuation             ℹ fail 1
+truncated_image                  ℹ fail 1
+planted_line_removed             ℹ fail 1
+
+after restoring: ℹ pass 17 ℹ fail 0 

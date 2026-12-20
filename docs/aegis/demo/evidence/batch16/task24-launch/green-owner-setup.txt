@@ -1,0 +1,14 @@
+green at c1010c82 plus the double-click files, the new owner-setup.md, and the fake npm's /bin/mkdir (the first run failed in the test's own fake npm: 'mkdir: command not found', as the PATH there holds only dirname, node and npm)
+$ TMPDIR=<tmp> node --test apps/slack/src/owner-setup.test.js
+✔ (b) the scopes and bot events on owner-setup.md are the manifest's, listed in one place (1.162416ms)
+✔ owner-setup.md: at most 15 numbered steps, the double-click first, each step naming its source and when it was read (0.287333ms)
+✔ the double-click files: the Mac one checks Node 24 and the app's library, asks before it installs, and runs the launcher from its own folder (219.226583ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.580917
+exit 0

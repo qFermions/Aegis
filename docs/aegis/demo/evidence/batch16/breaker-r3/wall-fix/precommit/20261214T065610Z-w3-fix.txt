@@ -1,0 +1,8 @@
+staged for commit "w3-fix" on wip/b16-r3-wall at parent eaa7a104:
+M	apps/slack/src/config.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w3-green.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,39 @@
+CL1, red run at 171e0c17 with these files changed, 2026-12-19T11:38:44Z:
+apps/slack/src/lookups.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL1" apps/slack/src/lookups.test.js
+✖ CL1: two Jamf records for one serial are a read that could not be used, never a device not found (3.308625ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/lookups.test.js:217:1
+✖ CL1: two Jamf records for one serial are a read that could not be used, never a device not found (3.308625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'directory',
+        true,
+        true
+  ...
+        'jamf',
+  +     true,
+        false,
+  -     null
+      ],
+      [
+        'jamf',
+        true,
+        false
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:228:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'directory', true, true ], [ 'jamf', true, false ], [ 'jamf', true, false ] ],
+    expected: [ [ 'directory', true, true ], [ 'jamf', false, null ], [ 'jamf', true, false ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

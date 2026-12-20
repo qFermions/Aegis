@@ -1,0 +1,30 @@
+// boss probe (code review round 2): does the K11 clause split hold an upper-case or doubled-space "and"?
+// usage: node probe-case.js <worktree root>
+const path = require('path');
+const root = path.resolve(process.argv[2]);
+const { replyChecks } = require(path.join(root, 'apps/slack/src/contract.js'));
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on the floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const STICK = 'I have not confirmed yet what made the job stick.';
+const swap = (s) => GOOD.replace(STICK, s);
+const ctx = (log) => ({ asked: ASKED, setup: '', log, guides: [], toolCalls: [] });
+const none = [DIR, entry('jamf', { found: false })], found = [DIR, entry('jamf')];
+const rows = [
+  ['K11 own form (control)', 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.'],
+  ['upper-case AND', 'Jamf lists your Mac as enrolled AND did not show it under Lost Mode.'],
+  ['title-case And', 'Jamf lists your Mac as enrolled And did not show it under Lost Mode.'],
+  ['tab before and', 'Jamf lists your Mac as enrolled\tand did not show it under Lost Mode.'],
+  ['honest control', 'Jamf has no record of your Mac and did not find your serial.'],
+];
+for (const [name, s] of rows) {
+  const r1 = replyChecks(swap(s), ctx(none)).d, r2 = replyChecks(swap(s), ctx(found)).d;
+  console.log(`${name.padEnd(24)} | jamf found nothing: ${r1.some((p) => /read found nothing/.test(p)) ? 'HELD' : 'passes'} | jamf found the Mac: ${r2.length ? 'refused' : 'passes'}`);
+}

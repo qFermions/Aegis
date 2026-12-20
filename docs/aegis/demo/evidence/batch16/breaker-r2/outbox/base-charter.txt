@@ -1,0 +1,16 @@
+✔ the committed charter is an open owner decision: auto-posting is refused (0.553708ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (1.836708ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (1.396042ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.846166ms)
+✔ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (0.367875ms)
+✔ refused: a workspace that is not one Slack team id (3.404208ms)
+✔ scoped: allowed only for the team the charter names; another team, or no team, is refused (1.031833ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (0.61025ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.370417

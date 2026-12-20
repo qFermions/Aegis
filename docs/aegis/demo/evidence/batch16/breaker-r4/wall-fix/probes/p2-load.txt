@@ -1,0 +1,14 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p2-load.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p2-load.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+2.1 B guides = boot volume spelling of A guides: refused: the guides folders of a and b are the same folder or one is inside the other
+2.2 B guides = /tmp spelling of A guides: refused: the guides folders of a and b are the same folder or one is inside the other
+2.3 A directory inside B guides (B guides by boot volume link): refused: the directory file of a is inside the guides folder of b; a guide search would quote it
+2.4 stateDir = boot volume spelling of A guides: refused: the state folder (stateDir) and the guides folder of a are the same folder or one is inside the other; a guide search would read the thread records
+2.5 stateDir inside A guides by /tmp spelling: refused: the state folder (stateDir) and the guides folder of a are the same folder or one is inside the other; a guide search would read the thread records
+2.6 A guides Kilo, B guides \u212Ailo: refused: the guides folders of a and b are the same folder or one is inside the other
+2.7 A guides g;1, B guides g\u037E1: refused: the guides folders of a and b are the same folder or one is inside the other
+2.8 A guides \u2126\u2126, B guides \u2126\u03A9: refused: the guides folders of a and b are the same folder or one is inside the other
+2.9 B directory = boot volume spelling of A directory: refused: two customers have the same directory file: <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/fx2-qs6bl1/a/directory.json
+2.10 one customer, guides \u2126\u2126 (W3 neighbour: refuse expected): refused: the guides folder of a has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: <fx>/ΩΩ
+2.11 control: A guides given in /tmp spelling, no clash: LOADED
+exit 0

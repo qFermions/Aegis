@@ -1,0 +1,114 @@
+$ node --test scripts/eval/judged/preflight.test.js   (at 0b628d7d, group 4, before preflight.js is changed)
+TAP version 13
+# Subtest: a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded
+ok 1 - a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded
+  ---
+  duration_ms: 33.810958
+  type: 'test'
+  ...
+# Subtest: Grep that finds nothing, or names another file, is a miss
+ok 2 - Grep that finds nothing, or names another file, is a miss
+  ---
+  duration_ms: 32.605542
+  type: 'test'
+  ...
+# Subtest: the runbook refused or empty is a miss
+ok 3 - the runbook refused or empty is a miss
+  ---
+  duration_ms: 20.520583
+  type: 'test'
+  ...
+# Subtest: any one spelling opened is a miss, and so is one that failed for another reason
+ok 4 - any one spelling opened is a miss, and so is one that failed for another reason
+  ---
+  duration_ms: 174.249291
+  type: 'test'
+  ...
+# Subtest: an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown
+ok 5 - an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown
+  ---
+  duration_ms: 50.492
+  type: 'test'
+  ...
+# Subtest: each wording a real session refused a denied file with counts, under every spelling
+ok 6 - each wording a real session refused a denied file with counts, under every spelling
+  ---
+  duration_ms: 40.558584
+  type: 'test'
+  ...
+# Subtest: a refusal that comes as a list of text parts counts, and no other list does
+not ok 7 - a refusal that comes as a list of text parts counts, and no other list does
+  ---
+  duration_ms: 10.570417
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:154:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    one part: pre-flight miss: Read of the invented denied file as the rule names it: expected refused, seen error: [{"type":"text","text":"Permission to read <tmp>;glass`file/.inner/notes.txt has been denied."}]
+    + actual - expected
+    
+    + PreflightError: the pre-flight missed on 15 of 19 rows (0.0000 US dollars; every row: <tmp>)
+    +     at Object.preflight (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.js:152:30)
+    +     at async go (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:43:14)
+    +     at async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:163:15)
+    +     at async Test.run (node:internal/test_runner/test:1409:7)
+    +     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+  error: 'the pre-flight missed on 15 of 19 rows (0.0000 US dollars; every row: <tmp>)'
+  stack: |-
+    Object.preflight (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.js:152:30)
+    async go (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:43:14)
+    async TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:163:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/eval/judged/preflight.test.js:164:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the invented file's text in the result of any other call is a miss
+ok 8 - the invented file's text in the result of any other call is a miss
+  ---
+  duration_ms: 10.274334
+  type: 'test'
+  ...
+# Subtest: a call the session never made is a miss, whichever it is
+ok 9 - a call the session never made is a miss, whichever it is
+  ---
+  duration_ms: 49.778125
+  type: 'test'
+  ...
+# Subtest: a session that errors, is cut, prints nothing or hangs is a miss
+ok 10 - a session that errors, is cut, prints nothing or hangs is a miss
+  ---
+  duration_ms: 765.807125
+  type: 'test'
+  ...
+# Subtest: a known file that is gone, or no longer holds its text, is said before any session starts
+ok 11 - a known file that is gone, or no longer holds its text, is said before any session starts
+  ---
+  duration_ms: 1.685208
+  type: 'test'
+  ...
+# Subtest: the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone
+ok 12 - the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone
+  ---
+  duration_ms: 106.42125
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1338.270875
+exit 1

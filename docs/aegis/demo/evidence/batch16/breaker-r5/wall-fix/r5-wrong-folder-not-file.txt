@@ -1,0 +1,41 @@
+$ TMPDIR=<tmp> bash -c git diff -U0 | grep -E '^[-+][^-+]'; node --test --test-name-pattern='breaker r5' apps/slack/src/config.test.js
+(at f9a8891d on wip/b16-r4-wall, wrong implementation 'folder-not-file' applied for this run only (diff below), restored from git after, node v24.21.0)
+-  const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, ...(c.company ? [c.company.devicesId, idOf(path.join(c.company.dir, 'company.json'))] : [])])].filter(Boolean);
++  const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, ...(c.company ? [c.company.devicesId, idOf(c.company.dir)] : [])])].filter(Boolean);
+✖ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (58.578167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.213875
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:622:1
+✖ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (58.578167ms)
+  AssertionError [ERR_ASSERTION]: B's search quoted a company file
+  + actual - expected
+  
+  + [
+  +   "A's company.json renamed setup.md: setup.md, printers.md",
+  +   "A's company.json renamed company.txt in a folder made after load: notes/company.txt, printers.md",
+  +   "B's own company.json renamed own-setup.md: own-setup.md, printers.md"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/apps/slack/src/config.test.js:639:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ "A's company.json renamed setup.md: setup.md, printers.md", "A's company.json renamed company.txt in a folder made after load: notes/company.txt, printers.md", "B's own company.json renamed own-setup.md: own-setup.md, printers.md" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,30 @@
+$ node --test --test-name-pattern=code review r2 scripts/eval/judged/git-wall.test.js
+(at ce27d4fe on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✖ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (5.432875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.685417
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:295:1
+✖ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (5.432875ms)
+  AssertionError [ERR_ASSERTION]: from the linked worktree: the twin worktree
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/judged/git-wall.test.js:303:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

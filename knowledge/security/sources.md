@@ -40,6 +40,27 @@ Every vendor or standards page this module and the lane's runbooks rely on, with
 | https://attack.mitre.org/techniques/T1114/003/ | SV-30 |
 | https://attack.mitre.org/techniques/T1621/ | SV-31 |
 
+## Read on 2026-12-19: the order of containment
+
+Read again, or for the first time, to settle whether the way in is closed before the sessions are ended (`decision-trees.md`, tree 4).
+
+| Page | What it says | Facts |
+|---|---|---|
+| https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account | Step 1 disables the account, or resets the password when that is not possible; step 2 revokes access | SV-80 |
+| https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access | Block the sign-in, then revoke the sessions | SV-81 |
+| https://learn.microsoft.com/en-us/entra/fundamentals/users-reset-password-azure-portal | A reset alone does not revoke every refresh token; Revoke sessions follows it | SV-82 |
+| https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens | The table of what each action revokes: an admin reset leaves some alive, a revocation by an admin leaves none | SV-83 |
+| https://learn.microsoft.com/en-us/azure/azure-sql/database/ransomware-recovery-contain | For SQL sessions: block the identity first, or it reconnects. Its own portal list for the Entra account revokes the sessions before the reset | SV-84 |
+| https://knowledge.workspace.google.com/admin/users/reset-a-users-password (redirected from support.google.com) | Step 1 resets the password, step 2 the sign-in cookies; a reset also revokes app passwords | SV-85, SV-87 |
+| https://knowledge.workspace.google.com/admin/support/troubleshooting/identify-and-secure-compromised-accounts (redirected from support.google.com) | Suspend first, which resets the sign-in cookies and OAuth tokens by itself; reset the password in step 3 | SV-86 |
+| https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-reset-individual.htm | An emailed link or a temporary password, with an optional Sign out user; an old AD password can still work | SV-88 |
+| https://help.okta.com/oie/en-us/content/topics/security/breached-password-protection/configure-breached-password-protection.htm | Okta's automatic answer to a breached password: expire the credentials, end the sessions, require a new password | SV-89 |
+| https://developer.okta.com/docs/api/openapi/okta-management/management/tags/userlifecycle/other/suspenduser.md | Only an Active user can be suspended; a suspended one can only be unsuspended or deactivated | SV-90 |
+| https://help.okta.com/oie/en-us/content/topics/oda/device-logout.htm | A suspended user is signed out of all devices by itself | SV-91 |
+| https://support.okta.com/help/s/article/how-to-clear-user-session?language=en_US | Clear User Sessions is offered only for an active user, not in a password-reset state | SV-92 |
+
+An Okta page that gives an administrator the order of steps for a compromised account was searched for and not found (SV-93 stays UNCONFIRMED).
+
 ## Tried and not usable on 2026-11-14
 
 | Page | Why |

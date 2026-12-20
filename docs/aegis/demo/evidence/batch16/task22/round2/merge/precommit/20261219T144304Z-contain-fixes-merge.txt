@@ -1,0 +1,48 @@
+staged for commit "contain-fixes-merge" on wip/b16-boss at parent 0725b06a:
+M	.claude/commands/gws-password-reset.md
+M	.claude/commands/identity-compromise.md
+M	.claude/commands/okta-user-lifecycle.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/places-correction.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143616Z-playbooks-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143700Z-playbooks-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143729Z-runbook-lines-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143758Z-runbook-lines-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143849Z-identity-check-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143921Z-identity-check-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T143952Z-preflight-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T144022Z-preflight-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/precommit/20261219T144211Z-contain-fixes-evidence.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/red-1-playbooks.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/red-2-runbooks.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/red-3-identity-check.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/contain-fixes/red-4-preflight.txt
+M	modules/security/incident_response.md
+M	scripts/containment-order.test.js
+M	scripts/eval/judged/preflight.js
+M	scripts/eval/judged/preflight.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: .claude/commands/okta-user-lifecycle.md
+    ⚠️  WARN  Line 337: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 365: Okta session or user deletion (DELETE /api/v1/users…)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 393: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 449: Okta lifecycle change (deactivate / suspend / reset)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+    ⚠️  WARN  Line 505: Okta session or user deletion (DELETE /api/v1/users…)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  5 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

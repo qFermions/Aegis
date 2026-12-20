@@ -1,0 +1,13 @@
+group5, green run at e1b854dc with these files changed, 2026-12-19T14:56:27Z:
+apps/slack/src/contract.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^breaker r7 RQ|^task 22" apps/slack/src/contract.test.js
+✔ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (43.843834ms)
+✔ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.234125ms)
+✔ task 22: no rule, pattern or example shares six words in a row with a thread case (146.083917ms)
+✔ breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused (1.209917ms)
+✔ breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read (0.146417ms)
+✔ breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in (0.077375ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0

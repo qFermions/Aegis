@@ -1,0 +1,82 @@
+group1, red run: the tests of the next commit on the code of 3759fbdc (a clean export of it), 2026-12-19T14:42:46Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="a check said as a noun|breaker r7|says its checks covered" scripts/demo/expert-rules.test.js apps/slack/src/claims.test.js apps/slack/src/contract.test.js apps/slack/src/app.test.js
+✖ a reply that says its checks covered a lookup that never ran waits for a person, with the charter on too (66.482167ms)
+✖ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (11.889459ms)
+✖ (d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn's reads and calls, whichever check knows the kind (45.766583ms)
+✖ (d1) breaker r7 RQ10: each wording the request offers for the session's own lookups passes when its call ran and fails when it did not (0.097834ms)
+✖ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (2.145042ms)
+ℹ tests 5
+ℹ pass 0
+ℹ fail 5
+✖ failing tests:
+test at apps/slack/src/app.test.js:215:1
+✖ a reply that says its checks covered a lookup that never ran waits for a person, with the charter on too (66.482167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:218:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at apps/slack/src/claims.test.js:416:1
+✖ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (11.889459ms)
+  AssertionError [ERR_ASSERTION]: My checks for you also covered Jamf.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:419:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+test at apps/slack/src/contract.test.js:734:1
+✖ (d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn's reads and calls, whichever check knows the kind (45.766583ms)
+  AssertionError [ERR_ASSERTION]: the DNS records
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:739:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+test at apps/slack/src/contract.test.js:753:1
+✖ (d1) breaker r7 RQ10: each wording the request offers for the session's own lookups passes when its call ran and fails when it did not (0.097834ms)
+  AssertionError [ERR_ASSERTION]: offered: 
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:755:10)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+test at scripts/demo/expert-rules.test.js:159:1
+✖ claims: a check said as a noun that covers, includes, takes in, extends to or reaches something is the claim "I checked" it (2.145042ms)
+  AssertionError [ERR_ASSERTION]: My checks for you also covered the DNS records.
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     kinds: [
+  -       'dns'
+  -     ],
+  -     sentence: 'My checks for you also covered the DNS records.'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/scripts/demo/expert-rules.test.js:165:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { sentence: 'My checks for you also covered the DNS records.', kinds: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

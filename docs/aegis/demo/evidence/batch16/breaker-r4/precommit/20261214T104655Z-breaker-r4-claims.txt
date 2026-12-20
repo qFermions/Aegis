@@ -1,0 +1,14 @@
+staged for commit "breaker-r4-claims" on wip/b16-boss at parent e66b2134:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/diag-nf.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/diag-nf.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/diag-r4.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/diag-r4.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/probe-r4.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/probe-r4.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/claims/suites.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

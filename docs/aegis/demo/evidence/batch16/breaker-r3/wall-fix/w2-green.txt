@@ -1,0 +1,13 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r3 W2|the deny list is pinned apps/slack/src/session.test.js scripts/eval/judged/backends.test.js
+(at 64c0b758 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the fix: readDenyRules adds the eight rules on darwin)
+✔ breaker r3 W2: on macOS a turn is denied every read under the other spellings of a path; its own runbooks and image stay readable (387.643125ms)
+✔ the read limits: the deny list is pinned, the rules are absolute, and what Aegis needs stays readable (batch 7, task 4) (326.696958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 686.4275
+exit 0

@@ -1,0 +1,29 @@
+The tests after the fixes, 2026-12-19T15:33:17Z
+== apps/slack/src/send-back.test.js
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0
+== apps/slack/src/contract.test.js
+ℹ tests 59
+ℹ pass 59
+ℹ fail 0
+== apps/slack/src/claims.test.js
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+== scripts/eval/thread/run.test.js
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0
+== scripts/demo/expert-rules.test.js
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+== scripts/containment-order.test.js
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+== scripts/lint/rules-register.test.js
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0

@@ -1,0 +1,11 @@
+staged for commit "C3-fix" on wip/b16-br1-claims at parent bf80833d:
+M	apps/slack/src/claims.js
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C3-corpus-bare.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C3-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C3-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/c3-bare.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

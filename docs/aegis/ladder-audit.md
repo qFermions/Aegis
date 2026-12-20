@@ -163,8 +163,8 @@ In the fixed scope (the identity, sign-in, MFA and device runbooks of Microsoft,
 | General | printer-issue | no | PowerShell - for reference only (54) | print-queue-delete | pass | printer-network-add-initial (line 27) comes first |
 | General | printer-issue | no | Step-by-step fix (19) | print-queue-delete-portal | pass | printer-network-add-initial (line 27) comes first |
 | General | safe-script | no | The apply run (HUMAN-RUN) (71) | safe-script-apply | pass | a lighter step line (line 73) comes first |
-| Microsoft | security-alert-triage | no | PowerShell - block one verified cloud-only account (59) | security-account-block | fail | security-account-block (line 68) has no lighter step before it in this section |
-| Microsoft | security-alert-triage | no | PowerShell - contain one verified synchronized identity (87) | security-synced-ad-disable | fail | security-synced-ad-disable (line 101) has no lighter step before it in this section |
+| Microsoft | security-alert-triage | no | PowerShell - block one verified cloud-only account (61) | security-account-block | fail | security-account-block (line 70) has no lighter step before it in this section |
+| Microsoft | security-alert-triage | no | PowerShell - contain one verified synchronized identity (89) | security-synced-ad-disable | fail | security-synced-ad-disable (line 103) has no lighter step before it in this section |
 | Slack | slack-app-approval | no | Phase D: Require approval for every app (R3) (137) | slack-app-approval-require-portal | fail | slack-app-approval-require-portal (line 144) has no lighter step before it in this section |
 | Slack | slack-guests-connect | no | Phase C: A partner's Slack Connect invitation (R2 approve, R1 decline) (103) | slack-guests-connect-approve-invitation-portal | fail | slack-guests-connect-approve-invitation-portal (line 115) has no lighter step before it in this section |
 | Slack | slack-guests-connect | no | Phase D: End a partner connection (R3, after independent review) (149) | slack-guests-connect-remove-org-portal | fail | slack-guests-connect-remove-org-portal (line 158) has no lighter step before it in this section |

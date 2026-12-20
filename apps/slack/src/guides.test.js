@@ -80,6 +80,28 @@ test('customer B\'s guide never reaches customer A, through no kind of link; a l
   }
 });
 
+// Batch 16, breaker r2 A4: a hard link is one file under two names, and its real path is the name it was reached by, so
+// the real-path check let customer A's page, or A's directory file kept as a text page, into customer B's search and
+// prompt. Catches: a page skipped only when it has more than two names (nlink > 2), so one hard link passes.
+test('breaker r2 A4: a page that is one file with another customer\'s page or with a directory file is skipped; a page of one name is found', () => {
+  const copy = copyBoth();
+  try {
+    fs.linkSync(path.join(copy.a, 'vpn-connect.md'), path.join(copy.b, 'vpn-a.md'));
+    const people = path.join(copy.root, 'directory-a.json');
+    fs.writeFileSync(people, JSON.stringify({ U0SIMA01: { display: 'Asha', deviceSerials: ['SIMA0001'] } }));
+    fs.linkSync(people, path.join(copy.b, 'people.txt'));
+    const forB = guidesFor({ id: 'customer-b', guidesDir: copy.b }).find(['vpn', 'certificate', 'asha', 'sima0001', 'reset'], { max: 10 });
+    assert.deepEqual(forB.map((f) => f.path), ['vpn-reset.md'], JSON.stringify(forB));
+    // the link count does not say which name is the owner's, so A's own search skips the page too while it has two
+    const forA = (words) => guidesFor({ id: 'customer-a', guidesDir: copy.a }).find(words);
+    assert.deepEqual(forA(['certificate']), []);
+    fs.rmSync(path.join(copy.b, 'vpn-a.md'));
+    assert.deepEqual(forA(['certificate']).map((f) => f.path), ['vpn-connect.md'], 'one name again: found');
+  } finally {
+    copy.done();
+  }
+});
+
 // Catches: a module that throws on a folder that is missing, empty, unset or a file, which would stop the turn instead
 // of answering without guides.
 test('an empty, missing, unset or non-folder guides path gives an empty list', () => {

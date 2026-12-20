@@ -1,0 +1,31 @@
+$ node --test --test-name-pattern=breaker r1 C3 apps/slack/src/claims.test.js
+(at c1cf79cb on wip/b16-br1-claims; source files changed since that commit: 2)
+# wrong implementation run as a temporary edit, restored after: the contractions and "never" read for anyone's account (apps/slack/src/claims.js, YOUR_STATE_CLAIM: \baccount in place of (?<=\byour\s+)account). Run with the must-pass line as a recorded answer has it; the first run, with "Stop if the manager's account isn't Active.", passed (exit 0), so the test was changed (fixes.md)
+✖ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (11.936125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.148667
+
+✖ failing tests:
+
+test at apps/slack/src/claims.test.js:359:1
+✖ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (11.936125ms)
+  AssertionError [ERR_ASSERTION]: Stop if there is a hold, the manager's account isn't Active, or the transfer fails.: "Stop if there is a hold, the manager's account isn't Active, or the transfer fails." states a directory account-state read, and the lookup log holds no ok directory account-state entry
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:365:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

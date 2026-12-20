@@ -1,0 +1,9 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p5b-controls.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p5b-controls.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+TMPDIR for this run: <tmp>; os.tmpdir(): <tmp>
+5.1 bravo directory file given as <tmp>/...: as given DENIED | /private form DENIED
+5.2 a thread record, state given as <tmp>/...: as given DENIED | /private form DENIED
+5.3b the same attachment by its /var link spelling: DENIED, opens: true
+5.3 a bravo attachment under the app-made root (/private form): as given DENIED | /private form DENIED
+5.4 W2 form under the boot volume link (/Volumes/Macintosh HD/System/Volumes/Data/...): DENIED; plain W2 form: DENIED
+exit 0

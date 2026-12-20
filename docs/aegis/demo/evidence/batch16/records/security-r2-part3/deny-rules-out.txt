@@ -1,0 +1,10 @@
+rules 148
+Read(//System/Volumes/Data)
+Read(//System/Volumes/Data/**)
+Read(//.nofollow)
+Read(//.nofollow/**)
+Read(//.resolve)
+Read(//.resolve/**)
+Read(//.vol)
+Read(//.vol/**)
+stable true

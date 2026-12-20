@@ -1,0 +1,25 @@
+staged for commit "merge-names" on wip/b16-boss at parent 9b314759:
+M	apps/slack/src/charter.js
+M	apps/slack/src/charter.test.js
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/outbox.test.js
+M	apps/slack/src/page.js
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/breaker-paths.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/precommit/20261214T021945Z-names-tests-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/precommit/20261214T022033Z-names-fix-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/precommit/20261214T022154Z-names-wrong-impls.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/precommit/20261214T052209Z-names-suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-ascii-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-letter-or-digit-alone.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-no-type-check.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-page-trim-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-strips-200b-only.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

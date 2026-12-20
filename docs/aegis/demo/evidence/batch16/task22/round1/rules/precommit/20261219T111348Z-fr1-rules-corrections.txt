@@ -1,0 +1,12 @@
+staged for commit "fr1-rules-corrections" on wip/b16-fr1-rules at parent effe19ec:
+M	apps/slack/src/contract.js
+M	apps/slack/src/lookups.js
+M	docs/aegis/demo/evidence/batch16/task22/round1/rules/checked-line-run1.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/green-corrections.txt
+M	docs/aegis/demo/evidence/batch16/task22/round1/rules/mutations.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

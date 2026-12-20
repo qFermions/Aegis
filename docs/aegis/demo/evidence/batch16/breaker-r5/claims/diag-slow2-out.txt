@@ -1,0 +1,1 @@
+{"words":0,"deskOnlyIn":3,"askFirstProblems":17,"userMessageProblems":1975,"STOCK_READ_LINE":1} ms cpu, 120002 chars

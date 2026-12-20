@@ -1,0 +1,5 @@
+W1 refuse-only check: readDenyRules of c7598ed5 (old) and of the W1 fix (new), run from this linked worktree; the old file was copied beside backends.js for this run and removed after.
+readDenyRules [] old 128 new 128 old rules missing from new: 0 added: []
+readDenyRules [null,["/private/tmp/x"]] old 129 new 129 old rules missing from new: 0 added: []
+readDenyRules ["/private/tmp/r",["/private/tmp/x","<home>/Code/Aegis/.claude/worktrees/b16-br1-wall/config/demo-company"]] old 131 new 132 old rules missing from new: 0 added: ["Read(/<home>/Code/Aegis/config/demo-company/**)"]
+exit 0

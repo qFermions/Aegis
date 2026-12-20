@@ -1,0 +1,13 @@
+// probe 0: other spellings the system gives one file (firmlink, /.vol, /.nofollow, /.resolve); invented file in scratch
+const fs = require('fs'); const path = require('path');
+const dir = fs.mkdtempSync('<tmp>');
+const f = path.join(dir, 'secret.txt'); fs.writeFileSync(f, 'invented-A-data');
+const s = fs.statSync(f);
+const forms = [f, '/System/Volumes/Data' + f, `/.vol/${s.dev}/${s.ino}`, '/.nofollow' + f, '/.resolve/1' + f, '/.resolve/0' + f];
+for (const p of forms) {
+  let r = {}; try { r.read = fs.readFileSync(p, 'utf8'); } catch (e) { r.read = 'ERR ' + e.code; }
+  try { const t = fs.statSync(p); r.same = t.dev === s.dev && t.ino === s.ino; } catch (e) { r.same = 'ERR ' + e.code; }
+  try { r.realpath = fs.realpathSync(p); } catch (e) { r.realpath = 'ERR ' + e.code; }
+  try { r.native = fs.realpathSync.native(p); } catch (e) { r.native = 'ERR ' + e.code; }
+  console.log(JSON.stringify({ p: p.replace(dir, '<fx>'), ...r, realpath: String(r.realpath).replace(dir, '<fx>'), native: String(r.native).replace(dir, '<fx>') }));
+}

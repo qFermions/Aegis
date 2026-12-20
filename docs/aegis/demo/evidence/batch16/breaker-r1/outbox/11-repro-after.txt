@@ -1,0 +1,8 @@
+G1 reproduction after the fix: the same script as 04-repro-before.txt
+draft A 20261214T014442960Z-fd617aad; copy id B 20261214T014442960Z-ffffffff
+review approve A: exit 0
+cp A.json B.json
+review post B (1st): exit 1, stderr: review: the outbox file 20261214T014442960Z-ffffffff.json is not draft 20261214T014442960Z-ffffffff: it holds draft "20261214T014442960Z-fd617aad", so it was copied, renamed or written by hand. Nothing is read, approved, edited, rejected, posted or marked through it, and the list of drafts is refused while it is there: move it out of the outbox folder (/private/tmp/g1-repro-FSbEQv/state/outbox); replies sent so far: 0; A on disk approved, B on disk approved; lock files: none
+review post B (2nd): exit 1, stderr: review: the outbox file 20261214T014442960Z-ffffffff.json is not draft 20261214T014442960Z-ffffffff: it holds draft "20261214T014442960Z-fd617aad", so it was copied, renamed or written by hand. Nothing is read, approved, edited, rejected, posted or marked through it, and the list of drafts is refused while it is there: move it out of the outbox folder (/private/tmp/g1-repro-FSbEQv/state/outbox); replies sent so far: 0; A on disk approved, B on disk approved; lock files: none
+review post A: exit 0; replies sent so far: 1
+review reject B: exit 1, stderr: review: the outbox file 20261214T014442960Z-ffffffff.json is not draft 20261214T014442960Z-ffffffff: it holds draft "20261214T014442960Z-fd617aad", so it was copied, renamed or written by hand. Nothing is read, approved, edited, rejected, posted or marked through it, and the list of drafts is refused while it is there: move it out of the outbox folder (/private/tmp/g1-repro-FSbEQv/state/outbox); A on disk posted, B on disk approved; lock files: none

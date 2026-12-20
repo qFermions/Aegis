@@ -1,0 +1,10 @@
+staged for commit "round7-outcome" on wip/b16-boss at parent 60ac7d0a:
+M	checks.md
+M	docs/aegis/demo/evidence/batch16/breaker.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m5-probes.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

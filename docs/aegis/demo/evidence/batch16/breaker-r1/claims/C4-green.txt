@@ -1,0 +1,12 @@
+$ node --test --test-name-pattern=breaker r1 C4 apps/slack/src/claims.test.js
+(at 75990777 on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (11.431708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.585333
+exit 0

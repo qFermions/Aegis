@@ -1,0 +1,6 @@
+staged for commit "design-as-built" on wip/b15-boss at parent 2ebcaa20:
+M	apps/slack/DESIGN.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

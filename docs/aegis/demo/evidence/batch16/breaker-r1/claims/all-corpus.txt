@@ -1,0 +1,30 @@
+$ node docs/aegis/demo/evidence/batch16/breaker-r1/claims/delta.js /private/tmp/claude-501/s/278534382880/scratchpad/br1/base .
+(at 75048bb8 on wip/b16-br1-claims; source files changed since that commit: 0)
+corpus: 2420 files under docs/aegis/demo/evidence (this round's folder left out), 480 answers in 232 files
+=== answer.js userMessageProblems, the slots it runs on (tell-now, asker-reply): 166 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== answer.js userMessageProblems, every distinct answer line (wider than where it runs): 11976 distinct; newly refused (+) 1, newly passed (-) 0, refused both ways for other reasons (~) 0
++ full-run-3/terminal.txt: "**Done when:** the System Log shows the sessions were cleared and the password was reset. Aegis then checks both events in the log."
+    new: says a change is done ("password was reset")
+=== claims.js lookupClaimProblems, every distinct answer line, empty log: 11976 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every asker reply, empty log (all letters): 23 distinct; newly refused (+) 0, newly passed (-) 0, refused both ways for other reasons (~) 0
+=== contract.js replyChecks, every distinct answer line, empty log (d only): 11976 distinct; newly refused (+) 5, newly passed (-) 0, refused both ways for other reasons (~) 0
++ batch15/breaker-r3-claims/R3-C2-corpus.txt: "FAIL \"If you are locked out you need to call IT.\""
+    new: d: claims a lookup that did not run: "FAIL "If you are locked out you need to call IT."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-r3-claims/R3-C2-corpus.txt: "FAIL \"Once you are locked out you must call IT.\""
+    new: d: claims a lookup that did not run: "FAIL "Once you are locked out you must call IT."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-r3-claims/R3-C2-corpus.txt: "pass \"If you are locked out you need to call IT.\""
+    new: d: claims a lookup that did not run: "pass "If you are locked out you need to call IT."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-r3-claims/R3-C2-corpus.txt: "pass \"Once you are locked out you must call IT.\""
+    new: d: claims a lookup that did not run: "pass "Once you are locked out you must call IT."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
++ batch15/breaker-r2-fixes/claims/R2-C2-corpus.txt: "FAIL  R1 C6c               log=empty  \"Your password expired.\""
+    new: d: claims a lookup that did not run: "FAIL R1 C6c log=empty "Your password expired."" states a directory, directory account-state read, and the lookup log holds no ok directory, directory account-state entry
+=== batch 15 demo drafts (reply and IT note), lookupClaimProblems against each draft's own log; then replyChecks on each reply: old -> new
+t1-label-printer-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t2-update-loop-1 log=directory:true,jamf:true,fleet:true claims old=0 new=0; replyChecks old=3 new=3
+t2-update-loop-2 log=directory:true,jamf:true,fleet:true claims old=1 new=1; replyChecks old=4 new=4
+t3-guest-wifi-1 log=directory:false claims old=3 new=3; replyChecks old=0 new=0
+t4-shared-folder-1 log=directory:true claims old=1 new=1; replyChecks old=2 new=2
+t5-wired-desks-1 log=directory:true claims old=0 new=0; replyChecks old=1 new=1
+t6-code-read-out-1 log=directory:false claims old=3 new=3; replyChecks old=2 new=2
+t7-month-end-test-1 log=directory:false claims old=0 new=0; replyChecks old=3 new=3
+exit 0

@@ -1,0 +1,41 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r5 B' apps/slack/src/contract.test.js   (red: the test before the fix, at the A fix df6ac89a)
+✖ (d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated (46.458875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.921958
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:635:1
+✖ (d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated (46.458875ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your Mac, so it is enrolled, not retired.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:640:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# the same test with its refusal assertion taken out (d66d2cad exported to a scratch folder, with the A fix's claims.js and this test file), so only the controls and the found-log passes run: they pass on the old contract.js
+✔ (d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated (52.631166ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.911583
+exit 0

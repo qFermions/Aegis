@@ -1,0 +1,16 @@
+// p6: TMPDIR a plain link whose real folder holds a glob character or a canonical singleton. linkPairs writes the real
+// side into rules without absoluteReadRule's checks; does the rule builder still refuse (fail closed)?
+const fs = require('fs'); const path = require('path'); const cp = require('child_process');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const S = fs.realpathSync(__dirname);
+if (process.argv[2] === 'child') {
+  const { readDenyRules } = require(W + '/scripts/eval/judged/backends.js');
+  try { const r = readDenyRules(null, [], path.join(S, 'repo-none'), [], path.join(S, 'novols')); console.log('built ' + r.length + ' rules; with the real side: ' + r.filter((x) => x.includes(process.argv[3])).length); } catch (e) { console.log('throws: ' + e.message.split(S).join('<S>')); }
+  return;
+}
+const FX = fs.mkdtempSync(path.join(S, 'fx6-'));
+for (const [label, name] of [['glob [1]', 'real[1]'], ['Ohm sign', 'realΩ']]) {
+  fs.mkdirSync(path.join(FX, name)); fs.symlinkSync(path.join(FX, name), path.join(FX, 'link-' + label.replace(/\W+/g, '')));
+  const out = cp.execFileSync(process.execPath, [__filename, 'child', name], { env: { ...process.env, TMPDIR: path.join(FX, 'link-' + label.replace(/\W+/g, '')) } }).toString().trim();
+  console.log(`TMPDIR a link to a folder named with ${label}: ${out.split(FX).join('<fx>')}`);
+}

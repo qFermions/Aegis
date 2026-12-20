@@ -1,0 +1,17 @@
+$ node <tmp>/claude-501/s/278534382880/scratchpad/probes/probe1.js <home>/Code/Aegis/.claude/worktrees/b16-br2-wall
+(at b18ecf92 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+A2 inode A/devices.json == B/devices.json: true
+A2-hardlink-devices loadConfig: refused: two customers have the same devices file (one file under two names): <tmp>/p1-o9SuqM/globex/devices.json
+A3-hardlink-directory loadConfig: refused: two customers have the same directory file (one file under two names): <tmp>/p1-o9SuqM/globex/directory.json
+A4-hardlink-guides loadConfig: LOADED (acme, globex)
+A4 globex guide search "vpn": []
+A4 globex guide search "alice": []
+A4b-symlink-guides-control loadConfig: LOADED (acme, globex)
+A4b globex guide search "vpn" via symlinks: []
+A5 NFD spelling resolves to the NFC folder: true
+A5 effectivePath(NFD) keeps NFD: yes (NFD kept)
+A5 foldCase equal across NFC/NFD: true
+A5-nfc-nfd loadConfig: refused: two customers have the same directory file: <tmp>/p1-o9suqm/café/people.json
+A6-case loadConfig: refused: two customers have the same directory file: <tmp>/p1-o9suqm/shared/people.json
+A7-dotdot loadConfig: refused: two customers have the same customer id (letter case aside): acme
+exit 0

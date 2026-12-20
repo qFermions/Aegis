@@ -1,0 +1,6 @@
+suites at the merge of wip/b16-br1-wall into wip/b16-boss (parent 11a722a7):
+ℹ tests 432
+ℹ pass 432
+ℹ fail 0
+ℹ skipped 0
+29 checks, 29 passed, 0 failed

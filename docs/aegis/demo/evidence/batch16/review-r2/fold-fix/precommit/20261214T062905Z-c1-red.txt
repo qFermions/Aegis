@@ -1,0 +1,7 @@
+staged for commit "c1-red" on wip/b16-r2-fold at parent ce27d4fe:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c1-holdsrepo-red.txt
+M	scripts/eval/judged/git-wall.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,41 @@
+Suites at 58812672 (the last code commit), each with the base 4f63e8b3 for comparison. TMPDIR=<tmp> for every run.
+
+1. Slack app unit tests
+$ sh -c cd apps/slack && node --test src/*.test.js (at 58812672, from apps/slack; TMPDIR=<tmp>)
+ℹ tests 95
+ℹ pass 95
+ℹ fail 0
+exit 0
+Base: 91 of 91.
+
+2. Slack app end-to-end
+$ sh -c cd apps/slack && npm run e2e (at 58812672, from apps/slack; TMPDIR=<tmp>)
+25 checks, 25 passed, 0 failed
+exit 0
+Base: 25 checks, 25 passed, 0 failed.
+
+3. The whole repository
+$ node --test (from <repo>)
+ℹ tests 2823
+ℹ pass 2780
+ℹ fail 42
+ℹ skipped 1
+$ node docs/aegis/demo/evidence/batch13/tools/compare-failing.js <run output> docs/aegis/demo/evidence/batch12/baseline/failing-names.txt
+failing in this run: 42; in the baseline list: 41
+failing now and not in the baseline: 1
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+
+The same comparison for the base run at 4f63e8b3:
+failing in this run: 42; in the baseline list: 41
+failing now and not in the baseline: 1
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2819
+ℹ pass 2776
+ℹ fail 42
+ℹ skipped 1
+
+Read: the same 42 names fail before and after; 2823 tests against 2819 at the base, the four new claim tests all passing. The one name outside the batch 12 list fails at the base too: "no file of this batch holds a long dash" (scripts/demo/wiring.test.js) names docs/aegis/demo/evidence/batch14/task7/register/suite.txt in both runs, a file this branch does not touch.

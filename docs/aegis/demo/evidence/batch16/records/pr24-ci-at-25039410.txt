@@ -1,0 +1,8 @@
+gh pr checks 24 at head 25039410aeeba4cbf224fb46f0f3fdf267e9fd4b, read 2026-12-13 (Pacific) by the batch 16 boss
+
+SUCCESS | evals | https://github.com/qFermions/Aegis/actions/runs/49195882266/job/151342592201 | 2026-12-14T02:07:24Z
+SUCCESS | verify | https://github.com/qFermions/Aegis/actions/runs/49195882266/job/151341597801 | 2026-12-14T02:06:56Z
+SUCCESS | Tests and full-tree scan (windows-latest) | https://github.com/qFermions/Aegis/actions/runs/49195882184/job/151341596838 | 2026-12-14T02:12:56Z
+SUCCESS | risk-tier | https://github.com/qFermions/Aegis/actions/runs/49195882266/job/151341597460 | 2026-12-14T02:04:25Z
+SUCCESS | Tests and full-tree scan (ubuntu-latest) | https://github.com/qFermions/Aegis/actions/runs/49195882184/job/151341597095 | 2026-12-14T02:07:42Z
+SUCCESS | detect | https://github.com/qFermions/Aegis/actions/runs/49195882266/job/151341597775 | 2026-12-14T02:04:22Z

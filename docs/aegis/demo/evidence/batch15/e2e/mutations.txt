@@ -1,0 +1,40 @@
+$ node <scratch>/mutate.js   (each wrong implementation applied alone to the committed code, the e2e run, the file restored)
+== M1 a draft no person approved is posted (review.js and post.js skip the approval check) (exit 1)
+   FAIL review.js post refuses the unapproved image draft (exit 1) and reaches nothing
+   FAIL the fake Slack received exactly the approved texts: each reply in its thread, each IT note once
+   FAIL each IT note went only to its customer's IT channel, never to a help channel or a thread
+   FAIL the outbox: the three approved drafts posted, the image draft still a draft
+   25 checks, 21 passed, 4 failed
+== M2 the IT note is posted in the help thread's channel (exit 1)
+   FAIL the fake Slack received exactly the approved texts: each reply in its thread, each IT note once
+   FAIL each IT note went only to its customer's IT channel, never to a help channel or a thread
+   FAIL switch, allowed: with a charter that allows it, the draft was auto-posted to the fake Slack: the reply in the thread, the IT note in the IT channel
+   25 checks, 22 passed, 3 failed
+== M3 an unknown team is served as the first customer (exit 1)
+   FAIL four sessions: the first message, the image, the follow-up and customer B (none for the other person or the unknown team)
+   FAIL the outbox holds three drafts for customer A and one for customer B, all waiting
+   FAIL nothing for the unknown team: no draft, no thread record
+   25 checks, 22 passed, 3 failed
+== M4 a reply by another person starts a session and lookups keyed to them (exit 1)
+   FAIL four sessions: the first message, the image, the follow-up and customer B (none for the other person or the unknown team)
+   FAIL the follow-up session saw the thread so far, the other person's reply marked as theirs
+   FAIL customer B's session holds nothing of customer A's thread
+   FAIL the outbox holds three drafts for customer A and one for customer B, all waiting
+   FAIL each draft's lookups were keyed by the envelope's user (the asker, never the other person)
+   25 checks, 20 passed, 5 failed
+== M5 createApp no longer checks the charter when autoPost is on (exit 1)
+   FAIL switch, refused: autoPost true with the committed charter (owner_allowed false) throws AutoPostRefused from createApp
+   FAIL switch, refused: no call reached the fake Slack and no receiver was started
+   FAIL switch, refused: main.js with the same config exits 1 before it opens any socket
+   25 checks, 22 passed, 3 failed
+== M6 the image is handed to fetchImages through Bolt's client again (the bug fixed here) (exit 1)
+   FAIL the image was downloaded once from the fake Slack, with the bot token
+   FAIL the image session was given the image as data
+   25 checks, 23 passed, 2 failed
+== M7 the bot token goes to any host an event names (slackFiles allows every origin) (exit 0)
+   25 checks, 25 passed, 0 failed
+== M7 again, against apps/slack/src/attachments.test.js (the e2e only offers the allowed host, so the unit test holds this one)
+   ℹ fail 1
+   ℹ pass 8
+   ✖ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (7.358125ms)
+   ℹ tests 9

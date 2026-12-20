@@ -1,0 +1,21 @@
+// probe 3b (target b): attempt 3.3 through the app's own runLookups with the company's own lookupDeps (the path app.js
+// takes, lookups before the guide search), to show what reaches B's turn. Invented fixtures only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { runLookups } = require(W + '/apps/slack/src/lookups.js');
+const ROOT = fs.mkdtempSync(path.join(__dirname, 'fx3b-'));
+const mk = (name, id, team, person) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: `C0${id.toUpperCase()}H`, itChannel: `C0${id.toUpperCase()}I`, setup: `${id} setup`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), JSON.stringify(person)); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} })); return at; };
+const A = mk('acme', 'acme', 'T0ACME', { U0SHARED1: { account: 'ash@[@Aegion_DOMAIN]', display: 'AcmeAsh', deviceSerials: ['ACMESER001'] } });
+const B = mk('bravo', 'bravo', 'T0BRAVO', { U0SHARED1: { account: 'birch@[@Aegion_DOMAIN]', display: 'BravoBirch', deviceSerials: [] } });
+fs.mkdirSync(path.join(ROOT, 'state'));
+const file = path.join(ROOT, 'config.json'); fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(ROOT, 'state'), customers: [{ company: A }, { company: B }] }));
+const config = loadConfig(file); const bravo = config.customers[1];
+(async () => {
+  const show = (r) => JSON.stringify(r.log.map((e) => e.summary));
+  console.log('3b before: bravo turn lookups for U0SHARED1:', show(await runLookups({ customer: bravo, slackUserId: 'U0SHARED1' }, bravo.company.lookupDeps)));
+  fs.rmSync(path.join(B, 'directory.json')); fs.symlinkSync(path.join(A, 'directory.json'), path.join(B, 'directory.json'));
+  console.log('3b after B/directory.json became a link to A/directory.json, same Slack user id in both:', show(await runLookups({ customer: bravo, slackUserId: 'U0SHARED1' }, bravo.company.lookupDeps)));
+})();

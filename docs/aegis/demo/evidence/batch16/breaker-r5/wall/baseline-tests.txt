@@ -1,0 +1,20 @@
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (1547.144917ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (385.802167ms)
+✔ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (625.390167ms)
+✔ breaker r4 F2(i): readDenyRules refuses a path not already in both NFC and NFD (a canonical singleton), naming it; Greek Omega, sharp s, CJK and plain K still build (8357.498875ms)
+ℹ tests 106
+ℹ suites 0
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47749.065291
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25190.754666

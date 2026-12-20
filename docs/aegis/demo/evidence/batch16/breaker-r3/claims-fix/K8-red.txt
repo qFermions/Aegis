@@ -1,0 +1,30 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K8' apps/slack/src/contract.test.js   (red: the test before the fix)
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (271.381917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 513.98575
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:509:1
+✖ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (271.381917ms)
+  AssertionError [ERR_ASSERTION]: Did you know Jamf shows your Mac as enrolled?
+  {"a":[],"b":[],"c":["2 asks, more than one (\"Did you know Jamf shows your Mac as enrolled?\" / \"Can you tell me the name of the file you printed first?\")"],"d":[],"e":[],"other":[]}
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:513:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

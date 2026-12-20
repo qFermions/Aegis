@@ -1,0 +1,11 @@
+staged for commit "names-wrong-impls" on wip/b16-br2-names at parent 20e4886a:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/breaker-paths.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-ascii-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-letter-or-digit-alone.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-no-type-check.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-page-trim-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/names/wrong-strips-200b-only.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

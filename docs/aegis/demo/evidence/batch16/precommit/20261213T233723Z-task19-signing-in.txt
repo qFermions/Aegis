@@ -1,0 +1,6 @@
+staged for commit "task19-signing-in" on wip/b16-threads at parent 2634d988:
+A	config/demo-company/guides/signing-in.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,15 @@
+staged for commit "breaker-round-6" on wip/b16-boss at parent 027b9691:
+M	docs/aegis/demo/evidence/batch16/breaker.md
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/checked-line.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/helpers.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/outbox-claims.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/preflight.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/send-back.probe.test.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/wall-size.js.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker/wall.probe.test.js.txt
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

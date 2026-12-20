@@ -1,0 +1,23 @@
+Batch 16, code review round 2, the fold fix. Written before the first edit; not rewritten afterward.
+
+What I expect the fix to be:
+- One new comparison in scripts/eval/judged/paths.js for decisions that allow: child is parent or below it when the two
+  are spelled alike (isInside, no folding), or when one of child's existing folders, walking up, is parent's own file by
+  device and inode (fs.lstatSync with bigint). That joins what the volume joins (letter case, Unicode form, on whatever
+  volume, case-sensitive ones included) and nothing it keeps apart (a dotless-i twin; NTFS names its upcase table keeps
+  apart). A path that does not exist is compared as spelled.
+- backends.js holdsRepo (both denyListed skips and the main checkout loop), backends.js outsideReads, thread/run.js
+  insideAny and retrieval/run.js repoRelative (one line) move to it. Every caller that refuses keeps foldCase.
+- The foldCase comment says only a decision that refuses may use it.
+
+What I expect to see:
+- The probe after the fix: rules naming the twin worktree 2; outsideReads flags a read in the twin: true (the results
+  before the wall merge).
+- Every existing test passes unchanged, the self-skip of a worktree spelled in another letter case included, because
+  the volume joins those names and identity finds it.
+
+What verified means:
+- For each caller class a new test fails at f9538193 (saved red output), passes after its fix (saved green output), and
+  fails on one named wrong implementation applied for the run and restored (saved output).
+- The probe rerun on the fixed tree prints 2 and true (saved).
+- The declared suites and the end-to-end run pass at the end with no fewer passing tests than the baseline (saved).

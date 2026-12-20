@@ -1,0 +1,17 @@
+$ env TMPDIR=<tmp> node --test apps/slack/src/devices.test.js
+✔ each serial is read by the customer's own Jamf and Fleet, by serial, with GET only (and Jamf's token exchange) (2.441666ms)
+✔ a summary holds only checked fields: times, yes or no, status words; never the vendor's free text (0.782ms)
+✔ a customer's reads go only to its own hosts with its own credentials, never another customer's or the bare environment's (0.383ms)
+✔ a customer with no Jamf or no Fleet settings makes no call of that kind (0.137708ms)
+✔ a failed read is an entry with ok false and its reason, and the next serial is still read (0.594291ms)
+✔ a serial that is not letters and digits is refused before any request (0.082375ms)
+✔ with no injected transport the read goes to the contract's own transport, which the tripwire stops (0.254042ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.786
+exit 0

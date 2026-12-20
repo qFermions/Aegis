@@ -1,0 +1,29 @@
+$ TMPDIR=/private/tmp node --test --test-name-pattern=thread record fails apps/slack/src/app.test.js
+at a028153e on wip/b15-cr1, 2026-12-14T00:18:42Z
+
+✖ an auto post whose thread record fails after the post is logged as posted, with only the record failed (56.719042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.852125
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:400:1
+✖ an auto post whose thread record fails after the post is logged as posted, with only the record failed (56.719042ms)
+  AssertionError [ERR_ASSERTION]: ["draft 20261214T001843094Z-ed575071 was not auto-posted: fake disk full; it waits in the outbox for a person"]
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:411:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

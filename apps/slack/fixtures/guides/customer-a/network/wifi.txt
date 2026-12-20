@@ -1,0 +1,1 @@
+Wi-Fi at customer A: join the staff network, not the guest network. The guest network has no printer access.

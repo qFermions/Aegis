@@ -1,0 +1,132 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (57.400042ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (46.843167ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (30.885666ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (30.585625ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (44.239667ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.795875ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.248333ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (18.930875ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (14.451458ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.713709ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (19.230541ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.731458ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (16.331667ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (67.397583ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (50.855125ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (38.299ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (32.935333ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (19.534125ms)
+✖ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (15.233167ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.232584ms)
+✔ a forged block marker in a message does not break the framing (0.813917ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.993958ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (51.09175ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (34.939666ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (16.157291ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.320833ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (19.801041ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.558667ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (46.16275ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.552917ms)
+✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (15.684ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 29
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 718.731916
+
+✖ failing tests:
+
+test at src/app.test.js:477:1
+✖ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (15.233167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Mode: Fix card\n' +
+  +   '## Fix\n' +
+  +   "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n" +
+  +   '**Do this:**\n' +
+  +   '1. Open Settings > Printers on [DEVICE_NAME].\n' +
+  +   '2. Open the queue and look at the first job.\n' +
+  +   '3. Note the error the job shows.\n' +
+  +   '**Done when:** a test page prints.\n' +
+  +   '**Stop if:** the queue shows a driver error.\n' +
+  +   '**Tell the user now:** We are looking at the printer queue.\n' +
+  +   '**Tell the user when done:** Your printer works again; try one page.\n' +
+  +   '\n' +
+  +   '## Details\n' +
+  +   'More detail for the tech.\n' +
+  +   '\n' +
+  +   '```it-note\n' +
+  +   'Observed: one stuck job.\n' +
+  - 'Observed: one stuck job.\n' +
+      'Likely cause: a stuck job, not confirmed.\n' +
+      "Smallest check: read the first job's error.\n" +
+      'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.\n' +
+  +   'Prevention: watch the queue.\n' +
+  +   '```\n' +
+  +   '\n' +
+  +   '```aegis-desk\n' +
+  +   'Gate: none\n' +
+  +   '```'
+  -   'Prevention: watch the queue.'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:483:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Mode: Fix card\n## Fix\n**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n**Do this:**\n1. Open Settings > Printers on [DEVICE_NAME].\n2. Open the queue and look at the first job.\n3. Note the error the job shows.\n**Done when:** a test page prints.\n**Stop if:** the queue shows a driver error.\n**Tell the user now:** We are looking at the printer queue.\n**Tell the user when done:** Your printer works again; try one page.\n\n## Details\nMore detail for the tech.\n\n```it-note\nObserved: one stuck job.\nLikely cause: a stuck job, not confirmed.\nSmallest check: read the first job's error.\nFix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.\nPrevention: watch the queue.\n```\n\n```aegis-desk\nGate: none\n```",
+    expected: "Observed: one stuck job.\nLikely cause: a stuck job, not confirmed.\nSmallest check: read the first job's error.\nFix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.\nPrevention: watch the queue.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/session.test.js:318:1
+✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (15.684ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Mode: Fix card\n' +
+  +   '## Fix\n' +
+  +   "**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n" +
+  +   '**Do this:**\n' +
+  +   '1. Open Settings > Printers on [DEVICE_NAME].\n' +
+  +   '2. Open the queue and look at the first job.\n' +
+  +   '3. Note the error the job shows.\n' +
+  +   '**Done when:** a test page prints.\n' +
+  +   '**Stop if:** the queue shows a driver error.\n' +
+  +   '**Tell the user now:** We are looking at the printer queue.\n' +
+  +   '**Tell the user when done:** Your printer works again; try one page.\n' +
+  +   '\n' +
+  +   '## Details\n' +
+  +   'More detail for the tech.\n' +
+  +   '\n' +
+  +   '```it-note\n' +
+  +   "Observed: the asker's print queue holds one stuck job.\n" +
+  - "Observed: the asker's print queue holds one stuck job.\n" +
+      'Likely cause: a stuck job on [DEVICE_NAME], not confirmed.\n' +
+      "Smallest check: open the queue on [DEVICE_NAME] and read the first job's error.\n" +
+      'Fix (a person runs it): clear the stuck job. Scope: one printer queue. Rollback: none needed, the job can be sent again. Read-back: a test page prints.\n' +
+  +   'Prevention: watch the queue for jobs stuck in an error.\n' +
+  +   '```\n' +
+  +   '\n' +
+  +   '```aegis-desk\n' +
+  +   'Gate: none\n' +
+  +   '```'
+  -   'Prevention: watch the queue for jobs stuck in an error.'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:321:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Mode: Fix card\n## Fix\n**What's wrong:** The printer queue on [DEVICE_NAME] is stuck.\n**Do this:**\n1. Open Settings > Printers on [DEVICE_NAME].\n2. Open the queue and look at the first job.\n3. Note the error the job shows.\n**Done when:** a test page prints.\n**Stop if:** the queue shows a driver error.\n**Tell the user now:** We are looking at the printer queue.\n**Tell the user when done:** Your printer works again; try one page.\n\n## Details\nMore detail for the tech.\n\n```it-note\nObserved: the asker's print queue holds one stuck job.\nLikely cause: a stuck job on [DEVICE_NAME], not confirmed.\nSmallest check: open the queue on [DEVICE_NAME] and read the first job's error.\nFix (a person runs it): clear the stuck job. Scope: one printer queue. Rollback: none needed, the job can be sent again. Read-back: a test page prints.\nPrevention: watch the queue for jobs stuck in an error.\n```\n\n```aegis-desk\nGate: none\n```",
+    expected: "Observed: the asker's print queue holds one stuck job.\nLikely cause: a stuck job on [DEVICE_NAME], not confirmed.\nSmallest check: open the queue on [DEVICE_NAME] and read the first job's error.\nFix (a person runs it): clear the stuck job. Scope: one printer queue. Rollback: none needed, the job can be sent again. Read-back: a test page prints.\nPrevention: watch the queue for jobs stuck in an error.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

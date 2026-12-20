@@ -1,0 +1,21 @@
+SB19, red run at 92c2d847 with these files changed, 2026-12-19T11:47:43Z:
+apps/slack/src/send-back.test.js
+scripts/demo/shape-check.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB19" apps/slack/src/send-back.test.js
+✖ SB19: the hook finds its flags by name, whatever the order (30.064875ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:247:1
+✖ SB19: the hook finds its flags by name, whatever the order (30.064875ms)
+  AssertionError [ERR_ASSERTION]: --reply
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:251:67)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: /reply \(a\)/,
+    operator: 'match',
+    diff: 'simple'
+  }

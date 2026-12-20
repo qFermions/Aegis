@@ -1,0 +1,9 @@
+staged for commit "review-fix-reopen" on wip/b16-boss at parent 42cfa7de:
+M	.claude/commands/identity-compromise.md
+M	docs/aegis/batch12/vendor-facts-security.md
+M	knowledge/security/sources.md
+M	modules/security/incident_response.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

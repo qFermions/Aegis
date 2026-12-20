@@ -1,0 +1,9 @@
+ok   draft posted
+ok   history drafted, approved, posted
+ok   the fake Slack got the reply in the thread
+ok   and the IT note in the IT channel
+ok   lookups line first in the IT note
+ok   12 demo people
+ok   no token left
+ok   no local path
+ok   no long dash

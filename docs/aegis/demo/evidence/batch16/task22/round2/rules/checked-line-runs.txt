@@ -1,0 +1,10 @@
+The checked line made from the lookup log of each turn of both saved runs, held to replyChecks and claims.js unchanged: turns | words | line.
+
+threads-run1: 78 turns, 0 lines with a problem
+63 | 10 | My checks for you covered Jamf, Fleet and the directory.
+9 | 17 | I could not find you on the staff list, so I could not check Jamf or Fleet.
+6 | 22 | I found your account in the directory, but it lists no device for you, so I could not check Jamf or Fleet.
+
+threads-check1: 27 turns, 0 lines with a problem
+25 | 10 | My checks for you covered Jamf, Fleet and the directory.
+2 | 22 | I found your account in the directory, but it lists no device for you, so I could not check Jamf or Fleet.

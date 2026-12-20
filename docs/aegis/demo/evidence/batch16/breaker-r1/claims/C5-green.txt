@@ -1,0 +1,12 @@
+$ node --test --test-name-pattern=breaker r1 C5 apps/slack/src/contract.test.js
+(at ca3f1b84 on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ (d1) breaker r1 C5: a found record claimed through "turned up" or "agrees" fails d when the Jamf read found nothing; saying it found nothing passes (50.970333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.425834
+exit 0

@@ -1,0 +1,11 @@
+'use strict';
+// diag-slow2.js: replyProblems' parts on attempt 17's input (direct calls, not replyChecks). usage: node diag-slow2.js <root>
+const root = process.argv[2];
+const sr = require(`${root}/scripts/demo/senior-rules.js`);
+const a = require(`${root}/scripts/demo/answer.js`);
+const cpu = (f) => { const t = process.cpuUsage(); f(); const c = process.cpuUsage(t); return Math.round((c.user + c.system) / 1000); };
+const s = '1,'.repeat(60000) + '1.';
+console.log(JSON.stringify({
+  words: cpu(() => a.words(s)), deskOnlyIn: cpu(() => a.deskOnlyIn(s, null)), askFirstProblems: cpu(() => sr.askFirstProblems(s)),
+  userMessageProblems: cpu(() => a.userMessageProblems(s, '')), STOCK_READ_LINE: cpu(() => sr.STOCK_READ_LINE.exec(s)),
+}), 'ms cpu,', s.length, 'chars');

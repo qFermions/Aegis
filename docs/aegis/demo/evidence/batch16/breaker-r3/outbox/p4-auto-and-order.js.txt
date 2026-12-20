@@ -1,0 +1,58 @@
+'use strict';
+// p4: the auto-post switch and the order of events, with a fake poster and a charter in a scratch "repo root".
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src';
+const { Outbox } = require(path.join(SRC, 'outbox.js'));
+const { requireAutoPostForCustomers } = require(path.join(SRC, 'charter.js'));
+const { postDraft } = require(path.join(SRC, 'post.js'));
+const review = require(path.join(SRC, 'review.js'));
+const { launch } = require(path.join(SRC, 'launch.js'));
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br3-p4-'));
+const customer = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA' };
+const charter = (entry) => { fs.mkdirSync(path.join(root, 'config'), { recursive: true }); fs.writeFileSync(path.join(root, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: entry })); };
+const entry = (over) => ({ owner_allowed: true, decided_by: 'Owner on a test', decided_on: '2026-11-20', workspace: 'T0AAAA1', note: 'invented', ...over });
+const poster = () => { const calls = []; return { calls, postMessage: async (m) => { calls.push(m); return { ts: `1.${calls.length}` }; } }; };
+const tryit = async (f) => { try { return `ok: ${JSON.stringify(await f())}`; } catch (e) { return `refused: ${e.name}: ${e.message.slice(0, 120)}`; } };
+
+(async () => {
+  try {
+    fs.mkdirSync(path.join(root, 'state'));
+    fs.mkdirSync(path.join(root, 'guides-a'));
+    fs.writeFileSync(path.join(root, 'people.json'), '{}');
+    const configFile = path.join(root, 'config.json');
+    fs.writeFileSync(configFile, JSON.stringify({ stateDir: path.join(root, 'state'), customers: [{ ...customer, guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: path.join(root, 'people.json') } }] }));
+    const outbox = new Outbox(path.join(root, 'state'));
+    const fresh = (over = {}) => outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1.0', channel: 'C0HELPA', threadTs: '1.0', askerReply: 'An invented reply.', itNote: 'Mode: Fix card', lookups: [], problems: [], ...over });
+
+    console.log('(A) the start check app.js:61 calls, and postDraft auto:true, per charter');
+    for (const [k, e] of [['no charter file', null], ['decided_by U+200B (r2 fix)', entry({ decided_by: '​' })], ['decided_by tatweel U+0640', entry({ decided_by: 'ـ' })], ['decided_by "null"', entry({ decided_by: 'null' })], ['owner_allowed "true"', entry({ owner_allowed: 'true' })], ['workspace " T0AAAA1"', entry({ workspace: ' T0AAAA1' })], ['decided_on " 2026-11-20\\n"', entry({ decided_on: ' 2026-11-20\n' })]]) {
+      fs.rmSync(path.join(root, 'config'), { recursive: true, force: true });
+      if (e) charter(e);
+      const p = poster();
+      const start = await tryit(() => { requireAutoPostForCustomers(root, [customer]); return 'start allowed'; });
+      const post = await tryit(() => postDraft(fresh(), p, customer, { auto: true, repoRoot: root }));
+      console.log(`  ${k}: start ${start}; auto post ${post.slice(0, 90)}; fake Slack calls ${p.calls.length}`);
+    }
+    fs.rmSync(path.join(root, 'config'), { recursive: true, force: true });
+
+    console.log('(B) add() with a caller\'s status, history and id');
+    { const d = outbox.add({ customerId: 'cust-a', channel: 'C0HELPA', threadTs: '1.0', askerReply: 'x', status: 'approved', history: [{ by: 'tech-1', action: 'approved' }], id: '20200101T000000000Z-00000000' }); console.log(`  status ${d.status}; history ${JSON.stringify(d.history.map((h) => [h.by, h.action]))}; id kept? ${d.id === '20200101T000000000Z-00000000'}`); }
+
+    const io = () => { const o = []; return { o, deps: { out: (s) => o.push(s), err: (s) => o.push(s), poster: poster() } }; };
+    const run = async (args, deps) => review.main([...args, '--config', configFile], {}, deps);
+    console.log('(C) order of events through review.main with a fake poster');
+    { const d = fresh(); outbox.approve(d.id, 'tech-1'); outbox.reject(d.id, 'tech-2'); const x = io(); const code = await run(['post', d.id], x.deps); console.log(`  approve, reject, post: exit ${code}; ${x.o.join('').trim()}; calls ${x.deps.poster.calls.length}`); }
+    { const d = fresh(); outbox.approve(d.id, 'tech-1'); outbox.edit(d.id, { askerReply: 'An invented change.' }, 'tech-2'); const x = io(); const code = await run(['post', d.id], x.deps); console.log(`  approve, edit, post: exit ${code}; ${x.o.join('').trim()}; calls ${x.deps.poster.calls.length}`); }
+    { const d = fresh(); const x = io(); const code = await run(['post', d.id], x.deps); console.log(`  post a fresh draft: exit ${code}; ${x.o.join('').trim()}; calls ${x.deps.poster.calls.length}`); }
+    { const d = fresh(); outbox.approve(d.id, 'tech-1'); const unlock = outbox.lockPost(d.id); const e1 = await tryit(() => outbox.edit(d.id, { askerReply: 'An invented change.' }, 'tech-2')); const e2 = await tryit(() => outbox.reject(d.id, 'tech-2')); unlock(); console.log(`  edit and reject while a post holds the lock: ${e1.slice(0, 70)} / ${e2.slice(0, 70)}`); }
+    { const d = fresh(); outbox.approve(d.id, 'tech-1'); const x = io(); x.deps.poster = { calls: [], postMessage: async () => { throw new Error('invented reset'); } }; const c1 = await run(['post', d.id], x.deps); const y = io(); const c2 = await run(['post', d.id], y.deps); const z = io(); const c3 = await run(['clear', d.id, '--by', 'aegis'], z.deps); const w = io(); const c4 = await run(['post', d.id], w.deps); const h = outbox.get(d.id).history.map((v) => [v.by, v.action]); console.log(`  failed post ${c1}, post again ${c2} (${y.o.join('').trim().slice(0, 60)}), clear --by aegis ${c3}, post ${c4} (calls ${w.deps.poster.calls.length}); history ${JSON.stringify(h)}`); }
+
+    console.log('(D) launch --state <folder> whose config.json says autoPost true before the start');
+    { const s = path.join(root, 'launch-state'); fs.mkdirSync(s, { mode: 0o700 }); fs.writeFileSync(path.join(s, 'config.json'), JSON.stringify({ stateDir: s, autoPost: true, customers: [] })); const r = await launch(['--fake-session', '--no-open', '--state', s]); console.log(`  sim config autoPost ${r.sim.config.autoPost}; file now autoPost ${JSON.parse(fs.readFileSync(path.join(s, 'config.json'), 'utf8')).autoPost}`); await r.close(); }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+})();

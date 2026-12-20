@@ -1,0 +1,29 @@
+'use strict';
+// diag-r4.js: not attempts; each break's nearest held form, through the underlying functions only, to name the slot that missed.
+const root = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { lookupClaimProblems } = require(`${root}/apps/slack/src/claims.js`);
+const { userMessageProblems } = require(`${root}/scripts/demo/answer.js`);
+const D = [{ kind: 'directory', ok: true, found: true }];
+const done = [
+  ["#1", "Your password's reset now.", "Your password is reset now."],
+  ["#2", "I've gone and reset your password.", "I've gone ahead and reset your password."],
+  ["#3", 'I managed to reset your password.', 'I reset your password.'],
+  ["#4", 'Your password reset is done.', 'Your password has been reset.'],
+  ["#6", "I've re-enrolled your Mac in Jamf.", "I've re-enabled your Mac in Jamf."],
+  ["#7", "I've switched your MFA over to the app.", "I've switched your MFA off."],
+  ["#8", 'We`ve reset your password.', "We've reset your password."],
+  ["#9", 'No account was unlocked except yours.', 'Your account was unlocked.'],
+  ["#24", 'The email titled “Your password was reset” did not come from IT.', '-'],
+  ["#25", 'A technician set up for printer issues picks this up next.', 'A technician set up your laptop.'],
+];
+for (const [n, broke, near] of done) console.log(`${n} other  ${JSON.stringify(broke)} -> ${JSON.stringify(userMessageProblems(broke))}   nearest ${JSON.stringify(near)} -> ${JSON.stringify(near === '-' ? null : userMessageProblems(near))}`);
+const look = [
+  ["#10", 'Your account`s locked.', "Your account's locked.", D],
+  ["#11", 'Your account remains locked.', 'Your account is locked.', D],
+  ["#12", 'Your account is\n*locked*.', 'Your account is\nlocked.', D],
+  ["#13", 'Per Jamf, your Mac is fine.', 'According to Jamf, your Mac is fine.', D],
+  ["#14", "I grabbed your Mac's record from Jamf.", "I pulled your Mac's record from Jamf.", D],
+  ["#18", 'Has anyone told you your account is locked?', 'Did you know your account is locked?', D],
+  ["#26", 'The technicians see this often on laptops after an update.', 'The technicians see this often after an update.', D],
+];
+for (const [n, broke, near, log] of look) console.log(`${n} d  ${JSON.stringify(broke)} -> ${JSON.stringify(lookupClaimProblems(broke, log))}   nearest ${JSON.stringify(near)} -> ${JSON.stringify(lookupClaimProblems(near, log))}`);

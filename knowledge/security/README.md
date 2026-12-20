@@ -53,10 +53,10 @@ Existing runbooks that this lane routes to (they keep their own gates):
 
 | Runbook | Used for |
 |---|---|
-| `/security-alert-triage` | Microsoft alerts; Entra session revocation and sign-in block gates. |
+| `/security-alert-triage` | Microsoft alerts; Entra sign-in block and session revocation gates. |
 | `/incident-report` | The written report after the incident. |
 | `/gws-account-containment` | Google account suspend, password, app passwords, OAuth tokens. |
-| `/okta-user-lifecycle` | Okta session clear, suspend, password reset. |
+| `/okta-user-lifecycle` | Okta password reset, session clear, suspend. |
 | `/okta-mfa-reset` | Okta factor reset and the Temporary Access Code. |
 | `/mfa-issue`, `/password-reset` | Entra methods, Temporary Access Pass, password. |
 | `/github-security-alerts` | Secret scanning alerts in GitHub (close only after the issuer revoked). |

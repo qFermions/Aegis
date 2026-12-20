@@ -1,0 +1,8 @@
+staged for commit "guides-green" on wip/b15-adapters at parent 8f703b43:
+A	apps/slack/src/guides.js
+M	apps/slack/src/guides.test.js
+A	docs/aegis/demo/evidence/batch15/adapters/guides-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

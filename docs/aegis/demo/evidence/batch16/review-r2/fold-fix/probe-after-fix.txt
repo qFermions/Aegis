@@ -1,0 +1,6 @@
+$ node <tmp>/claude-501/s/278534382880/scratchpad/probe.js <home>/Code/Aegis/.claude/worktrees/b16-r2-fold <tmp>/claude-501/s/278534382880/scratchpad/old-293eb306 <tmp>/claude-501/s/278534382880/scratchpad/probe-base
+(at 79dee558 on wip/b16-r2-fold, TMPDIR=<tmp>, node v24.21.0)
+the file system keeps them apart: true true
+after the wall merge: rules naming the twin worktree 2; outsideReads flags a read in the twin: true
+before it (293eb306): rules naming the twin worktree 2; outsideReads flags a read in the twin: true
+exit 0

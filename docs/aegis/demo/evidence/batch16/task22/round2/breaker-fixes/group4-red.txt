@@ -1,0 +1,36 @@
+group4, red run: the tests of the next commit on the code of 901a0b97 (a clean export of it), 2026-12-19T14:51:21Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^HW" apps/slack/src/send-back.test.js
+✖ HW2, HW3, HW11: an answer in several blocks is found however they come, and one said twice at its last line (5069.744625ms)
+✖ HW9: when the answer never reaches the stream, its shape is still checked, and a session cut then ends as a failed turn (5091.7315ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:310:1
+✖ HW2, HW3, HW11: an answer in several blocks is found however they come, and one said twice at its last line (5069.744625ms)
+  AssertionError [ERR_ASSERTION]: two events, joined with a line break: aegis shape check: check failed; the answer was not checked and the stop goes ahead.
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:317:12)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: /reply \(a\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+test at apps/slack/src/send-back.test.js:330:1
+✖ HW9: when the answer never reaches the stream, its shape is still checked, and a session cut then ends as a failed turn (5091.7315ms)
+  AssertionError [ERR_ASSERTION]: aegis shape check: check failed; the answer was not checked and the stop goes ahead.
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:333:10)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

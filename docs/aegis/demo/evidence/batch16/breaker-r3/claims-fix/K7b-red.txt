@@ -1,0 +1,36 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K7b' apps/slack/src/contract.test.js   (red: the test before the fix, on K7 as committed)
+✖ (d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing (334.662791ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 603.65375
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:547:1
+✖ (d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing (334.662791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'states what a lookup found, and that read found nothing: "I could not reach the printer, and Jamf shows that it did not find your Mac."'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:549:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states what a lookup found, and that read found nothing: "I could not reach the printer, and Jamf shows that it did not find your Mac."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

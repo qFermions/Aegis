@@ -1,0 +1,49 @@
+$ node --test --test-name-pattern=breaker r1 C2 apps/slack/src/contract.test.js
+(at a97276c2 on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (35.541625ms)
+✖ (other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor's team is not (1.0505ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.907583
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:407:1
+✖ (other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor's team is not (1.0505ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     'says a change is done ("team released")'
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:410:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ 'says a change is done ("team released")' ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

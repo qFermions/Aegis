@@ -1,0 +1,11 @@
+staged for commit "baseline" on wip/b16-boss at parent 90e49fe8:
+A	docs/aegis/demo/evidence/batch16/baseline/HEAD.txt
+A	docs/aegis/demo/evidence/batch16/baseline/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/batch16/baseline/failing-vs-41.txt
+A	docs/aegis/demo/evidence/batch16/baseline/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch16/baseline/node-test.txt
+A	docs/aegis/demo/evidence/batch16/baseline/release-boundary-check.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

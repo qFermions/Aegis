@@ -1,0 +1,16 @@
+$ node --test apps/slack/src/config.test.js
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.027791ms)
+✔ two customers with one team id, or one customer id, are refused (0.796833ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.498667ms)
+✔ a state folder inside the repository is refused, also through a link (0.627292ms)
+✔ an IT channel that is a help channel is refused (0.273375ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.895542ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.117083
+exit 0

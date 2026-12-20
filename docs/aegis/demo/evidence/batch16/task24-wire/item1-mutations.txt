@@ -1,0 +1,16 @@
+Item 1 mutations: each line is one wrong implementation put into src/company.js, then src/company.test.js run.
+caught: plain key lookup, so a serial named constructor reads Object's own constructor (ℹ fail 1)
+    ✖ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (4.418666ms)
+    ✖ failing tests:
+caught: a Jamf miss answered 404 instead of an empty list (ℹ fail 1)
+    ✖ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (3.987042ms)
+    ✖ failing tests:
+caught: a transport that matches any request path holding the serial (vendors() includes check) (ℹ fail 1)
+    ✖ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (4.359667ms)
+    ✖ failing tests:
+caught: a missing devices.json read as no MDM (ℹ fail 1)
+    ✖ a folder that breaks the format is refused, naming the file and the field (1.970084ms)
+    ✖ failing tests:
+caught: a real-looking address accepted in the fake directory (ℹ fail 1)
+    ✖ a folder that breaks the format is refused, naming the file and the field (7.5155ms)
+    ✖ failing tests:

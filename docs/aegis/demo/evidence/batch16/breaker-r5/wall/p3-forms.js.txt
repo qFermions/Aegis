@@ -1,0 +1,43 @@
+// p3 (F2(i) neighbours): names NFC and NFD leave alone, and names reached through a link whose target has a character
+// formsDiffer refuses. For each: does the volume open the folder under another spelling, does formsDiffer pass the name,
+// does a rule built for it deny that other spelling under node's matcher, and does loadConfig refuse it. Invented names.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { readDenyRules, formsDiffer } = require(W + '/scripts/eval/judged/backends.js');
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const S = fs.realpathSync(__dirname);
+const FX = fs.mkdtempSync(path.join(S, 'fx3-'));
+const hex = (s) => [...s].map((c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ');
+const rulesFor = (dir) => { try { return readDenyRules(null, [dir], path.join(FX, 'repo'), [], path.join(FX, 'novols')); } catch (e) { return e; } };
+const denied = (rules, f) => rules.some((r) => path.posix.matchesGlob(`//${f.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+// [label, name as made on disk, another spelling]
+const pairs = [
+  ['sharp s (case fold, ASCII name)', 'strasse', 'straße'],
+  ['capital sharp s', 'strasse', 'STRAẞE'],
+  ['fi ligature (case fold)', 'file', 'ﬁle'],
+  ['Dives Akuru U+11938 vs its NFD (Unicode 13)', '\u{11935}\u{11930}x', '\u{11938}x'],
+  ['q with dot above (no precomposed form)', 'q̇x', 'q̇x'],
+  ['Hangul jamo vs syllable', '가x', '가x'],
+  ['zero width joiner inside', 'ab', 'a‍b'],
+];
+for (const [label, made, other] of pairs) {
+  const dir = path.join(FX, 'n-' + label.replace(/[^a-z]+/gi, '_')); const d = path.join(dir, made);
+  let madeOk = true; try { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'directory.json'), '{}'); } catch { madeOk = false; }
+  const o = path.join(dir, other, 'directory.json');
+  const opens = (() => { try { fs.statSync(o); return true; } catch { return false; } })();
+  const rules = rulesFor(d);
+  const verdict = rules instanceof Error ? `rule builder throws (fail closed)` : (denied(rules, o) ? 'other spelling denied' : 'other spelling READABLE');
+  console.log(`${label}: made ${hex(made)} ok=${madeOk}; other ${hex(other)} opens=${opens}; formsDiffer(made)=${formsDiffer(made)}; ${verdict}`);
+}
+// a guides folder given by a plain ASCII link whose target holds the Ohm sign; and the state folder the same way
+const ohm = path.join(FX, 'co-Ω'); fs.mkdirSync(path.join(ohm, 'guides'), { recursive: true });
+fs.symlinkSync(ohm, path.join(FX, 'plainlink'));
+fs.mkdirSync(path.join(FX, 'state'));
+fs.writeFileSync(path.join(FX, 'dir.json'), '{}');
+const cfg = path.join(FX, 'config.json');
+const write = (c) => fs.writeFileSync(cfg, JSON.stringify(c));
+const cust = (guidesDir) => ({ id: 'acme', teamId: 'T0ACME', helpChannels: ['C0ACMEHELP'], itChannel: 'C0ACMEIT', guidesDir, directory: { kind: 'fake', file: path.join(FX, 'dir.json') } });
+write({ stateDir: path.join(FX, 'state'), customers: [cust(path.join(FX, 'plainlink', 'guides'))] });
+try { loadConfig(cfg); console.log('ASCII link to an Ohm-named company folder, guides given through it: LOADED'); } catch (e) { console.log('ASCII link to an Ohm-named company folder, guides given through it: refused at load: ' + e.message.split(FX).join('<fx>')); }
+const r = rulesFor(path.join(FX, 'plainlink', 'guides'));
+console.log('the same folder in the rule builder: ' + (r instanceof Error ? 'throws: ' + r.message.split(FX).join('<fx>') : 'built, ' + r.length + ' rules'));

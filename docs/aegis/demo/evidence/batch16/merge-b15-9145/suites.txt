@@ -1,0 +1,26 @@
+✖ two companies in one config: customer A's thread reaches none of B's people, devices or guides (1.601709ms)
+✖ the IT note starts with the app's line: when the lookups ran and against which company (0.781542ms)
+✖ each draft records seconds per phase in its record, not in the reply or the note (0.748334ms)
+✖ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (17.894292ms)
+✖ an auto post whose thread record fails after the post is logged as posted, with only the record failed (19.334375ms)
+✖ a customer may name a company folder in place of the separate fields; two companies load apart (3.315333ms)
+✖ a company customer keeps every check of the config (62.355083ms)
+✖ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (3.387ms)
+✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (1.957208ms)
+ℹ tests 180
+ℹ pass 171
+ℹ fail 9
+✖ failing tests:
+✖ two companies in one config: customer A's thread reaches none of B's people, devices or guides (1.601709ms)
+✖ the IT note starts with the app's line: when the lookups ran and against which company (0.781542ms)
+✖ each draft records seconds per phase in its record, not in the reply or the note (0.748334ms)
+✖ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (17.894292ms)
+✖ an auto post whose thread record fails after the post is logged as posted, with only the record failed (19.334375ms)
+✖ a customer may name a company folder in place of the separate fields; two companies load apart (3.315333ms)
+✖ a company customer keeps every check of the config (62.355083ms)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+29 checks, 29 passed, 0 failed
+ℹ tests 294
+ℹ pass 294
+ℹ fail 0

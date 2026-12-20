@@ -1,0 +1,91 @@
+'use strict';
+// Breaker r2 probe 1: invented fixtures only, under the scratch temp folder. Run: node probe1.js <repo>
+const fs = require('node:fs');
+const path = require('node:path');
+const REPO = process.argv[2];
+const S = path.join(REPO, 'apps/slack/src');
+const { loadConfig } = require(path.join(S, 'config.js'));
+const { guidesFor } = require(path.join(S, 'guides.js'));
+const { runLookups } = require(path.join(S, 'lookups.js'));
+const { effectivePath, foldCase } = require(path.join(REPO, 'scripts/eval/judged/paths.js'));
+
+const base = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR, 'p1-')));
+const out = (k, v) => console.log(`${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+const W = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof v === 'string' ? v : JSON.stringify(v)); };
+
+function company(dir, id, team, help, it, people, devices) {
+  W(path.join(dir, 'company.json'), { id, label: `Invented ${id}`, stack: 'microsoft', teamId: team, helpChannel: help, itChannel: it, setup: 'Invented setup.', note: '' });
+  W(path.join(dir, 'directory.json'), people);
+  W(path.join(dir, 'devices.json'), devices);
+  fs.mkdirSync(path.join(dir, 'guides'), { recursive: true });
+}
+const tryLoad = (name, cfg) => {
+  const file = path.join(base, `${name}.json`);
+  W(file, { stateDir: path.join(base, `state-${name}`), customers: cfg });
+  try { const c = loadConfig(file); out(`${name} loadConfig`, `LOADED (${c.customers.map((x) => x.id).join(', ')})`); return c; } catch (e) { out(`${name} loadConfig`, `refused: ${e.message}`); return null; }
+};
+
+(async () => {
+  // A2/A3: hard links (W2 variants)
+  const A = path.join(base, 'acme'); const B = path.join(base, 'globex');
+  company(A, 'acme', 'T0ACME', 'C0AHELP', 'C0AIT', { U0ALICE: { account: 'alice@[@Aegion_DOMAIN]', display: 'Alice', deviceSerials: ['ACMESERIAL1'] } }, { jamf: { ACMESERIAL1: { general: { lastContactTime: '2026-12-01T10:00:00Z', remoteManagement: { managed: true } } } }, fleet: {} });
+  company(B, 'globex', 'T0GLOBEX', 'C0GHELP', 'C0GIT', { U0BOB: { account: 'bob@[@Aegion_DOMAIN]', display: 'Bob', deviceSerials: ['ACMESERIAL1'] } }, { jamf: {}, fleet: {} });
+  fs.rmSync(path.join(B, 'devices.json')); fs.linkSync(path.join(A, 'devices.json'), path.join(B, 'devices.json'));
+  out('A2 inode A/devices.json == B/devices.json', fs.statSync(path.join(A, 'devices.json')).ino === fs.statSync(path.join(B, 'devices.json')).ino);
+  const c2 = tryLoad('A2-hardlink-devices', [{ company: A }, { company: B }]);
+  if (c2) {
+    const g = c2.customers.find((c) => c.id === 'globex');
+    const r = await runLookups({ customer: g, slackUserId: 'U0BOB' }, g.company.lookupDeps);
+    out('A2 globex lookup of U0BOB', r.log.map((e) => e.summary));
+  }
+  // A3: hard link of the directory file
+  fs.rmSync(path.join(B, 'devices.json')); W(path.join(B, 'devices.json'), { jamf: {}, fleet: {} });
+  fs.rmSync(path.join(B, 'directory.json')); fs.linkSync(path.join(A, 'directory.json'), path.join(B, 'directory.json'));
+  const c3 = tryLoad('A3-hardlink-directory', [{ company: A }, { company: B }]);
+  if (c3) {
+    const g = c3.customers.find((c) => c.id === 'globex');
+    const r = await runLookups({ customer: g, slackUserId: 'U0ALICE' }, g.company.lookupDeps);
+    out('A3 globex lookup of U0ALICE (an acme person id)', r.log.map((e) => e.summary));
+  }
+  fs.rmSync(path.join(B, 'directory.json')); W(path.join(B, 'directory.json'), { U0BOB: { account: 'bob@[@Aegion_DOMAIN]', display: 'Bob', deviceSerials: [] } });
+
+  // A4: a hard link of acme's guide page, and of acme's directory file named .txt, inside globex's guides folder
+  W(path.join(A, 'guides', 'vpn.md'), 'ACME-ONLY VPN guide: the acme gateway is vpn.acme.invalid');
+  fs.linkSync(path.join(A, 'guides', 'vpn.md'), path.join(B, 'guides', 'vpn.md'));
+  fs.linkSync(path.join(A, 'directory.json'), path.join(B, 'guides', 'people.txt'));
+  const c4 = tryLoad('A4-hardlink-guides', [{ company: A }, { company: B }]);
+  if (c4) {
+    const g = c4.customers.find((c) => c.id === 'globex');
+    out('A4 globex guide search "vpn"', guidesFor(g).find(['vpn'], { max: 3 }));
+    out('A4 globex guide search "alice"', guidesFor(g).find(['alice'], { max: 3 }));
+  }
+  // A4b control: the same as symlinks is refused by guides.js
+  fs.rmSync(path.join(B, 'guides', 'vpn.md')); fs.rmSync(path.join(B, 'guides', 'people.txt'));
+  fs.symlinkSync(path.join(A, 'guides', 'vpn.md'), path.join(B, 'guides', 'vpn.md'));
+  fs.symlinkSync(path.join(A, 'directory.json'), path.join(B, 'guides', 'people.txt'));
+  const g4b = tryLoad('A4b-symlink-guides-control', [{ company: A }, { company: B }]);
+  if (g4b) out('A4b globex guide search "vpn" via symlinks', guidesFor(g4b.customers.find((c) => c.id === 'globex')).find(['vpn', 'alice'], { max: 3 }));
+  fs.rmSync(path.join(B, 'guides', 'vpn.md')); fs.rmSync(path.join(B, 'guides', 'people.txt'));
+
+  // A5: NFC against NFD (plain customers: two spellings of one guides folder and of one directory file)
+  const nfc = 'café'; const nfd = 'café';
+  const shared = path.join(base, nfc);
+  fs.mkdirSync(path.join(shared, 'guides'), { recursive: true });
+  W(path.join(shared, 'guides', 'wifi.md'), 'CAFE-CUSTOMER guide: the wifi key is printed under the desk');
+  W(path.join(shared, 'people.json'), { U0CAROL: { account: 'carol@[@Aegion_DOMAIN]', display: 'Carol', deviceSerials: [] } });
+  out('A5 NFD spelling resolves to the NFC folder', fs.existsSync(path.join(base, nfd, 'guides', 'wifi.md')));
+  out('A5 effectivePath(NFD) keeps NFD', effectivePath(path.join(base, nfd)).normalize('NFC') === effectivePath(path.join(base, nfd)) ? 'no (NFC)' : 'yes (NFD kept)');
+  out('A5 foldCase equal across NFC/NFD', foldCase(effectivePath(path.join(base, nfc))) === foldCase(effectivePath(path.join(base, nfd))));
+  const plain = (id, team, help, it, dir) => ({ id, teamId: team, helpChannels: [help], itChannel: it, guidesDir: path.join(base, dir, 'guides'), directory: { kind: 'fake', file: path.join(base, dir, 'people.json') }, devices: {} });
+  const c5 = tryLoad('A5-nfc-nfd', [plain('cafe1', 'T0CAFE1', 'C0C1HELP', 'C0C1IT', nfc), plain('cafe2', 'T0CAFE2', 'C0C2HELP', 'C0C2IT', nfd)]);
+  if (c5) {
+    const two = c5.customers.find((c) => c.id === 'cafe2');
+    out('A5 cafe2 guide search "wifi"', guidesFor(two).find(['wifi'], { max: 3 }));
+    out('A5 cafe2 lookup of U0CAROL (cafe1 person)', (await runLookups({ customer: two, slackUserId: 'U0CAROL' }, {})).log.map((e) => e.summary));
+  }
+  // A6: letter case (control: should be refused by foldCase)
+  const up = path.join(base, 'Shared'); fs.mkdirSync(path.join(up, 'guides'), { recursive: true }); W(path.join(up, 'people.json'), {});
+  tryLoad('A6-case', [plain('s1', 'T0S1', 'C0S1H', 'C0S1I', 'Shared'), plain('s2', 'T0S2', 'C0S2H', 'C0S2I', 'shared')]);
+  // A7: two relative spellings of one company folder (control)
+  tryLoad('A7-dotdot', [{ company: A }, { company: path.join(base, 'x', '..', 'acme') }]);
+})().catch((e) => { console.error('probe error', e); process.exit(1); });

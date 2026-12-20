@@ -1,0 +1,22 @@
+T1 review post of a draft draft: exit 1 review: not posted: the draft is draft, not approved; posts so far 0
+T1 review post of a rejected draft: exit 1 review: not posted: the draft is rejected, not approved; posts so far 0
+T1 review post of a edited after approval draft: exit 1 review: not posted: the draft is draft, not approved; posts so far 0
+T1 postDraft auto "true": not posted: the draft is draft, not approved
+T1 postDraft auto 1: not posted: the draft is draft, not approved
+T1 postDraft auto {}: not posted: the draft is draft, not approved
+T2 charter decided_by person-marked label: allowed true (the owner allowed auto-posting (person "person \"aegis\"", 2026-11-20))
+T2 charter decided_by 300 letters: allowed true (the owner allowed auto-posting (person "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+T2 charter decided_by U+2028 inside: allowed false (owner_allowed is true but decided_by or decided_on is empty: decided_by needs a name with )
+T2 charter owner_allowed "true": allowed false (the owner has not allowed it (owner_allowed is not true))
+T2 charter workspace with a NUL: allowed false (owner_allowed is true but workspace is not one Slack team id (capital letters and digits);)
+T2 charter decided_on 2026-11-20T00:00: allowed false (decided_on is not a calendar date written YYYY-MM-DD)
+T2 charter decided_on 2028-02-29 (leap): allowed true (the owner allowed auto-posting (person "[ADMIN_NAME]", 2028-02-29))
+T2 charter two slack_auto_post keys, the last false: allowed false (the owner has not allowed it (owner_allowed is not true))
+T2 charter two slack_auto_post keys, the last true: allowed true (the owner allowed auto-posting (person "[ADMIN_NAME]", 2026-11-20))
+L change() with { kind: 'person', by: "" }: written; review post exit 0; show history: ["2026-12-14T12:15:26.083Z aegis drafted","2026-12-14T12:15:26.084Z person \"\" approved","2026-12-14T12:15:26.089Z a person (review post) posted"]
+L change() with { kind: 'person', by: "aegis" }: written; review post exit 0; show history: ["2026-12-14T12:15:26.094Z aegis drafted","2026-12-14T12:15:26.095Z person \"aegis\" approved","2026-12-14T12:15:26.099Z a person (review post) posted"]
+L change() with { kind: 'person', by: "x\n2026-12-13T09:00:00.000Z aegis approved" }: written; review post exit 0; show history: ["2026-12-14T12:15:26.104Z aegis drafted","2026-12-14T12:15:26.104Z person \"x 2026-12-13T09:00:00.000Z aegis approved\" app","    roved","2026-12-14T12:15:26.108Z a person (review post) posted"]
+L change() with { kind: 'person', by: undefined }: written; review post exit 0; show history: ["2026-12-14T12:15:26.112Z aegis drafted","2026-12-14T12:15:26.113Z person \"undefined\" approved","2026-12-14T12:15:26.117Z a person (review post) posted"]
+L markPosted(id, { auto: true }) with no post: written; history ["2026-12-14T12:15:26.121Z aegis drafted","2026-12-14T12:15:26.122Z auto-post (owner charter) posted"]
+echo: approve as "a" U+2800 "person (review post)": exit 0; echo "approved 20261214T121526126Z-4b915707 by a⠀person (review post)"
+total posts the fake poster received: 4

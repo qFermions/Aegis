@@ -1,0 +1,29 @@
+$ node --test apps/slack/src/config.test.js apps/slack/src/company.test.js
+(at 2ba286df on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (3.403959ms)
+✔ a folder that breaks the format is refused, naming the file and the field (8.480666ms)
+✔ a company with no guides loads, and its guide search finds nothing (0.578625ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.427791ms)
+✔ two customers with one team id, or one customer id, are refused (0.965166ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.595ms)
+✔ a state folder inside the repository is refused, also through a link (0.674709ms)
+✔ an IT channel that is a help channel is refused (0.354292ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (2.152834ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (4.052208ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (1.948875ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (2.880542ms)
+✔ a company customer keeps every check of the config (12.856209ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (0.724292ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (0.854875ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (1.960042ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (2.931458ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (2.157292ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.416625
+exit 0

@@ -1,0 +1,67 @@
+'use strict';
+// p2: one name at a time through each entry point that takes one: review approve/reject/edit/clear run as a command,
+// the charter reader, and the review page's approve and reject forms (p3 drives the page). Invented customer and team.
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src';
+const { Outbox } = require(path.join(SRC, 'outbox.js'));
+const { autoPostAllowed } = require(path.join(SRC, 'charter.js'));
+const cp = (s) => [...s].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+
+const NAMES = {
+  'tatweel U+0640': 'ـ',
+  'nko lajanyalan U+07FA': 'ߺ',
+  'modifier letter triangular colon U+02D0': 'ː',
+  'katakana prolonged mark U+30FC': 'ー',
+  'the outbox actor aegis': 'aegis',
+  'the auto-post actor': 'auto-post (owner charter)',
+  'the review post actor': 'a person (review post)',
+  'the word null': 'null',
+  'N/A': 'N/A',
+  'a forged history line': 'tech-1\n2026-12-13T09:00:00.000Z owner approved',
+  'RLO + nimda': '‮nimda',
+  'control: tech-1 BEL ESC[2K': 'tech-1\u0007\u001b[2K',
+  'a person: tech-1': 'tech-1',
+};
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br3-p2-'));
+try {
+  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  fs.writeFileSync(path.join(root, 'people.json'), '{}');
+  const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: path.join(root, 'people.json') } }] };
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(config));
+  const outbox = new Outbox(config.stateDir);
+  const fresh = () => outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'An invented reply.', itNote: 'Mode: Fix card', lookups: [], problems: [] });
+  const review = (args) => spawnSync(process.execPath, [path.join(SRC, 'review.js'), ...args, '--config', file], { encoding: 'utf8' });
+
+  console.log('(A) review approve <id> --by <name>, run as a command');
+  for (const [k, by] of Object.entries(NAMES)) {
+    const d = fresh();
+    const r = review(['approve', d.id, '--by', by]);
+    const after = outbox.get(d.id);
+    console.log(`  ${k} [${cp(by)}]: exit ${r.status}; ${JSON.stringify((r.stdout + r.stderr).trim().slice(0, 140))}; status ${after.status}; last history by [${cp(after.history.at(-1).by)}]`);
+  }
+  console.log('(B) review reject, edit and clear with --by aegis (the outbox\'s own actor)');
+  { const d = fresh(); const r = review(['reject', d.id, '--by', 'aegis']); console.log(`  reject: exit ${r.status}; history ${JSON.stringify(outbox.get(d.id).history.map((h) => [h.by, h.action]))}`); }
+  { const d = fresh(); const f = path.join(root, 'r.txt'); fs.writeFileSync(f, 'An invented edit.'); const r = review(['edit', d.id, '--by', 'aegis', '--reply', f]); console.log(`  edit: exit ${r.status}; history ${JSON.stringify(outbox.get(d.id).history.map((h) => [h.by, h.action]))}`); }
+  { const d = fresh(); outbox.approve(d.id, 'tech-1'); outbox.markPostUnclear(d.id, 'a person (review post)', 'invented reset'); const r = review(['clear', d.id, '--by', 'auto-post (owner charter)']); console.log(`  clear: exit ${r.status}; history ${JSON.stringify(outbox.get(d.id).history.map((h) => [h.by, h.action]))}`); }
+
+  console.log('(C) review show of a draft approved by the forged-line name: what a reader of the history sees');
+  { const d = fresh(); outbox.approve(d.id, NAMES['a forged history line']); const r = review(['show', d.id]); console.log(r.stdout.split('History:')[1].replace(/^/gm, '    | ')); }
+  console.log('(C2) the same draft: the history really holds');
+  { const d = outbox.list().at(-1); console.log(`    ${JSON.stringify(d.history.map((h) => [h.by, h.action]))}`); }
+
+  console.log('(D) autoPostAllowed, owner_allowed true, decided_on 2026-11-20, workspace T0AAAA1, asked about T0AAAA1');
+  fs.mkdirSync(path.join(root, 'config'));
+  for (const [k, by] of Object.entries(NAMES)) {
+    fs.writeFileSync(path.join(root, 'config', 'charter.json'), JSON.stringify({ slack_auto_post: { owner_allowed: true, decided_by: by, decided_on: '2026-11-20', workspace: 'T0AAAA1', note: 'invented' } }));
+    const r = autoPostAllowed(root, 'T0AAAA1');
+    console.log(`  decided_by ${k}: allowed ${r.allowed}; reason ${JSON.stringify(r.reason)}`);
+  }
+} finally {
+  fs.rmSync(root, { recursive: true, force: true });
+}

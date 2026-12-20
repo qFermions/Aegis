@@ -1,0 +1,34 @@
+'use strict';
+// notfound-subset.js <old root> <new root>: contract.js NOT_FOUND old (c2b02fa4) against new (e2085db1) on generated
+// sentences whose not-found object runs past 200 characters, with delimiters, STOP words and quotes near the cut edge.
+// Prints every sentence the new one exempts and the old one did not (must be none), and counts.
+const fs = require('node:fs'); const path = require('node:path');
+const [oldRoot, newRoot] = process.argv.slice(2);
+const nf = (r) => {
+  const src = fs.readFileSync(path.join(r, 'apps/slack/src/contract.js'), 'utf8');
+  const a = src.indexOf('// a sentence that reports the read found nothing'); const b = src.indexOf('function claimProblems');
+  return new Function('SPLIT_REASON', `${src.slice(a, b)}\nreturn NOT_FOUND;`)(require(path.join(r, 'apps/slack/src/claims.js')).SPLIT_REASON);
+};
+const O = nf(oldRoot), N = nf(newRoot);
+let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) >>> 0; return seed % n; };
+const heads = ['Jamf did not find', 'We could not find', 'No', 'Fleet did not show', 'I was unable to find', 'Jamf has not matched', 'The directory did not list'];
+const words = ['your', 'Mac', 'the', 'record', 'problems', 'in', 'to', 'tooth', 'and', 'errors', 'Jamf', 'any', 'MacBook', 'laptop', 'issues', 'so', 'x"to', 'a"b', 'under', 'Lost', 'Mode', 'wrong', 'it', 'anything'];
+const tails = ['', ', and your account is locked', ' and Jamf shows your Mac as enrolled', ': enrolled', ' (enrolled)', ', so it is enrolled'];
+let n = 0, freed = 0, tightened = 0;
+for (let i = 0; i < 200000; i++) {
+  const len = 150 + rnd(120); let obj = '';
+  while (obj.length < len) obj += ` ${words[rnd(words.length)]}`;
+  if (rnd(3) === 0) { const p = 190 + rnd(25); obj = obj.slice(0, p) + [',', ':', '(', ' to ', ' in ', ' so ', '"'][rnd(7)] + obj.slice(p); }
+  const s = `${heads[rnd(heads.length)]}${obj}${tails[rnd(tails.length)]}.`;
+  const o = O.test(s), nw = N.test(s); n++;
+  if (nw && !o) { freed++; if (freed < 10) console.log('FREED', JSON.stringify(s)); }
+  if (o && !nw) tightened++;
+}
+// hand cases at the edge: a STOP or a delimiter exactly at character 200 and 201 after the verb
+for (const k of [195, 198, 199, 200, 201, 202, 205]) for (const mark of [',', ' in ', ' to', '(']) {
+  const obj = ` ${'your Mac '.repeat(40)}`.slice(0, k) + mark + ' problems found';
+  const s = `Jamf did not find${obj}.`; const o = O.test(s), nw = N.test(s); n++;
+  if (nw && !o) { freed++; console.log('FREED', k, JSON.stringify(mark)); }
+  if (o && !nw) tightened++;
+}
+console.log(`${n} sentences; new exempts and old did not: ${freed}; old exempted and new does not: ${tightened}`);

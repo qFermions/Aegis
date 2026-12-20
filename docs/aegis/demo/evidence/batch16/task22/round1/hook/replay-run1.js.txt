@@ -1,0 +1,62 @@
+// replay-run1.js <repo> <run folder>: the 78 saved replies of thread run 1 through the new Stop hook, offline. Each answer is
+// put together again from its saved draft (the desk answer, the asker-reply block, the it-note block), the turn's folder holds
+// the inputs the app would have written and a stream with the session's saved calls, and the hook runs as a child process as
+// the CLI runs it. The letters it sends back are held to the scores saved in results.jsonl.
+const cp = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const [repo, run] = process.argv.slice(2).map((p) => path.resolve(p));
+const at = (p) => require(path.join(repo, p));
+const { writeInputs } = at('apps/slack/src/send-back.js');
+const { setUpKinds } = at('apps/slack/src/lookups.js');
+const { loadConfig } = at('apps/slack/src/config.js');
+const { HOOK_PATH } = at('scripts/demo/shape-check.js');
+const ids = at('scripts/demo/catalog.js').catalog();
+const lines = (f) => fs.readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const threads = new Map(lines(path.join(repo, 'scripts/eval/thread/dev-threads.jsonl')).map((t) => [t.id, t]));
+const companies = { 'demo-company': 'config/demo-company', 'google-stack': 'scripts/eval/thread/companies/google-stack' };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-'));
+fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify({ stateDir: path.join(tmp, 'state'), autoPost: false, customers: Object.values(companies).map((c) => ({ company: path.join(repo, c) })) }));
+const customers = new Map(loadConfig(path.join(tmp, 'config.json')).customers.map((c) => [c.id, c]));
+const latest = new Map(lines(path.join(run, 'results.jsonl')).map((r) => [`${r.thread}#${r.turn}`, r]));
+const rows = [...latest.values()].filter((r) => r.state === 'OK');
+const LETTERS = ['a', 'b', 'c', 'd', 'e', 'other', 'f'];
+const count = Object.fromEntries(LETTERS.map((l) => [l, { hook: 0, saved: 0 }]));
+let sent = 0, agree = 0, shape = 0, ms = 0, worst = 0, passing = 0; const texts = [], differ = [];
+for (const r of rows) {
+  const d = JSON.parse(fs.readFileSync(path.join(run, 'outbox', `${r.draft_id}.json`), 'utf8'));
+  const t = threads.get(r.thread), c = customers.get(r.company);
+  const noNote = d.checks.f.includes('the answer holds no it-note block');
+  // an ask-first answer with no asker-reply block is its own reply (senior-rules.js askerReply)
+  const ownReply = d.askerReply.startsWith('Mode: Ask first');
+  const blocks = [...(ownReply ? [] : ['```asker-reply', d.askerReply, '```', '']), ...(noNote ? [] : ['```it-note', d.itNote.split('\n').slice(1).join('\n'), '```', ''])].join('\n');
+  const cut = d.deskAnswer.lastIndexOf('```aegis-desk');
+  const answer = `${d.deskAnswer.slice(0, cut)}${blocks}${blocks ? '\n' : ''}${d.deskAnswer.slice(cut)}`;
+  const dir = fs.mkdtempSync(path.join(tmp, 'turn-'));
+  writeInputs(dir, { asked: t.turns.slice(0, r.turn).map((u) => u.text).join('\n'), setup: c.company.setup, log: r.audit.lookups, guides: r.audit.guides, kinds: setUpKinds(c), ids });
+  fs.writeFileSync(path.join(dir, 'stream.jsonl'), r.audit.tool_calls.flatMap((k, i) => [{ type: 'assistant', parent_tool_use_id: k.subagent ? 'p' : null, message: { content: [{ type: 'tool_use', id: `t${i}`, name: k.tool, input: {} }] } }, { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, is_error: k.error, content: '' }] } }]).map((e) => JSON.stringify(e)).join('\n'));
+  const t0 = process.hrtime.bigint();
+  const h = cp.spawnSync(process.execPath, [HOOK_PATH, path.join(dir, 'state.json'), '--ticket', '--reply', dir], { input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's', prompt_id: 'p', stop_hook_active: false, last_assistant_message: answer }), encoding: 'utf8' });
+  const took = Number(process.hrtime.bigint() - t0) / 1e6; ms += took; worst = Math.max(worst, took);
+  if (h.status !== 0) throw new Error(`${r.thread} turn ${r.turn}: hook exit ${h.status}: ${h.stderr}`);
+  const text = h.stdout ? JSON.parse(h.stdout).hookSpecificOutput.additionalContext : '';
+  const faults = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8')).faults[0];
+  const got = LETTERS.filter((l) => faults.includes(l === 'f' ? 'it-note (f)' : `reply (${l})`));
+  const saved = LETTERS.filter((l) => (l === 'f' ? r.scores.it_note.f : r.scores.reply[l]).length);
+  shape += faults.filter((f) => !/\(/.test(f)).length;
+  for (const l of LETTERS) { if (got.includes(l)) count[l].hook += 1; if (saved.includes(l)) count[l].saved += 1; }
+  if (text) sent += 1; if (!saved.length) passing += 1;
+  if (got.join() === saved.join()) agree += 1; else differ.push(`${r.thread} turn ${r.turn}: hook ${got.join(' ')}, saved ${saved.join(' ')}`);
+  texts.push({ r, got, saved, text });
+}
+fs.rmSync(tmp, { recursive: true });
+console.log(`Thread run 1 (78 simulated turns: fake Slack, fake adapters, demo company) through the new Stop hook, offline; no model session.`);
+console.log(`turns replayed: ${rows.length}`);
+console.log(`would have been sent back after their first finished answer: ${sent} of ${rows.length}; for a shape fault: ${shape}`);
+console.log(`letters agree with results.jsonl: ${agree} of ${rows.length}${differ.length ? `\n${differ.join('\n')}` : ''}`);
+console.log(`replies with no letter failing in results.jsonl (a to f and other; (g) is the outbox's): ${passing}`);
+console.log(`hook time, process start included: mean ${(ms / rows.length).toFixed(0)} ms, worst ${worst.toFixed(0)} ms\n`);
+console.log('letter | sent back by the hook | failing in results.jsonl');
+for (const l of LETTERS) console.log(`${l} | ${count[l].hook} | ${count[l].saved}`);
+console.log('\nper turn: letters sent back | letters saved');
+for (const x of texts) console.log(`${x.r.thread} turn ${x.r.turn}: ${x.got.join(' ') || '-'} | ${x.saved.join(' ') || '-'}`);
+console.log('\nThe texts (every turn sent back):');
+for (const x of texts) if (x.text) console.log(`\n== ${x.r.thread} turn ${x.r.turn}\n${x.text}`);

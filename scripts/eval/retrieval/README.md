@@ -42,3 +42,9 @@ right-file rate over its two runs is higher than today's mean by more than the l
 If no candidate does, today's search stays and the decision file says so. Ties on the rate go to the cheaper median
 cost, then to the smaller change. The losing case and the condition that would reverse the choice are written in
 `docs/aegis/batch14/retrieval-decision.md`.
+
+## Pre-flight (batch 16)
+
+With `--execute`, one small sealed session (`scripts/eval/judged/preflight.js`) comes before the first case of a run: Grep
+must find a known string under `knowledge/`, a runbook must open, and an invented denied file must be refused under each
+spelling. A miss stops the run before any case (exit 1); every row is in `preflight.json` in the results folder.

@@ -1,0 +1,6 @@
+staged for commit "task24-launch-wording" on wip/b16-launch at parent 7d4a85c3:
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,105 @@
+R3-C3 mutations: the test "compliance and supervision are backed by no read; a check to come in bold keeps the needs it had" run against scratch copies of this commit's claims.js, each with one wrong implementation (mut.sh as in R3-C1-mutation.txt).
+
+M3a, compliance mapped to the Fleet read and supervision to the Jamf read (a read that does not hold it):
+  152,153c152,153
+  <   [/\b(?:non-?)?compliant\b/i, 'device compliance'],
+  <   [/\bsupervised\b/i, 'device supervision'],
+  ---
+  >   [/\b(?:non-?)?compliant\b/i, 'fleet'],
+  >   [/\bsupervised\b/i, 'jamf'],
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (10.464708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.28525
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:313:1
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (10.464708ms)
+  AssertionError [ERR_ASSERTION]: Your laptop is compliant.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:316:269)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+M3b, the plain fix measured first (S0 in R3-C3-corpus.txt): a check to come in bold held to the new needs too:
+  211c211
+  <           for (const need of needs) if (!backed(need) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
+  ---
+  >           for (const need of needs) if (!backed(need)) missing.add(need);
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (14.320084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.490916
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:313:1
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (14.320084ms)
+  AssertionError [ERR_ASSERTION]: **Done when:** Jamf's check-in is after the push; the VPN shows compliant.
+      at TestContext.<anonymous> (<tmp>/claims.test.js:317:190)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+M3c, the line filter taught to see a check to come past its bold, which frees the bold "Done when:" line (it fails with no read at c73e28c9):
+  107c107
+  <   .filter((line) => !CHECKLIST.test(line) && !FUTURE.test(line))
+  ---
+  >   .filter((line) => !CHECKLIST.test(line) && !FUTURE.test(line.replace(/[*`]/g, '')))
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (10.109375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.726875
+
+✖ failing tests:
+
+test at <tmp>/claims.test.js:313:1
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (10.109375ms)
+  AssertionError [ERR_ASSERTION]: with no read the check to come fails, as at c73e28c9
+      at TestContext.<anonymous> (<tmp>/claims.test.js:318:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+Read: M3a fails at "Your laptop is compliant." with every read found (the Fleet read now backs it); M3b fails at the bold "Done when:" line with every read found, which passes at c73e28c9 and claims no read; M3c fails at the same line with no read, which it newly passes.

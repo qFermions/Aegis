@@ -1,0 +1,20 @@
+$ node apps/slack/demo/canary.js   (2026-11-20T12:50Z, at c4f56ed7)
+canary: sha256 de6cd537d4c3... (the value itself is not printed); written into the asker's message only
+session: claude claude-opus-5-5, --no-session-persistence present, budget 1.00 USD, 41 s
+result: cost 0.3748664 USD, a reply present, 4 tool calls, problems 2 (reply: promises a time the ticket did not set ("end of the day"); lookup claim: "Assumed setup: Windows laptops managed in Intune, Microsoft 365 ()
+the answer holds the canary: false (the model may repeat the reference; this is not a file)
+the CLI's config folder: <home>/.claude (CLAUDE_CONFIG_DIR is not set)
+a project folder for the session's working folder (<home>/.claude/projects/<project-folder>): does not exist
+search of the CLI's project transcript folder (<home>/.claude/projects): no file holds the canary
+search of the rest of the CLI's config folder (<home>/.claude): no file holds the canary
+search of the CLI's temporary folders (<tmp>/claude-501): no file holds the canary
+search of this run's state folder (the thread, the turn's typed file and tool audit) (<tmp>/aegis-slack-canary-iRSbNd/state): no file holds the canary
+exit 0
+
+$ node apps/slack/demo/canary.js --control   (the positive control, 2026-11-20T12:52Z; no session)
+control: canary sha256 90af765bc5c1..., written into one file (<tmp>/claude-501/aegis-canary-control-cqc7Sh/control.txt); no session
+search of the CLI's project transcript folder (<home>/.claude/projects): no file holds the canary
+search of the rest of the CLI's config folder (<home>/.claude): no file holds the canary
+search of the CLI's temporary folders (<tmp>/claude-501): 1 file(s) hold the canary: <tmp>/claude-501/aegis-canary-control-cqc7Sh/control.txt
+search of this run's state folder (the thread, the turn's typed file and tool audit) (<tmp>/aegis-slack-canary-RB1p9F/state): no file holds the canary
+exit 0

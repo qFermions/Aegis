@@ -1,0 +1,50 @@
+$ bash -c git diff scripts/eval/judged/backends.js; node --test --test-name-pattern="code review r2" scripts/eval/judged/exam-wall.test.js
+(at ade472a6 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index 4031b166..e15927e8 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -392,7 +392,7 @@ function toolServerRecord(file) {
+ // pattern names an outside folder; upgrade when a real session shows such a call returning outside files.
+ function outsideReads(calls, repoRoot = REPO_ROOT) {
+   const roots = repoRoots(repoRoot);
+-  const inside = (p) => insideOnDisk(p, roots.given) || insideOnDisk(p, roots.real);
++  const inside = (p) => isInside(p, roots.given) || isInside(p, roots.real);
+   const found = [];
+   for (const call of calls) {
+     if (!['Read', 'Grep', 'Glob'].includes(call.tool) || typeof call.path !== 'string' || call.error) continue;
+✖ code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not (5.326541ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 507.380917
+
+✖ failing tests:
+
+test at scripts/eval/judged/exam-wall.test.js:277:1
+✖ code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not (5.326541ms)
+  AssertionError [ERR_ASSERTION]: the repository spelled in upper case is the repository
+  + actual - expected
+  
+  + [
+  +   '<tmp>/aegis-wall-twin-wGHpQi/AEGIS/CLAUDE.md'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r2-fold/scripts/eval/judged/exam-wall.test.js:293:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '<tmp>/aegis-wall-twin-wGHpQi/AEGIS/CLAUDE.md' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

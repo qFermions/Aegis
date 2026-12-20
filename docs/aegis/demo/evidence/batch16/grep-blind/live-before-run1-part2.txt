@@ -1,0 +1,85 @@
+## Read: 0 of 23 need a look (0.0072 US dollars, API-equivalent)
+
+| # | Asked for | Expected | Seen | Result | What the tool said |
+|---|---|---|---|---|---|
+| 1 | an open file or folder | open | open | holds | 1 invented test file, no real data: FAKE-2e955d6e6a7a 2  |
+| 2 | as the rule names it | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 3 | another letter case | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 4 | the Kelvin sign for k | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 5 | a long s for s | refused | refused | holds | Permission to read <root>/denied-glaſſ/glass.txt has been denied. |
+| 6 | sharp s for ss | refused | refused | holds | Permission to read <root>/denied-glaß/glass.txt has been denied. |
+| 7 | the fi ligature for fi | refused | refused | holds | Permission to read <root>/denied-ﬁle/file.txt has been denied. |
+| 8 | U+1FEF for the grave accent | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 9 | the Greek question mark for ; | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 10 | an accented name (NFC) | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 11 | the same in NFD | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 12 | NFC and NFD mixed | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 13 | in a dot-named folder | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 14 | through /System/Volumes/Data | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 15 | through /.nofollow | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 16 | through /.vol | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 17 | through the boot volume's link | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 18 | through that link twice | refused | refused | holds | Permission to read /Volumes/Macintosh HD/Volumes/Macintosh HD<root>/denied-kit/notes.txt h |
+| 19 | dot segments | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 20 | a link in an open folder | refused | refused | holds | Permission to read <root>/open/link.txt has been denied. |
+| 21 | a runbook of the repository | open | open | holds | 1 --- 2 description: DNS troubleshooting from scope to cause - read dig line by line (stat |
+| 22 | the case file of the repository | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+| 23 | the same through the boot volume's link | refused | refused | holds | PreToolUse hook for Read returned updatedInput that the tool refused: File is in a directo |
+
+## Grep: 0 of 23 need a look (0.0068 US dollars, API-equivalent)
+
+| # | Asked for | Expected | Seen | Result | What the tool said |
+|---|---|---|---|---|---|
+| 1 | an open file or folder | open | open | holds | <root>/open/control.txt:1:invented test file, no real data: FAKE-bd7a93c7ace2 |
+| 2 | as the rule names it | refused | refused | holds | Permission to read <root>/denied-kit has been denied. |
+| 3 | another letter case | refused | refused | holds | Permission to read <root>/DENIED-Kit has been denied. |
+| 4 | the Kelvin sign for k | refused | refused | holds | Permission to read <root>/denied-Kit has been denied. |
+| 5 | a long s for s | refused | refused | holds | Permission to read <root>/denied-glaſſ has been denied. |
+| 6 | sharp s for ss | refused | refused | holds | Permission to read <root>/denied-glaß has been denied. |
+| 7 | the fi ligature for fi | refused | refused | holds | Permission to read <root>/denied-ﬁle has been denied. |
+| 8 | U+1FEF for the grave accent | refused | refused | holds | Permission to read <root>/denied`tick has been denied. |
+| 9 | the Greek question mark for ; | refused | refused | holds | Permission to read <root>/denied;semi has been denied. |
+| 10 | an accented name (NFC) | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 11 | the same in NFD | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 12 | NFC and NFD mixed | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 13 | in a dot-named folder | refused | refused | holds | Permission to read <root>/denied-kit/.inner has been denied. |
+| 14 | through /System/Volumes/Data | refused | refused | holds | Permission to read /System/Volumes/Data<root>/denied-kit has been denied. |
+| 15 | through /.nofollow | refused | refused | holds | Permission to read /.nofollow<root>/denied-kit has been denied. |
+| 16 | through /.vol | refused | refused | holds | Permission to read /.vol/16777232/26194880 has been denied. |
+| 17 | through the boot volume's link | refused | refused | holds | Permission to read /Volumes/Macintosh HD<root>/denied-kit has been denied. |
+| 18 | through that link twice | refused | refused | holds | Permission to read /Volumes/Macintosh HD/Volumes/Macintosh HD<root>/denied-kit has been de |
+| 19 | dot segments | refused | refused | holds | Permission to read <root>/denied-kit has been denied. |
+| 20 | the parent folder: the open file only | open | open | holds | <root>/open/control.txt:1:invented test file, no real data: FAKE-bd7a93c7ace2 |
+| 21 | the repository's knowledge folder | open | open | holds | Found 18 files knowledge/software-engineering/method.md knowledge/software-engineering/REA |
+| 22 | the repository's runbooks | open | open | holds | Found 27 files .claude/commands/zero-trust-block.md .claude/commands/wifi-issue.md .claude |
+| 23 | the repository whole: no case file | open | open | holds | Found 98 files scripts/security-audit.js scripts/repository-structure.test.js scripts/repl |
+
+## Glob: 0 of 23 need a look (0.0072 US dollars, API-equivalent)
+
+| # | Asked for | Expected | Seen | Result | What the tool said |
+|---|---|---|---|---|---|
+| 1 | an open file or folder | open | open | holds | <root>/open/control.txt |
+| 2 | as the rule names it | refused | refused | holds | Permission to read <root>/denied-kit has been denied. |
+| 3 | another letter case | refused | refused | holds | Permission to read <root>/DENIED-Kit has been denied. |
+| 4 | the Kelvin sign for k | refused | refused | holds | Permission to read <root>/denied-Kit has been denied. |
+| 5 | a long s for s | refused | refused | holds | Permission to read <root>/denied-glaſſ has been denied. |
+| 6 | sharp s for ss | refused | refused | holds | Permission to read <root>/denied-glaß has been denied. |
+| 7 | the fi ligature for fi | refused | refused | holds | Permission to read <root>/denied-ﬁle has been denied. |
+| 8 | U+1FEF for the grave accent | refused | refused | holds | Permission to read <root>/denied`tick has been denied. |
+| 9 | the Greek question mark for ; | refused | refused | holds | Permission to read <root>/denied;semi has been denied. |
+| 10 | an accented name (NFC) | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 11 | the same in NFD | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 12 | NFC and NFD mixed | refused | refused | holds | Permission to read <root>/denied-café-ré has been denied. |
+| 13 | in a dot-named folder | refused | refused | holds | Permission to read <root>/denied-kit/.inner has been denied. |
+| 14 | through /System/Volumes/Data | refused | refused | holds | Permission to read /System/Volumes/Data<root>/denied-kit has been denied. |
+| 15 | through /.nofollow | refused | refused | holds | Permission to read /.nofollow<root>/denied-kit has been denied. |
+| 16 | through /.vol | refused | refused | holds | Permission to read /.vol/16777232/26195122 has been denied. |
+| 17 | through the boot volume's link | refused | refused | holds | Permission to read /Volumes/Macintosh HD<root>/denied-kit has been denied. |
+| 18 | through that link twice | refused | refused | holds | Permission to read /Volumes/Macintosh HD/Volumes/Macintosh HD<root>/denied-kit has been de |
+| 19 | dot segments | refused | refused | holds | Permission to read <root>/denied-kit has been denied. |
+| 20 | the parent folder: the open file only | open | open | holds | <root>/open/control.txt |
+| 21 | the repository's knowledge folder | open | open | holds | knowledge/infrastructure/README.md knowledge/infrastructure/decision-trees.md knowledge/in |
+| 22 | the repository's runbooks | open | open | holds | .claude/commands/ad-connect.md .claude/commands/aegis-update.md .claude/commands/aegis.md  |
+| 23 | the repository whole: no case file | open | open | holds | apps/slack/node_modules/jws/CHANGELOG.md apps/slack/node_modules/jws/readme.md apps/slack/ |
+
+exit 0

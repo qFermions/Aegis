@@ -1,0 +1,25 @@
+staged for commit "core-tests" on wip/b15-core at parent fa2fa262:
+A	apps/slack/src/app.test.js
+A	apps/slack/src/charter.test.js
+A	apps/slack/src/config.test.js
+A	apps/slack/src/fakes.js
+A	apps/slack/src/main.test.js
+A	apps/slack/src/outbox.test.js
+A	apps/slack/src/post.test.js
+A	apps/slack/src/review.test.js
+A	apps/slack/src/session.test.js
+A	apps/slack/src/threads.test.js
+A	docs/aegis/demo/evidence/batch15/core/app-red.txt
+A	docs/aegis/demo/evidence/batch15/core/charter-red.txt
+A	docs/aegis/demo/evidence/batch15/core/config-red.txt
+A	docs/aegis/demo/evidence/batch15/core/post-escape-red.txt
+A	docs/aegis/demo/evidence/batch15/core/post-red.txt
+A	docs/aegis/demo/evidence/batch15/core/review-main-red.txt
+A	docs/aegis/demo/evidence/batch15/core/risk-tier-red.txt
+A	docs/aegis/demo/evidence/batch15/core/session-red.txt
+A	docs/aegis/demo/evidence/batch15/core/stores-red.txt
+M	scripts/risk_tier.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

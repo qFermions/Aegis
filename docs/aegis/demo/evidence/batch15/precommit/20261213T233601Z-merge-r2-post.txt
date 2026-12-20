@@ -1,0 +1,48 @@
+staged for commit "merge-r2-post" on wip/b15-boss at parent c73e28c9:
+M	apps/slack/DESIGN.md
+M	apps/slack/e2e/e2e.js
+M	apps/slack/e2e/fake-slack.js
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/post.js
+M	apps/slack/src/review.js
+M	apps/slack/src/review.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S1-fix-run.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S1-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S1-probe-after.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S1-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S2-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/R2-S2-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/baseline-unit.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/fixes.md
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/head-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/head-unit.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/item4-green.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/item4-red.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/mutations-retry.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/mutations.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/repo-suite.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-green-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-green-unit.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-red-e2e.txt
+A	docs/aegis/demo/evidence/batch15/breaker-r2-fixes/post/retry-red-unit.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T210733Z-breaker-r2-S1-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T210817Z-breaker-r2-S1-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T210837Z-breaker-r2-S1-older-asserts.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T210925Z-breaker-r2-S2-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211020Z-breaker-r2-S2-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T211417Z-breaker-r2-post-fixes-md.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212145Z-post-client-retry-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212243Z-post-client-retry-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212317Z-post-message-value-test.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T212331Z-post-message-value-fix.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T233308Z-design-posting-note.txt
+A	docs/aegis/demo/evidence/batch15/precommit/20261213T233329Z-post-followup-evidence.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

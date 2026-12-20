@@ -1,0 +1,71 @@
+staged for commit "merge-cr1" on wip/b15-boss at parent 82602c76:
+M	apps/slack/DESIGN.md
+M	apps/slack/demo/replay.js
+M	apps/slack/e2e/e2e.js
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+M	apps/slack/src/devices.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/review.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F1/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F1/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F2/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F2/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F3/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F3/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F4/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F4/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F5/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F5/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F6/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F6/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F7/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F7/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F8/green.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F8/red.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/ask-judged.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/e2e.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/other-ask-aegis-users.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/after/slack-unit.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/baseline/ask-judged.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/baseline/e2e.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/baseline/slack-unit.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/merge/suites.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001134Z-f1-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001201Z-f1-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001222Z-f2-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001240Z-f2-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001313Z-f3-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001357Z-f3-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001413Z-f4-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001418Z-f4-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001446Z-f5-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001453Z-f5-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001646Z-f6-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001651Z-f6-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001723Z-f7-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001730Z-f7-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001849Z-f8-test.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T001854Z-f8-fix.txt
+A	docs/aegis/demo/evidence/batch15/code-review-r1/precommit/20261214T002003Z-suites-after.txt
+M	scripts/ask-aegis.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/demo/replay.js
+    ⚠️  WARN  Line 108: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

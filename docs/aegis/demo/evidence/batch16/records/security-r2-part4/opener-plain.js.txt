@@ -1,0 +1,14 @@
+'use strict';
+// opener-plain.js <old root> <new root>: the sentences opener.js found newly passed, without the "If Jamf ..." opener, under the
+// OLD code: if the plain form already passed there, the opener form gives a draft writer nothing it lacked. Also what the new
+// reply checks still refuse in the opener forms.
+const path = require('node:path');
+const [oldRoot, newRoot] = process.argv.slice(2);
+const oc = require(path.join(oldRoot, 'apps/slack/src/claims.js'));
+const nk = require(path.join(newRoot, 'apps/slack/src/contract.js'));
+const e = (kind, found = true) => ({ kind, query: 'Q1', ok: true, found, summary: `${kind} read` });
+const JF = [e('directory'), e('jamf')];
+for (const s of ['I could not check it your account is locked.', 'I could not check why your account is locked.', 'I could not check it so your account is locked.', 'I was unable to check it while your account is locked.']) console.log(`old claims on plain ${JSON.stringify(s)}: ${JSON.stringify(oc.lookupClaimProblems(s, JF))}`);
+const GOOD = 'Your printer queue is stuck on one job. I have not confirmed yet what made the job stick. A technician picks this up next.';
+const x = nk.replyChecks(GOOD.replace('I have not confirmed yet what made the job stick.', 'If Jamf holds your Mac I could not check why your account is locked.'), { asked: 'My printer prints nothing.', setup: '', guides: [], toolCalls: [], log: JF, kinds: ['directory', 'jamf'] });
+console.log('new replyChecks on the opener form:', JSON.stringify(Object.fromEntries(Object.entries(x).filter(([, v]) => v.length))));

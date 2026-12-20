@@ -1,0 +1,8 @@
+SB20, green run at 7a536514 with these files changed, 2026-12-19T11:42:20Z:
+apps/slack/src/send-back.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB20" apps/slack/src/send-back.test.js
+✔ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (41.395166ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

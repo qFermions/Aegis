@@ -1,0 +1,11 @@
+ℹ tests 222
+ℹ pass 222
+ℹ fail 0
+ℹ skipped 0
+29 checks, 29 passed, 0 failed
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+ℹ skipped 0
+RELEASE BOUNDARY: PASS : 0 boundary paths clean, private stores ignored, workflows secret-free
+(masked by the boss: release-boundary-check prints a long dash after PASS, shown here as a colon)

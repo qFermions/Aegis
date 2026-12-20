@@ -1,0 +1,33 @@
+staged for commit "breaker-r3-wall-outbox" on wip/b16-boss at parent cc5d974a:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/baseline.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p1-name.py.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p1-named-sweep.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p1-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p1-pass-summary.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p2-entry-names.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p2-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p3-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p3-page.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p4-auto-and-order.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p4-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p5-out.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/outbox/p5-show-escape.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/baseline-tests.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p0-spellings.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p0-spellings.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p1-config.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p1-config.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p2-deny-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p2-rules.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p2-rules.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p3-unicode.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p3-unicode.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p4-afterload.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/p4-afterload.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall/precommit/20261214T063123Z-breaker-r3-wall-outbox.txt
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

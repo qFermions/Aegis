@@ -1,0 +1,150 @@
+'use strict';
+// p2-races.js (breaker r5, outbox): the writers of a draft file round 4's lock does not cover (clearPost, setTimings, the
+// app's auto post) and orders round 4 did not run. A second process is a real Node child running the repository's own
+// outbox.js, held for 1.5 s just before it writes the draft's .tmp file (p4b's hold), or run to completion with spawnSync
+// at one point of the parent. The fake Slack is fake-slack.js on 127.0.0.1; the app's poster is fakes.js fakePoster.
+// Run: TMPDIR=<tmp> node p2-races.js <repo>
+const repo = process.argv[2];
+require(`${repo}/apps/slack/e2e/loopback-only.js`);
+const { spawn, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const review = require(`${repo}/apps/slack/src/review.js`);
+const { Outbox } = require(`${repo}/apps/slack/src/outbox.js`);
+const { createApp } = require(`${repo}/apps/slack/src/app.js`);
+const { startFakeSlack } = require(`${repo}/apps/slack/e2e/fake-slack.js`);
+const { fakePoster, charterRoot, answerWith, fakeRunClaude, InjectingReceiver, messageBody, silentLogger, fakeAdapters, LOOKUPS } = require(`${repo}/apps/slack/src/fakes.js`);
+
+const CHILD = `
+const fs = require('node:fs');
+const [repo, stateDir, id, op, by, text, exitBeforeUnlock] = process.argv.slice(1);
+const write = fs.writeFileSync;
+fs.writeFileSync = (p, ...rest) => { if (String(p).includes(id) && String(p).endsWith('.tmp')) { process.stdout.write('checked\\n'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); } return write(p, ...rest); };
+if (exitBeforeUnlock === 'cut') { const rm = fs.rmSync; fs.rmSync = (p, ...r) => { if (String(p).endsWith('.posting')) { process.stdout.write('cut before unlock\\n'); process.exit(9); } return rm(p, ...r); }; }
+const { Outbox } = require(repo + '/apps/slack/src/outbox.js');
+const box = new Outbox(stateDir);
+try { const d = op === 'edit' ? box.edit(id, { askerReply: text }, by) : op === 'clear' ? box.clearPost(id, by) : box[op](id, by); process.stdout.write('wrote ' + d.status + '\\n'); } catch (e) { process.stdout.write('refused: ' + e.message + '\\n'); }
+`;
+function held(stateDir, id, op, by, text = '', cut = '') {
+  const child = spawn(process.execPath, ['-e', CHILD, repo, stateDir, id, op, by, text, cut], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let out = '';
+  const checked = new Promise((resolve) => { child.stdout.on('data', (c) => { out += c; if (out.includes('checked')) resolve(); }); child.on('exit', resolve); });
+  const done = new Promise((resolve) => child.on('exit', (code) => resolve(`${out.trim().replace(/\n/g, ' | ')} (exit ${code})`)));
+  return { checked, done };
+}
+// a whole person's change in another process, run to its end while the parent waits
+const other = (stateDir, id, op, by, text = '') => spawnSync(process.execPath, ['-e', CHILD.replace("if (String(p).includes(id) && String(p).endsWith('.tmp'))", 'if (false)'), repo, stateDir, id, op, by, text, ''], { encoding: 'utf8' }).stdout.trim();
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p2-'));
+  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  const slack = await startFakeSlack({ teamId: 'T0AAAA1' });
+  const config = { stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: 'x' } }] };
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify(config));
+  const box = new Outbox(config.stateDir);
+  const lock = (id) => path.join(config.stateDir, 'outbox', `${id}.posting`);
+  const base = (ts) => ({ customerId: 'cust-a', threadKey: `T0AAAA1:C0HELPA:${ts}`, channel: 'C0HELPA', threadTs: ts, askerReply: 'T1: your printer is not broken.', itNote: '', lookups: [], problems: [] });
+  const run = async (args, deps = {}) => { const err = []; const code = await review.main([...args, '--config', file], {}, { out: () => {}, err: (s) => err.push(s), ...deps }); return { code, err: err.join('').trim().slice(0, 200) }; };
+  const show = (id) => { const d = box.get(id); return { status: d.status, postUnclear: d.postUnclear || null, reply: d.askerReply, history: d.history.map((h) => `${h.by} ${h.action}`) }; };
+  const repliesIn = (ts) => slack.calls.filter((c) => c.path === '/api/chat.postMessage' && c.body.thread_ts === ts).map((c) => c.body.text);
+
+  // A: two people clear the same held draft at once; a post runs between the first clear and the second's end.
+  {
+    const ts = '1700000100.000100';
+    const d = box.add(base(ts));
+    box.approve(d.id, 'tech-1');
+    // a post whose poster throws after it may have reached Slack: the draft is marked post unclear and the lock stays
+    const p0 = await run(['post', d.id], { poster: { postMessage: async () => { throw new Error('socket hang up'); } } });
+    console.log(`A0 first post fails unclear: exit ${p0.code}; lock present ${fs.existsSync(lock(d.id))}; ${JSON.stringify(show(d.id))}`);
+    const b = held(config.stateDir, d.id, 'clear', 'tech-2');
+    await b.checked; // tech-2's clear has read the draft (post unclear) and passed its checks; it is held before its write
+    const a = await run(['clear', d.id, '--by', 'tech-1']);
+    console.log(`A1 tech-1 clear while tech-2's clear is held: exit ${a.code} ${a.err}; lock present ${fs.existsSync(lock(d.id))}`);
+    // tech-1 looked in the thread, the reply is not there, so tech-1 posts again; the post is in flight while tech-2's clear ends
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const p1 = run(['post', d.id, '--fake-slack', slack.apiUrl], { poster: { postMessage: async (m) => { await gate; const r = await fetch(`${slack.apiUrl}chat.postMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) }); return r.json(); } } });
+    await sleep(50);
+    console.log(`A2 tech-1's post in flight: lock present ${fs.existsSync(lock(d.id))} (${fs.existsSync(lock(d.id)) ? fs.readFileSync(lock(d.id), 'utf8').trim() : ''})`);
+    console.log(`A3 tech-2's clear (child) ends: ${await b.done}; lock present ${fs.existsSync(lock(d.id))}`);
+    const p2 = await run(['post', d.id, '--fake-slack', slack.apiUrl]);
+    console.log(`A4 a second post now: exit ${p2.code} ${p2.err}`);
+    release();
+    const r1 = await p1;
+    console.log(`A5 tech-1's post ends: exit ${r1.code} ${r1.err}`);
+    console.log(`A6 final: ${JSON.stringify(show(d.id))}`);
+    console.log(`A7 replies the fake Slack received in thread ${ts}: ${repliesIn(ts).length} ${JSON.stringify(repliesIn(ts))}`);
+  }
+
+  // B: clear vs a person's change that is running (lock " change", live pid): refused?
+  {
+    const ts = '1700000200.000100';
+    const d = box.add(base(ts));
+    const e = held(config.stateDir, d.id, 'edit', 'tech-2', 'T2: changed.');
+    await e.checked;
+    const c = await run(['clear', d.id, '--by', 'tech-1']);
+    const p = await run(['post', d.id, '--fake-slack', slack.apiUrl]);
+    console.log(`\nB1 clear while an edit holds the lock: exit ${c.code} ${c.err}`);
+    console.log(`B2 post while an edit holds the lock: exit ${p.code} ${p.err}`);
+    console.log(`B3 edit (child): ${await e.done}; final ${JSON.stringify(show(d.id))}; lock present ${fs.existsSync(lock(d.id))}`);
+  }
+
+  // C: a change cut after its write and before its unlock; then post, edit, clear, approve, post
+  {
+    const ts = '1700000300.000100';
+    const d = box.add(base(ts));
+    box.approve(d.id, 'tech-1');
+    const cutRun = held(config.stateDir, d.id, 'edit', 'tech-2', 'T2: changed and cut.', 'cut');
+    console.log(`\nC1 edit cut before its unlock (child): ${await cutRun.done}; lock: ${fs.existsSync(lock(d.id)) ? fs.readFileSync(lock(d.id), 'utf8').trim() : 'none'}`);
+    const steps = [['post', d.id, '--fake-slack', slack.apiUrl], ['approve', d.id, '--by', 'tech-1'], ['clear', d.id, '--by', 'tech-1'], ['approve', d.id, '--by', 'tech-1'], ['post', d.id, '--fake-slack', slack.apiUrl]];
+    for (const s of steps) { const r = await run(s); console.log(`C2 ${s[0]}: exit ${r.code} ${r.err}`); }
+    console.log(`C3 final ${JSON.stringify(show(d.id))}; replies ${JSON.stringify(repliesIn(ts))}`);
+  }
+
+  // D: setTimings (the app's own write after add) reads the draft, a person rejects it in another process, setTimings writes
+  {
+    const ts = '1700000400.000100';
+    const d = box.add(base(ts));
+    const get = Outbox.prototype.get;
+    let once = true;
+    Outbox.prototype.get = function patched(id) { const x = get.call(this, id); if (once) { once = false; console.log(`\nD1 setTimings has read the draft (${x.status}); another process: ${other(config.stateDir, id, 'reject', 'tech-1')}`); } return x; };
+    box.setTimings(d.id, { total: 1 });
+    Outbox.prototype.get = get;
+    console.log(`D2 after setTimings wrote: ${JSON.stringify(show(d.id))}`);
+  }
+
+  // E: the app with auto-post on (an allowing charter in a scratch root): a person edits or rejects the new draft in
+  // another process after add and before the post's lock (the span the app's setTimings sits in); the app posts the
+  // draft it holds in memory
+  for (const op of ['edit', 'reject']) {
+    const eroot = fs.mkdtempSync(path.join(os.tmpdir(), 'br5-p2e-'));
+    for (const x of ['state', 'guides-a', 'att']) fs.mkdirSync(path.join(eroot, x));
+    const customer = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(eroot, 'guides-a'), directory: { kind: 'fake', file: 'x' }, devices: { jamf: null, fleet: null } };
+    const econfig = { stateDir: path.join(eroot, 'state'), autoPost: true, customers: [customer] };
+    const NOTE = ['Observed: one stuck job.', 'Likely cause: a stuck job, not confirmed.', 'Smallest check: read the first job\'s error.', 'Fix (a person runs it): clear the job. Scope: one queue. Rollback: send the job again. Read-back: a test page prints.', 'Prevention: watch the queue.'].join('\n');
+    const CLEAN_REPLY = 'Your printer is not broken: its queue is stuck on one job.\n\nI found your account in the directory.\n\nA technician will clear it next and will tell you once it prints again.';
+    const CLEAN = answerWith(CLEAN_REPLY).replace('```aegis-desk', `\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk`);
+    const adapters = fakeAdapters({ lookups: { ...LOOKUPS, log: LOOKUPS.log.map((x) => ({ ...x, found: true })) } });
+    const poster = fakePoster();
+    const receiver = new InjectingReceiver();
+    const logger = silentLogger();
+    const charter = charterRoot(true);
+    createApp({ config: econfig, repoRoot: charter, receiver, deps: { authorize: async () => ({ botId: 'B0AEGIS', botUserId: 'U0AEGIS' }), logger, poster, ...adapters, attachmentsRoot: path.join(eroot, 'att'), session: { runClaude: fakeRunClaude(CLEAN), lookupClaimProblems: adapters.lookupClaimProblems } } });
+    const st = Outbox.prototype.setTimings;
+    Outbox.prototype.setTimings = function patched(id, t) { console.log(`\nE-${op}1 between add and the post's lock, another process: ${other(econfig.stateDir, id, op, 'tech-1', 'A person changed this reply: do not send the first one.')}`); return st.call(this, id, t); };
+    await receiver.send(messageBody('T0AAAA1', { channel: 'C0HELPA', ts: '1700000500.000100', text: 'My printer will not print.' }));
+    Outbox.prototype.setTimings = st;
+    const eb = new Outbox(econfig.stateDir);
+    const [x] = eb.list();
+    console.log(`E-${op}2 the fake poster received: ${JSON.stringify(poster.calls.map((m) => `${m.channel}: ${m.text.slice(0, 60)}`))}`);
+    console.log(`E-${op}3 the draft: status ${x.status}; reply now ${JSON.stringify(x.askerReply.slice(0, 60))}; history ${JSON.stringify(x.history.map((h) => `${h.by} ${h.action}`))}; lock present ${fs.existsSync(path.join(econfig.stateDir, 'outbox', `${x.id}.posting`))}`);
+    console.log(`E-${op}4 the app logged: ${JSON.stringify(logger.said.filter(([l]) => l === 'warn').map(([, t]) => t.slice(0, 140)))}`);
+    fs.rmSync(eroot, { recursive: true, force: true }); fs.rmSync(charter, { recursive: true, force: true });
+  }
+
+  await slack.close();
+  fs.rmSync(root, { recursive: true, force: true });
+})();

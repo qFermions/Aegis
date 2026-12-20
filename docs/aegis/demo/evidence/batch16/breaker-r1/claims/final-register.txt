@@ -1,0 +1,21 @@
+$ node --test scripts/lint/rules-register.test.js
+(at 75048bb8 on wip/b16-br1-claims; source files changed since that commit: 0)
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (18.198334ms)
+✔ task 7: every id is unique (6.437875ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (6.744375ms)
+✔ task 7: every row names a line that exists and holds its quoted key words (17.9635ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (7.177ms)
+✔ task 7: every numbered answer-format section has a row (6.872ms)
+✔ task 7: the register holds no long dash (6.22375ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (559.260583ms)
+✔ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (297.236958ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (0.25575ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.4505
+exit 0

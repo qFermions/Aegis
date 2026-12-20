@@ -1,0 +1,13 @@
+// saved copy: each raw control, line separator, bidirectional or format character is written as <U+XXXX> here
+// Probe: the new named() accepts no string the old one refused; label look-alikes and controls are refused.
+const R = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { named } = require(R + '/apps/slack/src/outbox.js');
+const oldNamed = (v) => typeof v === 'string' && /(?!\p{DI})[\p{L}\p{N}]/u.test(v);
+const samples = ['Ana', ' x ', 'Oʻahu', 'ー', 'ー', 'ː', 'Kaiـ', 'ـ', 'aegis', 'AEGIS', 'ae​gis', 'Aegis ', 'auto-post (owner charter)', 'AUTO-POST  (OWNER CHARTER)', 'auto-post (owner charter)', 'auto-post　(owner charter)', 'auto－post (owner charter)', 'a person (review post)', 'a person (review post)', 'A PERSON (REVIEW POST)', 'a person\t(review post)', 'Bob\nAlice', 'Bob<U+202E>ecila', 'Bob<U+2028>x', 'Bob<U+206A>x', 'Bob<U+FFF9>x', 'na‍me', '​', 'ㅤ', '', null, 5, 'a', '1', 'null', 'aegis.', 'aegıs', 'ａｅｇｉｓ', 'Ⓐegis', 'İaegis'];
+let widened = 0;
+for (const s of samples) {
+  const o = oldNamed(s), n = named(s);
+  if (n && !o) widened++;
+  console.log(JSON.stringify(s), 'old', o, 'new', n);
+}
+console.log('widened', widened);

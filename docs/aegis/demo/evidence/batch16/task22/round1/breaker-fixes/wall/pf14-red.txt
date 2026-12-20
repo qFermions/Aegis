@@ -1,0 +1,126 @@
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (48.514875ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (251.776209ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (1529.299708ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (1491.910416ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (1423.213167ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (352.297709ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (8.216416ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (1295.318916ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (12268.756541ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (185.115208ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (382.5955ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (368.8635ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (177.868042ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (355.75975ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (1.523417ms)
+✔ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (32.51775ms)
+✔ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost is the run's and has its own line (1293.708833ms)
+✔ batch 16: the pre-flight counts in --budget-usd, and one with no cost reported stops the run under a limit (540.311ms)
+✖ batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (1.319292ms)
+✔ batch 16: the dry run names the pre-flight and starts none (26.810792ms)
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (728.591417ms)
+✔ code review r2: a Read in a dotless-i twin of the repository is no repository file and no hit; one spelled in another letter case is (1.117167ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (706.499416ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (177.331208ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (187.281ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.487333ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (12.347917ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (503.694083ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (48.760959ms)
+✔ today's candidate adds no words and no files (0.167708ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (0.873208ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (0.849708ms)
+✔ compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run (0.34925ms)
+✔ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (38.041416ms)
+✔ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost counts in the run and its limit (730.32925ms)
+✖ batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (9.365333ms)
+✔ batch 16: the dry run names the pre-flight and starts none (10.569125ms)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (44.728834ms)
+✔ --only picks threads, and an id the file does not hold is refused (36.74525ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (52.71625ms)
+✔ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (38.67275ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.349334ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (396.481584ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (193.0415ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (123.626541ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (121.374209ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (557.15075ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (118.887833ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (266.079166ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (422.131958ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (409.567792ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (336.839917ms)
+✔ running again after the thread file changed is refused (184.488084ms)
+✔ the runner scores a reply as the app does: the same problems for each letter, (d3)'s set-up lookups that did not run among them (113.060084ms)
+✔ --adapters off: the directory read fails and no device is read; a reply that says it could not check passes (d), one that claims a lookup fails it, and the run says its adapters were off (170.322083ms)
+✔ running again with the adapters set the other way is refused; with them on, the laptop is read (121.577292ms)
+✔ with a failing pre-flight no turn session starts and no turn is recorded, on a new run and on a resumed one, and the exit code is 1 (186.527917ms)
+✔ a passing pre-flight comes once, before the first turn, behind every deny rule of a turn of either company; its cost counts in the run and its limit (625.574625ms)
+✖ a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (30.988833ms)
+✔ the dry run names the pre-flight and starts none (25.319333ms)
+✔ each turn saves what the send-back did, and the summary and report count sends 0, 1 and 2 and the median added seconds (471.209167ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 58
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22086.462417
+
+✖ failing tests:
+
+test at scripts/eval/judged/cli.test.js:461:1
+✖ batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (1.319292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/judged/cli.test.js:467:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/retrieval/run.test.js:425:1
+✖ batch 16: a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (9.365333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/retrieval/run.test.js:431:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/thread/run.test.js:566:1
+✖ a limit too small for a pre-flight starts no session and leaves no earlier preflight.json (30.988833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/thread/run.test.js:575:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

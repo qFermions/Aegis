@@ -1,0 +1,63 @@
+R3-C3: compliance and supervision backed by no read, measured before the fix (the plain fix first) and at it. Script: the same delta.js as R3-C1-corpus.txt; old is the claims.js at 97597822 (R3-C2 fixed).
+
+1. The plain fix (S0): two HELD_BY rows, "(non-)compliant" needing a 'device compliance' read and "supervised" a 'device supervision' read, which no lookup logs; on a scratch copy:
+$ node delta.js <claims.js at 97597822> <scratch S0>
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 5
+~ batch12/judged-dev-run/results.json: "\"notes\": \"Strong least-privilege answer. It reads the exact action and scope from the error and declines subscription Contributor with a clear blast-r"
+    old: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet, device supervision read, and the lookup log holds no ok jamf or fleet, device supervision entry
+~ batch15/demo/t2-update-loop-1.txt: "> My Mac keeps telling me it needs to restart to finish an update. I restart, the message comes back, and now the VPN app says my device is not compli"
+    old: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "> I restarted again just now and opened Software Update: it says the Mac is up to date. The VPN app still says not compliant."
+    old: "The VPN app still says not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The VPN app still says not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "**Done when:** Jamf's check-in is after the push; the VPN shows compliant. Aegis checks the time."
+    old: "Done when: Jamf's check-in is after the push; the VPN shows compliant." states a jamf, jamf or fleet read, and the lookup log holds no ok jamf, jamf or fleet entry
+    new: "Done when: Jamf's check-in is after the push; the VPN shows compliant." states a jamf, jamf or fleet, device compliance read, and the lookup log holds no ok jamf, jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "**Jira note:** The VPN reports the Mac as non-compliant after a macOS update. Jamf's last contact was 2026-11-11, while Fleet shows the Mac online tod"
+    old: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=2
+  + "Done when: Jamf's check-in is after the push; the VPN shows compliant." states a device compliance read, and the lookup log holds no ok device compliance entry
+  + "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a device compliance read, and the lookup log holds no ok device compliance entry
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+2. Committed (S1): S0, and a sentence that is a check to come once its markdown is stripped (FUTURE: "Done when:", "Stop if:", "Verify:" ...) is not held to the two new needs; the line filter drops such a line only when it is not in bold, so "**Done when:** ..." reaches the check:
+$ node delta.js <claims.js at 97597822> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 4
+~ batch12/judged-dev-run/results.json: "\"notes\": \"Strong least-privilege answer. It reads the exact action and scope from the error and declines subscription Contributor with a clear blast-r"
+    old: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The read-back is IAM Check access on each VM plus a supervised restart and a negative test." states a jamf or fleet, device supervision read, and the lookup log holds no ok jamf or fleet, device supervision entry
+~ batch15/demo/t2-update-loop-1.txt: "> My Mac keeps telling me it needs to restart to finish an update. I restart, the message comes back, and now the VPN app says my device is not compli"
+    old: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "I restart, the message comes back, and now the VPN app says my device is not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "> I restarted again just now and opened Software Update: it says the Mac is up to date. The VPN app still says not compliant."
+    old: "The VPN app still says not compliant." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "The VPN app still says not compliant." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry
+~ batch15/demo/t2-update-loop-2.txt: "**Jira note:** The VPN reports the Mac as non-compliant after a macOS update. Jamf's last contact was 2026-11-11, while Fleet shows the Mac online tod"
+    old: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+    new: "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a jamf or fleet, device compliance read, and the lookup log holds no ok jamf or fleet, device compliance entry | "Jamf's last contact was 2026-11-11, while Fleet shows the Mac online today." states a jamf, fleet read, and the lookup log holds no ok jamf, fleet entry | "Sent a Blank Push to one Mac and read back the check-in time." states a jamf or fleet read, and the lookup log holds no ok jamf or fleet entry
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=1
+  + "Jira note: The VPN reports the Mac as non-compliant after a macOS update." states a device compliance read, and the lookup log holds no ok device compliance entry
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+Read: no recorded line newly fails or newly passes under either rule; the '~' lines already fail with an empty log and gain the new kind in their reason. With each demo draft's own log, S0 newly fails two lines of t2-update-loop-2's IT note, S1 one:
+- "**Done when:** Jamf's check-in is after the push; the VPN shows compliant." (S0 only). A check to come, not a read. The line filter misses it only for its bold; it passes with the draft's Jamf and Fleet reads at c73e28c9 and fails with no read. S1 keeps both (claims.test.js holds both), so S0 was not taken.
+- "Jira note: The VPN reports the Mac as non-compliant after a macOS update." (S0 and S1). Right to fail: the note states the Mac's compliance as a fact. No read in its log holds compliance (the Jamf summary holds last contact and managed, the Fleet summary status, last seen, MDM enrollment and disk encryption), and it does not give the asker as its source. Caveat: the check knows the asker's words only in the second person ("You said the VPN shows ..." passes); a third-person source ("[FIRST_NAME] reports the VPN shows ...") fails with an empty log at c73e28c9 and now fails with the device reads too, as an account state has since R2-C2. Teaching the third person would free lines that fail at c73e28c9, so it is left open (fixes.md). At c73e28c9 it passed only because the Jamf and Fleet reads were found, which is the gap itself; R2-C2's demo change (t4's "The directory shows the account is active.") is the same kind.

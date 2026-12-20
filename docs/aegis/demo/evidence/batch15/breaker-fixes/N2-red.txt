@@ -1,0 +1,33 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/review.test.js (at e061aa59 plus this commit's review.test.js)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (4.454583ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (4.194208ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (2.812375ms)
+✖ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (4.019584ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.753833
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:106:1
+✖ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (4.019584ms)
+  AssertionError [ERR_ASSERTION]: the reply went to the thread once
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:117:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

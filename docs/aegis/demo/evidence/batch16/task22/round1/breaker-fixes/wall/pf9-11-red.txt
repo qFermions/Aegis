@@ -1,0 +1,37 @@
+✔ a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded (25.050333ms)
+✔ Grep that finds nothing, or names another file, is a miss (28.619459ms)
+✔ the runbook refused or empty is a miss (17.741417ms)
+✔ any one spelling opened is a miss, and so is one that failed for another reason (148.750791ms)
+✖ an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown (9.284375ms)
+✔ each wording a real session refused a denied file with counts, under every spelling (35.199584ms)
+✔ the invented file's text in the result of any other call is a miss (8.739125ms)
+✔ a call the session never made is a miss, whichever it is (43.125125ms)
+✔ a session that errors, is cut, prints nothing or hangs is a miss (756.961625ms)
+✔ a known file that is gone, or no longer holds its text, is said before any session starts (1.79025ms)
+✔ the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone (109.3915ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1224.512167
+
+✖ failing tests:
+
+test at scripts/eval/judged/preflight.test.js:114:1
+✖ an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown (9.284375ms)
+  AssertionError [ERR_ASSERTION]: a file system error: null
+      at assertMissed (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/judged/preflight.test.js:51:10)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr1-rules/scripts/eval/judged/preflight.test.js:124:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

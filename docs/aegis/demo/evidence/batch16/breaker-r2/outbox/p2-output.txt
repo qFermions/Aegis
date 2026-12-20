@@ -1,0 +1,26 @@
+2a approve, token only in the query string -> 403 Refused: the page&#39;s token is missing or wrong. Open the review page again and use its forms.
+2b token one char short -> 403 Refused: the page&#39;s token is missing or wrong. Open the review page again and use its forms.
+2b token of multibyte chars, same byte length? -> 403 Refused: the page&#39;s token is missing or wrong. Open the review page again and use its forms.
+2b two csrf fields, bad first -> 403 Refused: the page&#39;s token is missing or wrong. Open the review page again and use its forms.
+2c Host with trailing dot -> 403 Refused: this page answers only at 127.0.0.1 or localhost with its own port.
+2c Host LOCALHOST upper case (same host) -> 200 
+2c no Host header -> 400 
+2c absolute-form target to another host, right Host -> 303 
+2d GET approve -> 405 Use POST here.
+2d GET post -> 405 Use POST here.
+2d POST edit route (none exists) -> 404 There is nothing at this address.
+2d percent-encoded id -> 404 There is no draft with the id 20261214%54021240809Z-106e84d1.
+status after refusals: X approved Y draft slack calls 0
+3a post never-approved X -> 303 
+2e approve Y with X's reply and note -> 303 
+2e Y now approved "TEXT SHOWN ON X CARD" threadTs 1797214360.810000 X threadTs 1797214360.737000
+3c CLI edit after approval exit 0 edited 20261214T021240833Z-d57d835c; it is a draft again and needs an approval | status draft
+3c page post after that edit -> 409 not posted: the draft is draft, not approved
+3d approve X -> 409 draft 20261214T021240809Z-106e84d1 is posted, not draft
+3d post X -> 409 not posted: the draft is posted, not approved
+3d re-post X -> 409 not posted: the draft is posted, not approved
+3e clear with a live post -> refused: draft 20261214T021240833Z-d57d835c is being posted now by process 68554: wait fo
+3e page post while locked -> 409 draft 20261214T021240833Z-d57d835c is being posted by another run, or a post of it failed or was cut and may h
+3e reject while locked -> refused: draft 20261214T021240833Z-d57d835c is being posted, or a pos
+slack calls C0DEMOMSHELP thread 1797214360.737000 | C0DEMOMSIT
+help [ 'C0DEMOMSHELP' ] it C0DEMOMSIT X thread 1797214360.737000

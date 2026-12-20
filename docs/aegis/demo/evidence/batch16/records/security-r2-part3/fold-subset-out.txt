@@ -1,0 +1,9 @@
+narrowed "<tmp>" < "<tmp>ıdir"
+narrowed "<tmp>" < "<tmp>ıdir"
+narrowed "<tmp>ıdir/x" < "<tmp>"
+narrowed "<tmp>ıdir/x" < "<tmp>"
+narrowed "<tmp>ıdir" < "<tmp>"
+narrowed "<tmp>ıdir" < "<tmp>"
+narrowed "<tmp>" < "<tmp>"
+narrowed "<tmp>" < "<tmp>ıdir"
+pairs 273 widened 0 narrowed 8

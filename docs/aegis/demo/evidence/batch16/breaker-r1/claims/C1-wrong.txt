@@ -1,0 +1,45 @@
+$ node --test --test-name-pattern=breaker r1 C1 apps/slack/src/contract.test.js
+(at 4c7cc12b on wip/b16-br1-claims; source files changed since that commit: 1)
+# wrong implementation run as a temporary edit, restored after: the passive past read for every change word (scripts/demo/answer.js, doneParticiple: alt([...words, ...REMEDY]) in place of alt(REMEDY))
+✖ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (43.092709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.523458
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:340:1
+✖ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (43.092709ms)
+  AssertionError [ERR_ASSERTION]: Someone probably tried the name before the record was added.
+  + actual - expected
+  
+    {
+      a: [],
+      b: [],
+      c: [],
+      d: [],
+      e: [],
+  +   other: [
+  +     'says a change is done ("was added")'
+  +   ]
+  -   other: []
+    }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:346:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { a: [], b: [], c: [], d: [], e: [], other: [ 'says a change is done ("was added")' ] },
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,10 @@
+$ TMPDIR=<tmp> bash -c sed -n 1,4p <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p3bv-caught.js; echo ---; node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p3bv-caught.js
+(at a3a1e8f7 on wip/b16-r4-wall, a VARIANT or new probe by the wall-fix builder, labelled in its first lines (not the breaker's file); run after the F1, F2(i) and F3 fixes, node v24.21.0)
+// VARIANT by the wall-fix builder (labelled; not the breaker's file): p3b with the second runLookups call in a try, since a
+// refusal now stops the lookups (the app records it as a problem); every other line as p3b.
+// probe 3b (target b): attempt 3.3 through the app's own runLookups with the company's own lookupDeps (the path app.js
+// takes, lookups before the guide search), to show what reaches B's turn. Invented fixtures only.
+---
+3b before: bravo turn lookups for U0SHARED1: ["directory: account birch@[@Aegion_DOMAIN] (BravoBirch), 0 device serial(s) assigned"]
+3b after B/directory.json became a link to A/directory.json, same Slack user id in both: refused: the directory file of bravo is a link; restart the app to check it again (refused flag: true)
+exit 0

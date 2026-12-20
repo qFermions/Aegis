@@ -79,7 +79,7 @@ CRITICAL: Do NOT ask for employee details, names, emails, or any PII. Deliver th
 ## Phase D: Scope
 
 1. Which devices show the same alert, file names or note (Defender, the endpoint tool, the file server's recent changes).
-2. Which accounts touched the encrypted files: an account encrypting a share from many devices is compromised; an admin account is the worst case. Blocking accounts is the security lead's decision (`/identity-compromise` Phase E).
+2. Which accounts touched the encrypted files: an account encrypting a share from many devices is compromised; an admin account is the worst case. Blocking accounts is the security lead's decision (`/identity-compromise` Phase B).
 3. Whether anything left: large uploads, new outbound connections, a new cloud storage app. Ransomware groups often copy before they encrypt.
 
 ## Phase E: Protect the backups

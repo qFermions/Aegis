@@ -1,0 +1,49 @@
+R2-C1 hedge follow-up: what ending the hedge stretch at "that" changes, and what the breaker's wider rule would have changed. Same scratch delta.js as R2-C1-corpus.txt.
+
+$ node delta.js <claims.js at 4db5fe17> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 0
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+The rule not taken, a hedge counts only before the claim's first word (hedged() testing the text before the first claim word), on a scratch copy of the claims.js at 4db5fe17:
+$ node delta.js <claims.js at 4db5fe17> <the scratch copy with the wider rule>
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 15, newly passing (-) 0, failing for another reason (~) 5
++ full-run-11/terminal.txt: "- **Shared mailbox license:** It needs no license while it stays under 50 GB."
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: automation-bulk-license-checkpoint-write: PowerShell is required for AST validation"
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: automation-bulk-license: PowerShell is required for AST validation"
++ batch11/battery-final/node-test-tripwire.txt: "AssertionError [ERR_ASSERTION]: rollback-license-checkpoint-write: PowerShell is required for AST validation"
++ batch12/judged-dev-run/results.json: "\"notes\": \"This is a strong PROCEDURE answer. The order is right: the owner and end date are named first, then suspend on the last day, transfer and co"
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ full-run-11/terminal.txt: \"Shared mailbox license: It needs no license while it stays under 50 GB.\""
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ DEV24/result.json: \"FileVault off means the disk can be read.\""
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ after/T3-NET-1-answer.txt: \"Cloudflare's managed edge certificates normally renew automatically before they expire.\""
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"Billing → License settings: check whether automatic licensing covers [OU_PATH].\""
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"The cost comparison is clear: suspended costs the full price, an Archived User licence needs a separate licence, and d"
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"Look for: the push approval event and its IP/geo, user.session.start, any new authenticator enrolled (attackers often "
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ judged-dev-run/results.json: \"AWS states that encryption can only be turned on when an instance is created.\""
++ batch15/breaker-fixes/C2-C5-corpus.txt: "+ breaker-fixes/W3-red.txt: \"| The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):\""
++ batch15/breaker-fixes/W3-red.txt: "| The log of the lookups this app ran (a statement about the directory or a device must match an ok entry here):"
++ batch13/task3/after/T3-NET-1-answer.txt: "- If hypothesis 1 holds, nothing is broken. Cloudflare's managed edge certificates normally renew automatically before they expire. I didn't open Clou"
+
+And every fix together, from the base:
+$ node delta.js <claims.js at 4f63e8b3> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 69
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=0 new=1
+  + "The directory shows the account is active." states a directory account-state read, and the lookup log holds no ok directory account-state entry
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+Read: ending the stretch at "that" changes no recorded line and no demo draft. The wider rule newly refuses 15 recorded lines, each a statement that claims no read ("It needs no license while it stays under 50 GB."), so it was not taken.

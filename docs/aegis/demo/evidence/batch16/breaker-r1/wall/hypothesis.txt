@@ -1,0 +1,9 @@
+Batch 16, breaker round 1, the session wall: hypothesis written before the first edit (worktree wip/b16-br1-wall at c7598ed5).
+
+Expected: all four findings reproduce from the code.
+- W1: backends.readDenyRules copies only READ_DENIED under the main checkout; a case folder (and session.js's file rules) inside a linked worktree get no main-checkout twin. Fix: readDenyRules twins every case folder, the results folder and a new list of denied files under the main checkout (given and resolved, the existing per-entry rule where a twin holds the worktree); session.js hands its files to sutArgs instead of building its own rules.
+- W2: config.js compares directory files by resolved path and never devices files. Fix: one more same-file check for company devices files.
+- W3: absoluteReadRule and session.js fileRule paste a path into Read(//...) unescaped. Fix (refuse, not escape): the rule builder takes the path and its glob apart and throws when the path holds * ? [ ] { } ( ) or a backslash; loadConfig refuses every folder and file it names that holds one.
+- W4: simulated.js puts the attachments root inside the state folder, which every session is denied whole. Fix: the root goes outside the state folder (the app's own temporary root, as the live app makes it).
+
+Verified means, per finding: a red test committed alone whose saved output fails on today's code; the fix commit whose saved output passes; one wrong implementation run once with the test failing on it (saved); and at the end the Slack unit tests, scripts/eval/thread/*.test.js, scripts/eval/judged/*.test.js, scripts/lint/rules-register.test.js and apps/slack/e2e/e2e.js green, with counts no lower than the baseline's.

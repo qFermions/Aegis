@@ -1,0 +1,6 @@
+staged for commit "review-fix-reading-2" on wip/b16-boss at parent 0f1cf52f:
+M	scripts/demo/reading-claims.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

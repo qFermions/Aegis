@@ -1,0 +1,96 @@
+# load averages: 4.42 3.42 2.72
+# TMPDIR=<tmp> node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js scripts/demo/*.test.js   (after the K7c fix)
+ℹ question marks: 204816 characters in 4.3 ms, faults ask-first-several-questions
+ℹ one long card slot: 204840 characters in 25.6 ms, faults card-over-150,card-slot-over-budget
+ℹ stars on one line: 204815 characters in 3.9 ms, faults card-not-found
+ℹ closing headings: 204841 characters in 9.8 ms, faults closing-block-missing
+ℹ closing parts with no newline: 204851 characters in 5.9 ms, faults closing-block-missing
+ℹ change verbs joined by and: 204817 characters in 15.8 ms, faults none
+ℹ path arrows: 204838 characters in 35.6 ms, faults card-over-150,card-slot-over-budget
+ℹ numbered lines: 204835 characters in 319.6 ms, faults card-over-150,card-slot-over-budget
+ℹ mode lines: 204800 characters in 67.9 ms, faults closing-block-missing
+ℹ spaces and tabs: 204817 characters in 32.9 ms, faults none
+ℹ 563799 forms compared
+ℹ 139032 forms compared
+ℹ closing heading + spaces: shapeFaults 2.4 ms, runChecks 21.7 ms
+ℹ closing heading head + spaces: shapeFaults 3.5 ms, runChecks 21.2 ms
+ℹ mode line + spaces: shapeFaults 4.1 ms, runChecks 19.4 ms
+ℹ mode line head + spaces: shapeFaults 3.2 ms, runChecks 18.3 ms
+ℹ card label + spaces: shapeFaults 5.0 ms, runChecks 20.4 ms
+ℹ closing part + spaces: shapeFaults 2.9 ms, runChecks 17.2 ms
+ℹ closing heading + tabs: shapeFaults 2.6 ms, runChecks 19.9 ms
+ℹ closing heading head + tabs: shapeFaults 3.1 ms, runChecks 18.4 ms
+ℹ mode line + tabs: shapeFaults 4.0 ms, runChecks 20.0 ms
+ℹ mode line head + tabs: shapeFaults 2.9 ms, runChecks 17.7 ms
+ℹ card label + tabs: shapeFaults 4.9 ms, runChecks 16.9 ms
+ℹ closing part + tabs: shapeFaults 2.8 ms, runChecks 15.8 ms
+ℹ closing heading + mixed marks: shapeFaults 2.1 ms, runChecks 25.2 ms
+ℹ closing heading head + mixed marks: shapeFaults 1.8 ms, runChecks 23.0 ms
+ℹ mode line + mixed marks: shapeFaults 1.8 ms, runChecks 21.5 ms
+ℹ mode line head + mixed marks: shapeFaults 1.6 ms, runChecks 18.3 ms
+ℹ card label + mixed marks: shapeFaults 11.0 ms, runChecks 18.4 ms
+ℹ closing part + mixed marks: shapeFaults 1.4 ms, runChecks 18.3 ms
+ℹ closing heading + stars: shapeFaults 1.9 ms, runChecks 37.1 ms
+ℹ closing heading head + stars: shapeFaults 1.3 ms, runChecks 35.2 ms
+ℹ mode line + stars: shapeFaults 1.9 ms, runChecks 35.2 ms
+ℹ mode line head + stars: shapeFaults 1.7 ms, runChecks 33.5 ms
+ℹ card label + stars: shapeFaults 8.7 ms, runChecks 33.0 ms
+ℹ closing part + stars: shapeFaults 2.0 ms, runChecks 34.9 ms
+ℹ closing heading + stars and spaces: shapeFaults 1.2 ms, runChecks 18.8 ms
+ℹ closing heading head + stars and spaces: shapeFaults 1.3 ms, runChecks 18.9 ms
+ℹ mode line + stars and spaces: shapeFaults 1.6 ms, runChecks 19.5 ms
+ℹ mode line head + stars and spaces: shapeFaults 1.9 ms, runChecks 20.7 ms
+ℹ card label + stars and spaces: shapeFaults 9.2 ms, runChecks 19.8 ms
+ℹ closing part + stars and spaces: shapeFaults 1.5 ms, runChecks 18.7 ms
+ℹ many card headings: shapeFaults 21.0 ms, runChecks 21.6 ms
+ℹ closing heading + spaces: hook 44 ms, exit 1
+ℹ closing heading head + spaces: hook 45 ms, exit 1
+ℹ mode line + spaces: hook 49 ms, exit 1
+ℹ mode line head + spaces: hook 44 ms, exit 1
+ℹ card label + spaces: hook 44 ms, exit 1
+ℹ closing part + spaces: hook 43 ms, exit 1
+ℹ closing heading + tabs: hook 38 ms, exit 1
+ℹ closing heading head + tabs: hook 40 ms, exit 1
+ℹ mode line + tabs: hook 39 ms, exit 1
+ℹ mode line head + tabs: hook 39 ms, exit 1
+ℹ card label + tabs: hook 41 ms, exit 1
+ℹ closing part + tabs: hook 36 ms, exit 1
+ℹ closing heading + mixed marks: hook 35 ms, exit 1
+ℹ closing heading head + mixed marks: hook 33 ms, exit 1
+ℹ mode line + mixed marks: hook 32 ms, exit 1
+ℹ mode line head + mixed marks: hook 75 ms, exit 1
+ℹ card label + mixed marks: hook 92 ms, exit 1
+ℹ closing part + mixed marks: hook 44 ms, exit 1
+ℹ closing heading + stars: hook 53 ms, exit 1
+ℹ closing heading head + stars: hook 55 ms, exit 1
+ℹ mode line + stars: hook 55 ms, exit 1
+ℹ mode line head + stars: hook 57 ms, exit 1
+ℹ card label + stars: hook 65 ms, exit 1
+ℹ closing part + stars: hook 57 ms, exit 1
+ℹ closing heading + stars and spaces: hook 56 ms, exit 1
+ℹ closing heading head + stars and spaces: hook 51 ms, exit 1
+ℹ mode line + stars and spaces: hook 44 ms, exit 1
+ℹ mode line head + stars and spaces: hook 40 ms, exit 1
+ℹ card label + stars and spaces: hook 45 ms, exit 1
+ℹ closing part + stars and spaces: hook 38 ms, exit 1
+ℹ many card headings: hook 50 ms, exit 1
+ℹ tests 632
+ℹ suites 0
+ℹ pass 632
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44106.094625
+exit 0
+
+# TMPDIR=<tmp> node apps/slack/e2e/e2e.js
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000100.000100: Your printer is not broken: its queue is stuck on job 3.
+POST /api/chat.postMessage channel C0E2EITA: IT note for the help thread 1800000100.000100 in <#C0E2EHELPA> (draft 
+POST /api/chat.postMessage channel C0E2EHELPB thread 1800000200.000100: Your printer is not broken: its queue is stuck on job 4.
+POST /api/chat.postMessage channel C0E2EITB: IT note for the help thread 1800000200.000100 in <#C0E2EHELPB> (draft 
+POST /api/auth.test (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+29 checks, 29 passed, 0 failed
+exit 0

@@ -1,0 +1,43 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/config.test.js apps/slack/src/guides.test.js apps/slack/src/company.test.js
+(at a0df715c on wip/b16-r4-wall, with the fix in config.js (each company's company.json joins guidesSkip by its identity at load); every config, guides and company test beside the new one, node v24.21.0)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (27.690375ms)
+✔ a folder that breaks the format is refused, naming the file and the field (53.49725ms)
+✔ a company with no guides loads, and its guide search finds nothing (4.334333ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (15.461333ms)
+✔ two customers with one team id, or one customer id, are refused (5.223834ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (10.981459ms)
+✔ a state folder inside the repository is refused, also through a link (4.926584ms)
+✔ an IT channel that is a help channel is refused (3.002625ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (15.330958ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (24.049ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (21.700834ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (26.391084ms)
+✔ a company customer keeps every check of the config (69.743458ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (6.353041ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (7.180625ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (18.497541ms)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (17.86225ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (30.903584ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (19.150667ms)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (58.374084ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (38.766375ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (28.10225ms)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (40.282042ms)
+✔ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (53.745625ms)
+✔ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (70.604875ms)
+✔ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (1005.236125ms)
+✔ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (35.172584ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (17.557667ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (13.860083ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (12.368583ms)
+✔ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (16.41875ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (9.386833ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2378.462583
+exit 0

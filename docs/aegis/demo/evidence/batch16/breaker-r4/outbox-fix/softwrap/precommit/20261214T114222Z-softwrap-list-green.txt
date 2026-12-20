@@ -1,0 +1,7 @@
+staged for commit "softwrap-list-green" on wip/b16-r4-outbox at parent adb89cfd:
+M	apps/slack/src/review.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/list-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

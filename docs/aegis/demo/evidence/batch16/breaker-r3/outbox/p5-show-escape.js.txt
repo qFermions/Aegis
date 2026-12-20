@@ -1,0 +1,23 @@
+'use strict';
+// p5: does review show (and list) write a name's control characters to the terminal as they are?
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const SRC = '<home>/Code/Aegis/.claude/worktrees/b16-break/apps/slack/src';
+const { Outbox } = require(path.join(SRC, 'outbox.js'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br3-p5-'));
+try {
+  for (const d of ['state', 'guides-a']) fs.mkdirSync(path.join(root, d));
+  fs.writeFileSync(path.join(root, 'people.json'), '{}');
+  const file = path.join(root, 'config.json');
+  fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(root, 'state'), customers: [{ id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA', guidesDir: path.join(root, 'guides-a'), directory: { kind: 'fake', file: path.join(root, 'people.json') } }] }));
+  const outbox = new Outbox(path.join(root, 'state'));
+  const d = outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1.0', channel: 'C0HELPA', threadTs: '1.0', askerReply: 'An invented reply.', itNote: 'x', lookups: [], problems: [] });
+  const by = 'x\u001b[2K\r2026-12-14T00:00:00.000Z owner';
+  outbox.approve(d.id, by);
+  const r = spawnSync(process.execPath, [path.join(SRC, 'review.js'), 'show', d.id, '--config', file]);
+  const hist = r.stdout.toString('latin1').split('History:\n')[1];
+  console.log(`name [${JSON.stringify(by)}] approved: ok`);
+  console.log(`review show bytes of the history (JSON-escaped here): ${JSON.stringify(hist)}`);
+  console.log(`raw ESC (0x1b) written to stdout: ${r.stdout.includes(0x1b)}; raw CR written: ${r.stdout.includes(0x0d)}`);
+  console.log('a terminal draws that line as: "2026-12-14T00:00:00.000Z owner approved" (ESC[2K erases the line so far, CR returns to its start)');
+} finally { fs.rmSync(root, { recursive: true, force: true }); }

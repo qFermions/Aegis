@@ -1,0 +1,15 @@
+staged for commit "reviewer-corrections" on wip/b15-boss at parent ed875277:
+M	checks.md
+A	docs/aegis/demo/evidence/batch15/records/code-review-r1-findings.md
+A	docs/aegis/demo/evidence/batch15/records/diffstat-9f8de1d2-9145aeb0.txt
+A	docs/aegis/demo/evidence/batch15/records/merge-commits.txt
+A	docs/aegis/demo/evidence/batch15/records/pr24-ci.txt
+A	docs/aegis/demo/evidence/batch15/records/pr24.json
+A	docs/aegis/demo/evidence/batch15/records/review-r2-notes.md
+A	docs/aegis/demo/evidence/batch15/records/risk-tier.txt
+M	docs/aegis/demo/evidence/batch15/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

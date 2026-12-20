@@ -1,0 +1,14 @@
+staged for commit "K11b-fix" on wip/b16-br3-claims at parent ddcecbd7:
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-corpus-extra.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-probe.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K11b-wrong.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/corpus-notes.txt
+M	docs/aegis/rules-register.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

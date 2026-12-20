@@ -1,0 +1,10 @@
+staged for commit "K4-fix" on wip/b16-br3-claims at parent e2ef42da:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K4-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K4-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/K4-wrong.txt
+M	docs/aegis/demo/evidence/batch16/breaker-r3/claims-fix/corpus-notes.txt
+M	scripts/demo/answer.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

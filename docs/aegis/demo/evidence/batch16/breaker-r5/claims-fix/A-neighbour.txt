@@ -1,0 +1,68 @@
+# the neighbour test on d66d2cad's source (exported, with this test file): red
+# TMPDIR=<tmp> node --test --test-name-pattern='confirmed" and "verified' apps/slack/src/contract.test.js
+✖ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (49.815ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.24725
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:651:1
+✖ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (49.815ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your serial, but I confirmed your Mac in Jamf.
+      at TestContext.<anonymous> (<tmp>:654:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# the same at the A and B fixes (621f20e8, the worktree): green
+✔ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (51.493833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.045541
+exit 0
+
+# wrong implementation: the result-verb list without confirmed, confirms, verified, verifies (claims.js patched, then restored)
+1
+✖ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (52.950375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.301542
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:651:1
+✖ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (52.950375ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your serial, but I confirmed your Mac in Jamf.
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+restored: claims.js matches HEAD

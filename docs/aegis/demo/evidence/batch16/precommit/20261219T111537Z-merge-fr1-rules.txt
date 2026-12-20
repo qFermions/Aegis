@@ -1,0 +1,26 @@
+staged for commit "merge-fr1-rules" on wip/b16-boss at parent f0a6b1d4:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/lookups.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+M	docs/aegis/answer-format.md
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/checked-line-run1.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/green-corrections.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/precommit/20261219T110505Z-fr1-rules-tests.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/precommit/20261219T110752Z-fr1-rules.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/precommit/20261219T111302Z-fr1-rules-corrections-tests.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/precommit/20261219T111348Z-fr1-rules-corrections.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/red-corrections.txt
+A	docs/aegis/demo/evidence/batch16/task22/round1/rules/red.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

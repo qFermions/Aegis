@@ -1,0 +1,36 @@
+mutations: each line is one wrong owner-setup.md, Start Aegis Slack.command or .cmd written over the real one, the run of node --test apps/slack/src/owner-setup.test.js on it, then the file restored (script: a scratch copy, not kept; its list is these lines).
+Note: the first 'page starts with the Slack steps' mutation was too weak (step 1 still named the .command in its --fake-session line), so it MISSED; the last line reruns it with step 1 replaced whole, and the test catches that.
+CAUGHT: page leaves out files:read
+  failing: (b) the scopes and bot events on owner-setup.md are the manifest's, li
+CAUGHT: page lists chat:write.public as well
+  failing: (b) the scopes and bot events on owner-setup.md are the manifest's, li
+CAUGHT: page names another event
+  failing: (b) the scopes and bot events on owner-setup.md are the manifest's, li
+CAUGHT: page keeps a second list of the scopes
+  failing: (b) the scopes and bot events on owner-setup.md are the manifest's, li
+CAUGHT: a step with no source
+  failing: owner-setup.md: at most 15 numbered steps, the double-click first, eac
+CAUGHT: a 16th step
+  failing: owner-setup.md: at most 15 numbered steps, the double-click first, eac
+MISSED: the page starts with the Slack steps
+  failing: none
+CAUGHT: .command runs from wherever Terminal starts
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command compares the version as text
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command runs on any Node
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command installs without asking
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command runs the launcher with the library missing
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command drops the options
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .cmd names another entry point
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .cmd does not check Node 24
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: .command without its executable bit
+  failing: the double-click files: the Mac one checks Node 24 and the app's libra
+CAUGHT: the page starts with the Slack steps (step 1 replaced by a Slack step, no mention of the double-click file in it)
+  failing: owner-setup.md: at most 15 numbered steps, the double-click first, eac

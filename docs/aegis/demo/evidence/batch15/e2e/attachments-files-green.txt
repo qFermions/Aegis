@@ -1,0 +1,19 @@
+$ node --test apps/slack/src/attachments.test.js
+✔ an image reaches the turn's folder, and its record names it, its path, its checked type and its size (1.030458ms)
+✔ each of the four kinds is known by its first bytes, whatever the name says (0.726708ms)
+✔ a file named .png that is not an image by its first bytes is skipped, and nothing is written (0.231791ms)
+✔ a file over 5 MB is skipped: before the download when its reported size says so, after it when the bytes do (0.732833ms)
+✔ a file name holding ../ or other separators is made safe and stays in the turn's folder (0.673166ms)
+✔ at most 4 images are saved per message; the rest are skipped with the reason (0.741667ms)
+✔ a file that is not an image by its name and type is skipped without a download; a failed download is skipped and the rest go on (0.495875ms)
+✔ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (8.270042ms)
+✔ slackFiles stops reading just past 5 MB and refuses an error status (1.130583ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.391875
+exit 0

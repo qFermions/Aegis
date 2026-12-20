@@ -1,0 +1,7 @@
+staged for commit "c5-fix" on wip/b16-r2-fold at parent 65873848:
+A	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c5-helper-green.txt
+M	scripts/eval/judged/paths.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

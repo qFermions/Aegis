@@ -1,0 +1,11 @@
+staged for commit "item2" on wip/b16-rule at parent cd544739:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/contract.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task21/green-item2.txt
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

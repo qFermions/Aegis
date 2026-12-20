@@ -1,0 +1,21 @@
+Batch 16, breaker round 5, wall follow-up (F3's named form: a company.json moved into another customer's guides):
+hypothesis and what verified means, written before the first edit, at efa85d54 on wip/b16-r4-wall. Not rewritten afterward.
+
+Baseline: no code changed between a224fb64 and efa85d54 (git diff --stat a224fb64..efa85d54 outside the evidence folder
+is empty), so the saved run at a224fb64 is the baseline for this code: breaker-r4/wall-fix/suites.txt, suites 908 of 908,
+e2e 29 of 29. Not run again before the edit.
+
+Hypothesis: one line in apps/slack/src/config.js. loadConfig builds the guide search's skip list (guidesSkip) from the
+config file and each customer's directory and devices file; each company customer's company.json (path.join(c.company.dir,
+'company.json'), the file company.js reads at load) joins it, by the identity idOf gives at load. guides.js already skips
+a page whose identity is in that list, so no other file changes. A company.json renamed into any customer's guides under
+any name (setup.md, a .txt in a folder made after load) is then skipped; the customer's own pages and folders still read.
+
+What verified means: a new test in config.test.js that fails at efa85d54 (B's search quotes A's company.json renamed
+setup.md; saved red), passes after the fix (saved green), and fails under two wrong implementations, each applied for one
+run and restored from git with git diff --quiet after: the file skipped by the name company.json (a renamed file passes),
+and the identity recorded at the first search rather than at load (the file is moved before it). Then the full suites
+(908 plus the new test) and the e2e 29 of 29 at the last commit, saved.
+
+What would prove this wrong: B's own page, or a page added to B's guides after load, no longer found; any existing test
+failing; or the fix needing a file other than config.js and config.test.js (then stop and report).

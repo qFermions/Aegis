@@ -1,0 +1,26 @@
+mutations: each line is one wrong implementation written into launch.js or page.js, the run of node --test apps/slack/src/launch.test.js on it, then the file restored (script: a scratch copy, not kept; its list is these 12 lines).
+Note: the 'state folder inside the repository not refused first' run wrote <repo>/.launch-test-state-<pid>/config.json, which is the harm the test names; it was removed afterwards.
+CAUGHT: no Host check
+  failing: (a) the launcher, started as the double-click starts it with --fake-se | the page's empty and error states: no thread yet, an unknown draft, no
+CAUGHT: no token check
+  failing: (a) the launcher, started as the double-click starts it with --fake-se | the page's empty and error states: no thread yet, an unknown draft, no
+CAUGHT: token compare that throws on another length
+  failing: (a) the launcher, started as the double-click starts it with --fake-se | the page's empty and error states: no thread yet, an unknown draft, no
+CAUGHT: no HTML escaping
+  failing: the page escapes what it shows, labels simulated drafts, keeps an edit
+CAUGHT: browser line ends kept (every approval an edit)
+  failing: the page escapes what it shows, labels simulated drafts, keeps an edit
+CAUGHT: no method check (a GET could change state)
+  failing: the page's empty and error states: no thread yet, an unknown draft, no
+CAUGHT: no-answer banner left out
+  failing: with real sessions, a session that fails says so plainly on its draft,
+CAUGHT: approve also posts
+  failing: (a) the launcher, started as the double-click starts it with --fake-se | the page escapes what it shows, labels simulated drafts, keeps an edit
+CAUGHT: state folder inside the repository not refused first
+  failing: the launcher's options, its state folder and the browser it opens
+CAUGHT: a typo of an option ignored
+  failing: the launcher's options, its state folder and the browser it opens
+CAUGHT: --no-open ignored
+  failing: the launcher's options, its state folder and the browser it opens
+CAUGHT: a reply in a thread that does not exist sent as a new thread
+  failing: the page's empty and error states: no thread yet, an unknown draft, no

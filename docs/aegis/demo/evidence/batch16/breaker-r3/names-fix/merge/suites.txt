@@ -1,0 +1,8 @@
+suites at the merge of wip/b16-r3-names (7d68292f) into wip/b16-boss (84575ba1 + the merge), 2026-12-14T07:14Z, node v24.21.0
+node --test exit 0
+ℹ tests 891
+ℹ pass 891
+ℹ fail 0
+ℹ skipped 0
+e2e exit 0
+29 checks, 29 passed, 0 failed

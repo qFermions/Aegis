@@ -1,0 +1,24 @@
+{
+  "threads_sha256": "8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994",
+  "adapters": "on",
+  "parts": [
+    {
+      "run_id": "20261219T045122Z-4a361c4a",
+      "label": "batch 16 thread run 1 at 70b76e9e",
+      "started": "2026-12-19T04:51:22.322Z",
+      "finished": "2026-12-19T05:13:59.885Z",
+      "budget_usd": 10,
+      "spent_usd": 9.659298,
+      "stopped": "not run: the run's limit of 10.00 US dollars would be passed (9.66 spent, one more turn taken to cost 0.74)"
+    },
+    {
+      "run_id": "20261219T093210Z-3b7fdca7",
+      "label": "batch 16 thread run 1 at 70b76e9e, continued",
+      "started": "2026-12-19T09:32:10.996Z",
+      "finished": "2026-12-19T10:47:28.818Z",
+      "budget_usd": null,
+      "spent_usd": 31.870798600000004,
+      "stopped": null
+    }
+  ]
+}

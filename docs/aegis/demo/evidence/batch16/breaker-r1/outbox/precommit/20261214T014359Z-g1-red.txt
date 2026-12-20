@@ -1,0 +1,14 @@
+staged for commit "g1-red" on wip/b16-br1-outbox at parent c7598ed5:
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/outbox.test.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/00-hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/01-baseline-slack.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/02-baseline-thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/03-baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/04-repro-before.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/outbox/05-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

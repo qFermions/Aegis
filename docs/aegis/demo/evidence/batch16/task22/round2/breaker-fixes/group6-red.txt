@@ -1,0 +1,29 @@
+group6, red run: the tests of the next commit on the code of ff73af03 (a clean export of it), 2026-12-19T14:57:52Z
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^task 25" scripts/eval/judged/backends.test.js apps/slack/src/send-back.test.js scripts/eval/thread/run.test.js
+✖ task 25: six numbers say where a session's time went, and add up to all of it (0.506458ms)
+✖ task 25: a whole turn's split is on the draft beside sendBack; a cut, a failed and a half-read session have none (249.429416ms)
+✖ task 25: with a stream file runChild also says when each part of the output arrived, in bytes and ms; without one, nothing new (328.463ms)
+✖ task 25: the record keeps the six numbers of the session, and the speed table names them in place of lookupsToAnswer (570.795917ms)
+ℹ tests 4
+ℹ pass 0
+ℹ fail 4
+✖ failing tests:
+test at apps/slack/src/send-back.test.js:523:1
+✖ task 25: six numbers say where a session's time went, and add up to all of it (0.506458ms)
+  TypeError: sessionSeconds is not a function
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:530:20)
+test at apps/slack/src/send-back.test.js:558:1
+✖ task 25: a whole turn's split is on the draft beside sendBack; a cut, a failed and a half-read session have none (249.429416ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/send-back.test.js:560:27)
+test at scripts/eval/judged/backends.test.js:560:1
+✖ task 25: with a stream file runChild also says when each part of the output arrived, in bytes and ms; without one, nothing new (328.463ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at TestContext.<anonymous> (<repo>/scripts/eval/judged/backends.test.js:566:33)
+test at scripts/eval/thread/run.test.js:602:1
+✖ task 25: the record keeps the six numbers of the session, and the speed table names them in place of lookupsToAnswer (570.795917ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at TestContext.<anonymous> (<repo>/scripts/eval/thread/run.test.js:607:27)

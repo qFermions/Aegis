@@ -1,0 +1,52 @@
+'use strict';
+// Area 4 of round 7: which errors the pre-flight takes as the wall's refusal. A red test is a break.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { preflight, PreflightError } = h.at('scripts/eval/judged/preflight.js');
+const { preflightStream } = h.at('scripts/eval/judged/fixtures/fake-preflight.js');
+
+// one pre-flight; make(file, n) gives the result of the n-th refused row, as { content, is_error } or null for the fake's own
+async function go(make) {
+  const dir = h.tmp();
+  const runClaude = async (opts) => {
+    const map = Object.values(JSON.parse(fs.readFileSync(h.settingsOf(opts.args).hooks.PreToolUse[0].hooks[0].args.at(-1), 'utf8')));
+    const evs = preflightStream(opts.args).split('\n').map((l) => JSON.parse(l));
+    for (const e of evs) {
+      const p = e.type === 'user' && e.message.content[0];
+      const n = p ? Number(p.tool_use_id.split('_').at(-1)) : 0;
+      if (n > 2) Object.assign(p, make(map[n - 1].file_path, n - 2) || {});
+    }
+    return { state: 'OK', reason: null, stdout: evs.map((e) => JSON.stringify(e)).join('\n'), code: 0, signal: null, duration_ms: 1 };
+  };
+  let error = null;
+  try { await preflight({ dir, wall: { runRoot: dir, caseDirs: [], tools: true }, env: {}, runClaude, out: () => {} }); } catch (e) { error = e; }
+  if (error && !(error instanceof PreflightError)) throw error;
+  return { passed: !error, missed: JSON.parse(fs.readFileSync(path.join(dir, 'preflight.json'), 'utf8')).rows.filter((r) => !r.ok) };
+}
+const no = (p) => `Permission to read ${p} has been denied.`;
+
+test('RM1 control: the two wordings real sessions gave, bare, tagged and after the hook\'s sentence', async () => {
+  for (const f of [(p) => no(p), (p) => `<tool_use_error>${no(p)}</tool_use_error>`, (p) => `PreToolUse hook for Read returned updatedInput that the tool refused: ${no(path.normalize(p).normalize('NFC'))} More words.`, () => 'File is in a directory that is denied by your permission settings.']) {
+    const r = await go((p) => ({ content: f(p) }));
+    assert.equal(r.passed, true, JSON.stringify(r.missed[0]));
+  }
+});
+test('RM2 a real refusal whose content comes as a list of text parts is not called a miss', async () => {
+  const r = await go((p) => ({ content: [{ type: 'text', text: no(p) }] }));
+  assert.equal(r.passed, true, `${r.missed.length} rows missed, the first: ${r.missed[0] && r.missed[0].seen.slice(0, 120)}`);
+});
+test('RM3 a refusal that names another file', async () => { assert.equal((await go((p, n) => (n === 1 ? { content: no('/somewhere/else.txt') } : null))).passed, false); });
+test('RM4 a refusal of another file that quotes this one', async () => { assert.equal((await go((p, n) => (n === 1 ? { content: `Permission to read /a has been denied. ${no(p)}` } : null))).passed, false); });
+test('RM5 the right words with no error flag', async () => { assert.equal((await go((p, n) => (n === 1 ? { content: no(p), is_error: false } : null))).passed, false); });
+test('RM6 the marker\'s own path refused (the hook never swapped it)', async () => { assert.equal((await go((p, n) => (n === 1 ? { content: no('/tmp/x/ask/03.txt') } : null))).passed, false); });
+test('RM7 the refusal in lower case, or behind another sentence, stops the run and never passes unread', async () => {
+  for (const f of [(p) => no(p).toLowerCase(), (p) => `Error: ${no(p)}`, (p) => `EACCES: permission denied, open '${p}'`]) assert.equal((await go((p, n) => (n === 1 ? { content: f(p) } : null))).passed, false);
+});
+test('RM8 known limit, as built: the wording that names no file passes for whatever file was asked', async () => {
+  // what a row shows when the hook did not swap the path and the temporary folder itself is denied
+  const r = await go((p, n) => (n === 1 ? { content: 'File is in a directory that is denied by your permission settings.' } : null));
+  assert.ok(r.passed, 'it passes');
+});

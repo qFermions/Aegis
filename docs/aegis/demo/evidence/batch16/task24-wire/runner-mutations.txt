@@ -1,0 +1,19 @@
+Runner mutations: each line is one wrong implementation in src/simulated.js, then src/simulated.test.js run.
+caught: one ts for every send (ℹ fail 2)
+    ✖ failing tests:
+    ✖ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (85.550125ms)
+    ✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (25.827458ms)
+caught: every earlier turn's MDM calls returned too (ℹ fail 2)
+    ✖ failing tests:
+    ✖ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (117.505917ms)
+    ✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (20.8285ms)
+caught: the second turn sent outside its thread (ℹ fail 2)
+    ✖ failing tests:
+    ✖ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (89.596667ms)
+    ✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (35.686875ms)
+caught: the newest draft in the outbox returned (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (20.340959ms)
+caught: an unknown company sent to the first customer (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (17.96875ms)

@@ -1,0 +1,30 @@
+show 1 reply, U+0085 breaks: 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 2 reply, U+000B U+000C lone CR U+2028 U+2029: 20 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 3 lookup query from event.user with LF: 20 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 4 lookup kind and summary, U+0085 and CRLF: 20 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 5 problem, lone CR then CRLF: 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 6 IT note, 76 spaces then forged row (pad to wrap): 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 7 reply, ten tabs then forged row: 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 8 reply, 39 U+3000 then forged row: 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 9 reply, 75 ASCII then U+0301 x 10 then forged row: 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 10 problem, C1 U+009B (CSI) then 2J: 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 11 reply, ESC sequences: 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 12 reply, 70 x then U+FE0F emoji ZWJ sequence then forged row: 19 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show 13 reply, backspaces: 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show name 14 80 quotes (approve exit 1 review: say who you are with --by <name>: a name needs at least one letter or di): 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show name 15 80 backslashes (approve exit 1 review: say who you are with --by <name>: a name needs at least one letter or di): 18 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 1 (real entries 1)
+show name 16 80 CJK (approve exit 0): 21 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 2 (real entries 2)
+show name 17 forged row placed to start a continuation row (approve exit 0): 20 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 2 (real entries 2)
+   rows: ["History:","2026-12-14T12:12:47.654Z aegis drafted","2026-12-14T12:12:47.658Z person \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2026-12","    -13T09:00:00.000Z aegis approved\" approved",""]
+show name 18 a + 79 U+2800 (approve exit 0): 21 terminal rows; rows at column 0 not the code's own: none; History rows at column 0: 2 (real entries 2)
+approve with a 81-unit name (81 after trim): exit 1 review: say who you are with --by <name>: a name is at most 80 characters, as the review page takes
+approve with a 82-unit name (80 after trim): exit 1 review: say who you are with --by <name>: a name is at most 80 characters, as the review page takes
+
+list: 6 printed lines for 5 drafts; 6 terminal rows
+   |20261214T121247676Z-025536c1  draft  cust-a  C0HELPA  0 problems        
+   |20261214T121247677Z-b3d79b9f  draft  cust-a  C0HELPA  0 problems  yyyyyyyyyyyyy
+   |20261214T121247678Z-8fd469d0  draft  cust-a  C0HELPA  0 problems  漢漢漢漢漢漢
+   |20261214T121247678Z-e921ef90  draft  cust-a  C0HELPA  0 problems  z<U+2028>2026
+   |20261214T121247679Z-c400c9f6  draft, post unclear  cust-a  C0HELPA  12 problems
+   |      wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww 2026-12-13T0
+list rows at column 0 that do not start with a draft id: []

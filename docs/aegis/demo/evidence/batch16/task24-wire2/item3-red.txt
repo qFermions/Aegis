@@ -1,0 +1,142 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (59.348709ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (49.593042ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (36.052333ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (30.70775ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (45.0545ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.863209ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.203084ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (19.15525ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (14.776375ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.820375ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (19.573958ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.841375ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (17.299375ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (63.54575ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (46.971375ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (38.732042ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (32.886292ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (19.3735ms)
+✔ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (13.941959ms)
+✖ the draft holds its contract checks by letter; an answer that passes them all has no problem (17.444958ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.579791ms)
+✔ a forged block marker in a message does not break the framing (0.747125ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.21875ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (53.703959ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (36.364959ms)
+✖ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (17.147333ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.253416ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (21.902125ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.622833ms)
+✖ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (32.047125ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.512959ms)
+✔ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (47.644083ms)
+✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (19.044875ms)
+✖ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (1.707458ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 29
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 781.227459
+
+✖ failing tests:
+
+test at src/app.test.js:497:1
+✖ the draft holds its contract checks by letter; an answer that passes them all has no problem (17.444958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   a: [],
+  -   b: [],
+  -   c: [],
+  -   d: [],
+  -   e: [],
+  -   f: [],
+  -   other: []
+  - }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:501:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { a: [], b: [], c: [], d: [], e: [], other: [], f: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/session.test.js:190:1
+✖ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (17.147333ms)
+  AssertionError [ERR_ASSERTION]: reply: it has a list; reply: a paragraph does not end as a full sentence; it-note (f): the answer holds no it-note block; lookup claim: "the device last checked in" has no matching ok lookup
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:198:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/session.test.js:277:1
+✖ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (32.047125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'reply: promises a time the ticket did not set ("within an hour")'
+  -   'reply (e): promises a time the ticket did not set ("within an hour")'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:283:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'reply: promises a time the ticket did not set ("within an hour")' ],
+    expected: [ 'reply (e): promises a time the ticket did not set ("within an hour")' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/session.test.js:346:1
+✖ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (19.044875ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:352:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src/session.test.js:370:1
+✖ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (1.707458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   a: null,
+  -   b: null,
+  -   c: null,
+  -   d: null,
+  -   e: null,
+  -   f: [],
+  -   other: null
+  - }
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:373:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { a: null, b: null, c: null, d: null, e: null, other: null, f: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

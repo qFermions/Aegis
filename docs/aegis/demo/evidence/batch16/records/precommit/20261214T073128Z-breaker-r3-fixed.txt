@@ -1,0 +1,7 @@
+staged for commit "breaker-r3-fixed" on wip/b16-boss at parent ffafc7ee:
+M	checks.md
+M	docs/aegis/demo/evidence/batch16/breaker.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

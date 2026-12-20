@@ -1,0 +1,35 @@
+// Probe: loadConfig with invented customers; guides and state folders given under macOS alias spellings.
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const R = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(R + '/apps/slack/src/config.js');
+const { guidesFor } = require(R + '/apps/slack/src/guides.js');
+const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sr2p3c-')));
+const D = (...p) => { const d = path.join(base, ...p); fs.mkdirSync(d, { recursive: true }); return d; };
+const F = (p, t = '{}') => { const f = path.join(base, p); fs.writeFileSync(f, t); return f; };
+const ga = D('ga'); const gb = D('gb'); D('ga', 'inner');
+fs.writeFileSync(path.join(ga, 'vpn.md'), 'vpn guide for a');
+const dirA = F('dirA.json'); const dirB = F('dirB.json');
+const cust = (id, team, h, it, g, d) => ({ id, teamId: team, helpChannels: [h], itChannel: it, guidesDir: g, directory: { kind: 'fake', file: d } });
+const SV = '/System/Volumes/Data';
+const run = (label, gA, gB, state = path.join(base, 'state')) => {
+  const file = path.join(base, `cfg-${label}.json`);
+  fs.writeFileSync(file, JSON.stringify({ stateDir: state, customers: [cust('a', 'TA1', 'CA1', 'IA1', gA, dirA), cust('b', 'TB1', 'CB1', 'IB1', gB, dirB)] }));
+  try { const c = loadConfig(file); console.log(label, 'LOADED', c.customers.map((x) => x.guidesId)); return c; } catch (e) { console.log(label, 'REFUSED', e.message.slice(0, 140)); return null; }
+};
+console.log('alias exists:', fs.existsSync(SV + ga));
+const ok = run('baseline', ga, gb);
+run('same-folder-via-data-volume', ga, SV + ga);
+run('inside-via-data-volume', ga, SV + path.join(ga, 'inner'));
+run('inside-via-nofollow', ga, '/.nofollow' + path.join(ga, 'inner'));
+run('state-in-guides-via-alias', ga, gb, SV + path.join(ga, 'state'));
+run('guides-in-state-via-alias', ga, gb, SV + base);
+const st = fs.statSync(gb); run('vol-spelling', ga, `/.vol/${st.dev}/${st.ino}`);
+run('nfd-name', ga, D('Café'));
+// W4: guides folder replaced after load
+if (ok) {
+  const a = ok.customers[0];
+  console.log('search before swap:', JSON.stringify(guidesFor(a).find(['vpn'])));
+  fs.renameSync(ga, path.join(base, 'ga-old')); fs.symlinkSync(gb, ga);
+  try { console.log('search after swap:', JSON.stringify(guidesFor(a).find(['vpn']))); } catch (e) { console.log('search after swap REFUSED:', e.message.slice(0, 100)); }
+}
+fs.rmSync(base, { recursive: true, force: true });

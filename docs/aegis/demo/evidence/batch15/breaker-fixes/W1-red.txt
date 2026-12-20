@@ -1,0 +1,59 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/session.test.js apps/slack/src/config.test.js (at 3c70d16e plus the working tree)
+✖ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.086792ms)
+✔ two customers with one team id, or one customer id, are refused (0.616958ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.427166ms)
+✔ a state folder inside the repository is refused, also through a link (0.591875ms)
+✔ an IT channel that is a help channel is refused (0.523958ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (1.77275ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.044458ms)
+✔ a forged block marker in a message does not break the framing (0.476833ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.96025ms)
+✖ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (48.682542ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (18.0655ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (1.973125ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.453958
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:39:1
+✖ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (1.086792ms)
+  AssertionError [ERR_ASSERTION]: the config file's own path, for the session wall
+  + actual - expected
+  
+  + undefined
+  - '<tmp>/aegis-slack-config-l73rDm/config.json'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/config.test.js:44:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '<tmp>/aegis-slack-config-l73rDm/config.json',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/session.test.js:105:1
+✖ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (48.682542ms)
+  AssertionError [ERR_ASSERTION]: <tmp>/aegis-slack-session-Skv77n/people-cust-a.json denied as given
+      at TestContext.<anonymous> (<repo>/apps/slack/src/session.test.js:128:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

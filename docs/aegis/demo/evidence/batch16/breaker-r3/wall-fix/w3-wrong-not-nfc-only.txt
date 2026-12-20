@@ -1,0 +1,87 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed; the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index c620bc98..4d57f358 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -83,7 +83,7 @@ const rulePath = (p) => p.split(path.sep).join('/').replace(/^\/+/, '').replace(
+ const ruleUnsafe = (p) => RULE_UNSAFE.test(rulePath(p));
+ // breaker r3 W3 (batch 16): the Mac opens a name under its NFC and its NFD spelling and under every mix of the two (one
+ // letter composed, another not), and a rule names characters; so no list of rules holds such a path, and it is refused too
+-const formsDiffer = (p) => p.normalize('NFC') !== p.normalize('NFD');
++const formsDiffer = (p) => p !== p.normalize('NFC');
+ function absoluteReadRule(p, glob = '') {
+   if (ruleUnsafe(p)) throw new Error(`a deny rule cannot hold this path (it has * ? [ ] { } ( ), a backslash, a control character or a space at the end): ${p}`);
+   if (formsDiffer(p)) throw new Error(`a deny rule cannot hold this path (its letters have more than one Unicode spelling, NFC and NFD, and the Mac opens every mix of them): ${p}`);
+--- the run ---
+$ TMPDIR=<tmp> node --test --test-name-pattern=W3|A5 apps/slack/src/config.test.js scripts/eval/judged/git-wall.test.js
+(at 151a5438 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the wrong implementation above applied)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (90.752416ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (155.0895ms)
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (179.522584ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (4151.520291ms)
+✖ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (575.932958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5473.128875
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:398:1
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (179.522584ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a state folder in NFC',
+  +   'a state folder through a plain-named link',
+  +   'a directory file in NFC',
+  +   'a company folder in NFC',
+  +   'the config file'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:422:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a state folder in NFC', 'a state folder through a plain-named link', 'a directory file in NFC', 'a company folder in NFC', 'the config file' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/git-wall.test.js:237:1
+✖ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (575.932958ms)
+  AssertionError [ERR_ASSERTION]: each of these built its rules, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a run folder in NFC',
+  +   'a case folder in NFC',
+  +   'a denied file in NFC'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/scripts/eval/judged/git-wall.test.js:252:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a run folder in NFC', 'a case folder in NFC', 'a denied file in NFC' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte for byte from git HEAD: yes (git diff HEAD -- scripts/eval/judged/backends.js after restoring is empty)

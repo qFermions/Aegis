@@ -1,0 +1,47 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (70.443375ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (42.737458ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (29.060291ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (29.5105ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (43.101459ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.94ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.148875ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (18.917042ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (14.2125ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.862792ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (20.532292ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.769958ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (17.683667ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (62.363875ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (41.686208ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (35.334083ms)
+✖ the IT note starts with the app's line: when the lookups ran and against which company (15.516583ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.585916
+
+✖ failing tests:
+
+test at src/app.test.js:419:1
+✖ the IT note starts with the app's line: when the lookups ran and against which company (15.516583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Shape check: this answer still breaks its shape after 0 sends back: mode-not-named (its first line is not one of the four mode lines the format gives).'
+  - 'Lookups ran 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:425:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Shape check: this answer still breaks its shape after 0 sends back: mode-not-named (its first line is not one of the four mode lines the format gives).',
+    expected: 'Lookups ran 2026-12-13T10:00:00.000Z against Test company A (simulated: demo company, fake directory and MDM).',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

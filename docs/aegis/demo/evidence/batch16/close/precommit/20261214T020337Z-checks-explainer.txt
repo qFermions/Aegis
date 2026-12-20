@@ -1,0 +1,7 @@
+staged for commit "checks-explainer" on wip/b16-boss at parent f77b5011:
+M	checks.md
+A	docs/explainers/batch16.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

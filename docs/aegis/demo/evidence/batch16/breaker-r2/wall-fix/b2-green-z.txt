@@ -1,0 +1,12 @@
+$ node --test --test-name-pattern=breaker r2 B2 scripts/eval/judged/git-wall.test.js
+(at 94082bdf on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (6.147458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.438875
+exit 0

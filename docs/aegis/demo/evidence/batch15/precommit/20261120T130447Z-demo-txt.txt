@@ -1,0 +1,49 @@
+staged for commit "demo-txt" on wip/b15-boss at parent 21550628:
+M	apps/slack/demo/measures.js
+M	apps/slack/demo/replay.js
+M	docs/aegis/demo/evidence/batch15/demo/measures.md
+M	docs/aegis/demo/evidence/batch15/demo/rows.json
+R100	docs/aegis/demo/evidence/batch15/demo/t1-label-printer-1.md	docs/aegis/demo/evidence/batch15/demo/t1-label-printer-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t2-update-loop-1.md	docs/aegis/demo/evidence/batch15/demo/t2-update-loop-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t2-update-loop-2.md	docs/aegis/demo/evidence/batch15/demo/t2-update-loop-2.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t3-guest-wifi-1.md	docs/aegis/demo/evidence/batch15/demo/t3-guest-wifi-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t4-shared-folder-1.md	docs/aegis/demo/evidence/batch15/demo/t4-shared-folder-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t5-wired-desks-1.md	docs/aegis/demo/evidence/batch15/demo/t5-wired-desks-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t6-code-read-out-1.md	docs/aegis/demo/evidence/batch15/demo/t6-code-read-out-1.txt
+R100	docs/aegis/demo/evidence/batch15/demo/t7-month-end-test-1.md	docs/aegis/demo/evidence/batch15/demo/t7-month-end-test-1.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: apps/slack/demo/measures.js
+    ⚠️  WARN  Line 26: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: apps/slack/demo/replay.js
+    ⚠️  WARN  Line 103: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: docs/aegis/demo/evidence/batch15/demo/t2-update-loop-1.txt
+    ⚠️  WARN  Line 65: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: docs/aegis/demo/evidence/batch15/demo/t2-update-loop-2.txt
+    ⚠️  WARN  Line 44: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: docs/aegis/demo/evidence/batch15/demo/t4-shared-folder-1.txt
+    ⚠️  WARN  Line 38: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+  File: docs/aegis/demo/evidence/batch15/demo/t6-code-read-out-1.txt
+    ⚠️  WARN  Line 22: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  6 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

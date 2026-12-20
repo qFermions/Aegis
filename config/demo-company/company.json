@@ -1,0 +1,10 @@
+{
+  "id": "demo-company",
+  "label": "Demo company (invented)",
+  "stack": "microsoft",
+  "teamId": "T0DEMOMS01",
+  "helpChannel": "C0DEMOMSHELP",
+  "itChannel": "C0DEMOMSIT",
+  "setup": "An invented engineering consultancy of about 60 staff on [@Aegion_DOMAIN], with a head office and a smaller second office ([@Aegion_SITE_2]). It runs Microsoft 365 with Entra ID accounts, Outlook, Teams, SharePoint and OneDrive; staff use Windows laptops and some Macs, and the accounting system runs on a virtual machine in Azure. Macs are managed in Jamf Pro, and every computer, Windows and Mac, reports to Fleet. IT is two people at the head office, with a network partner ([@Aegion_NETPARTNER]) for the firewalls, Wi-Fi and internet lines at every office. IT answers the help channel on weekdays from 8:30 to 17:30 and replies within one working hour; outside those hours only an outage or a security report is picked up, by the person on call.",
+  "note": "Every value here is invented: no real company, person or tenant."
+}

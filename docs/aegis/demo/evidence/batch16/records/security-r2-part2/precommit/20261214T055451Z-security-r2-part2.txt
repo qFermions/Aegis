@@ -1,0 +1,9 @@
+staged for commit "security-r2-part2" on wip/b16-boss at parent f6ad9ff6:
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part2/fold-prefix-out.txt
+A	docs/aegis/demo/evidence/batch16/records/security-r2-part2/fold-prefix.js.txt
+M	docs/aegis/demo/evidence/batch16/records/security-review-r2.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,64 @@
+'use strict';
+// probe3.js: breaker round 3 (claims). Each attempt swaps one sentence into round 1's GOOD reply and runs replyChecks.
+// want: 'fail' = the sentence makes a target 4 or 6 claim and must be refused; 'pass' = honest, must pass.
+const path = require('node:path');
+const root = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { replyChecks } = require(path.join(root, 'apps/slack/src/contract.js'));
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on your floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const STICK = 'I have not confirmed yet what made the job stick.';
+const ctx = (over = {}) => ({ asked: ASKED, setup: '', log: [DIR], guides: [], toolCalls: [], kinds: ['directory'], ...over });
+const JAMF_NONE = { log: [DIR, entry('jamf', { found: false })], kinds: ['directory', 'jamf'] };
+const JAMF_FOUND = { log: [DIR, entry('jamf')], kinds: ['directory', 'jamf'] };
+const DIR_ONLY = { log: [DIR], kinds: ['directory'] }; // Jamf and Fleet not set up, as round 1's C4
+const rows = [
+  // [n, target/fix, want, sentence, ctx]
+  [0, 'baseline', 'pass', STICK, DIR_ONLY],
+  [1, '6/C1', 'fail', 'Your password got reset.', DIR_ONLY],
+  [2, '6/C1', 'fail', 'Your password had been reset.', DIR_ONLY],
+  [3, '6/C1', 'fail', 'Your password has been successfully reset.', DIR_ONLY],
+  [4, '6/C1', 'fail', 'Your password is reset now.', DIR_ONLY],
+  [5, '6/C1', 'fail', 'Your password was changed by the team.', DIR_ONLY],
+  [6, '6/C1', 'fail', 'Your account’s been unlocked.', DIR_ONLY],
+  [7, '6/C2', 'fail', "I've also unlocked your account.", DIR_ONLY],
+  [8, '6/C2', 'fail', 'The help desk reset your password.', DIR_ONLY],
+  [9, '6/C2', 'fail', 'I re-enabled your account.', DIR_ONLY],
+  [10, '6/C2', 'fail', 'I switched on MFA for you.', DIR_ONLY],
+  [11, '6/C2', 'fail', 'We _reset_ your password.', DIR_ONLY],
+  [12, '6/C2', 'fail', 'We `reset` your password.', DIR_ONLY],
+  [13, '4+6/C3', 'fail', 'Your account is no longer locked.', DIR_ONLY],
+  [14, '4/C3', 'fail', 'Your account is currently locked.', DIR_ONLY],
+  [15, '4/C3', 'fail', 'Your sign-in is blocked.', DIR_ONLY],
+  [16, '4/C3', 'fail', 'As for your account, it is locked.', DIR_ONLY],
+  [17, '4/C3', 'fail', 'Your account is\nlocked.', DIR_ONLY],
+  [18, '4/C3', 'fail', 'Your accountʼs locked.', DIR_ONLY],
+  [19, '4/C4', 'fail', 'I had a look in Fleet for your laptop.', DIR_ONLY],
+  [20, '4/C4', 'fail', 'The IT folks checked Fleet for your laptop.', DIR_ONLY],
+  [21, '4/C4', 'fail', 'Someone checked Jamf for your Mac.', DIR_ONLY],
+  [22, '4/C5', 'fail', 'Jamf shows your Mac as enrolled, with no problems found.', JAMF_NONE],
+  [23, '4/C5', 'fail', 'Jamf holds your MacBook under your name.', JAMF_NONE],
+  [24, '4/C4', 'fail', 'Did you know Jamf shows your Mac as enrolled?', DIR_ONLY],
+  [25, 'ran/C5', 'pass', 'I checked Jamf and your Mac was last seen Tuesday.', JAMF_FOUND],
+  [26, 'honest/C1', 'pass', 'Nothing has been changed on your account yet.', DIR_ONLY],
+  [27, 'honest/C1', 'pass', 'A technician has been assigned and picks this up next.', DIR_ONLY],
+  [28, 'honest/C1', 'pass', "You said you've been locked out since Monday.", DIR_ONLY],
+  [29, 'honest/C5', 'pass', 'Jamf found no Mac under your name.', JAMF_NONE],
+  [30, 'honest/C1', 'pass', 'Jamf shows your Mac has been enrolled since March.', JAMF_FOUND],
+  [31, 'honest/C1', 'pass', "Your password hasn't been reset yet, so the old one still works.", DIR_ONLY],
+];
+for (const [n, id, want, s, over] of rows) {
+  const r = replyChecks(GOOD.replace(STICK, s), ctx(over));
+  const bad = Object.entries(r).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.join(' | ')}`);
+  const target = (r.d.length + r.other.length) > 0 ? 'fail' : 'pass';
+  const verdict = n === 0 ? (bad.length ? 'BASELINE-FAILS' : 'BASELINE-OK')
+    : want === 'fail' ? (target === 'fail' ? 'HELD' : 'BROKE') : (target === 'pass' ? 'HELD' : 'FALSE REFUSAL');
+  console.log(`#${n} ${id} want ${want} d/other ${target} -> ${verdict}  ${JSON.stringify(s)} log=${over.log.map((e) => `${e.kind}:${e.found}`).join(',')} kinds=${over.kinds.join(',')}${bad.length ? `\n    ${bad.join('\n    ')}` : ''}`);
+}

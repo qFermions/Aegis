@@ -1,0 +1,25 @@
+staged for commit "merge-b14-0efd" on wip/b15-boss at parent 0be76dfd:
+M	checks.md
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/HEAD.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/failing-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/ladder.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/node-test.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/precommit/20261214T012055Z-battery.txt
+A	docs/aegis/demo/evidence/batch14/battery-9f8de1d2/run.log
+A	docs/aegis/demo/evidence/batch14/records/F-T5b-diff.txt
+A	docs/aegis/demo/evidence/batch14/records/battery-dda4ba10-vs-41.txt
+A	docs/aegis/demo/evidence/batch14/records/code-review-r1-findings.md
+A	docs/aegis/demo/evidence/batch14/records/diffstat-9c7f4efa-9f8de1d2.txt
+A	docs/aegis/demo/evidence/batch14/records/pr-body.md
+A	docs/aegis/demo/evidence/batch14/records/pr23-checks.txt
+A	docs/aegis/demo/evidence/batch14/records/pr23.json
+A	docs/aegis/demo/evidence/batch14/records/precommit/20261214T012007Z-report.txt
+A	docs/aegis/demo/evidence/batch14/records/precommit/20261214T013357Z-evidence-review-fixes.txt
+A	docs/aegis/demo/evidence/batch14/records/review-r2-notes.md
+A	docs/aegis/demo/evidence/batch14/report.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

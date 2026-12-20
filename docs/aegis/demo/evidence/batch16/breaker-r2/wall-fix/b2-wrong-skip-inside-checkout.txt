@@ -1,0 +1,46 @@
+Wrong implementation, applied to scripts/eval/judged/backends.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/scripts/eval/judged/backends.js b/scripts/eval/judged/backends.js
+index 7d34ce42..9ec37ee1 100644
+--- a/scripts/eval/judged/backends.js
++++ b/scripts/eval/judged/backends.js
+@@ -174,7 +174,7 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+     // (.claude/worktrees/** and the like) holds the same records. The compare is exact, without folding: a worktree spelled
+     // otherwise gets a rule of its own, which only denies more
+     const whole = READ_DENIED.filter((p) => p.endsWith('/**') && !p.slice(0, -3).includes('*')).map((p) => path.join(repoRoot, p.slice(0, -3)));
+-    denyListed(dirs[0], (tree) => holdsRepo(tree) || [tree, effectivePath(tree)].every((f) => whole.some((w) => isInside(f, w))));
++    denyListed(dirs[0], (tree) => holdsRepo(tree) || isInside(tree, repoRoot));
+   }
+   // every session's shape state folder, not only this session's own (the batch 15 breaker's R2-W1): another sealed session
+   // running at the same time keeps its last full answer there. Under each temporary folder a state folder is made in
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 B2 scripts/eval/judged/git-wall.test.js
+(at 94082bdf on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (6.985125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.411792
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:268:1
+✖ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (6.985125ms)
+  AssertionError [ERR_ASSERTION]: a worktree inside the checkout but outside its denied folders
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/scripts/eval/judged/git-wall.test.js:282:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

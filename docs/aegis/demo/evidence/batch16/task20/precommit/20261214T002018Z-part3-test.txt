@@ -1,0 +1,7 @@
+staged for commit "part3-test" on wip/b16-runner at parent 6a9a8e5a:
+A	docs/aegis/demo/evidence/batch16/task20/part3-red.txt
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

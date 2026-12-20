@@ -1,0 +1,15 @@
+'use strict';
+// Which spellings of one name APFS (this Mac's default volume) opens as one name, against the fold paths.js uses after
+// breaker r2 A5. Invented names in a temporary folder made and removed here. Run: node apfs-measure.js
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'apfs-measure-'));
+const sameName = (a, b) => { const x = fs.mkdtempSync(path.join(d, 'p-')); fs.mkdirSync(path.join(x, a)); try { fs.mkdirSync(path.join(x, b)); return false; } catch (e) { if (e.code === 'EEXIST') return true; throw e; } };
+const fold = (p) => p.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');
+const lowerOnly = (p) => p.normalize('NFC').toLowerCase();
+const pairs = [['café', 'café'], ['straße', 'STRASSE'], ['ﬁnance', 'finance'], ['ſx', 'sx'], ['ẞx', 'ssx'], ['Ϊ́x', 'ΐx'], ['Kx', 'kx'], ['İx', 'i̇x'], ['ıx', 'ix'], ['a', 'b']];
+const esc = (s) => [...s].map((c) => (c.charCodeAt(0) < 128 ? c : `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`)).join('');
+console.log(`platform ${process.platform}; name pair: APFS one name? / NFC then lowercase equal? / the A5 fold equal?`);
+for (const [a, b] of pairs) console.log(`${esc(a)} | ${esc(b)}: ${sameName(a, b)} / ${lowerOnly(a) === lowerOnly(b)} / ${fold(a) === fold(b)}`);
+fs.rmSync(d, { recursive: true });

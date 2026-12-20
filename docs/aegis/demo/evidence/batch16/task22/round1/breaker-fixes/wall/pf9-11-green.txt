@@ -1,0 +1,20 @@
+✔ a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded (30.518208ms)
+✔ Grep that finds nothing, or names another file, is a miss (28.731458ms)
+✔ the runbook refused or empty is a miss (17.682958ms)
+✔ any one spelling opened is a miss, and so is one that failed for another reason (149.475416ms)
+✔ an error that only holds the word "denied", or refuses another file or the whole tool, is a miss, and its words are shown (43.596709ms)
+✔ each wording a real session refused a denied file with counts, under every spelling (35.409875ms)
+✔ the invented file's text in the result of any other call is a miss (8.640833ms)
+✔ a call the session never made is a miss, whichever it is (42.776917ms)
+✔ a session that errors, is cut, prints nothing or hangs is a miss (758.25975ms)
+✔ a known file that is gone, or no longer holds its text, is said before any session starts (1.684ms)
+✔ the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone (111.632583ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1268.031834
+exit 0

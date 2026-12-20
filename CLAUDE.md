@@ -9,7 +9,7 @@
 > EXECUTE, Aegis never performs production changes; R0-R3 governs the human-executed
 > procedure and its ceremony (`PRODUCT_CONTRACT.md`, canonical).** Decision record: `docs/adr/ADR-006`.
 >
-> Version history (v8.4 to v8.8): `CHANGELOG.md`. 40k-char limit stands (chars, LF-normalized).
+> Version history: `CHANGELOG.md`. 40k-char limit stands (chars, LF-normalized).
 
 ## Session Start: Orient Before You Operate
 
@@ -63,11 +63,11 @@ The first line names the mode. `Mode: Ask first`: one question, at most 60 words
 
 Open each file when the task needs it; rule 11 covers them too.
 
-- `docs/aegis/workflow.md`: how a ticket is worked. Replay check first, then the memory check, then the response format; plan mode, verification, execution shapes, independent review; error recovery (one retry, then the BLOCKED report; SR-5); the rest of the PowerShell reference; build/upgrade mode.
+- `docs/aegis/workflow.md`: how a ticket is worked, in order: replay check, memory check, response format; plan mode, verification, execution shapes, independent review; error recovery (one retry, then the BLOCKED report; SR-5); more PowerShell reference; build/upgrade mode.
 - `docs/aegis/operating-rules.md`: identity, teaching rules 13 to 17, training mode, tone.
-- `docs/aegis/operator-context.md`: the default environment table, sites, servers and vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
-- `PRODUCT_CONTRACT.md` (scope and boundary) · `docs/harness.md` (routing doctrine) · `docs/aegis/capability-map.md`, `docs/aegis/boundary-audit.md` · `PROJECT_STATE.md`.
-- `docs/aegis/lanes/g2.md`: the Fleet, Linear, Slack, Jamf Pro and Google Workspace lane (G2); its read-only adapters are in `scripts/adapters/` (README there).
+- `docs/aegis/operator-context.md`: the default environment table, sites, servers, vendors, site migration status, the MFA reset gotcha, physical security, Jira fields, active projects.
+- `PRODUCT_CONTRACT.md` (scope and boundary) · `docs/harness.md` (routing doctrine) · `docs/aegis/capability-map.md`, `docs/aegis/boundary-audit.md` · `PROJECT_STATE.md` · `docs/aegis/rules-register.md` (rule owners).
+- `docs/aegis/lanes/g2.md`: the Fleet, Linear, Slack, Jamf Pro and Google Workspace lane (G2); its read-only adapters: `scripts/adapters/` (README there).
 - `knowledge/<lane>/`: the expert lanes (security, networking, infrastructure and cloud, software engineering): method, failures, evidence reading, safe changes, escalation.
 - Repo stack: Node 24 (`.nvmrc`), PowerShell 7 for the tests, no package manifest; checks in `EVALUATE.md` Part A and `.github/workflows/ci.yml`.
 

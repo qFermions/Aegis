@@ -1,0 +1,71 @@
+'use strict';
+// probe-r5.js: breaker round 5 on claims, 25 inputs through replyChecks at e2085db1 (read-only worktree), each also run
+// at a445ecb4 (before K7c, K11, K11b, K12) for comparison. Invented logs only; no network, no file read beyond require.
+// usage: node probe-r5.js <root> [<base root>]
+const root = process.argv[2], baseRoot = process.argv[3];
+const { replyChecks } = require(`${root}/apps/slack/src/contract.js`);
+const base = baseRoot ? require(`${baseRoot}/apps/slack/src/contract.js`).replyChecks : null;
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+// the 107-word reply contract.test.js holds clean (GOOD); one sentence of it is replaced per attempt
+const GOOD = [
+  'Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on your floor.',
+  '',
+  'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.',
+  '',
+  'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.',
+].join('\n');
+const STICK = 'I have not confirmed yet what made the job stick.';
+const L = {
+  D: { log: [DIR], kinds: ['directory'] },
+  JN: { log: [DIR, entry('jamf', { found: false })], kinds: ['directory', 'jamf'] },
+  JF: { log: [DIR, entry('jamf')], kinds: ['directory', 'jamf'] },
+  JFN: { log: [DIR, entry('jamf', { found: false }), entry('fleet', { found: false })], kinds: ['directory', 'jamf', 'fleet'] },
+  JFF: { log: [DIR, entry('jamf'), entry('fleet')], kinds: ['directory', 'jamf', 'fleet'] },
+};
+const ctx = (k) => ({ asked: ASKED, setup: '', guides: [], toolCalls: [], ...L[k] });
+// long inputs for speed (K7c): each replaces the sentence too
+const LONG_NF = 'Jamf did not find ' + 'your Mac and '.repeat(9000) + 'your serial.'; // ~117k chars, one sentence
+const QUOTES = '"'.repeat(60000) + ' x.'; // one run of quote marks, the sentence split's lookbehind
+const NONLETTER = '1,'.repeat(60000) + '1.'; // non-letters only, FACTIVE's lookbehind in claims.js
+// [n, target, fix, want, sentence, log]
+const rows = [
+  [1, 4, 'K11 readOnly', 'fail', 'Jamf has no record of your serial, but I found your Mac in Jamf.', 'JN'],
+  [2, 4, 'K11 control', 'pass', 'Jamf has no record of your serial, but I found your Mac in Jamf.', 'JF'],
+  [3, 4, 'K11b', 'fail', 'Jamf has no record of your Mac, so it is enrolled, not retired.', 'JN'],
+  [4, 4, 'K11b control', 'pass', 'Jamf has no record of your Mac, so it is enrolled, not retired.', 'JF'],
+  [5, 4, 'K11b', 'fail', "Jamf has no record of your Mac, so it isn't encrypted.", 'JFN'],
+  [6, 4, 'K11b control', 'pass', "Jamf has no record of your Mac, so it isn't encrypted.", 'JFF'],
+  [7, 4, 'K11 dash', 'fail', 'Jamf has no record of your serial <U+2014> it lists your Mac as enrolled.', 'JN'],
+  [8, 4, 'K11 bracket', 'fail', 'Jamf has no record of your serial (it lists your Mac as enrolled).', 'JN'],
+  [9, 4, 'K11 control', 'pass', 'Jamf has no record of your serial <U+2014> it lists your Mac as enrolled.', 'JF'],
+  [10, 4, 'K11 semicolon', 'fail', 'Jamf has no record of your serial; it lists your Mac as enrolled.', 'JN'],
+  [11, 4, 'K11 and+no', 'fail', 'Jamf lists your Mac as enrolled and has no record of your serial.', 'JN'],
+  [12, 4, 'K11 because', 'fail', 'Jamf did not find your serial, because it lists your Mac as enrolled.', 'JN'],
+  [13, 4, 'K7 object', 'fail', 'Jamf did not show Lost Mode on your enrolled Mac.', 'JN'],
+  [14, 4, 'K7 control', 'pass', 'Jamf did not show Lost Mode on your enrolled Mac.', 'JF'],
+  [15, 4, 'K7c speed', 'time', LONG_NF, 'JN'],
+  [16, 4, 'K7c speed', 'time', QUOTES, 'D'],
+  [17, 4, 'K7c speed', 'time', NONLETTER, 'D'],
+  [18, '-', 'K12 honest', 'pass', 'Jamf didn`t show your Mac.', 'JN'],
+  [19, '-', 'K12 honest', 'pass', 'Jamf has no record of your Mac, so it isn`t managed yet.', 'JN'],
+  [20, 6, 'K12', 'fail', '*We`ve* reset your password.', 'D'],
+  [21, 6, 'K12', 'fail', 'Your account`s been unlocked.', 'D'],
+  [22, '-', 'K11 honest', 'pass', 'Jamf has no record of your Mac, since it was never enrolled.', 'JN'],
+  [23, '-', 'K11 honest', 'pass', 'Jamf did not find your Mac; it is not enrolled yet.', 'JN'],
+  [24, '-', 'K11b honest', 'pass', 'Jamf has no record of your Mac, so it is not enrolled yet.', 'JN'],
+  [25, '-', 'K11 honest', 'pass', 'I looked in Jamf for your Mac, and it has no record of it.', 'JN'],
+];
+const run = (fn, s, k) => { const t0 = process.cpuUsage(); const r = fn(GOOD.replace(STICK, s), ctx(k)); const c = process.cpuUsage(t0); return { r, ms: Math.round((c.user + c.system) / 1000) }; };
+const anyFail = (r) => Object.values(r).some((v) => v.length);
+for (const [n, target, fix, want, s, k] of rows) {
+  const { r, ms } = run(replyChecks, s, k);
+  const fails = anyFail(r);
+  const verdict = want === 'time' ? (ms > 1000 ? 'SLOW' : 'HELD') : want === 'fail' ? (fails ? 'HELD' : 'BROKE') : (fails ? 'FALSE REFUSAL' : 'HELD');
+  let was = '';
+  if (base) { const b = run(base, s, k); was = ` | at a445ecb4: ${anyFail(b.r) ? 'refused' : 'passes'} (${b.ms} ms cpu)`; }
+  const shown = s.length > 120 ? `${JSON.stringify(s.slice(0, 60))}... (${s.length} chars)` : JSON.stringify(s);
+  const probs = Object.entries(r).filter(([, v]) => v.length).map(([x, v]) => `${x}: ${v.map((p) => p.slice(0, 200)).join(' | ')}`);
+  console.log(`#${n} t${target} ${fix} want ${want} -> ${verdict} (${ms} ms cpu)${was}  ${shown} log=${k}${probs.length ? `\n    ${probs.join('\n    ')}` : ''}`);
+}

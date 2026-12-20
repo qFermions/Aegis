@@ -1,0 +1,4 @@
+CI at d7ccc0d2, run 50511009386, windows-latest: 3197 tests, 3185 pass, 1 fail (ubuntu-latest and the other four checks pass)
+failing: apps/slack/src/send-back.test.js, "the hook's inputs and the session's calls sit in the turn's own folder, denied to every session, 0600, removed after"
+why: the test built the deny rule as //C:/Users/..., and the wall writes a Windows path in the CLI's POSIX form, //c/Users/... (backends.js rulePath; session.test.js builds it so)
+fix: the test builds the form the wall writes; the wall is unchanged. Shown on this Mac: with the state folder left out of the deny list the test fails, as it should

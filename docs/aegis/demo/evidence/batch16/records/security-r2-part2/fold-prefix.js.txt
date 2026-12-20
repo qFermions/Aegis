@@ -1,0 +1,13 @@
+// Checks that a path exactly inside a folder stays inside it after foldCase, and the part below keeps its spelling.
+const path = require('path');
+const { foldCase, isInside } = require(process.argv[2]);
+const roots = ['/a/ΑΣ', '/a/e', '/a/ß', '/a/İ', '/a/x́', "/a/ΑΣ'", '/a/Σ.'];
+const rests = ['x', '́b', 'Σa', 'ΣΑ', 'sub/ΑΣ', "'Σ"];
+let bad = 0;
+for (const a of roots) for (const b of rests) {
+  const f = `${a}/${b}`;
+  if (isInside(f, a) && !isInside(foldCase(f), foldCase(a))) { bad++; console.log('miss', JSON.stringify(f)); continue; }
+  const below = path.relative(foldCase(a), foldCase(f)).split(path.sep).filter(Boolean).length;
+  if (f.split(path.sep).slice(-below).join(path.sep) !== b) { bad++; console.log('rel', JSON.stringify(f)); }
+}
+console.log('pairs', roots.length * rests.length, 'mismatches', bad);

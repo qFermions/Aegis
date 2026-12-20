@@ -1,0 +1,56 @@
+$ TMPDIR=<tmp> node --test --test-name-pattern=breaker r4 F1 scripts/eval/judged/git-wall.test.js
+(at bdb51aac on wip/b16-r4-wall, the new test only, before the fix: backends.js unchanged, node v24.21.0)
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (52.642167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.499334
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:393:1
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (52.642167ms)
+  AssertionError [ERR_ASSERTION]: readable under another spelling
+  + actual - expected
+  
+  + [
+  +   'short: company-b/guides/vpn.md',
+  +   'boot volume: company-b/guides/vpn.md',
+  +   'short: company-b/directory.json',
+  +   'boot volume: company-b/directory.json',
+  +   'short: company-b/devices.json',
+  +   'boot volume: company-b/devices.json',
+  +   'short: people/cust-c.json',
+  +   'boot volume: people/cust-c.json',
+  +   'short: state/threads/T0BBBB2-C0HELPB-1.2.json',
+  +   'boot volume: state/threads/T0BBBB2-C0HELPB-1.2.json',
+  +   'short: att/company-b/turn-x/1-screen.png',
+  +   'boot volume: att/company-b/turn-x/1-screen.png',
+  +   'short: config.json',
+  +   'boot volume: config.json',
+  +   'long: repo/progress.md',
+  +   'boot volume: repo/progress.md',
+  +   'long: repo/scripts/eval/judged/dev-cases.jsonl',
+  +   'boot volume: repo/scripts/eval/judged/dev-cases.jsonl',
+  +   'short: /etc spelling of a file given under /private/etc',
+  +   'boot volume: /Volumes/Macintosh HD'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/scripts/eval/judged/git-wall.test.js:438:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'short: company-b/guides/vpn.md', 'boot volume: company-b/guides/vpn.md', 'short: company-b/directory.json', 'boot volume: company-b/directory.json', 'short: company-b/devices.json', 'boot volume: company-b/devices.json', 'short: people/cust-c.json', 'boot volume: people/cust-c.json', 'short: state/threads/T0BBBB2-C0HELPB-1.2.json', 'boot volume: state/threads/T0BBBB2-C0HELPB-1.2.json', 'short: att/company-b/turn-x/1-screen.png', 'boot volume: att/company-b/turn-x/1-screen.png', 'short: config.json', 'boot volume: config.json', 'long: repo/progress.md', 'boot volume: repo/progress.md', 'long: repo/scripts/eval/judged/dev-cases.jsonl', 'boot volume: repo/scripts/eval/judged/dev-cases.jsonl', 'short: /etc spelling of a file given under /private/etc', 'boot volume: /Volumes/Macintosh HD' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

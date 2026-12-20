@@ -193,6 +193,20 @@ test('the count starts again on a new prompt, as in a new chat turn', () => {
   assert.equal(s.sends, 2, 'with no prompt id the count is the session\'s and still stops at two');
 });
 
+// Batch 16, task 22, the breaker's SB3: a ticket session answers one message, so its limit is the session's. Wrong
+// implementations this catches: the count per prompt there too (a stop that comes with a new prompt id and
+// stop_hook_active false gets a third send), and per session in the chat as well (the test above).
+test('SB3: in a ticket session a new prompt id never starts the count again', () => {
+  const bad = read('card-over-150.md');
+  const ticket = { ticket: true };
+  let state = null;
+  for (const [i, extra] of [{}, { stop_hook_active: true }].entries()) state = shape.stopDecision(input(bad, extra), state, i + 1, ticket).state;
+  assert.equal(state.sends, 2);
+  const third = shape.stopDecision(input(bad, { prompt_id: 'p-2', stop_hook_active: false }), state, 3, ticket);
+  assert.equal(sent(third.output), false);
+  assert.deepEqual([third.state.sends, third.state.faults.length, third.state.first_stop_at], [2, 3, 1]);
+});
+
 // The bound: each hostile answer of about 200 KB is checked in under BOUND_MS on the machine that runs the test (the Stop
 // hook's own time limit is far above it). Wrong implementations this catches: a reader with a regular expression that
 // backtracks on a long run of one character, or a quadratic walk over lines.

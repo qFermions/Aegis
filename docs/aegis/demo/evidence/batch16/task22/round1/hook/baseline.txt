@@ -1,0 +1,24 @@
+Baseline at eb771de0, before any edit, 2026-12-19T11:01:04Z, node v24.21.0
+
+apps/slack: TMPDIR=/private/tmp node --test src/*.test.js
+ℹ tests 275
+ℹ suites 0
+ℹ pass 275
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3785.80475
+exit 0
+
+apps/slack: TMPDIR=/private/tmp node e2e/e2e.js
+29 checks, 29 passed, 0 failed
+exit 0
+
+root: TMPDIR=/private/tmp node --test scripts/demo/*.test.js scripts/eval/*/*.test.js scripts/*.test.js
+ℹ tests 1620
+ℹ pass 1578
+ℹ fail 41
+ℹ skipped 1
+exit 1
+failing names: the 41 of docs/aegis/demo/evidence/batch12/baseline/failing-names.txt, no other (diff empty)

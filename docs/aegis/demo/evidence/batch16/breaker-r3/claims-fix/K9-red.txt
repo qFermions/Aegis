@@ -1,0 +1,29 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K9' apps/slack/src/contract.test.js   (red: the test before the fix)
+✖ (d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one (8.094917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.228459
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:523:1
+✖ (d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one (8.094917ms)
+  AssertionError [ERR_ASSERTION]: SLACK_REQUEST: "their device records" is no name d2 takes
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:530:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

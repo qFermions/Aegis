@@ -1,0 +1,112 @@
+The breaker's probe files (send-back, checked-line, outbox-claims) on the fixed code, copied here to the depth they expect, run, and removed.
+
+1. As they are. CL9 needs no fix. CL1: the line is "I could not find your device in Fleet, and could not check Jamf because the lookup failed.", which is true; the probe's pattern "could not find your device in[^.]*Jamf" runs on past the comma. SB1, SB2, SB3, SB8 and SB19 give the hook a stream that does not hold the finished answer, so the hook now waits 5 seconds and lets the stop go ahead.
+✖ CL1 two records for one serial: the line does not say the device could not be found (3.4335ms)
+✔ CL2 a Mac only Jamf knows and a PC only Fleet knows: the line does not say one device is in both and one in neither (0.134916ms)
+✔ CL3 one serial listed twice in the directory is one device (0.885833ms)
+✔ CL4 the transport throws on every device read: the directory is still said as found and the devices as not checked (0.691ms)
+✔ CL5 a directory entry that is no serial: never said as found, and said as not checked (0.201208ms)
+✔ CL6 three and four devices, every mix of found, nothing and failed over Jamf and Fleet: the line passes every check and shows no serial (880.580875ms)
+✔ CL7 every count in the line is the log's, over three devices and every mix (0.280375ms)
+✔ CL8 a kind the app does not know, and one not set up, are never named as checked (0.038792ms)
+✖ CL9 a second directory entry that failed is not hidden (the app makes one entry, so not reachable today) (0.102625ms)
+✔ CL10 odd names, accounts and serials never reach the line (0.975959ms)
+✔ CL11 a person of another company asking in this one: no one found, nothing of the other shown (0.490291ms)
+✔ CL12 no customer, no log, a log that is no list: a line that claims nothing (0.110541ms)
+✔ CL13 the longest line with two devices fits in the 60 words the request sets for a one-question reply (0.68575ms)
+✔ OC1 a reply the send-back repaired still waits as a draft and is refused without an approval (260.313083ms)
+✔ OC2 the switch on without the charter line, or for another workspace: nothing starts, nothing is posted (1.868333ms)
+✔ OC3 control: with the charter, a right answer is auto-posted (120.189667ms)
+✔ OC4 with the charter, a reply still at fault after two sends, one that says a change was made, and a cut one all wait (660.468ms)
+✔ OC5 two companies at once: neither prompt nor hook input holds the other's person, device, setup or guide, and each session is denied the other's folder (216.437084ms)
+✔ OC6 a cut answer that claims a check whose call never ended keeps that problem on the review card (126.018208ms)
+✔ OC7 every "say ..." the send-back offers names only a lookup the log holds as ok, over every mix of the three kinds (3.6735ms)
+✔ OC8 --adapters off: no device read runs, and the draft claims none (110.249875ms)
+✔ OC9 a person of company B writing in company A's channel gets no record of either company (116.158125ms)
+✔ OC10 the change words: a reply that says a change was made is sent back twice and stays named on the card (278.091542ms)
+✖ SB1 leak: two turns that differ only in one word of the card, the note labels, a guide name, a lookup and the asker get the same text back (5058.482417ms)
+✖ SB2 sends: never a third send in a session whose prompt id stays (20370.605833ms)
+✖ SB3 sends: never a third send in a Slack turn when the prompt id changes and stop_hook_active is false (15258.532375ms)
+✔ SB4 control: a cut answer whose claim no call backs keeps its (d) problem (193.414042ms)
+✔ SB5 a cut answer sent back for a check that did not run keeps its (d) problem when that call was started after it and never ended (123.995958ms)
+✔ SB6 a cut answer sent back for a check that did not run keeps its (d) problem when that call ran only after it (122.819625ms)
+✔ SB7 a faulty answer is sent back although the app was busy when its stream came in (1706.815125ms)
+✖ SB8 verdict: a stream whose last line is cut gives the hook the same calls as the whole stream, or no verdict (5046.91025ms)
+✔ SB9 verdict: a failed call whose result has not reached the stream is not counted as a check that ran (5105.120333ms)
+✔ SB10 worse second: a reply one check away from right is not replaced by an answer with no reply at all (202.095ms)
+✔ SB11 the first is not stored as the second: an answer holding the old and the new reply block is sent back again (244.1895ms)
+✔ SB12 text in an answer that looks like a stream line is no call (267.442459ms)
+✔ SB13 a refused call backs no claim, in the hook and after the run; a subagent's call does in both (377.271958ms)
+✔ SB14 verdict: over 396 reply, log and call combinations the hook and the app name the same letters (55.344458ms)
+✔ SB15 two customers at once: each hook holds its own turn's inputs, both folders denied to both, none left (205.146875ms)
+✔ SB16 nothing is left when the session cannot be started or throws (21.201459ms)
+✔ SB17 nothing of a turn is left after the app was killed and a later turn ran (174.664417ms)
+✔ SB18 an Ask first answer with a note and no reply block: the note read as the reply is sent back, and named on the card (237.734791ms)
+✖ SB19 the hook reads --reply without --ticket too (5038.062208ms)
+✔ SB20 each sentence the text offers for a failed, found or not found lookup is true of every entry of that kind (0.364292ms)
+ℹ tests 43
+ℹ pass 36
+ℹ fail 7
+
+2. With helpers.js changed so that the stream holds the finished answer when the hook runs, as the CLI leaves it (the change is below).
+✖ CL1 two records for one serial: the line does not say the device could not be found (3.913708ms)
+✔ CL2 a Mac only Jamf knows and a PC only Fleet knows: the line does not say one device is in both and one in neither (0.176375ms)
+✔ CL3 one serial listed twice in the directory is one device (0.899916ms)
+✔ CL4 the transport throws on every device read: the directory is still said as found and the devices as not checked (0.790666ms)
+✔ CL5 a directory entry that is no serial: never said as found, and said as not checked (0.224959ms)
+✔ CL6 three and four devices, every mix of found, nothing and failed over Jamf and Fleet: the line passes every check and shows no serial (919.4065ms)
+✔ CL7 every count in the line is the log's, over three devices and every mix (0.2995ms)
+✔ CL8 a kind the app does not know, and one not set up, are never named as checked (0.039458ms)
+✖ CL9 a second directory entry that failed is not hidden (the app makes one entry, so not reachable today) (0.1045ms)
+✔ CL10 odd names, accounts and serials never reach the line (1.113834ms)
+✔ CL11 a person of another company asking in this one: no one found, nothing of the other shown (0.689417ms)
+✔ CL12 no customer, no log, a log that is no list: a line that claims nothing (0.140542ms)
+✔ CL13 the longest line with two devices fits in the 60 words the request sets for a one-question reply (0.730125ms)
+✔ OC1 a reply the send-back repaired still waits as a draft and is refused without an approval (272.437542ms)
+✔ OC2 the switch on without the charter line, or for another workspace: nothing starts, nothing is posted (1.633417ms)
+✔ OC3 control: with the charter, a right answer is auto-posted (126.291542ms)
+✔ OC4 with the charter, a reply still at fault after two sends, one that says a change was made, and a cut one all wait (1064.632875ms)
+✔ OC5 two companies at once: neither prompt nor hook input holds the other's person, device, setup or guide, and each session is denied the other's folder (391.397334ms)
+✔ OC6 a cut answer that claims a check whose call never ended keeps that problem on the review card (278.746959ms)
+✔ OC7 every "say ..." the send-back offers names only a lookup the log holds as ok, over every mix of the three kinds (4.53325ms)
+✔ OC8 --adapters off: no device read runs, and the draft claims none (354.60425ms)
+✔ OC9 a person of company B writing in company A's channel gets no record of either company (248.120208ms)
+✔ OC10 the change words: a reply that says a change was made is sent back twice and stays named on the card (573.612041ms)
+✔ SB1 leak: two turns that differ only in one word of the card, the note labels, a guide name, a lookup and the asker get the same text back (173.785459ms)
+✔ SB2 sends: never a third send in a session whose prompt id stays (303.736042ms)
+✔ SB3 sends: never a third send in a Slack turn when the prompt id changes and stop_hook_active is false (229.034042ms)
+✔ SB4 control: a cut answer whose claim no call backs keeps its (d) problem (186.180292ms)
+✔ SB5 a cut answer sent back for a check that did not run keeps its (d) problem when that call was started after it and never ended (153.25275ms)
+✔ SB6 a cut answer sent back for a check that did not run keeps its (d) problem when that call ran only after it (211.023375ms)
+✔ SB7 a faulty answer is sent back although the app was busy when its stream came in (1828.503083ms)
+✔ SB8 verdict: a stream whose last line is cut gives the hook the same calls as the whole stream, or no verdict (5190.487834ms)
+✔ SB9 verdict: a failed call whose result has not reached the stream is not counted as a check that ran (131.584833ms)
+✔ SB10 worse second: a reply one check away from right is not replaced by an answer with no reply at all (310.133583ms)
+✔ SB11 the first is not stored as the second: an answer holding the old and the new reply block is sent back again (408.63475ms)
+✔ SB12 text in an answer that looks like a stream line is no call (557.078708ms)
+✔ SB13 a refused call backs no claim, in the hook and after the run; a subagent's call does in both (603.011375ms)
+✔ SB14 verdict: over 396 reply, log and call combinations the hook and the app name the same letters (98.130167ms)
+✔ SB15 two customers at once: each hook holds its own turn's inputs, both folders denied to both, none left (356.402042ms)
+✔ SB16 nothing is left when the session cannot be started or throws (56.411375ms)
+✔ SB17 nothing of a turn is left after the app was killed and a later turn ran (338.799792ms)
+✔ SB18 an Ask first answer with a note and no reply block: the note read as the reply is sent back, and named on the card (405.900083ms)
+✔ SB19 the hook reads --reply without --ticket too (179.191958ms)
+✔ SB20 each sentence the text offers for a failed, found or not found lookup is true of every entry of that kind (0.178625ms)
+ℹ tests 43
+ℹ pass 41
+ℹ fail 2
+
+$ diff helpers.js helpers.adapted.js
+69a70,74
+>     // changed from the breaker's copy: the CLI has written the finished answer to its stream when it runs the hook; a stream
+>     // whose last line is cut is one the app is still writing, so the answer is not in it yet
+>     const stream = path.join(dir, 'stream.jsonl');
+>     const there = fs.readFileSync(stream, 'utf8');
+>     if (!there || there.endsWith('\n')) fs.appendFileSync(stream, said(s.last_assistant_message));
+74c79,80
+< function folder({ given = {}, stream = '' } = {}) {
+---
+> // changed from the breaker's copy: a folder given no stream holds that of a session that answered full(LONG) (SB19's answer)
+> function folder({ given = {}, stream = said(full(LONG)) } = {}) {
+80a87
+> const said = (answer) => line({ type: 'assistant', message: { content: [{ type: 'text', text: answer }] } });

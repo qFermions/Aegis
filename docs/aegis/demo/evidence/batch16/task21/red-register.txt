@@ -1,0 +1,43 @@
+Red run for item 1 (the register's SL rows) at c188bde5, the test extended and the register not yet changed:
+ M scripts/lint/rules-register.test.js
+?? docs/aegis/demo/evidence/batch16/task21/red-register.txt
+$ TMPDIR=/private/tmp node --test scripts/lint/rules-register.test.js
+✔ task 7: the register has rows from both files, each with 7 filled cells and a reference (18.707333ms)
+✔ task 7: every id is unique (6.364291ms)
+✔ task 7: CL ids cite CLAUDE.md, AF ids cite answer-format.md in the section their id names (6.639ms)
+✔ task 7: every row names a line that exists and holds its quoted key words (17.395333ms)
+✔ task 7: Core Behavior Rules 1 to 12 each have a row (7.444792ms)
+✔ task 7: every numbered answer-format section has a row (6.66525ms)
+✔ task 7: the register holds no long dash (5.955542ms)
+✔ task 7: no example shares six words in a row with a dev, lane, corpus or desk case (556.263875ms)
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (8.794708ms)
+✔ batch 14: CLAUDE.md names docs/aegis/rules-register.md and is no larger than the 19,722 bytes it had when batch 14 began (0.2765ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668.496458
+
+✖ failing tests:
+
+test at scripts/lint/rules-register.test.js:206:1
+✖ task 21: SL rows cite the Slack front door files, every reference in a row holds its words, and no example is a thread case (8.794708ms)
+  AssertionError [ERR_ASSERTION]: an SL row
+      at TestContext.<anonymous> (<repo>/scripts/lint/rules-register.test.js:209:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

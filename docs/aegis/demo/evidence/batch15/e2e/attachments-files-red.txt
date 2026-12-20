@@ -1,0 +1,43 @@
+$ node --test apps/slack/src/attachments.test.js
+✔ an image reaches the turn's folder, and its record names it, its path, its checked type and its size (1.216333ms)
+✔ each of the four kinds is known by its first bytes, whatever the name says (0.753375ms)
+✔ a file named .png that is not an image by its first bytes is skipped, and nothing is written (0.241375ms)
+✔ a file over 5 MB is skipped: before the download when its reported size says so, after it when the bytes do (0.889542ms)
+✔ a file name holding ../ or other separators is made safe and stays in the turn's folder (1.084542ms)
+✔ at most 4 images are saved per message; the rest are skipped with the reason (0.789959ms)
+✔ a file that is not an image by its name and type is skipped without a download; a failed download is skipped and the rest go on (0.668708ms)
+✖ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (0.104416ms)
+✖ slackFiles stops reading just past 5 MB and refuses an error status (0.07625ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.10425
+
+✖ failing tests:
+
+test at apps/slack/src/attachments.test.js:127:1
+✖ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (0.104416ms)
+  TypeError: slackFiles is not a function
+      at TestContext.<anonymous> (<repo>/apps/slack/src/attachments.test.js:129:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at apps/slack/src/attachments.test.js:148:1
+✖ slackFiles stops reading just past 5 MB and refuses an error status (0.07625ms)
+  TypeError: slackFiles is not a function
+      at TestContext.<anonymous> (<repo>/apps/slack/src/attachments.test.js:152:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+exit 1

@@ -1,0 +1,6 @@
+staged for commit "escapes-header" on wip/b16-r3-names at parent 857b4186:
+M	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2b-n3b-escaped.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

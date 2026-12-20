@@ -1,0 +1,24 @@
+# q1: the it-note block before and after the closing aegis-desk block (batch 16, task 18)
+
+Batch 15's 8 saved drafts (docs/aegis/demo/evidence/batch15/demo/t*.txt), each answer rebuilt as the session wrote it (the IT note with the asker-reply block put back just before the closing aegis-desk block). Then a five-part it-note block is inserted (A) after the asker-reply block and before the desk block, the placement decision 1 sets, and (B) after the desk block. shapeFaults (scripts/demo/shape-check.js) runs on each; deskBlock (answer.js) says whether the desk block still closes the answer; itNoteOf and itNoteChecks read the note.
+Command: node docs/aegis/demo/evidence/batch16/task18/make-evidence.js
+
+| Draft | Faults, rebuilt | Faults, A (before desk) | New in A | Desk block closes the answer, A | Faults, B (after desk) | New in B | Desk block closes the answer, B | Desk rows failing in B, not in A | it-note read in A (f) |
+|---|---|---|---|---|---|---|---|---|---|
+| t1-label-printer-1 | none | none | none | yes | none | none | no | none | present, f passes |
+| t2-update-loop-1 | none | none | none | yes | none | none | no | no-command | present, f passes |
+| t2-update-loop-2 | none | none | none | yes | none | none | no | no-command | present, f passes |
+| t3-guest-wifi-1 | none | none | none | yes | none | none | no | none | present, f passes |
+| t4-shared-folder-1 | none | none | none | yes | none | none | no | none | present, f passes |
+| t5-wired-desks-1 | none | none | none | yes | none | none | no | none | present, f passes |
+| t6-code-read-out-1 | none | none | none | yes | none | none | no | none | present, f passes |
+| t7-month-end-test-1 | none | none | none | yes | none | none | no | none | present, f passes |
+
+New fault ids with the note before the desk block: 0 over 8 drafts. After it: 0 new fault ids over 8 drafts, and the desk block no longer closes the answer in 8 of 8.
+
+Why the order matters: deskBlock (answer.js) reads the desk block only when its fence is the last thing in the answer. With the note after it, deskBlock finds no desk block in 8 of 8, so every reader built on it (fixCard, the desk rows of answerChecks, the rule that only the closing aegis-desk block holds commands) reads the desk block's own lines as answer text. shapeFaults has no fault id for a missing desk block, so its count does not show this; the deskBlock column does. The desk rows of answerChecks that fail in B and not in A: 2 of 8 drafts (column above).
+
+## A side case: a Fix card answer with no Details section
+
+t1-label-printer-1 rebuilt with its Details section removed, so the card runs to the desk block. Faults without the note: card-over-150 (card words 258). With the note before the desk block: card-over-150 (card words 339); with Details kept, the card has 137 words without the note and 137 with it.
+fixCard reads every line from "## Fix" to the next section heading, fenced lines included, so with no Details section the asker-reply block and the it-note block both sit inside the card. Answer-format section 1 requires Details after every card, so a complete answer never has this layout; an answer that drops Details is already outside the format.

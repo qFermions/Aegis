@@ -1,0 +1,93 @@
+$ node --test scripts/containment-order.test.js   (at d003bb06, group 1, before the playbooks are changed)
+TAP version 13
+# Subtest: tree 4, the method and the safe changes close the way in before they end the sessions
+ok 1 - tree 4, the method and the safe changes close the way in before they end the sessions
+  ---
+  duration_ms: 1.008334
+  type: 'test'
+  ...
+# Subtest: every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+ok 2 - every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+  ---
+  duration_ms: 2.075708
+  type: 'test'
+  ...
+# Subtest: no sentence of the security knowledge or of a runbook puts the session end before the reset
+ok 3 - no sentence of the security knowledge or of a runbook puts the session end before the reset
+  ---
+  duration_ms: 18.779375
+  type: 'test'
+  ...
+# Subtest: a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+not ok 4 - a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+  ---
+  duration_ms: 0.799917
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'IR-01: 2. **Request Entra session revocation**',
+    +   'IR-04: 3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.',
+    +   'IR-05: 4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'IR-01: 2. **Request Entra session revocation**'
+    1: 'IR-04: 3. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.'
+    2: 'IR-05: 4. **Request Entra session revocation** only through `REVOKE ENTRA SESSIONS FOR [UPN]` in IR-01; verify after propagation.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:123:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: IR-01 puts the password reset before the session end and before its gate
+not ok 5 - IR-01 puts the password reset before the session end and before its gate
+  ---
+  duration_ms: 0.191125
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:128:1'
+  failureType: 'testCodeFailure'
+  error: 'the reset is line 25 of IR-01, the session gate line 13, the session end line 22'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:132:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+ok 6 - the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+  ---
+  duration_ms: 0.087708
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 4
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58.0625
+exit 1

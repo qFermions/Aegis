@@ -1,0 +1,15 @@
+Item 4 mutations: each line is one wrong implementation in src/app.js, then src/app.test.js run.
+caught: the line added for company customers only (ℹ fail 2)
+    ✖ draft only by default: every result waits in the outbox and the poster gets zero calls (44.734792ms)
+    ✖ failing tests:
+    ✖ the IT note starts with the app's line: when the lookups ran and against which company (38.3385ms)
+caught: the time from the real clock, not the app's (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note starts with the app's line: when the lookups ran and against which company (15.550458ms)
+caught: no line on a held-back message's draft (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note starts with the app's line: when the lookups ran and against which company (32.7055ms)
+caught: the line put after the session's note (ℹ fail 2)
+    ✖ draft only by default: every result waits in the outbox and the poster gets zero calls (43.295917ms)
+    ✖ failing tests:
+    ✖ the IT note starts with the app's line: when the lookups ran and against which company (15.083875ms)

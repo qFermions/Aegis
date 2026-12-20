@@ -1,0 +1,48 @@
+$ TMPDIR=<tmp> bash -c git diff -U0 scripts/eval/judged/backends.js | sed -n '5,40p'; node --test --test-name-pattern='breaker r4 F1' scripts/eval/judged/git-wall.test.js
+(at fabc5de2 on wip/b16-r4-wall, wrong implementation 'by-name' applied to backends.js for this run only (diff below), restored from git after, node v24.21.0)
+@@ -226 +226 @@ function readDenyRules(runRoot = null, caseDirs = [], repoRoot = REPO_ROOT, file
+-      if (real === '/') { add(absoluteReadRule(v)); add(absoluteReadRule(v, '**')); }
++      if (path.basename(v) === 'Macintosh HD') { add(absoluteReadRule(v)); add(absoluteReadRule(v, '**')); }
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (45.208083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.938417
+
+✖ failing tests:
+
+test at scripts/eval/judged/git-wall.test.js:393:1
+✖ breaker r4 F1: every path a deny rule names is denied under its /tmp, /var and /etc spelling too, and the boot volume's /Volumes link whole; another volume stays readable (45.208083ms)
+  AssertionError [ERR_ASSERTION]: readable under another spelling
+  + actual - expected
+  
+  + [
+  +   'boot volume: company-b/guides/vpn.md',
+  +   'boot volume: company-b/directory.json',
+  +   'boot volume: company-b/devices.json',
+  +   'boot volume: people/cust-c.json',
+  +   'boot volume: state/threads/T0BBBB2-C0HELPB-1.2.json',
+  +   'boot volume: att/company-b/turn-x/1-screen.png',
+  +   'boot volume: config.json',
+  +   'boot volume: repo/progress.md',
+  +   'boot volume: repo/scripts/eval/judged/dev-cases.jsonl'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r4-wall/scripts/eval/judged/git-wall.test.js:438:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'boot volume: company-b/guides/vpn.md', 'boot volume: company-b/directory.json', 'boot volume: company-b/devices.json', 'boot volume: people/cust-c.json', 'boot volume: state/threads/T0BBBB2-C0HELPB-1.2.json', 'boot volume: att/company-b/turn-x/1-screen.png', 'boot volume: config.json', 'boot volume: repo/progress.md', 'boot volume: repo/scripts/eval/judged/dev-cases.jsonl' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

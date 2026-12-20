@@ -1,0 +1,10 @@
+staged for commit "report" on wip/b16-boss at parent b7ab6735:
+M	PROJECT_STATE.md
+M	checks.md
+A	docs/aegis/demo/evidence/batch16/records/pr25-ci-at-82ae6e30.txt
+A	docs/aegis/demo/evidence/batch16/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,6 @@
+staged for commit "fix-round-1-hypothesis" on wip/b16-boss at parent eb771de0:
+M	docs/aegis/demo/evidence/batch16/predictions-addendum.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

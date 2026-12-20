@@ -1,0 +1,12 @@
+staged for commit "t24-item1-feat" on wip/b16-wire at parent 93ff9f03:
+A	apps/slack/src/company.js
+M	apps/slack/src/company.test.js
+M	apps/slack/src/config.js
+M	apps/slack/src/devices.js
+M	apps/slack/src/identity.js
+A	docs/aegis/demo/evidence/batch16/task24-wire/item1-green.txt
+A	docs/aegis/demo/evidence/batch16/task24-wire/item1-mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

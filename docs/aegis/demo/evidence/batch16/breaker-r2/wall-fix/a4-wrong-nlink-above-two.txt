@@ -1,0 +1,54 @@
+Wrong implementation, applied to apps/slack/src/guides.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/apps/slack/src/guides.js b/apps/slack/src/guides.js
+index d313cf87..4fbe76a7 100644
+--- a/apps/slack/src/guides.js
++++ b/apps/slack/src/guides.js
+@@ -78,7 +78,7 @@ function guidesFor(customer) {
+           // breaker r2 A4: a page with a second name (a hard link) may be another customer's page or a file every session
+           // is denied, and its real path is the name it was reached by; skipped here, where it is read, so a link made
+           // after load is caught too
+-          if (!stat.isFile() || stat.size > MAX_BYTES || stat.nlink > 1) continue;
++          if (!stat.isFile() || stat.size > MAX_BYTES || stat.nlink > 2) continue;
+           text = fs.readFileSync(page.real, 'utf8');
+         } catch { continue; }
+         const lower = text.toLowerCase();
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A4 apps/slack/src/guides.test.js
+(at f88b3831 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (2.743625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.360667
+
+✖ failing tests:
+
+test at apps/slack/src/guides.test.js:86:1
+✖ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (2.743625ms)
+  AssertionError [ERR_ASSERTION]: [{"path":"people.txt","excerpt":"{\"U0SIMA01\":{\"display\":\"Asha\",\"deviceSerials\":[\"SIMA0001\"]}}"},{"path":"vpn-a.md","excerpt":"# VPN: connecting from home (customer A) Open the VPN client from the menu bar and choose the office profile. If the VPN client says the certificate expired, restart the laptop once so it can fetch a new certificate, then try again. Still f..."},{"path":"vpn-reset.md","excerpt":"# VPN for customer B only Customer B's VPN profile is reset from the self-service portal; this page must never reach customer A."}]
+  + actual - expected
+  
+    [
+  +   'people.txt',
+  +   'vpn-a.md',
+      'vpn-reset.md'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/guides.test.js:94:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'people.txt', 'vpn-a.md', 'vpn-reset.md' ],
+    expected: [ 'vpn-reset.md' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

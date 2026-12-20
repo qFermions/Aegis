@@ -1,0 +1,46 @@
+// probe 2 (target b, and the control for target a's link class): loadConfig on two customers whose folders are one folder
+// under a spelling round 3 did not try. Each config should be refused. Plain customers (guidesDir, directory.file) so a
+// spelling can be given per field. Invented fixtures only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const ROOT = fs.mkdtempSync(path.join(__dirname, 'fx2-'));
+const mask = (s) => String(s).split(ROOT).join('<fx>').split(ROOT.slice('/private'.length)).join('<fx-tmp>');
+const boot = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).find((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+const dir = (rel) => { const p = path.join(ROOT, rel); fs.mkdirSync(p, { recursive: true }); return p; };
+const file = (rel, text = '{}') => { const p = path.join(ROOT, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); return p; };
+const cust = (id, team, guidesDir, directoryFile) => ({ id, teamId: team, helpChannels: [`C0${team.slice(2)}H`], itChannel: `C0${team.slice(2)}I`, guidesDir, directory: { kind: 'fake', file: directoryFile } });
+let n = 0;
+const attempt = (label, stateDir, customers) => {
+  const cfg = file(`cfg-${++n}/config.json`, JSON.stringify({ stateDir, customers }));
+  let out; try { loadConfig(cfg); out = 'LOADED'; } catch (e) { out = 'refused: ' + mask(e.message); }
+  console.log(`${label}: ${out}`);
+};
+const gA = dir('a/guides'); const dA = file('a/directory.json'); const dB = file('b/directory.json'); const st = dir('state');
+// 2.1 B's guides folder is A's under the boot volume's link to /
+attempt('2.1 B guides = boot volume spelling of A guides', st, [cust('a', 'T0AA', gA, dA), cust('b', 'T0BB', boot + gA, dB)]);
+// 2.2 B's guides folder is A's under the /tmp link (A's given as /private/tmp)
+attempt('2.2 B guides = /tmp spelling of A guides', st, [cust('a', 'T0AA', gA, dA), cust('b', 'T0BB', gA.slice('/private'.length), dB)]);
+// 2.3 A's directory file inside B's guides folder, B's guides given under the boot volume link
+const gB = dir('b/guides'); const dInB = file('b/guides/people/directory.json');
+attempt('2.3 A directory inside B guides (B guides by boot volume link)', st, [cust('a', 'T0AA', gA, dInB), cust('b', 'T0BB', boot + gB, dB)]);
+// 2.4 the state folder is A's guides folder under the boot volume link
+attempt('2.4 stateDir = boot volume spelling of A guides', boot + gA, [cust('a', 'T0AA', gA, dA), cust('b', 'T0BB', gB, dB)]);
+// 2.5 the state folder inside A's guides under the /tmp link
+const stIn = dir('a/guides/inner-state');
+attempt('2.5 stateDir inside A guides by /tmp spelling', stIn.slice('/private'.length), [cust('a', 'T0AA', gA, dA), cust('b', 'T0BB', gB, dB)]);
+// 2.6 one folder named Kilo, given to B as Kelvin-sign Kilo (a spelling the Mac opens)
+const gK = dir('Kilo');
+attempt('2.6 A guides Kilo, B guides \\u212Ailo', st, [cust('a', 'T0AA', gK, dA), cust('b', 'T0BB', path.join(ROOT, 'Kilo'), dB)]);
+// 2.7 one folder named g;1, given to B with the Greek question mark
+const gQ = dir('g;1');
+attempt('2.7 A guides g;1, B guides g\\u037E1', st, [cust('a', 'T0AA', gQ, dA), cust('b', 'T0BB', path.join(ROOT, 'g;1'), dB)]);
+// 2.8 one folder named with two Ohm signs, given to B as Ohm sign + Omega (passes formsDiffer)
+const gO = dir('ΩΩ');
+attempt('2.8 A guides \\u2126\\u2126, B guides \\u2126\\u03A9', st, [cust('a', 'T0AA', gO, dA), cust('b', 'T0BB', path.join(ROOT, 'ΩΩ'), dB)]);
+// 2.9 B's directory file is A's under the boot volume link
+attempt('2.9 B directory = boot volume spelling of A directory', st, [cust('a', 'T0AA', gA, dA), cust('b', 'T0BB', gB, boot + dA)]);
+// 2.10 one customer only, its guides folder named with two Ohm signs: does the load refuse a name no rule list can hold?
+attempt('2.10 one customer, guides \\u2126\\u2126 (W3 neighbour: refuse expected)', st, [cust('a', 'T0AA', gO, dA)]);
+// 2.11 control: a customer folder given in its /tmp spelling loads (both spellings will be named by the rule builder)
+attempt('2.11 control: A guides given in /tmp spelling, no clash', st, [cust('a', 'T0AA', gA.slice('/private'.length), dA)]);

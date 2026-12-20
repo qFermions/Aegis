@@ -1,0 +1,19 @@
+$ node apps/slack/demo/replay.js --max-usd 10   (2026-11-20T12:55Z, at a8d494aa plus the uncommitted demo files)
+t1-label-printer message 1
+session 1: OK, 0.34822759999999997 USD, 46 s; spent 0.35
+t2-update-loop message 1
+session 2: OK, 0.7309789999999999 USD, 84 s; spent 1.08
+t2-update-loop message 2
+session 3: OK, 0.6356672000000001 USD, 55 s; spent 1.71
+t3-guest-wifi message 1
+session 4: OK, 0.3586408 USD, 39 s; spent 2.07
+t4-shared-folder message 1
+session 5: OK, 0.5074266000000001 USD, 66 s; spent 2.58
+t5-wired-desks message 1
+session 6: OK, 0.38627639999999996 USD, 42 s; spent 2.97
+t6-code-read-out message 1
+session 7: OK, 0.5625370000000001 USD, 64 s; spent 3.53
+t7-month-end-test message 1
+session 8: OK, 0.3315012 USD, 35 s; spent 3.86
+8 messages, 8 drafts, 8 sessions, 3.86 US dollars; posts to the fake Slack 0, image downloads 1; skipped for the budget: none
+exit 0

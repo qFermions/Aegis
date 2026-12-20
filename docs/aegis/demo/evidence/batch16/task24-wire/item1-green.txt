@@ -1,0 +1,12 @@
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (3.574542ms)
+✔ a folder that breaks the format is refused, naming the file and the field (8.496208ms)
+✔ a company with no guides loads, and its guide search finds nothing (0.4705ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.233542
+exit 0

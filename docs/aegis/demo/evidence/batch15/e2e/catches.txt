@@ -1,0 +1,51 @@
+Each new test and check of batch 15 tasks 13 to 15, with one wrong implementation it catches. "Shown" names the saved run
+where that wrong implementation was made and the check failed (e2e-red.txt, mutations.txt); the others are argued.
+
+Unit tests (red before the code: app-files-red.txt, attachments-files-red.txt; green after: *-files-green.txt)
+- app.test.js "createApp points Bolt's Web API client where deps.clientOptions says": an app whose Web API calls always go
+  to slack.com, so a run against a fake Slack would still call the real one. Shown: app-files-red.txt (https://slack.com/api/).
+- app.test.js "an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the
+  draft's problems": Bolt's client handed to fetchImages (no download method, every image skipped). Shown:
+  app-files-red.txt (no fetch made) and mutations.txt M6 (through the e2e).
+- attachments.test.js "slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any
+  other URL": the token sent to any host an event names. Shown: mutations.txt M7.
+- attachments.test.js "slackFiles stops reading just past 5 MB and refuses an error status": a download read to its end
+  before the size check, or a 404 page saved as the file. Argued (red only because slackFiles did not exist).
+
+The e2e (apps/slack/e2e/e2e.js; e2e-run.txt green, e2e-red.txt red: the run hung on auth.test refused at slack.com)
+- auth.test once: the app started without a token, or its client pointed at slack.com. Shown: e2e-red.txt.
+- zero chat.postMessage before approval: a draft posted on arrival. Argued (the core's app.test.js holds it in process).
+- the image downloaded once with the bot token: images not fetched, or fetched without the token. Shown: M6.
+- four sessions: a session for the other person's reply or the unknown team. Shown: M3, M4.
+- the image session was given the image: the image dropped before the prompt. Shown: M6.
+- the follow-up saw the thread, the other person's reply marked as theirs: each message answered alone. Shown: M4.
+- customer B's session holds nothing of A's thread: threads keyed without the team. Argued.
+- three drafts for A, one for B, all waiting: drafts filed under the wrong customer. Shown: M3, M4.
+- lookups keyed by the envelope's user: a lookup for the person who replied. Shown: M4.
+- nothing for the unknown team: an unknown team served as a known customer. Shown: M3.
+- the turn's image folder removed: images left on disk after the turn. Argued.
+- review.js approve posts nothing: approval that posts. Argued.
+- review.js post refuses the unapproved draft: a post without approval. Shown: M1.
+- exactly the approved texts: an edited, extra or missing post. Shown: M1, M2.
+- IT notes only in the customer's IT channel: the note posted in the help thread. Shown: M2.
+- nothing of A in B's channels and the reverse: a post routed by the wrong customer's config. Argued.
+- nothing for the unknown team or the other person: a reply to a message that asked nothing. Argued.
+- review.js sent no token to the fake Slack: the real token sent with --fake-slack. Argued.
+- the outbox states after posting: a post not recorded, or the unapproved draft marked posted. Shown: M1.
+- switch, refused, createApp: the charter not read when autoPost is on. Shown: M5.
+- switch, refused, no call and no receiver: a refusal after auth.test or after the receiver started. Shown: M5.
+- switch, refused, main.js: the real start path skipping the charter. Argued (main.js checks it itself; under M5 this
+  check also failed, because createApp's own call reached the fake Slack first).
+- switch, allowed, the auto post reached the fake Slack: auto-post that never posts, or posts through another client.
+  Shown: M2 (the IT note in the wrong channel).
+- switch, allowed, recorded as posted by the owner's charter: an auto post with no record. Argued.
+
+The canary check (docs/aegis/demo/evidence/batch15/demo/canary.txt)
+- the search of <home>/.claude/projects and the rest: a session that keeps its transcript (no --no-session-persistence)
+  would leave the canary in a project folder. Argued; the positive control shows the same search finds a file that
+  holds a canary, so "no file" is not a search that cannot find anything.
+
+The demo measures (apps/slack/demo/measures.js; docs/aegis/demo/evidence/batch15/demo/measures.md)
+- answer first: a reply that opens with a greeting or a stock line about what was read. Argued; its limits are in
+  measures.md.
+- says no check it did not make: a reply that says "I checked your laptop" with no device read in the log. Argued.

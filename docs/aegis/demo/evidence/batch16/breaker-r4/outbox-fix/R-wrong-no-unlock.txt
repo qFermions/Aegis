@@ -1,0 +1,364 @@
+wrong implementation R-no-unlock: a person's change takes the lock and leaves it when it ends
+the test it is named in: review.test.js "two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left"
+applied by hand on top of e67a3ca4, never committed; restored afterward
+before: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+wrong: sha256 4f199418e0f7bd34abc007c7b92d47ef00cad66bdcf72678d161b2b65dddb081 apps/slack/src/outbox.js
+--- git diff (the wrong implementation) ---
+diff --git a/apps/slack/src/outbox.js b/apps/slack/src/outbox.js
+index a2a7b54b..3968b2cc 100644
+--- a/apps/slack/src/outbox.js
++++ b/apps/slack/src/outbox.js
+@@ -103,7 +103,7 @@ class Outbox {
+       if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
+       throw e;
+     }
+-    try { return this.change(id, from, apply); } finally { unlock(); }
++    return this.change(id, from, apply);
+   }
+ 
+   edit(id, { askerReply, itNote } = {}, by) {
+$ TMPDIR=<tmp> node --test --test-reporter=spec apps/slack/src/review.test.js apps/slack/src/outbox.test.js
+✔ add makes a draft with its first history entry; get and list read it back (3.263833ms)
+✖ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (2.441667ms)
+✖ refusals: no name, wrong status, empty reply, a path as an id (2.374458ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (1.745667ms)
+✔ a file whose draft id is not its own name is refused by every read and change, and no file is written through it (8.246958ms)
+✔ refused: a name with no visible letter or digit, empty, blank or not a string, for every change a person makes (1.311042ms)
+✔ a real name in any script approves, and the history keeps it trimmed (10.474916ms)
+✔ refused: a name made only of modifier letters, for every change a person makes, and by named() (1.40425ms)
+✔ a name holding a modifier letter beside other letters approves, in several scripts (3.730542ms)
+✔ refused: a name that reads as one of the outbox's own labels, for every change a person makes, and by named() (1.105708ms)
+✔ every label the outbox writes into a history is refused as a name, and markPostUnclear takes only those labels (4.536542ms)
+✔ a name near one of the outbox's labels but not one approves, in several scripts (4.881167ms)
+✔ refused: a name holding a control character, a line or paragraph separator or a bidirectional control, for every change a person makes, and by named() (1.912209ms)
+✔ a name holding a zero-width joiner or non-joiner approves, in several scripts (2.918417ms)
+✔ refused: a label spelled with a run of spaces or a space separator inside, for every change a person makes, and by named() (1.200042ms)
+✔ a name with a no-break space, a double space or another space separator that is not a label approves, kept as typed (4.342ms)
+✔ refused: a name holding a deprecated format character or an interlinear annotation character, for every change a person makes, and by named() (1.186542ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (8.130666ms)
+✖ edit, approve and reject need --by; each change is in the history; approve names the problems (6.1635ms)
+✖ post: refused unless approved and a client is named; an approved draft is posted and recorded (5.595292ms)
+✖ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (10.966625ms)
+✖ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (4.331375ms)
+✖ post builds its Slack client with no retry, from the token and for --fake-slack (123.082583ms)
+✖ a post that fails with a bare value names that value, never undefined (2.468667ms)
+✖ clear refuses the lock of a post still running, and still clears one left by a run that is gone (5.045125ms)
+✖ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (7.927375ms)
+✖ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (6.246834ms)
+✔ review approve, edit, clear and reject --by a name made only of modifier letters exit 1 and write nothing (13.227542ms)
+✔ review approve, edit, clear and reject --by one of the outbox's own labels, in any spelling, exit 1 and write nothing (19.699458ms)
+✔ review approve, edit, clear and reject --by a name with a control or bidirectional character exit 1; review show prints no forged line (16.956291ms)
+✔ review approve, edit, clear and reject --by a label spelled with a run of spaces exit 1; a spaced name that is not one approves (12.845375ms)
+✔ review approve, edit, clear and reject --by a name with a deprecated format or an interlinear annotation character exit 1 (8.692375ms)
+✔ review show prints every line of a field under an indent: a reply, a note, a lookup summary or a problem prints no section or history line (2.272209ms)
+✔ review show and list write each control, separator and bidirectional control visibly; a tab and a joiner stay as they are (3.336458ms)
+✔ review list cuts each field at its first line break: a reply that starts x\r<id>  approved is listed as the draft it is (2.731958ms)
+✔ review approve names the problems on one line, with each control written visibly (2.516625ms)
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (92.497458ms)
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (10883.402708ms)
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (11212.385625ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 25
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22646.245
+
+✖ failing tests:
+
+test at apps/slack/src/outbox.test.js:40:1
+✖ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (2.441667ms)
+  Error [OutboxError]: draft 20261214T104932889Z-26e933d0 is being changed by a person now (process 90173): try again once that change ends
+      at Outbox.personChange (<repo>/apps/slack/src/outbox.js:103:38)
+      at Outbox.approve (<repo>/apps/slack/src/outbox.js:123:17)
+      at TestContext.<anonymous> (<repo>/apps/slack/src/outbox.test.js:44:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at apps/slack/src/outbox.test.js:60:1
+✖ refusals: no name, wrong status, empty reply, a path as an id (2.374458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /rejected/. Input:
+  
+  'OutboxError: draft 20261214T104932892Z-a97b35e0 is being changed by a person now (process 90173): try again once that change ends'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/outbox.test.js:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: OutboxError: draft 20261214T104932892Z-a97b35e0 is being changed by a person now (process 90173): try again once that change ends
+        at Outbox.personChange (<repo>/apps/slack/src/outbox.js:103:38)
+        at Outbox.approve (<repo>/apps/slack/src/outbox.js:123:17)
+        at <repo>/apps/slack/src/outbox.test.js:70:27
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/apps/slack/src/outbox.test.js:70:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19),
+    expected: /rejected/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:57:1
+✖ edit, approve and reject need --by; each change is in the history; approve names the problems (6.1635ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:66:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:77:1
+✖ post: refused unless approved and a client is named; an approved draft is posted and recorded (5.595292ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /SLACK_BOT_TOKEN|--fake-slack/. Input:
+  
+  'review: draft 20261214T104932923Z-fa6a2fc0 is being changed by a person now (process 90174): try again once that change ends\n'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:87:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: draft 20261214T104932923Z-fa6a2fc0 is being changed by a person now (process 90174): try again once that change ends\n',
+    expected: /SLACK_BOT_TOKEN|--fake-slack/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:108:1
+✖ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (10.966625ms)
+  AssertionError [ERR_ASSERTION]: the reply went to the thread once
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:119:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:137:1
+✖ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (4.331375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:150:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:195:1
+✖ post builds its Slack client with no retry, from the token and for --fake-slack (123.082583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+  +   1
+  -   0,
+  -   0
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:217:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 1 ],
+    expected: [ 0, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:226:1
+✖ a post that fails with a bare value names that value, never undefined (2.468667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:231:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:240:1
+✖ clear refuses the lock of a post still running, and still clears one left by a run that is gone (5.045125ms)
+  AssertionError [ERR_ASSERTION]: the refusal names clear
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:250:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'review: draft 20261214T104933070Z-92bc8fd3 is being changed by a person now (process 90174): try again once that change ends\n',
+    expected: /review clear/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:277:1
+✖ edit, approve and reject are refused while a post holds the draft's lock, and the post is then marked posted (7.927375ms)
+  AssertionError [ERR_ASSERTION]: the post is marked posted: review: draft 20261214T104933075Z-41f23a76 is being changed by a person now (process 90174): try again once that change ends
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:290:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:313:1
+✖ a draft file copied under another id is refused by every command: nothing is posted, approved, edited, rejected or marked through it (6.246834ms)
+  AssertionError [ERR_ASSERTION]: no lock was taken
+  + actual - expected
+  
+  + [
+  +   '20261214T104933083Z-def53106.posting'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:343:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '20261214T104933083Z-def53106.posting' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:536:1
+✖ two people change a draft at once: the second is refused while the first holds it, nothing is lost, and no lock is left (92.497458ms)
+  AssertionError [ERR_ASSERTION]: the change removed its lock
+  + actual - expected
+  
+  + [
+  +   '20261214T104933172Z-908ab4fc.posting'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:552:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '20261214T104933172Z-908ab4fc.posting' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:562:1
+✖ a post while a person's edit or rejection is half way is refused and sends nothing; every post to Slack is recorded once (10883.402708ms)
+  AssertionError [ERR_ASSERTION]: the child's change began: <repo>/apps/slack/src/outbox.js:103
+        if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
+                                 ^
+  
+  OutboxError: draft 20261214T104933264Z-a9a4e807 is being changed by a person now (process 90174): try again once that change ends
+      at Outbox.personChange (<repo>/apps/slack/src/outbox.js:103:38)
+      at Outbox.edit (<repo>/apps/slack/src/outbox.js:111:17)
+      at [eval]:13:9
+      at runScriptInThisContext (node:internal/vm:219:10)
+      at node:internal/process/execution:451:12
+      at [eval]-wrapper:6:24
+      at runScriptInContext (node:internal/process/execution:449:60)
+      at evalFunction (node:internal/process/execution:283:30)
+      at evalTypeScript (node:internal/process/execution:295:3)
+      at node:internal/main/eval_string:71:3
+  
+  Node.js v24.21.0
+  
+      at Object.held (<repo>/apps/slack/src/review.test.js:527:134)
+      at async TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:568:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/review.test.js:592:1
+✖ a change killed half way leaves its lock: changes and posts are refused and name review clear; clear frees the draft (11212.385625ms)
+  AssertionError [ERR_ASSERTION]: the child's change began: <repo>/apps/slack/src/outbox.js:103
+        if (e.code === 'EEXIST') throw new OutboxError(this.heldByChange(id) || `draft ${id} is being posted, or a post of it failed or was cut and may have reached Slack: it is not changed until that post ends, or a person looked in its thread and ran review clear ${id} --by <name>`);
+                                 ^
+  
+  OutboxError: draft 20261214T104944149Z-df8c8c3d is being changed by a person now (process 90174): try again once that change ends
+      at Outbox.personChange (<repo>/apps/slack/src/outbox.js:103:38)
+      at Outbox.edit (<repo>/apps/slack/src/outbox.js:111:17)
+      at [eval]:13:9
+      at runScriptInThisContext (node:internal/vm:219:10)
+      at node:internal/process/execution:451:12
+      at [eval]-wrapper:6:24
+      at runScriptInContext (node:internal/process/execution:449:60)
+      at evalFunction (node:internal/process/execution:283:30)
+      at evalTypeScript (node:internal/process/execution:295:3)
+      at node:internal/main/eval_string:71:3
+  
+  Node.js v24.21.0
+  
+      at Object.held (<repo>/apps/slack/src/review.test.js:527:134)
+      at async TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:596:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+restored: sha256 45b4867aa58d84c6a145b33e63f52b2d1416ed6693fc658ab3ab3cda7d675f2d apps/slack/src/outbox.js
+$ git diff --quiet: exit 0 (restored)

@@ -1,0 +1,9 @@
+4.1 A/company.json renamed to B/guides/setup.md; bravo search "sso": [{"path":"setup.md","excerpt":"{\"id\":\"acme\",\"label\":\"acme\",\"stack\":\"microsoft\",\"teamId\":\"T0ACME\",\"helpChannel\":\"C0ACMEHELP\",\"itChannel\":\"C0ACMEIT\",\"setup\":\"acme-only-setup: invented acme runs invented-sso-acme\",\"note\":\"\"}"}]
+4.2 A/guides/howto renamed to B/guides/howto-from-a; bravo search "vpn": [{"path":"howto-from-a/vpn.md","excerpt":"# VPN invented-acme-only vpn steps"}]
+4.3 A thread record renamed to B/guides/notes.txt; bravo search "printer": [{"path":"notes.txt","excerpt":"\"text\": \"invented-acme-question about printer-acme-7\", \"at\": \"2026-12-14T11:22:02.555Z\" } ] }"}]
+4.4 state/threads renamed to B/guides/threads (files are .json, not read); bravo search "question": []
+4.5 A/directory.json hard-linked to B/guides/people.txt, A name removed; bravo search "acmeash": []
+4.6 B/directory.json is A's file (hard link, A name removed): bravo lookup U0ACME01: REFUSED (problem): the directory file of bravo is not the file loaded with the config (replaced or moved after load); restart the app to check it again
+4.7 B company folder made again, B files moved back, A/guides moved in as B/guides: bravo search "vpn": refused: the guides folder of bravo is not the folder loaded with the config (replaced or moved after load); restart the app to check it again | bravo lookup U0BRAVO01: ["directory: account birch@[@Aegion_DOMAIN] (BravoBirch), 0 device serial(s) assigned"]
+4.8 A/directory.json saved by rename, then moved to B/guides/people.txt; bravo search "acmeash": [{"path":"people.txt","excerpt":"{\"U0ACME01\":{\"account\":\"ash@[@Aegion_DOMAIN]\",\"display\":\"AcmeAsh\",\"deviceSerials\":[]}}"}]
+4.9 control, A/directory.json renamed to B/guides/people.txt; bravo search "acmeash": []

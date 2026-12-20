@@ -1,0 +1,11 @@
+staged for commit "n2-wrong" on wip/b16-r3-names at parent 661919d7:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2a.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2b.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2c.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2d.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/n2-wrong-W2f.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

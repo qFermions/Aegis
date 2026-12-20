@@ -1,0 +1,24 @@
+staged for commit "records-claims5" on wip/b16-boss at parent 862bb9ab:
+M	PROJECT_STATE.md
+M	checks.md
+M	docs/aegis/capability-map.md
+M	docs/aegis/demo/evidence/batch16/breaker.md
+M	docs/aegis/demo/evidence/batch16/workers.md
+M	docs/explainers/batch16.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: docs/aegis/capability-map.md
+    ⚠️  WARN  Line 144: Invoke-Expression / IEX - arbitrary code execution
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

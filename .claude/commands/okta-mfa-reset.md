@@ -271,7 +271,7 @@ curl -sS "https://[@Aegion_OKTA_ORG_URL]/api/v1/users/[USER_ID]/factors" -H "Aut
 ## ⚠️ Risk warning
 
 - **The reset cannot be undone.** Until the user re-enrolls, their MFA is whatever they set up next, which is why identity proofing comes before the phrase, not after.
-- **Compromise first, reset second.** If the System Log shows anything the user cannot explain, `/security-alert-triage` runs first (contain, revoke sessions, reset the password) and the MFA reset follows as part of that plan.
+- **Compromise first, reset second.** If the System Log shows anything the user cannot explain, `/security-alert-triage` runs first (contain: reset the password or block the sign-in, then revoke the sessions) and the MFA reset follows as part of that plan.
 - **An admin password reset bypasses other factors:** Okta's admin-initiated reset lets the user in with the temporary password or emailed link without other factors. If you also reset the password, hand the temporary password over out of band and never in the same channel the request came from.
 - **A Temporary Access Code is a sign-in credential.** Whoever holds it can use it until it expires: create it only after the identity check, read it out only on the verified channel, keep its life short, and expire it once the new phone is enrolled.
 - **Do not touch Google 2-Step Verification to fix an Okta problem** (or the reverse); they are separate enrollments on separate systems.

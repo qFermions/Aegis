@@ -1,0 +1,42 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/app.test.js (at b77224c2 plus the working tree)
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (70.343875ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (40.975333ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (28.391125ms)
+✖ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (33.711416ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (48.278208ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.875292ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.177167ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (19.101083ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (15.817958ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.758125ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (19.466834ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.938791
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:116:1
+✖ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (33.711416ms)
+  AssertionError [ERR_ASSERTION]: only the thread starter's messages and the new one
+  + actual - expected
+  
+  + 'VPN fails.\nhttps://evil.example.net/x\nStill broken.\n'
+  - 'VPN fails.\nStill broken.\n'
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:123:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'VPN fails.\nhttps://evil.example.net/x\nStill broken.\n',
+    expected: 'VPN fails.\nStill broken.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

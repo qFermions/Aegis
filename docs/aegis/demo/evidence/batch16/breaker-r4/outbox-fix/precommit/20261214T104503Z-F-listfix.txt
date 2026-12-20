@@ -1,0 +1,7 @@
+staged for commit "F-listfix" on wip/b16-r4-outbox at parent e2550ab4:
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/F-green-listfix.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

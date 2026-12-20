@@ -1,0 +1,9 @@
+staged for commit "softwrap-wrong" on wip/b16-r4-outbox at parent c9cc92c8:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-drops-rest.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-no-indent.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-utf16.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-whole-reply-note.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

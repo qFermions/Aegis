@@ -1,0 +1,11 @@
+node --test exit 1
+ℹ tests 615
+ℹ pass 614
+ℹ fail 1
+ℹ skipped 0
+✖ failing tests:
+✖ no capture of this batch holds a local path, in plain or in the CLI's encoded project-folder form (306.921208ms)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+29 checks, 29 passed, 0 failed
+e2e exit 

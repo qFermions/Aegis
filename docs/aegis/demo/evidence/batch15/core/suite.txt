@@ -1,0 +1,124 @@
+Batch 15, core: the suite at 2567729c, node v24.21.0, no pwsh on this Mac. Run from the worktree root.
+
+1. The instruction's command names apps/slack as a directory: node 24 reads a node --test argument as a file or a glob,
+   not a folder to search, so that one entry fails before any test runs:
+$ TMPDIR=/private/tmp node --test apps/slack
+Error: Cannot find module '<repo>/apps/slack'
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+exit 1
+
+   So both runs below name apps/slack's test files with a glob instead: apps/slack/src/*.test.js.
+
+2. Plain:
+$ TMPDIR=/private/tmp node --test apps/slack/src/*.test.js scripts/eval/judged/*.test.js scripts/*.test.js
+ℹ tests 1174
+ℹ suites 0
+ℹ pass 1131
+ℹ fail 42
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+failing tests (each name once):
+✖ actual checkpoint revalidation rejects drift or deletion and result failure preserves a proven assignment ID
+✖ automation-bulk-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-bulk-license: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-assignment: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-token-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ device-full-wipe: actual source gate is AST-dominated, explicit, and fail-closed
+✖ group rollback distinguishes verified recovery, unresolved recovery, and successful forward state
+✖ install-exchange-quarantine: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-spam: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-whitelist: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-graph-conditional-access: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-teams-module: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mailbox-permission-remove: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mfa-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ no tracked file holds the local account name
+✖ password-cloud-reset: actual source gate is AST-dominated, explicit, and fail-closed
+✖ password-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ PowerShell AST analyzer rejects bypass-shaped control flow
+✖ print-queue-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ printer cleanup reports immutable completed, failed, and not-attempted sets when removal and restart fail
+✖ quarantine-permanent-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-all: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-one: actual source gate is AST-dominated, explicit, and fail-closed
+✖ restricted-entity-unblock: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-location: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-change: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-policy-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-whatif-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-account-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-ad-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-cloud-gap-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ sharepoint-access-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+
+3. Under the tripwire:
+$ TMPDIR=/private/tmp NODE_OPTIONS="--require <repo>/scripts/adapters/socket-tripwire.js" node --test apps/slack/src/*.test.js scripts/eval/judged/*.test.js scripts/*.test.js
+ℹ tests 1174
+ℹ suites 0
+ℹ pass 1131
+ℹ fail 42
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+failing tests (each name once):
+✖ actual checkpoint revalidation rejects drift or deletion and result failure preserves a proven assignment ID
+✖ automation-bulk-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-bulk-license: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-assignment: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-compliance-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ automation-token-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ device-full-wipe: actual source gate is AST-dominated, explicit, and fail-closed
+✖ group rollback distinguishes verified recovery, unresolved recovery, and successful forward state
+✖ install-exchange-quarantine: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-spam: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-exchange-whitelist: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-graph-conditional-access: actual source gate is AST-dominated, explicit, and fail-closed
+✖ install-teams-module: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mailbox-permission-remove: actual source gate is AST-dominated, explicit, and fail-closed
+✖ mfa-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ no tracked file holds the local account name
+✖ password-cloud-reset: actual source gate is AST-dominated, explicit, and fail-closed
+✖ password-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ PowerShell AST analyzer rejects bypass-shaped control flow
+✖ print-queue-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ printer cleanup reports immutable completed, failed, and not-attempted sets when removal and restart fail
+✖ quarantine-permanent-delete: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-all: actual source gate is AST-dominated, explicit, and fail-closed
+✖ quarantine-release-one: actual source gate is AST-dominated, explicit, and fail-closed
+✖ restricted-entity-unblock: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-bulk-usage-location: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-change: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-license-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ rollback-policy-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-bulk-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-delete-user: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-group-checkpoint-write: actual source gate is AST-dominated, explicit, and fail-closed
+✖ safety-whatif-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-account-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-session-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-ad-disable: actual source gate is AST-dominated, explicit, and fail-closed
+✖ security-synced-cloud-gap-block: actual source gate is AST-dominated, explicit, and fail-closed
+✖ sharepoint-access-revoke: actual source gate is AST-dominated, explicit, and fail-closed
+
+Of the 42 failing names in each run, 41 are the PowerShell tests that need pwsh (the baseline's 41) and one is
+"no tracked file holds the local account name", about docs/aegis/demo/evidence/batch14/task5/worker-agents-red.txt,
+a batch 14 file committed before this batch (cc69352f), not touched here. No apps/slack test fails in either run.

@@ -1,0 +1,17 @@
+Batch 16, breaker round 4, wall fixes (F1, F2(i), F3): five questions for the owner before merging. Answers are in
+quiz-answers.txt beside this file; answer all five before opening it.
+
+1. What it does: in one sentence each, what do the F1, F2(i) and F3 fixes change about what a Slack turn's session may
+   read, and what a lookup or guide search will refuse?
+
+2. One specific line: in scripts/eval/judged/backends.js, formsDiffer is now
+   `(p) => p.normalize('NFC') !== p || p.normalize('NFD') !== p`. Why is r3's `p.normalize('NFC') !== p.normalize('NFD')`
+   not enough, and which name does the new line refuse that the old one let through?
+
+3. One failure case: after the app has started, someone replaces company B's directory.json with a link to company A's,
+   and an asker in B's workspace sends a message. What happens in that turn (the lookups, the draft's problems, the
+   prompt), and what must a person do before B's lookups work again?
+
+4. How to undo: which commits would you revert to take out only the F3 change, and what would come back if you did?
+
+5. What was not checked: name one thing this work did not verify, and why it matters for the deny rules on a real Mac.

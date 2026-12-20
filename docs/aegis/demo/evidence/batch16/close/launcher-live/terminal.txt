@@ -1,0 +1,5 @@
+Aegis Slack demo: the review page is at http://127.0.0.1:50216/
+Sessions: real Aegis sessions through the claude command line tool on this computer; each takes a minute or more.
+Slack here is a fake on this computer (127.0.0.1); nothing is sent to a real Slack.
+Threads and drafts are kept in <home>/aegis-demo-runs/batch16/launcher-live/state
+Leave this window open while you use the page. To stop, press Control and C, or close this window.

@@ -1,0 +1,21 @@
+// probe 4 (target b): order of events. A config that loads clean, then B's guides folder (plain and company) is
+// replaced by a symbolic link to A's guides before a turn's guide search. Invented fixtures.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { guidesFor } = require(W + '/apps/slack/src/guides.js');
+const ROOT = fs.mkdtempSync('<tmp>');
+const mk = (name, id, team, ch, it, page) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id} setup`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), '{}'); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} }));
+  if (page) fs.writeFileSync(path.join(at, 'guides/vpn.md'), page); return at; };
+const A = mk('acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', '# VPN\ninvented-acme-secret vpn steps\n');
+const B = mk('bravo', 'bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', null);
+fs.mkdirSync(path.join(ROOT, 'state'));
+const file = path.join(ROOT, 'config.json'); fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(ROOT, 'state'), customers: [{ company: A }, { company: B }] }));
+const config = loadConfig(file);
+const bravo = config.customers[1];
+console.log('attempt 18 loaded clean; bravo search before:', JSON.stringify(guidesFor(bravo).find(['vpn'])));
+fs.rmSync(path.join(B, 'guides'), { recursive: true }); fs.symlinkSync(path.join(A, 'guides'), path.join(B, 'guides'));
+console.log('attempt 18 after B/guides became a link to A/guides: bravo search:', JSON.stringify(guidesFor(bravo).find(['vpn'])));
+console.log('attempt 18 control: a fresh loadConfig now:', (() => { try { loadConfig(file); return 'LOADED'; } catch (e) { return 'refused: ' + e.message.split(ROOT).join('<fx>'); } })());

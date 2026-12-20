@@ -1,0 +1,19 @@
+staged for commit "breaker-r1-evidence" on wip/b15-fix1 at parent 1cfb73e2:
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/breaker-r1-from-memory.md
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/suite.txt
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/verify-W1-C1.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: docs/aegis/demo/evidence/batch15/breaker-fixes/breaker-r1-from-memory.md
+    🔴 BLOCK  Line 20: Slack token
+      Guidance: Remove the value. If it is live, revoke or rotate it before any history cleanup.
+
+🔴 COMMIT BLOCKED - 1 critical issue(s) found.
+   Fix the issues above, then re-stage and commit.
+
+exit 1

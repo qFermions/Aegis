@@ -1,0 +1,19 @@
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.101334ms)
+✔ a forged block marker in a message does not break the framing (0.467042ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.857917ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (48.773542ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (31.730084ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (16.057666ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.078708ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (19.473291ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.54875ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (40.957959ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.310083
+exit 0

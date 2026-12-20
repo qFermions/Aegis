@@ -1,0 +1,56 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed; the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index 7ec4b5e1..25ebf2de 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -169,7 +169,7 @@ function loadConfig(file) {
+   // names, so the rule builder refuses it and every turn would stop; it is refused here, by name. Checked last, so a config
+   // the checks above refuse keeps their message.
+   for (const [what, p] of named) {
+-    if ([path.resolve(p), effectivePath(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
++    if ([path.resolve(p)].some(formsDiffer)) fail(`${what} has letters with more than one Unicode spelling (NFC and NFD), which no deny rule can hold, as given or as resolved: ${p}`);
+   }
+   // configFile: this file's own path, which every session is denied (it names every customer's folders and files)
+   return { stateDir: path.resolve(raw.stateDir), autoPost: raw.autoPost === true, configFile: path.resolve(file), customers };
+--- the run ---
+$ TMPDIR=<tmp> node --test --test-name-pattern=W3|A5 apps/slack/src/config.test.js scripts/eval/judged/git-wall.test.js
+(at 151a5438 on wip/b16-r3-wall, with the working changes named below, node v24.21.0) (the wrong implementation above applied)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (145.525542ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (126.29175ms)
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (184.051916ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (4784.351625ms)
+✔ breaker r3 W3 (was r2 A5): readDenyRules refuses a path whose letters have an NFC and an NFD spelling, naming it (1135.482125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6841.099875
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:398:1
+✖ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (184.051916ms)
+  AssertionError [ERR_ASSERTION]: each of these loaded, or was refused for another reason
+  + actual - expected
+  
+  + [
+  +   'a state folder through a plain-named link'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-r3-wall/apps/slack/src/config.test.js:422:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a state folder through a plain-named link' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte for byte from git HEAD: yes (git diff HEAD -- apps/slack/src/config.js after restoring is empty)

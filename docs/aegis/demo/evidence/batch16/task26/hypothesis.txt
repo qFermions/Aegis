@@ -1,0 +1,12 @@
+Task 26 (batch 16), written before the first edit, 2026-12-13.
+Expected approach: config/charter.json's slack_auto_post entry gains a required "workspace" (one Slack team id, the
+SLACK_ID shape config.js uses). charter.js checks it after owner_allowed, decided_by and decided_on, and
+requireAutoPostAllowed(repoRoot, teamId) refuses unless the team asked about is exactly that workspace; a missing or
+malformed workspace refuses every team. post.js asks about the customer's teamId on the unapproved path; app.js and
+main.js, with autoPost on, refuse to start unless every configured customer's teamId is the workspace (no customer
+refuses too, so the charter is always read). Fixtures that turn auto-post on (fakes.js charterRoot, app.test.js world,
+charter.test.js allowed cases, e2e config-auto) get the field or one customer, with no assert changed.
+Verified means: each new test saved failing at the test commit (or, where the pre-fix code already passes it, failing
+against the named wrong implementation in a mutation run), then green at the fix commit; the unit suite
+(node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js) at 165 plus the new tests, all passing, and
+node apps/slack/e2e/e2e.js at 27 of 27, all saved here with TMPDIR=/private/tmp.

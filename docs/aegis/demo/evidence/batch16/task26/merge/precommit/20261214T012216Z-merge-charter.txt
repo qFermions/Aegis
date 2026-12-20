@@ -1,0 +1,34 @@
+staged for commit "merge-charter" on wip/b16-boss at parent c4817c09:
+M	apps/slack/DESIGN.md
+M	apps/slack/e2e/e2e.js
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/charter.js
+M	apps/slack/src/charter.test.js
+M	apps/slack/src/fakes.js
+M	apps/slack/src/main.js
+M	apps/slack/src/main.test.js
+M	apps/slack/src/post.js
+M	apps/slack/src/post.test.js
+A	docs/aegis/demo/evidence/batch16/task26/baseline-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/baseline-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/doc-line-check.txt
+A	docs/aegis/demo/evidence/batch16/task26/green-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/green-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/hypothesis.txt
+A	docs/aegis/demo/evidence/batch16/task26/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/task26/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task26/precommit/20261214T002241Z-task26-tests.txt
+A	docs/aegis/demo/evidence/batch16/task26/precommit/20261214T011703Z-task26-fix.txt
+A	docs/aegis/demo/evidence/batch16/task26/precommit/20261214T011844Z-task26-reason.txt
+A	docs/aegis/demo/evidence/batch16/task26/precommit/20261214T011943Z-task26-docs.txt
+A	docs/aegis/demo/evidence/batch16/task26/red-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/red-unit.txt
+A	docs/aegis/demo/evidence/batch16/task26/suite-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task26/suite-unit.txt
+A	docs/aegis/slack/charter-decision.md
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

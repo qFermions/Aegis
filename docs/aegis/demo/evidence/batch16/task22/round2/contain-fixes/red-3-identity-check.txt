@@ -1,0 +1,113 @@
+$ node --test scripts/containment-order.test.js   (at d2a5f3be, group 3, before the three runbooks say it)
+TAP version 13
+# Subtest: tree 4, the method and the safe changes close the way in before they end the sessions
+ok 1 - tree 4, the method and the safe changes close the way in before they end the sessions
+  ---
+  duration_ms: 1.017
+  type: 'test'
+  ...
+# Subtest: every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+ok 2 - every runbook about a compromise closes the way in before it ends the sessions, in its words and in its gates
+  ---
+  duration_ms: 2.1315
+  type: 'test'
+  ...
+# Subtest: no sentence of the security knowledge or of a runbook puts the session end before the reset
+ok 3 - no sentence of the security knowledge or of a runbook puts the session end before the reset
+  ---
+  duration_ms: 17.2355
+  type: 'test'
+  ...
+# Subtest: a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+ok 4 - a playbook for an account someone else may hold ends the sessions only after the block or the reset was read back
+  ---
+  duration_ms: 0.24625
+  type: 'test'
+  ...
+# Subtest: IR-01 puts the password reset before the session end and before its gate
+ok 5 - IR-01 puts the password reset before the session end and before its gate
+  ---
+  duration_ms: 0.122541
+  type: 'test'
+  ...
+# Subtest: a line about an attacker or a triage step says how the way in is closed before it ends a session
+ok 6 - a line about an attacker or a triage step says how the way in is closed before it ends a session
+  ---
+  duration_ms: 9.777209
+  type: 'test'
+  ...
+# Subtest: a takeover moves the identity check to the hand-over, and no ordinary reset is freed from it
+not ok 7 - a takeover moves the identity check to the hand-over, and no ordinary reset is freed from it
+  ---
+  duration_ms: 1.400208
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '.claude/commands/okta-user-lifecycle.md: the one case is missing, reworded or not in Phase B before the gate',
+    +   '.claude/commands/gws-password-reset.md: the one case is missing, reworded or not in Phase B before the gate'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '.claude/commands/okta-user-lifecycle.md: the one case is missing, reworded or not in Phase B before the gate'
+    1: '.claude/commands/gws-password-reset.md: the one case is missing, reworded or not in Phase B before the gate'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:187:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the takeover runbook says what holds in place of the identity check, and that the check is still done
+not ok 8 - the takeover runbook says what holds in place of the identity check, and that the check is still done
+  ---
+  duration_ms: 0.137833
+  type: 'test'
+  location: '<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:205:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    one paragraph in Phase B says it
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-fr2-contain/scripts/containment-order.test.js:208:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+ok 9 - the reader catches a half-turned runbook, and takes a block or a suspend as closing the way in
+  ---
+  duration_ms: 0.083333
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.631875
+exit 1

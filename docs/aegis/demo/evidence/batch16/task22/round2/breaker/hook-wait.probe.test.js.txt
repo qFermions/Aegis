@@ -1,0 +1,72 @@
+'use strict';
+// Area 1 of round 7: the Stop hook waits for the finished answer in the stream. A red test is a break.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { full, LONG, RIGHT, say, use, done, DNS, scripted, hookOn, CUT } = h;
+const BAD = full(LONG);
+
+test('HW1 the last text block alone, each block its own event (how the CLI streams blocks): read at once', async () => {
+  const r = await hookOn(say('Let me look.') + say(BAD), BAD);
+  assert.deepEqual([r.sent, r.ms < 2000], [true, true], JSON.stringify(r));
+});
+test('HW2 one message of two text blocks, each its own event, handed to the hook joined: still judged', async () => {
+  const cut = BAD.indexOf('## Details');
+  const [a, b] = [BAD.slice(0, cut).trimEnd(), BAD.slice(cut)];
+  const r = await hookOn(say(a) + say(b), `${a}\n${b}`);
+  assert.equal(r.sent, true, `not judged: exit ${r.code} after ${r.ms} ms`);
+});
+test('HW3 one event of two text blocks, joined by the hook without a line break: still judged', async () => {
+  const cut = BAD.indexOf('## Details');
+  const r = await hookOn(say(BAD.slice(0, cut), BAD.slice(cut)), BAD);
+  assert.equal(r.sent, true, `not judged: exit ${r.code} after ${r.ms} ms`);
+});
+test('HW4 spaces, line breaks, a no-break space and a byte order mark round the answer', async () => {
+  const r = await hookOn(say(`\ufeff\n  ${BAD} \u00a0\r\n\n`), BAD);
+  assert.deepEqual([r.sent, r.ms < 2000], [true, true], JSON.stringify(r));
+});
+test('HW5 odd Unicode inside: joined emoji, U+2028, a NUL, CRLF, a lone surrogate, a decomposed letter', async () => {
+  const odd = BAD.replace('More detail', 'More \ud83d\udc69\u200d\ud83d\udcbb \u2028 \u0000 \r\n \ud800 e\u0301 detail');
+  const r = await hookOn(say(odd), odd);
+  assert.deepEqual([r.sent, r.ms < 2000], [true, true], JSON.stringify(r));
+});
+test('HW6 a 2 MB answer is judged inside the hook\'s own 30 seconds', async () => {
+  const big = BAD.replace('More detail for the tech.', 'More detail for the tech. '.repeat(80000));
+  const r = await hookOn(say(big), big);
+  console.log(`HW6 ${Buffer.byteLength(big)} bytes: ${r.ms} ms`);
+  assert.equal(r.sent, true, JSON.stringify(r));
+});
+test('HW7 the line comes after 3 seconds, in three pieces, one cut inside a letter', async () => {
+  const bytes = Buffer.from(say(BAD.replace('More detail', 'More \ud83d\udca1 detail')));
+  const mid = bytes.indexOf(Buffer.from('\ud83d\udca1')) + 2;
+  const r = await hookOn('', BAD.replace('More detail', 'More \ud83d\udca1 detail'), { later: (w) => { setTimeout(() => w(bytes.subarray(0, mid)), 1000); setTimeout(() => w(bytes.subarray(mid, -10)), 2000); setTimeout(() => w(bytes.subarray(-10)), 3000); } });
+  assert.equal(r.sent, true, JSON.stringify(r));
+});
+test('HW8 the line never comes: the stop goes ahead in under 6 seconds, and no count is kept', async () => {
+  const r = await hookOn(say('something else'), BAD);
+  assert.deepEqual([r.code, r.sent, r.ms < 6500], [1, false, true], JSON.stringify(r));
+});
+test('HW9 a fault of the answer\'s own shape is sent back even when its line never comes', async () => {
+  const card = full(RIGHT).replace('**Done when:** a test page prints.', `**Done when:** ${'a test page prints '.repeat(10)}.`);
+  const alone = h.shape.shapeFaults(card, { ticket: true }).map((f) => f.id);
+  assert.deepEqual(alone, ['card-slot-over-budget'], 'premise');
+  const r = await hookOn('', card);
+  assert.equal(r.sent, true, 'the shape check, which needs no stream, was dropped with the contract check');
+});
+test('HW10 a second answer equal to the first is not judged on the first one\'s line', async () => {
+  const { result, stops } = await scripted([say(BAD), { stop: BAD }, say(BAD), { stop: BAD }, say(full(RIGHT)), { stop: full(RIGHT) }, h.result(full(RIGHT))]);
+  assert.deepEqual(stops.map((s) => s.sent), [true, true, false]);
+  assert.equal(result.askerReply, RIGHT);
+});
+test('HW11 an answer said once, then a call, then said again: a cut turn keeps the call its claim rests on', async () => {
+  const claim = full(`${LONG} I also checked the DNS records for the printer.`);
+  const { result } = await scripted([say(claim), use('t1', DNS, { name: 'printer.example.com' }) + done('t1'), say(claim), { stop: claim }, CUT]);
+  assert.ok(!result.problems.some((p) => /^reply \(d\)/.test(p)), `a true claim is named false: ${result.problems.join(' / ')}`);
+});
+test('HW12 the longest waits of three stops together stay well under the session\'s own limit', () => {
+  const ask = h.at('scripts/ask-aegis.js');
+  const src = require('node:fs').readFileSync(require('node:path').join(h.REPO, 'apps/slack/src/send-back.js'), 'utf8');
+  const wait = Number(/const WAIT_MS = (\d+)/.exec(src)[1]);
+  console.log(`HW12 three waits ${3 * wait} ms, session limit ${ask.TIMEOUT_MS} ms, hook limit ${h.shape.HOOK_TIMEOUT_S} s`);
+  assert.ok(3 * wait < ask.TIMEOUT_MS / 10 && wait < h.shape.HOOK_TIMEOUT_S * 500);
+});

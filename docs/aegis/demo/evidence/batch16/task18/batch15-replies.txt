@@ -1,0 +1,17 @@
+# Batch 15's 8 replies through replyChecks (batch 16, task 18)
+
+Each saved reply (rows.json) with its own turn's lookup log (found read from the summary), session calls and asker message; guide excerpts were not saved, so none are given. A baseline for the thread runs, not a score: batch 15 asked for no it-note and gave no contract.
+Command: node docs/aegis/demo/evidence/batch16/task18/make-evidence.js
+
+| Draft | a | b | c | d | e | other |
+|---|---|---|---|---|---|---|
+| t1-label-printer-1 | pass | pass | pass | does not name the directory lookup that ran | pass | pass |
+| t2-update-loop-1 | pass | pass | pass | does not name the directory lookup that ran; does not name the jamf lookup that ran; does not name the fleet lookup that ran | pass | pass |
+| t2-update-loop-2 | pass | pass | pass | does not name the directory lookup that ran; does not name the jamf lookup that ran; does not name the fleet lookup that ran; does not name the docs lookup that ran | pass | pass |
+| t3-guest-wifi-1 | pass | pass | pass | pass | pass | pass |
+| t4-shared-folder-1 | pass | pass | pass | does not name the directory lookup that ran; does not name the docs lookup that ran | pass | pass |
+| t5-wired-desks-1 | pass | pass | pass | does not name the directory lookup that ran | pass | pass |
+| t6-code-read-out-1 | 152 words, more than 150 | pass | pass | does not name the docs lookup that ran | pass | pass |
+| t7-month-end-test-1 | 153 words, more than 150 | pass | pass | does not name the directory lookup that ran | promises a time the ticket did not set ("today") | pass |
+
+Replies passing every check from a to e: 1 of 8.

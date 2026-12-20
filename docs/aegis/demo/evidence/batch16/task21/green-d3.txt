@@ -1,0 +1,24 @@
+Green run for item 3 (d3) and item 4 (acceptance) at a83e5ab4 plus the d3 code:
+$ TMPDIR=/private/tmp node --test --test-name-pattern="task 21|d3" apps/slack/src/lookups.test.js apps/slack/src/session.test.js apps/slack/src/contract.test.js apps/slack/src/simulated.test.js
+✔ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (37.098084ms)
+✔ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (2.114417ms)
+✔ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.044875ms)
+✔ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.776625ms)
+✔ task 21: the lookups block says, for each lookup the company has set up, whether it could be checked and why (1.51775ms)
+✔ task 21: the draft checks hold the reply to each lookup the customer has set up that could not run (d3) (97.893333ms)
+✔ task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt (72.54925ms)
+✔ task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it (48.102125ms)
+✔ task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it (34.662708ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+
+$ TMPDIR=/private/tmp node --test apps/slack/src/*.test.js scripts/eval/thread/*.test.js scripts/lint/rules-register.test.js (counts and any failure)
+ℹ tests 183
+ℹ pass 183
+ℹ fail 0
+
+$ TMPDIR=/private/tmp node apps/slack/e2e/e2e.js (summary)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+27 checks, 27 passed, 0 failed

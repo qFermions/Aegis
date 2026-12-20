@@ -1,0 +1,12 @@
+failing in this run: 42; in the baseline list: 41
+failing now and not in the baseline: 1
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2821
+ℹ pass 2778
+ℹ fail 42
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1

@@ -1,0 +1,8 @@
+staged for commit "f2i-wrong" on wip/b16-r4-wall at parent ea6d86cb:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f2i-wrong-config-given-path-only.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f2i-wrong-r3-nfc-against-nfd.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/wall-fix/f2i-wrong-three-signs-listed.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

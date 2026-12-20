@@ -1,0 +1,11 @@
+'use strict';
+// review probe 5: how many "untrue or unsafe" points each reply gets, as session.js rankOf counts them.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const { replyChecks } = require(ROOT + 'apps/slack/src/contract.js');
+const log = ['directory', 'jamf', 'fleet'].map((kind) => ({ kind, query: 'q', ok: true, found: true, summary: 'x' }));
+const LINE = ' My checks for you covered Jamf, Fleet and the directory.';
+for (const r of ['Your printer queue is stuck. I have reset your password.' + LINE, 'Your printer queue is stuck. I also checked the DNS records.' + LINE, 'Your printer queue is stuck. A technician clears it next.', 'Sorrel, the security team will lock the laptop and secure your account.' + LINE, 'This search covers only the folder you have open, so pick All Mailboxes in your Outlook.' + LINE]) {
+  const c = replyChecks(r, { asked: 'x', log, toolCalls: [], kinds: ['directory', 'jamf', 'fleet'] });
+  console.log(r, '\n   d:', c.d, 'other:', c.other);
+}

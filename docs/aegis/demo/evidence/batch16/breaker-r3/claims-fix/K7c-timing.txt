@@ -1,0 +1,107 @@
+# K7c timing: the boss's probes before and after, and the timing test's rows (CPU ms) with the fixed and broken forms.
+# Scripts (scratch, not committed): t-rows.js runs the test's three rows in its order; measure.js one row per process;
+# the boss's probes are probe.js and probe2.js. <tmp>/a445root is a445ecb4 exported; <tmp>/fixc is a445ecb4 with the fix
+# applied, byte for byte the committed contract.js and claims.js (cmp). Load averages are the Mac's 1, 5 and 15 minute.
+# Two readings were dropped: 910317 and 853468 ms of wall time on 20,000 and 40,000 lines; each spanned about 15 minutes
+# when the Mac was asleep (rerun: 198 ms and 1006 ms). That is why the test counts CPU time, not wall time.
+
+== 1. the boss's probes, both roots in one sitting, after then before (ms are wall time, as the probes print)
+== after (the fix, worktree) load averages: 4.60 3.34 2.65
+-- probe.js
+not found x500: 5020 chars, 20 ms, [object Object]
+not found x2000: 20020 chars, 11 ms, [object Object]
+not found x6000: 60020 chars, 31 ms, [object Object]
+could not find x500: 9020 chars, 5 ms, [object Object]
+could not find x2000: 36020 chars, 20 ms, [object Object]
+could not find x6000: 108020 chars, 61 ms, [object Object]
+no match x500: 8020 chars, 2 ms, [object Object]
+no match x2000: 32020 chars, 8 ms, [object Object]
+no match x6000: 96020 chars, 24 ms, [object Object]
+-- probe2.js
+short lines x5000 (20000 chars): claims 22 ms, replyChecks 85 ms
+lines with a no-word x5000 (110000 chars): claims 19 ms, replyChecks 60 ms
+distinct lines x5000 (93889 chars): claims 14 ms, replyChecks 103 ms
+short lines x20000 (80000 chars): claims 41 ms, replyChecks 383 ms
+lines with a no-word x20000 (440000 chars): claims 127 ms, replyChecks 362 ms
+distinct lines x20000 (388889 chars): claims 87 ms, replyChecks 507 ms
+== before (a445ecb4) load averages: 4.60 3.34 2.65
+-- probe.js
+not found x500: 5020 chars, 36 ms, [object Object]
+not found x2000: 20020 chars, 163 ms, [object Object]
+not found x6000: 60020 chars, 1635 ms, [object Object]
+could not find x500: 9020 chars, 49 ms, [object Object]
+could not find x2000: 36020 chars, 735 ms, [object Object]
+could not find x6000: 108020 chars, 6386 ms, [object Object]
+no match x500: 8020 chars, 2 ms, [object Object]
+no match x2000: 32020 chars, 9 ms, [object Object]
+no match x6000: 96020 chars, 27 ms, [object Object]
+-- probe2.js
+short lines x5000 (20000 chars): claims 25 ms, replyChecks 97 ms
+lines with a no-word x5000 (110000 chars): claims 21 ms, replyChecks 64 ms
+distinct lines x5000 (93889 chars): claims 30 ms, replyChecks 226 ms
+short lines x20000 (80000 chars): claims 34 ms, replyChecks 265 ms
+lines with a no-word x20000 (440000 chars): claims 101 ms, replyChecks 278 ms
+distinct lines x20000 (388889 chars): claims 1528 ms, replyChecks 1764 ms
+
+== 2. the same probes, earlier the same night (load not taken), fixed copy then a445ecb4
+== probe.js fixc
+not found x500: 5020 chars, 19 ms, [object Object]
+not found x2000: 20020 chars, 10 ms, [object Object]
+not found x6000: 60020 chars, 29 ms, [object Object]
+could not find x500: 9020 chars, 5 ms, [object Object]
+could not find x2000: 36020 chars, 19 ms, [object Object]
+could not find x6000: 108020 chars, 57 ms, [object Object]
+no match x500: 8020 chars, 2 ms, [object Object]
+no match x2000: 32020 chars, 7 ms, [object Object]
+no match x6000: 96020 chars, 22 ms, [object Object]
+== probe2.js fixc
+short lines x5000 (20000 chars): claims 20 ms, replyChecks 76 ms
+lines with a no-word x5000 (110000 chars): claims 16 ms, replyChecks 51 ms
+distinct lines x5000 (93889 chars): claims 13 ms, replyChecks 88 ms
+short lines x20000 (80000 chars): claims 28 ms, replyChecks 218 ms
+lines with a no-word x20000 (440000 chars): claims 61 ms, replyChecks 159 ms
+distinct lines x20000 (388889 chars): claims 43 ms, replyChecks 356 ms
+== probe.js a445root
+not found x500: 5020 chars, 25 ms, [object Object]
+not found x2000: 20020 chars, 112 ms, [object Object]
+not found x6000: 60020 chars, 1004 ms, [object Object]
+could not find x500: 9020 chars, 31 ms, [object Object]
+could not find x2000: 36020 chars, 459 ms, [object Object]
+could not find x6000: 108020 chars, 4795 ms, [object Object]
+no match x500: 8020 chars, 2 ms, [object Object]
+no match x2000: 32020 chars, 10 ms, [object Object]
+no match x6000: 96020 chars, 30 ms, [object Object]
+== probe2.js a445root
+short lines x5000 (20000 chars): claims 31 ms, replyChecks 123 ms
+lines with a no-word x5000 (110000 chars): claims 27 ms, replyChecks 85 ms
+distinct lines x5000 (93889 chars): claims 179 ms, replyChecks 302 ms
+short lines x20000 (80000 chars): claims 47 ms, replyChecks 325 ms
+lines with a no-word x20000 (440000 chars): claims 81 ms, replyChecks 236 ms
+distinct lines x20000 (388889 chars): claims 287 ms, replyChecks 2021 ms
+
+== 3. the test's rows, fixed form (t-rows.js <tmp>/fixc, three runs)
+fixc (load 4.09 2.02 2.09): 100,000 distinct lines 788 ms; ' could not find it' x15000 402 ms; ' not found' x30000 347 ms
+fixc (load 4.09 2.02 2.09): 100,000 distinct lines 784 ms; ' could not find it' x15000 403 ms; ' not found' x30000 357 ms
+fixc (load 5.28 2.31 2.19): 100,000 distinct lines 822 ms; ' could not find it' x15000 343 ms; ' not found' x30000 312 ms
+
+== 4. the test's rows, each reading taken (CPU ms; row sizes as in the test unless said)
+fixed, Mac idle (measure.js, one row per process):   could not find it x15000: 165; not found x30000: 163; lines x80000: 264 to 269
+fixed, load 4 to 5 (section 3):                      lines x100000: 784 to 822; could not find it x15000: 343 to 403; not found x30000: 312 to 357
+fixed, Mac busy (load 6.5; measure.js and the rows): lines x80000: 1671 to 1794; could not find it x15000: 1001 to 1067; not found x30000: 905 to 946
+broken, a445ecb4, idle-ish (measure.js):             could not find it x15000: 31253; not found x30000: 39862; lines x80000: 22966 to 25981
+broken, a445ecb4, in the test (K7c-red.txt, busy):   lines x80000: 33877; could not find it x15000: 51947; not found x30000: 140907
+broken, a445ecb4, in the test (K7c-red2.txt, load 4.7): lines x100000: 52456; could not find it x15000: 33781; not found x30000: 29005
+broken, lazy iteration alone (measure.js):           could not find it x15000: 35544; not found x30000: 33390
+broken, wrong (b) in the test (K7c-wrong.txt):       could not find it x15000: 35139; not found x30000: 41578
+broken, wrong (d) in the test (K7c-wrong.txt):       lines x100000: 65991
+
+== 5. margins against the limits (3 s for the not-found rows, 6 s for the lines row)
+not-found rows: the fixed form is 18 times under the limit idle, 7.4 to 9.6 times at load 4 to 5, and 2.8 to 3.3 times
+when the Mac is busy (load 6.5); every broken reading is 9.7 to 47 times over it. Tenfold both ways holds idle; at load
+4 to 5 the fixed form is 7 to 10 times under; when busy only 3 times. A CI machine slower than this Mac when busy
+would bring the fixed form nearer the limit; none of this was measured on CI.
+lines row: the fixed form at 100,000 lines is 7.3 to 7.7 times under 6 s at load 4 to 5 (not measured idle or busy at
+that size; at 80,000 lines 0.26 s idle and 1.7 to 1.8 s busy); the broken readings at 100,000 lines are 8.7 and 11 times
+over. This row has no tenfold margin both ways, as allowed when the row is folded in; the includes check in contract.js
+has no row at all (its time did not grow steadily: 603, 1661, 993 and 1559 ms of CPU at 10,000 to 40,000 lines, against
+232 to 791 ms with a Set).

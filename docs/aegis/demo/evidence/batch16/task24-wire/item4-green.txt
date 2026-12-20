@@ -1,0 +1,26 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (70.130833ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (42.092292ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (28.910625ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (29.351792ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (43.549125ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.988958ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.546833ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (19.584667ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (13.8895ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.684958ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (19.345791ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.638ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (16.429834ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (57.760834ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (43.342791ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (39.216625ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (44.3395ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 683.186209
+exit 0

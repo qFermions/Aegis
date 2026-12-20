@@ -1,0 +1,15 @@
+$ node --test apps/slack/src/threads.test.js apps/slack/src/outbox.test.js
+✔ add makes a draft with its first history entry; get and list read it back (1.64925ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (1.71775ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (1.263959ms)
+✔ threadKey takes Slack ids and a ts only (0.413916ms)
+✔ a thread starts, continues in order, holds posted replies apart, and two teams never share one (1.910291ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.78375
+exit 0

@@ -1,0 +1,2 @@
+3b before: bravo turn lookups for U0SHARED1: ["directory: account birch@[@Aegion_DOMAIN] (BravoBirch), 0 device serial(s) assigned"]
+3b after B/directory.json became a link to A/directory.json, same Slack user id in both: ["directory: account ash@[@Aegion_DOMAIN] (AcmeAsh), 1 device serial(s) assigned","Jamf: no computer record for serial ACMESER001","Fleet: no host for serial ACMESER001"]

@@ -1,0 +1,39 @@
+$ node --test scripts/eval/judged/exam-wall.test.js scripts/eval/judged/git-wall.test.js
+(at fffbb136 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✔ the case folder joins the deny list in its given and resolved forms, after the pinned rules (151.894333ms)
+✔ caseFolders gives the folders to deny, and refuses a folder that holds the repository (1.134791ms)
+✔ the dry run still exits 4 and its command preview lists the case folder rule, through main and the real CLI (199.882834ms)
+✔ every system-under-test turn of a run denies the case folder, the follow-up included (1872.809625ms)
+✔ a case file in a folder that holds the repository is refused (exit 1) before anything is read or started (0.780792ms)
+✔ the stream gives one record per tool call: Read, Grep, Glob, Agent, a subagent call, a refused read, a long pattern (0.268625ms)
+✔ outsideReads names each path read outside the repository, in its given or its real form (1.2395ms)
+✔ code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not (0.711042ms)
+✔ caseVerdict: reads inside the repository leave the verdict; a read outside makes it INCONCLUSIVE and names the path (0.129042ms)
+✔ the Fix card word count: per case by the desk's counter, null with no card, and min, median and max in the summary (0.742667ms)
+✔ a run records the tool calls, the outside reads and the card words in results.json and report.md (3759.961458ms)
+✔ report.md lists each case's Fix card word count in its Cases table, and "none" for an answer with no card (0.158625ms)
+✔ the deny rules name .git itself and everything under it (27.932666ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (106.326709ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.360041ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (6.646625ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (3.541166ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (5.039375ms)
+✔ breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved (14.672ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (404.5535ms)
+✔ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (18.000291ms)
+✔ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (7.702ms)
+✔ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (3.400791ms)
+✔ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (8.397958ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.891ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (55.205917ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (59.234708ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (41.986417ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6035.7035
+exit 0

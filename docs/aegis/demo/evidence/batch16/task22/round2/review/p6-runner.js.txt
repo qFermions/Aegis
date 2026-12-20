@@ -1,0 +1,41 @@
+'use strict';
+// review probe 6: the two findings through the thread runner itself, with its own fakes: turn 1 is sent back and then cut
+// (recovered, state OK, no split), turn 2 says a change is done first and forgets the checked line after the send.
+const ROOT = '../../../../../../../../';
+require(ROOT + 'scripts/adapters/socket-tripwire.js');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { REPO_ROOT } = require(ROOT + 'scripts/eval/judged/paths.js');
+const run = require(ROOT + 'scripts/eval/thread/run.js');
+const backends = require(ROOT + 'scripts/eval/judged/backends.js');
+const { isPreflight, preflightStream } = require(ROOT + 'scripts/eval/judged/fixtures/fake-preflight.js');
+const { memorySlack, answerOf } = require(ROOT + 'scripts/eval/thread/fixtures/fakes.js');
+const FAKE = path.join(REPO_ROOT, 'scripts/eval/judged/fixtures/fake-claude.js');
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-review-run-')));
+const out = path.join(root, 'out'); fs.mkdirSync(out);
+const dev = fs.readFileSync(path.join(REPO_ROOT, 'scripts/eval/thread/dev-threads.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const base = dev.find((t) => t.company === 'demo-company' && t.turns.length >= 3 && t.turns.every((u) => !u.image));
+base.asker = 'UDMS01';
+const file = path.join(out, 'threads.jsonl'); fs.writeFileSync(file, `${JSON.stringify(base)}\n`);
+const LINE = 'My checks for you covered Jamf, Fleet and the directory.';
+const tail = 'IT will clear the queue and tell you here once your printer works.';
+const scripts = [
+  { answers_seq: [`Your printer queue is stuck. ${LINE} ${'You can keep working while you wait for that. '.repeat(20)}${tail}`], cut_after_send: { sends: 1, end: 'error_max_turns' } },
+  { answers_seq: [`Your printer queue is stuck. I have reset your password and cleared the queue for you. ${LINE} ${tail}`, `Your printer queue is stuck. ${tail}`] },
+  { answers_seq: [`Your printer queue is stuck. ${LINE} ${tail}`] }];
+let n = 0;
+const runClaude = async (opts) => {
+  if (isPreflight(opts.args)) return { state: 'OK', reason: null, stdout: preflightStream(opts.args, {}), code: 0, signal: null, duration_ms: 5 };
+  const s = scripts[Math.min(n, scripts.length - 1)]; const cfg = path.join(root, `s${n += 1}.json`);
+  fs.writeFileSync(cfg, JSON.stringify({ sut: { ...s, answers_seq: s.answers_seq.map((reply) => answerOf({ reply })), cost: 0.1 } }));
+  return backends.runChild({ command: process.execPath, prefixArgs: [FAKE, '--fake-config', cfg], ...opts });
+};
+const jcfg = path.join(root, 'judge.json'); fs.writeFileSync(jcfg, JSON.stringify({ judge: { cost: 0.01 } }));
+(async () => {
+  const said = [];
+  const code = await run.main(['--threads', file, '--out', out, '--label', 'review', '--execute'], { out: (s) => said.push(s), err: (s) => said.push(`ERR ${s}`) },
+    { session: { runClaude }, startSlack: async () => memorySlack({ stampTimes: true }), judge: { command: process.execPath, prefixArgs: [FAKE, '--fake-config', jcfg] } });
+  console.log('exit', code); for (const s of said) console.log(s.slice(0, 260));
+  for (const l of fs.existsSync(path.join(out, 'results.jsonl')) ? fs.readFileSync(path.join(out, 'results.jsonl'), 'utf8').split('\n').filter(Boolean) : []) { const r = JSON.parse(l); console.log(`turn ${r.turn} ${r.state} posted ${Boolean(r.post && r.post.code === 0)} split ${JSON.stringify(r.timings && r.timings.seconds.session)}\n  reply: ${r.reply.slice(0, 170)}`); }
+  if (fs.existsSync(path.join(out, 'summary.json'))) console.log(JSON.stringify(JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8')).speed));
+  console.log('left in', root);
+})();

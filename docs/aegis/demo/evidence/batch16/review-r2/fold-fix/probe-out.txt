@@ -1,0 +1,3 @@
+the file system keeps them apart: true true
+after the wall merge: rules naming the twin worktree 0; outsideReads flags a read in the twin: false
+before it (293eb306): rules naming the twin worktree 2; outsideReads flags a read in the twin: true

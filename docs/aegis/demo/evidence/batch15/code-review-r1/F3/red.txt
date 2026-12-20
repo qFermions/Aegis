@@ -1,0 +1,32 @@
+$ TMPDIR=/private/tmp node --test --test-name-pattern=still running apps/slack/src/review.test.js
+at 6be2a128 on wip/b15-cr1, 2026-12-14T00:13:09Z
+
+✖ clear refuses the lock of a post still running, and still clears one left by a run that is gone (4.987625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.349375
+
+✖ failing tests:
+
+test at apps/slack/src/review.test.js:240:1
+✖ clear refuses the lock of a post still running, and still clears one left by a run that is gone (4.987625ms)
+  AssertionError [ERR_ASSERTION]: the reply reached the thread once
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/review.test.js:255:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

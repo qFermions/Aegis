@@ -1,0 +1,8 @@
+The checked line made from the lookup log of each of the 78 turns of thread run 1, held to replyChecks and claims.js unchanged: turns, words, line.
+
+78 turns, 0 lines with a problem
+30 | 25 | I found your account in the directory and your device in Fleet. I could not find your device in Jamf, which is for Apple devices.
+18 | 14 | I found your account in the directory and your device in Jamf and Fleet.
+15 | 36 | I found your account in the directory, 1 of your 2 devices in Jamf and your 2 devices in Fleet. I could not find 1 of your 2 devices in Jamf, which is for Apple devices.
+9 | 17 | I could not find you on the staff list, so I could not check Jamf or Fleet.
+6 | 22 | I found your account in the directory, but it lists no device for you, so I could not check Jamf or Fleet.

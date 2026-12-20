@@ -1,0 +1,46 @@
+$ TMPDIR=<tmp> node --test apps/slack/src/claims.test.js (at 0825ebd5 plus this commit's claims.js)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (10.137375ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.212792ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.117458ms)
+✔ a lookup that found nothing backs no claim (0.069167ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.416959ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.101041ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.1245ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.081125ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.10975ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.144708ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (21.910584ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.193417
+exit 0
+
+=== what C6 newly fails on recorded model answers (the same 149 files and scratch delta.js as C2-C5-corpus.txt; old: b39eceb2's claims.js)
+lines 7908; reasons added (+) 4, removed (-) 1
++ demo/t2-update-loop-1.txt: "I restart, the message comes back, and now the VPN app says my device is not compliant."
++ demo/t2-update-loop-2.txt: "The VPN app still says not compliant."
++ demo/t2-update-loop-2.txt: "Done when: Jamf's check-in is after the push; the VPN shows compliant."
+- demo/t2-update-loop-2.txt: "Done when: Jamf's check-in is after the push; the VPN shows compliant."
++ demo/t2-update-loop-2.txt: "Jira note: The VPN reports the Mac as non-compliant after a macOS update."
+
+Read: the first two are the asker's own words, quoted in the demo file's asker section (not part of a draft). The
+Done when line only names one more kind (compliant). The Jira note relays the VPN's report; with that draft's log (a
+Jamf and a Fleet read that found the Mac) it is backed, so the demo draft gains no problem.
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log, as parsed from its file (found
+taken as true for an ok entry unless its summary says nothing was found): problems per draft at 4b741196 (c1), at
+b39eceb2 (fix, C2 to C5) and with this commit (c6)
+t1-label-printer-1.txt c1=0 fix=0 c6=0
+t2-update-loop-1.txt c1=0 fix=0 c6=0
+t2-update-loop-2.txt c1=0 fix=0 c6=0
+t3-guest-wifi-1.txt c1=3 fix=3 c6=3
+t4-shared-folder-1.txt c1=0 fix=0 c6=0
+t5-wired-desks-1.txt c1=0 fix=0 c6=0
+t6-code-read-out-1.txt c1=3 fix=3 c6=3
+t7-month-end-test-1.txt c1=0 fix=0 c6=0
+No demo draft gains or loses a claim problem from the C2 to C6 fixes.

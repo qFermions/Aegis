@@ -1,5 +1,41 @@
 # Aegis project state
 
+## Now (2026-12-19; batches 13 to 16 as stacked draft pull requests; every model and thread number simulated)
+
+Aegis advises; humans execute (`PRODUCT_CONTRACT.md`). `main` is at `16bc70f6` (batch 12d, PR #21, merged 2026-11-19); nothing from batches 13 to 16 is merged.
+
+| Batch | Branch and pull request | Head | Battery on this Mac | CI |
+|---|---|---|---|---|
+| 13, answer shape and honest checkers | `feat/batch13-answer-shape`, #22 to `main` | `f9b4096b` | 2721 tests, 41 fail | green, ubuntu and windows |
+| 14, worker cards, retrieval, rules register | `feat/batch14-team-and-retrieval`, #23 to batch 13 | `d42c38ea` | 2766 tests, 41 fail | green, ubuntu and windows |
+| 15, Slack front door | `feat/batch15-slack-front-door`, #24 to batch 14 | `ec237a07` | 2879 tests, 41 fail | green, ubuntu and windows |
+| 16, Slack help threads | `feat/batch16-thread-ready`, #25 to batch 15 | the commit that writes this row or a later one (see #25) | 41 fail, the count in #25 | green at `9a94137f`, ubuntu and windows; later heads on #25 |
+
+The 41 failures are the same names at every head and in batch 12's baseline (`docs/aegis/demo/evidence/batch12/baseline/failing-names.txt`): each needs PowerShell 7, which this Mac lacks (38 say "PowerShell is required", 3 fail in `runPowerShell` with no path). CI installs PowerShell and runs them.
+
+**Verified now** (deterministic tests, a fake Slack on 127.0.0.1, fake directory, Jamf and Fleet adapters; capability-map rows in brackets):
+- The shape check sends a faulty answer back to its session at most twice and names a fault still there (137); the checkers count claims against the tool server's audit (138).
+- Development-plane worker cards with pinned models; the breaker's Bash runs only `node --test` (141); the rules register (143); the wording replay test (144).
+- The Slack front door in simulation: every reply and IT note is a draft in a local outbox until a person approves it; the auto-post switch is off and refuses to turn on without a charter line in `config/charter.json` naming one test workspace (145, 153); read-only lookups run before the answer; guides and attachments stay with their customer; the Google stack through the same path with scripted sessions (146).
+- The reply contract, checks (a) to (g), on every draft (147); 30 invented threads and the thread runner (148); the demo company and the review page, used through the Mac launcher file with a real session: question, draft, approval, post to the fake Slack (151, partial: the `.cmd` file was never double-clicked on Windows).
+- Seven breaker rounds and a fresh review on the front door: no draft left the outbox without approval while auto-post was off, and auto-post never turned on without the charter line; every other break was fixed with a red test first or is an owner decision (154, partial).
+
+**Measured, all simulated:**
+- Batch 13's two judged dev runs over 82 cases: 19 and 15 PASS against batch 12d's 8; must items met 77.1 and 76.2 percent against 69.6; the networking lane gained nothing (140).
+- Batch 16's thread runs, 30 invented threads, 78 turns each: in the first, 10 replies pass checks (a) to (g); after two fix rounds, 78 in both final runs (52 and 53 at the first answer, the rest after a send-back). Must items met: 125, then 168 and 176 of 264. No thread passes everything (149). From the message to the first draft: median 58 seconds, 90th percentile 83.
+
+**Not finished, waiting on the reset of the owner's weekly limit (2026-12-22, 11:00 Pacific):** batch 16's adapters-off run (150); batch 14's retrieval run 1 part 2 and run 2, so no candidate is chosen (142), and its two dev runs.
+
+**Never done by this repository:** any connection to a real Slack workspace (no token, no install; `docs/aegis/slack/owner-setup.md` lists the owner's 15 steps), any write to a tenant, any message to a person.
+
+**Open risks:** the guide search cuts an excerpt before the line that answers, so replies miss the company's own rules and seldom name its guide (batch 16 report, decisions 41 and 31); the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
+
+**Map and decisions:** `docs/aegis/capability-map.md`, 154 rows: 88 verified now, 21 partial, 45 implemented but unverified, none missing. Open owner decisions: each batch report's list, combined in `docs/aegis/demo/evidence/batch16/report.md`. Live task claims: `node scripts/dev/claim.js list`.
+
+The sections below are history, each as its batch left it; "Partial", "Missing", "Open risks", "Current work" and "Roadmap skeleton" date from batches 1 to 12d and are superseded by this section and the capability map.
+
+## History (batch 1 to batch 12d)
+
 > Dev-facing state file, rewritten by batch 1 on 2026-10-27 to match the repo as it is, and
 > updated by batch G2 and batch G3 on 2026-10-28 (sections "Changed by batch G2" and "Changed by
 > batch G3") and by the batch G3 close-out on 2026-10-30 ("Changed by the batch G3 close-out"), and by

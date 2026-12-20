@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern=breaker r1 C apps/slack/src/contract.test.js
+(at 9cfc0393 on wip/b16-br1-claims; source files changed since that commit: 1)
+✔ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (36.728459ms)
+✔ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (2.313166ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.050584
+exit 0

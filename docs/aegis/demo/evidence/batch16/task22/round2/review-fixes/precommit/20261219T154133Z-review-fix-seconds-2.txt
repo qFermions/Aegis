@@ -1,0 +1,8 @@
+staged for commit "review-fix-seconds-2" on wip/b16-boss at parent d04de6b3:
+M	apps/slack/src/send-back.js
+M	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

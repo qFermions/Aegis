@@ -1,0 +1,24 @@
+Hypothesis, written before the first edit (branch wip/b16-r3-names at 72046388). Not rewritten afterward.
+
+What I expect each fix to be:
+- All three go in one place: named() in apps/slack/src/outbox.js, which who() (review approve, reject, edit, clear and
+  the outbox methods), the review page's nameOf (page.js) and the charter's decided_by (charter.js) already call. No
+  check needs to move into page.js, review.js or charter.js.
+- N1: the letter-or-digit test excludes modifier letters as well as default-ignorables: /(?![\p{DI}\p{Lm}])[\p{L}\p{N}]/u.
+  A name with an okina before Latin letters, or a katakana name with U+30FC, still has a letter that is neither, so it passes.
+- N2: the outbox's three labels (aegis, auto-post (owner charter), a person (review post)) become one frozen list in
+  outbox.js that add() and markPosted() write from; markPostUnclear() takes only a label from it (app.js and review.js
+  pass the literal, and I may not edit app.js, so this is what keeps the list from drifting). named() refuses a name
+  equal to a label after default-ignorables are removed, NFKC, trim and case fold.
+- N3: named() refuses a name holding a Cc character, U+2028, U+2029, U+202A to U+202E or U+2066 to U+2069. ZWJ and
+  ZWNJ (format characters, not in that list) still pass.
+- The refusal message of who() says which rule the name broke; the page's and the charter's messages stay as they are
+  (I may not change charter.js unless a check must move there).
+
+What "verified" means:
+- Per finding: the new tests saved failing at the commit before the fix (red), and passing at the fix commit (green).
+- For each new test, one wrong implementation applied to the code by hand, the run saved showing that test fails, the
+  file restored to the committed bytes (sha256 before and after equal).
+- The breaker's p2 and p5 probes, rerun against this worktree's code, show every N1, N2 and N3 name refused at every
+  entry point, the honest names approved, nothing forged in review show.
+- The suites the brief names pass at the end as at the baseline (623 unit tests, 29 e2e checks at 72046388), plus the new tests.

@@ -1,0 +1,18 @@
+$ node --test scripts/eval/judged/paths.test.js
+(at 105fa08a on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✔ a case file inside the repository is refused, by its given path and by a relative path (0.664458ms)
+✔ a symlink outside the repository that points into it is refused (1.74575ms)
+✔ a copy outside the repository is accepted; a missing file is refused (1.898958ms)
+✔ results: outside allowed, ignored allowed, not-ignored refused, ignored-but-tracked refused, the root refused (96.152ms)
+✔ results: a symlink outside the repository that points into a tracked folder is refused (36.484667ms)
+✔ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (0.157959ms)
+✔ the default results directory is under .aegis-state/evals and is ignored in this repository (27.100833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.812625
+exit 0

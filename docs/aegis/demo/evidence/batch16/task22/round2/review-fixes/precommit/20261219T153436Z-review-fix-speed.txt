@@ -1,0 +1,7 @@
+staged for commit "review-fix-speed" on wip/b16-boss at parent c8c7e7bc:
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,30 @@
+// p5: (5.1) B's directory file replaced after load by a FIFO: does the lookup refuse it, or block before its identity
+// check? Run in a child with a 4 s limit so the probe cannot hang. (5.2) B's attachment folder replaced by a link to A's:
+// under node's matcher, which spellings of A's live turn image does B's session's rule list leave readable?
+const fs = require('fs'); const path = require('path'); const cp = require('child_process');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const S = fs.realpathSync(__dirname);
+if (process.argv[2] === 'fifo-child') {
+  const { makeDirectory } = require(W + '/apps/slack/src/identity.js');
+  const c = JSON.parse(process.argv[3]);
+  try { makeDirectory(c).lookup('U0ACME01'); console.log('returned'); } catch (e) { console.log('threw: ' + e.message.split(S).join('<S>')); }
+  return;
+}
+const FX = fs.mkdtempSync(path.join(S, 'fx5-'));
+{ // 5.1
+  const f = path.join(FX, 'bravo-directory.json'); fs.writeFileSync(f, '{}');
+  const id = (() => { const s = fs.statSync(f, { bigint: true }); return `${s.dev}:${s.ino}`; })();
+  fs.rmSync(f); cp.execFileSync('mkfifo', [f]);
+  const c = { id: 'bravo', directory: { kind: 'fake', file: f }, directoryId: id };
+  const r = cp.spawnSync(process.execPath, [__filename, 'fifo-child', JSON.stringify(c)], { timeout: 4000 });
+  console.log(`5.1 B directory replaced by a FIFO after load: ${r.error && r.error.code === 'ETIMEDOUT' ? 'the lookup BLOCKED (no refusal, child killed after 4 s)' : String(r.stdout).trim()}`);
+}
+{ // 5.2
+  const { readDenyRules } = require(W + '/scripts/eval/judged/backends.js');
+  const root = path.join(FX, 'attach'); fs.mkdirSync(path.join(root, 'acme/turn-Ab12Cd'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'acme/turn-Ab12Cd/1-screen.png'), 'x'); fs.symlinkSync(path.join(root, 'acme'), path.join(root, 'bravo'));
+  // B's session: others = A's attachment folder (session.js line 169), as caseDirs
+  const rules = readDenyRules(path.join(FX, 'state'), [path.join(root, 'acme')], path.join(FX, 'repo'), [], path.join(FX, 'novols'));
+  const denied = (p) => rules.some((r) => path.posix.matchesGlob(`//${p.replace(/^\/+/, '')}`, r.slice('Read('.length, -1)));
+  for (const p of [path.join(root, 'acme/turn-Ab12Cd/1-screen.png'), path.join(root, 'bravo/turn-Ab12Cd/1-screen.png')]) console.log(`5.2 ${denied(p) ? 'denied ' : 'READABLE'} ${p.split(FX).join('<fx>')}`);
+}

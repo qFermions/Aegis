@@ -1,0 +1,19 @@
+staged for commit "C3-lines" on wip/b16-br1-claims at parent e4403832:
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C3-green-3.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C3-lines-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/C5-wrong.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/all-corpus.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/breaker-probe-after.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/breaker-probe-before.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-demo.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-e2e.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-register.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-slack.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/final-thread.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/probe.js
+A	docs/aegis/demo/evidence/batch16/breaker-r1/claims/register-after-C3-lines.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

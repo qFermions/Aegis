@@ -1,0 +1,10 @@
+staged for commit "softwrap-list-wrong" on wip/b16-r4-outbox at parent 64066c9f:
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-F-list-no-cut-again.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-F-list-raw-again.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-60-columns.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-code-points.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r4/outbox-fix/softwrap/wrong-list-cut-before-visible.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

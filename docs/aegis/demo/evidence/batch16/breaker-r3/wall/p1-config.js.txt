@@ -1,0 +1,79 @@
+// probe 1 (target b): loadConfig and the guide search given one folder or file under a second spelling the Mac gives it
+// (firmlink /System/Volumes/Data, the /.nofollow and /.resolve prefixes, /.vol/<dev>/<ino>). Invented customers in scratch.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { guidesFor } = require(W + '/apps/slack/src/guides.js');
+const ROOT = fs.mkdtempSync('<tmp>');
+const mask = (s) => String(s).split(ROOT).join('<fx>');
+const FIRM = (p) => '/System/Volumes/Data' + p;
+const NOF = (p) => '/.nofollow' + p;
+const VOL = (p) => { const s = fs.statSync(p); return `/.vol/${s.dev}/${s.ino}`; };
+const RES = (p) => '/.resolve/1' + p;
+let n = 0;
+function fresh() {
+  const d = path.join(ROOT, `case${++n}`);
+  for (const sub of ['a/guides', 'b/guides', 'state']) fs.mkdirSync(path.join(d, sub), { recursive: true });
+  fs.writeFileSync(path.join(d, 'a/guides/vpn.md'), '# VPN\nAcme-only page: invented-acme-secret vpn steps\n');
+  fs.writeFileSync(path.join(d, 'a/dir.json'), '{}'); fs.writeFileSync(path.join(d, 'b/dir.json'), '{}');
+  return d;
+}
+const cust = (id, team, ch, it, guidesDir, dirFile) => ({ id, teamId: team, helpChannels: [ch], itChannel: it, guidesDir, directory: { kind: 'fake', file: dirFile }, devices: { jamf: null, fleet: null } });
+function tryLoad(label, d, customers, stateDir = path.join(d, 'state')) {
+  const file = path.join(d, 'config.json');
+  fs.writeFileSync(file, JSON.stringify({ stateDir, customers }));
+  try { const c = loadConfig(file); console.log(`${label}: LOADED`); return c; } catch (e) { console.log(`${label}: refused: ${mask(e.message)}`); return null; }
+}
+const hits = (c, id) => { const cu = c.customers.find((x) => x.id === id); return guidesFor(cu).find(['vpn', 'invented'], { max: 5 }).map((g) => `${g.path}: ${g.excerpt}`); };
+
+// 1-4: B's guides folder is A's under another spelling
+for (const [label, f] of [['1 firmlink', FIRM], ['2 /.nofollow', NOF], ['3 /.vol', VOL], ['4 /.resolve/1', RES]]) {
+  const d = fresh();
+  const c = tryLoad(`attempt ${label}: B guidesDir = A guidesDir spelled ${label}`, d, [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d, 'a/guides'), path.join(d, 'a/dir.json')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', f(path.join(d, 'a/guides')), path.join(d, 'b/dir.json'))]);
+  if (c) console.log(`   B's guide search: ${JSON.stringify(hits(c, 'bravo'))}`);
+}
+// 5: company B's guides/ a symbolic link to A's guides under the firmlink spelling
+{
+  const d = path.join(ROOT, 'case-co'); 
+  const mk = (name, id, team, ch, it) => { const at = path.join(d, name); fs.mkdirSync(at, { recursive: true });
+    fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id} setup`, note: '' }));
+    fs.writeFileSync(path.join(at, 'directory.json'), '{}'); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} })); return at; };
+  const A = mk('acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT'); fs.mkdirSync(path.join(A, 'guides'));
+  fs.writeFileSync(path.join(A, 'guides/vpn.md'), '# VPN\nAcme-only page: invented-acme-secret vpn steps\n');
+  const B = mk('bravo', 'bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT');
+  fs.symlinkSync(FIRM(path.join(A, 'guides')), path.join(B, 'guides'));
+  fs.mkdirSync(path.join(d, 'state'));
+  const file = path.join(d, 'config.json'); fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(d, 'state'), customers: [{ company: A }, { company: B }] }));
+  try { const c = loadConfig(file); console.log('attempt 5 company B guides/ -> link to A guides by firmlink spelling: LOADED'); console.log(`   B's guide search: ${JSON.stringify(hits(c, 'bravo'))}`); } catch (e) { console.log(`attempt 5: refused: ${mask(e.message)}`); }
+}
+// 6: B's guides folder is the state folder under the firmlink spelling; a live turn's typed.txt of customer A sits there
+{
+  const d = fresh();
+  fs.mkdirSync(path.join(d, 'state/turns/0011223344556677'), { recursive: true });
+  fs.writeFileSync(path.join(d, 'state/turns/0011223344556677/typed.txt'), 'acme asker typed: my vpn invented-acme-typed\n');
+  const c = tryLoad('attempt 6: B guidesDir = stateDir spelled by firmlink', d, [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d, 'a/guides'), path.join(d, 'a/dir.json')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', FIRM(path.join(d, 'state')), path.join(d, 'b/dir.json'))]);
+  if (c) console.log(`   B's guide search: ${JSON.stringify(hits(c, 'bravo'))}`);
+}
+// 7: A's directory file named people.txt in folder P; B's guides folder is P spelled by firmlink
+{
+  const d = fresh();
+  fs.mkdirSync(path.join(d, 'p'));
+  fs.writeFileSync(path.join(d, 'p/people.txt'), '{"U0ACME1":{"account":"invented.person@[@Aegion_DOMAIN]","display":"Invented","deviceSerials":["INV0001"]}}\n');
+  const c = tryLoad('attempt 7: A directory file p/people.txt; B guidesDir = p spelled by firmlink', d, [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d, 'a/guides'), path.join(d, 'p/people.txt')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', FIRM(path.join(d, 'p')), path.join(d, 'b/dir.json'))]);
+  if (c) console.log(`   B's guide search for 'invented': ${JSON.stringify(guidesFor(c.customers[1]).find(['invented'], { max: 5 }))}`.split(ROOT).join('<fx>'));
+  // control: the same with B's guidesDir spelled plainly
+  const d2 = fresh(); fs.mkdirSync(path.join(d2, 'p')); fs.writeFileSync(path.join(d2, 'p/people.txt'), '{}');
+  tryLoad('attempt 7 control: same, B guidesDir plain', d2, [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d2, 'a/guides'), path.join(d2, 'p/people.txt')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', path.join(d2, 'p'), path.join(d2, 'b/dir.json'))]);
+}
+// 8: one directory file under the firmlink and /.nofollow spellings (the A2/A3 device-and-inode compare)
+for (const [label, f] of [['8a firmlink', FIRM], ['8b /.nofollow', NOF], ['8c /.vol', VOL]]) {
+  const d = fresh();
+  tryLoad(`attempt ${label}: B directory file = A's spelled ${label}`, d, [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d, 'a/guides'), path.join(d, 'a/dir.json')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', path.join(d, 'b/guides'), f(path.join(d, 'a/dir.json')))]);
+}
+// 9: the config file itself inside B's guides folder, B's guides spelled by firmlink (config file named .txt)
+{
+  const d = fresh();
+  const file = path.join(d, 'b/guides/config.txt');
+  fs.writeFileSync(file, JSON.stringify({ stateDir: path.join(d, 'state'), customers: [cust('acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT', path.join(d, 'a/guides'), path.join(d, 'a/dir.json')), cust('bravo', 'T0BRAVO', 'C0BRAVOHELP', 'C0BRAVOIT', FIRM(path.join(d, 'b/guides')), path.join(d, 'b/dir.json'))] }));
+  try { loadConfig(file); console.log('attempt 9: config file b/guides/config.txt, B guides by firmlink: LOADED'); } catch (e) { console.log(`attempt 9: refused: ${mask(e.message)}`); }
+}

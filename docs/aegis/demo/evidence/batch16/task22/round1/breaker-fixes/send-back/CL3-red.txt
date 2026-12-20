@@ -1,0 +1,28 @@
+CL3, red run at 6fef69d2 with these files changed, 2026-12-19T11:39:04Z:
+apps/slack/src/lookups.test.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL3" apps/slack/src/lookups.test.js
+✖ CL3: a serial the directory lists twice is one device, read once (3.490709ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+test at apps/slack/src/lookups.test.js:236:1
+✖ CL3: a serial the directory lists twice is one device, read once (3.490709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'FAKEA1WIN0002',
+  +   'FAKEA1WIN0002',
+  +   'fakea1win0002'
+    ]
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/lookups.test.js:244:10)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'FAKEA1WIN0002', 'FAKEA1WIN0002', 'fakea1win0002' ],
+    expected: [ 'FAKEA1WIN0002' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

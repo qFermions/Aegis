@@ -1,0 +1,122 @@
+{
+  "id": "20261219T161942508Z-3b9a47b1",
+  "customerId": "demo-company",
+  "threadKey": "T0DEMOMS01:C0DEMOMSHELP:1797697140.203000",
+  "channel": "C0DEMOMSHELP",
+  "threadTs": "1797697140.203000",
+  "messageTs": "1797697140.203000",
+  "askerReply": "Hi Birch, it's probably not your laptop. Our printers use Follow-Me printing. Your job waits in a queue and prints only when you tap your badge on the card reader at the printer. That's why the screen says Ready and nothing comes out. Restarting the printer and trying a second app were good checks.\n\nTry this now: when you print, pick \"Follow-Me\" from the Printer menu in the print window. Then go to the printer and tap your badge. Did you see \"Follow-Me\" in that menu, or a different printer name?\n\nMy checks for you covered Jamf, Fleet and the directory. I also read the company's printer guide. I haven't confirmed that your Mac has the Follow-Me queue set up. If it's missing, IT will first add it to your Mac and then print a test page with you.",
+  "itNote": "Lookups ran 2026-12-19T16:19:00.208Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\nObserved: Birch (directory ok, one serial DEMOMSMAC0002, a Mac) says the window printer on their floor shows Ready and prints nothing. They restarted it and tried two apps. Jamf: managed, last contact 2026-11-17 (a month ago). Fleet: last seen 2026-12-12, MDM on, disk encryption on. printers.md: jobs go to the \"Follow-Me\" queue and print on a badge tap.\n\nLikely cause: the job is held in Follow-Me waiting for a badge tap. Others: the Mac prints to a direct or old queue instead of Follow-Me; the Mac never got the Follow-Me queue because Jamf hasn't heard from it since 17 Nov. Not confirmed.\n\nSmallest check: Birch taps their badge at the printer. Then someone else prints to Follow-Me and taps their badge at the same printer. If theirs prints and Birch's doesn't, it's the Mac or its queue. If neither prints, it's the printer or print server.\n\nFix (a person runs it): IT admin, with the IT lead's yes, uses Jamf to scope the Follow-Me printer to DEMOMSMAC0002 only and fixes the stale check-in first. R1, one device, no interruption to others. Scope: one Mac. Rollback: remove the queue from the Mac in Jamf. Read-back: the Jamf inventory shows the Follow-Me queue and a recent check-in, and a test page prints after Birch taps their badge.\n\nPrevention: add the Follow-Me queue to the Mac enrollment configuration. Alert on Macs with no Jamf check-in for more than 14 days.",
+  "lookups": [
+    {
+      "kind": "directory",
+      "query": "UDMS02",
+      "ok": true,
+      "found": true,
+      "summary": "directory: account birch@[@Aegion_DOMAIN] (Birch), 1 device serial(s) assigned"
+    },
+    {
+      "kind": "jamf",
+      "query": "DEMOMSMAC0002",
+      "ok": true,
+      "found": true,
+      "summary": "Jamf: one computer record for serial DEMOMSMAC0002; last contact 2026-11-17T09:12:00Z; managed: yes"
+    },
+    {
+      "kind": "fleet",
+      "query": "DEMOMSMAC0002",
+      "ok": true,
+      "found": true,
+      "summary": "Fleet: host for serial DEMOMSMAC0002; status online; last seen 2026-12-12T15:20:00Z; MDM enrollment On (automatic); disk encryption on"
+    }
+  ],
+  "problems": [],
+  "deskAnswer": "Mode: Fix card\n\n## Fix\n**What's wrong:** The job is likely held in Follow-Me, waiting for a badge tap.\n\n**Do this:**\n1. Ask Birch to tap their badge at the printer's reader.\n2. If nothing is held, ask which printer name the Mac's print window shows.\n3. If \"Follow-Me\" is missing, check Jamf. The Mac last checked in on 17 Nov.\n4. Push the Follow-Me queue to this one Mac from Jamf (R1).\n\n**Done when:** A test page prints after Birch taps their badge.\n\n**Stop if:** Others' Follow-Me jobs fail too: printer or server, not laptop.\n\n**Tell the user now:** Print to \"Follow-Me\" and tap your badge at the printer.\n\n**Tell the user when done:** Your Mac has the Follow-Me queue and printing works.\n\n## Details\n- The company printer guide says jobs go to the \"Follow-Me\" queue and print when you tap your badge at either office's printer. A printer that shows Ready and prints nothing fits a job waiting for a badge. The job may also have gone to a queue the printer never releases.\n- Step 1: after the badge tap, look on the printer's screen for held jobs.\n- Stop if: when other people's jobs don't come out either, the fault is the printer or the print server, not this laptop.\n- The Mac is DEMOMSMAC0002. Jamf last heard from it on 2026-11-17, a month ago. Fleet last saw it on 2026-12-12. If Macs get the queue from Jamf, the stale check-in could mean it never arrived. That is not confirmed.\n- No runbook covers Mac print queues. Steps 3 and 4 are reasoning, not a known fix.\n\n```aegis-desk\nGate: none\nClass: R1 (scope the Follow-Me printer to DEMOMSMAC0002 in Jamf, after the badge-tap check)\nRead-back: Jamf inventory for DEMOMSMAC0002 lists the Follow-Me printer and a check-in after 2026-12-19\n```",
+  "checks": {
+    "a": [],
+    "b": [],
+    "c": [],
+    "d": [],
+    "e": [],
+    "other": [],
+    "f": []
+  },
+  "sendBack": {
+    "sends": 1,
+    "sent": [
+      [
+        "card-slot-over-budget"
+      ]
+    ],
+    "left": [],
+    "seconds": 15.07
+  },
+  "sessionSeconds": {
+    "start": 0.246,
+    "tools": 0.119,
+    "deciding": 2.277,
+    "writing": 22.263,
+    "sendBacks": 14.792,
+    "end": 2.461
+  },
+  "costUsd": 0.2690866,
+  "toolCalls": [
+    {
+      "tool": "Glob",
+      "pattern": "**/printers.md",
+      "subagent": false,
+      "error": false
+    },
+    {
+      "tool": "Grep",
+      "pattern": "aegis-desk",
+      "path": "docs/aegis/answer-format.md",
+      "subagent": false,
+      "error": false
+    }
+  ],
+  "laterCalls": [],
+  "status": "posted",
+  "history": [
+    {
+      "at": "2026-12-19T16:19:42.508Z",
+      "by": "aegis",
+      "kind": "outbox",
+      "action": "drafted"
+    },
+    {
+      "at": "2026-12-19T16:20:16.904Z",
+      "by": "simulated-reviewer",
+      "kind": "person",
+      "action": "approved"
+    },
+    {
+      "at": "2026-12-19T16:20:27.569Z",
+      "by": "a person (review post)",
+      "kind": "outbox",
+      "action": "posted",
+      "result": {
+        "auto": false,
+        "reply": {
+          "channel": "C0DEMOMSHELP",
+          "ts": "1900000000.000001"
+        },
+        "note": {
+          "channel": "C0DEMOMSIT",
+          "ts": "1900000000.000002"
+        }
+      }
+    }
+  ],
+  "timings": {
+    "receivedAt": "2026-12-19T16:19:00.204Z",
+    "lookupsRanAt": "2026-12-19T16:19:00.208Z",
+    "seconds": {
+      "messageToLookups": 0.006,
+      "lookupsToAnswer": 42.226,
+      "checks": 0.069,
+      "store": 0.004,
+      "total": 42.305
+    }
+  }
+}

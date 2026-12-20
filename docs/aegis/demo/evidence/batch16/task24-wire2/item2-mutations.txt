@@ -1,0 +1,16 @@
+Item 2 mutations: each line is one wrong implementation, then the named test file run.
+caught: the whole answer (less the reply) kept as the IT note (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (19.674792ms)
+caught: the rest of the answer dropped (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (17.465ms)
+caught: the it-note block left inside the rest (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (18.271417ms)
+caught: a missing it-note block passed over in silence (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (28.231083ms)
+caught: the rest of the answer not stored on the draft (ℹ fail 1)
+    ✖ failing tests:
+    ✖ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (14.511041ms)

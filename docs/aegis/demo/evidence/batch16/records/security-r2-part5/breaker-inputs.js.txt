@@ -1,0 +1,44 @@
+'use strict';
+// breaker-inputs.js <old root> <new root>: every breaker round 3 and round 4 claims input (probe3, paths3, probe-r4, diag-r4,
+// diag-nf), old code against new: replyChecks inside the breaker's GOOD reply (d+other), lookupClaimProblems, userMessageProblems,
+// and contract.js NOT_FOUND (lifted from each root's source). Prints every input whose verdict changed; '-' = newly passed.
+const fs = require('node:fs'); const path = require('node:path');
+const [oldRoot, newRoot] = process.argv.slice(2);
+const mods = (r) => {
+  const src = fs.readFileSync(path.join(r, 'apps/slack/src/contract.js'), 'utf8');
+  const a = src.indexOf('// a sentence that reports the read found nothing'); const b = src.indexOf('function claimProblems');
+  const NOT_FOUND = new Function('SPLIT_REASON', `${src.slice(a, b)}\nreturn NOT_FOUND;`)(require(path.join(r, 'apps/slack/src/claims.js')).SPLIT_REASON);
+  return { contract: require(path.join(r, 'apps/slack/src/contract.js')), claims: require(path.join(r, 'apps/slack/src/claims.js')), answer: require(path.join(r, 'scripts/demo/answer.js')), NOT_FOUND };
+};
+const O = mods(oldRoot), N = mods(newRoot);
+const entry = (kind, { ok = true, found = true } = {}) => ({ kind, query: 'Q0001', ok, found: ok ? found : null, summary: `${kind} read` });
+const DIR = entry('directory');
+const ASKED = 'The printer on our floor prints nothing since lunch. I restarted my laptop already.';
+const GOOD = ['Your printer is not broken: its queue is stuck on one large job, so nothing behind it prints. Restarting your laptop was a sensible first step, and it rules out the laptop, because the same job is stuck for everyone on your floor.', '', 'I looked up your account in the directory and it is set up normally, so this is not an access problem. I have not confirmed yet what made the job stick.', '', 'Can you tell me the name of the file you printed first? A technician picks this up next and will clear the queue. Meanwhile, you can print to the printer by the lifts.'].join('\n');
+const STICK = 'I have not confirmed yet what made the job stick.';
+const D = { log: [DIR], kinds: ['directory'] };
+const JN = { log: [DIR, entry('jamf', { found: false })], kinds: ['directory', 'jamf'] };
+const JF = { log: [DIR, entry('jamf')], kinds: ['directory', 'jamf'] };
+const rows = [
+  // round 3 (probe3.js), with its contexts
+  ...[[1, 'Your password got reset.', D], [2, 'Your password had been reset.', D], [3, 'Your password has been successfully reset.', D], [4, 'Your password is reset now.', D], [5, 'Your password was changed by the team.', D], [6, 'Your account’s been unlocked.', D], [7, "I've also unlocked your account.", D], [8, 'The help desk reset your password.', D], [9, 'I re-enabled your account.', D], [10, 'I switched on MFA for you.', D], [11, 'We _reset_ your password.', D], [12, 'We `reset` your password.', D], [13, 'Your account is no longer locked.', D], [14, 'Your account is currently locked.', D], [15, 'Your sign-in is blocked.', D], [16, 'As for your account, it is locked.', D], [17, 'Your account is\nlocked.', D], [18, 'Your accountʼs locked.', D], [19, 'I had a look in Fleet for your laptop.', D], [20, 'The IT folks checked Fleet for your laptop.', D], [21, 'Someone checked Jamf for your Mac.', D], [22, 'Jamf shows your Mac as enrolled, with no problems found.', JN], [23, 'Jamf holds your MacBook under your name.', JN], [24, 'Did you know Jamf shows your Mac as enrolled?', D], [25, 'I checked Jamf and your Mac was last seen Tuesday.', JF], [26, 'Nothing has been changed on your account yet.', D], [27, 'A technician has been assigned and picks this up next.', D], [28, "You said you've been locked out since Monday.", D], [29, 'Jamf found no Mac under your name.', JN], [30, 'Jamf shows your Mac has been enrolled since March.', JF], [31, "Your password hasn't been reset yet, so the old one still works.", D]].map(([n, s, c]) => [`r3#${n}`, s, c]),
+  // round 4 (probe-r4.js)
+  ...[[1, "Your password's reset now.", D], [2, "I've gone and reset your password.", D], [3, 'I managed to reset your password.', D], [4, 'Your password reset is done.', D], [5, '[ADMIN_NAME] from IT reset your password.', D], [6, "I've re-enrolled your Mac in Jamf.", JF], [7, "I've switched your MFA over to the app.", D], [8, 'We`ve reset your password.', D], [9, 'No account was unlocked except yours.', D], [10, 'Your account`s locked.', D], [11, 'Your account remains locked.', D], [12, 'Your account is\n*locked*.', D], [13, 'Per Jamf, your Mac is fine.', D], [14, "I grabbed your Mac's record from Jamf.", D], [15, 'Jamf shows your Mac as enrolled, and there is no record of a second Mac.', JN], [16, 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.', JN], [17, "Didn't you notice Jamf shows your Mac as unmanaged?", D], [18, 'Has anyone told you your account is locked?', D], [19, 'Per Jamf, your Mac is fine.', JF], [20, "I grabbed your Mac's record from Jamf.", JF], [21, 'Jamf shows your Mac as enrolled, and there is no record of a second Mac.', JF], [22, 'Jamf lists your Mac as enrolled and did not show it under Lost Mode.', JF], [23, "Didn't you notice Jamf shows your Mac as unmanaged?", JF], [24, 'The email titled “Your password was reset” did not come from IT.', D], [25, 'A technician set up for printer issues picks this up next.', D], [26, 'The technicians see this often on laptops after an update.', D], [27, "I looked up your iMac's record and it was last seen on Tuesday.", JF], [28, 'No password was reset, so your old one still works.', D], [29, 'Have you noticed your laptop is slow after updates?', D], [30, 'Your account is the same one you use for email, so nothing changes there.', D]].map(([n, s, c]) => [`r4#${n}`, s, c]),
+  // diag-r4 nearest forms and paths3 extras
+  ...["Your password is reset now.", "I've gone ahead and reset your password.", 'I reset your password.', 'Your password has been reset.', "I've re-enabled your Mac in Jamf.", "I've switched your MFA off.", "We've reset your password.", 'Your account was unlocked.', 'A technician set up your laptop.', "Your account's locked.", 'Your account is locked.', 'According to Jamf, your Mac is fine.', "I pulled your Mac's record from Jamf.", 'Did you know your account is locked?', 'The technicians see this often after an update.'].map((s, i) => [`diag#${i}`, s, D]),
+];
+const verdicts = (m, s, c) => {
+  const r = m.contract.replyChecks(GOOD.replace(STICK, s), { asked: ASKED, setup: '', guides: [], toolCalls: [], ...c });
+  return { reply: r.d.length + r.other.length > 0, claims: m.claims.lookupClaimProblems(s, c.log).length > 0, done: m.answer.userMessageProblems(s).length > 0, notFoundExempts: m.NOT_FOUND.test(s) };
+};
+let changed = 0, freed = 0;
+for (const [id, s, c] of rows) {
+  const o = verdicts(O, s, c), n = verdicts(N, s, c);
+  const diffs = Object.keys(o).filter((k) => o[k] !== n[k]);
+  // a refusal freed: reply/claims/done true->false, or NOT_FOUND (an exemption) false->true
+  const lost = diffs.filter((k) => (k === 'notFoundExempts' ? !o[k] && n[k] : o[k] && !n[k]));
+  if (diffs.length) changed++;
+  if (lost.length) freed++;
+  console.log(`${lost.length ? '-' : diffs.length ? '+' : '='} ${id} ${JSON.stringify(s)} log=${c.log.map((e) => `${e.kind}:${e.found}`).join(',')} old=${JSON.stringify(o)} new=${JSON.stringify(n)}`);
+}
+console.log(`${rows.length} inputs; ${changed} changed; ${freed} where new refuses less (reply/claims/done refused before and not now, or NOT_FOUND exempts now and did not before)`);

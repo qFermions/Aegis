@@ -15,6 +15,8 @@
 // the exact fault, at most MAX_SENDS times per prompt, the count kept in a state file only the hook writes; the stop after
 // that is allowed and the fault shown to the person. A launcher that owns the output names any fault still there in the
 // answer's first line (withFaultLine), whatever the hook did.
+// Batch 16, task 22: a Slack session's hook is also given the turn's folder (shapeHooks replyDir), and the reply contract's
+// faults (apps/slack/src/send-back.js) join the shape faults in the same send and the same count. No other caller has one.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -130,11 +132,14 @@ const HOW = Object.freeze({
 });
 
 // The text sent back to the session: the rule ids, the measured numbers against the limits, the slot names, what to do.
+// With a fault of the reply contract (reply: true, its words its own), the contract is named too and the end says how to repair.
 function sendBack(faults, send) {
+  const reply = faults.some((f) => f.reply);
   return [
-    `Aegis shape check, send ${send} of ${MAX_SENDS}: this answer breaks its own shape (docs/aegis/answer-format.md).`,
-    ...faults.map((f) => `- ${f.id}: ${f.detail}. ${HOW[f.id]}`),
+    `Aegis shape check, send ${send} of ${MAX_SENDS}: this answer breaks its own shape (docs/aegis/answer-format.md)${reply ? ' or the reply contract (docs/aegis/slack/reply-contract.md)' : ''}.`,
+    ...faults.map((f) => `- ${f.id}: ${f.detail}.${f.reply ? '' : ` ${HOW[f.id]}`}`),
     'Fix only these faults and keep the rest of the answer as it is. Reply with the whole corrected answer and nothing else, from its mode line to its closing aegis-desk block.',
+    ...(reply ? ['A sentence number counts from the first sentence of the reply. Reword or cut what is named above, never claim a lookup that did not run, and leave what is right as it is.'] : []),
   ].join('\n');
 }
 
@@ -145,26 +150,27 @@ function faultLine(faults, sends) {
 const withFaultLine = (answer, faults, sends) => (faults.length ? `${faultLine(faults, sends)}\n${answer}` : answer);
 
 // The Stop hook's decision. input: the hook's stdin (session_id, prompt_id, last_assistant_message); prev: the state the
-// hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session when the CLI gives
-// no prompt id; stop_hook_active only keeps an existing count, it never starts one or adds a send. Returns
-// { state, output }: output null lets the stop go ahead. A send uses
+// hook saved, or null. The count is per prompt (a chat's next message starts at zero), or per session for a ticket session,
+// which answers one message (batch 16, breaker SB3), and when the CLI gives no prompt id; stop_hook_active only keeps an
+// existing count, it never starts one or adds a send. Returns { state, output }: output null lets the stop go ahead. A send uses
 // hookSpecificOutput.additionalContext, which the hooks page gives for a hook that works as designed and guides the
 // session: it continues the turn under the same loop protections as decision "block", which the CLI instead reports to
-// the person as a hook problem. opts: shapeFaults' own ({ ticket }).
+// the person as a hook problem. opts: shapeFaults' own ({ ticket }), and replyFaults, the reply contract's faults in this
+// answer (a Slack session's only).
 const MAX_CHECKS_KEPT = 10;
 const MAX_LAST_CHARS = 256 * 1024;
 function stopDecision(input, prev, now = Date.now(), opts = {}) {
-  const key = typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
+  const key = !opts.ticket && typeof input.prompt_id === 'string' && input.prompt_id !== '' ? `prompt:${input.prompt_id}` : `session:${String(input.session_id || '')}`;
   // while the turn continues (stop_hook_active), a changed or missing prompt id never resets an existing count (the
   // breaker's F7); the first stop of a new message has it false, so a chat's next message still starts at zero
   const keep = prev && Number.isInteger(prev.sends) && Array.isArray(prev.faults) && (prev.key === key || input.stop_hook_active === true);
   const base = keep ? prev : { key, sends: 0, faults: [], first_stop_at: now };
-  const faults = shapeFaults(input.last_assistant_message, opts);
+  const faults = [...shapeFaults(input.last_assistant_message, opts), ...(opts.replyFaults || [])];
   // the last answer read, so a launcher whose session is cut after a send can still return it (code review 1, finding 6);
   // capped, as the state file holds it
   const answer = input.last_assistant_message;
   const last = typeof answer === 'string' && answer.length <= MAX_LAST_CHARS ? answer : null;
-  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT), last };
+  const state = { ...base, faults: [...base.faults, faults.map((f) => f.id)].slice(0, MAX_CHECKS_KEPT), last, last_stop_at: now };
   if (!faults.length) return { state, output: null };
   if (base.sends < MAX_SENDS) return { state: { ...state, sends: base.sends + 1 }, output: { hookSpecificOutput: { hookEventName: 'Stop', additionalContext: sendBack(faults, base.sends + 1) } } };
   return { state, output: { systemMessage: faultLine(faults, base.sends) } };
@@ -179,10 +185,11 @@ const MAX_INPUT_BYTES = 4 * 1024 * 1024;
 
 // The "hooks" value of a sealed session's inline --settings: one Stop hook in exec form (command plus args, no shell).
 // ticket: every answer of the session answers a ticket, which the hook is told by its last argument (code review 3,
-// finding 5).
+// finding 5). replyDir (batch 16, task 22): a Slack turn's own folder, whose reply the hook holds to the reply contract.
 const TICKET_FLAG = '--ticket';
-function shapeHooks(stateFile, { ticket = false } = {}) {
-  return { Stop: [{ hooks: [{ type: 'command', command: process.execPath, args: [HOOK_PATH, path.resolve(stateFile), ...(ticket ? [TICKET_FLAG] : [])], timeout: HOOK_TIMEOUT_S }] }] };
+const REPLY_FLAG = '--reply';
+function shapeHooks(stateFile, { ticket = false, replyDir = null } = {}) {
+  return { Stop: [{ hooks: [{ type: 'command', command: process.execPath, args: [HOOK_PATH, path.resolve(stateFile), ...(ticket ? [TICKET_FLAG] : []), ...(replyDir ? [REPLY_FLAG, path.resolve(replyDir)] : [])], timeout: HOOK_TIMEOUT_S }] }] };
 }
 
 // A state file for one session: in a new 0700 folder under the system temporary folder, outside the repository; the

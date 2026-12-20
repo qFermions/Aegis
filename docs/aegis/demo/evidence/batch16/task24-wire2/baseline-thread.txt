@@ -1,0 +1,27 @@
+$ node --test scripts/eval/thread/*.test.js
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (1.476375ms)
+✔ every kind is from the list and appears in at least 2 threads (0.236166ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.361708ms)
+✔ every turn wrapped as a dev case passes cases.js (1.068167ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (2.782ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (2.040625ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (0.628959ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.192042ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (0.834958ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.389417ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.261833ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.34625ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.412667ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (0.285042ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.149292ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.188583ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.180167ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.537959
+exit 0

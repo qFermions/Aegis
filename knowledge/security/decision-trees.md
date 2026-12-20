@@ -29,20 +29,27 @@ Raise one level for each of: admin rights involved, personal or payment data in 
 
 1. Is harm happening now (money moving, data leaving, encryption spreading, an attacker signed in)? Contain now with the lightest step that stops it; the decider is the one in `method.md`, "Contain first". Capture only what takes seconds first.
 2. Is the attacker likely to notice and speed up if you contain one piece (a careful intruder with several footholds)? Ask the security lead before you contain: they may want every foothold closed at once. Keep evidence collection going.
-3. Is it suspected with no sign of use? Take the light, reversible steps (end sessions, reset the password through a verified channel), preserve, and let security decide the rest.
+3. Is it suspected with no sign of use? Take the two light steps (reset the password, then end the sessions straight after; the new password is handed over later, through a verified channel), preserve, and let security decide the rest.
 4. Is it an exposure with no sign of use (a key in a repository)? Revoke or rotate now anyway: the copy is already out (rule c).
 
 ## 4. The identity revocation order
 
-For any account that someone else may be using, in Entra, Okta or Google:
+For any account that someone else may be using, in Entra, Okta or Google. The way in is closed before the sessions are ended: whoever holds the password signs straight back in between the two.
 
 1. **Capture** the sign-in and audit logs and the current list of methods, devices, rules and app grants (seconds to minutes; never longer than the decider allows).
-2. **End the sessions and tokens** at the identity provider (Entra revoke sessions, Okta clear sessions with tokens, Google sign the user out). When one provider signs the person in to others (Okta to Microsoft 365 or Google), end the sessions downstream too.
-3. **Reset the credential** and hand the new one over a verified channel (a call to a number already on file, in person).
+2. **Close the way in.** Reset the credential to one nobody holds yet; it is handed over later (step 5). Block or suspend the account instead if the person cannot be reached, if the attacker comes back, or if the security lead says so.
+3. **End the sessions and tokens** straight after, at the identity provider: a reset alone leaves some of them alive (SV-82, SV-83). When one provider signs the person in to others (Okta to Microsoft 365 or Google), end the sessions downstream too.
 4. **Remove what the attacker added:** sign-in methods and devices, mail rules and forwarding, app passwords, app grants, keys and tokens the account created.
-5. **Block or suspend** the account if the person cannot be reached, if the attacker comes back, or if the security lead says so.
-6. **Give access back with a new way in:** prove who the person is, issue a time-limited pass, the person registers a new method, the old method is removed.
-7. **Read who else and what left.**
+5. **Give access back with a new way in:** prove who the person is, hand the new credential over a verified channel (a call to a number already on file, in person), issue a time-limited pass, the person registers a new method, the old method is removed.
+6. **Read who else and what left.**
+
+What differs by platform:
+
+| Platform | Step 2, close the way in | Step 3, end the sessions and tokens |
+|---|---|---|
+| Entra | Reset the password (a synced account at its on-premises source), or block the sign-in, which Microsoft prefers while the account is investigated (SV-80) | Revoke sessions, after either one: an admin reset leaves some cookies and, from most consoles, app tokens alive (SV-83) |
+| Okta | Reset to a temporary password with **Sign out user** ticked, never by the emailed link while the mailbox may be read (SV-88). Or suspend, before any reset: Okta suspends only an Active user (SV-90) | The tick and the suspension each end the Okta sessions (SV-88, SV-91). The apps' tokens need Clear User Sessions, offered only for an Active user (SV-92) |
+| Google | Suspend, Google's own first step, which also resets the sign-in cookies and OAuth tokens (SV-86). Or reset the password | After a suspension, none. After a reset, reset the sign-in cookies (SV-85) |
 
 `/identity-compromise` carries the order and points to each gate.
 

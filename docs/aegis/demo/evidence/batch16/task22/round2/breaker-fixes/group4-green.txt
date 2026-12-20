@@ -1,0 +1,20 @@
+group4, green run at 03ddb087 with these files changed, 2026-12-19T14:53:47Z:
+apps/slack/src/send-back.js
+apps/slack/src/send-back.test.js
+apps/slack/src/session.js
+scripts/demo/shape-hook.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^HW|^SB|^OC" apps/slack/src/send-back.test.js
+✔ SB17: the app's start clears what a killed app left of its turns, never a running turn's folder or another file (121.857583ms)
+✔ SB7: a faulty answer is sent back although the app was busy when the session's output came in (1791.927833ms)
+✔ SB8, SB9: the hook waits for the finished answer in the stream, and takes a call with no result as one that did not run (7844.563417ms)
+✔ HW2, HW3, HW11: an answer in several blocks is found however they come, and one said twice at its last line (291.574125ms)
+✔ HW9: when the answer never reaches the stream, its shape is still checked, and a session cut then ends as a failed turn (15325.100459ms)
+✔ SB19: the hook finds its flags by name, whatever the order (236.445667ms)
+✔ SB5, SB6: a cut answer is held to the calls made before it, and a call that never ended is none (470.644375ms)
+✔ OC6: the review card of a cut answer names the check that never ran, and its draft holds no call that backs it (257.798209ms)
+✔ SB10: of the answers a session gave, the one with a reply and the fewest faults goes out, the later of two alike (1277.398209ms)
+✔ SB20: "did not find it there" is offered only when every read of the kind ran and found nothing (2.082958ms)
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0

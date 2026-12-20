@@ -1,0 +1,27 @@
+red: at the base, with the four cards and scripts/dev/test-runner-only.js absent: node --test scripts/dev/worker-agents.test.js
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (<repo>/scripts/dev/worker-agents.test.js:11:29)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '<repo>/scripts/dev/worker-agents.test.js'
+  ]
+}
+
+Node.js v24.21.0
+✖ scripts/dev/worker-agents.test.js (24.717417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27.325
+
+✖ failing tests:
+
+test at scripts/dev/worker-agents.test.js:1:1
+✖ scripts/dev/worker-agents.test.js (24.717417ms)
+  'test failed'
+exit 

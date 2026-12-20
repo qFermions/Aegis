@@ -1,0 +1,46 @@
+Final e2e at 313c8c52:
+$ TMPDIR=/private/tmp node apps/slack/e2e/e2e.js
+-- drafts, approval and posting --
+PASS auth.test reached the fake Slack once (the app started with a token, as main.js starts it)
+PASS zero chat.postMessage calls before any approval
+PASS the image was downloaded once from the fake Slack, with the bot token
+PASS four sessions: the first message, the image, the follow-up and customer B (none for the other person or the unknown team)
+PASS the image session was given the image as data
+PASS the follow-up session saw the thread so far, the other person's reply marked as theirs
+PASS customer B's session holds nothing of customer A's thread
+PASS the outbox holds three drafts for customer A and one for customer B, all waiting
+PASS each draft's lookups were keyed by the envelope's user (the asker, never the other person)
+PASS nothing for the unknown team: no draft, no thread record
+PASS the turn's image folder was removed after the turn
+PASS review.js approve exits 0 for the three drafts and posts nothing
+PASS review.js post refuses the unapproved image draft (exit 1) and reaches nothing
+PASS review.js post --fake-slack exits 0 for each approved draft
+PASS the fake Slack received exactly the approved texts: each reply in its thread, each IT note once
+PASS each IT note went only to its customer's IT channel, never to a help channel or a thread
+PASS nothing of customer A reached customer B's channels, and nothing of B reached A's
+PASS nothing was posted for the unknown team's message or the other person's reply
+PASS review.js sent no token to the fake Slack
+PASS the outbox: the three approved drafts posted, the image draft still a draft
+PASS contract (g): each of the six posts belongs to a draft a person approved before the call; none twice, no auto post
+-- a post whose answer is lost --
+PASS a post whose answer is lost reaches the fake Slack once; review.js exits 2 and holds the draft as post unclear
+-- the auto-post switch --
+PASS switch, refused: autoPost true with the committed charter (owner_allowed false) throws AutoPostRefused from createApp
+PASS switch, refused: no call reached the fake Slack and no receiver was started
+PASS switch, refused: main.js with the same config exits 1 before it opens any socket
+PASS switch, allowed: with a charter that allows it, the draft was auto-posted to the fake Slack: the reply in the thread, the IT note in the IT channel
+PASS switch, allowed: the draft is recorded as posted by the owner's charter
+-- what the fake Slack received, in order --
+POST /api/auth.test (with a token)
+GET /files/<id>/<name> (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000100.000100: Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA: IT note for the help thread 1800000100.000100 in <#C0E2EHELPA> (draft 
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000100.000100: Your printer is not broken: its queue is stuck on job 3.
+POST /api/chat.postMessage channel C0E2EITA: IT note for the help thread 1800000100.000100 in <#C0E2EHELPA> (draft 
+POST /api/chat.postMessage channel C0E2EHELPB thread 1800000200.000100: Your printer is not broken: its queue is stuck on job 4.
+POST /api/chat.postMessage channel C0E2EITB: IT note for the help thread 1800000200.000100 in <#C0E2EHELPB> (draft 
+POST /api/auth.test (with a token)
+POST /api/chat.postMessage channel C0E2EHELPA thread 1800000400.000100 (with a token): Your printer is not broken: its queue is stuck on job 1.
+POST /api/chat.postMessage channel C0E2EITA (with a token): IT note for the help thread 1800000400.000100 in <#C0E2EHELPA> (draft 
+27 checks, 27 passed, 0 failed
+exit 0

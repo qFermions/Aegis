@@ -1,0 +1,114 @@
+# Lines from batch 15's head 25039410 to the first pushed head 82ae6e30: git diff --numstat -z 25039410 82ae6e30, apps/slack/package-lock.json left out, grouped by path
+# tests: *.test.js and apps/slack/e2e/; code: the rest of apps/, scripts/, config/ and .github/; launchers: the two Start Aegis Slack files at the root; evidence: docs/aegis/demo/evidence/; docs: the rest
+
+code, JavaScript: 30 files, +2882 -191
+code, data and config (not JavaScript): 28 files, +378 -11
+tests: 26 files, +4929 -42
+docs: 9 files, +479 -204
+launchers: 2 files, +97 -0
+evidence: 1085 files, +85287 -2
+
+## code, JavaScript
+3	1	apps/slack/demo/replay.js
+38	9	apps/slack/src/app.js
+23	8	apps/slack/src/charter.js
+80	21	apps/slack/src/claims.js
+128	0	apps/slack/src/company.js
+85	7	apps/slack/src/config.js
+348	0	apps/slack/src/contract.js
+1	1	apps/slack/src/devices.js
+31	4	apps/slack/src/fakes.js
+31	7	apps/slack/src/guides.js
+23	4	apps/slack/src/identity.js
+111	0	apps/slack/src/launch.js
+38	1	apps/slack/src/lookups.js
+4	4	apps/slack/src/main.js
+114	29	apps/slack/src/outbox.js
+300	0	apps/slack/src/page.js
+3	2	apps/slack/src/post.js
+34	9	apps/slack/src/review.js
+59	35	apps/slack/src/session.js
+53	0	apps/slack/src/simulated.js
+60	6	scripts/demo/answer.js
+123	38	scripts/eval/judged/backends.js
+33	4	scripts/eval/judged/paths.js
+1	1	scripts/eval/retrieval/run.js
+90	0	scripts/eval/thread/fixtures/fakes.js
+43	0	scripts/eval/thread/fixtures/smoke.js
+657	0	scripts/eval/thread/run.js
+227	0	scripts/eval/thread/tools/make-images.js
+21	0	scripts/eval/thread/tools/mutate.js
+120	0	scripts/eval/thread/tools/report.js
+
+## code, data and config (not JavaScript)
+6	0	.github/workflows/ci.yml
+20	11	apps/slack/DESIGN.md
+10	0	config/demo-company/company.json
+22	0	config/demo-company/devices.json
+14	0	config/demo-company/directory.json
+11	0	config/demo-company/guides/meeting-rooms.md
+11	0	config/demo-company/guides/new-laptop.md
+15	0	config/demo-company/guides/printers.md
+11	0	config/demo-company/guides/shared-files.md
+13	0	config/demo-company/guides/signing-in.md
+14	0	config/demo-company/guides/vpn.md
+87	0	scripts/eval/thread/README.md
+10	0	scripts/eval/thread/companies/google-stack/company.json
+20	0	scripts/eval/thread/companies/google-stack/devices.json
+12	0	scripts/eval/thread/companies/google-stack/directory.json
+9	0	scripts/eval/thread/companies/google-stack/guides/chromebooks.md
+11	0	scripts/eval/thread/companies/google-stack/guides/new-starter.md
+11	0	scripts/eval/thread/companies/google-stack/guides/office-network.md
+11	0	scripts/eval/thread/companies/google-stack/guides/printing.md
+13	0	scripts/eval/thread/companies/google-stack/guides/shared-drives.md
+11	0	scripts/eval/thread/companies/google-stack/guides/two-step-verification.md
+30	0	scripts/eval/thread/dev-threads.jsonl
+1	0	scripts/eval/thread/images/chromebook-update-required.png.b64
+1	0	scripts/eval/thread/images/excel-macros-blocked.png.b64
+1	0	scripts/eval/thread/images/mac-virus-warning.png.b64
+1	0	scripts/eval/thread/images/nas-degraded.png.b64
+1	0	scripts/eval/thread/images/router-wan-status.png.b64
+1	0	scripts/eval/thread/images/server-service-status.png.b64
+
+## tests
+14	4	apps/slack/e2e/e2e.js
+2	2	apps/slack/e2e/fake-slack.js
+187	10	apps/slack/src/app.test.js
+205	4	apps/slack/src/charter.test.js
+57	0	apps/slack/src/claims.test.js
+131	0	apps/slack/src/company.test.js
+472	0	apps/slack/src/config.test.js
+656	0	apps/slack/src/contract.test.js
+22	0	apps/slack/src/guides.test.js
+430	0	apps/slack/src/launch.test.js
+29	1	apps/slack/src/lookups.test.js
+24	3	apps/slack/src/main.test.js
+308	1	apps/slack/src/outbox.test.js
+133	0	apps/slack/src/owner-setup.test.js
+23	1	apps/slack/src/post.test.js
+485	0	apps/slack/src/review.test.js
+281	2	apps/slack/src/session.test.js
+208	0	apps/slack/src/simulated.test.js
+38	2	scripts/eval/judged/backends.test.js
+47	3	scripts/eval/judged/exam-wall.test.js
+247	0	scripts/eval/judged/git-wall.test.js
+39	0	scripts/eval/judged/paths.test.js
+23	0	scripts/eval/retrieval/run.test.js
+457	0	scripts/eval/thread/run.test.js
+371	0	scripts/eval/thread/threads.test.js
+40	9	scripts/lint/rules-register.test.js
+
+## docs
+35	0	PROJECT_STATE.md
+37	1	checks.md
+18	0	docs/aegis/capability-map.md
+12	3	docs/aegis/rules-register.md
+74	0	docs/aegis/slack/charter-decision.md
+133	192	docs/aegis/slack/owner-setup.md
+116	0	docs/aegis/slack/reply-contract.md
+46	0	docs/explainers/batch16.md
+8	8	progress.md
+
+## launchers
+53	0	Start Aegis Slack.cmd
+44	0	Start Aegis Slack.command

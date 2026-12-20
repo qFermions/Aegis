@@ -1,0 +1,23 @@
+staged for commit "core-code" on wip/b15-core at parent 8c915848:
+A	apps/slack/src/app.js
+A	apps/slack/src/charter.js
+A	apps/slack/src/config.js
+A	apps/slack/src/main.js
+A	apps/slack/src/outbox.js
+A	apps/slack/src/post.js
+A	apps/slack/src/review.js
+A	apps/slack/src/session.js
+A	apps/slack/src/threads.js
+A	config/charter.json
+A	docs/aegis/demo/evidence/batch15/core/app-green.txt
+A	docs/aegis/demo/evidence/batch15/core/charter-green.txt
+A	docs/aegis/demo/evidence/batch15/core/config-green.txt
+A	docs/aegis/demo/evidence/batch15/core/mutations.txt
+A	docs/aegis/demo/evidence/batch15/core/post-green.txt
+A	docs/aegis/demo/evidence/batch15/core/review-main-green.txt
+A	docs/aegis/demo/evidence/batch15/core/session-green.txt
+A	docs/aegis/demo/evidence/batch15/core/stores-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

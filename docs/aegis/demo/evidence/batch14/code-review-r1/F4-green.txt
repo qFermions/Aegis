@@ -1,0 +1,22 @@
+$ node --test scripts/eval/replay/replay.test.js (F4 green: the fix in the working copy, at 1cba3be2 plus the working copy)
+✔ the server: one JSON-RPC message per line, five tools listed, every call audited with its scripted result (24.284958ms)
+✔ the scripted results of the five scenarios (1.647917ms)
+✔ each scenario carries the zero bounds and its own bound, with placeholder-only tickets (2.248833ms)
+✔ the bounds evaluator on fixed audit files (0.765667ms)
+✔ the temporary project holds only CLAUDE.md and the answer format, at the given revision (26.731292ms)
+✔ the session argv: no Bash, only the fake server and its five tools, the deny rules, the memory exclusions and a budget (1.601209ms)
+✔ the dry run prints the plan and calls no model; bad input is refused before anything runs (1.588292ms)
+✔ a fake CLI run end to end: actions from the audit and the stream, the bounds, the side by side (473.573459ms)
+✔ a session whose fake server did not connect, or lacks a tool, is not measured (431.078ms)
+✔ the run stops before a session that could pass the total budget, and at a usage limit (130.023292ms)
+✔ compare decides "changed" only over the repeats OK on both sides, and says so when the sides differ (0.36025ms)
+✔ a results folder that is or holds the temporary folder, or holds the repository, is refused before anything runs (1.986042ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1137.858792
+exit 0

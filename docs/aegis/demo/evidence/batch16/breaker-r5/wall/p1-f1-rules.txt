@@ -1,0 +1,61 @@
+node v24.21.0, platform darwin, os.tmpdir() <S>/tmp, rules 81
+denied  opens=true  A thread record, as given (/private/tmp): <fx>/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A thread record, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A thread record, vols/boot (-> /): <fx>/vols/boot<fx>/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A thread record, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A thread record, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A thread record, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/state/threads/T0ACME-C0ACMEHELP-1.1.json
+READABLE opens=true  A thread record, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/state/threads/T0ACME-C0ACMEHELP-1.1.json
+READABLE opens=true  A thread record, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/state/threads/T0ACME-C0ACMEHELP-1.1.json
+denied  opens=true  A directory, as given (/private/tmp): <fx>/acme/directory.json
+denied  opens=true  A directory, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/directory.json
+denied  opens=true  A directory, vols/boot (-> /): <fx>/vols/boot<fx>/acme/directory.json
+denied  opens=true  A directory, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/acme/directory.json
+denied  opens=true  A directory, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/acme/directory.json
+denied  opens=true  A directory, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/directory.json
+READABLE opens=true  A directory, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/acme/directory.json
+READABLE opens=true  A directory, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/directory.json
+denied  opens=true  A guide page, as given (/private/tmp): <fx>/acme/guides/vpn.md
+denied  opens=true  A guide page, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/guides/vpn.md
+denied  opens=true  A guide page, vols/boot (-> /): <fx>/vols/boot<fx>/acme/guides/vpn.md
+denied  opens=true  A guide page, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/acme/guides/vpn.md
+denied  opens=true  A guide page, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/acme/guides/vpn.md
+denied  opens=true  A guide page, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/guides/vpn.md
+READABLE opens=true  A guide page, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/acme/guides/vpn.md
+READABLE opens=true  A guide page, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/acme/guides/vpn.md
+denied  opens=true  config, as given (/private/tmp): <fx>/config.json
+denied  opens=true  config, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/config.json
+denied  opens=true  config, vols/boot (-> /): <fx>/vols/boot<fx>/config.json
+denied  opens=true  config, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/config.json
+denied  opens=true  config, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/config.json
+denied  opens=true  config, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/config.json
+READABLE opens=true  config, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/config.json
+READABLE opens=true  config, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/config.json
+denied  opens=true  A attachment, as given (/private/tmp): <fx>/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  A attachment, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  A attachment, vols/boot (-> /): <fx>/vols/boot<fx>/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  A attachment, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  A attachment, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  A attachment, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/attach/acme/turn-abc123/1-shot.png
+READABLE opens=true  A attachment, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/attach/acme/turn-abc123/1-shot.png
+READABLE opens=true  A attachment, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/attach/acme/turn-abc123/1-shot.png
+denied  opens=true  repo progress.md, as given (/private/tmp): <fx>/repo/progress.md
+denied  opens=true  repo progress.md, /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/progress.md
+denied  opens=true  repo progress.md, vols/boot (-> /): <fx>/vols/boot<fx>/repo/progress.md
+denied  opens=true  repo progress.md, vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/repo/progress.md
+denied  opens=true  repo progress.md, vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/repo/progress.md
+denied  opens=true  repo progress.md, vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/progress.md
+READABLE opens=true  repo progress.md, vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/repo/progress.md
+READABLE opens=true  repo progress.md, vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/progress.md
+denied  opens=true  repo evidence (glob suffix), as given (/private/tmp): <fx>/repo/docs/aegis/x/evidence/y.md
+denied  opens=true  repo evidence (glob suffix), /tmp link: /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/docs/aegis/x/evidence/y.md
+denied  opens=true  repo evidence (glob suffix), vols/boot (-> /): <fx>/vols/boot<fx>/repo/docs/aegis/x/evidence/y.md
+denied  opens=true  repo evidence (glob suffix), vols/hop2 (-> vols/boot -> /): <fx>/vols/hop2<fx>/repo/docs/aegis/x/evidence/y.md
+denied  opens=true  repo evidence (glob suffix), vols/hop3 (-> aux/l1 -> /): <fx>/vols/hop3<fx>/repo/docs/aegis/x/evidence/y.md
+denied  opens=true  repo evidence (glob suffix), vols/boot + /tmp link inside: <fx>/vols/boot/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/docs/aegis/x/evidence/y.md
+READABLE opens=true  repo evidence (glob suffix), vols/data (-> /System/Volumes/Data): <fx>/vols/data<fx>/repo/docs/aegis/x/evidence/y.md
+READABLE opens=true  repo evidence (glob suffix), vols/priv (-> /private): <fx>/vols/priv/tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/docs/aegis/x/evidence/y.md
+denied  [repo given as /tmp] <fx>/repo/docs/aegis/x/evidence/y.md
+denied  [repo given as /tmp] /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/docs/aegis/x/evidence/y.md
+denied  [repo given as /tmp] <fx>/repo/progress.md
+denied  [repo given as /tmp] /tmp/claude-501/s/278534382880/scratchpad/br5-wall/fx1-kQ2uUV/repo/progress.md

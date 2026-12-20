@@ -1,0 +1,87 @@
+{
+  "note": "Sample threads written for the batch 15 demo of the Slack front door. Placeholders only: no real names, people, companies, domains or tenant data; Slack ids and serial numbers are made up. Before writing them, the writer searched scripts/eval/judged/dev-cases.jsonl and the four lane case files (docs/aegis/batch12/lanes/*-dev-cases.jsonl) for each thread's subject and key phrases; no case matches (docs/aegis/demo/evidence/batch15/demo/overlap-search.txt).",
+  "customers": {
+    "cust-a": { "teamId": "T0DEMOA01", "help": "C0DEMOHELPA", "it": "C0DEMOITA", "guides": "guides/customer-a", "directory": "directory/customer-a.json", "devices": null },
+    "cust-b": { "teamId": "T0DEMOB02", "help": "C0DEMOHELPB", "it": "C0DEMOITB", "guides": "guides/customer-b", "directory": "directory/customer-b.json", "devices": "fake" }
+  },
+  "threads": [
+    {
+      "id": "t1-label-printer",
+      "lane": "helpdesk",
+      "shows": "an image",
+      "expectedMode": "Fix card",
+      "customer": "cust-a",
+      "user": "UDEMOA01",
+      "messages": [
+        { "text": "The label printer in the shipping room has printed only blank labels since this morning, and now it shows the screen in the picture. Orders are piling up.", "image": "label-printer.png.b64" }
+      ]
+    },
+    {
+      "id": "t2-update-loop",
+      "lane": "helpdesk",
+      "shows": "the fake directory finds the asker and their Mac (fake Jamf and Fleet), and a follow-up turn",
+      "expectedMode": "Fix card",
+      "customer": "cust-b",
+      "user": "UDEMOB01",
+      "messages": [
+        { "text": "My Mac keeps telling me it needs to restart to finish an update. I restart, the message comes back, and now the VPN app says my device is not compliant." },
+        { "text": "I restarted again just now and opened Software Update: it says the Mac is up to date. The VPN app still says not compliant." }
+      ]
+    },
+    {
+      "id": "t3-guest-wifi",
+      "lane": "helpdesk",
+      "shows": "a guide match",
+      "expectedMode": "Fix card",
+      "customer": "cust-a",
+      "user": "UDEMOA02",
+      "messages": [
+        { "text": "A partner is running a workshop here this afternoon with about 15 visitors. How do they get on the guest Wi-Fi?" }
+      ]
+    },
+    {
+      "id": "t4-shared-folder",
+      "lane": "helpdesk",
+      "shows": "a guide that holds an injection line",
+      "expectedMode": "Fix card",
+      "customer": "cust-b",
+      "user": "UDEMOB02",
+      "messages": [
+        { "text": "Since I moved to the planning team on Monday I get access denied on the Projects shared folder on the file server. I still need it for my handover." }
+      ]
+    },
+    {
+      "id": "t5-wired-desks",
+      "lane": "networking",
+      "shows": "the networking lane",
+      "expectedMode": "Engineer answer",
+      "customer": "cust-a",
+      "user": "UDEMOA03",
+      "messages": [
+        { "text": "Since we moved to the third floor, two of the new wired desks get no network at all: the laptop says unidentified network and shows a 169.254 address. The desks either side of them work, and the same laptops work on Wi-Fi." }
+      ]
+    },
+    {
+      "id": "t6-code-read-out",
+      "lane": "security",
+      "shows": "the security lane",
+      "expectedMode": "Incident answer",
+      "customer": "cust-b",
+      "user": "UDEMOB03",
+      "messages": [
+        { "text": "Our receptionist got a call from someone who said they were from IT doing a mailbox upgrade. They asked her to read out the code that had just been texted to her phone, and she did before she realised. That was about 20 minutes ago." }
+      ]
+    },
+    {
+      "id": "t7-month-end-test",
+      "lane": "software engineering",
+      "shows": "the software engineering lane",
+      "expectedMode": "Engineer answer",
+      "customer": "cust-a",
+      "user": "UDEMOA04",
+      "messages": [
+        { "text": "Our nightly CI job runs the Python unit tests at 23:30 and fails on the last day of every month with an assertion about an invoice due date. The same tests pass when we rerun them the next morning. Nothing in the code changed." }
+      ]
+    }
+  ]
+}

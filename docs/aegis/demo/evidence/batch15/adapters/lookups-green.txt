@@ -1,0 +1,15 @@
+$ env TMPDIR=<tmp> node --test apps/slack/src/lookups.test.js
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok and summary only (2.466375ms)
+✔ an unknown asker: one directory entry that says so, and no device read (0.091791ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.084625ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.317375ms)
+✔ nothing from the message text is read or logged (0.087084ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.256458
+exit 0

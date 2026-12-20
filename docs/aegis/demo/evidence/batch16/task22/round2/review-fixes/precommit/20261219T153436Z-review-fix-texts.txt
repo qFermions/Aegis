@@ -1,0 +1,9 @@
+staged for commit "review-fix-texts" on wip/b16-boss at parent 75154eff:
+M	.claude/commands/identity-compromise.md
+A	docs/aegis/demo/evidence/batch16/task22/round2/review-fixes/green.txt
+M	docs/aegis/slack/reply-contract.md
+M	modules/security/incident_response.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

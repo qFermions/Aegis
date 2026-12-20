@@ -1,0 +1,29 @@
+staged for commit "merge-claims5" on wip/b16-boss at parent 588dac94:
+M	apps/slack/src/claims.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/A-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/A-neighbour.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/A-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/B-green.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/B-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/corpus-delta.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/diff-measures.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/merge/boss-check.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/merge/boss-check.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/merge/suites.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/old-vs-new.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/patch_A.py
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/patch_B.py
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T122129Z-A-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T122220Z-A-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T122427Z-B-red.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T122614Z-B-fix.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T122924Z-A-neighbour.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/precommit/20261214T123044Z-evidence.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/probe-r5-rerun.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

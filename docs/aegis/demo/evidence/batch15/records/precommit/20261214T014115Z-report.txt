@@ -1,0 +1,16 @@
+staged for commit "report" on wip/b15-boss at parent 1b5d5276:
+M	checks.md
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/HEAD.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/failing-vs-41.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/ladder.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/node-test.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/release-boundary-check.txt
+A	docs/aegis/demo/evidence/batch15/battery-9145aeb0/run.log
+A	docs/aegis/demo/evidence/batch15/report.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

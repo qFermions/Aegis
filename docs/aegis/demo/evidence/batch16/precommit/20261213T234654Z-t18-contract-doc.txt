@@ -1,0 +1,6 @@
+staged for commit "t18-contract-doc" on wip/b16-contract at parent 976e706f:
+A	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

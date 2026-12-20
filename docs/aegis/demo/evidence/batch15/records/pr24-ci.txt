@@ -1,0 +1,13 @@
+CI runs at 9145aeb0 (the first pushed head):
+run 49191172063 Release Gate at 9145aeb0: failure
+  Tests and full-tree scan (windows-latest): failure
+  Tests and full-tree scan (ubuntu-latest): success
+run 49191172022 CI at 9145aeb0: success
+  verify: success
+  risk-tier: success
+  detect: success
+  evals: success
+
+CI at the current head (gh pr checks 24):
+no checks reported on the 'feat/batch15-slack-front-door' branch
+checks exit 1

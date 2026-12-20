@@ -1,0 +1,8 @@
+staged for commit "containment-order-test" on wip/b16-fr2-contain at parent ef74ee5f:
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/containment/red.txt
+A	scripts/containment-order.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

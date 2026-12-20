@@ -1,0 +1,7 @@
+staged for commit "w2-fix" on wip/b16-r3-wall at parent 64c0b758:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/wall-fix/w2-green.txt
+M	scripts/eval/judged/backends.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

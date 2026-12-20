@@ -1,0 +1,101 @@
+mutation check: the hook tests (name pattern "breaker hook", five tests) against the fixed hook at 730a130f and fifteen wrong implementations, each a copy in a scratch tree <scratch> (the repository is not changed): node <scratch>/run.js <repo> <scratch>/tree
+mutation: none (the fixes as committed)
+  hook tests: pass 5, fail 0, exit 0
+mutation: F5: the base TEST_FILE
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test <absolute path>/x/other-project/test/a.test.js
+    node --test "/tmp/a.test.js"
+    node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js
+    node --test '/Users/**/*.test.js'
+mutation: F5: base TEST_FILE plus a raw-text check for " /" before quotes come off
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test "/tmp/a.test.js"
+    node --test '/Users/**/*.test.js'
+mutation: F5: base TEST_FILE plus a leading-/ check on the first path only
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test scripts/dev/claim.test.js <absolute path>/x/a.test.js
+mutation: F5: a first character that refuses every leading . (so ./ fails)
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test ./scripts/dev/claim.test.js
+mutation: F5: no glob characters allowed
+  hook tests: pass 3, fail 2, exit 1
+  failed: batch 14: the breaker hook lets through node --test on test files only | batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test 'scripts/**/*.test.js'
+    node --test '*.test.js'
+mutation: F5: SAFE and TEST_FILE widened to ~ and : (say, for Windows paths), only the leading / rule kept
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F5: the breaker hook allows test paths relative to the repository only
+  listed:
+    node --test ~/x/a.test.js
+    node --test C:/x/a.test.js
+mutation: F5: the .. check on test paths dropped
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14: the breaker hook refuses shell operators, other programs, plain scripts and odd input
+mutation: F6: the base ENV and no .. check
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=tasks node --test scripts/dev/claim.test.js
+    TMPDIR=./tasks node --test scripts/dev/claim.test.js
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/tmpx node --test scripts/dev/claim.test.js
+    TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js
+    TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
+mutation: F6: a TMPDIR that only needs a / somewhere
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=./tasks node --test scripts/dev/claim.test.js
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/tmpx node --test scripts/dev/claim.test.js
+    TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
+mutation: F6: any absolute TMPDIR
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/tmpx node --test scripts/dev/claim.test.js
+    TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
+mutation: F6: a /tmp prefix with no segment boundary
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=/tmpx node --test scripts/dev/claim.test.js
+mutation: F6: the right prefix but no .. check
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=/tmp/..<absolute path>/x/repo/tasks node --test scripts/dev/claim.test.js
+    TMPDIR=/private/tmp/../../<absolute path>/x node --test scripts/dev/claim.test.js
+mutation: F6: /tmp found anywhere in the path
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=/var/tmp node --test scripts/dev/claim.test.js
+mutation: F6: exactly /tmp or /private/tmp only
+  hook tests: pass 4, fail 1, exit 1
+  failed: batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=/private/tmp/b14-run node --test scripts/dev/claim.test.js
+    TMPDIR=/tmp/aegis-b14/run.1 node --test scripts/dev/claim.test.js
+mutation: F6: a subfolder required
+  hook tests: pass 3, fail 2, exit 1
+  failed: batch 14: the breaker hook lets through node --test on test files only | batch 14, code review r1, F6: the breaker hook allows TMPDIR only under /tmp or /private/tmp
+  listed:
+    TMPDIR=/tmp node --test scripts/dev/claim.test.js
+    TMPDIR=/tmp/ node --test scripts/dev/claim.test.js
+
+mutations not caught (or the unmutated copy failing): 0
+exit 0
+
+(masked by the boss before the push: the absolute test path the hook refused, first segment /Users, is shown as <absolute path>, since the repository holds no local path)

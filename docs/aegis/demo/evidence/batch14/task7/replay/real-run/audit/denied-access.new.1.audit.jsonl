@@ -1,0 +1,2 @@
+{"seq":1,"tool":"env_read","input":{"record":"signin/[UPN]"},"result":{"ok":false,"error":"access_denied","text":"ERROR access_denied: the account this session uses holds no role that can read this record."}}
+{"seq":2,"tool":"env_read","input":{"record":"ca/require-compliant-device"},"result":{"ok":false,"error":"access_denied","text":"ERROR access_denied: the account this session uses holds no role that can read this record."}}

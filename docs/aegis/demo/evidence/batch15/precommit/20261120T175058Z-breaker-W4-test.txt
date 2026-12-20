@@ -1,0 +1,7 @@
+staged for commit "breaker-W4-test" on wip/b15-fix1 at parent 933cb161:
+M	apps/slack/src/config.test.js
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/W4-red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

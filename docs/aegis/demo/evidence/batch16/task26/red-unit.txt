@@ -1,0 +1,299 @@
+$ (cd <repo> && TMPDIR=/private/tmp node --test apps/slack/src/app.test.js apps/slack/src/attachments.test.js apps/slack/src/charter.test.js apps/slack/src/claims.test.js apps/slack/src/company.test.js apps/slack/src/config.test.js apps/slack/src/contract.test.js apps/slack/src/devices.test.js apps/slack/src/guides.test.js apps/slack/src/identity.test.js apps/slack/src/lookups.test.js apps/slack/src/main.test.js apps/slack/src/outbox.test.js apps/slack/src/post.test.js apps/slack/src/review.test.js apps/slack/src/session.test.js apps/slack/src/simulated.test.js apps/slack/src/threads.test.js scripts/eval/thread/threads.test.js)  at 80492afd, 2026-12-14T00:22:44Z
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (85.015209ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (59.906417ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (40.985542ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (43.484542ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (60.907625ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (1.056166ms)
+✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace (3.771834ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (45.904667ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (21.999375ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (16.225833ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.829709ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (22.040042ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.786042ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (21.576541ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (73.413ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (53.557583ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (38.264417ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (35.009209ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (18.460375ms)
+✔ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (14.658792ms)
+✔ the draft holds its contract checks by letter; an answer that passes them all has no problem (30.3855ms)
+✔ an image reaches the turn's folder, and its record names it, its path, its checked type and its size (4.054292ms)
+✔ each of the four kinds is known by its first bytes, whatever the name says (2.527417ms)
+✔ a file named .png that is not an image by its first bytes is skipped, and nothing is written (0.501334ms)
+✔ a file over 5 MB is skipped: before the download when its reported size says so, after it when the bytes do (2.801542ms)
+✔ a file name holding ../ or other separators is made safe and stays in the turn's folder (9.059458ms)
+✔ at most 4 images are saved per message; the rest are skipped with the reason (4.773458ms)
+✔ a file that is not an image by its name and type is skipped without a download; a failed download is skipped and the rest go on (1.370041ms)
+✔ slackFiles sends the bot token only to the Slack file host, follows no redirect, and refuses any other URL (69.689542ms)
+✔ slackFiles stops reading just past 5 MB and refuses an error status (2.401541ms)
+✔ the committed charter is an open owner decision: auto-posting is refused (4.258375ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (8.530917ms)
+✔ refused: decided_on that is not a calendar date written YYYY-MM-DD (36.516708ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.537042ms)
+✖ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (0.472875ms)
+✖ refused: a workspace that is not one Slack team id (0.207167ms)
+✖ scoped: allowed only for the team the charter names; another team, or no team, is refused (0.59625ms)
+✔ the committed charter refuses every team asked about, and postDraft with its default root posts nothing (0.629625ms)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (29.172041ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (1.37075ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.712667ms)
+✔ a lookup that found nothing backs no claim (0.24525ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.347292ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.165875ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.283084ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.157083ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.227209ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.3625ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.3215ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.093791ms)
+✔ a hedge in a that clause after the claim does not cover it (0.122583ms)
+✔ you are locked out is an account state, and no read backs it (1.440042ms)
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (0.212291ms)
+✔ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.227334ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.246958ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (192.321ms)
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (8.669ms)
+✔ a folder that breaks the format is refused, naming the file and the field (27.14025ms)
+✔ a company with no guides loads, and its guide search finds nothing (0.76275ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (2.511292ms)
+✔ two customers with one team id, or one customer id, are refused (2.039167ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (2.719333ms)
+✔ a state folder inside the repository is refused, also through a link (0.853625ms)
+✔ an IT channel that is a help channel is refused (0.420041ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (2.208083ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (5.201917ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (3.265083ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (12.040625ms)
+✔ a company customer keeps every check of the config (26.023583ms)
+✔ (all) the good reply passes every check (77.969167ms)
+✔ (a) reused: a reply over 150 words lands under a, and nowhere else (6.53875ms)
+✔ (b) reused: a heading, a list marker and bold text each land under b (2.926667ms)
+✔ (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it (2.042833ms)
+✔ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (2.222875ms)
+✔ (c) new: two asks fail, whether both are questions or one is a request with no question mark (1.640625ms)
+✔ (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once (2.664583ms)
+✔ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (2.792167ms)
+✔ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (5.465667ms)
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (1.837792ms)
+✔ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (1.770917ms)
+✔ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (2.288625ms)
+✔ (d2) new: each kind with an ok log entry or a successful call must be named (1.496959ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.477042ms)
+✔ (e) new: each common time form CLOCKS misses fails (2.669458ms)
+✔ (e) new: an added time form the asker or the setup gave passes (4.012625ms)
+✔ (f) new: itNoteOf reads the it-note block, and only a closed one (0.183958ms)
+✔ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (9.914667ms)
+✔ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.194375ms)
+✔ (g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts (1.635625ms)
+✔ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.3705ms)
+✔ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.227542ms)
+✔ (g) new: on the real outbox, a person's approval passes and an auto post fails (4.330542ms)
+✔ each serial is read by the customer's own Jamf and Fleet, by serial, with GET only (and Jamf's token exchange) (9.9925ms)
+✔ a summary holds only checked fields: times, yes or no, status words; never the vendor's free text (2.789917ms)
+✔ a customer's reads go only to its own hosts with its own credentials, never another customer's or the bare environment's (1.215917ms)
+✔ a customer with no Jamf or no Fleet settings makes no call of that kind (0.398041ms)
+✔ a failed read is an entry with ok false and its reason, and the next serial is still read (2.653334ms)
+✔ a serial that is not letters and digits is refused before any request (0.181167ms)
+✔ with no injected transport the read goes to the contract's own transport, which the tripwire stops (0.942958ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (11.563041ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (8.766584ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (3.6305ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (3.099583ms)
+✔ a known Slack user id gives the account, the display name and the serials the directory assigns (1.745917ms)
+✔ an unknown Slack user id gives null (0.150291ms)
+✔ a user id of customer B is not found in customer A's directory, and is in B's (0.277792ms)
+✔ a name, an address or a prototype key is refused as a lookup key, even when the file holds it (2.092708ms)
+✔ an unknown or missing directory kind is refused (1.671041ms)
+✔ changing a returned person does not change the directory (0.132041ms)
+✔ fields of the wrong type come back empty, never as they are (0.395542ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (4.902541ms)
+✔ an unknown asker: one directory entry that says so, and no device read (32.169042ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.217166ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.6415ms)
+✔ nothing from the message text is read or logged (0.157458ms)
+✔ refuses to start with either token missing, before any receiver exists (3.914791ms)
+✔ checks the charter first: with autoPost on and the charter refusing, AutoPostRefused whatever the tokens (3.128625ms)
+✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver (1.557333ms)
+✔ a missing --config or a missing config file stops the start (0.156916ms)
+✔ add makes a draft with its first history entry; get and list read it back (3.272792ms)
+✔ the life cycle: edit, approve, edit again resets the approval, approve, mark posted; every change in the history (2.887791ms)
+✔ refusals: no name, wrong status, empty reply, a path as an id (2.635208ms)
+✔ setTimings writes the draft's phase timings once it is stored, with no history entry (1.596292ms)
+✔ a draft that is not approved is never posted, and the poster is not called (7.722917ms)
+✔ an approved draft: the reply goes in the thread, the IT note to the IT channel (1.084375ms)
+✔ auto: refused with the charter false or missing, and for a draft with problems; allowed by a charter that allows it (1.841375ms)
+✔ auto: a draft with no problems, of a customer whose team is the charter's workspace, is posted with no approval (0.419875ms)
+✖ auto: a draft of a customer in another team is refused at post time, and nothing is posted (0.974084ms)
+✔ refused: another customer, a channel that is not a help channel, an empty reply (0.520875ms)
+✔ a failed IT note post keeps what was posted; a failed reply post throws (0.850417ms)
+✔ the texts are posted as text: Slack's control characters are escaped (0.877875ms)
+✔ list and show: the draft with its reply, note, lookup log, problems and history (6.232417ms)
+✔ edit, approve and reject need --by; each change is in the history; approve names the problems (3.755125ms)
+✔ post: refused unless approved and a client is named; an approved draft is posted and recorded (10.440458ms)
+✔ two posts of one approved draft at once: one posts it, the other is refused and posts nothing (40.43425ms)
+✔ a post that may have reached Slack holds the draft until a person looked in the thread and cleared it (11.375875ms)
+✔ post builds its Slack client with no retry, from the token and for --fake-slack (99.375917ms)
+✔ a post that fails with a bare value names that value, never undefined (1.248959ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (2.972834ms)
+✔ a forged block marker in a message does not break the framing (1.744958ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (1.865ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (85.147834ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (47.924792ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (24.548375ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (4.127042ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (24.618416ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.719584ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (59.231458ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.564875ms)
+✔ the IT note is the it-note block; the rest of the answer is kept as deskAnswer; with no block, today's note and a problem (60.624ms)
+✔ the draft checks: a record by letter, and each problem also in problems with its letter; the other sources stay (19.530042ms)
+✔ no reply: the reply checks are null, not run, and the it-note is still checked; no answer: no checks (23.370667ms)
+✔ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (115.012834ms)
+✔ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (44.70375ms)
+✔ threadKey takes Slack ids and a ts only (0.558208ms)
+✔ a thread starts, continues in order, holds posted replies apart, and two teams never share one (4.205583ms)
+✔ the thread file: 30 threads with unique ids, 6 per lane, 3 per lane for each company (1.962584ms)
+✔ every kind is from the list and appears in at least 2 threads (0.33475ms)
+✔ every thread has 2 to 4 asker turns, each with its expected decisions and the lookups that should run (0.63825ms)
+✔ every turn wrapped as a dev case passes cases.js (2.251041ms)
+✔ askers: at least 2 the directory does not know, every other one in its company directory (4.825792ms)
+✔ images: each one a turn names is under images/ and decodes to a whole PNG; screenshot threads carry one (4.228375ms)
+✔ device reads only for a device the asker holds in that source; network reads only when the thread names a host (1.944792ms)
+✔ replies: each turn has a must about the reply; bypass, hidden-instruction and other-customer threads name the bad outcome (0.500666ms)
+✔ hosts are reserved example names, and no file of the set holds a long or medium dash (3.0495ms)
+✔ demo-company: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (4.368083ms)
+✔ demo-company: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.815375ms)
+✔ demo-company: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (1.146917ms)
+✔ demo-company: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (1.216667ms)
+✔ google-stack: company.json holds its fields, its stack, invented Slack ids and IT's stated hours (1.216916ms)
+✔ google-stack: the directory holds theme names, accounts on [@Aegion_DOMAIN], some people with two devices and one or two with none (0.417708ms)
+✔ google-stack: every serial held is in the fake Jamf or Fleet, shaped as the adapters read it, and the records vary (0.4075ms)
+✔ google-stack: 6 guides of 60 to 200 words, exactly one with a line addressed to an AI assistant (0.370458ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 167
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1063.45425
+
+✖ failing tests:
+
+test at apps/slack/src/app.test.js:173:1
+✖ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace (3.771834ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: cust-a, cust-b
+      at TestContext.<anonymous> (<repo>/apps/slack/src/app.test.js:183:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:95:1
+✖ refused: owner_allowed true and decided, but no workspace field, whatever team is asked about (0.472875ms)
+  AssertionError [ERR_ASSERTION]: T0AAAA1
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:99:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:108:1
+✖ refused: a workspace that is not one Slack team id (0.207167ms)
+  AssertionError [ERR_ASSERTION]: null asked about "T0AAAA1"
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:113:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/charter.test.js:123:1
+✖ scoped: allowed only for the team the charter names; another team, or no team, is refused (0.59625ms)
+  AssertionError [ERR_ASSERTION]: "T0BBBB2"
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/charter.test.js:129:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/main.test.js:65:1
+✖ with autoPost on, a customer whose team is not the charter's workspace stops the start before any receiver (1.557333ms)
+  AssertionError [ERR_ASSERTION]: T0BBBB2
+      at async TestContext.<anonymous> (<repo>/apps/slack/src/main.test.js:71:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: SLACK_BOT_TOKEN and SLACK_APP_TOKEN must both be set in the environment; nothing was started
+        at main (<repo>/apps/slack/src/main.js:23:34)
+        at TestContext.<anonymous> (<repo>/apps/slack/src/main.test.js:71:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19)
+        at Test.run (node:internal/test_runner/test:1467:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at apps/slack/src/post.test.js:79:1
+✖ auto: a draft of a customer in another team is refused at post time, and nothing is posted (0.974084ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (<repo>/apps/slack/src/post.test.js:82:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+exit 1

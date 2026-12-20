@@ -1,0 +1,12 @@
+C1 team A in B help channel: sessions started / drafts: [0,0]
+C2/C3/C5 A turn: B-only strings in the prompt: []
+C2/C3/C5 A turn: B-only strings in the draft (reply, IT note, lookups): []
+C5 A turn: calls on B's fake MDM: 0
+C2/C3 B turn: A-only strings in the prompt: []
+C2/C3 B turn: lookups: ["directory: account otherb@[@Aegion_DOMAIN] (Oak), 1 device serial(s) assigned","Jamf: one computer record for serial SIMB0001; last contact 2026-12-01T09:00:00Z; managed: yes","Fleet: host for serial SIMB0001; status online; last seen 2026-12-12T09:00:00Z; MDM enrollment On (automatic); disk encryption on"]
+C4 team B replies into A's thread: sessions started / drafts added: [0,0]
+C6 image path in A's prompt is A's own turn folder: true
+C6 A's own image readable under the rules: true
+C6 B's attachments folder denied, given / resolved: [true,true]
+C6 attachments root under the system temp folder, outside the state folder: true
+C6 drafts: A turn / image turn ok: [true,true]

@@ -1,0 +1,8 @@
+staged for commit "B-fix" on wip/b16-br3-claims at parent fcc506be:
+M	apps/slack/src/claims.js
+M	apps/slack/src/contract.js
+A	docs/aegis/demo/evidence/batch16/breaker-r5/claims-fix/B-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

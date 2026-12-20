@@ -1,0 +1,7 @@
+Quiz for the breaker round 3 wall fixes (W1 to W4) on wip/b16-r3-wall. The answers are in quiz-answers.txt beside this file; open it after answering.
+
+1. What does this change do, in one sentence per finding?
+2. In apps/slack/src/config.js, idsUp walks up from the path as given and from its real path. Why both, and what loads if only the given path is walked?
+3. Name one honest setup the change now refuses, and what the operator sees.
+4. How do you undo the change?
+5. Name one thing this work did not verify.

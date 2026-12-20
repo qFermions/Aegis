@@ -1,0 +1,35 @@
+# Mutation run: each named wrong implementation of a new check, and the tests that fail on it (batch 16, task 18)
+
+Each row changes one thing in a copy of apps/slack/src/contract.js made in memory, then runs apps/slack/src/contract.test.js on it. "caught" means at least one test fails; the failing tests are listed. No file is changed.
+Command: node docs/aegis/demo/evidence/batch16/task18/mutate.js
+
+| Check | Wrong implementation | Tests failing | Caught |
+|---|---|---|---|
+| c | counts question marks only, not request sentences | (c) new: two asks fail, whether both are questions or one is a request with no question mark | yes |
+| c | counts a question mark inside quoted text or code | (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once | yes |
+| c | counts a sentence that asks and requests twice | (all) the good reply passes every check; (a) reused: a reply over 150 words lands under a, and nowhere else; (b) reused: a heading, a list marker and bold text each land under b; (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it; (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e; (c) new: two asks fail, whether both are questions or one is a request with no question mark; (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once; (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it; (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record; (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it; (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs; (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails; (d2) new: each kind with an ok log entry or a successful call must be named; (d2) new: a failed read, a failed call and the company guide are not required; (e) new: each common time form CLOCKS misses fails; (e) new: an added time form the asker or the setup gave passes | yes |
+| d1 | reading-claims alone (replyProblems' own verdict, decision 3) | (all) the good reply passes every check; (a) reused: a reply over 150 words lands under a, and nowhere else; (b) reused: a heading, a list marker and bold text each land under b; (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e; (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it; (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record; (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs; (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails; (d2) new: each kind with an ok log entry or a successful call must be named | yes |
+| d1 | any ok entry backs any lookup claim, whatever its kind | (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record; (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it | yes |
+| d1 | lookupClaimProblems alone: a read that ran and found nothing backs no sentence, even one that says so | (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it | yes |
+| d1 | a state claimed from a read that found nothing passes | (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record; (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it | yes |
+| d1 | a company-guide claim is never held to the excerpts given | (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs | yes |
+| d1 | a docs, DNS, web or certificate check named beside a lookup is not held to the calls | (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails | yes |
+| d2 | only the directory must be named | (d2) new: each kind with an ok log entry or a successful call must be named | yes |
+| d2 | a failed read or a failed call counts as a lookup that ran | (d2) new: a failed read, a failed call and the company guide are not required | yes |
+| d2 | the tool server's calls need not be named | (d2) new: each kind with an ok log entry or a successful call must be named | yes |
+| e | CLOCKS alone (the reused list) | (e) new: each common time form CLOCKS misses fails | yes |
+| e | the added forms with no exemption for a time the asker or setup gave | (e) new: an added time form the asker or the setup gave passes | yes |
+| f | itNoteOf reads an unclosed fence as a note | (f) new: itNoteOf reads the it-note block, and only a closed one | yes |
+| f | the five labels present, in any order | (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back | yes |
+| f | a label may stand twice | (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back | yes |
+| f | an empty part passes | (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back | yes |
+| f | the fix need not hold Scope, Rollback and Read-back | (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back | yes |
+| g | an approval counts whenever it came, before or after the call | (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail | yes |
+| g | an edit after the approval does not take it back | (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail | yes |
+| g | who posted is never read (an auto post passes when it is approved) | (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail; (g) new: on the real outbox, a person's approval passes and an auto post fails | yes |
+| g | a draft may be posted twice | (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail | yes |
+| g | a post tied to no draft passes | (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail | yes |
+| g | a post with no time passes | (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail | yes |
+| g | other Slack write methods are ignored | (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail | yes |
+
+Caught: 26 of 26 wrong implementations.

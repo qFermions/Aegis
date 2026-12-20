@@ -1,0 +1,24 @@
+staged for commit "merge-contract" on wip/b16-boss at parent 8d09e95b:
+A	apps/slack/src/contract.js
+A	apps/slack/src/contract.test.js
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234017Z-t18-tests-red.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234202Z-t18-test-fixtures.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234605Z-t18-tests-stronger.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234618Z-t18-contract-green.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234625Z-t18-q1-q3.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234654Z-t18-contract-doc.txt
+A	docs/aegis/demo/evidence/batch16/precommit/20261213T234733Z-t18-suite.txt
+A	docs/aegis/demo/evidence/batch16/task18/batch15-replies.txt
+A	docs/aegis/demo/evidence/batch16/task18/green.txt
+A	docs/aegis/demo/evidence/batch16/task18/make-evidence.js
+A	docs/aegis/demo/evidence/batch16/task18/mutate.js
+A	docs/aegis/demo/evidence/batch16/task18/mutations.txt
+A	docs/aegis/demo/evidence/batch16/task18/q1-placement.txt
+A	docs/aegis/demo/evidence/batch16/task18/q3-claims.txt
+A	docs/aegis/demo/evidence/batch16/task18/red.txt
+A	docs/aegis/demo/evidence/batch16/task18/suite.txt
+A	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

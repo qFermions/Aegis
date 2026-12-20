@@ -1,0 +1,20 @@
+'use strict';
+// rules.js <old root> <new root> <repo root> <fixture volumes>: readDenyRules from old and new code with the same arguments
+// (invented denied files under the scratch folder); new must hold every old rule. Then the new code with a simulated
+// volumes folder (a link to /, a dangling link, a plain folder): only the link to / is denied whole.
+const path = require('node:path');
+const [oldRoot, newRoot, repo, vols] = process.argv.slice(2);
+const O = require(path.join(oldRoot, 'scripts/eval/judged/backends.js'));
+const N = require(path.join(newRoot, 'scripts/eval/judged/backends.js'));
+const tmp = process.env.TMPDIR;
+const files = [path.join(tmp, 'cust-a', 'directory.json'), '/tmp/cust-b/devices.json', '/private/var/tmp/cust-c/config.json'];
+const run = (m, ...extra) => m.readDenyRules(path.join(tmp, 'runs'), [path.join(tmp, 'cases')], repo, files, ...extra);
+const o = run(O), n = run(N);
+const missing = o.filter((r) => !n.includes(r));
+console.log(`old ${o.length} rules, new ${n.length}; old rules missing from new: ${missing.length}`);
+for (const r of missing) console.log(`  missing ${r}`);
+const added = n.filter((r) => !o.includes(r));
+console.log(`added ${added.length}:`); for (const r of added) console.log(`  + ${r}`);
+const sim = N.readDenyRules(null, [], repo, [], vols);
+console.log('simulated volumes:', sim.filter((r) => r.includes(path.basename(vols)) || r.includes('BootAlias') || r.includes('Gone') || r.includes('Other')));
+for (const p of ['/tmp/a', '/tmp/é', '/tmp/é', '/tmp/Ω', '/tmp/;', '/tmp/豈', '/tmp/K']) console.log(JSON.stringify(p), 'old formsDiffer', O.formsDiffer(p), 'new', N.formsDiffer(p));

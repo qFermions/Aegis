@@ -1,0 +1,76 @@
+every 'HASH YYYY-MM-DD' pair in docs/aegis/rules-register.md: the commit exists and its author date (git show -s --format=%ad --date=short) is the date written
+ok  007d19c3 2026-11-19
+ok  01b8be62 2026-11-05
+ok  04258292 2026-10-27
+ok  19013216 2026-10-27
+ok  1d4e4c88 2026-11-19
+ok  22458974 2026-11-06
+ok  2da6b55e 2026-11-19
+ok  35df838d 2026-11-07
+ok  3ff6bf0e 2026-11-18
+ok  4f46a6c3 2026-10-27
+ok  5035f67e 2026-11-14
+ok  531a1e99 2026-11-19
+ok  5676da70 2026-08-07
+ok  59994e39 2026-11-19
+ok  6021cd85 2026-11-05
+ok  62dd99fb 2026-11-19
+ok  65deb9a3 2026-07-13
+ok  69143193 2026-11-19
+ok  76f7aaf5 2026-11-18
+ok  78613998 2026-11-19
+ok  7a5f0d98 2026-11-19
+ok  86a44023 2026-11-18
+ok  ad59e3a5 2026-11-13
+ok  b3c274c2 2026-11-19
+ok  b40c0663 2026-11-19
+ok  b59b8cab 2026-11-18
+ok  c2bc9a09 2026-08-07
+ok  c3bd9e61 2026-11-07
+ok  c514f592 2026-11-13
+ok  c7f31ad7 2026-11-18
+ok  de3f689e 2026-10-27
+ok  e279fcf6 2026-11-19
+ok  e293d186 2026-11-19
+ok  e3ccc3e9 2026-11-18
+ok  e7f1e53c 2026-11-05
+ok  f6057015 2026-11-05
+every bare 8-hex hash in the register is a commit (git cat-file -e <hash>^{commit}):
+ok  007d19c3
+ok  01b8be62
+ok  04258292
+ok  19013216
+ok  1d4e4c88
+ok  22458974
+ok  2da6b55e
+ok  35df838d
+ok  3ff6bf0e
+ok  4f46a6c3
+ok  5035f67e
+ok  531a1e99
+ok  5676da70
+ok  59994e39
+ok  6021cd85
+ok  62dd99fb
+ok  65deb9a3
+ok  69143193
+ok  76f7aaf5
+ok  78613998
+ok  7a5f0d98
+ok  86a44023
+ok  ad59e3a5
+ok  b3c274c2
+ok  b40c0663
+ok  b59b8cab
+ok  c2bc9a09
+ok  c3bd9e61
+ok  c514f592
+ok  c7f31ad7
+ok  de3f689e
+ok  e279fcf6
+ok  e293d186
+ok  e3ccc3e9
+ok  e7f1e53c
+ok  e897aea8
+ok  f6057015
+rows: CL 86, AF 104

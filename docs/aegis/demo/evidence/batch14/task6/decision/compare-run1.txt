@@ -1,0 +1,21 @@
+# Retrieval runs compared
+
+| Candidate | Label | Run | Right file | Any expected | Turns median | Latency ms median | Cost US dollars median / total |
+|---|---|---|---|---|---|---|---|
+| today | today-1 | 20261120T231039Z-147dfe75 | 13/45 (28.9%) | 13/48 (27.1%) | 4 | 45089 | 0.2456 / 15.6436 |
+| keyword-index | keyword-index-1 | 20261120T231039Z-c1b4f573 | 35/37 (94.6%) | 35/40 (87.5%) | 6 | 56265 | 0.5692 / 22.1913 |
+| lane-router | lane-router-1 | 20261120T231039Z-8ac24ed4 | 34/45 (75.6%) | 38/48 (79.2%) | 5 | 47979 | 0.4128 / 19.7233 |
+
+| Candidate | Runs | Mean right file | Spread | Mean any expected | Median cost US dollars | Files added |
+|---|---|---|---|---|---|---|
+| today | 1 | 28.9% | 0.0% | 27.1% | 0.2456 | 0 |
+| keyword-index | 1 | 94.6% | 0.0% | 87.5% | 0.5692 | 1 |
+| lane-router | 1 | 75.6% | 0.0% | 79.2% | 0.4128 | 0 |
+
+## Decision (the rule of scripts/eval/retrieval/README.md)
+
+- run 20261120T231039Z-147dfe75 (today): counted 48 of 82 cases
+- run 20261120T231039Z-c1b4f573 (keyword-index): counted 40 of 82 cases
+- run 20261120T231039Z-8ac24ed4 (lane-router): counted 48 of 82 cases
+decision: none yet, the runs did not count the same cases (20261120T231039Z-c1b4f573 counted other cases than 20261120T231039Z-147dfe75), so their rates are not over the same cases; today stays
+exit 0

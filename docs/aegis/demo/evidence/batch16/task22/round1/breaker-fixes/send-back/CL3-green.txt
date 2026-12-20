@@ -1,0 +1,8 @@
+CL3, green run at 19a7db82 with these files changed, 2026-12-19T11:39:04Z:
+apps/slack/src/identity.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL3" apps/slack/src/lookups.test.js
+✔ CL3: a serial the directory lists twice is one device, read once (2.62725ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

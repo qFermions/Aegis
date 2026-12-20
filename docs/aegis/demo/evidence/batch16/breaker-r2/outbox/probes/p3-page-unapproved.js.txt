@@ -1,0 +1,22 @@
+'use strict';
+// breaker r2 probe: post of a never-approved draft through the page; absolute-form target without the token
+const http = require('node:http'); const path = require('node:path');
+const R = process.argv[2]; const S = process.argv[3];
+const { launch } = require(path.join(R, 'apps/slack/src/launch.js'));
+const { Outbox } = require(path.join(R, 'apps/slack/src/outbox.js'));
+const req = (port, method, target, body) => new Promise((res, rej) => { const h = { host: `127.0.0.1:${port}` }; if (body) { h['content-type'] = 'application/x-www-form-urlencoded'; h['content-length'] = Buffer.byteLength(body); } const r = http.request({ hostname: '127.0.0.1', port, path: target, method, headers: h }, (x) => { let b = ''; x.on('data', (d) => { b += d; }); x.on('end', () => res({ status: x.statusCode, body: b })); }); r.on('error', rej); if (body) r.write(body); r.end(); });
+(async () => {
+  const state = path.join(S, `state3-${Date.now()}`);
+  const running = await launch(['--fake-session', '--no-open', '--state', state], {});
+  const port = Number(new URL(running.url).port);
+  const csrf = (/name="csrf" value="([0-9a-f]{64})"/.exec((await req(port, 'GET', '/')).body) || [])[1];
+  const ob = new Outbox(state);
+  await req(port, 'POST', '/send', new URLSearchParams({ csrf, user: 'UDMS01', thread: 'new', text: 'Invented fixture three.' }).toString());
+  for (let i = 0; i < 200 && !ob.list().length; i += 1) await new Promise((r) => setTimeout(r, 50));
+  const [Z] = ob.list();
+  const show = (k, r) => console.log(k, '->', r.status, (r.body.match(/<p class="box bad">([^<]{0,90})/) || [])[1] || '');
+  show('2c absolute-form target, no token', await req(port, 'POST', `http://evil.example/drafts/${Z.id}/approve`, 'by=p'));
+  show('3a post never-approved Z', await req(port, 'POST', `/drafts/${Z.id}/post`, `csrf=${csrf}`));
+  console.log('Z status', ob.get(Z.id).status, 'slack calls', running.slack.calls.length);
+  await running.close();
+})().catch((e) => { console.error('PROBE ERROR', e); process.exit(1); });

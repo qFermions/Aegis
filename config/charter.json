@@ -1,0 +1,8 @@
+{
+  "slack_auto_post": {
+    "owner_allowed": false,
+    "decided_by": null,
+    "decided_on": null,
+    "note": "Open owner decision (batch 15): may the Slack front door post a draft without a person approving it first? Until the owner sets owner_allowed to true and fills decided_by and decided_on, every draft waits in the local outbox for a person to read, approve and post it, and the app refuses to start with autoPost on (apps/slack/src/charter.js)."
+  }
+}

@@ -1,0 +1,46 @@
+$ node --test apps/slack/src/guides.test.js apps/slack/src/app.test.js apps/slack/src/simulated.test.js
+(at a4df9ede on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (96.552458ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (77.478709ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (46.226792ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (42.732208ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (66.633667ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.987834ms)
+✔ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace (1.053208ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (55.167292ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (29.44675ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (19.078833ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.76275ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (23.981208ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (1.790125ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (19.940583ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (76.323167ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (55.110125ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (42.268083ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (47.50925ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (27.372542ms)
+✔ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (18.983083ms)
+✔ the draft holds its contract checks by letter; an answer that passes them all has no problem (36.910708ms)
+✔ a reply also sent to the channel (thread_broadcast) continues its thread as any reply does (55.225209ms)
+✔ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (18.371209ms)
+✔ an auto post whose thread record fails after the post is logged as posted, with only the record failed (18.288042ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (1.965917ms)
+✔ a guide holding an instruction comes back only as an excerpt, unchanged, and changes nothing else (1.910041ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (2.171625ms)
+✔ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (2.079042ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (1.699542ms)
+✔ startSimulated runs one turn per send against a company folder and returns its draft, lookups, timings and MDM calls (131.4235ms)
+✔ the error and empty states: an unknown company, a turn that drafts nothing, a broken folder, a person in no directory (52.066916ms)
+✔ breaker r1 W4: a simulated session can read its own asker's image, and not the state folder, the other company's images or its own customer's folder listing (31.543958ms)
+✔ task 21 (a): adapters on: every lookup the demo company has set up runs before the session and is in its prompt (59.060667ms)
+✔ task 21 (b): the MDM transport failing: the log says so, the prompt says Jamf and Fleet could not be checked, and the reply is held to it (72.960792ms)
+✔ task 21 (b): the directory file missing: the log says so, the prompt says each lookup could not be checked, and the reply is held to it (48.470583ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1072.263958
+exit 0

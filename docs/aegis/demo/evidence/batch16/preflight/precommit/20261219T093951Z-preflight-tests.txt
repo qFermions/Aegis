@@ -1,0 +1,14 @@
+staged for commit "preflight-tests" on wip/b16-preflight at parent ea0c9670:
+A	docs/aegis/demo/evidence/batch16/preflight/baseline.txt
+A	docs/aegis/demo/evidence/batch16/preflight/red.txt
+M	scripts/eval/judged/cli.test.js
+M	scripts/eval/judged/fixtures/fake-claude.js
+A	scripts/eval/judged/fixtures/fake-preflight.js
+A	scripts/eval/judged/preflight.test.js
+M	scripts/eval/retrieval/run.test.js
+M	scripts/eval/thread/fixtures/fakes.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

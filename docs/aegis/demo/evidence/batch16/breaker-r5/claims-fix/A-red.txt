@@ -1,0 +1,41 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r5 A' apps/slack/src/contract.test.js   (red: the test before the fix, on d66d2cad)
+✖ (d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log (42.022625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.802625
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:619:1
+✖ (d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log (42.022625ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no record of your serial, but I found your Mac in Jamf.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:623:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
+
+# the same test with its refusal assertions taken out (d66d2cad exported to a scratch folder, with this test file), so only the controls run: they pass on the old source
+✔ (d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log (60.604125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.332584
+exit 0

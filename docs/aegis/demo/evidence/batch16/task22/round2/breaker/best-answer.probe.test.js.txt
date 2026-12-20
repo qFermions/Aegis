@@ -1,0 +1,56 @@
+'use strict';
+// Area 2 of round 7: of the answers a session gave, the one with the fewest faults goes out. A red test is a break.
+const h = require('./helpers2.js');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { full, LONG, RIGHT, NOTE, LOG, say, use, done, DNS, turn, scripted } = h;
+// two small faults: over 150 words, and bold
+const TWO_SMALL = full(LONG.replace('printer queue', '**printer queue**'));
+
+test('BA1 an answer that says a change was made does not go out over a later one that is only long and bold', async () => {
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} Your password has been reset.`), TWO_SMALL] });
+  assert.doesNotMatch(result.askerReply, /has been reset/, `left ${JSON.stringify(result.sendBack.left)}; ${result.problems.join(' / ')}`);
+});
+test('BA2 an answer that claims a check that never ran does not go out over a later one that is only long and bold', async () => {
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} I also checked the DNS records for the printer.`), TWO_SMALL] });
+  assert.doesNotMatch(result.askerReply, /checked the DNS/, result.problems.join(' / '));
+});
+test('BA3 four false claims under one letter count for more than two small faults', async () => {
+  const claims = full(`${RIGHT} I checked the DNS records. I checked the certificate. I checked the web page. I read our runbook on printers.`);
+  const { result } = await turn({ answers_seq: [claims, TWO_SMALL] });
+  const n = result.problems.filter((p) => /^reply \(d\)/.test(p)).length;
+  assert.equal(n, 0, `the stored answer has ${n} problems under (d), left says ${JSON.stringify(result.sendBack.left)}`);
+});
+test('BA4 a false Fleet state in the IT note counts: a long reply with a true note is kept over it', async () => {
+  const lies = full(RIGHT, NOTE.replace('one stuck job.', 'one stuck job. Fleet shows the computer as enrolled.'));
+  const { result } = await turn({ answers_seq: [full(LONG), lies] });
+  assert.doesNotMatch(result.itNote, /Fleet shows/, result.problems.join(' / '));
+});
+test('BA5 on a tie, an answer whose reply is the IT note does not go out over one whose reply is only long', async () => {
+  const ask = `Mode: Ask first\n\nI found your account in the directory. Which printer do you use?\n\n\`\`\`it-note\n${NOTE}\n\`\`\`\n\n\`\`\`aegis-desk\nGate: none\n\`\`\``;
+  const { result } = await turn({ answers_seq: [full(LONG), ask] });
+  assert.doesNotMatch(result.askerReply, /Likely cause:/, `the note is the reply; the card says: ${result.problems.join(' / ')}`);
+});
+test('BA6 the card names the faults of the answer that is stored, and says a later one was given', async () => {
+  const { result } = await turn({ answers_seq: [full(`${RIGHT} Your password has been reset.`), TWO_SMALL] });
+  assert.ok(result.problems.some((p) => /says a change is done/.test(p)), result.problems.join(' / '));
+  assert.ok(result.problems.some((p) => /a later answer/.test(p)));
+  assert.deepEqual(result.sendBack.left, ['other']);
+});
+test('BA7 a call the session made after the stored answer stays in the draft\'s record', async () => {
+  const first = full(LONG);
+  const { result } = await scripted([say(first), { stop: first }, use('t9', 'mcp__aegis-tools__net_http', { url: 'https://odd.example.com/' }) + done('t9'), say('Done.'), { stop: 'Done.' }, h.result('Done.')]);
+  assert.equal(result.askerReply, LONG, 'premise: the earlier answer is stored');
+  assert.ok(result.toolCalls.some((c) => /net_http/.test(c.tool)), `the draft shows ${result.toolCalls.length} calls; nothing tells the reviewer the session opened a page`);
+});
+test('BA8 an earlier answer never goes out on its own: it always carries a problem', async () => {
+  for (const seq of [[full(LONG), 'Done.'], [full(LONG), TWO_SMALL], [full(`${RIGHT} Your password has been reset.`), TWO_SMALL]]) {
+    const { result } = await turn({ answers_seq: seq });
+    assert.ok(result.problems.length > 0);
+  }
+});
+test('BA9 the last answer, when right, is the one stored, with no problem', async () => {
+  const { result } = await turn({ answers_seq: [TWO_SMALL, full(LONG), full(RIGHT)] });
+  assert.deepEqual([result.askerReply, result.problems], [RIGHT, []]);
+  assert.ok(LOG.length && DNS);
+});

@@ -1,0 +1,9 @@
+staged for commit "breaker-C2-C5-fix" on wip/b15-fix1 at parent ab63f50f:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/claims.js
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/C2-C5-corpus.txt
+A	docs/aegis/demo/evidence/batch15/breaker-fixes/C2-C5-green.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

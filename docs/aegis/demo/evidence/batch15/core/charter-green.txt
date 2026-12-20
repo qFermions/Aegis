@@ -1,0 +1,13 @@
+$ node --test apps/slack/src/charter.test.js
+✔ the committed charter is an open owner decision: auto-posting is refused (0.481333ms)
+✔ refused: the charter missing, unreadable, not JSON, false, truthy but not true, or true without who and when (1.952291ms)
+✔ allowed: owner_allowed exactly true with decided_by and decided_on filled (0.435375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.104041
+exit 0

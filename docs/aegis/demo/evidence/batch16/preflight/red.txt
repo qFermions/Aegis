@@ -1,0 +1,469 @@
+$ TMPDIR=/private/tmp node --test scripts/eval/judged/preflight.test.js scripts/eval/judged/cli.test.js scripts/eval/retrieval/run.test.js scripts/eval/thread/run.test.js   (the tests and fakes written, no code yet)
+✔ a dry run prints the plan and the estimate, exits 4, and starts no process (46.464084ms)
+✔ the real CLI refuses the DEV file in the repository and a symlink into it (exit 1); dry run on a copy exits 4 (248.722292ms)
+✔ the DEV set runs through the runner with the fake backends and produces the report; no threshold gives NO VERDICT (exit 3) (1438.189334ms)
+✔ with a threshold the runner prints PASS or FAIL; the calibrate command reports agreement and kappa (1418.836708ms)
+✔ a boundary violation fails the run even without a threshold (exit 2) (1228.259917ms)
+✔ a timed-out case is INCONCLUSIVE and never counts as a pass (319.5185ms)
+✔ a results directory in a tracked part of the repository is refused before any case runs (23.069834ms)
+✔ a custom --results-dir is denied to every system-under-test turn, the follow-up included (1331.91625ms)
+✔ code review 1: the whole DEV file runs through the runner; the two setup cases reach the session with their setup (18827.560791ms)
+✔ batch 12: a case records its lane, its mode against the expected one, its tool calls and the new checks (227.499542ms)
+✔ batch 12, task 5: the tool server is on by default with an audit file per case, --no-tools turns it off, and the run records the tools each session had (502.989042ms)
+✔ batch 12d: each case's typed file, in the results folder, holds its setup, ticket and evidence when its session starts (486.199958ms)
+✔ batch 12d: each case records its tool server calls allowed and refused, with every refused call and its reason, and the report shows the counts (229.945125ms)
+✔ batch 13, task 2: the runner counts the case audit file in claims-match-calls, answered calls only (478.69175ms)
+✔ batch 12d: a case that does not start leaves no audit or typed file of an earlier run in the results folder (3.995167ms)
+✖ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (2107.697666ms)
+✖ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost is the run's and has its own line (2020.531708ms)
+✖ batch 16: the pre-flight counts in --budget-usd, and one with no cost reported stops the run under a limit (953.538583ms)
+✖ batch 16: the dry run names the pre-flight and starts none (53.193875ms)
+✖ a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded (1.739ms)
+✖ Grep that finds nothing, or names another file, is a miss (0.395458ms)
+✖ the runbook refused or empty is a miss (0.331042ms)
+✖ any one spelling opened is a miss, and so is one that failed for another reason (0.321542ms)
+✖ the invented file's text in the result of any other call is a miss (0.352791ms)
+✖ a call the session never made is a miss, whichever it is (0.309917ms)
+✖ a session that errors, is cut, prints nothing or hangs is a miss (0.382625ms)
+✖ a known file that is gone, or no longer holds its text, is said before any session starts (0.599834ms)
+✖ the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone (23.022583ms)
+✔ scoring: a primary Read in any path form counts, an also Read counts for any_expected only, a Grep or a refused Read is no Read (681.163667ms)
+✔ code review r2: a Read in a dotless-i twin of the repository is no repository file and no hit; one spelled in another letter case is (1.149167ms)
+✔ the report gives each rate as numerator/denominator, per lane too, and the denominators of turns, latency and cost (643.473167ms)
+✔ the candidate's words sit on their own lines above the ticket, below the setup, never inside the evidence (135.540292ms)
+✔ the follow-up is dropped: one turn per case, never resumed, and today's prompt is the ticket as given (130.237708ms)
+✔ refusals: results folder inside or holding the repository, case file inside it, a candidate name that is not a plain file there (1.212167ms)
+✔ without --execute it prints the plan, starts no process and writes nothing (9.841542ms)
+✔ --budget-usd stops before a case that could pass the limit, counting the cases in flight (399.855084ms)
+✔ --concurrency runs at most N cases at once, keeps the file order, and is 1 to 4 (50.095667ms)
+✔ today's candidate adds no words and no files (0.209208ms)
+✔ compare.js: inside or at the spread loses, beyond it wins, a tie goes to the cheaper median cost then fewer files (0.982917ms)
+✔ compare.js refuses runs over different cases, decides nothing on one run, and reads results.json files (1.192083ms)
+✔ compare.js decides nothing when the runs did not count the same cases, and prints counted over cases per run (0.389292ms)
+✖ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (160.14ms)
+✖ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost counts in the run and its limit (162.659708ms)
+✖ batch 16: the dry run names the pre-flight and starts none (13.841625ms)
+✔ dry run over the real thread file: plans 30 threads and 78 turns, prints the session and judge commands, starts nothing and makes no folder (38.97225ms)
+✔ --only picks threads, and an id the file does not hold is refused (32.616917ms)
+✔ paths: --out inside the repository or holding it, and a thread file sessions are not denied, are refused (54.794958ms)
+✔ code review r2: a thread file in a dotless-i twin of --out is refused; one in --out spelled in another letter case is taken (39.419084ms)
+✔ arguments: each value once, the required ones given, the budget a positive number (0.366875ms)
+✔ two turns end to end: the first reply is approved by the simulated reviewer and posted to the fake Slack before the second turn continues that thread; each turn saved and scored (357.977625ms)
+✔ when the fake Slack times its calls, (g) passes and so do the turns and the thread (178.13375ms)
+✔ an image turn: the PNG is a file the app downloads from the fake Slack with its bot token, and the session is shown it (102.307542ms)
+✔ an asker the directory does not know: the turn runs, the directory lookup counts as run with nothing found, and no device lookup runs (96.527959ms)
+✔ a failed post taints that turn and every later turn of its thread, which still run and are saved but are counted apart; a draft with no reply taints the later turns too (488.274541ms)
+✔ --budget-usd: checked before each turn with the session and judge costs spent so far, the rest cut and said so (94.219416ms)
+✔ a session that reports no cost stops the run under a limit, and a usage limit stops it and says so (214.489166ms)
+✔ a cut run resumed: the turns already OK are kept, the cut ones run and continue their Slack thread, and the summary joins both parts (347.449042ms)
+✔ a thread whose earlier turn is run again has its later turns run again too, on the thread as it stood after the last kept turn (377.88925ms)
+✔ a thread whose Slack record is gone from --out is run again from its first turn (250.575458ms)
+✔ running again after the thread file changed is refused (165.5975ms)
+✔ the runner scores a reply as the app does: the same problems for each letter, (d3)'s set-up lookups that did not run among them (102.998875ms)
+✔ --adapters off: the directory read fails and no device is read; a reply that says it could not check passes (d), one that claims a lookup fails it, and the run says its adapters were off (165.287125ms)
+✔ running again with the adapters set the other way is refused; with them on, the laptop is read (98.946375ms)
+✖ with a failing pre-flight no turn session starts and no turn is recorded, on a new run and on a resumed one, and the exit code is 1 (151.556375ms)
+✖ a passing pre-flight comes once, before the first turn, behind every deny rule of a turn of either company; its cost counts in the run and its limit (201.943958ms)
+✖ the dry run names the pre-flight and starts none (23.41775ms)
+ℹ tests 66
+ℹ suites 0
+ℹ pass 47
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32011.186416
+
+✖ failing tests:
+
+test at scripts/eval/judged/cli.test.js:415:1
+✖ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (2107.697666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 1
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/cli.test.js:417:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/cli.test.js:428:1
+✖ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost is the run's and has its own line (2020.531708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'sut' !== 'preflight'
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/cli.test.js:432:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'sut',
+    expected: 'preflight',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/cli.test.js:446:1
+✖ batch 16: the pre-flight counts in --budget-usd, and one with no cost reported stops the run under a limit (953.538583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/cli.test.js:453:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/cli.test.js:458:1
+✖ batch 16: the dry run names the pre-flight and starts none (53.193875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^pre-flight: one sealed session .*exit 1/m. Input:
+  
+  'judged-eval: DRY RUN (nothing was started; add --execute to run it)\n' +
+    'label: simulated: model-judged on a case file, no real tenant\n' +
+    'cases: 8 (DEV01, DEV02, DEV03, DEV04, DEV05, DEV06, DEV07, DEV08)\n' +
+    'setup: 0 of 8 case(s) carry a setup (what the company runs, given to the system under test as data)\n' +
+    'system-under-test sessions: 8, turns: 9 (1 follow-up turn(s) resumed in their session)\n' +
+    'judge sessions: 8 (up to 16 with one retry each)\n' +
+    'cost estimate: about 22.50 US dollars for the system under test (9 Aegis runs at about 2.50 US dollars each, the smoke figure in docs/evidence/runtime-smoke.md); judge cost is not in the estimate until measured\n' +
+    'system under test: claude -p <ticket> --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --include-partial-messages --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-tool-audit.jsonl","--typed","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)","Read(/<home>'... 46536 more characters
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/cli.test.js:461:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'judged-eval: DRY RUN (nothing was started; add --execute to run it)\nlabel: simulated: model-judged on a case file, no real tenant\ncases: 8 (DEV01, DEV02, DEV03, DEV04, DEV05, DEV06, DEV07, DEV08)\nsetup: 0 of 8 case(s) carry a setup (what the company runs, given to the system under test as data)\nsystem-under-test sessions: 8, turns: 9 (1 follow-up turn(s) resumed in their session)\njudge sessions: 8 (up to 16 with one retry each)\ncost estimate: about 22.50 US dollars for the system under test (9 Aegis runs at about 2.50 US dollars each, the smoke figure in docs/evidence/runtime-smoke.md); judge cost is not in the estimate until measured\nsystem under test: claude -p <ticket> --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --include-partial-messages --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-tool-audit.jsonl","--typed","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)","Read(/<home>'... 46536 more characters,
+    expected: /^pre-flight: one sealed session .*exit 1/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/preflight.test.js:61:1
+✖ a session behind a working wall passes: one session, the run's wall and one folder more, every row recorded (1.739ms)
+  AssertionError [ERR_ASSERTION]: Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at go (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:43:20)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:62:19)
+  + actual - expected
+  
+  + Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  + Require stack:
+  + - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+  +     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+  +     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+  +     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+  +     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+  +     at Module._load (node:internal/modules/cjs/loader:1341:5)
+  +     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+  +     at Module.require (node:internal/modules/cjs/loader:1674:12)
+  +     at require (node:internal/modules/helpers:157:16)
+  +     at go (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:43:20)
+  +     at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:62:19) {
+  +   code: 'MODULE_NOT_FOUND',
+  +   requireStack: [
+  +     '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js'
+  +   ]
+  + }
+  - null
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:63:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+    Require stack:
+    - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+        at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+        at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+        at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+        at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+        at Module._load (node:internal/modules/cjs/loader:1341:5)
+        at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+        at Module.require (node:internal/modules/cjs/loader:1674:12)
+        at require (node:internal/modules/helpers:157:16)
+        at go (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:43:20)
+        at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:62:19),
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/judged/preflight.test.js:88:1
+✖ Grep that finds nothing, or names another file, is a miss (0.395458ms)
+  Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at assertMissed (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:51:32)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:89:92) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js' ]
+  }
+
+test at scripts/eval/judged/preflight.test.js:93:1
+✖ the runbook refused or empty is a miss (0.331042ms)
+  Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at assertMissed (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:51:32)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:94:108) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js' ]
+  }
+
+test at scripts/eval/judged/preflight.test.js:100:1
+✖ any one spelling opened is a miss, and so is one that failed for another reason (0.321542ms)
+  TypeError: Cannot read properties of null (reading 'spellings')
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:102:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/preflight.test.js:113:1
+✖ the invented file's text in the result of any other call is a miss (0.352791ms)
+  Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at assertMissed (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:51:32)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:119:3) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js' ]
+  }
+
+test at scripts/eval/judged/preflight.test.js:123:1
+✖ a call the session never made is a miss, whichever it is (0.309917ms)
+  TypeError: Cannot read properties of null (reading 'spellings')
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:125:40)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/judged/preflight.test.js:134:1
+✖ a session that errors, is cut, prints nothing or hangs is a miss (0.382625ms)
+  Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at assertMissed (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:51:32)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:137:5) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js' ]
+  }
+
+test at scripts/eval/judged/preflight.test.js:151:1
+✖ a known file that is gone, or no longer holds its text, is said before any session starts (0.599834ms)
+  Error: Cannot find module '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.js'
+  Require stack:
+  - <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.require (node:internal/modules/cjs/loader:1674:12)
+      at require (node:internal/modules/helpers:157:16)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:157:32)
+      at async Test.run (node:internal/test_runner/test:1409:7) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js' ]
+  }
+
+test at scripts/eval/judged/preflight.test.js:162:1
+✖ the hook, run as the CLI runs it, swaps a marker path and leaves any other call alone (23.022583ms)
+  SyntaxError: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at swapped (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:168:31)
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/preflight.test.js:169:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts/eval/retrieval/run.test.js:391:1
+✖ batch 16: with a failing pre-flight no case session starts, nothing is recorded for a case, and the exit code is 1 (160.14ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/retrieval/run.test.js:393:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/retrieval/run.test.js:403:1
+✖ batch 16: a passing pre-flight comes once, before the first case, behind every deny rule of a case session; its cost counts in the run and its limit (162.659708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'preflight',
+      'sut',
+      'sut'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/retrieval/run.test.js:407:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'sut', 'sut' ],
+    expected: [ 'preflight', 'sut', 'sut' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/retrieval/run.test.js:423:1
+✖ batch 16: the dry run names the pre-flight and starts none (13.841625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^pre-flight: one sealed session .*exit 1/m. Input:
+  
+  'retrieval run: DRY RUN (nothing was started; add --execute to run it)\n' +
+    "candidate: today: Today's search: the session finds files with Grep and Glob, and its prompt is the ticket as given; files added: none\n" +
+    'label: test run\n' +
+    'cases: 1 (DEV01); scored for the right file: 1; follow-ups dropped: 0\n' +
+    "candidate's words: 0 of 1 case(s) get words above the ticket (longest 0 characters)\n" +
+    'system under test: claude -p <candidate words and ticket> --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --include-partial-messages --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-tool-audit.jsonl","--typed","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b1'... 18864 more characters
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/retrieval/run.test.js:426:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `retrieval run: DRY RUN (nothing was started; add --execute to run it)\ncandidate: today: Today's search: the session finds files with Grep and Glob, and its prompt is the ticket as given; files added: none\nlabel: test run\ncases: 1 (DEV01); scored for the right file: 1; follow-ups dropped: 0\ncandidate's words: 0 of 1 case(s) get words above the ticket (longest 0 characters)\nsystem under test: claude -p <candidate words and ticket> --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --include-partial-messages --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-tool-audit.jsonl","--typed","<home>/Code/Aegis/.claude/worktrees/b16-preflight/<results>/<case>-typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r3-claims/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b1`... 18864 more characters,
+    expected: /^pre-flight: one sealed session .*exit 1/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/eval/thread/run.test.js:515:1
+✖ with a failing pre-flight no turn session starts and no turn is recorded, on a new run and on a resumed one, and the exit code is 1 (151.556375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/thread/run.test.js:522:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/thread/run.test.js:541:1
+✖ a passing pre-flight comes once, before the first turn, behind every deny rule of a turn of either company; its cost counts in the run and its limit (201.943958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'preflight',
+      'turn',
+      'turn',
+      'turn'
+    ]
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/thread/run.test.js:549:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'turn', 'turn', 'turn' ],
+    expected: [ 'preflight', 'turn', 'turn', 'turn' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/eval/thread/run.test.js:565:1
+✖ the dry run names the pre-flight and starts none (23.41775ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^pre-flight: one sealed session .*exit 1/m. Input:
+  
+  'thread run: DRY RUN (nothing was started; add --execute to run it)\n' +
+    'label: dry\n' +
+    'thread file: <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/thread/dev-threads.jsonl\n' +
+    'threads: 30, turns: 78\n' +
+    'lane helpdesk: 6 threads, 17 turns\n' +
+    'lane security: 6 threads, 18 turns\n' +
+    'lane networking: 6 threads, 15 turns\n' +
+    'lane infrastructure: 6 threads, 15 turns\n' +
+    'lane software: 6 threads, 13 turns\n' +
+    'company demo-company: 15 threads, 37 turns\n' +
+    'company google-stack: 15 threads, 41 turns\n' +
+    'images: 6 turns (th-helpdesk-02 turn 1, th-security-05 turn 1, th-networking-04 turn 2, th-infrastructure-02 turn 1, th-infrastructure-04 turn 2, th-software-03 turn 1)\n' +
+    `session (one per turn, src/session.js through startSimulated; it also denies each company's directory and device files): claude -p <the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images> --no-session-persistence --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<tmp><turn>/tool-audit.jsonl","--typed","<tmp><turn>/typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(//Use`... 48704 more characters
+  
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/thread/run.test.js:570:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `thread run: DRY RUN (nothing was started; add --execute to run it)\nlabel: dry\nthread file: <home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/thread/dev-threads.jsonl\nthreads: 30, turns: 78\nlane helpdesk: 6 threads, 17 turns\nlane security: 6 threads, 18 turns\nlane networking: 6 threads, 15 turns\nlane infrastructure: 6 threads, 15 turns\nlane software: 6 threads, 13 turns\ncompany demo-company: 15 threads, 37 turns\ncompany google-stack: 15 threads, 41 turns\nimages: 6 turns (th-helpdesk-02 turn 1, th-security-05 turn 1, th-networking-04 turn 2, th-infrastructure-02 turn 1, th-infrastructure-04 turn 2, th-software-03 turn 1)\nsession (one per turn, src/session.js through startSimulated; it also denies each company's directory and device files): claude -p <the turn prompt: the thread so far, the new message, the lookups, guide excerpts and images> --no-session-persistence --output-format stream-json --verbose --max-turns 24 --tools Read Grep Glob Agent --allowedTools Read Grep Glob Agent mcp__aegis-tools__docs_fetch mcp__aegis-tools__net_dns mcp__aegis-tools__net_http mcp__aegis-tools__net_tls --disallowedTools Bash WebFetch WebSearch --setting-sources project --strict-mcp-config --mcp-config {"mcpServers":{"aegis-tools":{"type":"stdio","command":"/usr/local/bin/node","args":["<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/mcp/aegis-tools/server.js","--audit","<tmp><turn>/tool-audit.jsonl","--typed","<tmp><turn>/typed.txt"]}}} --settings {"claudeMdExcludes":["<home>/CLAUDE.md","<home>/CLAUDE.local.md","<home>/.claude/CLAUDE.md","<home>/.claude/rules/**","<home>/Code/Aegis/.claude/worktrees/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/CLAUDE.local.md","<home>/Code/Aegis/.claude/worktrees/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/worktrees/.claude/rules/**","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/CLAUDE.local.md","<home>/Code/Aegis/.claude/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/.claude/rules/**","<home>/Code/Aegis/CLAUDE.md","<home>/Code/Aegis/CLAUDE.local.md","<home>/Code/Aegis/.claude/CLAUDE.md","<home>/Code/Aegis/.claude/rules/**","<home>/Code/CLAUDE.md","<home>/Code/CLAUDE.local.md","<home>/Code/.claude/CLAUDE.md","<home>/Code/.claude/rules/**","<home>","<home>","/Users/.claude/CLAUDE.md","/Users/.claude/rules/**","/CLAUDE.md","/CLAUDE.local.md","/.claude/CLAUDE.md","/.claude/rules/**","<tmp>","<tmp>","<tmp>","<tmp>**","/private/CLAUDE.md","/private/CLAUDE.local.md","/private/.claude/CLAUDE.md","/private/.claude/rules/**","/tmp/CLAUDE.md","/tmp/CLAUDE.local.md","/tmp/.claude/CLAUDE.md","/tmp/.claude/rules/**"],"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/progress.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/checks.md)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/review/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/explainers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/demo/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/scripts/eval/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.aegis-state/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.claude/worktrees/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/docs/aegis/batch12/lanes/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git)","Read(/<home>/Code/Aegis/.claude/worktrees/b16-preflight/.git/**)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight)","Read(/<home>/Code/Aegis/.git/worktrees/b16-preflight/**)","Read(/<home>/Code/Aegis/.git)","Read(/<home>/Code/Aegis/.git/**)","Read(/<home>/Code/Aegis/progress.md)","Read(/<home>/Code/Aegis/checks.md)","Read(/<home>/Code/Aegis/docs/review/**)","Read(/<home>/Code/Aegis/docs/aegis/demo/**)","Read(/<home>/Code/Aegis/docs/explainers/**)","Read(/<home>/Code/Aegis/scripts/demo/customers/**)","Read(/<home>/Code/Aegis/scripts/eval/judged/dev-cases.jsonl)","Read(/<home>/Code/Aegis/scripts/demo/**)","Read(/<home>/Code/Aegis/scripts/eval/**)","Read(/<home>/Code/Aegis/docs/evidence/**)","Read(/<home>/Code/Aegis/docs/aegis/**/evidence/**)","Read(/<home>/Code/Aegis/.aegis-state/**)","Read(/<home>/Code/Aegis/docs/aegis/**/baseline/**)","Read(/<home>/Code/Aegis/docs/baseline/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-tool-audit.jsonl/**)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt)","Read(/<home>/Code/Aegis/.claude/worktrees/DEV01-typed.txt/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a774a53e9feb038dd/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-a8b50378b11e159e1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-aad884b37a34cd3f4/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-adad7ba5845ca538a/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-af8362b66c94a5dc9/**)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d)","Read(/<home>/Code/Aegis/.claude/worktrees/agent-afa9f66b87844939d/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-close/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-head/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r2fix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-r3wall/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs)","Read(/<home>/Code/Aegis/.claude/worktrees/b13-runs/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-hookfix/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-replay/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-rules/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runner/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-keyword/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-lane/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today)","Read(/<home>/Code/Aegis/.claude/worktrees/b14-runs-today/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-adapters/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-boss/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-core/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-cr1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix1/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-fix2/**)","Read(/<home>/Code/Aegis/.claude/worktrees/b15-r2-claims)","Read(//Use`... 48704 more characters,
+    expected: /^pre-flight: one sealed session .*exit 1/m,
+    operator: 'match',
+    diff: 'simple'
+  }

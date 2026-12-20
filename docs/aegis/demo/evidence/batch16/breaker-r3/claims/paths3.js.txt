@@ -1,0 +1,19 @@
+'use strict';
+// paths3.js: the same inputs as probe3.js, each run through the two functions under replyChecks, to name the path
+const root = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { userMessageProblems } = require(`${root}/scripts/demo/answer.js`);
+const { lookupClaimProblems, ACCOUNT_STATE_CLAIM } = require(`${root}/apps/slack/src/claims.js`);
+const NOT_FOUND = /\b(?:no|not|n't|could not|couldn't|did not|didn't|was not|wasn't|unable to)\b[^.;!?]{0,40}\b(?:find|found|match|matched|listed|show|shows)\b|\bno (?:record|account|entry|match|person|device|host|computer)s?\b/i; // copied from contract.js:68
+const e = (kind, found = true) => ({ kind, ok: true, found });
+const S = [
+  [22, 'Jamf shows your Mac as enrolled, with no problems found.', [e('directory'), e('jamf', false)]],
+  [23, 'Jamf holds your MacBook under your name.', [e('directory'), e('jamf', false)]],
+  [29, 'Jamf found no Mac under your name.', [e('directory'), e('jamf', false)]],
+  [13, 'Your account is no longer locked.', [e('directory')]],
+  [14, 'Your account is currently locked.', [e('directory')]],
+  [16, 'As for your account, it is locked.', [e('directory')]],
+  [19, 'I had a look in Fleet for your laptop.', [e('directory')]],
+  [24, 'Did you know Jamf shows your Mac as enrolled?', [e('directory')]],
+];
+for (const [n, s, log] of S) console.log(`#${n} claims=${JSON.stringify(lookupClaimProblems(s, log))} claimsIfRan=${JSON.stringify(lookupClaimProblems(s, log.map((x) => ({ ...x, found: true }))))} NOT_FOUND=${NOT_FOUND.test(s)} ACCOUNT_STATE_CLAIM=${ACCOUNT_STATE_CLAIM.test(s)} done=${JSON.stringify(userMessageProblems(s))}`);
+for (const s of ['Your password has been successfully reset.', "I've also unlocked your account.", 'I re-enabled your account.', 'We _reset_ your password.', 'Your account is no longer locked.']) console.log(`done(${JSON.stringify(s)})=${JSON.stringify(userMessageProblems(s))}`);

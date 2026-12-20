@@ -1,0 +1,45 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index d106eabd..a5e9c1b8 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -102,7 +102,6 @@ function loadConfig(file) {
+     if (i >= 0) fail(`two customers have the same ${what} (one file under two names): ${files[i]}`);
+   };
+   sameFile(customers.map((c) => c.directory.file), 'directory file');
+-  sameFile(customers.filter((c) => c.company).map((c) => c.company.devicesFile), 'devices file');
+   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
+   // share a prefix, as their variable names differ
+   for (const k of ['jamf', 'fleet']) {
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A[23] apps/slack/src/config.test.js
+(at ca20a4f4 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✖ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (3.347541ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (2.54575ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.578583
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:230:1
+✖ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (3.347541ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:236:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

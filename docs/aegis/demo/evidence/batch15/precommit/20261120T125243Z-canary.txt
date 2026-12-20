@@ -1,0 +1,8 @@
+staged for commit "canary" on wip/b15-boss at parent c4f56ed7:
+A	apps/slack/demo/canary.js
+A	docs/aegis/demo/evidence/batch15/demo/canary.txt
+A	docs/aegis/demo/evidence/batch15/e2e/mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,6 @@
+staged for commit "final-runs-go" on wip/b16-boss at parent 3134cfb0:
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

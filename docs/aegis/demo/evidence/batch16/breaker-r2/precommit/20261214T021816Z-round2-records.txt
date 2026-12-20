@@ -1,0 +1,31 @@
+staged for commit "round2-records" on wip/b16-boss at parent 4c852303:
+A	docs/aegis/demo/evidence/batch16/breaker-r2/README.md
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-app.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-charter.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-launch.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-outbox.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-post.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/base-review.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/p1-output.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/p2-output.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/p3-output.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/p4-output.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/p5-output.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/probes/p1-outbox-charter.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/probes/p2-page.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/probes/p3-page-unapproved.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/outbox/probes/p4-handedit.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe1.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe1.out
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe2.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe2.out
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe3.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe3.out
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe4.js.txt
+A	docs/aegis/demo/evidence/batch16/breaker-r2/wall/probe4.out
+M	docs/aegis/demo/evidence/batch16/task20/dry-run.txt
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,6 @@
+staged for commit "t18-test-fixtures" on wip/b16-contract at parent 8ef77216:
+M	apps/slack/src/contract.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

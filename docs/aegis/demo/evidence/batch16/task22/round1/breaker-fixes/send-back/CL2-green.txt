@@ -1,0 +1,35 @@
+CL2, green run at 0b212358 with these files changed, 2026-12-19T11:41:11Z:
+apps/slack/src/lookups.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^CL2|^task 22" apps/slack/src/lookups.test.js
+✔ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (55.217958ms)
+✔ task 22: the checked line says what each lookup found, and why one could not be checked (0.104625ms)
+✔ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.138416ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+
+Every line two devices can give (81 logs), longest 47 words; two logs share a line only when they differ in which device is which:
+2 devices, longest [
+  47,
+  'I found your account in the directory and 1 of your 2 devices in Fleet. I could not find 1 of your 2 devices in Fleet or Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 because the lookup failed.'
+]
+36 found,nothing,nothing,found | nothing,found,found,nothing 
+    I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices.
+46 failed,nothing,nothing,found | nothing,failed,found,nothing 
+    I found your account in the directory and 1 of your 2 devices in Fleet. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 because the lookup failed.
+40 found,failed,nothing,found | failed,found,found,nothing 
+    I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Fleet, and could not check Jamf for 1 of the 2 because the lookup failed.
+45 found,nothing,failed,found | nothing,found,found,failed 
+    I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not find 1 in Jamf, which is for Apple devices, and could not check Fleet for 1 of the 2 because the lookup failed.
+38 found,failed,failed,found | failed,found,found,failed 
+    I found your account in the directory, 1 of your 2 devices in Jamf and the other in Fleet. I could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.
+46 nothing,failed,failed,found | failed,nothing,found,failed 
+    I found your account in the directory and 1 of your 2 devices in Fleet. I could not find 1 in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.
+46 nothing,found,failed,nothing | found,nothing,nothing,failed 
+    I found your account in the directory and 1 of your 2 devices in Jamf. I could not find 1 in Fleet or the other in Jamf, which is for Apple devices, and could not check Fleet for 1 of the 2 because the lookup failed.
+41 found,failed,failed,nothing | failed,found,nothing,failed 
+    I found your account in the directory and 1 of your 2 devices in Jamf. I could not find 1 in Fleet, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.
+47 nothing,failed,failed,nothing | failed,nothing,nothing,failed 
+    I found your account in the directory. I could not find 1 of your 2 devices in Fleet or the other in Jamf, which is for Apple devices, and could not check Jamf for 1 of the 2 or Fleet for the other because the lookup failed.
+lines shared by two states: 36 of 45

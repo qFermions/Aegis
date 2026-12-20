@@ -31,6 +31,13 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
+      - name: Install the Slack front door (apps/slack)
+        # Batch 15: node --test below runs apps/slack's tests, which load @slack/bolt; lockfile only, lifecycle scripts off.
+        shell: bash
+        run: |
+          if [ -f apps/slack/package-lock.json ]; then npm ci --ignore-scripts --prefix apps/slack
+          else echo "no apps/slack lockfile, nothing to install"; fi
+
       - name: Run the repository test suite
         run: node --test
 

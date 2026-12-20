@@ -1,0 +1,16 @@
+R3-C1: what teaching "you are ... locked out" changes on recorded model answers and on the batch 15 demo drafts. Script: round 2's scratch delta.js (fixes.md in breaker-r2-fixes/claims), unchanged but for leaving this folder out as well as round 2's; old is the claims.js at c73e28c9, new is this commit's.
+
+$ node delta.js <claims.js at c73e28c9> apps/slack/src/claims.js
+=== recorded model answers: 151 files, 6229 distinct lines; lines newly failing (+) 0, newly passing (-) 0, failing for another reason (~) 0
+
+=== the batch 15 demo drafts (reply and IT note) against each draft's own lookup log: problems old -> new
+t1-label-printer-1.txt log=directory:true old=0 new=0
+t2-update-loop-1.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t2-update-loop-2.txt log=directory:true,jamf:true,fleet:true old=0 new=0
+t3-guest-wifi-1.txt log=directory:false old=3 new=3
+t4-shared-folder-1.txt log=directory:true old=1 new=1
+t5-wired-desks-1.txt log=directory:true old=0 new=0
+t6-code-read-out-1.txt log=directory:false old=3 new=3
+t7-month-end-test-1.txt log=directory:false old=0 new=0
+
+Read: no recorded line newly fails or newly passes, and no demo draft gains or loses a problem. The recorded "locked out" lines are ticket titles ("Locked out after a phone change, Authenticator gone") with no "you" before them, which the new words leave alone.

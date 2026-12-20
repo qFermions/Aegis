@@ -1,0 +1,6 @@
+staged for commit "hypothesis" on wip/b16-r4-wall at parent efa85d54:
+A	docs/aegis/demo/evidence/batch16/breaker-r5/wall-fix/hypothesis.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

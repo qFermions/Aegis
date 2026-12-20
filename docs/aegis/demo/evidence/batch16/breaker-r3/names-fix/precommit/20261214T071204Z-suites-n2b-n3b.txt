@@ -1,0 +1,6 @@
+staged for commit "suites-n2b-n3b" on wip/b16-r3-names at parent aca7fde5:
+A	docs/aegis/demo/evidence/batch16/breaker-r3/names-fix/suites-n2b-n3b.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

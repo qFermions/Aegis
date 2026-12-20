@@ -1,0 +1,10 @@
+staged for commit "pf14-fix" on wip/b16-fr1-wallfix at parent 4c88b8d6:
+A	docs/aegis/demo/evidence/batch16/task22/round1/breaker-fixes/wall/pf14-green.txt
+M	scripts/eval/judged-eval.js
+M	scripts/eval/judged/preflight.js
+M	scripts/eval/retrieval/run.js
+M	scripts/eval/thread/run.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

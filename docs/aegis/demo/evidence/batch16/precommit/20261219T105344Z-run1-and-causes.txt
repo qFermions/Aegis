@@ -1,0 +1,11 @@
+staged for commit "run1-and-causes" on wip/b16-boss at parent 4fe48748:
+A	docs/aegis/demo/evidence/batch16/task20/run1/report.md.txt
+A	docs/aegis/demo/evidence/batch16/task20/run1/results.jsonl.txt
+A	docs/aegis/demo/evidence/batch16/task20/run1/run.json.txt
+A	docs/aegis/demo/evidence/batch16/task20/run1/summary.json.txt
+A	docs/aegis/demo/evidence/batch16/task22/run1-causes.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

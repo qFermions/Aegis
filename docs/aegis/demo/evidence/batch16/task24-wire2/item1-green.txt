@@ -1,0 +1,38 @@
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (55.661833ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (45.632458ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (30.147417ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (41.013208ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (46.30075ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.919167ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (30.89275ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (19.497792ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (16.696667ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (1.027208ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (29.798292ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (2.883542ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (25.831792ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (67.706291ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (45.85425ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (51.70025ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (42.13475ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (23.136709ms)
+✔ the second message continues the thread: the first is in the prompt as data, with its author kind (1.263833ms)
+✔ a forged block marker in a message does not break the framing (0.73125ms)
+✔ the size cap: older messages are dropped first, with a line saying how many (0.93075ms)
+✔ the wall: persist false, no Bash, the tool server with a typed file, the shape hook, the deny list, a scrubbed environment (33.512458ms)
+✔ the wall within one customer: while a session runs, the customer's attachment folder cannot be listed; its own image can be read (35.150542ms)
+✔ the result: the asker reply is the block, the IT note is the rest, and both checks put their reasons in problems (16.5165ms)
+✔ the session errors or times out, or the prompt is too long: a result that says so, with no reply (2.402833ms)
+✔ the wall with company folders: every company's directory file, devices file and folder are denied (18.593916ms)
+✔ the company setup is in the prompt as a labelled data block; a customer with no setup gets none (0.538625ms)
+✔ the draft checks get the setup: a time it holds passes, and the same reply with no setup is flagged (44.940375ms)
+✔ the session is given the reply contract's request in the app's own framing, and no request that contradicts it (0.571ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 761.274291
+exit 0

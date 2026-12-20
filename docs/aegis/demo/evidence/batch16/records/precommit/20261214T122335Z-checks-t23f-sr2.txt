@@ -1,0 +1,7 @@
+staged for commit "checks-t23f-sr2" on wip/b16-boss at parent 01c99f93:
+M	checks.md
+M	docs/aegis/demo/evidence/batch16/records/code-review-r2-findings.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,74 @@
+staged for commit "claims-fixes-merge" on wip/b16-boss at parent 6d0dc5b5:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/send-back.js
+M	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/after.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group1-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group1-kept-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group1-kept-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group1-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group2-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group2-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group3-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group3-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group4-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group4-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group5-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group5-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group6-green.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group6-red.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T143809Z-baseline.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T144528Z-g1-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T144652Z-g1-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T144806Z-g2-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T144921Z-g2-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145004Z-g3-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145036Z-g3-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145151Z-g4-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145415Z-g4-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145508Z-g5-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145628Z-g5-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145815Z-g6-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T145838Z-g6-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T151048Z-g1-kept-test.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T151048Z-g1-tidy.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T151232Z-g1-kept-fix.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/precommit/20261219T151641Z-after.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/probes-after.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m5-e2e.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m5-root.txt
+A	docs/aegis/demo/evidence/batch16/task22/round2/merge/m5-slack.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/reply-contract.md
+M	scripts/demo/expert-rules.test.js
+M	scripts/demo/reading-claims.js
+M	scripts/demo/shape-hook.js
+M	scripts/eval/judged/backends.js
+M	scripts/eval/judged/backends.test.js
+M	scripts/eval/thread/run.js
+M	scripts/eval/thread/run.test.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+
+╔══════════════════════════════════════════════╗
+║  Aegis Pre-Commit Safety Check               ║
+╚══════════════════════════════════════════════╝
+
+  File: scripts/demo/expert-rules.test.js
+    ⚠️  WARN  Line 77: Prompt-injection marker (ignore-previous-instructions)
+      Guidance: Review the operation, add the required warning/confirmation gate, and keep it only if intentional.
+
+⚠️  1 warning(s) found - review the flagged lines above.
+   These are dangerous cmdlets in scripts. Confirm they are intentional.
+   Commit will proceed. Add a ⚠️ comment in the script to acknowledge.
+
+exit 0

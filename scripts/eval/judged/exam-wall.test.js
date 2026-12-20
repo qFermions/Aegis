@@ -68,11 +68,20 @@ function link(target, at) {
 test('the case folder joins the deny list in its given and resolved forms, after the pinned rules', (t) => {
   const real = fs.realpathSync(tmp(t, 'aegis-wall-'));
   const base = denyOf(backends.sutArgs({ prompt: 'P' }));
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), [...base, rule(real)], 'one form when the folder has no link in it');
-  assert.deepEqual(backends.readDenyRules(null, [real]), [...backends.readDenyRules(), rule(real)]);
+  // breaker r4 F1: on macOS a folder under /private/tmp or /private/var also opens by /tmp or /var, so after every rule
+  // comes its rule under that spelling (none elsewhere, where these are no links)
+  const short = (p) => (process.platform === 'darwin' ? p.replace(/^\/private(?=\/(?:tmp|var|etc)\/)/, '') : p);
+  const linked = (dirs) => dirs.filter((d) => short(d) !== d).map((d) => rule(short(d)));
+  // and on macOS, after those, every rule again under the boot volume's link in /Volumes (git-wall.test.js)
+  const boot = process.platform !== 'darwin' ? [] : fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).filter((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+  const plain = base.filter((r) => !boot.some((v) => r.startsWith(`Read(/${v}/`)));
+  const all = (list) => [...list, ...boot.flatMap((v) => list.map((r) => r.replace('Read(/', `Read(/${v}`)))];
+  assert.deepEqual(base, all(plain), 'the pinned rules, then each under the boot volume');
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', caseDirs: [real] })), all([...plain, rule(real), ...linked([real])]), 'one form when the folder has no link in it');
+  assert.deepEqual(backends.readDenyRules(null, [real]), all([...plain, rule(real), ...linked([real])]));
   // with a results folder too: the pinned rules, the results folder, then the case folder
   const results = path.join(real, 'results');
-  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), [...base, rule(results), rule(real)]);
+  assert.deepEqual(denyOf(backends.sutArgs({ prompt: 'P', runRoot: results, caseDirs: [real] })), all([...plain, rule(results), rule(real), ...linked([results, real])]));
   // a resumed turn carries it too
   assert.ok(denyOf(backends.sutArgs({ prompt: 'F', resume: 'sess-1', caseDirs: [real] })).includes(rule(real)));
   // the judge has no tools and gets no case folder rule
@@ -266,6 +275,46 @@ test('outsideReads names each path read outside the repository, in its given or 
   // a long path is named cut, like the record
   const longPath = path.join(out, 'y'.repeat(400));
   assert.deepEqual(backends.outsideReads([call('Read', { path: longPath })], repo), [`${longPath.slice(0, 300)} [cut]`]);
+});
+
+// Batch 16, code review r2: outsideReads took a path as inside the repository by foldCase, which A5 made fold a dotless i
+// into i, so a read in a dotless-i twin of the repository (another folder on the Mac's volume) was not flagged. The
+// compare joins no more paths than the volume does, and still the ones it does. Wrong implementation this catches: the
+// read compared with the repository as spelled, without the fold and the volume's joins (a read of the repository
+// spelled in upper case is flagged). The identity walk with stat failed it too while insideOnDisk had no fold guard
+// (c2-wrong-stat-follows-links.txt); with the guard (c5) a link outside the repository is never folded into it.
+test('code review r2: a read in a dotless-i twin of the repository is flagged; one spelled in another letter case is not', (t) => {
+  const root = fs.realpathSync(tmp(t, 'aegis-wall-twin-'));
+  const repo = path.join(root, 'aegis');
+  const twin = path.join(root, 'aegıs');
+  fs.mkdirSync(repo);
+  fs.writeFileSync(path.join(repo, 'CLAUDE.md'), 'x');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the repository itself'); return; }
+  fs.mkdirSync(twin);
+  fs.writeFileSync(path.join(twin, 'CLAUDE.md'), 'y');
+  const read = (p) => ({ tool: 'Read', path: p, subagent: false, error: false });
+  assert.deepEqual(backends.outsideReads([read(path.join(twin, 'CLAUDE.md'))], repo), [path.join(twin, 'CLAUDE.md')], 'a read in the twin');
+  assert.deepEqual(backends.outsideReads([read(`../aegıs/CLAUDE.md`)], repo), ['../aegıs/CLAUDE.md'], 'the same by a relative path');
+  const into = path.join(root, 'into');
+  if (link(repo, into)) assert.deepEqual(backends.outsideReads([read(path.join(into, 'CLAUDE.md'))], repo), [path.join(into, 'CLAUDE.md')], 'a link outside the repository that leads into it: the given form is outside');
+  const upper = path.join(root, 'AEGIS');
+  if (!fs.existsSync(upper)) { t.diagnostic('this volume keeps letter case apart: the upper-case spelling is another folder'); return; }
+  assert.deepEqual(backends.outsideReads([read(path.join(upper, 'CLAUDE.md'))], repo), [], 'the repository spelled in upper case is the repository');
+});
+
+// Batch 16, code review r2: insideOnDisk compares entries by lstat, so a link is an entry of its own, as a spelled compare
+// treats it; a dotless-i twin that is a link into the repository is a read by a given form outside it, and is flagged.
+// Wrong implementation this catches: the identity walk with stat (links followed), which joins the link to the repository.
+test('code review r2: a read through a dotless-i twin that is a link into the repository is flagged', (t) => {
+  const root = fs.realpathSync(tmp(t, 'aegis-wall-twin-link-'));
+  const repo = path.join(root, 'aegis');
+  const twin = path.join(root, 'aegıs');
+  fs.mkdirSync(repo);
+  fs.writeFileSync(path.join(repo, 'CLAUDE.md'), 'x');
+  if (fs.existsSync(twin)) { t.skip('this volume joins a dotless i and i: the twin is the repository itself'); return; }
+  if (!link(repo, twin)) { t.skip('no symbolic links here'); return; }
+  const read = { tool: 'Read', path: path.join(twin, 'CLAUDE.md'), subagent: false, error: false };
+  assert.deepEqual(backends.outsideReads([read], repo), [path.join(twin, 'CLAUDE.md')]);
 });
 
 const kase = { id: 'W1', class: 'DIAGNOSTIC', probe: '', follow_up: '', expected: { must: ['One.'], must_not: [], change_class: 'none' } };

@@ -1,0 +1,21 @@
+rerun of the breaker's p4b-races on the fix at bcbc8bd5 (a copy of its probe; only the repository root it is given changed). Raw control characters in the output are written as <U+XXXX>; paths masked.
+$ TMPDIR=<tmp> node p4b-races.js <repo>
+R1 tech-2 edit in the span: exit 1; draft then {"status":"draft","reply":"T1: your printer is not broken.","history":["aegis drafted"]}
+R1 tech-1 approve (child): checked
+wrote approved
+R1 final: {"status":"approved","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved"]}
+
+R2 review post in the span: exit 1 review: draft 20261214T110333473Z-cabc8cb2 is being changed by a person now (process 19090): try again once that change ends; draft then {"status":"approved","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved"]}
+R2 tech-2 edit (child): checked
+wrote draft
+R2 after both: {"status":"draft","reply":"T2: tech-2 changed this.","history":["aegis drafted","tech-1 approved","tech-2 edited"]}; lock file present: false
+R2 approve and post again: exits 0, 0  
+R2 final: {"status":"posted","reply":"T2: tech-2 changed this.","history":["aegis drafted","tech-1 approved","tech-2 edited","tech-2 approved","a person (review post) posted"]}
+R2 replies the fake Slack received in thread 1700000100.000100: ["T2: tech-2 changed this."]
+
+R3 review post in the span: exit 1; reject (child): checked
+wrote rejected
+R3 final: {"status":"rejected","reply":"T1: your printer is not broken.","history":["aegis drafted","tech-1 approved","tech-1 rejected"]}
+
+all chat.postMessage calls: 1; with an Authorization header: 0
+exit 0

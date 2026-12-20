@@ -1,0 +1,11 @@
+SB3, green run at 6831723f with these files changed, 2026-12-19T11:47:52Z:
+apps/slack/src/send-back.test.js
+scripts/demo/shape-check.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^SB3|the count starts again|^F7" scripts/demo/shape-check.test.js
+✔ the count starts again on a new prompt, as in a new chat turn (3.028209ms)
+✔ SB3: in a ticket session a new prompt id never starts the count again (0.543209ms)
+✔ F7: while the turn continues, a changed or missing prompt id never resets the count; a new message still starts at zero (0.427417ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0

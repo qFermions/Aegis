@@ -1,0 +1,34 @@
+$ node --test scripts/eval/judged/git-wall.test.js scripts/eval/judged/paths.test.js
+(at 26a51b23 on wip/b16-r2-fold, with uncommitted changes under scripts/apps, TMPDIR=<tmp>, node v24.21.0)
+✔ the deny rules name .git itself and everything under it (19.327125ms)
+✔ every sealed session carries the .git rules: first turn, follow-up, ask-aegis and the chat (49.911042ms)
+✔ gitDirs: a checkout gives .git; a linked worktree adds the folder its .git file names and the shared one (1.318125ms)
+✔ a linked worktree in the main checkout's .claude/worktrees: the main checkout's grading files and the other worktrees are denied, its own runbooks are not (6.839833ms)
+✔ a linked worktree outside the main checkout: each pattern under the main checkout, as given and as resolved, the agent worktrees folder whole (3.377958ms)
+✔ every linked worktree git lists, outside <main>/.claude/worktrees too, is denied whole as given and as resolved, but the session's own (4.825166ms)
+✔ breaker r1 W1: a case folder, a results folder and a denied file inside a linked worktree are denied at the same place in the main checkout too, as given and as resolved (14.363125ms)
+✔ breaker r1 W3: a path holding a character the matcher or the rule syntax reads specially is refused by the rule builder, wherever it goes in (258.672042ms)
+✔ breaker r2 A5: a deny rule whose path changes under NFC or NFD is written in both forms (12.079ms)
+✔ breaker r2 B1: a company folder given in another letter case still gets its main checkout twin, in the spelling a read uses (5.730208ms)
+✔ breaker r2 B2: from the main checkout, a linked worktree git lists outside every folder already denied is denied whole, as given and as resolved (3.530125ms)
+✔ code review r2: a linked worktree at a dotless-i twin of the checkout is denied whole; the session's own worktree spelled in another letter case is not (6.75325ms)
+✔ a plain checkout (.git a folder) gets rules for its own folder and no other (0.652208ms)
+✔ the agent worktrees inside the repository are denied whole, to every sealed session (43.173792ms)
+✔ no sealed session gets the git status snapshot: the setting is off in every session and in the environment (43.38175ms)
+✔ every tracked case file is under a deny rule, the lane case files of batch 12 included (17.094958ms)
+✔ a case file inside the repository is refused, by its given path and by a relative path (0.595583ms)
+✔ a symlink outside the repository that points into it is refused (1.144458ms)
+✔ a copy outside the repository is accepted; a missing file is refused (1.21675ms)
+✔ results: outside allowed, ignored allowed, not-ignored refused, ignored-but-tracked refused, the root refused (76.340209ms)
+✔ results: a symlink outside the repository that points into a tracked folder is refused (32.127833ms)
+✔ breaker r2 A5: foldCase makes every spelling of one name on a folding volume one path (0.3405ms)
+✔ the default results directory is under .aegis-state/evals and is ignored in this repository (24.499958ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 538.625708
+exit 0

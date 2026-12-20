@@ -1,0 +1,10 @@
+staged for commit "g4-fix" on wip/b16-fr3-claims at parent 03ddb087:
+M	apps/slack/src/send-back.js
+M	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/batch16/task22/round2/breaker-fixes/group4-green.txt
+M	scripts/demo/shape-hook.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

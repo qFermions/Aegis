@@ -1,0 +1,7 @@
+staged for commit "red-d3" on wip/b16-rule at parent 30b69047:
+M	apps/slack/src/simulated.test.js
+A	docs/aegis/demo/evidence/batch16/task21/red-d3.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

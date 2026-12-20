@@ -1,0 +1,36 @@
+// probe 5 (target a, controls for the link class): the same turn's rules when the folders are given in their link
+// spelling (/tmp, /var), with the attachments root the app makes itself under the default TMPDIR, and W2's own forms
+// reached through the boot volume link. Invented fixtures only.
+const fs = require('fs'); const path = require('path'); const os = require('os');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { runTurn } = require(W + '/apps/slack/src/session.js');
+const { makeTempDir } = require(W + '/scripts/temp-dir.js');
+const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '');
+const covered = (deny, f) => deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1)));
+const real = fs.mkdtempSync(path.join(__dirname, 'fx5-'));
+const ROOT = real.slice('/private'.length);   // every folder given in its /tmp spelling
+const mask = (s) => String(s).split(ROOT).join('<fx-tmp>');
+const mk = (name, id, team) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: `C0${id.toUpperCase()}H`, itChannel: `C0${id.toUpperCase()}I`, setup: 's', note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), '{}'); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} })); fs.writeFileSync(path.join(at, 'guides/vpn.md'), 'p'); return at; };
+const A = mk('acme', 'acme', 'T0ACME'); const B = mk('bravo', 'bravo', 'T0BRAVO');
+const state = path.join(ROOT, 'state'); fs.mkdirSync(path.join(state, 'threads'), { recursive: true }); fs.writeFileSync(path.join(state, 'threads/x.json'), '{}');
+const cfg = path.join(ROOT, 'config.json'); fs.writeFileSync(cfg, JSON.stringify({ stateDir: state, customers: [{ company: A }, { company: B }] }));
+const config = loadConfig(cfg);
+console.log(`TMPDIR for this run: ${process.env.TMPDIR}; os.tmpdir(): ${os.tmpdir()}`);
+const att = makeTempDir('aegis-slack-attachments-'); fs.mkdirSync(path.join(att, 'bravo'), { recursive: true }); fs.writeFileSync(path.join(att, 'bravo/1.png'), 'x');
+(async () => {
+  let argv = null;
+  await runTurn({ config, customer: config.customers[0], thread: null, message: 'vpn', lookups: { log: [] }, guides: [], attachments: [], attachmentsRoot: att },
+    { runClaude: async ({ args }) => { argv = args; return { state: 'OK', stdout: '', code: 0, signal: null, duration_ms: 1 }; }, env: {} });
+  const deny = JSON.parse(argv[argv.indexOf('--settings') + 1]).permissions.deny;
+  const boot = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).find((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+  const show = (what, p) => console.log(`${what}: as given ${covered(deny, p) ? 'DENIED' : 'NOT DENIED'} | /private form ${covered(deny, fs.realpathSync(p)) ? 'DENIED' : 'NOT DENIED'}`);
+  show('5.1 bravo directory file given as /tmp/...', path.join(B, 'directory.json'));
+  show('5.2 a thread record, state given as /tmp/...', path.join(state, 'threads/x.json'));
+  show(`5.3 a bravo attachment under the app-made root (${att.startsWith('/private/') ? '/private form' : 'link form'})`, path.join(att, 'bravo/1.png'));
+  const dataForm = '/System/Volumes/Data' + fs.realpathSync(path.join(B, 'directory.json'));
+  console.log(`5.4 W2 form under the boot volume link (${boot}/System/Volumes/Data/...): ${covered(deny, boot + dataForm) ? 'DENIED' : 'NOT DENIED'}; plain W2 form: ${covered(deny, dataForm) ? 'DENIED' : 'NOT DENIED'}`);
+  fs.rmSync(att, { recursive: true, force: true });
+})();

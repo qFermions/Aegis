@@ -1,0 +1,7 @@
+staged for commit "f7-test" on wip/b15-cr1 at parent 887ec401:
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/batch15/code-review-r1/F7/red.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,9 @@
+staged for commit "task26-fix" on wip/b16-charter at parent 80492afd:
+M	apps/slack/src/app.js
+M	apps/slack/src/charter.js
+M	apps/slack/src/main.js
+M	apps/slack/src/post.js
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

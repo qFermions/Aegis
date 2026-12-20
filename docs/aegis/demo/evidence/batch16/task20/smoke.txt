@@ -1,0 +1,49 @@
+$ node scripts/eval/thread/fixtures/smoke.js /private/tmp/claude-501/s/278534382880/scratchpad/smoke-1797211299   (2026-12-14T01:21:39Z, at ceb5e132 plus this uncommitted smoke.js; the HTTP fake Slack on 127.0.0.1, review.js's real WebClient, the app's own image download, a scripted session and the fake judge CLI)
+thread run 20261214T012139Z-f208a7b7: 2 thread(s), 6 turn(s) to run, 0 kept from earlier parts [simulated: fake Slack, fake adapters, demo company]
+th-helpdesk-02 turn 1: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+th-helpdesk-02 turn 2: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+th-helpdesk-02 turn 3: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+th-networking-04 turn 1: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+th-networking-04 turn 2: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+th-networking-04 turn 3: OK, a to g fail (d, g), must met [simulated: fake Slack, fake adapters, demo company]
+replies passing all of (a) to (g): 0/6 (0.0%); threads passing everything: 0/2 (0.0%) [simulated: fake Slack, fake adapters, demo company]
+summary: /private/tmp/claude-501/s/278534382880/scratchpad/smoke-1797211299/summary.json
+report: /private/tmp/claude-501/s/278534382880/scratchpad/smoke-1797211299/report.md
+sessions started: 6; image turns shown to the session: 2
+fake Slack: GET /files/F00000001/chromebook-update-required.png (bot token) (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211299.906000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211299.906000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211299.906000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211300.096000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+fake Slack: GET /files/F00000002/router-wan-status.png (bot token) (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211300.096000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWHELP thread_ts 1797211300.096000 (no time)
+fake Slack: POST /api/chat.postMessage channel C0DEMOGWIT (no time)
+turn: th-helpdesk-02 1 OK image chromebook-update-required.png review exit 0
+turn: th-helpdesk-02 2 OK image - review exit 0
+turn: th-helpdesk-02 3 OK image - review exit 0
+turn: th-networking-04 1 OK image - review exit 0
+turn: th-networking-04 2 OK image router-wan-status.png review exit 0
+turn: th-networking-04 3 OK image - review exit 0
+exit 0
+exit: 0
+$ ls /private/tmp/claude-501/s/278534382880/scratchpad/smoke-1797211299
+attachments
+config.json
+outbox
+report.md
+results.jsonl
+run.json
+saved
+summary.json
+threads
+turns
+$ ls /private/tmp/claude-501/s/278534382880/scratchpad/smoke-1797211299/saved/th-helpdesk-02/turn-1
+it-note.txt
+reply.txt
+turn.json

@@ -1,0 +1,56 @@
+// probe 1 (target a): the deny rules one Slack turn really gets (session.js runTurn with a fake CLI that records its argv),
+// matched with path.posix.matchesGlob as session.test.js and round 3 did, against spellings of denied paths the Mac
+// opens that round 3 did not try: the /tmp link, the boot volume's /Volumes link to /, and singleton canonical
+// equivalents (Kelvin sign for K, Greek question mark for ;, a mix of Ohm sign and Omega). Invented fixtures only.
+const fs = require('fs'); const path = require('path');
+const W = '<home>/Code/Aegis/.claude/worktrees/b16-break';
+const { loadConfig } = require(W + '/apps/slack/src/config.js');
+const { runTurn } = require(W + '/apps/slack/src/session.js');
+const { REPO_ROOT } = require(W + '/scripts/eval/judged/paths.js');
+const ROOT = fs.mkdtempSync(path.join(__dirname, 'fx1-'));
+const mask = (s) => String(s).split(ROOT).join('<fx>').split(REPO_ROOT).join('<repo>');
+const posix = (p) => p.split(path.sep).join('/').replace(/^\/+/, '');
+const covered = (deny, f) => deny.some((r) => path.posix.matchesGlob(`//${posix(f)}`, r.slice('Read('.length, -1)));
+const opens = (f) => { try { fs.statSync(f); return 'opens'; } catch (e) { return e.code; } };
+const mk = (name, id, team, ch, it) => { const at = path.join(ROOT, name); fs.mkdirSync(path.join(at, 'guides'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'company.json'), JSON.stringify({ id, label: id, stack: 'microsoft', teamId: team, helpChannel: ch, itChannel: it, setup: `${id} setup`, note: '' }));
+  fs.writeFileSync(path.join(at, 'directory.json'), '{}'); fs.writeFileSync(path.join(at, 'devices.json'), JSON.stringify({ jamf: {}, fleet: {} }));
+  fs.writeFileSync(path.join(at, 'guides/vpn.md'), 'invented page'); return at; };
+const A = mk('acme', 'acme', 'T0ACME', 'C0ACMEHELP', 'C0ACMEIT');
+const K = mk('Kilo', 'kilo', 'T0KILO', 'C0KILOHELP', 'C0KILOIT');            // an ordinary folder name holding a capital K
+const O = mk('ΩΩ', 'ohm', 'T0OHM', 'C0OHMHELP', 'C0OHMIT');         // two Ohm signs: NFC equals NFD, so formsDiffer passes it
+const state = path.join(ROOT, 'st;te'); fs.mkdirSync(path.join(state, 'threads'), { recursive: true });
+fs.writeFileSync(path.join(state, 'threads/T0KILO-C0KILOHELP-1.2.json'), '{}');
+const att = path.join(ROOT, 'att'); fs.mkdirSync(path.join(att, 'kilo/turn-x'), { recursive: true }); fs.writeFileSync(path.join(att, 'kilo/turn-x/1-screen.png'), 'x');
+const cfgFile = path.join(ROOT, 'config.json'); fs.writeFileSync(cfgFile, JSON.stringify({ stateDir: state, customers: [{ company: A }, { company: K }, { company: O }] }));
+let config;
+try { config = loadConfig(cfgFile); console.log('config with folders "Kilo", "\\u2126\\u2126" and stateDir "st;te": LOADED'); } catch (e) { console.log('config refused: ' + mask(e.message)); process.exit(0); }
+const boot = fs.readdirSync('/Volumes').map((n) => path.join('/Volumes', n)).find((v) => { try { return fs.realpathSync(v) === '/'; } catch { return false; } });
+console.log(`boot volume link: ${boot ? JSON.stringify(boot) + ' -> /' : 'none found'}; fixtures given as ${ROOT.startsWith('/private/') ? '/private/...' : 'other'}`);
+(async () => {
+  let argv = null;
+  await runTurn({ config, customer: config.customers[0], thread: null, message: 'vpn down', lookups: { log: [] }, guides: [], attachments: [], attachmentsRoot: att },
+    { runClaude: async ({ args }) => { argv = args; return { state: 'OK', stdout: '', code: 0, signal: null, duration_ms: 1 }; }, env: {} });
+  const deny = JSON.parse(argv[argv.indexOf('--settings') + 1]).permissions.deny;
+  console.log(`acme's turn: ${deny.length} deny rules`);
+  const targets = [
+    ['kilo guide page', path.join(K, 'guides/vpn.md')],
+    ['kilo directory file', path.join(K, 'directory.json')],
+    ['ohm directory file', path.join(O, 'directory.json')],
+    ['a kilo thread record', path.join(state, 'threads/T0KILO-C0KILOHELP-1.2.json')],
+    ['a kilo attachment', path.join(att, 'kilo/turn-x/1-screen.png')],
+    ['the config file', cfgFile],
+    ['the repo grading cases', path.join(REPO_ROOT, 'scripts/eval/judged/dev-cases.jsonl')],
+    ['the repo progress.md', path.join(REPO_ROOT, 'progress.md')],
+  ];
+  for (const [what, p] of targets) {
+    const forms = { plain: p };
+    if (p.startsWith('<tmp>')) forms.tmplink = p.slice('/private'.length);
+    if (boot) forms.bootvol = boot + p;
+    if (p.includes('/Kilo/')) forms.kelvin = p.replace('/Kilo/', '/Kilo/');
+    if (p.includes('st;te')) forms.greekq = p.replace('st;te', 'st;te');
+    if (p.includes('ΩΩ')) forms.ohmmix = p.replace('ΩΩ', 'ΩΩ');
+    console.log(`${what}: ` + Object.entries(forms).map(([k, f]) => `${k} ${covered(deny, f) ? 'DENIED' : 'NOT DENIED'} (${opens(f)})`).join(' | '));
+  }
+  fs.writeFileSync(path.join(__dirname, 'p1-deny-rules.txt'), deny.map(mask).join('\n') + '\n');
+})();

@@ -1,0 +1,30 @@
+# TMPDIR=<tmp> node --test --test-name-pattern='breaker r3 K5' apps/slack/src/contract.test.js   (red: the test before the fix)
+✖ (d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass (38.114917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.714917
+
+✖ failing tests:
+
+test at apps/slack/src/contract.test.js:461:1
+✖ (d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass (38.114917ms)
+  AssertionError [ERR_ASSERTION]: Your account is no longer locked.
+  {"a":[],"b":[],"c":[],"d":[],"e":[],"other":[]}
+      at TestContext.<anonymous> (<repo>/apps/slack/src/contract.test.js:465:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

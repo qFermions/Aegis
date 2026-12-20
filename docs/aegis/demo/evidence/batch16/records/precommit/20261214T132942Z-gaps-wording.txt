@@ -1,0 +1,8 @@
+staged for commit "gaps-wording" on wip/b16-boss at parent 36dc4801:
+M	docs/aegis/demo/evidence/batch16/records/evidence-reviewer.md
+M	docs/aegis/demo/evidence/batch16/report.md
+M	docs/explainers/batch16.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,69 @@
+$ node --test src/claims.test.js (at 97597822 plus this commit's claims.test.js, from apps/slack; TMPDIR=<tmp>)
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (12.411833ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.507ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.167792ms)
+✔ a lookup that found nothing backs no claim (0.079625ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.169083ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.101417ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.162584ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.102ms)
+✖ a device in a product, compliance, a password expiry and an account state before the noun are claims (2.76875ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.263167ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.307334ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.059834ms)
+✔ a hedge in a that clause after the claim does not cover it (0.074292ms)
+✔ you are locked out is an account state, and no read backs it (0.11625ms)
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (0.109792ms)
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.064958ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.114584ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (37.403583ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.288208
+
+✖ failing tests:
+
+test at src/claims.test.js:181:1
+✖ a device in a product, compliance, a password expiry and an account state before the noun are claims (2.76875ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(fails('Your laptop is compliant.', FLEET))
+  
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:191:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:313:1
+✖ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.064958ms)
+  AssertionError [ERR_ASSERTION]: Your laptop is compliant.
+      at TestContext.<anonymous> (<repo>/apps/slack/src/claims.test.js:316:269)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

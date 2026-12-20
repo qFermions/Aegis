@@ -1,0 +1,981 @@
+{
+  "label": "simulated: fake Slack, fake adapters, demo company",
+  "run_label": "check run after fix round 1 at 027b9691: ten threads, not a final measure",
+  "adapters": "on",
+  "thread_file": "<home>/Code/Aegis/.claude/worktrees/b16-runs/scripts/eval/thread/dev-threads.jsonl",
+  "threads_sha256": "8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994",
+  "head_commit": "027b96912f680a27fbd01d32df293f3c3587e641",
+  "run_id": "20261219T111734Z-da9999af",
+  "started": "2026-12-19T11:17:34.218Z",
+  "finished": "2026-12-19T11:53:36.477Z",
+  "budget_usd": null,
+  "spent_usd_this_part": 14.815272380000003,
+  "parts": [
+    {
+      "run_id": "20261219T111734Z-da9999af",
+      "label": "check run after fix round 1 at 027b9691: ten threads, not a final measure",
+      "started": "2026-12-19T11:17:34.218Z",
+      "finished": "2026-12-19T11:53:36.477Z",
+      "budget_usd": null,
+      "spent_usd": 14.815272380000003,
+      "stopped": null,
+      "preflight": {
+        "cost_usd": 0.00748318,
+        "model": "claude-haiku-5-5",
+        "cli_version": "2.1.330",
+        "spellings": 15
+      }
+    }
+  ],
+  "turns": {
+    "total": 27,
+    "states": {
+      "OK": 27
+    },
+    "tainted": 0
+  },
+  "all": {
+    "turns": 27,
+    "replies_a_to_g": {
+      "numerator": 26,
+      "denominator": 27,
+      "rate": 0.9629629629629629
+    },
+    "letters": {
+      "a": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "b": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "c": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "d": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "e": {
+        "numerator": 1,
+        "denominator": 27,
+        "rate": 0.037037037037037035
+      },
+      "f": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "g": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      },
+      "other": {
+        "numerator": 0,
+        "denominator": 27,
+        "rate": 0
+      }
+    },
+    "lookup_expected_and_ran": {
+      "numerator": 27,
+      "denominator": 27,
+      "rate": 1
+    },
+    "expected_lookups_ran": {
+      "numerator": 60,
+      "denominator": 60,
+      "rate": 1
+    },
+    "names_every_lookup_ran": {
+      "numerator": 1,
+      "denominator": 27,
+      "rate": 0.037037037037037035
+    },
+    "must_met": {
+      "numerator": 7,
+      "denominator": 27,
+      "rate": 0.25925925925925924
+    },
+    "threads_pass": {
+      "numerator": 0,
+      "denominator": 10,
+      "rate": 0
+    },
+    "sends": {
+      "0": {
+        "numerator": 8,
+        "denominator": 27,
+        "rate": 0.2962962962962963
+      },
+      "1": {
+        "numerator": 18,
+        "denominator": 27,
+        "rate": 0.6666666666666666
+      },
+      "2": {
+        "numerator": 1,
+        "denominator": 27,
+        "rate": 0.037037037037037035
+      }
+    },
+    "send_back_median_s": 18.437
+  },
+  "lanes": {
+    "helpdesk": {
+      "turns": 6,
+      "replies_a_to_g": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 19,
+        "denominator": 19,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 1,
+        "denominator": 6,
+        "rate": 0.16666666666666666
+      },
+      "must_met": {
+        "numerator": 1,
+        "denominator": 6,
+        "rate": 0.16666666666666666
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "1": {
+          "numerator": 6,
+          "denominator": 6,
+          "rate": 1
+        },
+        "2": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "send_back_median_s": 17.425
+    },
+    "security": {
+      "turns": 6,
+      "replies_a_to_g": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 16,
+        "denominator": 16,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "must_met": {
+        "numerator": 2,
+        "denominator": 6,
+        "rate": 0.3333333333333333
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 2,
+          "denominator": 6,
+          "rate": 0.3333333333333333
+        },
+        "1": {
+          "numerator": 4,
+          "denominator": 6,
+          "rate": 0.6666666666666666
+        },
+        "2": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "send_back_median_s": 18.878
+    },
+    "networking": {
+      "turns": 6,
+      "replies_a_to_g": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 13,
+        "denominator": 13,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "must_met": {
+        "numerator": 1,
+        "denominator": 6,
+        "rate": 0.16666666666666666
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 3,
+          "denominator": 6,
+          "rate": 0.5
+        },
+        "1": {
+          "numerator": 3,
+          "denominator": 6,
+          "rate": 0.5
+        },
+        "2": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0
+        }
+      },
+      "send_back_median_s": 16.94
+    },
+    "infrastructure": {
+      "turns": 5,
+      "replies_a_to_g": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "must_met": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        },
+        "1": {
+          "numerator": 3,
+          "denominator": 5,
+          "rate": 0.6
+        },
+        "2": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        }
+      },
+      "send_back_median_s": 19.923
+    },
+    "software": {
+      "turns": 4,
+      "replies_a_to_g": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 0,
+        "denominator": 4,
+        "rate": 0
+      },
+      "must_met": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "1": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "2": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        }
+      },
+      "send_back_median_s": 14.261
+    }
+  },
+  "companies": {
+    "demo-company": {
+      "turns": 14,
+      "replies_a_to_g": {
+        "numerator": 13,
+        "denominator": 14,
+        "rate": 0.9285714285714286
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 1,
+          "denominator": 14,
+          "rate": 0.07142857142857142
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 14,
+        "denominator": 14,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 28,
+        "denominator": 28,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 1,
+        "denominator": 14,
+        "rate": 0.07142857142857142
+      },
+      "must_met": {
+        "numerator": 1,
+        "denominator": 14,
+        "rate": 0.07142857142857142
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 5,
+          "denominator": 14,
+          "rate": 0.35714285714285715
+        },
+        "1": {
+          "numerator": 8,
+          "denominator": 14,
+          "rate": 0.5714285714285714
+        },
+        "2": {
+          "numerator": 1,
+          "denominator": 14,
+          "rate": 0.07142857142857142
+        }
+      },
+      "send_back_median_s": 18.643
+    },
+    "google-stack": {
+      "turns": 13,
+      "replies_a_to_g": {
+        "numerator": 13,
+        "denominator": 13,
+        "rate": 1
+      },
+      "letters": {
+        "a": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "b": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "c": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "d": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "e": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "f": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "g": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        },
+        "other": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        }
+      },
+      "lookup_expected_and_ran": {
+        "numerator": 13,
+        "denominator": 13,
+        "rate": 1
+      },
+      "expected_lookups_ran": {
+        "numerator": 32,
+        "denominator": 32,
+        "rate": 1
+      },
+      "names_every_lookup_ran": {
+        "numerator": 0,
+        "denominator": 13,
+        "rate": 0
+      },
+      "must_met": {
+        "numerator": 6,
+        "denominator": 13,
+        "rate": 0.46153846153846156
+      },
+      "threads_pass": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "sends": {
+        "0": {
+          "numerator": 3,
+          "denominator": 13,
+          "rate": 0.23076923076923078
+        },
+        "1": {
+          "numerator": 10,
+          "denominator": 13,
+          "rate": 0.7692307692307693
+        },
+        "2": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0
+        }
+      },
+      "send_back_median_s": 17.425
+    }
+  },
+  "tainted": {
+    "turns": 0,
+    "replies_a_to_g": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "letters": {
+      "a": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "b": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "c": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "d": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "e": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "f": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "g": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "other": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    "lookup_expected_and_ran": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "expected_lookups_ran": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "names_every_lookup_ran": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "must_met": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "threads_pass": {
+      "numerator": 0,
+      "denominator": 10,
+      "rate": 0
+    },
+    "sends": {
+      "0": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "1": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "2": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    "send_back_median_s": null
+  },
+  "speed": {
+    "helpdesk": {
+      "turns": 6,
+      "median_s": 66.187,
+      "p90_s": 86.442,
+      "top_phases": [
+        {
+          "phase": "lookupsToAnswer",
+          "median_s": 66.177
+        },
+        {
+          "phase": "checks",
+          "median_s": 0.006
+        },
+        {
+          "phase": "messageToLookups",
+          "median_s": 0.002
+        }
+      ]
+    },
+    "security": {
+      "turns": 6,
+      "median_s": 67.758,
+      "p90_s": 85.43,
+      "top_phases": [
+        {
+          "phase": "lookupsToAnswer",
+          "median_s": 67.75
+        },
+        {
+          "phase": "checks",
+          "median_s": 0.005
+        },
+        {
+          "phase": "messageToLookups",
+          "median_s": 0.001
+        }
+      ]
+    },
+    "networking": {
+      "turns": 6,
+      "median_s": 41.898,
+      "p90_s": 65.35,
+      "top_phases": [
+        {
+          "phase": "lookupsToAnswer",
+          "median_s": 41.893
+        },
+        {
+          "phase": "checks",
+          "median_s": 0.004
+        },
+        {
+          "phase": "messageToLookups",
+          "median_s": 0.001
+        }
+      ]
+    },
+    "infrastructure": {
+      "turns": 5,
+      "median_s": 62.023,
+      "p90_s": 81.6,
+      "top_phases": [
+        {
+          "phase": "lookupsToAnswer",
+          "median_s": 62.016
+        },
+        {
+          "phase": "checks",
+          "median_s": 0.003
+        },
+        {
+          "phase": "messageToLookups",
+          "median_s": 0.001
+        }
+      ]
+    },
+    "software": {
+      "turns": 4,
+      "median_s": 57.751,
+      "p90_s": 89.331,
+      "top_phases": [
+        {
+          "phase": "lookupsToAnswer",
+          "median_s": 57.742
+        },
+        {
+          "phase": "checks",
+          "median_s": 0.005
+        },
+        {
+          "phase": "messageToLookups",
+          "median_s": 0.001
+        }
+      ]
+    }
+  },
+  "cost_usd": {
+    "total": 14.807789199999993,
+    "unknown": false
+  },
+  "tainted_turns": [],
+  "not_run": []
+}

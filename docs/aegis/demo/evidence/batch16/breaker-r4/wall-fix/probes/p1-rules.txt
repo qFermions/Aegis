@@ -1,0 +1,4 @@
+$ TMPDIR=<tmp> node <tmp>/claude-501/s/278534382880/scratchpad/b16-r4-wall-only/probes/p1-rules.js
+(at a3a1e8f7 on wip/b16-r4-wall, the breaker's probe p1-rules.js copied to the builder's scratch folder with only the repository root changed (const W) to this worktree; run after the F1, F2(i) and F3 fixes, node v24.21.0)
+config refused: the company folder of ohm has letters with more than one Unicode spelling (it is not already in both NFC and NFD), which no deny rule can hold, as given or as resolved: <fx>/ΩΩ
+exit 0

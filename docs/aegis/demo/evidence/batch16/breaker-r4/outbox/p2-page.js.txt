@@ -1,0 +1,67 @@
+'use strict';
+// p2-page.js (breaker r4, outbox): the review page (launch.js in process, --fake-session, the fake Slack on 127.0.0.1),
+// names that read as the outbox's labels and a name that wraps into a second row. Saves the page HTML for a look.
+// Run: TMPDIR=/private/tmp node p2-page.js <repo> <out-dir>
+const repo = process.argv[2];
+const outDir = process.argv[3];
+require(`${repo}/apps/slack/e2e/loopback-only.js`);
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { launch } = require(`${repo}/apps/slack/src/launch.js`);
+
+function request(base, pathname, { method = 'GET', form = null } = {}) {
+  const { port } = new URL(base);
+  const body = form ? new URLSearchParams(form).toString() : null;
+  const headers = body !== null ? { 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(body) } : {};
+  return new Promise((resolve, reject) => {
+    const req = http.request({ hostname: '127.0.0.1', port, path: pathname, method, headers }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    if (body !== null) req.write(body);
+    req.end();
+  });
+}
+const stateOf = async (base) => JSON.parse((await request(base, '/api/state')).body);
+async function settle(base, done) {
+  for (let i = 0; i < 500; i += 1) { const s = await stateOf(base); if (done(s)) return s; await new Promise((r) => setTimeout(r, 40)); }
+  throw new Error('timed out');
+}
+
+(async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'br4-p2-'));
+  const running = await launch(['--state', path.join(root, 'state'), '--fake-session', '--no-open'], { open: () => {} });
+  const base = running.url.replace(/\/$/, '');
+  const csrf = (/name="csrf" value="([0-9a-f]{64})"/.exec((await request(base, '/')).body) || [])[1];
+  const NAMES = [
+    ['P1', 'a⠀person (review post)'],
+    ['P2', 'auto‐post (owner charter)'],
+    ['P3', 'aegis⠀'],
+    ['P4', `x${' '.repeat(120)}2026-12-13T09:00:00.000Z owner: approved`],
+  ];
+  const results = [];
+  for (const [tag, by] of NAMES) {
+    const before = (await stateOf(base)).drafts.length;
+    await request(base, '/send', { method: 'POST', form: { csrf, thread: 'new', user: 'UDMS01', text: `The printer on floor two is jammed (${tag}).` } });
+    const s = await settle(base, (x) => x.pending.length === 0 && x.drafts.length > before);
+    const d = s.drafts.at(-1);
+    const r = await request(base, `/drafts/${d.id}/approve`, { method: 'POST', form: { csrf, by } });
+    let posted = null;
+    if (tag === 'P1') posted = (await request(base, `/drafts/${d.id}/post`, { method: 'POST', form: { csrf } })).status;
+    const after = (await stateOf(base)).drafts.find((x) => x.id === d.id);
+    results.push({ tag, approveStatus: r.status, postStatus: posted, draftStatus: after.status, history: after.history.map((h) => `${h.by} | ${h.action}`) });
+  }
+  const html = (await request(base, '/')).body;
+  fs.writeFileSync(path.join(outDir, 'p2-page.html'), html);
+  for (const r of results) console.log(JSON.stringify(r));
+  console.log('\nThe page as served (lines naming who approved):');
+  for (const l of html.split('\n').filter((x) => /Approved by|: approved<\/li>|: posted<\/li>/.test(x))) console.log(l.replace(/<[^>]+>/g, ' ').replace(/ {3,}/g, (m) => `[${m.length} x U+2003]`).trim().slice(0, 220));
+  const slack = (await stateOf(base)).slack.filter((c) => c.path === '/api/chat.postMessage').length;
+  console.log(`\nfake Slack chat.postMessage calls: ${slack}`);
+  await running.close();
+  fs.rmSync(root, { recursive: true, force: true });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

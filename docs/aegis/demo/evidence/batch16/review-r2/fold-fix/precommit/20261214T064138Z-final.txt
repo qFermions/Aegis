@@ -1,0 +1,8 @@
+staged for commit "final" on wip/b16-r2-fold at parent 79dee558:
+M	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/c1-main-checkout-branch.txt
+M	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/probe-after-fix.txt
+M	docs/aegis/demo/evidence/batch16/review-r2/fold-fix/suites.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

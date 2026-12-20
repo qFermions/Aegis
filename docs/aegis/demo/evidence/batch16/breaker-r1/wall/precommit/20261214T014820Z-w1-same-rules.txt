@@ -1,0 +1,6 @@
+staged for commit "w1-same-rules" on wip/b16-br1-wall at parent 7f54ef01:
+A	docs/aegis/demo/evidence/batch16/breaker-r1/wall/w1/old-vs-new-rules.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

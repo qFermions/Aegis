@@ -1,0 +1,39 @@
+battery at dda4ba10, node v24.21.0, no pwsh on this Mac: true
+== node-test.txt: compare-failing.js against batch12/baseline/failing-names.txt
+failing in this run: 43; in the baseline list: 41
+failing now and not in the baseline: 2
+  + no capture of this batch holds a local path, in plain or in the CLI's encoded project-folder form
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2766
+ℹ pass 2722
+ℹ fail 43
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+exit 0
+ℹ tests 2766
+ℹ pass 2722
+ℹ fail 43
+ℹ skipped 1
+== node-test-tripwire.txt: compare-failing.js against batch12/baseline/failing-names.txt
+failing in this run: 43; in the baseline list: 41
+failing now and not in the baseline: 2
+  + no capture of this batch holds a local path, in plain or in the CLI's encoded project-folder form
+  + no file of this batch holds a long dash
+in the baseline and passing now: 0
+DIFFERENT
+ℹ tests 2766
+ℹ pass 2722
+ℹ fail 43
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+exit 1
+exit 0
+ℹ tests 2766
+ℹ pass 2722
+ℹ fail 43
+ℹ skipped 1

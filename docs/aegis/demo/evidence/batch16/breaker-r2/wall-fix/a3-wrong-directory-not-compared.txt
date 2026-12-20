@@ -1,0 +1,47 @@
+Wrong implementation, applied to apps/slack/src/config.js for this run only and then removed (restored byte for byte: yes);
+the diff from the committed file:
+diff --git a/apps/slack/src/config.js b/apps/slack/src/config.js
+index d106eabd..822bea9f 100644
+--- a/apps/slack/src/config.js
++++ b/apps/slack/src/config.js
+@@ -101,7 +101,6 @@ function loadConfig(file) {
+     const i = ids.findIndex((id, k) => id !== null && ids.indexOf(id) !== k);
+     if (i >= 0) fail(`two customers have the same ${what} (one file under two names): ${files[i]}`);
+   };
+-  sameFile(customers.map((c) => c.directory.file), 'directory file');
+   sameFile(customers.filter((c) => c.company).map((c) => c.company.devicesFile), 'devices file');
+   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
+   // share a prefix, as their variable names differ
+--- the run ---
+$ node --test --test-name-pattern=breaker r2 A[23] apps/slack/src/config.test.js
+(at ca20a4f4 on wip/b16-br2-wall, TMPDIR=<tmp>, node v24.21.0)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (2.450791ms)
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (1.927959ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.122083
+
+✖ failing tests:
+
+test at apps/slack/src/config.test.js:242:1
+✖ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (1.927959ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: two company folders
+      at TestContext.<anonymous> (<home>/Code/Aegis/.claude/worktrees/b16-br2-wall/apps/slack/src/config.test.js:248:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+exit 1

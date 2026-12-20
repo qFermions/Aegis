@@ -1,0 +1,47 @@
+Suites at 3462b56c (the last code commit), each with the base c73e28c9 for comparison. TMPDIR=<tmp> for every run. The base runs swap in c73e28c9's claims.js and claims.test.js (the only apps/slack files this branch changes: git diff --stat c73e28c9 3462b56c -- apps/slack lists those two) and restore them with git checkout afterwards; the tree was clean after.
+
+1. Slack app unit tests
+$ node --test src/*.test.js (at 3462b56c, from apps/slack)
+ℹ tests 100
+ℹ suites 0
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+exit 0
+Base, the same command with c73e28c9's two claims files:
+ℹ tests 97
+ℹ pass 97
+ℹ fail 0
+exit 0
+
+The claims tests by name at 3462b56c:
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails
+✔ with an empty log every device or directory statement fails, with or without an actor
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts
+✔ a lookup that found nothing backs no claim
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log
+✔ an exempt clause does not shield a claim in the same sentence
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it
+✔ a hedge in a that clause after the claim does not cover it
+✔ you are locked out is an account state, and no read backs it
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does
+✔ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had
+✔ one reason per failing sentence, naming the sentence and the read it needs
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second
+
+2. Slack app end-to-end
+$ npm run e2e (at 3462b56c, from apps/slack)
+25 checks, 25 passed, 0 failed
+exit 0
+Base, the same command with c73e28c9's two claims files:
+25 checks, 25 passed, 0 failed
+exit 0
+
+Read: 100 of 100 against 97 of 97 at the base, the three new claims tests (R3-C1, R3-C2, R3-C3) all passing; the end-to-end run is 25 of 25 both ways.

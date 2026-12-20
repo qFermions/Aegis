@@ -1,0 +1,13 @@
+staged for commit "mask" on wip/batch14-boss at parent dda4ba10:
+M	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f5-green.txt
+M	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f5-red.txt
+M	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-green.txt
+M	docs/aegis/demo/evidence/batch14/code-review-r1-hook/f6-red.txt
+M	docs/aegis/demo/evidence/batch14/code-review-r1-hook/mutation.txt
+M	docs/aegis/demo/evidence/batch14/code-review-r1/merge/suites.txt
+M	docs/aegis/demo/evidence/batch14/merge-b13-9c7f/suites.txt
+M	docs/aegis/demo/evidence/batch14/task6/runner/dry-run.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

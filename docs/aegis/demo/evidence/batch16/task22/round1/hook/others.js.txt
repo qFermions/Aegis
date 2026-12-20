@@ -1,0 +1,6 @@
+// others.js <repo> : what the hook prints for callers with no --reply, over every batch 13 fixture, three stops each, with and without --ticket
+const cp=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');const repo=process.argv[2];const fix=path.join(repo,'scripts/demo/fixtures/batch13');
+for(const f of fs.readdirSync(fix).sort())for(const extra of [['--ticket'],[]]){const d=fs.mkdtempSync(path.join(os.tmpdir(),'others-'));const st=path.join(d,'state.json');
+for(let i=0;i<3;i++){const r=cp.spawnSync(process.execPath,[path.join(repo,'scripts/demo/shape-hook.js'),st,...extra],{input:JSON.stringify({hook_event_name:'Stop',session_id:'s',prompt_id:'p',stop_hook_active:i>0,last_assistant_message:fs.readFileSync(path.join(fix,f),'utf8')}),encoding:'utf8'});
+const s=JSON.parse(fs.readFileSync(st,'utf8'));console.log(f,extra.join('')||'(chat)',`stop ${i+1}`,'exit',r.status,'sends',s.sends,'sha256 of stdout',crypto.createHash('sha256').update(r.stdout).digest('hex').slice(0,16),r.stdout.length,'characters');}
+fs.rmSync(d,{recursive:true})}

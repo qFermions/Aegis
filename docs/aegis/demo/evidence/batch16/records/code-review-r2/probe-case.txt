@@ -1,0 +1,6 @@
+# node probe-case.js <the claims builder's worktree at d66d2cad>, run by the boss, 2026-12-14, simulated log entries only
+K11 own form (control)   | jamf found nothing: HELD | jamf found the Mac: passes
+upper-case AND           | jamf found nothing: passes | jamf found the Mac: passes
+title-case And           | jamf found nothing: passes | jamf found the Mac: passes
+tab before and           | jamf found nothing: HELD | jamf found the Mac: passes
+honest control           | jamf found nothing: passes | jamf found the Mac: passes

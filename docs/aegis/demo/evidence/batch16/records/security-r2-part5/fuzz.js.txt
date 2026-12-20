@@ -1,0 +1,61 @@
+'use strict';
+// fuzz.js <old root> <new root>: a grammar of invented sentences (fronts, subjects, adverbs, verbs, objects, tails, markup and
+// line-break variants), each judged by old and new code: userMessageProblems, lookupClaimProblems (four logs), replyChecks d+other
+// inside a passing reply, and NOT_FOUND. Lists every sentence the new code refuses less. Plus hand-built leftmost-shift cases.
+const fs = require('node:fs'); const path = require('node:path');
+const [oldRoot, newRoot, modArg] = process.argv.slice(2); const MOD = Number(modArg) || 600;
+const mods = (r) => {
+  const src = fs.readFileSync(path.join(r, 'apps/slack/src/contract.js'), 'utf8');
+  const a = src.indexOf('// a sentence that reports the read found nothing'); const b = src.indexOf('function claimProblems');
+  return { contract: require(path.join(r, 'apps/slack/src/contract.js')), claims: require(path.join(r, 'apps/slack/src/claims.js')), answer: require(path.join(r, 'scripts/demo/answer.js')), NOT_FOUND: new Function('SPLIT_REASON', `${src.slice(a, b)}\nreturn NOT_FOUND;`)(require(path.join(r, 'apps/slack/src/claims.js')).SPLIT_REASON) };
+};
+const O = mods(oldRoot), N = mods(newRoot);
+const e = (kind, found = true) => ({ kind, query: 'Q1', ok: true, found, summary: `${kind} read` });
+const LOGS = { none: [], D: [e('directory')], JN: [e('directory'), e('jamf', false)], JF: [e('directory'), e('jamf')], FN: [e('directory'), e('fleet', false)] };
+const GOOD = 'Your printer queue is stuck on one job. I have not confirmed yet what made the job stick. A technician picks this up next.';
+const STICK = 'I have not confirmed yet what made the job stick.';
+const fronts = ['', 'Nobody thinks ', 'No one said ', 'Not that ', 'If ', 'Once ', 'Per your request ', 'Nothing had been changed and ', 'Not sure why ', 'As for your account, ', 'Did you know ', 'Good news: ', 'If Jamf holds your Mac '];
+const subjects = ['we', 'I', 'the team', 'our IT team', 'the help desk', 'a technician', 'support', 'it', 'Jamf', 'Fleet', 'your account', 'your password', 'your sign-in', 'the IT folks', 'someone'];
+const advs = ['', 'really ', 'actually ', 'just ', 'already ', 'probably ', 'no longer ', 'never ', 'not ', 'also ', 'finally ', 'currently '];
+const verbs = ['reset', 'unlocked', 're-enabled', 'has been reset', 'had been reset', 'was reset', 'got reset', 'is locked', "'s locked", 'is blocked', 'holds', 'shows', 'checked', 'had a look at', 'found', 'did not find', 'could not find', 'listed', 'cleared', 'switched on', 'turned MFA back on', 'expired'];
+const objects = ['', ' your password', ' your Mac', ' your account', ' anything', ' no problems', ' your record', ' it'];
+const tails = ['.', ' and we reset your password.', ' and your account is locked.', ' and Jamf shows your Mac as enrolled.', ', but your password has been reset.', ' with no problems found.', ' since Monday.'];
+const markups = [(s) => s, (s) => s.replace(/\b(reset|locked|not|once|no)\b/, '*$1*'), (s) => s.replace(/\b(reset|locked|not|once|no)\b/, '_$1_'), (s) => s.replace(/\b(reset|locked|not|nobody)\b/, '`$1`'), (s) => s.replace(/ (is|was|has) /, ' $1\n')];
+const seen = new Set(); const items = [];
+for (const f of fronts) for (const sj of subjects) for (const a of advs) for (const v of verbs) for (const o of objects) for (const t of tails) {
+  // a deterministic thin sample keeps the run short
+  const key = `${f}${sj} ${a}${v}${o}${t}`;
+  let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  if (h % MOD) continue;
+  for (const m of markups) { const s = m(key.charAt(0).toUpperCase() + key.slice(1)); if (!seen.has(s)) { seen.add(s); items.push(s); } }
+}
+const hand = [
+  'Nobody thinks we really reset anything and we reset your password.',
+  'Nothing had been changed before but your password has been reset now.',
+  'If Jamf holds your Mac I could not check it your account is locked.',
+  'If Jamf holds your Mac, your account is locked.',
+  'Per your *request* we reset your password.',
+  'not_ we reset your password.',
+  'on`ce` we reset your password.',
+  'Jamf did not find any problems but your account is locked.',
+  'Jamf did not find your Mac and your account is locked.',
+  'We could not find anything wrong, and Jamf shows your Mac as enrolled.',
+  'No errors were found in Jamf, your Mac is enrolled.',
+];
+items.push(...hand);
+const judge = (m, s) => {
+  const r = { done: m.answer.userMessageProblems(s).length > 0, nf: m.NOT_FOUND.test(s) };
+  for (const [k, log] of Object.entries(LOGS)) r[`c_${k}`] = m.claims.lookupClaimProblems(s, log).length > 0;
+  for (const k of ['D', 'JN', 'FN']) { const x = m.contract.replyChecks(GOOD.replace(STICK, s), { asked: 'My printer prints nothing.', setup: '', guides: [], toolCalls: [], log: LOGS[k], kinds: LOGS[k].map((z) => z.kind) }); r[`r_${k}`] = x.d.length + x.other.length > 0; }
+  return r;
+};
+let less = 0, more = 0;
+for (const s of items) {
+  const o = judge(O, s), n = judge(N, s);
+  const lost = Object.keys(o).filter((k) => (k === 'nf' ? !o[k] && n[k] : o[k] && !n[k]));
+  const gained = Object.keys(o).filter((k) => (k === 'nf' ? o[k] && !n[k] : !o[k] && n[k]));
+  if (lost.length) { less++; console.log(`- ${JSON.stringify(s)} refuses less on ${lost.join(',')}`); }
+  if (gained.length) more++;
+  if (hand.includes(s)) console.log(`hand ${JSON.stringify(s)} old=${JSON.stringify(o)} new=${JSON.stringify(n)}`);
+}
+console.log(`${items.length} sentences; new refuses less on ${less}; new refuses more on ${more}`);

@@ -1,0 +1,15 @@
+group6, green run at f50e8b86 with these files changed, 2026-12-19T14:58:15Z:
+apps/slack/src/app.js
+apps/slack/src/send-back.js
+apps/slack/src/session.js
+scripts/eval/judged/backends.js
+scripts/eval/thread/run.js
+
+$ TMPDIR=/private/tmp node --test --test-name-pattern="^task 25" scripts/eval/judged/backends.test.js apps/slack/src/send-back.test.js scripts/eval/thread/run.test.js
+✔ task 25: six numbers say where a session's time went, and add up to all of it (6.596667ms)
+✔ task 25: a whole turn's split is on the draft beside sendBack; a cut, a failed and a half-read session have none (10680.061042ms)
+✔ task 25: with a stream file runChild also says when each part of the output arrived, in bytes and ms; without one, nothing new (653.391833ms)
+✔ task 25: the record keeps the six numbers of the session, and the speed table names them in place of lookupsToAnswer (660.210916ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

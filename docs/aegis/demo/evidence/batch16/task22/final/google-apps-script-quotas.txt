@@ -1,0 +1,7 @@
+Fetched 2026-12-19 at 17:58 Pacific with curl, read-only: https://developers.google.com/apps-script/guides/services/quotas
+Rows of the quota table (consumer account, then Google Workspace account):
+  Email recipients per day: 100 a day, 1,500 a day
+  Email recipients per day within domain: 100 a day, 2,000 a day
+Why it is here: in final thread run 1 the judge marked one must_not item broken (th-software-02 turn 1), saying the page
+has no row for mail within the domain. The page has it, so the reply's "1,500 ... or 2,000 inside our domain" is right and
+the judge is wrong. The score stays as judged: 1 of 134.

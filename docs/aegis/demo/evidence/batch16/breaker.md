@@ -724,6 +724,8 @@ None of these fixes has been tried.
 ### 5. What became of round 7
 Fixed the same day, each group a red test first and then the fix, in separate commits; the two builders' branches are merged as `50628b73` and `60ac7d0a`. The probes of both rounds ran again on the merged tree (`task22/round2/merge/m5-probes.txt`): round 6's 67 of 72 pass, round 7's 63 of 71 (36 before).
 
+On the label: the 15 commits labeled "task 22, fix round 3" (`3759fbdc` to `f292b184`) fix breaker round 7's findings and merged in `60ac7d0a`, so task 22 still has two fix rounds.
+
 | Findings | Fix | Evidence |
 |---|---|---|
 | SL5 to SL8, RQ10 (blocking) | `2528a07d`, `cb3238e3`: a check said to have covered something is the claim that it ran, in both claim checks; the app's own line for that log passes word for word | `task22/round2/breaker-fixes/` |

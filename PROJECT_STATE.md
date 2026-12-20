@@ -9,7 +9,7 @@ Aegis advises; humans execute (`PRODUCT_CONTRACT.md`). `main` is at `16bc70f6` (
 | 13, answer shape and honest checkers | `feat/batch13-answer-shape`, #22 to `main` | `f9b4096b` | 2721 tests, 41 fail | green, ubuntu and windows |
 | 14, worker cards, retrieval, rules register | `feat/batch14-team-and-retrieval`, #23 to batch 13 | `d42c38ea` | 2766 tests, 41 fail | green, ubuntu and windows |
 | 15, Slack front door | `feat/batch15-slack-front-door`, #24 to batch 14 | `ec237a07` | 2879 tests, 41 fail | green, ubuntu and windows |
-| 16, Slack help threads | `feat/batch16-thread-ready`, #25 to batch 15 | the commit that writes this row or a later one (see #25) | 41 fail, the count in #25 | green at `eb771de0`, ubuntu and windows; later heads on #25 |
+| 16, Slack help threads | `feat/batch16-thread-ready`, #25 to batch 15 | the commit that writes this row or a later one (see #25) | 41 fail, the count in #25 | green at `9a94137f`, ubuntu and windows; later heads on #25 |
 
 The 41 failures are the same names at every head and in batch 12's baseline (`docs/aegis/demo/evidence/batch12/baseline/failing-names.txt`): each needs PowerShell 7, which this Mac lacks (38 say "PowerShell is required", 3 fail in `runPowerShell` with no path). CI installs PowerShell and runs them.
 

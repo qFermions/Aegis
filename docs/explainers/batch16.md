@@ -7,8 +7,8 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 - A person asks in a Slack help thread. Aegis is asked to draft a short reply that answers first, says what it checked, keeps confirmed apart from not confirmed, asks one thing at most and says who picks it up next, with a separate IT note. Code checks every draft against that pattern, and sends a faulty one back to its session at most twice.
 - Every reply and IT note is a draft in the outbox until a person approves it. The auto-post switch stays off; only a line in `config/charter.json`, which this run does not edit, can turn it on, and only for one named test workspace.
 - Everything here ran against a fake Slack, fake adapters and an invented company. No real workspace, tenant or person was touched.
-- The first run over 30 invented threads: 10 of 78 replies passed every check. After two rounds of fixes, on 20 of those threads: 50 of 52. The replies still miss about a third of what each thread wanted, and no thread is right in everything yet.
-- Still to come, after your weekly limit resets on 2026-12-22: the two final runs and the speed table.
+- The first run over 30 invented threads: 10 of 78 replies passed every check. After two rounds of fixes, two final runs: 78 of 78 in each, 52 and 53 of them at the first answer and the rest after being sent back. The replies still miss about a third of what each thread wanted, and no thread is right in everything yet.
+- A first draft takes 58 seconds (median); nine in ten are there within 83.
 
 ## What a reply must do (task 18)
 
@@ -44,7 +44,8 @@ For the owner. One page. Details: `checks.md` (rows H-), `docs/aegis/demo/eviden
 
 ## What is still open
 
-- The two final thread runs, one run with the lookups switched off, and the speed table: after 2026-12-22.
-- The replies seldom name your company's own guide now, though the first run's did (decision 31, with a one-line fix ready).
-- Seven of 25 turns were sent back only because the internal desk answer was too long, which nobody in Slack reads: 14 to 33 seconds each (decision 30).
+- One run with the lookups switched off.
+- The app shows Aegis only the first 240 characters of a guide page, so the line that answers is often cut. That explains about a quarter of what the replies still miss (decision 41).
+- The replies seldom name your company's own guide now, though the first run's did (decision 31; fix decision 41 first).
+- 51 of 156 turns were sent back only for the form of the internal desk answer, which nobody in Slack reads: about 18 seconds each (decision 30).
 - The other decisions in the report, each with a recommendation.

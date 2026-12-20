@@ -22,13 +22,13 @@ The 41 failures are the same names at every head and in batch 12's baseline (`do
 
 **Measured, all simulated:**
 - Batch 13's two judged dev runs over 82 cases: 19 and 15 PASS against batch 12d's 8; must items met 77.1 and 76.2 percent against 69.6; the networking lane gained nothing (140).
-- Batch 16's first thread run: 10 of 78 replies pass checks (a) to (g) and no thread passes everything. After two fix rounds, check runs on 20 of the 30 threads: 50 of 52 replies pass, must items 117 of 179 where the first run had 86 (149).
+- Batch 16's thread runs, 30 invented threads, 78 turns each: in the first, 10 replies pass checks (a) to (g); after two fix rounds, 78 in both final runs (52 and 53 at the first answer, the rest after a send-back). Must items met: 125, then 168 and 176 of 264. No thread passes everything (149). From the message to the first draft: median 58 seconds, 90th percentile 83.
 
-**Not finished, waiting on the reset of the owner's weekly limit (2026-12-22, 11:00 Pacific):** batch 16's two final thread runs, its adapters-off run and speed table (149, 150); batch 14's retrieval run 1 part 2 and run 2, so no candidate is chosen (142), and its two dev runs.
+**Not finished, waiting on the reset of the owner's weekly limit (2026-12-22, 11:00 Pacific):** batch 16's adapters-off run (150); batch 14's retrieval run 1 part 2 and run 2, so no candidate is chosen (142), and its two dev runs.
 
 **Never done by this repository:** any connection to a real Slack workspace (no token, no install; `docs/aegis/slack/owner-setup.md` lists the owner's 15 steps), any write to a tenant, any message to a person.
 
-**Open risks:** the replies seldom name the company's own guide (batch 16 report, decision 31); the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
+**Open risks:** the guide search cuts an excerpt before the line that answers, so replies miss the company's own rules and seldom name its guide (batch 16 report, decisions 41 and 31); the claim checks are word lists (decision 14); two clears and a post can post a reply twice (decision 28); a copied draft file blocks `review list` until it is moved; `CLAUDE.md` is at 19,721 of the 19,722 bytes a test allows, so new rules go to `docs/aegis/rules-register.md`.
 
 **Map and decisions:** `docs/aegis/capability-map.md`, 154 rows: 88 verified now, 21 partial, 45 implemented but unverified, none missing. Open owner decisions: each batch report's list, combined in `docs/aegis/demo/evidence/batch16/report.md`. Live task claims: `node scripts/dev/claim.js list`.
 

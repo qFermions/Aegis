@@ -1,0 +1,51 @@
+# Thread run (simulated: fake Slack, fake adapters, demo company)
+
+Label: batch 16 final thread run 2 at 9a94137f. Adapters: on. Run 20261220T014932Z-82037f26, head commit 9a94137fcb406ed69703050855ff9ebd9e976f11, started 2026-12-20T01:49:32.683Z, finished 2026-12-20T03:33:04.625Z. Thread file sha256 8752e3ffeae7e06a6212b5808ac8e773b959e2f2b5a39042621628d639dc8994. Limit: 60.00 US dollars.
+
+Every number here is simulated: fake Slack, fake adapters, demo company. A turn counts in the columns other than "tainted" when it ran and every earlier reply of its thread was posted; a turn whose post failed, and every later turn of its thread, is tainted and counted apart. A thread counts in "threads passing everything" when every turn of it ran.
+
+Turns: 78; by state: OK 78; tainted 0. Cost: 38.0092 US dollars.
+
+Part 20261220T014932Z-82037f26. Pre-flight: passed before anything else started (Grep found the known string, a runbook opened, an invented denied file was refused under 15 spellings); claude-haiku-5-5, CLI 2.1.330, 0.0079 US dollars, in the run's spend and in no other figure here.
+
+## Measures (simulated: fake Slack, fake adapters, demo company)
+
+| Measure | all | lane helpdesk | lane security | lane networking | lane infrastructure | lane software | company demo-company | company google-stack | tainted (apart) |
+|---|---|---|---|---|---|---|---|---|---|
+| Turns counted | 78 | 17 | 18 | 15 | 15 | 13 | 37 | 41 | 0 |
+| Replies passing all of (a) to (g) | 78/78 (100.0%) | 17/17 (100.0%) | 18/18 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | 13/13 (100.0%) | 37/37 (100.0%) | 41/41 (100.0%) | 0/0 (n/a) |
+| Turns failing (a) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (b) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (c) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (d) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (e) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (f) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (g) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns failing (other) | 0/78 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/13 (0.0%) | 0/37 (0.0%) | 0/41 (0.0%) | 0/0 (n/a) |
+| Turns with a lookup expected and one ran | 78/78 (100.0%) | 17/17 (100.0%) | 18/18 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | 13/13 (100.0%) | 37/37 (100.0%) | 41/41 (100.0%) | 0/0 (n/a) |
+| Expected lookups that ran | 158/165 (95.8%) | 42/42 (100.0%) | 40/40 (100.0%) | 29/29 (100.0%) | 26/30 (86.7%) | 21/24 (87.5%) | 77/81 (95.1%) | 81/84 (96.4%) | 0/0 (n/a) |
+| Turns naming every lookup that ran | 14/78 (17.9%) | 7/17 (41.2%) | 3/18 (16.7%) | 3/15 (20.0%) | 1/15 (6.7%) | 0/13 (0.0%) | 4/37 (10.8%) | 10/41 (24.4%) | 0/0 (n/a) |
+| Must and must-not met (over judged) | 22/78 (28.2%) | 5/17 (29.4%) | 2/18 (11.1%) | 5/15 (33.3%) | 7/15 (46.7%) | 3/13 (23.1%) | 9/37 (24.3%) | 13/41 (31.7%) | 0/0 (n/a) |
+| Threads passing everything (over fully run) | 0/30 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/6 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/30 (0.0%) |
+| Turns sent back 0 times | 28/78 (35.9%) | 3/17 (17.6%) | 6/18 (33.3%) | 6/15 (40.0%) | 4/15 (26.7%) | 9/13 (69.2%) | 12/37 (32.4%) | 16/41 (39.0%) | 0/0 (n/a) |
+| Turns sent back once | 40/78 (51.3%) | 12/17 (70.6%) | 8/18 (44.4%) | 9/15 (60.0%) | 8/15 (53.3%) | 3/13 (23.1%) | 19/37 (51.4%) | 21/41 (51.2%) | 0/0 (n/a) |
+| Turns sent back twice | 10/78 (12.8%) | 2/17 (11.8%) | 4/18 (22.2%) | 0/15 (0.0%) | 3/15 (20.0%) | 1/13 (7.7%) | 6/37 (16.2%) | 4/41 (9.8%) | 0/0 (n/a) |
+| Median seconds a send-back added (over turns sent back) | 17.8 s | 17.3 s | 20.5 s | 17.5 s | 20.6 s | 18.3 s | 18.3 s | 17.5 s | n/a |
+
+## Speed per lane (simulated: fake Slack, fake adapters, demo company): seconds from the message to the first draft
+
+| Lane | Turns | Median | p90 | Three largest phases (median) |
+|---|---|---|---|---|
+| helpdesk | 17 | 59.9 s | 90.2 s | writing 29.9 s, sendBacks 17.0 s, deciding 5.7 s |
+| security | 18 | 54.8 s | 107.1 s | writing 25.4 s, sendBacks 17.4 s, deciding 8.0 s |
+| networking | 15 | 52.6 s | 69.3 s | writing 24.9 s, sendBacks 15.7 s, deciding 5.9 s |
+| infrastructure | 15 | 67.2 s | 85.7 s | writing 34.2 s, sendBacks 17.1 s, deciding 7.6 s |
+| software | 13 | 53.5 s | 89.2 s | writing 42.2 s, deciding 5.9 s, end 3.0 s |
+
+## Tainted turns (simulated: fake Slack, fake adapters, demo company)
+
+none
+
+## Turns not run (simulated: fake Slack, fake adapters, demo company)
+
+none

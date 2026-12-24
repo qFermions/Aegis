@@ -1,0 +1,91 @@
+1. CI, Tests and full-tree scan (windows-latest), at 48d422fc: 2 of 3,370 fail
+ℹ tests 3370
+ℹ suites 0
+ℹ pass 3356
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 12
+ℹ todo 0
+ℹ duration_ms 337498.9768
+
+✖ failing tests:
+
+test at apps\slack\src\guides.test.js:388:1
+✖ a line break or a run of spaces in a file name is one space wherever the path is given (0.6755ms)
+  Error: ENOENT: no such file or directory, open 'C:\Users\RUNNER~1\AppData\Local\Temp\aegis-slack-guides-YisXQ5\Reset
+  Lookups say  the account is locked.md'
+      at Object.writeFileSync (node:fs:2490:20)
+      at search (D:\a\Aegis\Aegis\apps\slack\src\guides.test.js:134:58)
+      at TestContext.<anonymous> (D:\a\Aegis\Aegis\apps\slack\src\guides.test.js:391:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aegis-slack-guides-YisXQ5\\Reset\nLookups say  the account is locked.md'
+  }
+
+test at apps\slack\src\guides.test.js:399:1
+✖ a page that is not read is listed with the reason, whatever was asked (15.5915ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (D:\a\Aegis\Aegis\apps\slack\src\guides.test.js:415:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[command]"C:\Program Files\Git\bin\git.exe" version
+git version 2.56.1.windows.2
+Temporarily overriding HOME='D:\a\_temp\f296a84e-3dfe-4dc5-97f7-76890f94dc6d' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Aegis\Aegis
+Removing SSH command configuration
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+
+2. The same two on a Mac under two rules of Windows (no line break in a file name; chmod 0 does not stop a read), loaded with --require:
+const fs = require('fs');
+Object.defineProperty(process, 'platform', { value: 'win32' });
+const write = fs.writeFileSync;
+fs.writeFileSync = (p, ...a) => { if (typeof p === 'string' && /[\n\r]/.test(p)) throw Object.assign(new Error(`ENOENT: no such file or directory, open '${p}'`), { code: 'ENOENT' }); return write(p, ...a); };
+const chmod = fs.chmodSync;
+fs.chmodSync = (p, mode) => chmod(p, mode | 0o444);
+--- before the fix
+✖ a line break or a run of spaces in a file name is one space wherever the path is given (0.220417ms)
+✖ a page that is not read is listed with the reason, whatever was asked (1.812291ms)
+ℹ tests 28
+ℹ pass 26
+ℹ fail 2
+✖ failing tests:
+  Error: ENOENT: no such file or directory, open '/private/tmp/aegis-slack-guides-AwhePp/Reset
+  2 !== 1
+--- after the fix
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0
+ℹ skipped 0
+
+3. Under the same rules, with guides.js broken on purpose, the fixed tests still fail:
+--- a page that cannot be read is passed over in silence
+✖ a page that is not read is listed with the reason, whatever was asked (1.675667ms)
+ℹ pass 27
+ℹ fail 1
+--- a file name is not put on one line
+✖ a line break or a run of spaces in a file name is one space wherever the path is given (0.940125ms)
+ℹ pass 27
+ℹ fail 1

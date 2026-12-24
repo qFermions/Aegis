@@ -5,7 +5,7 @@ package, so how well a session uses the longer passages is not measured here.
 
 | folder | what it holds |
 |---|---|
-| `red/` | each part's tests before its code: `guides-red.txt` (17 of 47 fail for the intended reasons), `guide-search-red.txt`, `claims-red.txt` (12 fail), `guides-only-red.txt`, `merge-seams-red.txt` (found when the parts met); `review-*-red.txt`, `recheck-red.txt`, `advice-red.txt` and `last-read*-red.txt`, the tests from the three reads |
+| `red/` | each part's tests before its code: `guides-red.txt` (17 of 47 fail for the intended reasons), `guide-search-red.txt`, `claims-red.txt` (12 fail), `guides-only-red.txt`, `merge-seams-red.txt` (found when the parts met); `review-*-red.txt`, `recheck-red.txt`, `advice-red.txt` and `last-read*-red.txt`, the tests from the three reads; `windows-ci.txt`, the two tests that failed on Windows only |
 | `green/` | the suites after the merge, and after the review's fixes |
 | `review/` | `findings.md`, each finding of the three reads with its outcome, and the known limits |
 | `search-words-before-after.txt` | the guide pages found for simulated messages with and without their function words |

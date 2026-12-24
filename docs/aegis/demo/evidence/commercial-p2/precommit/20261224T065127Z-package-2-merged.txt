@@ -1,0 +1,49 @@
+staged for commit "package-2-merged" on wip/commercial-p1p2 at parent 58e95ac4:
+M	apps/slack/DESIGN.md
+M	apps/slack/demo/measures.js
+M	apps/slack/demo/replay.js
+A	apps/slack/fixtures/guides-only/company.json
+A	apps/slack/fixtures/guides-only/guides/guest-network.md
+A	apps/slack/fixtures/guides-only/guides/meeting-room-screen.md
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+M	apps/slack/src/company.js
+M	apps/slack/src/company.test.js
+M	apps/slack/src/config.js
+M	apps/slack/src/config.test.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/devices.js
+A	apps/slack/src/guides-only.js
+A	apps/slack/src/guides-only.test.js
+M	apps/slack/src/guides.js
+M	apps/slack/src/guides.test.js
+M	apps/slack/src/lookups.js
+M	apps/slack/src/lookups.test.js
+A	apps/slack/src/planted.js
+A	apps/slack/src/planted.test.js
+M	apps/slack/src/send-back.js
+M	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+M	apps/slack/src/simulated.js
+M	docs/aegis/demo/evidence/commercial-p1/red/approval-final-on-base.txt
+M	docs/aegis/demo/evidence/commercial-p1/red/approval-red.txt
+M	docs/aegis/demo/evidence/commercial-p1/red/page-red.txt
+M	docs/aegis/demo/evidence/commercial-p1/red/review-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/e2e-merged.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/slack-suite-merged.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/claims-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/guide-search-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/guides-only-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/guides-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/merge-seams-red.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/owner-setup.md
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

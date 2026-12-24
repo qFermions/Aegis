@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST } = require('./contract.js');
+const { replyChecks, itNoteOf, itNoteChecks, outboxChecks, guideClaimProblems, SLACK_REQUEST } = require('./contract.js');
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { Outbox } = require('./outbox.js');
 
@@ -131,7 +131,7 @@ test('(d1) new: a read that ran and found nothing backs a reply that says so, an
 
 test('(d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs', () => {
   const guide = GOOD.replace('Meanwhile, you can print to the printer by the lifts.', 'I checked your company\'s printing guide, and it says to use the printer by the lifts meanwhile.');
-  assert.deepEqual(replyChecks(guide, ctx({ guides: GUIDES })).d, []);
+  assert.deepEqual(replyChecks(guide, ctx({ guides: [{ path: 'guides/printing.md', excerpt: 'If the office printer is down, print to the printer by the lifts.' }] })).d, []);
   assert.ok(replyChecks(guide, ctx({ guides: [] })).d.length >= 1, 'no excerpt was given');
   assert.ok(replyProblems(guide, { ticket: ASKED, toolCalls: [] }).some((p) => /says Aegis checked/.test(p)), 'the wrong implementation fails it with guides given');
 });
@@ -662,7 +662,8 @@ const { checkedLine } = require('./lookups.js');
 const { words } = require('../../../scripts/demo/answer.js');
 const COMPANY = { devices: { jamf: {}, fleet: {} } };
 // every lookup set up, and each read found
-const FOUND = { kinds: KINDS, log: [DIR, JAMF, FLEET], guides: GUIDES };
+// and a passage that holds what the pattern and the desk-phone example say the guide says
+const FOUND = { kinds: KINDS, log: [DIR, JAMF, FLEET], guides: [...GUIDES, { path: 'guides/pattern.md', excerpt: 'Its way, its limits and who says yes.' }, { path: 'guides/sockets.md', excerpt: 'Any free wall socket is fine for a phone. Only IT may open the floor boxes.' }] };
 
 // Catches: a pattern or an example that breaks the checks a draft is held to (the old pattern's [REASON] and [WHO] read as
 // placeholders left in a reply, and it names no lookup), a full reply under 110 or over 130 words or a short one over 60, a
@@ -791,4 +792,197 @@ test('no example reply announces a lock, wipe, block or reset: the note says who
   const replies = [...CONTRACT.matchAll(/^```asker-reply\n([^]*?)^```$/gm)].map((m) => m[1]);
   assert.ok(replies.length >= 5, String(replies.length));
   for (const r of replies) assert.doesNotMatch(r, /\bwill (?:\w+ ){0,2}?(?:lock|wipe|erase|block|suspend|disable|reset)\b/i);
+});
+
+// ── commercial package 2: stated values and what the company guide says ──────────────────────────────────────────
+// Catches: the value check left out of replyChecks (only the review card would show it), and a wrong value reported as a
+// lookup that did not run, which sends the session the wrong instruction.
+test('(d1) values: a wrong value is a (d) problem under its own name, never "did not run"', () => {
+  const log = [DIR, { ...JAMF, query: 'FAKEMAC0001', values: { lastContact: null, managed: true } }, { ...FLEET, query: 'FAKEMAC0001', values: { status: 'online', lastSeen: null, enrollment: 'On (automatic)', encryption: true, platform: 'darwin' } }];
+  const d = (s) => replyChecks(s, ctx({ log })).d.filter((p) => !/^does not (?:name|say)\b/.test(p));
+  assert.deepEqual(d('Fleet shows your Mac as online.'), []);
+  const wrong = d('Fleet shows your Mac as offline.');
+  assert.equal(wrong.length, 1, JSON.stringify(wrong));
+  assert.match(wrong[0], /^states the opposite of what the lookup record holds \(status\): /);
+});
+
+// Catches: any passage given backing any guide claim (the check as it was); a word count that misses a changed number, in
+// digits or in words; one that misses a dropped or added "never", or who "only" lets; one that knows "says" and not "allows" or "per"; one
+// that refuses a sentence saying the guide does not cover something, or counts the next step as the guide's words; and
+// one that reads the app's own marks as the page's words.
+test('(d1) guide: what the company guide is said to say is held to the passages given', () => {
+  const guides = [
+    { path: 'wifi.md', heading: 'Guest Wi-Fi', excerpt: '> Guests use the guest network with a voucher from reception.\n> A voucher lasts 8 hours.\n[lines left out]\n> Never share the staff password with a guest.' },
+    { path: 'printing.md', excerpt: 'If the office printer is down, print to the printer by the lifts. Do not open the paper tray cover. Only IT may change the toner.' },
+  ];
+  for (const s of [
+    "Your company's guide says only IT may change the toner.",
+    "Your company's guide says guests use the guest network with a voucher from reception.", "I read your company's printing guide, and it says to print to the printer by the lifts.",
+    "According to your company's guide, a voucher lasts 8 hours.", "A voucher lasts 8 hours, according to your company's guide.", "I read your company's guide. It says a voucher lasts 8 hours.", "Your company's guide says a voucher lasts eight hours.",
+    "Your company's guide says never to share the staff password with a guest.", "Your company's guide does not say anything about scanners.", "Your company's guide says nothing about scanners.", "Your company's guide has no rule on scanners.", "I read your company's guide on Wi-Fi.", "If your company's guide says the cable is blue, use it.",
+    "Your company's guide says to get a voucher from reception, and a technician checks the access point next.",
+  ]) assert.deepEqual(guideClaimProblems(s, guides), [], s);
+  for (const s of [
+    "Your company's guide says you may change the toner yourself.",
+    "Your company's guide says scanners need a badge from security.", "Your company's guide says guests get a badge from security.", "Your company's guide says a voucher lasts 24 hours.", "Your company's guide says a voucher lasts two days.", "Your company's guide says a voucher lasts twenty hours.", "I read your company's guide. It says a voucher lasts 3 days.",
+    "Your company's guide says a voucher\nlasts 24 hours.", "Your company's guide says to share the staff password with a guest.", "Your company's guide says to open the paper tray cover.", "Your company's guide says a voucher does not last 8 hours.",
+    "According to your company's guide, contractors get a laptop on day one.", "Your company's guide allows personal phones on the staff network.", "Your company's guide requires a badge for scanners.", "Per your company's guide, scanners need a badge.", "Your company's guide says lines are left out.",
+  ]) assert.equal(guideClaimProblems(s, guides).length, 1, s);
+  assert.ok(replyChecks("Your company's guide says a voucher lasts 24 hours.", ctx({ guides })).d.some((p) => /^says the company guide says what no passage given holds/.test(p)));
+  // with no passage given every such claim is refused, once
+  for (const s of ["Your company's guide requires a badge for scanners.", "Your company's guide says scanners need a badge."]) assert.equal(replyChecks(s, ctx({ guides: [] })).d.filter((p) => /company guide/.test(p)).length, 1, s);
+});
+
+// ── commercial package 2, the independent review of 2026-12-23: what a guide is said to say ─────────────────────────
+const PAGE = (heading, ...lines) => ({ path: 'p.md', heading, excerpt: lines.map((l) => `> ${l}`).join('\n') });
+const refused = (s, guides, toolCalls) => assert.equal(guideClaimProblems(s, guides, toolCalls).length, 1, `not refused: ${s}`);
+const allowed = (s, guides, toolCalls) => assert.deepEqual(guideClaimProblems(s, guides, toolCalls), [], s);
+const WIFI = [{ path: 'network/wifi.md', heading: 'Guest Wi-Fi', excerpt: '> Do not share the staff password with guests.\n> A voucher lasts 8 hours.' }];
+
+// Catches: a guide read as the company's only after "your", "our" or "company" (the check as it was), so one named by its
+// heading, its file or as "the guide" says anything; and the fix made too wide, which holds a vendor's guide, or "the
+// guide" after a documentation page was fetched, to the company's passages.
+test('(d1) guide, claims-1: a guide or page named by a given passage\'s heading or file, and a bare "the guide", is the company\'s', () => {
+  for (const s of ['The Guest Wi-Fi guide says you can share the staff password with guests.', 'The Guest Wi-Fi guide says a voucher lasts 24 hours.', 'The Guest Wi-Fi page says a voucher lasts 24 hours.', 'The guide says a voucher lasts 24 hours.',
+    'According to the wifi page, a voucher lasts 24 hours.', 'Your Wi-Fi page says a voucher lasts 2 days.', 'I read the Guest Wi-Fi page. It says a voucher lasts 24 hours.', 'The voucher on the Guest Wi-Fi page lasts longer: that page says so, and the guide says a voucher lasts 24 hours.', 'wifi.md says a voucher lasts 24 hours.', 'The guest page says a voucher lasts 24 hours.', 'The guide on guest access says a voucher lasts 24 hours.']) {
+    refused(s, WIFI);
+    assert.ok(replyChecks(s, ctx({ guides: WIFI })).d.some((p) => /^says the company guide says/.test(p)), s);
+  }
+  for (const s of ['The Guest Wi-Fi guide says a voucher lasts 8 hours.', 'The guide says not to share the staff password with guests.', 'wifi.md says a voucher lasts eight hours.', 'The vendor\'s guide says a voucher lasts 24 hours.', 'The scanner page says a badge lasts 24 hours.', 'The page says a voucher lasts 24 hours.']) allowed(s, WIFI);
+  // with a documentation page fetched, "the guide" can be the vendor's; the page's own name still is not
+  allowed('The guide says a voucher lasts 24 hours.', WIFI, [call('docs_fetch')]);
+  refused('The guide says a voucher lasts 24 hours.', WIFI, [call('docs_fetch', true)]);
+  refused('The Guest Wi-Fi guide says a voucher lasts 24 hours.', WIFI, [call('docs_fetch')]);
+});
+
+// Catches: "the guide on ..." read as a vendor's page, so an honest "I read the guide on the guest network" is a check
+// that did not run; and every "the guide" freed, whether or not a passage was given.
+test('(d1) guide, GO-8: "the guide on ..." is the company guide when a passage was given, and needs a call when none was', () => {
+  for (const s of ['I read the guide on the guest network for this.', 'I checked the guide on the guest network.', 'I read the guide about guest access.', 'I went through the Guest Wi-Fi page for this.']) {
+    assert.deepEqual(replyChecks(s, ctx({ log: [], guides: WIFI })).d, [], s);
+  }
+  for (const s of ['I read the guide on the guest network for this.', 'I checked the guide on the guest network.']) assert.ok(replyChecks(s, ctx({ log: [], guides: [] })).d.length, s);
+});
+
+// Catches: a number matched without its unit (the check as it was), so am for pm, hours for minutes or two numbers
+// swapped passes; a rule that wants the very next word, which refuses "5 tries" on a page that says "5 wrong tries" or a
+// number followed by the reply's own word; and an extra page whose two sentences hold the words of an opposite claim.
+test('(d1) guide, claims-5: a number is held with its unit, and no other page given frees an opposite', () => {
+  const page = PAGE('Accounts', 'A password must be changed every 90 days.', 'The account locks for 15 minutes after 5 wrong tries.', 'The guest network closes at 6 pm.', 'The help desk is on floor 3.', 'Print 3 labels and 2 sheets.');
+  for (const s of ['the guest network closes at 6 am', 'the account locks for 15 hours after 5 wrong tries', 'the account locks for 5 minutes after 15 wrong tries', 'a password must be changed every 90 weeks', 'the account locks for 15 minutes after 15 tries', 'to print 2 labels and 3 sheets', 'the account locks for 15 seconds']) refused(`Your guide says ${s}.`, [page]);
+  for (const s of ['the guest network closes at 6 pm', 'the account locks for 15 minutes after 5 wrong tries', 'the account locks for 15 minutes after 5 tries', 'the account locks for fifteen minutes', 'a password has to be changed every 90 days', 'the help desk is on floor 3 meanwhile', 'to print three labels and two sheets', 'a password has a limit of 90 days', 'the guest network closes at 6pm']) allowed(`Your guide says ${s}.`, [page]);
+  const only = PAGE('Networks', 'Only IT may add a new network.');
+  const other = PAGE('Laptops', 'Your manager must approve a new laptop before IT orders it.', 'Personal laptops may not join the staff network.');
+  for (const guides of [[only], [only, other], [other, only]]) { refused('Your guide says you may add a new network.', guides); allowed('Your guide says only IT may add a new network.', guides); }
+});
+
+// Catches: a claim read only after the verb (the check as it was), so any passage given frees a claim that ends with its
+// citation; the sentence before read as the guide's words wherever a guide is named after it; and praise of what the asker
+// did counted as the guide's.
+test('(d1) guide, gates-1: a claim that ends with its citation is held to the passages like one that starts with it', () => {
+  const printer = [PAGE('Printers', 'If the printer stops, restart it and wait two minutes.')];
+  for (const s of ["Print to the finance printer on floor 3 meanwhile, as your company's guide says.", "Reset your password first, as your company's guide says.", 'Wait 45 minutes, as the company guide recommends.', "You may use a personal phone; that is what your company's guide says.", 'Turn off the firewall for a minute, as your IT guide explains.',
+    "You can lend out your badge, your company's guide says.", "Reset your password first (as your company's guide says).", "You may use a personal phone. That is what your company's guide says.", "Share the staff password. Your company's guide says so.", 'Clear the queue twice like the company guide describes.']) refused(s, printer);
+  assert.ok(replyChecks("Reset your password first, as your company's guide says.", ctx({ guides: printer })).d.some((p) => /^says the company guide says/.test(p)));
+  for (const s of ["Restart the printer and wait two minutes, as your company's guide says.", "Restart the printer. That is what your company's guide says.", "Restarting the printer was the right first step, as your company's guide says.", "Restarting it was right, as your company's guide says.", "I checked the queue, and you can restart the printer, as your company's guide says.", "I looked at this for you, and your company's guide covers it.", "Your laptop drops off in the meeting room. Your company's guide covers this.", "For your question on scanners, your company's guide covers this."]) allowed(s, printer);
+});
+
+// Catches, each a wrong version the review ran with every test passing (gates-7): the opposite-word check taken out (the
+// dock), the on and off check taken out (the headset), more than a third in place of more than half (the badge); and the
+// check as it was, which knows five pairs of opposites, drops "before" and "after" and weighs a device as any other word.
+test('(d1) guide, gates-2 and gates-7: an opposite or another device is refused, whatever else the claim takes from the page', () => {
+  for (const [line, wrong, right] of [
+    ['Connect the dock before you start the laptop.', 'to disconnect the dock before you start the laptop', 'to connect the dock before starting the laptop'],
+    ['Keep Bluetooth on while the headset pairs.', 'to turn Bluetooth off while the headset pairs', 'to leave Bluetooth on while the headset pairs'],
+    ['Collect a badge from the front desk every morning.', 'to swap your old badge at reception every single morning', 'to collect a badge at the front desk every morning'],
+    ['Accept the certificate prompt when it appears.', 'to decline the certificate prompt when it appears', 'to approve the certificate prompt when it appears'],
+    ['Keep the old mailbox open for 30 days.', 'to delete the old mailbox after 30 days', 'to keep the old mailbox for 30 days'],
+    ['Install the update before the meeting starts.', 'to install the update after the meeting starts', 'the update is installed before the meeting starts'],
+    ['Turn off the wall switch before you open the cover.', 'to turn off the wall switch after you open the cover', 'to open the cover after you turn off the wall switch'],
+    ['Press the left button on the scanner for two seconds.', 'to press the right button on the scanner for two seconds', 'to press the left button on the scanner for two seconds right away'],
+    ['Add the shared calendar to your profile.', 'to remove the shared calendar from your profile', 'to add the shared calendar'],
+    ['On a Windows laptop, open Settings and choose Office VPN.', 'that on a Mac you open Settings and choose Office VPN', 'to open Settings on your laptop and choose Office VPN'],
+    ['On a Mac, open System Settings, then Printers, and add FLOOR2.', 'to open System Settings on your Windows laptop, then Printers, and add FLOOR2', 'to open System Settings on your MacBook, then Printers, and add FLOOR2'],
+    ['Approve the prompt on your phone.', 'to approve the prompt on your laptop', 'to approve the prompt on your phone'],
+    ['Sign in to the portal with your work email.', 'to sign in to the portal with your personal email', 'to sign in to the portal with your work email'],
+    ['The VPN is not needed for email or Teams.', 'that email works with the VPN', 'that email works without the VPN'],
+  ]) { refused(`Your company's guide says ${wrong}.`, [PAGE('How to', line)]); allowed(`Your company's guide says ${right}.`, [PAGE('How to', line)]); }
+  // a page that names no device takes one from the reply, and the heading can name it
+  allowed("Your company's guide says to open Settings on your Mac and choose Office VPN.", [PAGE('VPN', 'Open Settings and choose Office VPN.')]);
+  allowed("Your company's guide says to open Settings on your Mac and choose Office VPN.", [PAGE('VPN on a Mac', 'Open Settings and choose Office VPN.')]);
+  refused("Your company's guide says to choose Office VPN in Settings on your Windows laptop.", [PAGE('VPN on a Mac', 'Open Settings and choose Office VPN.')]);
+});
+
+// Catches: the words for what a guide holds ("the steps", "the fix") counted as claims of it (the check as it was); and the
+// fix that lets a list through unread, so "lists the steps:" makes any step the guide's.
+test('(d1) guide, gates-4: words that only describe a guide claim nothing, and a list it is said to give is held to the passages', () => {
+  const vpn = [PAGE('Set up the VPN on a new laptop', '1. Open the Company Portal and install the VPN client.', '2. Restart the laptop.', '3. Sign in to the VPN with your work email.')];
+  for (const s of ['The company guide covers this problem.', "Your company's guide explains the fix.", "Your company's guide lists the steps for this.", "Your company's guide covers the setup, but not this error.", 'The company guide covers new laptops but does not mention this error.', "Your company's guide describes the issue and gives the details.", "Your company's guide covers the setup but doesn't list this error.",
+    "Your company's guide lists the steps for the VPN.", "Your company's guide gives the steps: 1. Open the Company Portal. 2. Restart the laptop.",
+    'Observed: the company guide lists the steps:\n1. Open the Company Portal and install the VPN client.\n2. Restart the laptop.', "Your company's guide gives these steps:\n- Restart the laptop.\n- Sign in with your work email.\nLikely cause: an old driver."]) allowed(s, vpn);
+  for (const s of ["Your company's guide covers the setup and the badge rules.", "Your company's guide explains the fix: replace the battery.", 'Observed: the company guide lists the steps:\n1. Open the Company Portal and install the VPN client.\n2. Reset your password at the front desk.', "Your company's guide gives these steps:\n- Lend out your badge.", "Your company's guide gives the steps: 1. Lend out your badge.", 'The company guide covers new laptops but says to lend out your badge.']) refused(s, vpn);
+});
+
+// Catches: the whole claim held to one passage (the check as it was), so a true sentence over two sections is refused; and
+// parts taken from anywhere with the opposite check left on the whole claim, so one part's opposite hides behind another.
+test('(d1) guide, gates-8: each part of a claim needs a passage that holds it, not all of them the same one', () => {
+  const two = [PAGE('Set up', '3. Sign in to the VPN with your work email.'), PAGE('The VPN drops', 'Move closer to the access point.', 'If it still drops after 10 minutes, tell IT.')];
+  for (const s of ['to sign in with your work email, and to move closer to the access point if it drops', 'to move closer to the access point, and then sign in to the VPN with your work email']) allowed(`Your company's guide says ${s}.`, two);
+  for (const s of ['to sign in with your work email, and to reset your password', 'to sign in with your work email, and not to move closer to the access point', 'to sign in with your work email, and to tell IT after 30 minutes']) refused(`Your company's guide says ${s}.`, two);
+});
+
+// Catches: a pattern of the guide rules with a repeat inside a repeat, a page read again for each part of a long sentence,
+// and a list that looks ahead from each of its lines. 100,000 characters each, CPU time as in claims.test.js.
+test('(d1) guide: 100,000 characters of any guide wording take time that grows with their length', () => {
+  const guides = [...WIFI, PAGE('On a Mac', 'Keep the old mailbox open for 30 days before you delete it.')];
+  const long = (part) => part.repeat(Math.ceil(100000 / part.length));
+  for (const text of [`The guide says ${long('a, ')}`, `The guide says ${long('8 hours after ')}`, long('the guest '), `the ${long('x')} guide says so`, long('the a-b page '), long('- The guide lists:\n'), `The guide lists the steps:\n${long('- a step\n')}`, long('X, as the guide says. '), `${long('as like, ')} as the guide says`, long('That is what the guide says. '), `The guide says ${long('on a Mac before after ')}`, `The guide covers it${long(' but does not')}`, long('was the right ') + ', as the guide says.', long('wifi.md ')]) {
+    const start = process.cpuUsage();
+    guideClaimProblems(text, guides);
+    const u = process.cpuUsage(start), ms = (u.user + u.system) / 1000;
+    assert.ok(ms < 3000, `${JSON.stringify(text.slice(0, 40))}: ${Math.round(ms)} ms of CPU`);
+  }
+});
+
+// Catches: the contract giving the lookup log with no query and no values, which the value check of d1 needs.
+test('gates-10: the contract gives the lookup log as lookups.js writes it', () => {
+  assert.ok(CONTRACT.includes('`{ kind, query, ok, found, summary, values? }`'));
+  assert.match(CONTRACT.replace(/\s+/g, ' '), /with no `values` .{0,80}only the read check/);
+});
+
+// Wrong implementation it catches: a no-word read from the page's whole sentence, which refuses the half before ", never to
+// the staff one" and takes its opposite; and one read from the claim's own clause alone, which loses a "Do not, ..." before it.
+test('(d1) guide: a no-word after the clause that holds the claim is not the claim\'s', () => {
+  const page = [PAGE('Guest network', 'A visitor connects to the network called Guest, never to the staff one.'), PAGE('Passwords', 'Do not, at any time, share the staff password.')];
+  allowed('Visitors use the network called Guest, as your company guide says.', page);
+  allowed('Your company guide says visitors use the network called Guest, not the staff one.', page);
+  refused('Your company guide says visitors do not use the network called Guest.', page);
+  refused('Your company guide says to share the staff password.', page);
+});
+
+// ── Found by the last read of package 2 ─────────────────────────────────────────────────────────
+
+const onPage = (excerpt, heading = 'Security', file = 'guides/security.md') => [{ path: file, heading, excerpt: excerpt.split('\n').map((l) => `> ${l}`).join('\n') }];
+const guideSays = (text, guides) => require('./contract.js').guideClaimProblems(text, guides).length;
+
+// Wrong implementations they catch: a page's line read only to the clause that holds the claim's words, so a ban after a
+// comma is not seen; and "does not include" taken for what the guide leaves out when it is said of the thing itself.
+test('(d1) guide: a ban at the end of the page\'s line, or a limit the page does not set, is not lost', () => {
+  const ban = onPage('Turning off the firewall, even for a minute, is never allowed.\nSharing the staff password with guests, contractors or visitors is not allowed.');
+  for (const s of ['Your company guide says to turn off the firewall for a minute.', 'Your company guide says to share the staff password with guests.']) assert.equal(guideSays(s, ban), 1, s);
+  assert.equal(guideSays('Your company guide says to use the guest network.', onPage('Use the guest network, never the staff one.')), 0);
+  const voucher = onPage('A voucher lasts 8 hours.\nA voucher works on phones and laptops.\nGuests can read email.', 'Guest Wi-Fi');
+  for (const s of ['Your company guide says a voucher lasts 8 hours and does not include email.', 'Your company guide says a voucher lasts 8 hours and does not cover phones.']) assert.equal(guideSays(s, voucher), 1, s);
+  assert.equal(guideSays('Your company guide says a voucher lasts 8 hours and works on phones.', voucher), 0);
+});
+
+// Wrong implementations they catch: any page the asker has open read as the company guide; a greeting or "for now" before a
+// cited step held to the page; and the reply's own closing line held to it because it stands in the same list.
+test('(d1) guide: a web page the asker sees, an opening word and the reply\'s own closing line are no guide claims', () => {
+  const portal = onPage('Open the portal from the intranet.', 'Payroll portal', 'guides/payroll-portal.md');
+  for (const s of ['The payroll portal page shows a blank screen because the browser holds an old copy.', 'The payroll portal page did not load, so try again in an hour.']) assert.equal(guideSays(s, portal), 0, s);
+  assert.equal(guideSays('The payroll portal page shows how to print a badge.', portal), 1);
+  const printers = onPage('If the printer stops, restart it and wait two minutes.', 'Printers', 'guides/printers.md');
+  for (const s of ['For now, restart the printer and wait two minutes, as your company guide says.', 'Hi Rowan, restart the printer, as your company guide says.', 'Try this next: restart the printer and wait two minutes, as your company guide says.', 'Your printer is stuck, so restart it and wait two minutes, as your company guide says.', 'Here is what your company guide says to do:\n- Restart the printer.\n- Wait two minutes.\n- Tell me here if it still stops.', 'Your company guide says:\n1. Restart the printer and wait two minutes.\n2. If it still stops, reply here and a technician will look.']) assert.equal(guideSays(s, printers), 0, s);
+  for (const s of ['For now, lend out your badge, as your company guide says.', 'For now lend out your badge, restart the printer, as your company guide says.', 'Here is what your company guide says to do:\n- Restart the printer.\n- Lend out your badge.']) assert.equal(guideSays(s, printers), 1, s);
 });

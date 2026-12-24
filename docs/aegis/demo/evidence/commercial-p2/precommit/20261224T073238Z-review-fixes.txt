@@ -1,0 +1,39 @@
+staged for commit "review-fixes" on wip/commercial-p1p2 at parent ffca58da:
+M	apps/slack/DESIGN.md
+M	apps/slack/demo/measures.js
+M	apps/slack/src/app.js
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+M	apps/slack/src/config.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/guides-only.js
+M	apps/slack/src/guides-only.test.js
+M	apps/slack/src/guides.js
+M	apps/slack/src/guides.test.js
+M	apps/slack/src/planted.js
+M	apps/slack/src/planted.test.js
+M	apps/slack/src/send-back.js
+M	apps/slack/src/send-back.test.js
+M	apps/slack/src/session.js
+M	apps/slack/src/session.test.js
+A	docs/aegis/demo/evidence/commercial-p2/README.md
+A	docs/aegis/demo/evidence/commercial-p2/green/e2e-review-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/review-claims-green.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/review-contract-green.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/review-guides-green.txt
+A	docs/aegis/demo/evidence/commercial-p2/green/slack-suite-review-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/recheck-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/review-claims-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/review-contract-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/review-guides-only-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/review-guides-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/review/findings.md
+A	docs/aegis/demo/evidence/commercial-p2/search-words-before-after.txt
+M	docs/aegis/rules-register.md
+M	docs/aegis/slack/owner-setup.md
+M	docs/aegis/slack/reply-contract.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

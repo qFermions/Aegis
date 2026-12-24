@@ -1,0 +1,48 @@
+page.js as at the base; outbox.js, post.js and review.js already changed
+command: TMPDIR=/private/tmp node --test --test-name-pattern='the page approves only|settled on the page' apps/slack/src/launch.test.js
+✖ the page approves only what it showed: a draft changed since is refused and kept as it is; a second press of Approve or Post changes nothing (269.783208ms)
+✖ a post that ended unclear is settled on the page: what the owner saw is recorded, and only what is missing is sent (38.680125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 339.600375
+
+✖ failing tests:
+
+test at launch.test.js:446:1
+✖ the page approves only what it showed: a draft changed since is refused and kept as it is; a second press of Approve or Post changes nothing (269.783208ms)
+  AssertionError [ERR_ASSERTION]: the form carries the code of what the page shows
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/launch.test.js:451:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `id="draft-20261224T061004914Z-660085e8">\n<h4>Draft 20261224T061004914Z-660085e8: draft</h4>\n<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>\n\n\n<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>\n<h5>IT note</h5><pre>Lookups ran 2026-12-24T06:10:04.812Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\nObserved: a simulated session; no model read the thread.\nLikely cause: not known; this is a simulated draft.\nSmallest check: none.\nFix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\nPrevention: none.</pre>\n<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>\n<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>\n<h5>Problems (read these before you approve)</h5><ul><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>\n<h5>History</h5><ul><li>2026-12-24T06:10:04.914Z aegis: drafted</li></ul>\n<form method="post" action="/drafts/20261224T061004914Z-660085e8/approve"><input type="hidden" name="csrf" value="0e21a0daa3f2edd8c0275687d8d8851eec4e88ed68d7a0b86a4f7ec9dbdd6a53">\n<label>Reply to the asker (change it here if you want)<textarea name="reply" rows="7">\nThis is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</textarea></label>\n<label>IT note (change it here if you want)<textarea name="note" rows="9">\nLookups ran 2026-12-24T06:10:04.812Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\nObserved: a simulated session; no model read the thread.\nLikely cause: not known; this is a simulated draft.\nSmallest check: none.\nFix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\nPrevention: none.</textarea></label>\n<label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><p>Approve saves any change you made as an edit first. Nothing is posted until you press Post.</p>\n<button>Approve</button><button formaction="/drafts/20261224T061004914Z-660085e8/reject">Reject</button></form></div></div>\n<h2>What the fake Slack received</h2>\n<p>Nothing yet.</p>\n</body></html>\n`,
+    expected: /name="code" value="undefined"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at launch.test.js:479:1
+✖ a post that ended unclear is settled on the page: what the owner saw is recorded, and only what is missing is sent (38.680125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 502
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/launch.test.js:485:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 502,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit: 1

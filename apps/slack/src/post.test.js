@@ -11,6 +11,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const { postDraft, PostRefused } = require('./post.js');
+const { reviewCode } = require('./approval.js');
 const { AutoPostRefused } = require('./charter.js');
 const { fakePoster, charterRoot } = require('./fakes.js');
 
@@ -19,7 +20,11 @@ test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: 
 const root = (allowed, workspace) => { const d = charterRoot(allowed, workspace); made.push(d); return d; };
 
 const CUSTOMER = { id: 'cust-a', teamId: 'T0AAAA1', helpChannels: ['C0HELPA'], itChannel: 'C0ITA' };
-const draft = (fields = {}) => ({ id: '20261120T000000000Z-0000abcd', customerId: 'cust-a', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your mailbox is fine.', itNote: 'Mode: Fix card\n## Fix', problems: [], status: 'approved', ...fields });
+// a draft approved as it stands (commercial package 1: an approval holds the review code of what the person read)
+const draft = (fields = {}) => {
+  const d = { id: '20261120T000000000Z-0000abcd', customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your mailbox is fine.', itNote: 'Mode: Fix card\n## Fix', problems: [], status: 'approved', ...fields };
+  return { ...d, approval: { code: reviewCode(d, CUSTOMER) } };
+};
 
 // Wrong implementation it catches: a poster call made before the status check, or a status check that lets a draft,
 // rejected or already posted draft through.

@@ -1,0 +1,229 @@
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (26.88975ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.574708ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.52025ms)
+✔ a lookup that found nothing backs no claim (0.431417ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (1.376541ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.233125ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.374375ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.2825ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.280375ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.746291ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.612667ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.104ms)
+✔ a hedge in a that clause after the claim does not cover it (0.193792ms)
+✔ you are locked out is an account state, and no read backs it (0.262125ms)
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (0.246083ms)
+✔ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.26975ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.215292ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (6410.686208ms)
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (765.245166ms)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (0.351458ms)
+✔ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (0.105667ms)
+✔ breaker r1 C3: a possessive "account's", or "has" before an adjective, names no state and passes; "account's" ending in a state and "hasn't been" fail (0.108625ms)
+✔ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (1.060875ms)
+✔ values: a true value passes and its opposite is refused, in several phrasings and negations (7.044917ms)
+✔ values: a value missing from the record is refused, whichever way it is stated (1.689708ms)
+✔ values: two devices on one person, each value held to the device it is said of (0.641583ms)
+✔ values: a serial, a person or a kind of computer the lookups did not return is refused (0.540375ms)
+✔ values: honest sentences that hold a state word still pass; a log stored without values keeps the read check only (1.208667ms)
+✔ values: the state wanted after a fix is not held to the record; a finding beside it still is (0.567417ms)
+✔ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (1.894458ms)
+✔ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (0.869042ms)
+✔ review claims-4: both or all of two devices, and "your PC", are held to their own records (1.2085ms)
+✔ review claims-6: a state said with the verb, or by having the thing, is compared (1.349ms)
+✔ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.829ms)
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (1.012292ms)
+✔ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.648583ms)
+✔ review claims-10: a read that found nothing backs a clause that only says there is no record (0.696167ms)
+✔ review GO-8: "no" before two joined kinds of lookup covers both (0.132458ms)
+✔ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (282.564833ms)
+✔ the note's first line says no lookups are set up, on every path (101.161084ms)
+✔ the session is told that no lookup exists, and is given no checked line (32.650166ms)
+✔ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (394.818583ms)
+✔ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.229583ms)
+✔ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (6.629125ms)
+✔ a message that names no topic: handed off, and the note says no page was searched (3.506458ms)
+✔ the asker's text and file names stay one quoted line in the note (0.125916ms)
+✔ covered: two topic words of the question in one passage, or its only one in the page's name (0.151625ms)
+✔ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (36.761375ms)
+✔ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (67.850208ms)
+✔ a handoff draft waits for a person, with the auto-post switch on too (50.566458ms)
+✔ the simulated runner works a guides-only company folder (31.484459ms)
+✔ with the real passages: the app's marks are no page text, a planted line is reported on a handoff too, and a script without spaces is searched (33.580208ms)
+✔ a lookup that is said to have failed is a claim too; an error the asker quotes, or an if, is not (151.591166ms)
+✔ in the note, any check but reading the guide is a claim, and so is a log nobody gave (212.090083ms)
+✔ looking something up in the guide is what this mode does, and no claim; in the directory it is one (0.102792ms)
+✔ a complaint about a page's own subject is covered, by its file name or its title (192.923375ms)
+✖ a handoff says what the app knows: that it found nothing, which pages share a word, and that it could not tell the topic (3.082166ms)
+✔ a handoff whose page was left out as planted names the page in the note (3.345125ms)
+✔ a page that was not read is named on the draft and in the note (2.367208ms)
+✔ a follow-up about the page that answered its thread is covered; a new question in the thread is still handed off (125.40475ms)
+✔ the note holds a long message whole, and says so when it goes on (0.180125ms)
+✔ a customer field the app does not know is refused by name (0.62725ms)
+✔ an ordinary customer's search takes the topic words of the message, not its filler (30.194125ms)
+✖ what was stolen, lost or taken over is handed off in any thread, unless a page is about that; so is a new question (61.31375ms)
+✖ a complaint is covered by the page on its subject; a thing everybody has is not covered by a title that names it (2.871625ms)
+✖ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.105959ms)
+✖ a contraction is filler and a possessive keeps its word, in the words an ordinary customer's guides are searched for (0.230958ms)
+✖ the note names as near only a page that holds a whole word of what was asked (3.387708ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 61
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7289.475833
+
+✖ failing tests:
+
+test at src/claims.test.js:599:1
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (1.012292ms)
+  AssertionError [ERR_ASSERTION]: I checked your Mac. Storage is encrypted.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<worktree>/apps/slack/src/claims.test.js:453:83)
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/claims.test.js:603:152)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:355:1
+✖ a handoff says what the app knows: that it found nothing, which pages share a word, and that it could not tell the topic (3.082166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /These pages share a word with what this thread asks: doors\.md\. Check whether one covers it\./. Input:
+  
+  'No lookups are set up for this customer (guides only), so nothing was looked up.\n' +
+    'Observed: The asker wrote: "Which badge do I need for the door?". No page of the guides matched the question. These pages share a word with the question: doors.md. Check whether one covers it. No session was run.\n' +
+    'Likely cause: not known; nothing was looked into.\n' +
+    "Smallest check: read the thread and ask for the one thing that is missing. If an account, a device or a secret may be in someone else's hands, treat it as a security incident first.\n" +
+    'Fix (a person runs it): none is proposed. Scope: none. Rollback: none needed. Read-back: the asker says in the thread that the question is answered.\n' +
+    'Prevention: if this question comes back, add a page for it to the guides.'
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:359:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `No lookups are set up for this customer (guides only), so nothing was looked up.\nObserved: The asker wrote: "Which badge do I need for the door?". No page of the guides matched the question. These pages share a word with the question: doors.md. Check whether one covers it. No session was run.\nLikely cause: not known; nothing was looked into.\nSmallest check: read the thread and ask for the one thing that is missing. If an account, a device or a secret may be in someone else's hands, treat it as a security incident first.\nFix (a person runs it): none is proposed. Scope: none. Rollback: none needed. Read-back: the asker says in the thread that the question is answered.\nPrevention: if this question comes back, add a page for it to the guides.`,
+    expected: /These pages share a word with what this thread asks: doors\.md\. Check whether one covers it\./,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:442:1
+✖ what was stolen, lost or taken over is handed off in any thread, unless a page is about that; so is a new question (61.31375ms)
+  AssertionError [ERR_ASSERTION]: A visitor was hacked.
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:447:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:457:1
+✖ a complaint is covered by the page on its subject; a thing everybody has is not covered by a title that names it (2.871625ms)
+  AssertionError [ERR_ASSERTION]: My VPN is down
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:460:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:469:1
+✖ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.105959ms)
+  AssertionError [ERR_ASSERTION]: The lookup did not find your account.
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:470:565)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:477:1
+✖ a contraction is filler and a possessive keeps its word, in the words an ordinary customer's guides are searched for (0.230958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'don',
+      'acrobat',
+  +   'won',
+      'run',
+  +   'doesn',
+      'start'
+    ]
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:478:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'don', 'acrobat', 'won', 'run', 'doesn', 'start' ],
+    expected: [ 'acrobat', 'run', 'start' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:484:1
+✖ the note names as near only a page that holds a whole word of what was asked (3.387708ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /report\.md/. Input:
+  
+  'No lookups are set up for this customer (guides only), so nothing was looked up.\n' +
+    'Observed: The asker wrote: "The port on my car is loose". No page of the guides matched the question. These pages share a word with the question: report.md. Check whether one covers it. No session was run.\n' +
+    'Likely cause: not known; nothing was looked into.\n' +
+    "Smallest check: read the thread and ask for the one thing that is missing. If an account, a device or a secret may be in someone else's hands, treat it as a security incident first.\n" +
+    'Fix (a person runs it): none is proposed. Scope: none. Rollback: none needed. Read-back: the asker says in the thread that the question is answered.\n' +
+    'Prevention: if this question comes back, add a page for it to the guides.'
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:486:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `No lookups are set up for this customer (guides only), so nothing was looked up.\nObserved: The asker wrote: "The port on my car is loose". No page of the guides matched the question. These pages share a word with the question: report.md. Check whether one covers it. No session was run.\nLikely cause: not known; nothing was looked into.\nSmallest check: read the thread and ask for the one thing that is missing. If an account, a device or a secret may be in someone else's hands, treat it as a security incident first.\nFix (a person runs it): none is proposed. Scope: none. Rollback: none needed. Read-back: the asker says in the thread that the question is answered.\nPrevention: if this question comes back, add a page for it to the guides.`,
+    expected: /report\.md/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

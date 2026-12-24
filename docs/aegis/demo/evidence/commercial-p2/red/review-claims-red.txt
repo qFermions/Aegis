@@ -1,0 +1,309 @@
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (19.060042ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.360291ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.268334ms)
+✔ a lookup that found nothing backs no claim (0.086167ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.710042ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.158958ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.237583ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.13925ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.202084ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.308334ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.24575ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.079042ms)
+✔ a hedge in a that clause after the claim does not cover it (0.109834ms)
+✔ you are locked out is an account state, and no read backs it (0.168167ms)
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (0.155625ms)
+✔ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.182ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.144833ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (42.667125ms)
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (745.159833ms)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (0.30675ms)
+✔ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (0.102917ms)
+✔ breaker r1 C3: a possessive "account's", or "has" before an adjective, names no state and passes; "account's" ending in a state and "hasn't been" fail (0.110875ms)
+✔ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (0.978666ms)
+✔ values: a true value passes and its opposite is refused, in several phrasings and negations (10.72725ms)
+✔ values: a value missing from the record is refused, whichever way it is stated (1.634083ms)
+✔ values: two devices on one person, each value held to the device it is said of (0.57425ms)
+✔ values: a serial, a person or a kind of computer the lookups did not return is refused (0.658167ms)
+✔ values: honest sentences that hold a state word still pass; a log stored without values keeps the read check only (0.971625ms)
+✔ values: the state wanted after a fix is not held to the record; a finding beside it still is (0.672625ms)
+✖ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (0.386042ms)
+✖ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (0.098167ms)
+✖ review claims-4: both or all of two devices, and "your PC", are held to their own records (0.098625ms)
+✖ review claims-6: a state said with the verb, or by having the thing, is compared (0.079166ms)
+✖ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.165292ms)
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (0.22775ms)
+✖ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.135416ms)
+✖ review claims-10: a read that found nothing backs a clause that only says there is no record (0.097083ms)
+✖ review GO-8: "no" before two joined kinds of lookup covers both (0.073333ms)
+✖ review: the value patterns stay fast on long hostile runs (4145.615541ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 29
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5023.291417
+
+✖ failing tests:
+
+test at src/claims.test.js:542:1
+✖ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (0.386042ms)
+  AssertionError [ERR_ASSERTION]: Your Mac was last seen on Dec 22.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<scratch>/fix-claims/apps/slack/src/claims.test.js:444:83)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:544:262)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:554:1
+✖ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (0.098167ms)
+  AssertionError [ERR_ASSERTION]: Your Mac appears to be offline.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<scratch>/fix-claims/apps/slack/src/claims.test.js:444:83)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:556:310)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:563:1
+✖ review claims-4: both or all of two devices, and "your PC", are held to their own records (0.098625ms)
+  AssertionError [ERR_ASSERTION]: Both laptops are encrypted and online.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<scratch>/fix-claims/apps/slack/src/claims.test.js:444:83)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:564:279)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:574:1
+✖ review claims-6: a state said with the verb, or by having the thing, is compared (0.079166ms)
+  AssertionError [ERR_ASSERTION]: Jamf manages your Mac, so the app will arrive on its own.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<scratch>/fix-claims/apps/slack/src/claims.test.js:444:83)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:575:342)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:581:1
+✖ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.165292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 4
+  
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:582:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:590:1
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (0.22775ms)
+  AssertionError [ERR_ASSERTION]: Your Mac is online, but Outlook is offline.
+  + actual - expected
+  
+  + [
+  +   'states the opposite of what the lookup record holds (status): "Your Mac is online, but Outlook is offline."'
+  + ]
+  - []
+  
+      at honest (<scratch>/fix-claims/apps/slack/src/claims.test.js:445:35)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:591:412)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states the opposite of what the lookup record holds (status): "Your Mac is online, but Outlook is offline."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:597:1
+✖ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.135416ms)
+  AssertionError [ERR_ASSERTION]: The loaner laptop is not enrolled.
+  + actual - expected
+  
+  + [
+  +   'states the opposite of what the lookup record holds (enrollment): "The loaner laptop is not enrolled."'
+  + ]
+  - []
+  
+      at honest (<scratch>/fix-claims/apps/slack/src/claims.test.js:445:35)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:598:386)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'states the opposite of what the lookup record holds (enrollment): "The loaner laptop is not enrolled."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:606:1
+✖ review claims-10: a read that found nothing backs a clause that only says there is no record (0.097083ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no computer record for FAKEWIN0002.
+  + actual - expected
+  
+  + [
+  +   '"Jamf has no computer record for FAKEWIN0002." states a jamf read, and the lookup log holds no ok jamf entry'
+  + ]
+  - []
+  
+      at honest (<scratch>/fix-claims/apps/slack/src/claims.test.js:445:35)
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:608:161)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '"Jamf has no computer record for FAKEWIN0002." states a jamf read, and the lookup log holds no ok jamf entry' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:618:1
+✖ review GO-8: "no" before two joined kinds of lookup covers both (0.073333ms)
+  AssertionError [ERR_ASSERTION]: No directory or device lookup is set up for this customer, so nothing was looked up.: "No directory or device lookup is set up for this customer, so nothing was looked up." states a directory read, and the lookup log holds no ok directory entry
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:619:306)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/claims.test.js:624:1
+✖ review: the value patterns stay fast on long hostile runs (4145.615541ms)
+  AssertionError [ERR_ASSERTION]: last seen : 3807 ms
+      at TestContext.<anonymous> (<scratch>/fix-claims/apps/slack/src/claims.test.js:628:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== the final tests against the claims.js as it was (review tests only) ===
+✖ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (21.865958ms)
+✖ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (1.259542ms)
+✖ review claims-4: both or all of two devices, and "your PC", are held to their own records (0.721083ms)
+✖ review claims-6: a state said with the verb, or by having the thing, is compared (0.3565ms)
+✖ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.424875ms)
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (0.429042ms)
+✖ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.195125ms)
+✖ review claims-10: a read that found nothing backs a clause that only says there is no record (0.33375ms)
+✖ review GO-8: "no" before two joined kinds of lookup covers both (0.126334ms)
+ℹ tests 9
+ℹ pass 0
+ℹ fail 9
+ℹ todo 0
+✖ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (21.865958ms)
+  AssertionError [ERR_ASSERTION]: Your Mac was last seen on Dec 22.
+✖ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (1.259542ms)
+  AssertionError [ERR_ASSERTION]: Your Mac appears to be offline.
+✖ review claims-4: both or all of two devices, and "your PC", are held to their own records (0.721083ms)
+  AssertionError [ERR_ASSERTION]: Both laptops are encrypted and online.
+✖ review claims-6: a state said with the verb, or by having the thing, is compared (0.3565ms)
+  AssertionError [ERR_ASSERTION]: Jamf manages your Mac, so the app will arrive on its own.
+✖ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.424875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ review claims-8: a state said of an app is the app's, not the device's named before it (0.429042ms)
+  AssertionError [ERR_ASSERTION]: Your Mac is online, but Outlook is offline.
+✖ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.195125ms)
+  AssertionError [ERR_ASSERTION]: The loaner laptop is not enrolled.
+✖ review claims-10: a read that found nothing backs a clause that only says there is no record (0.33375ms)
+  AssertionError [ERR_ASSERTION]: Jamf has no computer record for FAKEWIN0002.
+✖ review GO-8: "no" before two joined kinds of lookup covers both (0.126334ms)
+  AssertionError [ERR_ASSERTION]: No directory or device lookup is set up for this customer, so nothing was looked up.: "No directory or device lookup is set up for this customer, so nothing was looked up." states a directory read, and the lookup log holds no ok directory entry

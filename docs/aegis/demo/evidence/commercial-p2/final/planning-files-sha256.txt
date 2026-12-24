@@ -1,0 +1,2 @@
+f85aac9f32f33d37a0307d0eff7a18b958f5db88075e069434fbe291c0c8e110  progress.md
+083cce7e9c80fe0ad015c850e19a12d2267c5c235f27f15acc818d29af8c0ccd  docs/aegis/commercial-roadmap.md

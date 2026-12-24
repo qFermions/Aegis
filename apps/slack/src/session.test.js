@@ -266,7 +266,7 @@ test('breaker r1 W1: the session hands every denied file to the wall builder, an
   t.after(() => { backends.sutArgs = sutArgs; });
   const runClaude = fakeRunClaude();
   await runTurn({ config, customer: w.a, thread: null, message: 'My printer will not print.', lookups: LOOKUPS, guides: [], attachments: [] }, { runClaude, lookupClaimProblems: () => [] });
-  const files = [w.a.directory.file, a.directory.file, a.company.devicesFile, w.config.configFile];
+  const files = [w.a.directory.file, a.directory.file, a.company.devicesFile, w.config.configFile, `${w.config.stateDir}.sends.jsonl`]; // the send log: commercial package 1
   assert.deepEqual(seen.map((o) => o.deniedFiles), [files], 'one session, and its denied files go to the wall builder');
   const deny = JSON.parse(runClaude.calls[0].args[runClaude.calls[0].args.indexOf('--settings') + 1]).permissions.deny;
   const own = backends.readDenyRules(null, [], REPO_ROOT, files).filter((r) => !backends.readDenyRules().includes(r));
@@ -546,4 +546,16 @@ test('task 22, round 2: with nothing to go on, one short question, and a note wi
   const prompt = buildTurnPrompt(input(world()));
   const head = prompt.slice(0, prompt.indexOf(backends.EVIDENCE_HEADER));
   assert.match(head, /the it-note block its five parts\. Ask it in one short sentence, what they see and since when, never a list, in at most 60 words with the line\. In the note the likely cause is not known yet, the smallest check is the asker's answer and the last ticket like it, and no change is made until then; each part says so\./);
+});
+
+// Catches: the guide check run on the reply only, so the IT note can say the guide says anything; and a note's claim let
+// through because no passage was given at all.
+test('a guide claim in the IT note that no passage holds is a problem on the draft', async () => {
+  const w = world();
+  const guides = [{ path: 'wifi.md', excerpt: 'A voucher lasts 8 hours.' }];
+  const turn = (line, given = guides) => runTurn(input(w, { guides: given }), { runClaude: fakeRunClaude(withNote(answerWith()).replace(NOTE, () => `${NOTE}\n${line}`)) });
+  const about = (r) => r.problems.filter((p) => p.startsWith('it-note (f): says the company guide'));
+  assert.equal(about(await turn("Your company's guide says scanners need a badge from security.")).length, 1);
+  assert.equal(about(await turn("Your company's guide says a voucher lasts 8 hours.", [])).length, 1);
+  assert.deepEqual(about(await turn("Your company's guide says a voucher lasts 8 hours.")), []);
 });

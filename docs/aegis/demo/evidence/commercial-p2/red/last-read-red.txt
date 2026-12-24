@@ -1,0 +1,235 @@
+✔ the senior specialist's five sentences: a Jamf read backs a Jamf claim; DNS and web entries back none; no actor still fails (27.521834ms)
+✔ with an empty log every device or directory statement fails, with or without an actor (0.480083ms)
+✔ a statement needs an ok entry of its own kind: Jamf for Jamf, Fleet for Fleet, either for "your device", the directory for accounts (0.320292ms)
+✔ a lookup that found nothing backs no claim (1.391667ms)
+✔ statements that repeat the asker, say no read was made, or claim nothing pass with an empty log (0.818417ms)
+✔ an exempt clause does not shield a claim in the same sentence (0.244583ms)
+✔ the condition, hedge and not-made exemptions cover only their own clause; passive and named actors count (0.360209ms)
+✔ the narrower exemptions still pass a sentence that claims no read: brackets, no one as the reader, a hedge in the same stretch (0.261583ms)
+✔ a device in a product, compliance, a password expiry and an account state before the noun are claims (0.327ms)
+✔ an exemption covers only its own words: an opener with no comma, a hedge after the claim, a read not made or the asker after it, an instruction before a reason (0.516125ms)
+✔ a found read backs only the states its summary holds: no account, password or licence state; encryption, MDM and online from Fleet; managed from Jamf (0.422375ms)
+✔ a question that opens with when is still a question: the no-comma opener rule does not judge it (0.123333ms)
+✔ a hedge in a that clause after the claim does not cover it (0.164916ms)
+✔ you are locked out is an account state, and no read backs it (0.242834ms)
+✔ a hedge after an account state does not cover it; one before it, or after it in a comma-less opener, does (0.244667ms)
+✔ compliance and supervision are backed by no read; a check to come in bold keeps the needs it had (0.251125ms)
+✔ one reason per failing sentence, naming the sentence and the read it needs (0.20675ms)
+✔ long runs of spaces, tabs, separators or repeated words are judged in well under a second (6295.093334ms)
+✔ breaker r3 K7c: a long not-found sentence and many lines take time that grows with their length, not its square (734.397208ms)
+✔ breaker r1 C3: the asker's account or password state in a contraction or with "never" fails with only a directory read; a condition, a rule and another's account pass (0.320791ms)
+✔ breaker r1 C4: "the team" or "our team" as the reader of Fleet or Jamf fails with only a directory read; a team that will check, or runs Fleet, passes (0.098375ms)
+✔ breaker r1 C3: a possessive "account's", or "has" before an adjective, names no state and passes; "account's" ending in a state and "hasn't been" fail (0.105667ms)
+✔ breaker r7 SL5: a check said as a noun needs its read like "I checked"; the app's own line for the log passes wherever it stands, and what is added to it is judged (1.326375ms)
+✔ values: a true value passes and its opposite is refused, in several phrasings and negations (6.339209ms)
+✔ values: a value missing from the record is refused, whichever way it is stated (1.815958ms)
+✔ values: two devices on one person, each value held to the device it is said of (0.637416ms)
+✔ values: a serial, a person or a kind of computer the lookups did not return is refused (0.537209ms)
+✔ values: honest sentences that hold a state word still pass; a log stored without values keeps the read check only (1.224292ms)
+✔ values: the state wanted after a fix is not held to the record; a finding beside it still is (0.593958ms)
+✔ review claims-2: a wrong last contact is refused in every way of writing the day; the right day passes (1.550458ms)
+✔ review claims-3, gates-6: "seems to be" and a lead-in before a colon free no state; a wish, a label and a doubt still do (0.896084ms)
+✔ review claims-4: both or all of two devices, and "your PC", are held to their own records (0.856709ms)
+✔ review claims-6: a state said with the verb, or by having the thing, is compared (1.212791ms)
+✔ review claims-7: a label line of a note is of the asker's device; "managed: no" is a value (0.79ms)
+✔ review claims-8: a state said of an app is the app's, not the device's named before it (0.778959ms)
+✔ review claims-9: another device's missing state is not the opposite of this one's record; its good state has no value held (0.601833ms)
+✔ review claims-10: a read that found nothing backs a clause that only says there is no record (0.676208ms)
+✔ review GO-8: "no" before two joined kinds of lookup covers both (0.130292ms)
+✖ only a known app's name frees a state; a label line of another thing is that thing's (0.373542ms)
+✔ (all) the good reply passes every check (63.416ms)
+✔ (a) reused: a reply over 150 words lands under a, and nowhere else (2.839667ms)
+✔ (b) reused: a heading, a list marker and bold text each land under b (1.926083ms)
+✔ (e) reused: a time CLOCKS knows lands under e, unless the asker or the company setup gave it (1.302292ms)
+✔ (other) reused: a portal path, a placeholder, a done claim and a stock line land under other, never under a to e (2.248583ms)
+✔ (c) new: two asks fail, whether both are questions or one is a request with no question mark (1.462ms)
+✔ (c) new: one ask passes, a question in quoted text or code is not an ask, and a sentence that asks twice counts once (2.012083ms)
+✔ (d1) new: a true directory claim passes on an ok directory read; replyProblems alone fails it (1.84525ms)
+✔ (d1) new: a device claim needs an ok read of its own kind, and a claimed state needs a read that found the record (3.546167ms)
+✔ (d1) new: a read that ran and found nothing backs a reply that says so, and no reply that claims a state from it (1.734917ms)
+✔ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (4.334833ms)
+✔ (d1) new: tool claims stay held to the session's own calls, and a check no lookup can back fails (2.49625ms)
+✔ (d2) new: each kind with an ok log entry or a successful call must be named (1.64175ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.478292ms)
+✔ (d3) new: each set-up kind with no ok entry, failed or never run, must be said not checked; a kind not set up need not (2.416333ms)
+✔ (d3) new: a clause that says a lookup that ran could not be checked fails; a sentence that read one and not another passes (1.983709ms)
+✔ (d3) new: SLACK_REQUEST asks to say plainly which lookups could not be checked, never of one that ran, and leaves hosts to the owner (0.065208ms)
+✔ (e) new: each common time form CLOCKS misses fails (1.833791ms)
+✔ (e) new: an added time form the asker or the setup gave passes (4.122417ms)
+✔ (f) new: itNoteOf reads the it-note block, and only a closed one (0.160083ms)
+✔ (f) new: the five parts once each, in order, none empty, and the fix holds Scope, Rollback and Read-back (0.718459ms)
+✔ (f) new: SLACK_REQUEST asks for both blocks, the it-note before the desk block, with the five labels (0.037375ms)
+✔ (g) new: a reply and a note posted after a person approved pass; auth.test and file downloads are not posts (0.803459ms)
+✔ (g) new: an unapproved post, an approval after the call, an edit after the approval and an auto post each fail (0.225458ms)
+✔ (g) new: a post of no draft, a draft posted twice, a call with no time and an unknown write method each fail (0.124417ms)
+✔ (g) new: on the real outbox, a person's approval passes and an auto post fails (3.439125ms)
+✔ (other) breaker r1 C1: a done claim in the passive past or with 's/'ve been fails; routing, a condition, a cause and a denial pass (3.84325ms)
+✔ (other) breaker r1 C2: a change done by the team or with a verb the list lacked fails; a team that can or owns, and "it", pass (4.263625ms)
+✔ (d1) breaker r1 C3: an account or password state in a contraction or with "never" fails d with only a directory read, like the control; a condition and a rule pass (2.971541ms)
+✔ (d1) breaker r1 C5: a found record claimed through "turned up" or "agrees" fails d when the Jamf read found nothing; saying it found nothing passes (2.677875ms)
+✔ (other) breaker r1 C1: the passive past is a done claim only of a password, account, MFA or access; an error or an outage report passes (1.443916ms)
+✔ (other) breaker r1 C2: "the team", "our team" and "the <name> team" are the actor; a vendor's team is not (0.8195ms)
+✔ (other) breaker r3 K1: a done claim with had, got, is, or any run of adverbs fails; a condition, a guess, a habit and a denial pass (5.573708ms)
+✔ (other) breaker r3 K2: a change done by IT staff, in the passive with an IT agent, with re- or an on/off verb fails; a staff plan, a vendor, routing, a noun, a machine and an attack pass (5.604042ms)
+✔ (other) breaker r3 K3: a done claim inside Slack markup (italic, bold, code, a stray mark) fails; a page name in code and a named field pass (2.204292ms)
+✔ (other) breaker r3 K4: a no-word that opens another phrase ("No problem", "No worries") does not deny the claim after it; a denied subject passes (2.618917ms)
+✔ (d1) breaker r3 K5: an account state with an adverb run, of a sign-in or login, through "it", across a line break or with any apostrophe fails d; a guess, a condition and a page pass (27.934083ms)
+✔ (d1) breaker r3 K6: a read by IT staff or someone, a read said as "had a look", or a record a product "holds" fails d; a plan, a condition and the asker's own look pass (3.858458ms)
+✔ (d1) breaker r3 K7: "no problems found" or "no errors were found" does not say the read found nothing; a record not found does (3.7525ms)
+✔ (d1) breaker r3 K8: a question that takes a read as known ("Did you know Jamf shows ...?") fails d; a question that asks whether passes d (3.417958ms)
+✔ (d2) breaker r3 K9: every lookup name the app asks for, in SLACK_REQUEST and in reply-contract.md, is one d2 takes, and each kind has one (0.500291ms)
+✔ (other) breaker r3 K10: a done claim written with any apostrophe form (U+02BC, U+02B9, U+2032, U+FF07) fails; a denial and a rule with one pass (2.510291ms)
+✔ (d1) breaker r3 K7b: a record not found after another no-word in the same sentence still says the read found nothing (0.916334ms)
+✔ (d1) breaker r3 K7c: a not-found object that runs past 200 characters exempts nothing; one that ends inside them still does (2.260708ms)
+✔ (d1) breaker r4 K11: a not-found frees only its own clause; another clause that states what the read found still fails d (4.011042ms)
+✔ (d1, other) breaker r4 K12: a backtick between two letters is also read as an apostrophe, beside the text as written (2.9555ms)
+✔ (d1) breaker r4 K11b: a "so" clause after a not-found is freed only when it states no found state either (1.027625ms)
+✔ (d1) breaker r5 A: a clause that says what a read found or saw is no read only; beside a not-found it is held to the log (2.3865ms)
+✔ (d1) breaker r5 B: after a not-found, a "so" clause is freed only when every state it names is negated (4.451792ms)
+✔ (d1) breaker r5 A: "confirmed" and "verified" beside a not-found are held to the log too (1.023542ms)
+✔ task 22: the contract's pattern and its example of each kind of reply pass every check, hold the checked line and keep the lengths (2.869083ms)
+✔ task 22: the request holds each part of the reply and the note, in order, in at most 669 words (0.480959ms)
+✔ task 22: no rule, pattern or example shares six words in a row with a thread case (174.126375ms)
+✔ (d1) breaker r7 SL5 to SL7: "my checks ... covered" is held to the turn's reads and calls, whichever check knows the kind (6.558333ms)
+✔ (d1) breaker r7 RQ10: each wording the request offers for the session's own lookups passes when its call ran and fails when it did not (7.331833ms)
+✔ breaker r7 RQ1: in a takeover the request offers one sentence for the next step, and it passes every check; the reset itself stays refused (0.945583ms)
+✔ breaker r7 RQ4: the visitor rule covers an asker the directory does not know and one for whom it could not be read (0.151958ms)
+✔ breaker r7 RQ7: the test that tells the causes apart is never done with a suspicious link, file or sign-in (0.077625ms)
+✔ no example reply announces a lock, wipe, block or reset: the note says who decides on it (0.202292ms)
+✔ (d1) values: a wrong value is a (d) problem under its own name, never "did not run" (9.062375ms)
+✔ (d1) guide: what the company guide is said to say is held to the passages given (2.540208ms)
+✔ (d1) guide, claims-1: a guide or page named by a given passage's heading or file, and a bare "the guide", is the company's (5.353334ms)
+✔ (d1) guide, GO-8: "the guide on ..." is the company guide when a passage was given, and needs a call when none was (0.506541ms)
+✔ (d1) guide, claims-5: a number is held with its unit, and no other page given frees an opposite (0.875334ms)
+✔ (d1) guide, gates-1: a claim that ends with its citation is held to the passages like one that starts with it (0.88875ms)
+✔ (d1) guide, gates-2 and gates-7: an opposite or another device is refused, whatever else the claim takes from the page (0.735208ms)
+✔ (d1) guide, gates-4: words that only describe a guide claim nothing, and a list it is said to give is held to the passages (0.5735ms)
+✔ (d1) guide, gates-8: each part of a claim needs a passage that holds it, not all of them the same one (0.198834ms)
+✔ (d1) guide: 100,000 characters of any guide wording take time that grows with their length (315.711292ms)
+✔ gates-10: the contract gives the lookup log as lookups.js writes it (0.198584ms)
+✔ (d1) guide: a no-word after the clause that holds the claim is not the claim's (0.198542ms)
+✖ (d1) guide: a ban at the end of the page's line, or a limit the page does not set, is not lost (0.428459ms)
+✖ (d1) guide: a web page the asker sees, an opening word and the reply's own closing line are no guide claims (0.097334ms)
+✔ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (290.0185ms)
+✔ the note's first line says no lookups are set up, on every path (103.037458ms)
+✔ the session is told that no lookup exists, and is given no checked line (32.837666ms)
+✔ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (387.16675ms)
+✔ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.325458ms)
+✔ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (6.244166ms)
+✔ a message that names no topic: handed off, and the note says no page was searched (3.673292ms)
+✔ the asker's text and file names stay one quoted line in the note (0.155125ms)
+✔ covered: two topic words of the question in one passage, or its only one in the page's name (0.210916ms)
+✔ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (41.70175ms)
+✔ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (63.019ms)
+✔ a handoff draft waits for a person, with the auto-post switch on too (54.989292ms)
+✔ the simulated runner works a guides-only company folder (27.823166ms)
+✔ with the real passages: the app's marks are no page text, a planted line is reported on a handoff too, and a script without spaces is searched (31.213792ms)
+✔ a lookup that is said to have failed is a claim too; an error the asker quotes, or an if, is not (148.036375ms)
+✔ in the note, any check but reading the guide is a claim, and so is a log nobody gave (213.024125ms)
+✔ looking something up in the guide is what this mode does, and no claim; in the directory it is one (0.101792ms)
+✔ a complaint about a page's own subject is covered, by its file name or its title (212.168375ms)
+✔ a handoff says what the app knows: that it found nothing, which pages share a word, and that it could not tell the topic (3.336959ms)
+✔ a handoff whose page was left out as planted names the page in the note (2.494875ms)
+✔ a page that was not read is named on the draft and in the note (2.4445ms)
+✔ a follow-up about the page that answered its thread is covered; a new question in the thread is still handed off (119.871708ms)
+✔ the note holds a long message whole, and says so when it goes on (0.094167ms)
+✔ a customer field the app does not know is refused by name (0.770625ms)
+✔ an ordinary customer's search takes the topic words of the message, not its filler (28.953292ms)
+✔ what was stolen, lost or taken over is handed off in any thread, unless a page is about that; so is a new question (73.0535ms)
+✔ a complaint is covered by the page on its subject; a thing everybody has is not covered by a title that names it (299.71525ms)
+✔ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.3385ms)
+✔ a contraction is filler and a possessive keeps its word, in the words an ordinary customer's guides are searched for (0.062667ms)
+✔ the note names as near only a page that holds a whole word of what was asked (2.752167ms)
+✖ that a session read the thread or the picture it was given is no untrue check (34.239083ms)
+ℹ tests 143
+ℹ suites 0
+ℹ pass 139
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7140.23875
+
+✖ failing tests:
+
+test at src/claims.test.js:637:1
+✖ only a known app's name frees a state; a label line of another thing is that thing's (0.373542ms)
+  AssertionError [ERR_ASSERTION]: I checked your Mac in Fleet. Startup Disk is encrypted, so your files are safe.
+  []
+  
+  0 !== 1
+  
+      at refusedAs (<worktree>/apps/slack/src/claims.test.js:453:83)
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/claims.test.js:638:288)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:970:1
+✖ (d1) guide: a ban at the end of the page's line, or a limit the page does not set, is not lost (0.428459ms)
+  AssertionError [ERR_ASSERTION]: Your company guide says to turn off the firewall for a minute.
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/contract.test.js:972:162)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:981:1
+✖ (d1) guide: a web page the asker sees, an opening word and the reply's own closing line are no guide claims (0.097334ms)
+  AssertionError [ERR_ASSERTION]: The payroll portal page shows a blank screen because the browser holds an old copy.
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/contract.test.js:983:181)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:491:1
+✖ that a session read the thread or the picture it was given is no untrue check (34.239083ms)
+  AssertionError [ERR_ASSERTION]: I read the thread.: lookup claim: "Observed: I read the thread." says a check ran that this session has no tool for
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/guides-only.test.js:494:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

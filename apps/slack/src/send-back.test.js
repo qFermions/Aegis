@@ -444,6 +444,13 @@ test('SB10: of the answers a session gave, the one with a reply and the fewest f
   assert.deepEqual([result.askerReply, result.sendBack.left, result.toolCalls], [`${RIGHT} ${DNS_SAID}`, ['d'], []]);
 });
 
+// Wrong implementation it catches: what the IT note says of the company guide counted as a fault like any other, so an
+// answer that puts words in the guide's mouth goes out over one that is only long.
+test('SB10: an answer whose IT note says what no guide passage holds loses to one that is only long', async () => {
+  const { result } = await turn({ answers_seq: [full(LONG), full(RIGHT).replace(NOTE, () => `${NOTE}\nYour company's guide says scanners need a badge from security.`)] });
+  assert.equal(result.askerReply, LONG);
+});
+
 // Breaker round 7, BA1 to BA4. Wrong implementations it catches: letters counted, not problems (four false claims are one;
 // a heading, a list and bold text are one); every problem worth the same, so "your password has been reset" goes out over
 // a reply that is only long and bold; the lookup claims of the whole answer left out, so a false state in the note costs
@@ -711,4 +718,52 @@ test('one check run stays under a second on a long answer', () => {
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.text, /reply \(a\)/);
   assert.ok(r.ms < 1000, `${r.ms} ms`);
+});
+
+// Catches: a new (d) problem line with no row in TEXTS, so the session is told only that a check failed; and one whose text
+// carries the reply's own words.
+test('every new value and guide problem has its own fixed words', () => {
+  const { replyFaults, UNNAMED } = require('./send-back.js');
+  const log = [...LOG, { kind: 'jamf', query: 'FAKEMAC0001', ok: true, found: true, summary: 'jamf read', values: { lastContact: null, managed: true } }, { kind: 'fleet', query: 'FAKEMAC0001', ok: true, found: true, summary: 'fleet read', values: { status: 'online', lastSeen: null, enrollment: null, encryption: true, platform: 'darwin' } }];
+  const extra = { asked: '', setup: '', guides: [{ path: 'wifi.md', excerpt: 'A voucher lasts 8 hours.' }], toolCalls: [], ids: new Set(), kinds: ['directory', 'jamf', 'fleet'], log };
+  const rows = [
+    ['Fleet shows your Mac as offline.', /opposite of what the lookup log shows for whether the device is online/],
+    ['Your Mac is locked.', /no lookup record holds that/],
+    ['Fleet shows FAKEWIN0099 as online.', /did not return for this person/],
+    ["Your company's guide says scanners need a badge from security.", /the passages given do not hold/],
+  ];
+  for (const [reply, words] of rows) {
+    const text = replyFaults(full(reply), extra).map((f) => f.detail).join('\n');
+    assert.match(text, words, reply);
+    assert.match(text, /\(sentence 1\)/, reply);
+    assert.ok(!text.includes(UNNAMED) && !/FAKEWIN0099|scanners/.test(text), text);
+  }
+});
+
+// gates-9. Catches: the note's guide claims found by the app alone (as it was), so the session is never told of them; the
+// problem line passed on as it stands, which quotes the note; and a true claim or a note with no passage given sent back wrong.
+test('gates-9: a false guide claim in the IT note is a fault of (f), sent back in fixed words', () => {
+  const { contractChecks, replyFaults } = require('./send-back.js');
+  const extra = { asked: '', setup: '', guides: [{ path: 'wifi.md', excerpt: 'A voucher lasts 8 hours.' }], toolCalls: [], ids: new Set(), kinds: ['directory'], log: LOG };
+  const says = (line) => full(RIGHT).replace(/^Prevention: .*$/m, () => `Prevention: ${line}`);
+  assert.ok(says('x').includes('Prevention: x'));
+  const wrong = says("Your company's guide says scanners need a badge. The guide says a voucher lasts 24 hours.");
+  assert.equal(contractChecks(wrong, extra).checks.f.filter((p) => /^says the company guide says what no passage given holds: /.test(p)).length, 2);
+  const [fault] = replyFaults(wrong, extra).filter((f) => f.id === 'it-note (f)');
+  assert.match(fault.detail, /the passages given do not hold/);
+  assert.equal(fault.detail.split('do not hold').length, 2, 'said once');
+  assert.doesNotMatch(fault.detail, /scanners|voucher|24/);
+  assert.deepEqual(contractChecks(says("Your company's guide says a voucher lasts 8 hours."), extra).checks.f, []);
+  assert.equal(contractChecks(says("Your company's guide says a voucher lasts 8 hours."), { ...extra, guides: [] }).checks.f.length, 1);
+});
+
+// Catches: the values dropped on the way to the Stop hook (its inputs file), so a wrong value is only named after the
+// session ended; and a true value sent back.
+test('a stated value the record contradicts goes back to the session once, and the corrected answer is the one stored', async () => {
+  const log = [...LOG, { kind: 'fleet', query: 'FAKEMAC0001', ok: true, found: true, summary: 'fleet read', values: { status: 'offline', lastSeen: null, enrollment: null, encryption: null, platform: 'darwin' } }];
+  const says = (state) => RIGHT.replace('I checked the directory and found you there.', `I checked the directory and found you there, and Fleet shows your Mac as ${state}.`);
+  const { result, seen } = await turn({ answers_seq: [full(says('online')), full(says('offline'))] }, { log });
+  assert.equal(seen.answers, 2);
+  assert.equal(result.askerReply, says('offline'));
+  assert.deepEqual([result.problems, result.sendBack.sent], [[], [['d']]]);
 });

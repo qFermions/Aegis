@@ -1,0 +1,27 @@
+staged for commit "review-round-1-fixes" on wip/commercial-p1p2 at parent 93238ebc:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/app.js
+M	apps/slack/src/app.test.js
+M	apps/slack/src/approval.js
+M	apps/slack/src/approval.test.js
+M	apps/slack/src/delivery.js
+M	apps/slack/src/fakes.js
+M	apps/slack/src/launch.test.js
+M	apps/slack/src/outbox.js
+M	apps/slack/src/outbox.test.js
+M	apps/slack/src/page.js
+M	apps/slack/src/post.js
+M	apps/slack/src/review.js
+M	apps/slack/src/review.test.js
+A	docs/aegis/demo/evidence/commercial-p1/green/e2e-round-1-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p1/green/slack-suite-round-1-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p1/green/thread-runner-round-1-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p1/red/review-red.txt
+A	docs/aegis/demo/evidence/commercial-p1/review/findings-round-1.md
+A	docs/aegis/demo/evidence/commercial-p1/review/mutations.txt
+M	docs/aegis/slack/owner-setup.md
+M	scripts/eval/thread/README.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

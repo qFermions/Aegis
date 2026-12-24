@@ -1,0 +1,50 @@
+The new version approves and posts draft a from a new state folder; then the base f46896ef's review command lists, shows, approves and posts from the same folder. Fake Slack only.
+
+new approve a {
+  code: 0,
+  out: 'approved 20261224T065341427Z-ab3c9d87 by tech-1\n',
+  err: ''
+}
+new post a {
+  code: 0,
+  out: 'posted 20261224T065341427Z-ab3c9d87: the reply in thread 1700000001.000100 of C0HELPA, the IT note in C0ITA\n',
+  err: ''
+}
+old list {
+  code: 0,
+  out: '20261224T065341427Z-ab3c9d87  posted  cust-a  C0HELPA  0 problems  Reply 1.\n' +
+    '20261224T065341433Z-475311a4  draft  cust-a  C0HELPA  0 problems  Reply 2.\n',
+  err: ''
+}
+old show b 0
+old approve b {
+  code: 0,
+  out: 'approved 20261224T065341433Z-475311a4 by tech-1\n',
+  err: ''
+}
+old post b {
+  code: 0,
+  out: 'posted 20261224T065341433Z-475311a4: the reply in thread 1700000002.000100 of C0HELPA, the IT note in C0ITA\n',
+  err: ''
+}
+old post a again {
+  code: 1,
+  out: '',
+  err: 'review: not posted: the draft is posted, not approved\n'
+}
+posts [
+  [ 'C0HELPA', '1700000001.000100', 'Reply 1.' ],
+  [ 'C0ITA', null, 'IT note for the help' ],
+  [ 'C0HELPA', '1700000002.000100', 'Reply 2.' ],
+  [ 'C0ITA', null, 'IT note for the help' ]
+]
+new again: list {
+  code: 0,
+  out: '20261224T065341427Z-ab3c9d87  posted  cust-a  C0HELPA  0 problems  Reply 1.\n' +
+    '20261224T065341433Z-475311a4  posted  cust-a  C0HELPA  0 problems  Reply 2.\n',
+  err: ''
+} post b {
+  code: 1,
+  out: '',
+  err: 'review: not posted: the draft is posted, not approved\n'
+}

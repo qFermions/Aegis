@@ -244,7 +244,7 @@ test('every label the outbox writes into a history is refused as a name, and mar
     const { id } = box.add(DRAFT);
     if (!auto) box.approve(id, 'tech-1');
     box.markPostUnclear(id, label, 'reset');
-    box.clearPost(id, 'tech-1');
+    box.clearPost(id, 'tech-1', { attempt: 0 });
     const d = box.markPosted(id, { auto, reply: { channel: 'C0HELPA', ts: '1.2' } });
     machine.push(...d.history.filter((h) => h.by !== 'tech-1').map((h) => h.by));
   }
@@ -374,7 +374,7 @@ test('each history entry records who made it by kind: a person through who(), th
   box.edit(d.id, { askerReply: 'A new reply.' }, 'Pat');
   box.approve(d.id, 'Pat');
   box.markPostUnclear(d.id, 'a person (review post)', 'a reset');
-  box.clearPost(d.id, 'Pat');
+  box.clearPost(d.id, 'Pat', { attempt: 0 });
   box.markPosted(d.id, { reply: { ts: '1700000001.000001' } });
   assert.deepEqual(box.get(d.id).history.map((h) => [h.action, h.by, h.kind]), [['drafted', 'aegis', 'outbox'], ['edited', 'Pat', 'person'], ['approved', 'Pat', 'person'], ['post unclear', 'a person (review post)', 'outbox'], ['cleared after a look in the thread', 'Pat', 'person'], ['posted', 'a person (review post)', 'outbox']]);
   const r = box.add(DRAFT);

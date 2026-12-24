@@ -1,0 +1,344 @@
+product code as at 93238ebc; tests from the independent review of package 1
+command (in apps/slack): TMPDIR=/private/tmp node --test src/approval.test.js
+✔ an approval covers only what the person read: a change after show is refused, with who made it, and a code is required (160.416167ms)
+✔ an edit made from an older revision is refused, and so is a reject that names one; a reject with no code can always stop a draft (10.17775ms)
+✔ the approval is checked again before anything is sent: a text, a thread, a channel or a customer changed since is refused and named (50.044375ms)
+✔ a Slack client of another workspace sends nothing, and the draft stays approved with no hold (20.840208ms)
+✔ a draft approved before approvals named what was read is refused until a person reads and approves it again (20.695584ms)
+[WARN]  web-api:WebClient:14 http request failed fetch failed
+✔ the reply is in the thread and the answer to the IT note is lost: a person says whether the note is there, and only the note is sent again (39.252917ms)
+✔ Slack refuses the IT note: no look is needed, and a second post sends only the note (40.782375ms)
+[WARN]  web-api:WebClient:20 http request failed fetch failed
+✔ the reply reached the thread and its answer was lost: found with its ts, it is never sent again, and the note goes out (30.01825ms)
+✔ a run killed while the reply is on its way, and one killed while the note is: what went out is never sent again (254.986209ms)
+[WARN]  web-api:WebClient:25 http request failed fetch failed
+✔ two people clear one held post while it is posted again: one clear counts, a live post keeps its hold, and one reply is in the thread (718.486375ms)
+✔ the timings of a draft never write over a person's change, and never make a read code stale (14.771ms)
+✔ a state folder or one draft restored from a backup is not sent again: the post it made since is known (107.030417ms)
+✔ a folder restored without its send log posts nothing until a person says so, and then each open draft waits for a look (93.601541ms)
+✔ a folder moved without its send log before anything was posted from it posts nothing until a person says so (46.014625ms)
+✔ a send log that cannot be read stops every post and names the file (24.728166ms)
+[WARN]  web-api:WebClient:39 http request failed fetch failed
+✔ a look in Slack names one uncertain message, and "found" names a message that can be it (50.968166ms)
+✔ the same person approving the same text twice is one approval; another person's is refused (4.788ms)
+✔ review show names the revision, both destinations and what became of each message (21.774917ms)
+[WARN]  web-api:WebClient:41 http request failed fetch failed
+[WARN]  web-api:WebClient:42 http request failed fetch failed
+✖ a look names the attempt it was about: one made before a later attempt frees nothing (33.418625ms)
+[WARN]  web-api:WebClient:43 http request failed fetch failed
+✖ a folder restored without its send log stays shut until every open draft is held: no clear, reconcile or cut restored opens it (34.978334ms)
+✖ a draft that had no reply in the backup is held for one all the same (27.911ms)
+✖ an IT note left over after its reply can be read and approved again, or recorded as posted by hand (31.793583ms)
+✖ an approval that came back with a backup sends nothing until a person reads and approves again (43.1605ms)
+✖ a state folder from before this version: an edited old draft and an untouched one are both approved and posted (7.357792ms)
+✖ another draft posted while the folder is checked does not read as a lost send log (9.4805ms)
+✖ the thread record holds the reply whichever message a person settled (144.251458ms)
+✖ a post cut before this version left only its lock: a person can say the reply is there (24.021083ms)
+✖ after a restore, what the log knows is recorded at once, and the link of a found message is taken (23.7165ms)
+✖ a draft whose IT note is out and whose reply is not can still be approved, posted or rejected, but its note is not edited (39.866916ms)
+[WARN]  web-api:WebClient:51 http request failed fetch failed
+✖ every message after an uncertain post says what to run when the reply is there and when it is not (16.360042ms)
+✖ a thread record that cannot be written never hides what was sent (20.615291ms)
+[WARN]  web-api:WebClient:53 http request failed fetch failed
+✔ a clear that comes late finds another hold and refuses: the live post keeps its hold and one reply is in the thread (39.678084ms)
+✖ of three people at one hold only one has the claim, whatever goes away in between (3.892209ms)
+✖ a posted draft from before this version whose lock stayed is cleared in plain words (3.41025ms)
+✔ the guards around a post hold: the note is checked again, a sent reply is not changed, timings wait, the log comes first (39.13425ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 20
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2303.269208
+
+✖ failing tests:
+
+test at src/approval.test.js:25:28
+✖ a look names the attempt it was about: one made before a later attempt frees nothing (33.418625ms)
+  AssertionError [ERR_ASSERTION]: reconcile: an old look freed the second attempt: recorded: the reply of 20261224T063634784Z-0fab429a is not in Slack; review post 20261224T063634784Z-0fab429a sends it
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:527:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a folder restored without its send log stays shut until every open draft is held: no clear, reconcile or cut restored opens it (34.978334ms)
+  AssertionError [ERR_ASSERTION]: clear: cleared 20261224T063634818Z-75081a84; post it again only if its reply is not in the thread
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:552:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a draft that had no reply in the backup is held for one all the same (27.911ms)
+  AssertionError [ERR_ASSERTION]: review: there is nothing to look for: the reply of draft 20261224T063634852Z-1fd6be13 is not sent
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:579:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ an IT note left over after its reply can be read and approved again, or recorded as posted by hand (31.793583ms)
+  AssertionError [ERR_ASSERTION]: review: draft 20261224T063634880Z-a15b94a0 is posted, not draft or approved
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:602:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ an approval that came back with a backup sends nothing until a person reads and approves again (43.1605ms)
+  AssertionError [ERR_ASSERTION]: review: draft 20261224T063634912Z-6d8d3dec has no failed or cut post to clear
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:628:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a state folder from before this version: an edited old draft and an untouched one are both approved and posted (7.357792ms)
+  AssertionError [ERR_ASSERTION]: review: the send log /private/tmp/aegis-slack-approval-i4cu6f/state.sends.jsonl is not there, so this folder was restored or moved without it and what was posted since is not known: run review restored --by <name>, then look in Slack for each draft it names
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:661:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ another draft posted while the folder is checked does not read as a lost send log (9.4805ms)
+  Error [OutboxError]: the send log /private/tmp/aegis-slack-approval-uUnRYM/state.sends.jsonl does not hold the reply of draft 20261224T063634963Z-1ed53a2b, so this folder was restored or moved without it and what was posted since is not known: run review restored --by <name>, then look in Slack for each draft it names
+      at missing (<worktree>/apps/slack/src/outbox.js:401:39)
+      at Outbox.requireWholeLog (<worktree>/apps/slack/src/outbox.js:405:107)
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:685:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src/approval.test.js:25:28
+✖ the thread record holds the reply whichever message a person settled (144.251458ms)
+  AssertionError [ERR_ASSERTION]: found
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'posted',
+  -     '1900000000.000001',
+  -     'Turn the printer off, wait, and turn it on again.'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:703:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'posted', '1900000000.000001', 'Turn the printer off, wait, and turn it on again.' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a post cut before this version left only its lock: a person can say the reply is there (24.021083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /reply goes to[^:]*: may be in Slack/. Input:
+  
+  'Draft 20261224T063635117Z-f5418906 (approved), review code 06481830f483d47c\n' +
+    '    Revision 1, customer cust-a, workspace T0AAAA1\n' +
+    '    The reply goes to channel C0HELPA, thread 1700000001.000100: not sent\n' +
+    '    The IT note goes to channel C0ITA: not sent\n' +
+    '\n' +
+    'Reply to the asker:\n' +
+    '    Turn the printer off, wait, and turn it on again.\n' +
+    '\n' +
+    'IT note:\n' +
+    '    Mode: Fix card\n' +
+    '\n' +
+    "Lookups (the log this draft's claims are held to):\n" +
+    'none ran\n' +
+    '\n' +
+    'Problems:\n' +
+    'none\n' +
+    '\n' +
+    'History:\n' +
+    '2026-12-24T06:36:35.117Z aegis drafted\n'
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:717:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Draft 20261224T063635117Z-f5418906 (approved), review code 06481830f483d47c\n    Revision 1, customer cust-a, workspace T0AAAA1\n    The reply goes to channel C0HELPA, thread 1700000001.000100: not sent\n    The IT note goes to channel C0ITA: not sent\n\nReply to the asker:\n    Turn the printer off, wait, and turn it on again.\n\nIT note:\n    Mode: Fix card\n\nLookups (the log this draft's claims are held to):\nnone ran\n\nProblems:\nnone\n\nHistory:\n2026-12-24T06:36:35.117Z aegis drafted\n",
+    expected: /reply goes to[^:]*: may be in Slack/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ after a restore, what the log knows is recorded at once, and the link of a found message is taken (23.7165ms)
+  AssertionError [ERR_ASSERTION]: nothing of it is left to look for
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:735:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'look in Slack for the reply and the IT note of each of these drafts, then run review reconcile for each:\n  20261224T063635141Z-75fb08d3\n',
+    expected: /20261224T063635141Z-75fb08d3/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a draft whose IT note is out and whose reply is not can still be approved, posted or rejected, but its note is not edited (39.866916ms)
+  AssertionError [ERR_ASSERTION]: review: the IT note of draft 20261224T063635164Z-c5db9242 is in Slack already (message 1900000000.000001), so the draft is not changed; if this file is older than that post, run review clear 20261224T063635164Z-c5db9242 --by <name> to record it as posted
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:761:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ every message after an uncertain post says what to run when the reply is there and when it is not (16.360042ms)
+  AssertionError [ERR_ASSERTION]: review: the post failed (A request error occurred: fetch failed) and may have reached Slack, so the draft is held: look in thread 1700000001.000100 of C0HELPA. If the reply is there, do not post it again. If it is not, run review clear 20261224T063635204Z-9d6868de --by <name>, then post again
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:776:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a thread record that cannot be written never hides what was sent (20.615291ms)
+  AssertionError [ERR_ASSERTION]: review: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:797:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ of three people at one hold only one has the claim, whatever goes away in between (3.892209ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:840:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /another person is clearing/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a posted draft from before this version whose lock stayed is cleared in plain words (3.41025ms)
+  AssertionError [ERR_ASSERTION]: review: Cannot destructure property 'ts' of 'd.delivery.reply' as it is undefined.
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<worktree>/apps/slack/src/approval.test.js:854:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit: 1

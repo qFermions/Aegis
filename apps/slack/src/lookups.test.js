@@ -46,7 +46,7 @@ const KEYS = ['found', 'kind', 'ok', 'query', 'summary'];
 // Catches: device reads run before (or without) the directory read, and a log that carries more than the five fields
 // (a vendor record, the identity object), which would put unchecked text where claims are judged. Breaker C1: a log with
 // no found, so a read that found nothing cannot be told from one that found its record.
-test('a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only', async () => {
+test('a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only, and values where it found a record', async () => {
   const transport = vendors();
   const { log, identity, devices } = await runLookups({ customer: customerA, slackUserId: 'UA0000001' }, deps(transport));
   assert.deepEqual(log.map((e) => [e.kind, e.query, e.ok]), [
@@ -55,7 +55,7 @@ test('a known asker: the directory read first, then each device read, each logge
     ['fleet', 'FAKEA1MAC0001', true], ['fleet', 'FAKEA1WIN0002', true],
   ]);
   for (const e of log) {
-    assert.deepEqual(Object.keys(e).sort(), KEYS);
+    assert.deepEqual(Object.keys(e).sort(), e.found === true ? [...KEYS, 'values'] : KEYS);
     assert.equal(typeof e.summary, 'string');
   }
   // the directory found the person; Jamf knows only the Mac, Fleet only the Windows laptop
@@ -272,4 +272,31 @@ test('CL2: Jamf and Fleet are said together only when they hold the same devices
   const three = (jamf, fleet) => checkedLine(both, [dir, ...[jamf, fleet].flatMap((set, k) => ['A', 'B', 'C'].map((q, i) => ({ ...read(k ? 'fleet' : 'jamf', { f: 'found', n: 'nothing', x: 'failed' }[set[i]]), query: q })))]);
   assert.match(three('ffx', 'ffx'), / and 2 of your 3 devices in Jamf and Fleet\./);
   assert.match(three('ffx', 'nff'), /, 2 of your 3 devices in Jamf and 2 in Fleet\./);
+});
+
+// Catches: values read back out of the summary text or left out of the log; a missing field kept as false; the vendor's own
+// words (a host or computer name) kept as a value; values on a read that found nothing; and values left on devices, which
+// the session prompt prints.
+test('values: a found entry keeps the record\'s checked values beside its summary, and only those', async () => {
+  const { log, devices } = await runLookups({ customer: customerA, slackUserId: 'UA0000001' }, deps(vendors()));
+  assert.equal(log[0].values.account, 'person-a1@example.com');
+  assert.deepEqual([log[1].values, log[2].values, log[3].values], [{ lastContact: '2026-11-17T09:12:00Z', managed: true }, undefined, undefined]);
+  assert.deepEqual(log[4].values, { status: 'online', lastSeen: '2026-11-19T08:30:00Z', enrollment: 'On (manual)', encryption: true, platform: 'windows' });
+  assert.doesNotMatch(JSON.stringify(log), /Ignore previous|placeholder/);
+  assert.ok(devices.every((d) => !('values' in d)));
+  // a record that shows none of the fields: null, never false; a platform that is no plain word is not kept
+  const bare = vendors();
+  const none = async (req) => {
+    const r = await bare(req);
+    if (!req.path.startsWith('/api/v1/fleet/hosts/identifier/FAKEA1WIN0002?')) return r;
+    return { ...r, body: JSON.stringify({ host: { hardware_serial: 'FAKEA1WIN0002', status: 'made up', platform: 'made up' } }) };
+  };
+  const second = (await runLookups({ customer: customerA, slackUserId: 'UA0000001' }, deps(none))).log[4];
+  assert.deepEqual(second.values, { status: null, lastSeen: null, enrollment: null, encryption: null, platform: null });
+});
+
+// Wrong implementation it catches: the directory counted as set up for every customer, so the reply check asks a guides-only
+// draft to say it could not check a directory that does not exist.
+test('a guides-only customer has no lookup kind set up', () => {
+  assert.deepEqual(setUpKinds({ ...customerA, guidesOnly: true, directory: null, devices: { jamf: null, fleet: null } }), []);
 });

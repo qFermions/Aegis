@@ -40,7 +40,7 @@ function startSimulated({ companyDirs, stateDir, deps = {} }) {
     const customer = config.customers.find((c) => c.id === companyId);
     if (!customer) throw new Error(`no company with id ${companyId}`);
     const ts = nextTs();
-    const calls = customer.company.lookupDeps.transport.calls;
+    const calls = customer.guidesOnly ? [] : customer.company.lookupDeps.transport.calls;
     const before = calls.length;
     await receiver.send(messageBody(customer.teamId, { channel: customer.helpChannels[0], user, text, ts, ...(threadTs ? { thread_ts: threadTs } : {}), ...(files ? { files } : {}) }));
     const draft = outbox.list().find((d) => d.customerId === customer.id && d.messageTs === ts) || null;

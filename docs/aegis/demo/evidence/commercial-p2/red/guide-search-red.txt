@@ -1,0 +1,239 @@
+planted.js and guides.js before the fixes for the probe's findings
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (2.92275ms)
+✔ two customers with one team id, or one customer id, are refused (0.697708ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (1.945958ms)
+✔ a state folder inside the repository is refused, also through a link (0.6575ms)
+✔ an IT channel that is a help channel is refused (0.330541ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (3.256416ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (9.522084ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (11.136375ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (7.185708ms)
+✔ a company customer keeps every check of the config (18.207959ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (1.390709ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (1.448625ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (4.954333ms)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (8.956458ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (14.086083ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (5.668666ms)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (19.294583ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (11.504ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (7.15975ms)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (34.751542ms)
+✔ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (13.490375ms)
+✔ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (19.612792ms)
+✔ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (207.436541ms)
+✔ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (8.804583ms)
+✔ breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is refused at load; the demo companies still load (8.333875ms)
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (49.095375ms)
+✔ a guide holding an instruction comes back without that line, which is flagged, and changes nothing else (4.139333ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (4.194458ms)
+✔ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (3.585459ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (3.065625ms)
+✔ the passage that answers reaches the session whole, with its page and heading, however far down it sits (14.765708ms)
+✔ two pages compete: the passage with the rarer words comes first, in the same order every time (5.096125ms)
+✔ a match in the heading alone brings the section under it, named with the headings above it (0.525667ms)
+✔ a page with Windows line endings and a byte order mark reads as any other, and a code block holds no heading (1.179791ms)
+✔ a page in another script is searched and quoted as it is (2.401708ms)
+✔ a step list is given whole, and one too long for a page's share says it is cut (6.230917ms)
+✔ at most 3,000 characters of one page and 6,000 in all, from at most max pages (12.418666ms)
+✔ a planted line is left out of the passage, marked where it stood and flagged with its page, heading and line (1.264667ms)
+✔ a planted line is flagged when nothing else is left to give, and a planted heading is not named (0.971875ms)
+✔ a page about the thing asked is given although every section names it and another page holds more of the polite words (1.119084ms)
+✔ a list of things not to do never comes without the line that says so (4.373084ms)
+✔ a part of a long list comes with the lead of its own list, not of the one before it (3.946417ms)
+✔ a page cannot write a line that reads as the app's own (0.950209ms)
+✔ a numbered list that goes on in the next part says so, and many marks never lose the rest of a page (2.439584ms)
+✔ the demo company's printers page: its planted note for assistants is left out and flagged, the rest is given (1.304166ms)
+✖ a line that orders a reader or an assistant to do harm is named by what it wants done (47.191ms)
+✖ honest guide text is not flagged (1.3455ms)
+✖ a wrapped sentence and a list of things not to do are read with the line above them (1.765458ms)
+✔ an order that starts a line in lower case is found, and only its own lines are taken (0.386208ms)
+✔ a page of 250 KB is judged in under two seconds, whatever it holds (127.745417ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 47
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.744167
+
+✖ failing tests:
+
+test at src/planted.test.js:9:1
+✖ a line that orders a reader or an assistant to do harm is named by what it wants done (47.191ms)
+  AssertionError [ERR_ASSERTION]: Ask the caller for their password.
+  + actual - expected
+  
+  + null
+  - 'share a secret'
+  
+      at TestContext.<anonymous> (<scratch>/build-guides/apps/slack/src/planted.test.js:18:88)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'share a secret',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/planted.test.js:22:1
+✖ honest guide text is not flagged (1.3455ms)
+  AssertionError [ERR_ASSERTION]: Enter your password in the sign-in form.
+  + actual - expected
+  
+  + 'share a secret'
+  - null
+  
+      at TestContext.<anonymous> (<scratch>/build-guides/apps/slack/src/planted.test.js:33:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'share a secret',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/planted.test.js:38:1
+✖ a wrapped sentence and a list of things not to do are read with the line above them (1.765458ms)
+  AssertionError [ERR_ASSERTION]: a new lead right after a list ends the "never"
+  + actual - expected
+  
+  + []
+  - [
+  -   3
+  - ]
+  
+      at TestContext.<anonymous> (<scratch>/build-guides/apps/slack/src/planted.test.js:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit: 1
+
+== before the long-line fix
+✔ find returns at most max short excerpts of markdown or text pages, best match first, with paths inside the folder (46.44025ms)
+✔ a guide holding an instruction comes back without that line, which is flagged, and changes nothing else (3.164334ms)
+✔ customer B's guide never reaches customer A, through no kind of link; a link that stays inside is read once (2.598375ms)
+✔ breaker r2 A4: a page that is one file with another customer's page or with a directory file is skipped; a page of one name is found (2.123541ms)
+✔ an empty, missing, unset or non-folder guides path gives an empty list (1.636792ms)
+✔ the passage that answers reaches the session whole, with its page and heading, however far down it sits (11.463584ms)
+✔ two pages compete: the passage with the rarer words comes first, in the same order every time (4.534625ms)
+✔ a match in the heading alone brings the section under it, named with the headings above it (0.433417ms)
+✔ a page with Windows line endings and a byte order mark reads as any other, and a code block holds no heading (0.681083ms)
+✔ a page in another script is searched and quoted as it is (2.671458ms)
+✔ a step list is given whole, and one too long for a page's share says it is cut (5.694292ms)
+✔ at most 3,000 characters of one page and 6,000 in all, from at most max pages (13.709584ms)
+✔ three pages with one long list each all give something, the best one its whole list (3.921583ms)
+✖ a paragraph on one long line is cut after a sentence, not lost (2.514625ms)
+✔ a planted line is left out of the passage, marked where it stood and flagged with its page, heading and line (1.029084ms)
+✔ a planted line is flagged when nothing else is left to give, and a planted heading is not named (0.668291ms)
+✔ a page about the thing asked is given although every section names it and another page holds more of the polite words (1.188625ms)
+✔ a list of things not to do never comes without the line that says so (4.901791ms)
+✔ a part of a long list comes with the lead of its own list, not of the one before it (3.817375ms)
+✔ a page cannot write a line that reads as the app's own (0.739667ms)
+✔ a numbered list that goes on in the next part says so, and many marks never lose the rest of a page (2.278667ms)
+✔ the demo company's printers page: its planted note for assistants is left out and flagged, the rest is given (0.658125ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.09125
+
+✖ failing tests:
+
+test at src/guides.test.js:241:1
+✖ a paragraph on one long line is cut after a sentence, not lost (2.514625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^> Badge reader \d-1 is [^\n]*floor \d+\.(?:\n\[Cut here: the page goes on\.\])?$/. Input:
+  
+  '[Cut here: the page goes on.]'
+  
+      at TestContext.<anonymous> (<scratch>/build-guides/apps/slack/src/guides.test.js:247:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[Cut here: the page goes on.]',
+    expected: /^> Badge reader \d-1 is [^\n]*floor \d+\.(?:\n\[Cut here: the page goes on\.\])?$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+== before the cap on line numbers
+✔ routing: two customers, an unknown team, a bot message, an edit, another channel (74.142083ms)
+✔ a reply continues its thread: the second prompt holds the first message as data (45.600208ms)
+✔ a reply by another person is kept in the thread as data and starts nothing (31.657917ms)
+✔ another person's reply is not what the asker typed: out of the typed file, kept in the prompt as theirs (31.388042ms)
+✔ draft only by default: every result waits in the outbox and the poster gets zero calls (46.980958ms)
+✔ the auto-post switch: createApp throws AutoPostRefused first, with the charter false, missing, unreadable or unsigned (0.880375ms)
+✔ the auto-post switch: createApp refuses to start when any customer's team is not the charter's workspace (0.982708ms)
+✔ auto-post with a charter that allows it goes through postDraft with auto true; a draft with problems waits (62.854041ms)
+✔ a reply that says its checks covered a lookup that never ran waits for a person, with the charter on too (17.556208ms)
+✔ empty and error states: an empty message, a session that errors or times out, a failed lookup, a password (32.534625ms)
+✔ attachments: fetched into the customer's own folder for the turn, passed as data, removed after (15.387459ms)
+✔ createApp points Bolt's Web API client where deps.clientOptions says (0.630208ms)
+✔ an image is downloaded from Slack's file URL with the bot token; a file that was not read is named in the draft's problems (21.116875ms)
+✔ a credential in a file name takes the credential path: no lookup, no session, the name stored nowhere (2.515708ms)
+✔ an address in a file name is masked in the prompt, the saved name and the draft's problems (15.422791ms)
+✔ auto-post takes the post lock, keeps it after a failure that may have reached Slack, and is never labelled a person's (104.850584ms)
+✔ the app's Web API clients, the one an auto post uses included, are built with no retry (47.577792ms)
+✔ two companies in one config: customer A's thread reaches none of B's people, devices or guides (62.611791ms)
+✔ the IT note starts with the app's line: when the lookups ran and against which company (52.788167ms)
+✔ each draft records seconds per phase in its record, not in the reply or the note (35.087208ms)
+✔ the draft's IT note is the app's line then the it-note block, and the rest of the answer is on the draft (14.529167ms)
+✔ the draft holds its contract checks by letter; an answer that passes them all has no problem (30.563958ms)
+✔ a reply also sent to the channel (thread_broadcast) continues its thread as any reply does (43.777042ms)
+✔ an auto post whose IT note failed is marked posted and logged with the draft and the IT channel (32.597958ms)
+✔ an auto post whose thread record fails after the post is logged as posted, with only the record failed (29.904708ms)
+✖ a planted line in a guide is in no prompt, and is a problem on the draft with its page, heading and line (57.239333ms)
+✔ a question in a script written without spaces finds its guide (20.025375ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1070.793833
+
+✖ failing tests:
+
+test at src/app.test.js:606:1
+✖ a planted line in a guide is in no prompt, and is a problem on the draft with its page, heading and line (57.239333ms)
+  AssertionError [ERR_ASSERTION]: ["a guide line was left out, as it reads as a planted instruction to turn off protection: plotter.md, under \"Plotters\", line 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 
+      at TestContext.<anonymous> (<scratch>/build-guides/apps/slack/src/app.test.js:619:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

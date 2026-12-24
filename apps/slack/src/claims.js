@@ -1,12 +1,14 @@
 'use strict';
 // claims.js: every device or directory statement in a draft, held to the app's lookup log (apps/slack/DESIGN.md).
 //
-// lookupClaimProblems(text, log) -> [reason], one per failing sentence. A sentence fails when one of its clauses states
+// lookupClaimProblems(text, log) -> [reason], one per failing sentence: readClaimProblems (did a read that can hold it
+// find the record) and valueClaimProblems (does the record hold the value stated). In the first, a sentence fails when one of its clauses states
 // or claims a directory or device read (Jamf, Fleet, enrolled, last checked in or seen, managed, inventory, a serial,
 // encryption or FileVault state, the directory, account status, a license) and the log holds no ok entry of the kind it
 // needs: a clause naming Jamf needs a jamf entry, one naming Fleet a fleet entry, a directory or account statement a
 // directory entry, and a statement about "your device" that names neither vendor a jamf or a fleet entry. An entry backs
-// a claim only when its read found the person or record (found true): a read that found nothing backs none. An empty log
+// a claim only when its read found the person or record (found true): a read that found nothing backs only a clause that
+// says there is no record (NO_RECORD). An empty log
 // fails every such clause, with or without an actor ("Your laptop shows as enrolled" fails with no read). A claimed
 // state also needs a found read whose summary holds it (R2-C2, HELD_BY): no read holds an account, password or licence
 // state, or a device's compliance or supervision (R3-C3); encryption, MDM and online or offline need Fleet; managed needs
@@ -87,7 +89,8 @@ const NOT_MADE = new RegExp([
   String.raw`\b(?:I|I've|I'm|we|we've|we're|Aegis)\b[^.;!?]{0,30}?\b${NEG}\s+(?:yet\s+|been able to\s+|get to\s+)?${NOT_MADE_VERB}\b`,
   String.raw`\b(?:no|don't have|do not have|without)\s+(?:\w+\s+)?access\b`,
   String.raw`\b(?:was|were|has|have|had|is|are)\s+not\s+(?:been\s+|yet\s+)?(?:checked(?![- ]in\b)|looked up|read|queried|verified|confirmed)\b`,
-  String.raw`\bno\s+(?:\w+\s+){0,2}(?:lookup|read|check)\s+(?:was|has been|could be|is|ran)\b`,
+  // review GO-8: "no directory or device lookup": the no covers each kind joined to it
+  String.raw`\bno\s+(?:(?:\w+,?\s+){1,4}(?:or|nor)\s+)?(?:\w+\s+){0,2}(?:lookup|read|check)s?\s+(?:was|were|has been|have been|could be|is|are|ran)\b`,
   String.raw`\bwithout\s+(?:a\s+|any\s+)?(?:checking|looking|reading|lookup|read)\b`,
   // "nothing on the account has been checked yet": a passive read with no one as its subject
   String.raw`\b(?:nothing|none|no one|nobody)\b[^.;]{0,40}?\b(?:was|were|is|are|has been|have been|had been)\s+(?:yet\s+)?(?:checked(?![- ]in\b)|looked up|read|queried|verified|confirmed)\b`,
@@ -146,7 +149,7 @@ const linesOf = (text) => String(text || '').replace(/[‘’]/g, "'").split(/\r
   .map((line) => line.replace(/\s+/g, ' '))
   .filter((line) => !CHECKLIST.test(line) && !FUTURE.test(line))
   .map((line) => line.replace(BULLET, '').replace(/[*`]/g, '').replace(/(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, '').trim())
-  .flatMap((line) => line.split(/(?<=[.!?])\s+(?=\S)/))
+  .flatMap((line) => line.split(/(?<=[.!?])\s+(?=\S)(?<!\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.\s(?=\d))/i)) // review claims-2: 'Dec. 22' is one date
   .map((s) => s.trim())
   .filter(Boolean);
 const sentencesOf = (text) => {
@@ -212,22 +215,31 @@ const RESULT = new RegExp(String.raw`\b(?:found|finds|confirmed|confirms|verifie
 const readOnly = (clause) => formsOf(clause).map(asRead).every((form) => { const c = form.replace(LEAD, '').trim(); return (ACTOR.test(c) || NAMED_ACTOR.test(c) || PASSIVE.test(c))
   && ![PRODUCT_REPORT, STATE, SERIAL_VALUE, DEVICE_STATUS, IN_PRODUCT, ACCOUNT_CLAIM, RESULT].some((said) => said.test(c)); });
 
-// The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
-// clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a
-// comma-less opener's part (R3-C2, hedged()).
-function needsOf(raw, carry, opener) {
+// The clause as a statement, and whether it has a reader; null when it states nothing (a question, the asker's words, a
+// read not made, a time, an instruction, a hedge).
+function statedOf(raw, opener) {
   const clause = raw.replace(LEAD, '').trim();
-  if (!clause || QUESTION.test(clause)) return { needs: [], actor: false };
+  if (!clause || QUESTION.test(clause)) return null;
   // the asker's words and a read not made cover themselves and what follows them; what stands before them is judged
   // (R2-C1: "Jamf shows your Mac as enrolled and nothing else was checked.", "... enrolled, as you said.")
   const exempt = [ASKER.exec(clause), NOT_MADE.exec(clause)].filter(Boolean).sort((a, b) => a.index - b.index)[0];
-  if (exempt) return exempt.index ? needsOf(clause.slice(0, exempt.index), carry, opener) : { needs: [], actor: false };
+  if (exempt) return exempt.index ? statedOf(clause.slice(0, exempt.index), opener) : null;
   const named = ACTOR.test(clause) || NAMED_ACTOR.test(clause);
   const passive = PASSIVE.exec(clause);
   const actor = named || Boolean(passive);
   const head = clause.replace(LABEL, '').replace(LEAD, '');
-  if (TEMPORAL.test(head) && (!actor || PERFECT.test(clause))) return { needs: [], actor: false };
-  if (!named && (IMPERATIVE.test(head) || hedged(clause, passive, opener))) return { needs: [], actor: false };
+  if (TEMPORAL.test(head) && (!actor || PERFECT.test(clause))) return null;
+  if (!named && (IMPERATIVE.test(head) || hedged(clause, passive, opener))) return null;
+  return { clause, actor };
+}
+
+// The kinds of read one clause needs: [] when it claims none. carry: the clause before was a first-person check, so a
+// clause that only names a source ("..., Fleet and the directory") is part of that check. opener: the clause is from a
+// comma-less opener's part (R3-C2, hedged()).
+function needsOf(raw, carry, opener) {
+  const said = statedOf(raw, opener);
+  if (!said) return { needs: [], actor: false };
+  const { clause, actor } = said;
   const jamf = JAMF.test(clause);
   const fleet = FLEET.test(clause);
   const directory = DIRECTORY_TERM.test(clause) || (actor && ACCOUNT_NOUN.test(clause));
@@ -253,20 +265,29 @@ function pastOwnLine(sentence, log) {
   return own ? sentence.split(own).join('I checked it') : sentence;
 }
 
-function lookupClaimProblems(text, log) {
+// The parts of a sentence to judge, as [part, opener]: an opening condition covers itself only, up to its first comma or
+// semicolon; with none, up to the first word that states a read, and an opening time with none is also judged from there,
+// unless the whole sentence is a question (R2-C1). A part is '' when it holds nothing to judge.
+function judgedParts(sentence) {
+  const head = sentence.replace(LABEL, '').replace(LEAD, '');
+  const condition = CONDITION_FIRST.exec(head);
+  return [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]];
+}
+
+// review claims-10: a clause that only says there is no record is what a read that found nothing shows ("Jamf has no computer
+// record for ...", "is not in Jamf"); what is left of the clause must claim nothing
+const NO_RECORD = /\b(?:[Jj]amf|JAMF|Fleet|[Tt]he directory)\s+(?:has|had|holds|held|shows|showed|lists|listed|found|returned)\s+no\s+(?:\w+\s+)?(?:record|entry|match)(?:\s+(?:of|for))?\b|\b(?:(?:is|was)\s+not|(?:is|was)n't)\s+(?:(?:listed|registered|known)\s+)?in\s+(?:[Jj]amf|JAMF|Fleet|the directory)\b/;
+function readClaimProblems(text, log) {
   const read = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === true).map((e) => e.kind));
   const backed = (need) => (need === 'jamf or fleet' ? read.has('jamf') || read.has('fleet') : read.has(need));
+  const empty = new Set((Array.isArray(log) ? log : []).filter((e) => e && e.ok === true && e.found === false && !read.has(e.kind)).map((e) => e.kind));
   const out = [];
   for (const said of sentencesOf(text)) {
     const missing = new Set();
     const forms = formsOf(pastOwnLine(said, log));
     // as written and with a check said as a noun read as "I checked", so the second reading frees nothing the first refused
     for (const sentence of new Set([...forms, ...forms.map(asRead)])) {
-      const head = sentence.replace(LABEL, '').replace(LEAD, '');
-      // an opening condition covers itself only, up to its first comma or semicolon; with none, up to the first word that
-      // states a read, and an opening time with none is also judged from there, unless the whole sentence is a question (R2-C1)
-      const condition = CONDITION_FIRST.exec(head);
-      const judged = [[condition ? head.slice(condition[0].length) : CONDITIONAL.test(head) ? '' : sentence, false], [BARE_OPENER.test(head) && !QUESTION.test(head) ? fromFirstClaim(head) : '', true]].filter(([part]) => part);
+      const judged = judgedParts(sentence).filter(([part]) => part);
       const check = FUTURE.test(sentence);
       for (const [part, opener] of judged) {
         for (const split of [SPLIT, SPLIT_PRODUCT, SPLIT_REASON]) {
@@ -274,14 +295,15 @@ function lookupClaimProblems(text, log) {
           for (const clause of part.replace(REASON_FIRST, '$1; ').split(split)) {
             const { needs, actor } = needsOf(clause, carry, opener);
             carry = actor;
-            for (const need of needs) if (!backed(need) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
+            const none = empty.size && NO_RECORD.test(clause) && !needsOf(clause.replace(NO_RECORD, ' '), false, opener).needs.length;
+            for (const need of needs) if (!backed(need) && !(none && empty.has(need)) && !(check && NOT_IN_A_CHECK.has(need))) missing.add(need);
           }
         }
       }
     }
     if (missing.size) {
       const kinds = [...missing].join(', ');
-      out.push(`"${said.slice(0, 120)}" states a ${kinds} read, and the lookup log holds no ok ${kinds} entry`);
+      out.push(`"${said.slice(0, 120)}" states a ${kinds} read, and ${[...missing].every((need) => empty.has(need)) ? 'that read found nothing' : `the lookup log holds no ok ${kinds} entry`}`);
     }
   }
   return out;
@@ -290,6 +312,333 @@ function lookupClaimProblems(text, log) {
 // breaker round 5, B: a clause states nothing found when no state is left once its negated states are taken out ("not
 // enrolled yet", "isn't enrolled or managed", "unmanaged"); "enrolled, not retired" still names "enrolled"
 const NEGATED_STATE = new RegExp(String.raw`(?:\b(?:no|not|never|nothing|none)\b|n't\b)\s+(?:(?:yet|been|be|being|ever|even|currently|fully|properly|really|actually|longer|still|is|are|was|were)\s+){0,2}[\w-]+(?:,?\s+(?:or|nor)\s+[\w-]+)*|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b`, 'gi');
-const negatedOnly = (clause, entries) => !lookupClaimProblems(String(clause).replace(NEGATED_STATE, ' '), entries).length;
+const negatedOnly = (clause, entries) => !readClaimProblems(String(clause).replace(NEGATED_STATE, ' '), entries).length;
 
-module.exports = { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };
+// ── A stated value against the record's own value (commercial package 2) ────────────────────────
+// readClaimProblems asks whether a read that can hold the state found its record; this asks whether the record holds the
+// value stated. Compared: Fleet's status, MDM enrollment, disk encryption and last seen; Jamf's managed, last contact and
+// whether there is a record (entry.values, from devices.js). Each value is held to the device it is said of. A log whose
+// found device entries carry no values (stored before them) is left to readClaimProblems alone.
+// shortcut: the words for a state, for what ends a noun phrase and for a record's parts are lists, so a value said another
+// way ("your Mac dropped off the network") is not compared, and a capitalised name before the verb is taken for an app;
+// upgrade to a judged row if the drafts show it.
+
+// The state wanted after a change is not the state now: a note's part of that kind is left out up to its line's end (and
+// the lines that go on with it) or the note's next label, and so is the section of the person's steps and read-backs.
+const NOTE_LABEL = String.raw`(?:Observed|Likely cause|Fix|Next step|Smallest check|Read[- ]?back|Rollback|Undo|Scope|Prevention|Done when|Stop if|Verify)(?:\s*\([^)\n]*\))?[*]*\s*:`;
+const TO_COME = new RegExp(String.raw`\b(?:Smallest check|Read[- ]?back|Rollback|Undo|Scope|Prevention|Done when|Stop if|Verify)(?:\s*\([^)\n]*\))?[*]*\s*:(?:(?!\b${NOTE_LABEL})(?:[^\n]|\n(?=[ \t]*(?-i:[a-z]))))*`, 'gi');
+const TO_COME_SECTION = /^#{1,6} [^\n]*\bread[- ]?back\b[^\n]*\n(?:(?!#{1,6} |```)[^\n]*(?:\n|$))*/gim;
+const asItIs = (text) => String(text || '').replace(TO_COME_SECTION, '\n').replace(TO_COME, ' ');
+// "Once the agent is restarted, your Mac shows as online" and "After the restart, ..." say what will be, unless the
+// sentence is in the past; "When I checked, ..." has a reader and "After the update, ..." a cause, so both state what is
+const WILL_BE = /^(?:once|as soon as|when|until|after\b(?=[^,;]*\b(?:is|are|has|have|you \w+|restarts?|reboots?|runs|signs|clears|sends|resets?|reconnects|finishes|installs|comes|fix|repair|change)\b))\b[^,;]*[,;]/i;
+const PAST = /\b(?:was|were|had)\b/i;
+// a comma-less opener that covers only itself ("If so your Mac ...", "After the update your Mac ...")
+const SHORT_OPENER = /^(?:if (?:so|not)|after (?:the|that|this|an?|your) (?!fix|repair|change|restart|reboot|reset)\w+)\s+(?=(?:your|the)\s)/i;
+
+const STATE_WORD = '(?:online|offline|(?:un)?encrypted|(?:un)?managed|(?:un)?enrolled|(?:un)?locked)';
+// written in capitals and digits, whatever the flags around it: "connection" is no serial
+const CODE = '(?-i:(?=[A-Z0-9]*[0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{7,40})';
+// a ticket's, an update's or a system's number is no serial
+const SERIAL_SHAPE = new RegExp(`^(?!(?:KB|INC|CHG|REQ|RITM|PRB|TKT|CVE|WINDOWS)[0-9]+$)${CODE}$`);
+const DEVICE_WORD = '(?:laptop|computer|i?Mac|MacBook|device|endpoint|host|machine|PC|desktop|workstation|phone|iPhone|iPad|tablet)s?';
+// an unknown code counts as a serial where something ties it to a device: these before it, or a product after it
+const TIED_BEFORE = new RegExp(String.raw`\b(?:serial(?: numbers?)?(?:\s+(?:is|was|matches|reads|of))?:?|checked|looked up|read|pulled|found|shows?|showed|lists?|${DEVICE_WORD})\s+$`, 'i');
+const TIED_AFTER = /^\s+(?:is |was )?in (?:jamf|Fleet)\b/;
+const OTHER_CODE = /\b(?:errors?|codes?|printers?|models?|updates?|versions?|builds?|tickets?|cases?|events?|orders?)\s+(?:(?:code|number)\s+)?$/i;
+const DET = '(?:the|your|our|an?|this|that|its|their|his|her|my|each|every|any)';
+const RUN_END = `${DET}|(?:is|are|was|were|be|been|being|has|have|had|do|does|did|can|cannot|could|may|might|must|will|would|should|not|never|no|neither|and|or|but|so|because|that|which|who|if|when|while|as|than|then|in|on|at|to|from|for|of|with|by|near|via|under|after|before|since|until|according|shows?|showed|shown|lists|listed|reports|reported|says|said|sees|saw|found|finds|holds|held|needs?|uses?|used|runs?|ran|looks?|appears?|seems?|sits|stays?|stayed|went|goes|gets?|got|came|became|remains?|dropped|lost|keeps?|kept|works?|worked|stopped|started|points?)`;
+const RUN_WORD = String.raw`(?!(?:${RUN_END})\b|[\w-]+n't\b)[\w-]+(?:'s?(?!\w))?`;
+const RUN = String.raw`${RUN_WORD}(?:\s+${RUN_WORD}){0,5}`;
+// a noun phrase ("your work laptop's disk"), an owner's ("Rowan's Mac"), or a bare word (a serial, "Mac")
+const MENTION = new RegExp(String.raw`\b(${DET})\s+(${RUN})|\b([\w-]+'s\s+${RUN})|\b([A-Za-z0-9]{2,40})\b`, 'gi');
+const RECORD_WORD = new RegExp(String.raw`^(?:${STATE_WORD}|records?|status|state|entry|inventory|report|serials?|numbers?|disk|hard|drive|encryption|filevault|bitlocker|mdm|enroll?ment|management|checks?|check-?in|reads?|contact|last|seen|checked|current|one|ones|other|two|first|second|both|now|also|still|already|itself|here|there|pro|air|mini|studio|max|on|off|inch|m?\d+|jamf|fleet|\w+ly)$`, 'i');
+// what a device noun only describes: "the laptop charger", "Apple's Mac setup page"
+const OTHER_THING = /^(?:printers?|servers?|apps?|software|pages?|guides?|articles?|docs?|documentation|notes?|docks?|chargers?|monitors?|screens?|keyboards?|mouse|mice|rooms?|carts?|updates?|profiles?|polic(?:y|ies)|queues?|services?|connections?|networks?|team|support|plans?|lines?|numbers?|systems?|cables?|sockets?|ports?|users?)$/i;
+const SOURCE = /^(?:(?:company|staff|IT|help|service)\s+)?(?:directory|jamf|fleet|IT|team|desk|technician|lookups?|list|guide)$/i;
+const OWNER = /^(?:asker|user|person|requester|employee|caller|customer|client|reporter|company|IT|jamf|fleet|apple|microsoft|google|that|there|here|what|who|he|she|it|let|today|yesterday)$/i;
+const VENDOR = /\b(?:jamf|FileVault|BitLocker|MDM|encryption|enrollment)\b|\bFleet\b/i;
+const kindOf = (words) => (/\b(?:phone|iPhone|iPad|tablet)s?\b/i.test(words) ? 'mobile' : /\b(?:i?Mac|MacBook)s?\b/i.test(words) ? 'darwin' : /\bWindows\b/i.test(words) ? 'windows' : /\bPCs?\b/i.test(words) ? 'pc' : null);
+// review claims-9: a device of another kind or place than the asker's own ("the loaner laptop", "the front desk computer")
+const ANOTHER = /\b(?:new|old|other|another|spare|loaner|loan|replacement|personal|home|shared|public|desk|room|reception|lobby|kiosk)\b/i;
+// review claims-4: "both laptops", with two devices on record; "all laptops that ..." is a rule
+const EVERY_ONE = /\b(?:both|all)\s+$/i;
+
+// device: it is the asker's device or its record, not another thing ("the printer", "your Mac's printer") nor any device
+// ("a Mac"); stranger: its owner is someone else; tied: a serial in it is said to be a device's
+function mentionOf(m, text, known) {
+  const isSerial = (w) => known.serials.has(w.toUpperCase()) || SERIAL_SHAPE.test(w);
+  const at = m.index, end = m.index + m[0].length;
+  if (m[4]) {
+    if (!known.serials.has(m[4].toUpperCase()) && OTHER_CODE.test(text.slice(0, at))) return null;
+    if (isSerial(m[4])) return { at, end, device: true, serials: [m[4].toUpperCase()], tied: TIED_BEFORE.test(text.slice(0, at)) || TIED_AFTER.test(text.slice(end)) };
+    return DEVICE_NOUN.test(m[4]) ? { at, end, device: /s$/i.test(m[4]) ? known.serials.size > 1 && EVERY_ONE.test(text.slice(0, at)) && !/^\s+(?:that|which|who|with|without)\b/i.test(text.slice(end)) : !/\bother\s+$/i.test(text.slice(0, at)), serials: [], kind: kindOf(m[4]) } : null;
+  }
+  const run = m[2] || m[3], words = run.split(/\s+/);
+  if (SOURCE.test(run)) return null;
+  const noun = DEVICE_NOUN.exec(run);
+  const serials = words.filter((w) => known.serials.has(w.toUpperCase()) || (noun && isSerial(w))).map((w) => w.toUpperCase());
+  const rest = noun ? run.slice(noun.index + noun[0].length) : run;
+  const tail = rest.replace(/^'s?/, '').split(/\s+/).filter((w) => w && !isSerial(w));
+  const itsOwn = tail.every((w) => RECORD_WORD.test(w));
+  const owner = noun && /([\w-]+)'s\s+(?:[\w-]+\s+)*$/.exec(run.slice(0, noun.index));
+  // a device noun is the device, unless what follows it is another thing's name ("your Mac's printer", "the laptop dock")
+  const device = noun ? itsOwn || !(/^'/.test(rest) || OTHER_THING.test(tail.at(-1))) : itsOwn;
+  return { at, end, serials, tied: true, another: Boolean(noun) && !serials.length && ANOTHER.test(run.slice(0, noun.index)), its: /^(?:its|their)$/i.test(m[1] || '') && !noun, device: device && !(noun && /^(?:an?|any)$/i.test(m[1] || '')),
+    stranger: Boolean(owner && itsOwn && !OWNER.test(owner[1]) && !known.names.has(owner[1].toLowerCase())), kind: kindOf(run) };
+}
+// mentions in groups: "FAKE1 and FAKE2" is one subject, and so is a device with its serial right beside it
+function mentionsIn(text, known) {
+  const groups = [];
+  for (const m of text.matchAll(MENTION)) {
+    const one = mentionOf(m, text, known);
+    if (!one) continue;
+    const last = groups.at(-1), gap = last && text.slice(last.at(-1).end, one.at);
+    const beside = last && /^[\s,(]*$/.test(gap) && (one.serials.length || last.some((o) => o.serials.length));
+    if (last && (beside || /^[\s,]*(?:and|or|nor)\s+$/.test(gap))) last.push(one); else groups.push([one]);
+  }
+  return groups;
+}
+
+// review claims-8: a name right before the verb that is no device ("Outlook is offline", "OneDrive shows as offline") is
+// another thing, whatever device was named before it
+const NAMED_BEFORE = /\b((?:[A-Z][\w-]*\s+){1,3})(?:is|are|was|were|isn't|aren't|wasn't|weren't|looks|seems|appears|(?:has|have) been|(?:shows?|showed)(?: up)?(?: as)?)\s+(?:(?:not|no longer|now|still|also|currently|again)\s+){0,3}$/;
+// Only the names of known apps: a drive, a model or a host name in that place is the device's own.
+// shortcut: a state of an app that is not listed is held to the device and refused; add its name here when it comes up.
+const APP_NAME = /^(?:(?:But|And|So|Also|Now|Then|While|However)\s+)?(?:Outlook|Teams|OneDrive|SharePoint|OneNote|Word|Excel|PowerPoint|Exchange|Gmail|Google\s+(?:Drive|Calendar|Docs|Sheets|Meet|Chat)|Zoom|Slack|Dropbox|Chrome|Safari|Firefox|Acrobat|iCloud|Mail|Email|Calendar|Webex|Skype|VPN|Wi-?Fi|Bluetooth|Printing)\s*$/;
+// review claims-7: a note's label line ("Status: online", "Last seen: ...") names no device; it is of the asker's
+// "Printer: ..." on a line before it makes the next "Status:" the printer's
+const THING_LABEL = /^(?:[\w-]+\s+){0,2}(?:printers?|scanners?|projectors?|cameras?|switch(?:es)?|access points?|readers?|mailbox(?:es)?|servers?|docks?|monitors?|screens?|apps?|queues?|networks?|services?|connections?|VPN|Wi-?Fi|sites?)\s*:/i;
+const FIELD_LABEL = /(?:^|[:,]\s+)(?:(?:current|device|computer)\s+)?(?:status\b|last (?:seen|contact|check[- ]?in|checked in|online)\b|(?:online|managed|encrypted|enrolled)\s*:)/i;
+// The mention a fact at `at` is said of; before: the last mention of the text before this clause (what "it" stands for).
+const startOf = (g) => g[0].at;
+function subjectAt(clause, at, before, known) {
+  const after = /^[\w-]+\s*(?:status\s+)?(?:\(|(?:for|on)\s+)[^,;)]*/i.exec(clause.slice(at)); // "offline for FAKE1"
+  const named = after && mentionsIn(after[0], known).find((g) => g.some((o) => o.serials.length));
+  if (named) return named;
+  const pre = clause.slice(0, at), groups = mentionsIn(clause, known).filter((g) => startOf(g) < at);
+  const name = NAMED_BEFORE.exec(pre);
+  if (name && APP_NAME.test(name[1])) return null;
+  // a product's own report with no device named is of the asker's device, whatever the sentence before spoke of
+  if (!groups.length) return (VENDOR.test(clause) && !(before && before.some((o) => o.device))) || (!before && FIELD_LABEL.test(clause)) ? [{ device: true, serials: [] }] : before;
+  // "a print server that is offline": what stands before "that"
+  const which = [...pre.matchAll(/\b(?:that|which|who)\s+(?=(?:is|are|was|were|has|shows?)\b|$)/gi)].at(-1);
+  if (which) return groups.filter((g) => startOf(g) < which.index).at(-1) || before;
+  // the mention that opens the last part ("... and FAKE2 is", "Fleet shows your Mac as"), else the clause's first when it
+  // opens the clause ("The printer your Mac uses is"), else the last one
+  const cuts = [...pre.matchAll(/\b(?:and|or|but|that|shows?|showed|lists|listed|reports|reported|says|sees?|saw|found|finds|confirm(?:s|ed))\s+|[,;:]\s*/gi)].map((m) => m.index + m[0].length);
+  const from = cuts.filter((c) => groups.some((g) => startOf(g) === c)).at(-1);
+  let g = from !== undefined ? groups.find((x) => startOf(x) === from) : startOf(groups[0]) === 0 ? groups[0] : groups.at(-1);
+  if (g.every((o) => o.device && !o.serials.length)) g = groups.filter((x) => startOf(x) > startOf(g) && x.every((o) => o.device) && x.some((o) => o.serials.length)).at(-1) || g;
+  // "Outlook on your Mac is offline": another thing on the device, named before it
+  const lead = /^((?:[\w-]+\s+){1,3})(?:on|in)\s+$/i.exec(pre.slice(cuts.filter((c) => c < startOf(g)).at(-1) || 0, startOf(g)));
+  if (lead && !lead[1].trim().split(/\s+/).some((w) => RECORD_WORD.test(w))) return null;
+  return g.length === 1 && g[0].its ? before : g;
+}
+
+const YES = new Set(['online', 'encrypted', 'managed', 'enrolled', 'unlocked', 'on', 'enabled', 'active', 'pending']);
+const fieldOf = (w) => (/line$/.test(w) ? 'status' : /encrypted$/.test(w) ? 'encryption' : /managed$/.test(w) ? 'managed' : /enrolled$/.test(w) ? 'enrollment' : 'lock');
+// a state word is a value after "is", "as" or the device itself; elsewhere only where no other noun follows it ("the
+// online portal", "a managed service", "an encrypted connection")
+const SAID_OF = new RegExp(String.raw`(?:\b(?:is|are|was|were|been|as|sits|stays|stayed|remains|remained|looks|seems|appears|went|got|${DEVICE_WORD})|(?:isn|aren|wasn|weren)'t)(?:\s+(?:not|no longer|now|still|also|both|there|neither|\w+ly))*\s+$`, 'i');
+const NEXT = new RegExp(String.raw`^(?:\s*(?:$|[^\w\s'-])|\s+(?:(?:and|or|nor|but|in|on|by|with|for|since|as|at|when|right|now|again|today|yet|so|to|from|under|through|via|after|before|because|which|while|until|either|too|this|there|all|most|rather|instead|status|state|record|last|\w+ly|\d[\w-]*|${DEVICE_WORD})\b|${CODE}\b))`, 'i');
+const STATED = new RegExp(String.raw`(?<![\w-])${STATE_WORD}(?![\w-])(?!\s+out\b)`, 'gi');
+const SWITCHED = new RegExp(String.raw`\b(FileVault|BitLocker|encryption|MDM(?: enroll?ment)?|enroll?ment)\b[^.;,]{0,40}?\b(on(?!\s+(?:(?:your|the|this|that|its|both|all|each|it|a|my|their)\b|${CODE}\b))|off|enabled|disabled|active|inactive|pending)\b`, 'gi');
+const WITHOUT = /\b(?:no|without)\s+(?:disk\s+)?(?:encryption|FileVault|BitLocker)\b/gi;
+// review claims-6: a state said with the verb ("Jamf manages your Mac") or by having the thing ("Your Mac has FileVault")
+const MANAGES = /(?<=\b(?:(?-i:IT|Jamf|JAMF)|we|(?:our|the|IT) team)\s+(?:(?:(?:does|do)(?:\s+not|n't)|also|already|now|still|currently)\s+){0,2})manages?\s+(?=(?:your|this|it|both|(?-i:[A-Z0-9]{7,40})|the\s+(?:[\w-]+\s+)?(?:laptop|computer|i?Mac|MacBook|device|machine|PC))\b)/gi;
+const HAS_ENCRYPTION = new RegExp(String.raw`(?<=\b(?:it|${DEVICE_WORD}|${CODE})\s+(?:(?:(?:does|do)(?:\s+not|n't)|also|already|now|still|currently)\s+){0,2})(?:has|have|uses?)\s+(?:(?:full\s+)?disk\s+encryption|FileVault|BitLocker)(?=\s*(?:$|[.,;:!?)]|\b(?:and|so|but|which|because)\b))`, 'gi');
+// review claims-7: "Managed: no", "Encryption: yes"
+const LABELLED = /\b(online|managed|enrolled|encrypted|encryption|FileVault|BitLocker|MDM|enroll?ment)\s*:\s*(yes|no|true|false)\b/gi;
+const NOT_LISTED = /\b(?:no\s+(?:\w+\s+)?(?:record|entry)\s+(?:of|for)|(?:not|n't|never)\s+(?:find|found|list|have))\s+(?=(?:it\b|(?:your|the|this)\s+(?:\w+\s+)?(?:laptop|computer|Mac|MacBook|device|machine|PC)\b(?!\s+as\b)))/gi;
+const LAST = /\blast\s+(?:checked[- ]in|check[- ]in|seen|contact(?:ed)?|reported|synced|online|saw|heard from)\b|\bnever\s+(?:checked[- ]in|been seen)\b/gi;
+// review claims-2: a contact on a day, not said to be the last ("checked in on December 22"): no later than the last one
+const CHECKED_IN = /(?<!\blast\s+)\bcheck(?:ed)?[- ]in\s+(?:on|at)\s+/gi;
+// a day with no date ("yesterday", "two days ago") cannot be held to the record; "last seen online this morning" is left
+const NO_DATE = /^(?:\s+(?:was|is|only|just|about|around|earlier|it|(?:your|the)\s+\w+)){0,3}[\s:]+(?:today|yesterday|this (?:morning|afternoon|evening|week|month)|last (?:night|week|month)|(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|a few|\d{1,3}) (?:minute|hour|day|week|month)s? ago|just now|moments ago)\b/i;
+// before a state, what makes it no fact of now: a condition or a purpose, an instruction or a wish, a doubt, the asker's
+// report as a note tells it, a person's check to come ("IT confirms the Mac is online"), "last seen online", an app's
+// own "working offline"
+// review claims-3, gates-6: "to be" after a report ("seems to be", "Fleet shows your Mac to be") is no wish
+const REPORTED = String.raw`\b(?:seems?|seemed|appears?|appeared|looks?|looked|turns? out|turned out|proves?|proved|(?:shows?|showed|shown|reports?|reported|finds|found|lists|listed|known|confirms|confirmed)(?:\s+(?!for\b)[\w'-]+){0,5}?)\s+`;
+const NOT_A_FACT = new RegExp([
+  String.raw`\b(?:when|whenever|if|unless|once|after|before|until|whether|as soon as|so that|expect|unlikely|doubt|rules? out|(?:each|every) time)\b[^,;]*$`,
+  String.raw`\b(?:bring|get|put|take|keep|go|comes?|arrives|stay|set|make|turn|turning|to (?:show|see|read|become)|(?<!${REPORTED})to be)\b[^,;]*$`,
+  String.raw`\b(?:asker|user|requester|employee|person)\s+(?:says|said|reports|reported|writes|wrote|told|mentions|mentioned|sees|saw)\b[^;]*$`,
+  String.raw`\b(?:technician|admin|someone|person|colleague|team|(?-i:IT))\s+(?:(?:then|next|also)\s+)?(?:checks|confirms|verifies|makes sure|looks|sees|tests|reads)\b[^,;]*$`,
+  String.raw`\bthen\s+(?:shows?|is|reads)\b[^,;]*$|\b(?:seen|last)\s+$|\bwork(?:s|ing)?\s+$`,
+].join('|'), 'i');
+// "Fleet shows the Mac online once the agent restarts"
+const IF_THEN = /^(?:(?!\b(?:and|but|so)\b)[^,;])*\b(?:once|as soon as|if|unless)\b/i;
+const NO = /\b(?:not(?!\s+(?:only|just)\b)|never|neither|none|nothing|no longer|cannot|rather than|instead of|no (?:device|computer|Mac|laptop|sign|evidence|indication|reason)s?)\b|n't\b/gi;
+const MONTHS = 'january february march april may june july august september october november december'.split(' ');
+const MONTH = MONTHS.map((m) => `${m}|${m === 'september' ? 'sept?' : m.slice(0, 3)}\\b\\.?`).join('|');
+const DATE = new RegExp(String.raw`\b(\d{4})-(\d{2})-(\d{2})|\b(${MONTH})\s+(\d{1,2})(?:st|nd|rd|th)?\b|\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(${MONTH})(?!\w)|\b(\d{1,2})/(\d{1,2})\b`, 'i');
+// no read holds a lock on an account; "locked" is held by HELD_BY already, "unlocked" is in no list there
+const ACCOUNT_UNLOCKED = /\byour account(?:'s|\s+is)\s+(?:(?:not|now|still|already|\w+ly)\s+)*unlocked\b/i;
+
+const STATE_LIST = new RegExp(String.raw`\b(${STATE_WORD}),\s+(?=${STATE_WORD}\b|$)`, 'gi');
+// whether the no-words before a value, in its own stretch, turn it round; "nor" adds none to the no-word it goes with
+function turned(pre) {
+  // "isn't unmanaged, unencrypted or offline": one no-word for the list
+  const stretch = pre.replace(STATE_LIST, '$1 ').split(/[,;]|\b(?:and|but|which)\b/i).at(-1);
+  return ((stretch.match(NO) || []).length || (/\bnor\b/i.test(stretch) ? 1 : 0)) % 2 === 1;
+}
+
+// [{ at, field, yes }]: each value a clause states, with its no-words counted in
+function factsIn(clause) {
+  const facts = [];
+  const add = (at, length, field, yes, more) => {
+    const pre = clause.slice(0, at);
+    if (!HEDGE.test(pre) && !NOT_A_FACT.test(pre) && !IF_THEN.test(clause.slice(at + length))) facts.push({ at, field, yes: yes !== turned(pre), ...more });
+  };
+  for (const m of clause.matchAll(STATED)) {
+    const w = m[0].toLowerCase(), rest = clause.slice(m.index + w.length);
+    if (/^\s*:\s*(?:yes|no|true|false)\b/i.test(rest)) continue; // LABELLED
+    // "enrolled in Jamf" and "enrolled in Fleet" are of that product's own record, not of MDM
+    if (SAID_OF.test(clause.slice(0, m.index)) || NEXT.test(rest)) add(m.index, w.length, fieldOf(w), YES.has(w), { inFleet: /^\s+in Fleet\b/.test(rest) });
+  }
+  for (const m of clause.matchAll(SWITCHED)) {
+    const w = m[2].toLowerCase(), mdm = /^(?:MDM|enroll?ment)/i.test(m[1]);
+    add(m.index + m[0].length - w.length, w.length, mdm ? (w === 'pending' ? 'pending' : 'enrollment') : 'encryption', YES.has(w));
+  }
+  for (const m of clause.matchAll(LABELLED)) add(m.index, m[0].length, /^(?:MDM|enroll?ment)$/i.test(m[1]) ? 'enrollment' : /^(?:online|managed|enrolled)$/i.test(m[1]) ? fieldOf(m[1].toLowerCase()) : 'encryption', /yes|true/i.test(m[2]));
+  for (const m of clause.matchAll(MANAGES)) add(m.index, m[0].length, 'managed', true, { own: true });
+  for (const m of clause.matchAll(HAS_ENCRYPTION)) add(m.index, m[0].length, 'encryption', true);
+  for (const m of clause.matchAll(WITHOUT)) facts.push({ at: m.index, field: 'encryption', yes: false });
+  for (const m of clause.matchAll(NOT_LISTED)) facts.push({ at: m.index + m[0].length, field: 'record', yes: false, own: true });
+  const listed = IN_PRODUCT.exec(clause);
+  if (listed) add(listed.index, listed[0].length, 'record', !/\bnot\b|n't\b/.test(listed[0]));
+  for (const m of clause.matchAll(LAST)) {
+    const pre = clause.slice(0, m.index), never = /^never/i.test(m[0]);
+    if (HEDGE.test(pre) || NOT_A_FACT.test(pre)) continue;
+    // "has not checked in since ..." and "no last contact is shown" state no contact, so they are not compared
+    if (!never && (/\bnot shown\b|\bunknown\b|\bno last\b/i.test(clause) || clause.match(NO))) continue;
+    const date = never ? null : DATE.exec(clause.slice(m.index)) || DATE.exec(clause);
+    // "last saw your Mac": the device comes after the words
+    const own = /(?:saw|from)$/i.test(m[0]), at = own ? m.index + m[0].length : m.index;
+    facts.push({ at, own, field: 'last contact', yes: !never, date, undated: !never && !date && NO_DATE.test(clause.slice(m.index + m[0].length, m.index + m[0].length + 80)) });
+  }
+  for (const m of clause.matchAll(CHECKED_IN)) {
+    const pre = clause.slice(0, m.index), date = DATE.exec(clause.slice(m.index + m[0].length, m.index + m[0].length + 40));
+    if (date && !date.index && !HEDGE.test(pre) && !NOT_A_FACT.test(pre) && !clause.match(NO)) facts.push({ at: m.index, field: 'last contact', yes: true, date, orLater: true });
+  }
+  return facts;
+}
+
+// whether a UTC time falls on the stated day in some time zone (orLater: or after it); a day with no year takes the record's
+function onDay(time, m, orLater) {
+  const t = Date.parse(time), year = new Date(t).getUTCFullYear(), month = MONTHS.findIndex((n) => n.startsWith((m[4] || m[7] || '-').toLowerCase().slice(0, 3)));
+  // "12/11" is right when either order of day and month is
+  const days = m[1] ? [Date.UTC(+m[1], +m[2] - 1, +m[3])] : m[8] ? [[m[8], m[9]], [m[9], m[8]]].filter(([mo]) => +mo <= 12).map(([mo, d]) => Date.UTC(year, mo - 1, +d)) : [Date.UTC(year, month, +(m[5] || m[6]))];
+  return days.some((day) => t >= day - 14 * 36e5 && (orLater || t < day + 36 * 36e5));
+}
+
+// What one device's records say of a fact, as yes or no; [] when no record holds it. With Jamf and Fleet both able to
+// hold it and neither named in the clause, either may back it.
+function heldFor(device, fact, clause) {
+  const jamf = (device.jamf && device.jamf.values) || {}, fleet = (device.fleet && device.fleet.values) || {};
+  const byJamf = JAMF.test(clause), byFleet = FLEET.test(clause) || /\bMDM\b/.test(clause), either = byJamf === byFleet;
+  const some = (...list) => list.filter((v) => v !== null && v !== undefined);
+  const from = (j, f) => some(either || byJamf ? j : null, either || byFleet ? f : null);
+  const inJamf = device.jamf && device.jamf.found, inFleet = device.fleet && device.fleet.found;
+  switch (fact.field) {
+    case 'status': return some({ online: true, offline: false, mia: false, missing: false }[fleet.status]); // "new" is neither
+    case 'encryption': return some(fleet.encryption);
+    case 'managed': return some(jamf.managed);
+    case 'pending': return fleet.enrollment ? [fleet.enrollment === 'Pending'] : [];
+    case 'enrollment': return fact.inFleet ? some(inFleet) : from(inJamf, fleet.enrollment ? fleet.enrollment.startsWith('On') : null);
+    case 'record': return from(inJamf, inFleet);
+    case 'last contact': return from(jamf.lastContact, fleet.lastSeen).map((t) => !fact.date || onDay(t, fact.date, fact.orLater));
+    default: return []; // a device's lock: no value kept here holds it
+  }
+}
+
+// The devices the log's reads cover, by serial; null when the log carries no values to compare with.
+function valuesIn(log) {
+  const entries = (Array.isArray(log) ? log : []).filter(Boolean);
+  const read = entries.filter((e) => e.kind === 'jamf' || e.kind === 'fleet');
+  if (!entries.some((e) => e.values) || read.some((e) => e.ok === true && e.found === true && !e.values)) return null;
+  const devices = new Map();
+  for (const e of read) {
+    const serial = String(e.query).toUpperCase();
+    devices.set(serial, { ...devices.get(serial), ...(e.ok === true ? { [e.kind]: e } : {}) });
+  }
+  const dir = entries.find((e) => e.kind === 'directory' && e.values);
+  return { devices, serials: new Set(devices.keys()), names: new Set(String((dir && dir.values.display) || '').toLowerCase().split(/\s+/).filter(Boolean)) };
+}
+// the kind of device a record is of, null when none says; Jamf holds Apple computers only here
+const recordKind = (d) => (d.jamf && d.jamf.found ? 'darwin' : ((p) => (/^(?:ios|ipados|android)$/.test(p) ? 'mobile' : p || null))(d.fleet && d.fleet.values && d.fleet.values.platform));
+
+const WRONG_DEVICE = 'names a device the lookups did not return';
+// each value re-reads its whole clause, so the time grows with the square of the clause's length: a longer one than anybody
+// writes is refused, not compared
+const LONG_CLAUSE = 4000;
+const noValue = (field) => `states what the lookup record holds no value for (${field})`;
+function valueFault(clause, before, known) {
+  const wrong = (g, all) => g.some((o) => o.stranger || ((all || o.tied) && o.serials.some((s) => !known.serials.has(s))));
+  const { needs } = needsOf(clause, false, false);
+  if (clause.length > LONG_CLAUSE) return needs.length ? 'states too much in one sentence to compare with the lookup record' : null;
+  if (needs.length && mentionsIn(clause, known).some((g) => wrong(g, false))) return WRONG_DEVICE;
+  const unlocked = ACCOUNT_UNLOCKED.exec(clause);
+  if (unlocked && !NOT_A_FACT.test(clause.slice(0, unlocked.index))) return noValue('account');
+  for (const fact of factsIn(clause)) {
+    const subject = fact.own ? mentionsIn(clause.slice(fact.at), known)[0] || before : subjectAt(clause, fact.at, before, known);
+    if (!subject || !subject.some((o) => o.device)) continue;
+    if (wrong(subject, true)) return WRONG_DEVICE;
+    const serials = subject.flatMap((o) => o.serials), { kind } = subject.find((o) => o.kind) || {};
+    const another = !serials.length && subject.some((o) => o.another);
+    if (another && !fact.yes) continue; // review claims-9: no record of it was read, so none says the opposite
+    const isKind = (d) => !kind || !recordKind(d) || recordKind(d) === kind || (kind === 'pc' && !/^(?:darwin|mobile)$/.test(recordKind(d)));
+    let mine = [...known.devices].filter(([s, d]) => (serials.length ? serials.includes(s) : isKind(d))).map(([, d]) => d);
+    if (!mine.length && kind === 'pc') mine = [...known.devices.values()]; // some call their Mac a PC
+    if (!mine.length) return serials.length || (kind && known.devices.size) ? WRONG_DEVICE : noValue(fact.field);
+    const values = mine.map((d) => heldFor(d, fact, clause)), right = (h) => h.includes(fact.yes);
+    // shortcut: with two devices and none named, one that holds the value is enough; ask for the serial if drafts mix them up
+    const every = serials.length > 1 || /\b(?:both|all|each|every|neither|none)\b|(?<!\bof\s)\b(?:the|your)\s+two\b(?![^;]{0,80}\bone\b)/i.test(clause.slice(0, fact.at));
+    if (fact.undated) return noValue(fact.field);
+    if (every ? values.every(right) : values.some(right)) continue;
+    return !another && values.some((h) => h.length && !right(h)) ? `states the opposite of what the lookup record holds (${fact.field})` : noValue(fact.field);
+  }
+  return null;
+}
+
+// review claims-3: a colon ends a lead-in ("Do not worry: your Mac is online."), so it frees nothing after it, unless it is
+// a label or takes what follows as its own: a condition or a time, someone's words, a read not made, a doubt, a check
+const LEAD_IN = /^([^:;]{1,160}):\s+(?=(?:your|the|it|its|it's|this|that|both|all|Fleet|Jamf|JAMF)\b)/i;
+const HOLDS_ON = new RegExp(String.raw`^${NOTE_LABEL}|^(?:if|unless|whether|when|once|until|as soon as|in case|should)\b|\b(?:likely|possibl[ey]|probabl[ey]|probable|perhaps|maybe|may|might|must|should|suspect\w*|assum\w*|guess|unconfirmed|unknown|doubt|not (?:confirmed|known|sure|certain|clear)|check|confirm|verify|ensure|make sure|see|test|ask|says?|said|writes?|wrote|told|reads?|expect\w*|goal|wanted?|(?<!\bno )needs?)\b`, 'i');
+const pastLeadIn = (part) => { const m = LEAD_IN.exec(part); return m && !HOLDS_ON.test(m[0]) && !ASKER.test(m[1]) && !NOT_MADE.test(m[1]) ? `${m[1]}; ${part.slice(m[0].length)}` : part; };
+
+// One reason per sentence, and none for a sentence readClaimProblems refuses already.
+function valueClaimProblems(text, log) {
+  const known = valuesIn(log);
+  if (!known) return [];
+  const out = [];
+  let before = null;
+  for (const said of sentencesOf(asItIs(text))) {
+    let fault = null, next = before;
+    for (const sentence of formsOf(pastOwnLine(said, log))) {
+      const head = sentence.replace(LABEL, '').replace(LEAD, ''), opener = WILL_BE.exec(head);
+      const [part] = judgedParts(sentence)[0];
+      const short = SHORT_OPENER.exec(head);
+      let last = before, cut = '';
+      for (const raw of pastLeadIn(short ? head.slice(short[0].length) : part).replace(REASON_FIRST, '$1; ').split(SPLIT_REASON)) {
+        const claim = opener && !ACTOR.test(opener[0]) && !PAST.test(head) ? null : statedOf(raw, false);
+        // "This is not | because your Mac is offline" states no offline
+        if (claim && !/(?:\bnot|n't)\s*(?:just|only|simply)?\s*$/i.test(cut)) fault = fault || valueFault(claim.clause, last, known);
+        last = mentionsIn(raw, known).at(-1) || (THING_LABEL.test(raw) ? [{ device: false, serials: [] }] : last);
+        cut = raw;
+      }
+      next = last;
+    }
+    before = next;
+    if (fault && !readClaimProblems(said, log).length) out.push(`${fault}: "${said.slice(0, 120)}"`);
+  }
+  return out;
+}
+
+function lookupClaimProblems(text, log) {
+  return [...readClaimProblems(text, log), ...valueClaimProblems(text, log)];
+}
+
+module.exports = { lookupClaimProblems, readClaimProblems, valueClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly };

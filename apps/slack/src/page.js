@@ -7,6 +7,9 @@
 // changed), rejects it, or posts an approved one. Approve, reject and edit are outbox.js's, with the name the owner
 // types: the history review.js keeps. A post is review.js post --fake-slack in this process, with an empty environment,
 // so it takes review.js's lock and history, goes only to the fake Slack, and never reads SLACK_BOT_TOKEN.
+// Commercial package 1: each form carries the review code of what the page showed, so an approval, an edit or a rejection
+// from a page that is out of date is refused; the page names where both messages go and what became of each; and one that
+// may be in Slack is settled here, by review.js reconcile, before anything is sent again.
 // Every request needs a Host of 127.0.0.1:<port> or localhost:<port> (a site whose name resolves to this machine is
 // refused); every POST needs the token made at this start (the csrf field of each form) and a form body. GET /api/state is
 // the same data as JSON, for the tests.
@@ -18,6 +21,8 @@ const path = require('node:path');
 
 const review = require('./review.js');
 const { OutboxError, named, shownBy } = require('./outbox.js');
+const { destinationsOf, reviewCode, approvalProblem, noteProblem } = require('./approval.js');
+const { MESSAGES, uncertain, noteLeft, shownState } = require('./delivery.js');
 
 const MAX_BODY = 64 * 1024;
 const MAX_TEXT = 4000;
@@ -63,7 +68,7 @@ function stateOf(ctx) {
     simulated: ctx.simulated,
     stateDir: ctx.stateDir,
     threads: threadsOf(ctx.stateDir),
-    drafts: ctx.sim.outbox.list(),
+    drafts: ctx.sim.outbox.list().map((d) => ({ ...d, code: reviewCode(d, ctx.customer) })),
     pending: ctx.pending.map(({ user, threadTs, text, state }) => ({ user, threadTs, text, state })),
     errors: ctx.errors,
     slack: ctx.slack.calls.map((c) => ({ at: c.at, method: c.method, path: c.path, authorization: c.authorization !== null, body: c.body })),
@@ -95,11 +100,27 @@ function checksTable(checks) {
 function draftCard(ctx, d) {
   const failure = (d.problems || []).find((p) => NO_ANSWER.test(p));
   const decided = [...d.history].reverse().find((h) => ['approved', 'rejected', 'posted'].includes(h.action));
-  const hidden = `<input type="hidden" name="csrf" value="${esc(ctx.token)}">`;
+  const hidden = `<input type="hidden" name="csrf" value="${esc(ctx.token)}"><input type="hidden" name="code" value="${esc(reviewCode(d, ctx.customer))}">`;
   const nameField = '<label>Your name (it goes into the draft\'s history) <input name="by" required maxlength="80"></label>';
+  const to = destinationsOf(d, ctx.customer);
+  const sent = ctx.sim.outbox.delivery(d);
+  const lookFor = Object.keys(MESSAGES).filter((m) => uncertain(sent[m]));
+  // why an approval, given before, does not cover what would be sent now
+  const stale = d.status === 'approved' ? approvalProblem(d, ctx.customer) : noteLeft(d, sent) ? noteProblem(d, ctx.customer, sent.reply) : '';
   let actions = '';
-  if (d.status === 'draft') {
-    actions = `<form method="post" action="/drafts/${esc(d.id)}/approve">${hidden}
+  if (ctx.sim.outbox.clearFrees(d)) {
+    const went = lookFor.length ? 'a message of it may be in the fake Slack, and what you see there is asked next' : ctx.sim.outbox.went(d) || 'it is not known what it sent';
+    actions = `<form method="post" action="/drafts/${esc(d.id)}/clear">${hidden}
+<p>A post or a change of this draft was cut before it ended: ${esc(went)}. Free it to go on.</p>
+${nameField}<button>Free this draft</button></form>`;
+  } else if (lookFor.length) {
+    actions = lookFor.map((m) => `<form method="post" action="/drafts/${esc(d.id)}/reconcile">${hidden}<input type="hidden" name="message" value="${esc(m)}"><input type="hidden" name="attempt" value="${esc(sent[m].attempt)}">
+<p>The ${esc(MESSAGES[m])} may be in the fake Slack already. Look under "What the fake Slack received" first, then say what you saw. Nothing is sent again before that.</p>
+<label>What you saw <select name="result" required><option value="">Choose one</option><option value="found">It is there</option><option value="missing">It is not there</option></select></label>
+<label>Its message id, when it is there <input name="ts" maxlength="300"></label>
+${nameField}<button>Record what I saw</button></form>`).join('\n');
+  } else if (d.status === 'draft' || (d.status === 'approved' && stale)) {
+    actions = `${stale ? `<p class="box note">Not covered by its approval any more: ${esc(stale)}.</p>` : ''}<form method="post" action="/drafts/${esc(d.id)}/approve">${hidden}
 <label>Reply to the asker (change it here if you want)<textarea name="reply" rows="7">\n${esc(d.askerReply)}</textarea></label>
 <label>IT note (change it here if you want)<textarea name="note" rows="9">\n${esc(d.itNote)}</textarea></label>
 ${nameField}<p>Approve saves any change you made as an edit first. Nothing is posted until you press Post.</p>
@@ -108,6 +129,12 @@ ${nameField}<p>Approve saves any change you made as an edit first. Nothing is po
     actions = `<p>Approved by ${esc(decided ? shownBy(decided) : '')}. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>
 <form method="post" action="/drafts/${esc(d.id)}/post">${hidden}<button>Post to the fake Slack</button></form>
 <form method="post" action="/drafts/${esc(d.id)}/reject">${hidden}${nameField}<button>Reject instead</button></form>`;
+  } else if (noteLeft(d, sent) && stale) {
+    actions = `<p>The reply is in the thread. The IT note is not in the IT channel yet, and no approval covers it: ${esc(stale)}.</p>
+<form method="post" action="/drafts/${esc(d.id)}/approve">${hidden}${nameField}<button>Approve the IT note</button></form>`;
+  } else if (noteLeft(d, sent)) {
+    actions = `<p>The reply is in the thread. The IT note is not in the IT channel yet; this sends only the note.</p>
+<form method="post" action="/drafts/${esc(d.id)}/post">${hidden}<button>Post the IT note</button></form>`;
   } else {
     actions = `<p>${d.status === 'posted' ? 'Posted to the fake Slack.' : `Rejected by ${esc(decided ? shownBy(decided) : '')}.`}</p>`;
   }
@@ -118,6 +145,7 @@ ${ctx.made.has(d.id) ? '' : '<p class="box note">Made before this start of the p
 ${failure ? `<p class="box bad"><strong>No model answer.</strong> The Aegis session gave no answer (${esc(failure)}). This happens when the claude command line tool is not installed or not logged in on this computer (open Terminal, run claude and log in), or when the session ran out of time. Answer this person yourself, or send the message again once that is fixed.</p>` : ''}
 <h5>Reply to the asker</h5><pre>${esc(d.askerReply) || '(none)'}</pre>
 <h5>IT note</h5><pre>${esc(d.itNote) || '(none)'}</pre>
+<h5>Where it goes</h5>${to.why ? `<p>Nowhere as it is: ${esc(to.why)}.</p>` : `<ul><li>The reply: workspace ${esc(to.workspace)}, channel ${esc(to.channel)}, thread ${esc(to.thread)}: ${esc(shownState(sent.reply, to.channel))}</li><li>The IT note: channel ${esc(to.itChannel)}: ${esc(shownState(sent.note, to.itChannel))}</li></ul>`}
 <h5>Lookups the app ran</h5>${(d.lookups || []).length ? `<ul>${d.lookups.map((e) => `<li>${esc(e.kind)} ${esc(e.query)}: ${e.ok ? 'ok' : 'failed'}: ${esc(e.summary)}</li>`).join('')}</ul>` : '<p>None ran.</p>'}
 <h5>Reply contract checks</h5>${checksTable(d.checks)}
 <h5>Problems (read these before you approve)</h5>${(d.problems || []).length ? `<ul>${d.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : '<p>None.</p>'}
@@ -154,10 +182,10 @@ function pageOf(ctx) {
   }).join('\n') : '<p>No threads yet. Pick a person above and type a message to start one.</p>';
   const posts = ctx.slack.posts();
   const channel = (c) => (c === ctx.customer.itChannel ? 'the IT channel' : c === ctx.customer.helpChannels[0] ? 'the help channel' : c);
-  const received = posts.length ? `<ul>${posts.map((c) => `<li>${esc(new Date(c.at).toISOString())}, ${esc(channel(c.body.channel))}${c.body.thread_ts ? `, thread ${esc(c.body.thread_ts)}` : ''}:<pre>${esc(c.body.text)}</pre></li>`).join('')}</ul>` : '<p>Nothing yet.</p>';
+  const received = posts.length ? `<ul>${posts.map((c) => `<li>${esc(new Date(c.at).toISOString())}, ${esc(channel(c.body.channel))}${c.body.thread_ts ? `, thread ${esc(c.body.thread_ts)}` : ''}${c.ts ? `, message ${esc(c.ts)}` : ', not taken'}:<pre>${esc(c.body.text)}</pre></li>`).join('')}</ul>` : '<p>Nothing yet.</p>';
   return layout('Aegis Slack demo: review page', `<h1>Aegis Slack demo: review page</h1>
 ${mode}
-<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: ${esc(ctx.customer.company ? ctx.customer.company.label : ctx.customer.id)}. Threads and drafts are kept in ${esc(ctx.stateDir)}; delete that folder when you are done.</p>
+<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: ${esc(ctx.customer.company ? ctx.customer.company.label : ctx.customer.id)}. Threads and drafts are kept in ${esc(ctx.stateDir)}, and the record of what was sent in ${esc(ctx.sim.outbox.log.file)}; delete both when you are done.</p>
 ${send}
 ${working}${errors}
 <h2>Threads</h2>
@@ -224,7 +252,7 @@ const ROUTES = [
   [/^\/$/, 'GET', 'page'],
   [/^\/api\/state$/, 'GET', 'state'],
   [/^\/send$/, 'POST', 'send'],
-  [/^\/drafts\/([^/]+)\/(approve|reject|post)$/, 'POST', 'draft'],
+  [/^\/drafts\/([^/]+)\/(approve|reject|post|reconcile|clear)$/, 'POST', 'draft'],
 ];
 
 async function handle(ctx, req, res) {
@@ -253,21 +281,31 @@ async function handle(ctx, req, res) {
     const [, id, action] = route.m;
     const d = draftOf(ctx, id);
     const outbox = ctx.sim.outbox;
+    const seen = { code: String(form.get('code') || ''), customer: ctx.customer };
+    // review.js in this process, with an empty environment; what it refuses is a 409, what failed on the way a 502
+    const run = async (...args) => {
+      const said = [];
+      const code = await review.main([...args, '--config', ctx.sim.config.configFile], {}, { out: () => {}, err: (s) => said.push(s) });
+      if (code !== 0) throw new Refused(code === 1 ? 409 : 502, said.join('').replace(/^review: /gm, '').trim() || 'The post failed.');
+    };
     if (action === 'approve') {
       const by = nameOf(form);
       const edits = {};
       for (const [field, key] of [['reply', 'askerReply'], ['note', 'itNote']]) {
         const given = form.get(field);
-        if (typeof given === 'string' && lf(given) !== d[key]) edits[key] = lf(given);
+        if (typeof given === 'string' && lf(given) !== lf(d[key])) edits[key] = lf(given);
       }
-      if (Object.keys(edits).length) outbox.edit(id, edits, by);
-      outbox.approve(id, by);
+      outbox.approve(id, by, { ...seen, edits });
     } else if (action === 'reject') {
-      outbox.reject(id, nameOf(form));
+      outbox.reject(id, nameOf(form), seen.code ? seen : null);
+    } else if (action === 'reconcile') {
+      const by = nameOf(form);
+      await run('reconcile', id, '--by', by, ...['message', 'result', 'ts', 'attempt'].flatMap((k) => [`--${k}`, String(form.get(k) || '')]));
+    } else if (action === 'clear') {
+      await run('clear', id, '--by', nameOf(form));
     } else {
-      const said = [];
-      const code = await review.main(['post', id, '--fake-slack', ctx.slack.apiUrl, '--config', ctx.sim.config.configFile], {}, { out: () => {}, err: (s) => said.push(s) });
-      if (code !== 0) throw new Refused(code === 1 ? 409 : 502, said.join('').replace(/^review: /gm, '').trim() || 'The post failed.');
+      if (seen.code && seen.code !== reviewCode(d, ctx.customer)) throw new Refused(409, 'The draft changed since this page was made. Reload the page and read it again.');
+      await run('post', id, '--fake-slack', ctx.slack.apiUrl);
     }
     to = `/#draft-${id}`;
   }

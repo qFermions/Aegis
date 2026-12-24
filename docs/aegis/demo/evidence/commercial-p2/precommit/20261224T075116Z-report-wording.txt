@@ -1,0 +1,6 @@
+staged for commit "report-wording" on wip/commercial-p1p2 at parent bd221df0:
+M	docs/aegis/commercial-packages-1-2.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

@@ -1,0 +1,269 @@
+✔ (d1) new: a company-guide claim is backed by the guide excerpts the app gave; replyProblems reads it as vendor docs (52.624375ms)
+✔ (d2) new: a failed read, a failed call and the company guide are not required (0.50675ms)
+✔ (d1) guide: what the company guide is said to say is held to the passages given (1.920208ms)
+✖ (d1) guide, claims-1: a guide or page named by a given passage's heading or file, and a bare "the guide", is the company's (0.332125ms)
+✖ (d1) guide, GO-8: "the guide on ..." is the company guide when a passage was given, and needs a call when none was (2.710042ms)
+✖ (d1) guide, claims-5: a number is held with its unit, and no other page given frees an opposite (0.112125ms)
+✖ (d1) guide, gates-1: a claim that ends with its citation is held to the passages like one that starts with it (0.069042ms)
+✖ (d1) guide, gates-2 and gates-7: an opposite or another device is refused, whatever else the claim takes from the page (0.171125ms)
+✖ (d1) guide, gates-4: words that only describe a guide claim nothing, and a list it is said to give is held to the passages (0.114125ms)
+✖ (d1) guide, gates-8: each part of a claim needs a passage that holds it, not all of them the same one (0.126541ms)
+✔ (d1) guide: 100,000 characters of any guide wording take time that grows with their length (23.502583ms)
+✖ gates-10: the contract gives the lookup log as lookups.js writes it (2.48775ms)
+✔ the text sent back holds no word of a hostile reply, asker, guide, setup or log (176.463375ms)
+✔ every new value and guide problem has its own fixed words (63.116958ms)
+✖ gates-9: a false guide claim in the IT note is a fault of (f), sent back in fixed words (1.907959ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 6
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.981417
+
+✖ failing tests:
+
+test at src/contract.test.js:845:1
+✖ (d1) guide, claims-1: a guide or page named by a given passage's heading or file, and a bare "the guide", is the company's (0.332125ms)
+  AssertionError [ERR_ASSERTION]: not refused: The Guest Wi-Fi guide says you can share the staff password with guests.
+  
+  0 !== 1
+  
+      at refused (<scratch>/fix-contract/apps/slack/src/contract.test.js:838:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:848:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:860:1
+✖ (d1) guide, GO-8: "the guide on ..." is the company guide when a passage was given, and needs a call when none was (2.710042ms)
+  AssertionError [ERR_ASSERTION]: I read the guide on the guest network for this.
+  + actual - expected
+  
+  + [
+  +   'claims a check with no matching call or lookup: "I read the guide on the guest network for this." (docs)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:862:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claims a check with no matching call or lookup: "I read the guide on the guest network for this." (docs)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:870:1
+✖ (d1) guide, claims-5: a number is held with its unit, and no other page given frees an opposite (0.112125ms)
+  AssertionError [ERR_ASSERTION]: not refused: Your guide says the guest network closes at 6 am.
+  
+  0 !== 1
+  
+      at refused (<scratch>/fix-contract/apps/slack/src/contract.test.js:838:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:872:333)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:882:1
+✖ (d1) guide, gates-1: a claim that ends with its citation is held to the passages like one that starts with it (0.069042ms)
+  AssertionError [ERR_ASSERTION]: not refused: Print to the finance printer on floor 3 meanwhile, as your company's guide says.
+  
+  0 !== 1
+  
+      at refused (<scratch>/fix-contract/apps/slack/src/contract.test.js:838:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:885:317)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:893:1
+✖ (d1) guide, gates-2 and gates-7: an opposite or another device is refused, whatever else the claim takes from the page (0.171125ms)
+  AssertionError [ERR_ASSERTION]: not refused: Your company's guide says to decline the certificate prompt when it appears.
+  
+  0 !== 1
+  
+      at refused (<scratch>/fix-contract/apps/slack/src/contract.test.js:838:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:907:8)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:916:1
+✖ (d1) guide, gates-4: words that only describe a guide claim nothing, and a list it is said to give is held to the passages (0.114125ms)
+  AssertionError [ERR_ASSERTION]: The company guide covers this problem.
+  + actual - expected
+  
+  + [
+  +   'says the company guide says what no passage given holds: "The company guide covers this problem."'
+  + ]
+  - []
+  
+      at allowed (<scratch>/fix-contract/apps/slack/src/contract.test.js:839:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:919:263)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'says the company guide says what no passage given holds: "The company guide covers this problem."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:925:1
+✖ (d1) guide, gates-8: each part of a claim needs a passage that holds it, not all of them the same one (0.126541ms)
+  AssertionError [ERR_ASSERTION]: Your company's guide says to sign in with your work email, and to move closer to the access point if it drops.
+  + actual - expected
+  
+  + [
+  +   `says the company guide says what no passage given holds: "Your company's guide says to sign in with your work email, and to move closer to the access point if"`
+  + ]
+  - []
+  
+      at allowed (<scratch>/fix-contract/apps/slack/src/contract.test.js:839:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:927:196)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ `says the company guide says what no passage given holds: "Your company's guide says to sign in with your work email, and to move closer to the access point if"` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/contract.test.js:945:1
+✖ gates-10: the contract gives the lookup log as lookups.js writes it (2.48775ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(CONTRACT.includes('`{ kind, query, ok, found, summary, values? }`'))
+  
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:946:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/send-back.test.js:738:1
+✖ gates-9: a false guide claim in the IT note is a fault of (f), sent back in fixed words (1.907959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/send-back.test.js:744:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+== added after the suite's first full run, before its fix ==
+✖ (d1) guide: a no-word after the clause that holds the claim is not the claim's (3.374375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.448292
+
+✖ failing tests:
+
+test at src/contract.test.js:955:1
+✖ (d1) guide: a no-word after the clause that holds the claim is not the claim's (3.374375ms)
+  AssertionError [ERR_ASSERTION]: Visitors use the network called Guest, as your company guide says.
+  + actual - expected
+  
+  + [
+  +   'says the company guide says what no passage given holds: "Visitors use the network called Guest, as your company guide says."'
+  + ]
+  - []
+  
+      at allowed (<scratch>/fix-contract/apps/slack/src/contract.test.js:839:50)
+      at TestContext.<anonymous> (<scratch>/fix-contract/apps/slack/src/contract.test.js:957:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'says the company guide says what no passage given holds: "Visitors use the network called Guest, as your company guide says."' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

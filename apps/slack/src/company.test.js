@@ -129,3 +129,20 @@ test('a company with no guides loads, and its guide search finds nothing', () =>
   assert.deepEqual(fs.readdirSync(customer.guidesDir), []);
   assert.deepEqual(guidesFor(customer).find(['printer', 'queue'], { max: 3 }), []);
 });
+
+// Wrong implementation it catches: a company folder read as guides only because a file is missing, one that says
+// guidesOnly with people or devices beside it, which would sit there unread, and an ordinary company's devices.json that
+// holds only null let past its check.
+test('a guides-only company folder: no directory, no devices, no fake MDM; half of each is refused', () => {
+  const only = (more = {}) => (f) => { f['company.json'].guidesOnly = true; f['directory.json'] = undefined; f['devices.json'] = undefined; return Object.assign(f, more); };
+  const { customer, transport } = loadCompany(companyFolder(tmp(), 'A', only()));
+  assert.deepEqual([customer.guidesOnly, customer.directory, customer.devices, customer.company.devicesFile, customer.company.lookupDeps, transport], [true, null, { jamf: null, fleet: null }, null, null, null]);
+  for (const [change, words] of [
+    [only({ 'directory.json': {} }), /guidesOnly is true.*also holds directory\.json; take it out/],
+    [only({ 'devices.json': {} }), /also holds devices\.json; take it out/],
+    [(f) => { f['company.json'].guidesOnly = true; return f; }, /also holds directory\.json and devices\.json; take them out/],
+    [(f) => { f['company.json'].guidesOnly = 'yes'; return f; }, /company\.json: guidesOnly must be true or false/],
+    [(f) => { f['directory.json'] = undefined; f['devices.json'] = undefined; return f; }, /directory\.json: cannot be read/],
+    [(f) => { f['devices.json'] = 'null'; return f; }, /devices\.json must hold one JSON object/],
+  ]) assert.throws(() => loadCompany(companyFolder(tmp(), 'A', change)), (e) => e instanceof ConfigError && words.test(e.message), String(words));
+});

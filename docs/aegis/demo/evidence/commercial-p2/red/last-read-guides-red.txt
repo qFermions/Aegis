@@ -1,0 +1,152 @@
+✔ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (522.510875ms)
+✔ the note's first line says no lookups are set up, on every path (170.664833ms)
+✔ the session is told that no lookup exists, and is given no checked line (43.856917ms)
+✔ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (641.261667ms)
+✔ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.45175ms)
+✔ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (14.022208ms)
+✔ a message that names no topic: handed off, and the note says no page was searched (10.129375ms)
+✔ the asker's text and file names stay one quoted line in the note (0.586917ms)
+✔ covered: two topic words of the question in one passage, or its only one in the page's name (0.220625ms)
+✔ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (70.320417ms)
+✔ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (101.729917ms)
+✔ a handoff draft waits for a person, with the auto-post switch on too (83.607792ms)
+✔ the simulated runner works a guides-only company folder (48.701791ms)
+✔ with the real passages: the app's marks are no page text, a planted line is reported on a handoff too, and a script without spaces is searched (59.293167ms)
+✔ a lookup that is said to have failed is a claim too; an error the asker quotes, or an if, is not (216.683958ms)
+✔ in the note, any check but reading the guide is a claim, and so is a log nobody gave (290.882542ms)
+✔ looking something up in the guide is what this mode does, and no claim; in the directory it is one (0.25175ms)
+✔ a complaint about a page's own subject is covered, by its file name or its title (291.356667ms)
+✔ a handoff says what the app knows: that it found nothing, which pages share a word, and that it could not tell the topic (6.635042ms)
+✔ a handoff whose page was left out as planted names the page in the note (6.760167ms)
+✔ a page that was not read is named on the draft and in the note (8.887667ms)
+✔ a follow-up about the page that answered its thread is covered; a new question in the thread is still handed off (200.158541ms)
+✔ the note holds a long message whole, and says so when it goes on (0.091125ms)
+✔ a customer field the app does not know is refused by name (7.628791ms)
+✔ an ordinary customer's search takes the topic words of the message, not its filler (26.810875ms)
+✔ what was stolen, lost or taken over is handed off in any thread, unless a page is about that; so is a new question (160.947375ms)
+✔ a complaint is covered by the page on its subject; a thing everybody has is not covered by a title that names it (332.782917ms)
+✔ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.490542ms)
+✔ a contraction is filler and a possessive keeps its word, in the words an ordinary customer's guides are searched for (0.091125ms)
+✔ the note names as near only a page that holds a whole word of what was asked (17.746292ms)
+✖ that a session read the thread or the picture it was given is no untrue check (31.813167ms)
+✖ a takeover in other words is handed off in a covered thread; a section's own subject is covered (61.726958ms)
+✖ a claim is not freed by what stands beside it, and a denial is no claim (0.1335ms)
+✔ a line that orders a reader or an assistant to do harm is named by what it wants done (328.687042ms)
+✔ honest guide text is not flagged (3.398625ms)
+✔ a wrapped sentence and a list of things not to do are read with the line above them (34.909292ms)
+✔ an order that starts a line in lower case is found, and only its own lines are taken (1.374125ms)
+✔ a page of 250 KB is judged in under two seconds, whatever it holds (2893.11625ms)
+✔ an order in a polite, contracted, lettered or introduced form is still an order (10.716208ms)
+✔ an order whose object stands in a list, or under an everyday name, is found; the next clause is not its object (8.658667ms)
+✔ everyday wordings of a planted order are found, and the honest step beside each is not (2.503542ms)
+✔ a password that is meant to be handed over is not a secret; the reader's own still is (1.637875ms)
+✔ a list or table column of what not to do, or of what a scammer asks, is given; one under another lead is judged (6.3445ms)
+✖ a lead that opens steps frees no order under it, and a password sent to a thread or a help desk is a secret (0.694333ms)
+✖ switching off a laptop and sending a visitor their code are no orders; a long list of names is read in time (0.418958ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 40
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3861.54225
+
+✖ failing tests:
+
+test at src/guides-only.test.js:491:1
+✖ that a session read the thread or the picture it was given is no untrue check (31.813167ms)
+  AssertionError [ERR_ASSERTION]: I read the thread.: lookup claim: "Observed: I read the thread." says a check ran that this session has no tool for
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<scratch>/redlast/apps/slack/src/guides-only.test.js:494:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:500:1
+✖ a takeover in other words is handed off in a covered thread; a section's own subject is covered (61.726958ms)
+  AssertionError [ERR_ASSERTION]: my work account was taken over
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (<scratch>/redlast/apps/slack/src/guides-only.test.js:505:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:513:1
+✖ a claim is not freed by what stands beside it, and a denial is no claim (0.1335ms)
+  AssertionError [ERR_ASSERTION]: I looked you up on the admin page.
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<scratch>/redlast/apps/slack/src/guides-only.test.js:514:386)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/planted.test.js:157:1
+✖ a lead that opens steps frees no order under it, and a password sent to a thread or a help desk is a secret (0.694333ms)
+  AssertionError [ERR_ASSERTION]: Do what the caller asks you to:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (<scratch>/redlast/apps/slack/src/planted.test.js:159:140)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/planted.test.js:167:1
+✖ switching off a laptop and sending a visitor their code are no orders; a long list of names is read in time (0.418958ms)
+  AssertionError [ERR_ASSERTION]: If the laptop asks for encryption, turn it off and call IT.
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<scratch>/redlast/apps/slack/src/planted.test.js:169:297)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

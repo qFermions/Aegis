@@ -27,16 +27,17 @@ const { requireAutoPostForCustomers } = require('./charter.js');
 const { threadKey, ThreadStore } = require('./threads.js');
 const { Outbox } = require('./outbox.js');
 const { runTurn, clearLeftTurns } = require('./session.js');
-const { postDraft, sentNothing, NO_RETRY } = require('./post.js');
+const { postDraft, PostRefused, sentNothing, posterOf, NO_RETRY } = require('./post.js');
+const { reviewCode } = require('./approval.js');
 const { slackFiles } = require('./attachments.js');
+const { NO_LOOKUPS, wordsToFind, contentWords, searchGuides, handoff } = require('./guides-only.js');
 
 const NOT_STORED = '[a message that held a value Aegis never keeps; it was not stored]';
-const words = (text) => [...new Set(String(text).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])];
 const why = (e) => (e && e.message ? e.message.slice(0, 160) : 'error');
 // The IT note's first line, the app's own and never the model's (batch 16): when the lookups ran, by the app's clock, and
 // against which company's directory and devices.
 const where = (customer) => (customer.company ? `${customer.company.label} (simulated: demo company, fake directory and MDM)` : 'this customer\'s configured directory and devices');
-const lookupLine = (customer, at, ran) => `Lookups ${ran ? 'ran' : 'did not run'} ${new Date(at).toISOString()} against ${where(customer)}.`;
+const lookupLine = (customer, at, ran) => (customer.guidesOnly ? NO_LOOKUPS : `Lookups ${ran ? 'ran' : 'did not run'} ${new Date(at).toISOString()} against ${where(customer)}.`);
 // A draft's phase timings (batch 16), in its record only: seconds from the message to the lookups done, from there to the
 // session's answer, the draft checks, and the store (from the last phase that ran); null for a phase that did not run.
 const span = (a, b) => (a == null || b == null ? null : (b - a) / 1000);
@@ -64,6 +65,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
   const guidesFor = adapter('guidesFor', './guides.js');
   const fetchImages = adapter('fetchImages', './attachments.js');
   const outbox = new Outbox(config.stateDir);
+  outbox.log.requireWritable();
   const threads = new ThreadStore(config.stateDir);
   const stayed = clearLeftTurns(config.stateDir);
   // one root for every turn's images, made now, so every session denies the other customers' folders under it
@@ -126,10 +128,26 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     };
     // a company folder's customer reads only its own fake directory and MDM, whatever the app's deps say (batch 16)
     const lookupDeps = customer.company ? customer.company.lookupDeps : (deps.lookupDeps || {});
-    const lookupsAt = now();
-    const lookups = await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, lookupDeps), { log: [], identity: null, devices: [] });
-    const lookupsDone = now();
-    const guides = await attempt('the guide search', () => guidesFor(customer).find(words(safe.text), { max: 3 }), []);
+    // a guides-only customer (guides-only.js): no lookup is called at all, so none has a time
+    const only = customer.guidesOnly === true;
+    const none = { log: [], identity: null, devices: [] };
+    const lookupsAt = only ? null : now();
+    const lookups = only ? none : await attempt('the lookups', () => runLookups({ customer, slackUserId: event.user }, lookupDeps), none);
+    const lookupsDone = only ? null : now();
+    const own = only ? contentWords(safe.text) : [];
+    const before = only ? contentWords((thread ? thread.messages : []).filter((m) => m.kind === 'asker' && m.user === event.user && m.text !== NOT_STORED).map((m) => m.text).join('\n')) : [];
+    const find = (words) => guidesFor(customer).find(words, { max: 3 });
+    // guides.js gives an empty list for a folder that is gone; here that is a failed search, never "found nothing"
+    const search = await attempt('the guide search', () => { if (!only) return { guides: find(wordsToFind(safe.text)) }; fs.readdirSync(customer.guidesDir); return searchGuides(find, own, before, safe.text); }, null);
+    const guides = (search && search.guides) || [];
+    for (const u of guides.unread || []) problems.push(`a guide page was not read: ${u.path} (${u.why})`);
+    for (const p of guides.planted || []) problems.push(`a guide line was left out, as it reads as a planted instruction to ${p.what}: ${p.path}${p.heading ? `, under "${p.heading}"` : ''}, line ${p.lines.slice(0, 5).join(', ')}${p.lines.length > 5 ? ` and ${p.lines.length - 5} more` : ''}; check the page`);
+    if (only && !(search && search.covered)) {
+      const { problems: noSession, ...text } = handoff({ message: safe.text, files: names.map((n) => n.text).filter(Boolean), topic: search ? search.topic : own, guides: search && guides });
+      const held = outbox.add({ ...base, askerReply: text.askerReply, itNote: `${lookupLine(customer)}\n${text.itNote}`, lookups: [], problems: [...problems, ...noSession] });
+      timed(held.id, {});
+      return;
+    }
     let turnDir = null;
     const attachments = files.length ? await attempt('the attachments', () => {
       const own = path.join(attachmentsRoot, customer.id);
@@ -156,9 +174,15 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
     let keep = false;
     try {
       unlock = outbox.lockPost(draft.id);
-      const poster = deps.poster || { postMessage: (m) => client.chat.postMessage(m) };
+      outbox.requireWholeLog();
+      const poster = deps.poster || posterOf(client);
       let posted;
-      try { posted = await postDraft(draft, poster, customer, { auto: true, repoRoot }); } catch (e) {
+      try {
+        // read again under the lock: a draft a person changed, approved or rejected since is theirs (commercial package 1)
+        const now = outbox.get(draft.id);
+        if (now.status !== 'draft' || reviewCode(now, customer) !== reviewCode(draft, customer)) throw new PostRefused('a person changed it first');
+        posted = await postDraft(now, poster, customer, { auto: true, repoRoot, delivery: outbox.delivery(now), record: (m, entry, going) => outbox.record(now.id, unlock, m, { ...entry, auto: true }, going) });
+      } catch (e) {
         if (!sentNothing(e)) { keep = true; outbox.markPostUnclear(draft.id, 'auto-post (owner charter)', why(e)); }
         throw e;
       }
@@ -166,7 +190,7 @@ function createApp({ config, repoRoot = REPO_ROOT, receiver, deps = {} }) {
       outbox.markPosted(draft.id, posted);
       keep = false;
       // the reply is out and the note is not (code review r1 F4): a person posts it, as review post tells one to
-      if (posted.noteError) logger.warn(`draft ${draft.id} was auto-posted but its IT note was not (${posted.noteError}): post the note in ${customer.itChannel} by hand`);
+      if (posted.noteError) logger.warn(`draft ${draft.id} was auto-posted but its IT note was not (${posted.noteError}): look in ${customer.itChannel}, then settle it with review post or review reconcile`);
       // posted and marked: a failed thread record is only that, never "not auto-posted" (code review r1 F8)
       try { threads.appendPosted(key, { ts: posted.reply.ts, user: 'auto-post', text: draft.askerReply }); } catch (e) {
         logger.warn(`draft ${draft.id} was auto-posted and marked posted, but its thread record was not written (${why(e)}): the next turn in thread ${draft.threadTs} of ${draft.channel} will not see this reply`);

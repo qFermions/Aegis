@@ -3,8 +3,9 @@
 // (apps/slack/DESIGN.md; scripts/adapters/README.md). Aegis advises; humans execute: the clients hold GET routes only
 // (and Jamf's token exchange), so nothing here can write.
 //
-// lookupDevices(customer, serials, deps) -> [{ source: 'jamf' | 'fleet', serial, ok, found, summary }], all Jamf reads
-// first, then all Fleet reads. A customer's settings: devices.jamf and devices.fleet, each null or
+// lookupDevices(customer, serials, deps) -> [{ source: 'jamf' | 'fleet', serial, ok, found, summary, values? }], all Jamf
+// reads first, then all Fleet reads. values, on a found record only: the summary's own checked fields (null where not
+// shown) and the platform word, which a stated value is compared with (claims.js). A customer's settings: devices.jamf and devices.fleet, each null or
 // { host, envPrefix }. The client sees only that host and the credentials named with that prefix
 // (CUSTOMER_A_JAMF_CLIENT_ID stands for JAMF_CLIENT_ID), so it can reach no other customer and nothing from the bare
 // environment. A customer with no settings of a kind makes no call of that kind. deps: env (default process.env),
@@ -24,6 +25,7 @@ const SERIAL = /^[A-Za-z0-9]{4,40}$/;
 const PREFIX = /^[A-Z][A-Z0-9_]{0,40}_$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 const STATUS = /^(?:new|online|offline|mia|missing)$/;
+const PLATFORM = /^[a-z]{2,20}$/;
 const ENROLLMENT = /^On(?: \((?:manual|automatic|personal)\))?$|^Off$|^Pending$/;
 
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -31,6 +33,9 @@ const time = (v) => (typeof v === 'string' && TIME.test(v) && Number.isFinite(Da
 const yesNo = (v) => (v === true ? 'yes' : v === false ? 'no' : 'not shown');
 const onOff = (v) => (v === true ? 'on' : v === false ? 'off' : 'not shown');
 const word = (v, re) => (typeof v === 'string' && re.test(v) ? v : 'not shown');
+// the same checked field as a value for claims.js: null where the summary says "not shown"
+const kept = (shown) => (shown === 'not shown' ? null : shown);
+const flag = (v) => (typeof v === 'boolean' ? v : null);
 
 function jamfSummary(data, serial) {
   const list = isObject(data) && Array.isArray(data.results) ? data.results : null;
@@ -39,7 +44,8 @@ function jamfSummary(data, serial) {
   if (list.length > 1) return { ok: false, found: null, summary: `Jamf: ${list.length} computer records match serial ${serial}, so none is shown` };
   const g = isObject(list[0]) && isObject(list[0].general) ? list[0].general : {};
   const managed = isObject(g.remoteManagement) ? g.remoteManagement.managed : undefined;
-  return { found: true, summary: `Jamf: one computer record for serial ${serial}; last contact ${time(g.lastContactTime)}; managed: ${yesNo(managed)}` };
+  return { found: true, summary: `Jamf: one computer record for serial ${serial}; last contact ${time(g.lastContactTime)}; managed: ${yesNo(managed)}`,
+    values: { lastContact: kept(time(g.lastContactTime)), managed: flag(managed) } };
 }
 
 function fleetSummary(data, serial) {
@@ -50,7 +56,8 @@ function fleetSummary(data, serial) {
     return { found: false, summary: `Fleet: the host returned for serial ${serial} carries another serial, so nothing is shown` };
   }
   const mdm = isObject(h.mdm) ? h.mdm : {};
-  return { found: true, summary: `Fleet: host for serial ${serial}; status ${word(h.status, STATUS)}; last seen ${time(h.seen_time)}; MDM enrollment ${word(mdm.enrollment_status, ENROLLMENT)}; disk encryption ${onOff(h.disk_encryption_enabled)}` };
+  return { found: true, summary: `Fleet: host for serial ${serial}; status ${word(h.status, STATUS)}; last seen ${time(h.seen_time)}; MDM enrollment ${word(mdm.enrollment_status, ENROLLMENT)}; disk encryption ${onOff(h.disk_encryption_enabled)}`,
+    values: { status: kept(word(h.status, STATUS)), lastSeen: kept(time(h.seen_time)), enrollment: kept(word(mdm.enrollment_status, ENROLLMENT)), encryption: flag(h.disk_encryption_enabled), platform: kept(word(h.platform, PLATFORM)) } };
 }
 
 const SOURCES = [

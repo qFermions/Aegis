@@ -202,6 +202,45 @@ test('on Windows a lock file that another writer is deleting (EPERM or EACCES) m
   assert.equal(log.entries().length, 2);
 });
 
+// Release Gate windows-latest failed at ccfe5151 on the four raced approvals: all four exited 2. On Windows a file that
+// another process has open, even to read it, cannot be replaced, and readers of audit.head take no lock. Catches: a
+// writer that has its entry in the log and then dies on the head, so a recorded approval is reported as not written; a
+// lasting refusal waited on for ever or reported as something else; and a wait on a system that never refuses this way.
+test('on Windows a head that a reader has open is replaced once it is free; a lasting refusal is raised as itself, and nowhere else is it waited on', (t) => {
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  const realRename = fs.renameSync;
+  t.after(() => { Object.defineProperty(process, 'platform', platform); fs.renameSync = realRename; });
+  let refusals = 0;
+  const refuse = (code, times) => {
+    refusals = 0;
+    fs.renameSync = (from, to) => {
+      if (String(to).endsWith('audit.head') && refusals < times) {
+        refusals += 1;
+        throw Object.assign(new Error(`${code}: operation not permitted, rename`), { code });
+      }
+      return realRename(from, to);
+    };
+  };
+  const on = (value) => Object.defineProperty(process, 'platform', { ...platform, value });
+  const log = audit.openAuditLog({ dir: freshDir(t) });
+  on('win32');
+  for (const [i, code] of ['EPERM', 'EACCES', 'EBUSY'].entries()) {
+    refuse(code, 2);
+    assert.equal(log.append(CALL).seq, i + 1, code);
+    assert.equal(refusals, 2, `${code}: the writer tried again`);
+    assert.deepEqual(log.verify(), { ok: true, entries: i + 1 }, 'the head is not left behind');
+  }
+  const start = Date.now();
+  refuse('EPERM', Infinity);
+  assert.throws(() => log.append(CALL), (e) => e.code === 'EPERM' && !(e instanceof audit.AuditRefused));
+  assert.ok(Date.now() - start < 5000, `took ${Date.now() - start} ms`);
+  for (const [value, code] of [['win32', 'ENOSPC'], ['linux', 'EPERM']]) {
+    on(value);
+    refuse(code, 1);
+    assert.throws(() => audit.openAuditLog({ dir: freshDir(t) }).append(CALL), { code }, `${value} ${code}`);
+  }
+});
+
 // Code review round 2, finding 4: a lock file being deleted clears in milliseconds; an EPERM
 // or EACCES that lasts, with no lock file there, is a real permission error and is reported
 // as itself, quickly, not as "held by another writer" after the 15 s wait.

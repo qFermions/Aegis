@@ -1,0 +1,13 @@
+staged for commit "head-busy-record" on feat/commercial-packages-1-2 at parent 1dbe396a:
+M	checks.md
+M	docs/aegis/demo/evidence/commercial-p2/README.md
+A	docs/aegis/demo/evidence/commercial-p2/battery-1dbe396a/HEAD.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-1dbe396a/node-test-tripwire-vs-41.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-1dbe396a/node-test-vs-41.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-1dbe396a/run.log
+A	docs/aegis/demo/evidence/commercial-p2/red/windows-ci-2.txt
+M	docs/review/incidents.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

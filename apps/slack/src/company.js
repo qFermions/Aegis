@@ -10,6 +10,8 @@
 // folder's own fake MDM, a data-driven replay.js vendors() that keeps every call, and env holds made-up credentials under
 // one prefix, so the real Jamf and Fleet clients run and reach nothing else. A folder that breaks the format is refused
 // with a ConfigError naming the file and the field; nothing is filled in by default.
+// company.json may also hold "guidesOnly": true: a company with guides and nothing else (guides-only.js). Its folder holds
+// no directory.json and no devices.json (either is refused), and its transport, lookupDeps and devicesFile are null.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -75,6 +77,7 @@ function checkCompany(c) {
   for (const k of ['teamId', 'helpChannel', 'itChannel']) field(k, (v) => typeof v === 'string' && SLACK_ID.test(v), 'must be a Slack id (capital letters and digits)');
   field('setup', text, 'must be the text of what the company runs');
   field('note', (v) => typeof v === 'string', 'must be a string');
+  field('guidesOnly', (v) => v === undefined || typeof v === 'boolean', 'must be true or false (no quotes); leave it out for a company with a directory');
 }
 
 function checkDirectory(people) {
@@ -104,14 +107,24 @@ function loadCompany(dir) {
   const at = path.resolve(dir);
   const c = readJson(at, 'company.json');
   checkCompany(c);
-  checkDirectory(readJson(at, 'directory.json'));
-  const devices = readJson(at, 'devices.json');
-  checkDevices(devices);
+  let devices = null;
+  if (c.guidesOnly) {
+    const extra = ['directory.json', 'devices.json'].filter((name) => fs.existsSync(path.join(at, name)));
+    if (extra.length) fail(`company.json: guidesOnly is true, so nothing is looked up for this company, but the folder also holds ${extra.join(' and ')}; take ${extra.length > 1 ? 'them' : 'it'} out, or take guidesOnly out`);
+  } else {
+    checkDirectory(readJson(at, 'directory.json'));
+    devices = readJson(at, 'devices.json');
+    checkDevices(devices);
+  }
   const guidesDir = path.join(at, 'guides');
   let folder = false;
   try { folder = fs.statSync(guidesDir).isDirectory(); } catch { /* missing */ }
   if (!folder) fail('guides/ is missing or not a folder');
 
+  if (c.guidesOnly) {
+    const company = { dir: at, label: c.label, stack: c.stack, setup: c.setup, devicesFile: null, lookupDeps: null };
+    return { customer: { id: c.id, teamId: c.teamId, helpChannels: [c.helpChannel], itChannel: c.itChannel, guidesDir, guidesOnly: true, directory: null, devices: { jamf: null, fleet: null }, company }, transport: null, setup: c.setup };
+  }
   const hosts = hostsOf(c.id);
   const prefix = prefixOf(c.id);
   const transport = fakeMdm(devices, hosts);

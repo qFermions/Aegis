@@ -1,0 +1,65 @@
+✔ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (206.977125ms)
+✔ the note's first line says no lookups are set up, on every path (69.663833ms)
+✔ the session is told that no lookup exists, and is given no checked line (17.751375ms)
+✔ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (251.059958ms)
+✔ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.233458ms)
+✔ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (6.100625ms)
+✔ a message that names no topic: handed off, and the note says no page was searched (3.092792ms)
+✔ the asker's text and file names stay one quoted line in the note (0.133541ms)
+✔ covered: two topic words of the question in one passage, or its only one in the page's name (0.1595ms)
+✔ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (26.698458ms)
+✔ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (44.493125ms)
+✔ a handoff draft waits for a person, with the auto-post switch on too (39.3315ms)
+✔ the simulated runner works a guides-only company folder (18.821916ms)
+✔ with the real passages: the app's marks are no page text, a planted line is reported on a handoff too, and a script without spaces is searched (24.98625ms)
+✔ a lookup that is said to have failed is a claim too; an error the asker quotes, or an if, is not (105.327875ms)
+✔ in the note, any check but reading the guide is a claim, and so is a log nobody gave (129.285625ms)
+✔ looking something up in the guide is what this mode does, and no claim; in the directory it is one (0.100708ms)
+✔ a complaint about a page's own subject is covered, by its file name or its title (112.055125ms)
+✔ a handoff says what the app knows: that it found nothing, which pages share a word, and that it could not tell the topic (3.508375ms)
+✔ a handoff whose page was left out as planted names the page in the note (2.305292ms)
+✔ a page that was not read is named on the draft and in the note (2.543666ms)
+✔ a follow-up about the page that answered its thread is covered; a new question in the thread is still handed off (71.422042ms)
+✔ the note holds a long message whole, and says so when it goes on (0.084208ms)
+✔ a customer field the app does not know is refused by name (0.418ms)
+✔ an ordinary customer's search takes the topic words of the message, not its filler (17.534375ms)
+✔ what was stolen, lost or taken over is handed off in any thread, unless a page is about that; so is a new question (47.370666ms)
+✔ a complaint is covered by the page on its subject; a thing everybody has is not covered by a title that names it (174.022958ms)
+✖ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.681208ms)
+✔ a contraction is filler and a possessive keeps its word, in the words an ordinary customer's guides are searched for (0.058042ms)
+✔ the note names as near only a page that holds a whole word of what was asked (2.2845ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1576.289291
+
+✖ failing tests:
+
+test at src/guides-only.test.js:469:1
+✖ a lookup that found nothing or did not end is a claim, as is a state nothing was read for; what the guide or the asker says is none (0.681208ms)
+  AssertionError [ERR_ASSERTION]: Your phone is safe to use there.
+  + actual - expected
+  
+  + [
+  +   '"Your phone is safe to use there." says what only a lookup could show; no lookup is set up for this customer'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<scratch>/redadvice/apps/slack/src/guides-only.test.js:471:708)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '"Your phone is safe to use there." says what only a lookup could show; no lookup is set up for this customer' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

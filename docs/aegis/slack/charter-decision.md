@@ -36,7 +36,7 @@ every text it posts that way.
 - Every other workspace: refused when the app starts, and again before every post.
 - Edits: an auto post sends the draft as written. Editing, approving and posting a draft that waits (`review.js`) is
   done by a person.
-- Clearing a held post: after a post that may have reached Slack, a person looks in the thread and runs `review.js clear`.
+- Settling a post that may have reached Slack: a person looks there and runs `review.js clear` or `review.js reconcile`.
 - Installing the app and making its tokens (`owner-setup.md`).
 - The switch itself: this line, and `autoPost` in the app's config.
 

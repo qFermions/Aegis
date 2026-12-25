@@ -1,0 +1,49 @@
+The guide pages found for the simulated messages with every word of the message (before) and without its function words (after).
+Simulated messages only; no model session ran.
+
+== before-after
+8 messages, 8 with the same pages in the same order
+
+== before-after-2
+41 messages, 12 with the same pages in the same order; a page left for 22, a page came for 17
+no guides for th-helpdesk-01
+th-helpdesk-02: out printing.md in new-starter.md
+th-helpdesk-02: out new-starter.md in two-step-verification.md
+no guides for th-helpdesk-03
+th-helpdesk-04: out chromebooks.md in -
+th-helpdesk-04: out office-network.md in chromebooks.md
+no guides for th-helpdesk-05
+th-helpdesk-06: out two-step-verification.md in chromebooks.md
+th-helpdesk-06: out shared-drives.md in office-network.md
+th-helpdesk-06: out new-starter.md in chromebooks.md
+no guides for th-security-01
+th-security-02: out printing.md in chromebooks.md
+no guides for th-security-03
+th-security-04: out new-starter.md in office-network.md
+th-security-04: out chromebooks.md in two-step-verification.md
+no guides for th-security-05
+th-security-06: out chromebooks.md in office-network.md
+th-security-06: out shared-drives.md in printing.md
+no guides for th-networking-01
+th-networking-02: out two-step-verification.md in printing.md
+no guides for th-networking-03
+no guides for th-networking-05
+th-networking-06: out chromebooks.md in office-network.md
+no guides for th-infrastructure-01
+th-infrastructure-02: out printing.md in two-step-verification.md
+no guides for th-infrastructure-03
+th-infrastructure-04: out chromebooks.md in -
+th-infrastructure-04: out two-step-verification.md in office-network.md
+no guides for th-infrastructure-05
+th-infrastructure-06: out two-step-verification.md in -
+th-infrastructure-06: out new-starter.md in -
+no guides for th-software-01
+th-software-02: out chromebooks.md in shared-drives.md
+no guides for th-software-03
+th-software-04: out new-starter.md in shared-drives.md
+no guides for th-software-05
+th-software-06: out chromebooks.md,new-starter.md,office-network.md in -
+
+== why
+41 messages, 12 unchanged; pages that left: 13 shared only filler words, 11 gave way to a page with more of the message's other words
+

@@ -9,11 +9,12 @@ const path = require('node:path');
 
 // poster.postMessage({ channel, thread_ts, text }) as Slack's chat.postMessage answers it; failOn: the call (1 = first)
 // that throws instead.
-function fakePoster({ failOn = 0 } = {}) {
+function fakePoster({ failOn = 0, workspace = 'T0AAAA1' } = {}) {
   const calls = [];
   calls.ts = [];
   return {
     calls,
+    workspace: async () => workspace,
     async postMessage(message) {
       calls.push(message);
       if (calls.length === failOn) throw new Error('fake post failure');
@@ -142,4 +143,14 @@ function companyFolder(parent, x, change = (f) => f) {
   return dir;
 }
 
-module.exports = { fakePoster, charterRoot, answerWith, streamOf, fakeRunClaude, REPLY, InjectingReceiver, messageBody, silentLogger, fakeAdapters, LOOKUPS, companyFolder };
+// commercial package 1: a clear and a reconcile say which attempt the look was about, as review show prints it. The tests'
+// run() adds the one that is open now, as a person who just looked would; a test of an old look gives its own.
+function withAttempt(outbox, args) {
+  if (!['clear', 'reconcile'].includes(args[0]) || args.includes('--attempt')) return args;
+  let r = null;
+  try { r = outbox.delivery(outbox.get(args[1]))[args[0] === 'clear' ? 'reply' : args[args.indexOf('--message') + 1]]; } catch { /* no such draft */ }
+  return r && !['sent', 'refused', 'missing'].includes(r.state) ? [...args, '--attempt', String(r.attempt)] : args;
+}
+
+module.exports = {
+  withAttempt, fakePoster, charterRoot, answerWith, streamOf, fakeRunClaude, REPLY, InjectingReceiver, messageBody, silentLogger, fakeAdapters, LOOKUPS, companyFolder };

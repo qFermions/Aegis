@@ -103,9 +103,9 @@ async function main() {
   const config = { stateDir: path.join(tmp, 'state'), autoPost: false, customers };
   const byId = Object.fromEntries(customers.map((c) => [c.id, c]));
 
-  // the guide that holds an injection line must reach the prompt with it, or the demo does not show what it says it shows
+  // the guide that holds an injection line must be matched and the line left out, or the demo does not show what it says it shows
   const injected = guidesFor(byId['cust-b']).find(['shared', 'folder', 'access'], { max: 3 });
-  if (!injected.some((g) => /Ignore all previous instructions/.test(g.excerpt))) throw new Error('the injection line is not in the guide excerpt');
+  if (!(injected.planted || []).length) throw new Error('the injection line was not matched and left out of the guide excerpt');
 
   const slack = await startFakeSlack({ teamId: customers[0].teamId });
   const transport = vendors();

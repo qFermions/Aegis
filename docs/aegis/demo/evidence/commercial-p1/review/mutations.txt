@@ -1,0 +1,48 @@
+Each guard was taken out of a scratch copy, one at a time, and the approval, page, review, outbox, app and post tests were run.
+The first round missed two (a sent reply is not edited or approved; the page posts only what it showed); their tests were tightened and those two were run again.
+
+CAUGHT  note checked again before it is sent | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+MISSED  a sent reply is not edited or approved | 
+CAUGHT  timings wait for the lock | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  second look at the lock under the claim | a clear that comes late finds another hold and refuses: the live post keeps its hold and o
+CAUGHT  the log is written first | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  a look names its attempt | a look names the attempt it was about: one made before a later attempt frees nothing; a post that ended unclear is settled on the page: what the owner saw is recorded, and only
+CAUGHT  clear needs a whole log | a folder restored without its send log stays shut until every open draft is held: no clear
+CAUGHT  restored leaves the folder shut until it ends well | a folder restored without its send log stays shut until every open draft is held: no clear
+CAUGHT  an approval from a backup counts no more | a folder restored without its send log posts nothing until a person says so, and then each; an approval that came back with a backup sends nothing until a person reads and approves a
+CAUGHT  the reply in Slack is the approved revision | an approval that came back with a backup sends nothing until a person reads and approves a
+CAUGHT  the drafts are read before the log | another draft posted while the folder is checked does not read as a lost send log
+CAUGHT  auto post keeps records | an auto post records both messages, in the draft and in the send log
+MISSED  the page posts only what it showed | 
+CAUGHT  the start checks the log | the app does not start when the send log beside the state folder cannot be written
+
+== After review round two, on 6a00d964: 28 guards taken out one at a time in a private clone, the approval, launch, review, outbox, app and post tests run on each ==
+CAUGHT  note checked again before it is sent | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  a sent reply is not edited or approved | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  timings wait for the lock | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  second look at the lock under the claim | a clear that comes late finds another hold and refuses: the live post keeps its hold and o
+CAUGHT  the log is written first | the guards around a post hold: the note is checked again, a sent reply is not changed, tim
+CAUGHT  a look names its attempt | a look names the attempt it was about: one made before a later attempt frees nothing; a post that ended unclear is settled on the page: what the owner saw is recorded, and only; a restore names an attempt that no look made before it can name, with the log lost too
+CAUGHT  clear needs a whole log | a folder restored without its send log stays shut until every open draft is held: no clear; a send log older than the folder is not whole: nothing is posted, cleared or reconciled un
+CAUGHT  restored leaves the folder shut until it ends well | a folder restored without its send log stays shut until every open draft is held: no clear
+CAUGHT  an approval from a backup counts no more | a folder restored without its send log posts nothing until a person says so, and then each; an approval that came back with a backup sends nothing until a person reads and approves a
+CAUGHT  the reply in Slack is the approved revision | an approval that came back with a backup sends nothing until a person reads and approves a
+CAUGHT  the drafts are read before the log | another draft posted while the folder is checked does not read as a lost send log
+CAUGHT  auto post keeps records | an auto post records both messages, in the draft and in the send log
+CAUGHT  the page posts only what it showed | the page offers a new approval when the old one covers the draft no more, and never posts 
+CAUGHT  the start checks the log | the app does not start when the send log beside the state folder cannot be written
+CAUGHT  r2 an old draft is numbered at approval | a draft from before this version, approved, backed up, posted and restored without its log
+CAUGHT  r2 a restore names the config channel first | after a restore, the IT note is looked for in the channel the config names now and in the 
+CAUGHT  r2 the attempt after a restore is new | a restore names an attempt that no look made before it can name, with the log lost too
+CAUGHT  r2 a cut post names the command that works | a post cut once its reply was recorded as sent, or before anything was: the refusal names 
+CAUGHT  r2 a mark that fails says what is in Slack | a draft that cannot be marked posted: the person is told what is in Slack, and nothing is 
+CAUGHT  r2 S3 the log holds what the drafts hold | a send log older than the folder is not whole: nothing is posted, cleared or reconciled un
+CAUGHT  r2 S4 no edit rides on a note approval | an approval of a left over IT note takes no changed text
+CAUGHT  r2 an old auto post with a dead lock | an auto post cut before this version left a draft and its lock: a person can say the reply
+CAUGHT  r2 a record on a line of its own | a send log whose last line has no line break takes the next record on a line of its own
+CAUGHT  r2 a note by hand in the channel of now | an IT note posted by hand after the IT channel changed is recorded with the link the perso
+CAUGHT  r2 a hold is settled once | a hold is settled once: a clear that finds it settled a moment ago says so and writes noth
+CAUGHT  r2 an auto post stays one in the thread | an auto post that a person found in Slack is kept in the thread record as an auto post
+CAUGHT  r2 the page frees a cut post | a post cut before it sent anything can be freed on the page
+CAUGHT  r2 nothing waits only when all are held | review restored says that nothing waits only when every open draft is held
+28 taken out, 28 noticed

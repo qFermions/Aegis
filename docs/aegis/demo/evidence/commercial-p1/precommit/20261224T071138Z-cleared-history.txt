@@ -1,0 +1,8 @@
+staged for commit "cleared-history" on wip/commercial-p1p2 at parent 6a00d964:
+M	apps/slack/src/approval.test.js
+M	apps/slack/src/outbox.js
+M	docs/aegis/demo/evidence/commercial-p1/review/mutations.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

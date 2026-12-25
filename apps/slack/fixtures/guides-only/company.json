@@ -1,0 +1,11 @@
+{
+  "id": "guides-only",
+  "label": "Guides-only company (invented)",
+  "stack": "microsoft",
+  "guidesOnly": true,
+  "teamId": "T0GUIDES01",
+  "helpChannel": "C0GUIDESHELP",
+  "itChannel": "C0GUIDESIT",
+  "setup": "An invented office of about 20 staff on [@Aegion_DOMAIN]. It gave Aegis its guides and nothing else.",
+  "note": "Every value here is invented: no real company, person or tenant."
+}

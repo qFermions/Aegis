@@ -42,8 +42,18 @@ function request(base, pathname, { method = 'GET', form = null, host = null, typ
     req.end();
   });
 }
-const post = (base, pathname, form, opts = {}) => request(base, pathname, { method: 'POST', form, ...opts });
 const stateOf = async (base) => JSON.parse((await request(base, '/api/state')).body);
+// An approve form is sent as a browser sends it, with the review code the page shows for the draft now, unless form.code
+// names another one (commercial package 1). A page that shows no draft (a copied draft file) gives none.
+async function post(base, pathname, form, opts = {}) {
+  const id = (/^\/drafts\/([^/]+)\/approve$/.exec(pathname) || [])[1];
+  if (id && !('code' in form)) {
+    const shown = await request(base, '/api/state');
+    const d = shown.status === 200 ? JSON.parse(shown.body).drafts.find((x) => x.id === id) : null;
+    if (d) form = { ...form, code: d.code || '' };
+  }
+  return request(base, pathname, { method: 'POST', form, ...opts });
+}
 // the page's state once done(state) holds; a send runs after its POST has been answered
 async function settle(base, done, ms = 20000) {
   const end = Date.now() + ms;
@@ -146,6 +156,7 @@ test('(a) the launcher, started as the double-click starts it with --fake-sessio
   assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 303);
   s = await stateOf(base);
   assert.deepEqual(s.slack.map((c) => [c.path, c.body.channel, c.body.thread_ts || null, c.authorization]), [
+    ['/api/auth.test', undefined, null, false], // commercial package 1: whose workspace the client posts to, before any post
     ['/api/chat.postMessage', 'C0DEMOMSHELP', d.threadTs, false],
     ['/api/chat.postMessage', 'C0DEMOMSIT', null, false],
   ]);
@@ -323,7 +334,7 @@ test('a draft file copied under another id: the page refuses it, sends nothing t
   assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 303);
   s = await stateOf(base);
   assert.equal(s.drafts.find((x) => x.id === d.id).status, 'posted');
-  assert.deepEqual(s.slack.map((c) => [c.path, c.body.thread_ts || null]), [['/api/chat.postMessage', d.threadTs], ['/api/chat.postMessage', null]], 'the reply and the IT note, once');
+  assert.deepEqual(s.slack.map((c) => [c.path, c.body.thread_ts || null]), [['/api/auth.test', null], ['/api/chat.postMessage', d.threadTs], ['/api/chat.postMessage', null]], 'the workspace asked first, then the reply and the IT note, once');
 });
 
 // Breaker r3, names, on the review page: one draft; each refused name is refused by the page itself (a 400 with its name
@@ -427,4 +438,162 @@ test('the page marks a person\'s name in History, Approved by and Rejected by; t
   assert.ok(card(one.id).includes(`<li>${at(one.id, 0)} aegis: drafted</li><li>${at(one.id, 1)} person &quot;aegis\u{2800}&quot;: approved</li>`), card(one.id));
   assert.ok(card(two.id).includes(`<li>${at(two.id, 1)} person &quot;a person \u{2768}review post\u{2769}&quot;: rejected</li>`), card(two.id));
   assert.equal((await post(base, `/drafts/${two.id}/approve`, { csrf, by: 'x'.repeat(80), reply: two.askerReply })).status, 409, 'a name of 80 characters is taken; a rejected draft is not approved');
+});
+
+// Commercial package 1, on the page. Wrong implementation it catches: a page that approves whatever is stored when the
+// button is pressed, or writes the texts of an old page over another person's change (edit, then approve, with no code);
+// one that hides where the two messages go; a second press of Approve recorded twice or shown as an error; and two presses
+// of Post that send the reply twice.
+test('the page approves only what it showed: a draft changed since is refused and kept as it is; a second press of Approve or Post changes nothing', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const [d] = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts;
+  const card = async () => { const { body } = await request(base, '/'); return body.slice(body.indexOf(`id="draft-${d.id}"`)); };
+  const html = await card();
+  assert.match(html, new RegExp(`name="code" value="${d.code}"`), 'the form carries the code of what the page shows');
+  for (const word of [d.channel, d.threadTs, 'C0DEMOMSIT']) assert.ok(html.split('<h5>Where it goes</h5>')[1].split('</ul>')[0].includes(word), word);
+
+  running.sim.outbox.edit(d.id, { askerReply: 'What the other person wrote.' }, 'tech-2');
+  const old = { csrf, by: OWNER, code: d.code };
+  for (const [action, form] of [['approve', { ...old, reply: d.askerReply, note: d.itNote }], ['approve', { ...old, code: '', reply: d.askerReply }], ['reject', old]]) {
+    const r = await post(base, `/drafts/${d.id}/${action}`, form);
+    assert.equal(r.status, 409, `${action} from an old page`);
+    if (form.code) assert.match(r.body, /not what you read/);
+  }
+  let [now] = (await stateOf(base)).drafts;
+  assert.deepEqual([now.status, now.askerReply], ['draft', 'What the other person wrote.'], 'nothing approved, rejected or written over');
+
+  const form = { csrf, by: OWNER, code: now.code, reply: 'What the owner wrote after reading it.', note: now.itNote };
+  for (let i = 0; i < 2; i += 1) assert.equal((await post(base, `/drafts/${d.id}/approve`, form)).status, 303, `press ${i + 1}`);
+  [now] = (await stateOf(base)).drafts;
+  assert.deepEqual(now.history.map((h) => h.action), ['drafted', 'edited', 'edited', 'approved']);
+  assert.equal(now.askerReply, 'What the owner wrote after reading it.');
+
+  const pressed = await Promise.all([1, 2].map(() => post(base, `/drafts/${d.id}/post`, { csrf })));
+  assert.deepEqual(pressed.map((r) => r.status).sort(), [303, 409]);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 409);
+  assert.deepEqual(running.slack.posts().map((c) => c.body.thread_ts || null), [d.threadTs, null], 'the reply and the IT note, once');
+});
+
+// Commercial package 1, on the page. Wrong implementation it catches: a page with no way on after an uncertain post (the
+// owner had only the command line), one that offers Post while a message may be in Slack, or one that sends the reply
+// again to get the IT note out.
+test('a post that ended unclear is settled on the page: what the owner saw is recorded, and only what is missing is sent', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const [d] = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts;
+  const card = async () => { const { body } = await request(base, '/'); return body.slice(body.indexOf(`id="draft-${d.id}"`), body.indexOf('<h2>What the fake Slack received</h2>')); };
+  running.slack.onPost = (call, n) => ({ 1: 'drop', 2: 'lost' }[n] || null);
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 502);
+  let html = await card();
+  assert.match(html, new RegExp(`action="/drafts/${d.id}/reconcile"`));
+  assert.doesNotMatch(html, new RegExp(`action="/drafts/${d.id}/post"`), 'no Post button while the reply may be in the thread');
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 409);
+  const { ts } = running.slack.posts()[0];
+  assert.ok((await request(base, '/')).body.includes(`message ${ts}`), 'the page shows the id of each message the fake Slack took');
+
+  // the attempt the page shows beside the question, as its form sends it
+  const attempt = (/name="attempt" value="(\d+)"/.exec(html) || [])[1];
+  const saw = { by: OWNER, message: 'reply', result: 'found', ts, attempt };
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, saw)).status, 403, 'no token');
+  assert.equal((await request(base, `/drafts/${d.id}/reconcile`)).status, 405);
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, { ...saw, csrf, ts: '' })).status, 409, 'found names the message');
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, { ...saw, csrf, by: ' ' })).status, 400, 'a name is needed');
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, { ...saw, csrf, attempt: '2' })).status, 409, 'a look at another attempt');
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, { ...saw, csrf })).status, 303);
+  assert.equal((await stateOf(base)).drafts[0].status, 'posted');
+
+  assert.match(await card(), new RegExp(`action="/drafts/${d.id}/post"`), 'the IT note is still to be sent');
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 502, 'the note, its connection lost');
+  assert.doesNotMatch(await card(), new RegExp(`action="/drafts/${d.id}/post"`));
+  assert.equal((await post(base, `/drafts/${d.id}/reconcile`, { csrf, by: OWNER, message: 'note', result: 'missing', attempt: '1' })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 303);
+  assert.deepEqual(running.slack.posts().filter((c) => c.taken).map((c) => c.body.thread_ts || null), [d.threadTs, null]);
+  html = await card();
+  assert.doesNotMatch(html, /<form/, 'nothing is left to do');
+  assert.match(html, /Posted in the thread after review/);
+});
+
+// Found by the review of package 1. Wrong implementations it catches: a page that offers only Post and Reject for a draft
+// its approval no longer covers, so the one button that works throws it away; a Post form that sends a text the page never
+// showed; and an approval that records an edit nobody made, because the stored text has Windows line ends.
+test('the page offers a new approval when the old one covers the draft no more, and never posts what it did not show', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const [d] = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts;
+  const now = async () => (await stateOf(base)).drafts[0];
+  const card = async () => { const { body } = await request(base, '/'); return body.slice(body.indexOf(`id="draft-${d.id}"`), body.indexOf('<h2>What the fake Slack received</h2>')); };
+  const { Outbox } = require('./outbox.js');
+  const box = new Outbox((await stateOf(base)).stateDir);
+  const patch = (change) => { const x = JSON.parse(fs.readFileSync(box.file(d.id), 'utf8')); change(x); fs.writeFileSync(box.file(d.id), JSON.stringify(x)); };
+  patch((x) => { x.askerReply = 'One.\r\nTwo.'; });
+  let shown = await now();
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, code: shown.code, reply: 'One.\nTwo.', note: shown.itNote })).status, 303);
+  assert.deepEqual((await now()).history.map((h) => h.action), ['drafted', 'approved'], 'nothing was edited');
+  const old = (await now()).code;
+  box.edit(d.id, { askerReply: 'Another person wrote this.' }, 'tech-2');
+  shown = await now();
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: 'tech-2', code: shown.code })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: old })).status, 409, 'approved, but not what this page showed');
+  assert.equal(running.slack.posts().length, 0);
+  patch((x) => { x.askerReply = 'Changed behind the page.'; });
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf })).status, 409);
+  const html = await card();
+  assert.match(html, new RegExp(`action="/drafts/${d.id}/approve"`), 'a way on');
+  assert.match(html, /text changed after the approval/);
+  shown = await now();
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, code: shown.code, reply: shown.askerReply, note: shown.itNote })).status, 303);
+  running.slack.onPost = (call, n) => (n === 2 ? { error: 'is_archived' } : null);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: (await now()).code })).status, 502, 'the reply is out, the note refused');
+  patch((x) => { x.itNote = 'Another note.'; });
+  assert.match(await card(), /Approve the IT note/);
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, code: (await now()).code })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: (await now()).code })).status, 303);
+  assert.deepEqual(running.slack.posts().filter((c) => c.taken).map((c) => c.body.thread_ts || null), [d.threadTs, null]);
+});
+
+// Found by the second review of package 1. Wrong implementation it catches: a page that offers only Post for a draft whose
+// post was cut before it sent anything, and refuses it each time: the way on is a command line the page never names.
+test('a post cut before it sent anything can be freed on the page', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const [d] = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts;
+  const now = async () => (await stateOf(base)).drafts[0];
+  let shown = await now();
+  assert.equal((await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, code: shown.code, reply: shown.askerReply, note: shown.itNote })).status, 303);
+  const { Outbox } = require('./outbox.js');
+  const box = new Outbox((await stateOf(base)).stateDir);
+  const { spawnSync } = require('node:child_process');
+  const { pid } = spawnSync(process.execPath, ['-e', '']);
+  fs.writeFileSync(box.lockFile(d.id), `2026-12-23T00:00:00.000Z pid ${pid} 0011223344556677\n`);
+  shown = await now();
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: shown.code })).status, 409);
+  const { body } = await request(base, '/');
+  assert.match(body, new RegExp(`action="/drafts/${d.id}/clear"`));
+  assert.equal((await post(base, `/drafts/${d.id}/clear`, { csrf, by: ' ' })).status, 400, 'a name is needed');
+  assert.equal((await post(base, `/drafts/${d.id}/clear`, { csrf, by: OWNER })).status, 303);
+  assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: (await now()).code })).status, 303);
+  assert.equal(running.slack.posts().filter((c) => c.taken).length, 2);
+});
+
+// Found by the third review of package 1. Wrong implementations it catches: a post that ended in the page's own process and
+// kept its hold, taken for one that still runs, so nothing on the page works until it is started again; and the form that
+// frees a draft shown for a rejected one, where it is refused for good.
+test('a post whose mark failed is freed on the page without a restart; a rejected draft shows no form to free it', { skip: SKIP, timeout: 60000 }, async (t) => {
+  const { running, base, csrf } = await started(t, ['--fake-session']);
+  const [d] = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop will not join the office Wi-Fi.' })).drafts;
+  const now = async () => (await stateOf(base)).drafts.find((x) => x.id === d.id);
+  let shown = await now();
+  await post(base, `/drafts/${d.id}/approve`, { csrf, by: OWNER, code: shown.code, reply: shown.askerReply, note: shown.itNote });
+  const { Outbox } = require('./outbox.js');
+  const real = Outbox.prototype.markPosted;
+  Outbox.prototype.markPosted = () => { throw new Error('EPERM'); };
+  try { assert.equal((await post(base, `/drafts/${d.id}/post`, { csrf, code: (await now()).code })).status, 502); } finally { Outbox.prototype.markPosted = real; }
+  assert.match((await request(base, '/')).body, new RegExp(`action="/drafts/${d.id}/clear"`));
+  assert.equal((await post(base, `/drafts/${d.id}/clear`, { csrf, by: OWNER })).status, 303);
+  assert.equal((await now()).status, 'posted');
+  assert.equal(running.slack.posts().filter((c) => c.taken).length, 2);
+  const other = (await sendAndSettle(base, csrf, { user: 'UDMS01', text: 'My laptop is slow since this morning.' })).drafts.find((x) => x.id !== d.id);
+  await post(base, `/drafts/${other.id}/reject`, { csrf, by: OWNER });
+  const box = new Outbox((await stateOf(base)).stateDir);
+  const { pid } = require('node:child_process').spawnSync(process.execPath, ['-e', '']);
+  fs.writeFileSync(box.lockFile(other.id), `2026-12-23T00:00:00.000Z pid ${pid} 0011223344556677 change\n`);
+  assert.doesNotMatch((await request(base, '/')).body, new RegExp(`action="/drafts/${other.id}/clear"`));
 });

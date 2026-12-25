@@ -4,7 +4,8 @@
 // runLookups({ customer, slackUserId }, deps) -> { log, identity, devices }. The directory is read first, by the
 // envelope's user id; then each serial it assigns is read through devices.js. Nothing in the message text is used: the
 // input takes no text, and any other field passed in is ignored. The log holds one entry per read,
-// { kind: 'directory' | 'jamf' | 'fleet', query, ok, found, summary }, and nothing else; it is the only record a draft's
+// { kind: 'directory' | 'jamf' | 'fleet', query, ok, found, summary, values? }, and nothing else (values, on a found entry only, holds the
+// checked fields a stated value is compared with, and is not in the prompt); it is the only record a draft's
 // claims are held to (claims.js), and only an entry with ok and found true backs one. found is false when the read ran
 // and found no person or record, null when it failed. A failed or refused read is logged with ok false and its reason, and
 // the run goes on.
@@ -23,7 +24,8 @@ async function runLookups({ customer, slackUserId }, deps = {}) {
     identity = makeDirectory(customer, deps).lookup(slackUserId);
     log.push({ kind: 'directory', query, ok: true, found: identity !== null, summary: identity
       ? `directory: account ${identity.account || 'not shown'} (${identity.display || 'no display name'}), ${identity.deviceSerials.length} device serial(s) assigned`
-      : 'directory: no person with this Slack user id' });
+      : 'directory: no person with this Slack user id',
+    ...(identity ? { values: { account: identity.account || null, display: identity.display || null } } : {}) });
   } catch (error) {
     // breaker r4 F3: a directory file replaced after load is refused, not a failed read: it stops the lookups, and the app
     // makes it a problem on the review card, so the draft is never posted on its own
@@ -31,8 +33,9 @@ async function runLookups({ customer, slackUserId }, deps = {}) {
     log.push({ kind: 'directory', query, ok: false, found: null, summary: `directory: could not be read (${reason(error)})` });
   }
   const devices = identity && identity.deviceSerials.length ? await lookupDevices(customer, identity.deviceSerials, deps) : [];
-  for (const d of devices) log.push({ kind: d.source, query: String(d.serial), ok: d.ok, found: d.ok ? d.found === true : null, summary: d.summary });
-  return { log, identity, devices };
+  for (const d of devices) log.push({ kind: d.source, query: String(d.serial), ok: d.ok, found: d.ok ? d.found === true : null, summary: d.summary, ...(d.ok && d.found === true ? { values: d.values } : {}) });
+  // the values are for the claim checks only; the prompt prints devices, so they are left off there
+  return { log, identity, devices: devices.map(({ values, ...d }) => d) };
 }
 
 // Batch 16, task 21: the lookup kinds a customer has set up, and one line per kind for the lookups block the session
@@ -40,8 +43,9 @@ async function runLookups({ customer, slackUserId }, deps = {}) {
 // no local path). A kind the customer has not set up is named apart, never as could not be checked.
 const LABELS = { directory: 'the directory', jamf: 'Jamf', fleet: 'Fleet' };
 const DEVICE_KINDS = ['jamf', 'fleet'];
-// every customer has a directory (config.js); a device kind is set up when its settings are present, as devices.js reads
-const setUpKinds = (customer) => ['directory', ...DEVICE_KINDS.filter((k) => Boolean(customer && customer.devices && customer.devices[k]))];
+// every customer but a guides-only one has a directory (config.js); a device kind is set up when its settings are present,
+// as devices.js reads
+const setUpKinds = (customer) => (customer && customer.guidesOnly ? [] : ['directory', ...DEVICE_KINDS.filter((k) => Boolean(customer && customer.devices && customer.devices[k]))]);
 
 // Why a kind has no entry at all. devices.js logs every serial for every kind set up, so a device kind with no entry
 // after a directory read that found the person means the directory assigned no serial.

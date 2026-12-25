@@ -1198,10 +1198,12 @@ test('A2: four approvals of one change raced from four processes: exactly one is
   const { spawn } = require('node:child_process');
   const once = (ref) => new Promise((resolve) => {
     const c = spawn(process.execPath, [CLI, 'approve', '--change', o.json.change, '--ref', ref, '--procedure-sha256', o.json.procedure_sha256], { env: s.env });
-    c.on('close', (code) => resolve(code));
+    let said = '';
+    c.stderr.on('data', (d) => { said += d; });
+    c.on('close', (code) => resolve({ code, said }));
   });
-  const codes = await Promise.all(['IT-201', 'IT-202', 'IT-203', 'IT-204'].map(once));
-  assert.deepEqual(codes.sort(), [0, 2, 2, 2]);
+  const ends = await Promise.all(['IT-201', 'IT-202', 'IT-203', 'IT-204'].map(once));
+  assert.deepEqual(ends.map((e) => e.code).sort(), [0, 2, 2, 2], JSON.stringify(ends));
   assert.equal(s.log.entries().filter((e) => e.kind === 'approval').length, 1);
 });
 

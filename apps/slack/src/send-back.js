@@ -12,7 +12,8 @@
 //
 // The text sent back is fixed words: a check's letter, a count, a sentence's number and a lookup's kind from KINDS. The
 // problem lines of contract.js quote the reply, so none is passed on: TEXTS has the words for each, and a line it does not
-// know is UNNAMED. The it-note's problem lines name only contract.js's own labels and counts.
+// know is UNNAMED. The it-note's problem lines name only contract.js's own labels and counts, but for a guide claim, whose
+// line quotes the note and gets the reply's fixed words for one.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +21,7 @@ const path = require('node:path');
 const { parseStream } = require('../../../scripts/eval/judged/backends.js');
 const { askerReply } = require('../../../scripts/demo/senior-rules.js');
 const { MAX_INPUT_BYTES } = require('../../../scripts/demo/shape-check.js');
-const { replyChecks, itNoteOf, itNoteChecks, sentencesOf, asksOf } = require('./contract.js');
+const { replyChecks, itNoteOf, itNoteChecks, guideClaimProblems, sentencesOf, asksOf } = require('./contract.js');
 
 const INPUTS_FILE = 'reply-inputs.json';
 const STREAM_FILE = 'stream.jsonl';
@@ -36,7 +37,7 @@ function contractChecks(answer, given) {
   const holdsNote = NOTE_FENCE.test(found.text) || (note.text !== '' && found.text.includes(note.text));
   const reply = holdsNote ? { present: false, from: null, text: '' } : found;
   const checks = reply.present ? replyChecks(reply.text, given) : { a: null, b: null, c: null, d: null, e: null, other: null };
-  checks.f = note.present ? itNoteChecks(note.text).f : [NO_NOTE];
+  checks.f = note.present ? [...itNoteChecks(note.text).f, ...guideClaimProblems(note.text, given.guides, given.toolCalls)] : [NO_NOTE];
   return { reply, note, checks };
 }
 
@@ -117,6 +118,10 @@ const KINDS = new Set([...Object.keys(SAY), 'jamf or fleet', 'directory account-
 const kindsIn = (list) => String(list || '').split(', ').filter((k) => KINDS.has(k)).join(', ');
 const UNNAMED = 'it breaks this check (docs/aegis/slack/reply-contract.md)';
 const BLOCKS = 'put both fenced blocks right before the closing aegis-desk block, asker-reply first and then it-note (in an Ask first answer, word the reply as a request with no question mark)';
+// the fields claims.js valueClaimProblems names, in words
+const FIELDS = { status: 'whether the device is online', encryption: 'disk encryption', managed: 'whether the device is managed', enrollment: 'MDM enrollment', pending: 'MDM enrollment', record: 'whether the device is on record', 'last contact': 'the last contact', lock: 'whether the device is locked', account: 'whether the account is locked' };
+const FIELD = `\\((${Object.keys(FIELDS).join('|')})\\)`;
+const GUIDE_SAID = [/^says the company guide says what no passage given holds: /, () => 'it says the company guide says something the passages given do not hold (keep to the passage\'s own words or leave it out)', true];
 // Per letter: [a problem line, its fixed words (given its match and the lookup log), true when one sentence holds the fault].
 const TEXTS = {
   a: [[/^(\d+) words, more than (\d+)$/, (m) => `it has ${m[1]} words and the limit is ${m[2]}; cut it to 120 words or fewer`]],
@@ -132,6 +137,10 @@ const TEXTS = {
     [/^claims a check with no matching call(?: or lookup)?: [^]*?(?: \(([a-z_, ]+)\))?$/, (m) => `it claims a ${[kindsIn(m[1]), 'check'].filter(Boolean).join(' ')} that did not run${kindsIn(m[1]).includes('dns') ? ' (the word "record" counts as one; leave that word out)' : ''}`, true],
     [/^names a check Aegis cannot run here/, () => 'it names a check Aegis cannot run here', true],
     [/^claims the company guide was read/, () => 'it says the company guide was read, and no guide excerpt was given', true],
+    [new RegExp(`^states the opposite of what the lookup record holds ${FIELD}: `), (m) => `it states the opposite of what the lookup log shows for ${FIELDS[m[1]]}`, true],
+    [new RegExp(`^states what the lookup record holds no value for ${FIELD}: `), (m) => `it states ${FIELDS[m[1]]}, and no lookup record holds that (leave it out or call it not confirmed)`, true],
+    [/^names a device the lookups did not return: /, () => 'it speaks of a device, serial or kind of device the lookups did not return for this person (say "your device" or leave it out)', true],
+    GUIDE_SAID,
     [/^does not name the (\w+) lookup that ran$/, (m, log) => `it does not name the ${m[1]} lookup that ran (say "${checked(m[1], log)}")`],
     [/^does not say it could not check the (\w+) lookup/, (m) => `it does not say the ${m[1]} lookup could not run (say "${couldNot(m[1])}")`],
     [/^says it could not check the (\w+) lookup, which ran/, (m) => `it says the ${m[1]} lookup could not be checked, and it ran (name it in another sentence)`, true],
@@ -170,7 +179,7 @@ function replyFaults(answer, given) {
   const out = reply.present ? [] : [{ id: 'reply (missing)', detail: `the answer holds no closed asker-reply block; ${BLOCKS}`, reply: true }];
   for (const [letter, problems] of Object.entries(checks)) {
     if (!problems || !problems.length) continue;
-    if (letter === 'f') { out.push({ id: 'it-note (f)', detail: note.present ? problems.join('; ') : `${NO_NOTE}; ${BLOCKS}`, reply: true }); continue; }
+    if (letter === 'f') { out.push({ id: 'it-note (f)', detail: note.present ? [...new Set(problems.map((p) => (GUIDE_SAID[0].test(p) ? GUIDE_SAID[1]() : p)))].join('; ') : `${NO_NOTE}; ${BLOCKS}`, reply: true }); continue; }
     const found = new Map();
     for (const problem of problems) {
       const [re, words, inOne] = TEXTS[letter].find(([r]) => r.test(problem)) || [/^/, () => UNNAMED];

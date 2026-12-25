@@ -1,0 +1,9 @@
+staged for commit "windows-ci" on feat/commercial-packages-1-2 at parent 48d422fc:
+M	apps/slack/src/guides.test.js
+M	checks.md
+M	docs/aegis/demo/evidence/commercial-p2/README.md
+A	docs/aegis/demo/evidence/commercial-p2/red/windows-ci.txt
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

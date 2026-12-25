@@ -1,0 +1,1 @@
+battery at d6d9b095, node v24.21.0, no pwsh on this Mac: true

@@ -1,0 +1,20 @@
+staged for commit "last-read-fixes" on wip/commercial-p1p2 at parent 6dc7af7b:
+M	apps/slack/src/claims.js
+M	apps/slack/src/claims.test.js
+M	apps/slack/src/contract.js
+M	apps/slack/src/contract.test.js
+M	apps/slack/src/guides-only.js
+M	apps/slack/src/guides-only.test.js
+M	apps/slack/src/planted.js
+M	apps/slack/src/planted.test.js
+M	apps/slack/src/session.js
+A	docs/aegis/demo/evidence/commercial-p1/rollback/check-2.js
+A	docs/aegis/demo/evidence/commercial-p1/rollback/old-version-on-harder-folders.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/advice-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/last-read-guides-red.txt
+A	docs/aegis/demo/evidence/commercial-p2/red/last-read-red.txt
+M	docs/aegis/rules-register.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

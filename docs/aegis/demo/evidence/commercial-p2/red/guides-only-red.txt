@@ -1,0 +1,433 @@
+✔ a company folder becomes a customer entry, and its fake MDM answers its own serials through the real adapters (4.682875ms)
+✔ a folder that breaks the format is refused, naming the file and the field (23.517791ms)
+✔ a company with no guides loads, and its guide search finds nothing (0.697583ms)
+✖ a guides-only company folder: no directory, no devices, no fake MDM; half of each is refused (0.429041ms)
+✔ two customers load; each team id finds its own customer and an unknown team finds none; autoPost defaults to false (4.40825ms)
+✔ two customers with one team id, or one customer id, are refused (3.683ms)
+✔ guides folders that are the same, nested, or reached through a link are refused (8.519125ms)
+✔ a state folder inside the repository is refused, also through a link (4.556666ms)
+✔ an IT channel that is a help channel is refused (0.443583ms)
+✔ a missing file, a file that is not JSON, and wrong types are refused with a plain message (4.348667ms)
+✔ a config where two customers share a place is refused: case-folded ids, state and guides folders, channels, a directory file (17.170708ms)
+✔ a directory file or the config file inside a guides folder is refused, also through a link (11.150625ms)
+✔ a customer may name a company folder in place of the separate fields; two companies load apart (6.7935ms)
+✔ a company customer keeps every check of the config (17.294458ms)
+✔ breaker r1 W2: two companies with one devices file, reached through a link, are refused at load (1.110667ms)
+✔ breaker r2 A2: two companies whose devices files are one file through a hard link are refused at load (1.6025ms)
+✔ breaker r2 A3: two customers whose directory files are one file through a hard link are refused at load; directory files not made yet still load (11.707625ms)
+✔ breaker r2 A5: one folder or file spelled in NFC and in NFD is one place to every check of the config (12.012333ms)
+✔ breaker r1 W3: a folder or file the config names whose path holds a glob or rule character is refused at load, also through a link (11.638042ms)
+✔ two customers with one Jamf or Fleet envPrefix or host, or an envPrefix of the wrong shape, are refused at load (4.341833ms)
+✔ breaker r3 W1: a folder or file given under another spelling of a guides folder or of the state folder is refused at load (16.122ms)
+✔ breaker r3 W3: a folder or file the config names whose letters have an NFC and an NFD spelling is refused at load, also through a link (12.940042ms)
+✔ breaker r4 F2(i): a folder or file the config names holding a canonical singleton is refused at load, naming it, also through a link; Greek Omega and plain K still load (14.017083ms)
+✔ breaker r3 W4: a guides folder replaced after load is refused at the guide search, naming the customer; its own pages added after load are found (17.48625ms)
+✔ breaker r4 F3: a directory file replaced after load is refused at each lookup, naming the customer; each company's own and an edit in place are read (24.180958ms)
+✔ breaker r4 F3: a guide search skips a page that is a directory, devices or config file and refuses a folder that is another customer's or the state folder, moved in after load; pages and folders added to its own are found (35.648708ms)
+✔ breaker r4 F3: through the app, a replaced directory file and a folder moved into the guides are problems on the draft, and no other company's data reaches it (216.900458ms)
+✔ breaker r5: a company.json moved into a customer's guides under any name is skipped by its identity at load; the company's own pages still read (18.608042ms)
+✔ breaker fr1 W10: a folder every session is denied that is, holds or is inside a folder every session reads is refused at load; the demo companies still load (24.981375ms)
+✖ guidesOnly: a customer with no directory and no devices loads beside an ordinary one, and only when it says so (0.468583ms)
+✖ guidesOnly: the tenant checks still hold for it (0.361542ms)
+node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module './guides-only.js'
+Require stack:
+- <scratch>/build-guidesonly/apps/slack/src/guides-only.test.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:20:67)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js'
+  ]
+}
+
+Node.js v24.21.0
+✖ src/guides-only.test.js (172.874958ms)
+✔ a known asker: the directory read first, then each device read, each logged with kind, query, ok, found and summary only (3.831792ms)
+✔ an unknown asker: one directory entry that says so, and no device read (18.97475ms)
+✔ a directory that cannot be read is logged with ok false and its reason, and the run returns (0.18675ms)
+✔ a failed device read is logged with ok false and its reason, and the next read still runs (0.58425ms)
+✔ nothing from the message text is read or logged (0.140834ms)
+✔ task 21: per kind set up, checked and what it found, or could not be checked and why; kinds not set up named apart (0.26ms)
+✔ task 22: the checked line passes every reply check, unchanged, for every log the app can make, in two sentences at most (59.503083ms)
+✔ task 22: the checked line says what each lookup found, and why one could not be checked (0.125542ms)
+✔ CL1: two Jamf records for one serial are a read that could not be used, never a device not found (0.472ms)
+✔ CL3: a serial the directory lists twice is one device, read once (1.759916ms)
+✔ CL2: Jamf and Fleet are said together only when they hold the same devices, or all of them (0.188458ms)
+✖ a guides-only customer has no lookup kind set up (0.534167ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 39
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 773.953708
+
+✖ failing tests:
+
+test at src/company.test.js:136:1
+✖ a guides-only company folder: no directory, no devices, no fake MDM; half of each is refused (0.429041ms)
+  Error [ConfigError]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/company.js:34:35)
+      at readJson (<scratch>/build-guidesonly/apps/slack/src/company.js:64:84)
+      at loadCompany (<scratch>/build-guidesonly/apps/slack/src/company.js:107:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/company.test.js:138:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src/config.test.js:687:1
+✖ guidesOnly: a customer with no directory and no devices loads beside an ordinary one, and only when it says so (0.468583ms)
+  Error [ConfigError]: customers[0]: directory must be { "kind": "fake", "file": "<path>" }
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:89:81)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/config.test.js:690:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at src/config.test.js:705:1
+✖ guidesOnly: the tenant checks still hold for it (0.361542ms)
+  Error [ConfigError]: customers[0]: directory must be { "kind": "fake", "file": "<path>" }
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:89:81)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/config.test.js:707:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at src/guides-only.test.js:1:1
+✖ src/guides-only.test.js (172.874958ms)
+  'test failed'
+
+test at src/lookups.test.js:279:1
+✖ a guides-only customer has no lookup kind set up (0.534167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'directory'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/lookups.test.js:280:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'directory' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+=== the same guides-only.test.js with an empty stub in place of the missing guides-only.js, every other file untouched ===
+✖ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (1.555084ms)
+✖ the note's first line says no lookups are set up, on every path (0.486875ms)
+✖ the session is told that no lookup exists, and is given no checked line (0.456375ms)
+✖ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (0.444125ms)
+✖ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.265584ms)
+✖ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (0.425334ms)
+✖ a message that names no topic: handed off, and the note says no page was searched (0.393667ms)
+✖ the asker's text and file names stay one quoted line in the note (0.493334ms)
+✖ covered: two topic words of the question in one passage, or its only one in the page's name (0.100959ms)
+✖ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (0.468458ms)
+✖ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (0.44625ms)
+✖ a handoff draft waits for a person, with the auto-post switch on too (0.396667ms)
+✖ the simulated runner works a guides-only company folder (0.246292ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.82825
+
+✖ failing tests:
+
+test at src/guides-only.test.js:68:1
+✖ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (1.555084ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:69:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src/guides-only.test.js:89:1
+✖ the note's first line says no lookups are set up, on every path (0.486875ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:91:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:102:1
+✖ the session is told that no lookup exists, and is given no checked line (0.456375ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:103:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:115:1
+✖ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (0.444125ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:118:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:132:1
+✖ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.265584ms)
+  AssertionError [ERR_ASSERTION]: My lookups found nothing.
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:134:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:144:1
+✖ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (0.425334ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:145:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:163:1
+✖ a message that names no topic: handed off, and the note says no page was searched (0.393667ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:164:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:174:1
+✖ the asker's text and file names stay one quoted line in the note (0.493334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   f: [
+  +     'has no "Observed:" part',
+  +     'has no "Likely cause:" part',
+  +     'has no "Smallest check:" part',
+  +     'has no "Fix (a person runs it):" part',
+  +     'has no "Prevention:" part'
+  +   ]
+  -   f: []
+    }
+  
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:176:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { f: [ 'has no "Observed:" part', 'has no "Likely cause:" part', 'has no "Smallest check:" part', 'has no "Fix (a person runs it):" part', 'has no "Prevention:" part' ] },
+    expected: { f: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:184:1
+✖ covered: two topic words of the question in one passage, or its only one in the page's name (0.100959ms)
+  AssertionError [ERR_ASSERTION]: My laptop is not working.
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:192:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/guides-only.test.js:205:1
+✖ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (0.468458ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:206:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:232:1
+✖ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (0.44625ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:233:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:251:1
+✖ a handoff draft waits for a person, with the auto-post switch on too (0.396667ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at world (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:46:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:252:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+test at src/guides-only.test.js:267:1
+✖ the simulated runner works a guides-only company folder (0.246292ms)
+  Error [ConfigError]: customers[0]: directory.json: cannot be read (ENOENT)
+      at fail (<scratch>/build-guidesonly/apps/slack/src/config.js:38:35)
+      at checkCustomer (<scratch>/build-guidesonly/apps/slack/src/config.js:82:119)
+      at Array.map (<anonymous>)
+      at loadConfig (<scratch>/build-guidesonly/apps/slack/src/config.js:109:35)
+      at startSimulated (<scratch>/build-guidesonly/apps/slack/src/simulated.js:24:18)
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:269:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+
+=== later: sentences added to the ranClaims test, before the pattern was widened ===
+✔ a guides-only customer: no lookup is called, by the app or by its session; the ordinary customer beside it still gets one (86.553959ms)
+✔ the note's first line says no lookups are set up, on every path (37.423416ms)
+✔ the session is told that no lookup exists, and is given no checked line (17.227334ms)
+✔ a sentence that claims a lookup is a problem on the draft, in the reply and in the note (218.485125ms)
+✖ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.386375ms)
+✔ a question no page covers: a fixed draft, no session, no promise, no claim, and a note that says what was asked (4.787333ms)
+✔ a message that names no topic: handed off, and the note says no page was searched (2.627333ms)
+✔ the asker's text and file names stay one quoted line in the note (0.099ms)
+✔ covered: two topic words of the question in one passage, or its only one in the page's name (0.128542ms)
+✔ a guide search that failed, or a guides folder that is gone: no "not covered", no reply to approve, and the note says so (23.168667ms)
+✔ a follow-up keeps the topic of its thread, and a new question in it is judged by its own words (36.661958ms)
+✔ a handoff draft waits for a person, with the auto-post switch on too (41.120208ms)
+✔ the simulated runner works a guides-only company folder (20.138709ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.964166
+
+✖ failing tests:
+
+test at src/guides-only.test.js:132:1
+✖ ranClaims: a claimed lookup is found whatever its sentence says before it, and honest words are left alone (0.386375ms)
+  AssertionError [ERR_ASSERTION]: A lookup was run and it is fine.
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (<scratch>/build-guidesonly/apps/slack/src/guides-only.test.js:134:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

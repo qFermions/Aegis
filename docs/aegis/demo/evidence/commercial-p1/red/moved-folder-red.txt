@@ -1,0 +1,8 @@
+✖ a folder moved without its send log before anything was posted from it posts nothing until a person says so (199.220583ms)
+✖ breaker r1 W1: the session hands every denied file to the wall builder, and the session is denied each rule it makes for them (110.437292ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: the old draft: posted 20261224T061604815Z-edff9b2a: the reply in thread 1700000001.000100 of C0HELPA, the IT note in C0ITA
+  AssertionError [ERR_ASSERTION]: one session, and its denied files go to the wall builder

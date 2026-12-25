@@ -22,13 +22,18 @@ function memorySlack({ failPost = () => false, stampTimes = false } = {}) {
   const files = new Map();
   let posted = 0;
   const record = (call) => { calls.push(stampTimes ? { ...call, at: new Date().toISOString() } : call); };
-  return {
+  const fake = {
     apiUrl,
     calls,
+    teamId: 'T0FAKE001',
     addFile(id, name, bytes) { files.set(id, bytes); return `${base}/files/${id}/${encodeURIComponent(name)}`; },
     makeClient(token, options = {}) {
       if (options.slackApiUrl !== apiUrl) throw new Error(`memorySlack: a client for ${options.slackApiUrl}, not this fake Slack`);
-      return { chat: { postMessage: async (m) => {
+      const auth = { test: async () => {
+        record({ method: 'POST', path: '/api/auth.test', authorization: token ? `Bearer ${token}` : null, body: {} });
+        return { ok: true, team_id: fake.teamId };
+      } };
+      return { auth, chat: { postMessage: async (m) => {
         const body = { ...m };
         record({ method: 'POST', path: '/api/chat.postMessage', authorization: token ? `Bearer ${token}` : null, body });
         if (failPost(body)) throw new Error('socket hang up');
@@ -48,6 +53,7 @@ function memorySlack({ failPost = () => false, stampTimes = false } = {}) {
     posts: () => calls.filter((c) => c.path === '/api/chat.postMessage'),
     close: async () => {},
   };
+  return fake;
 }
 
 // toolCalls: [{ name, input, error }]; cost null leaves total_cost_usd out; subtype other than success is an error result.

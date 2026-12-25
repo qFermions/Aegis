@@ -1,0 +1,48 @@
+staged for commit "final-record" on wip/commercial-p1p2 at parent d6d9b095:
+M	checks.md
+A	docs/aegis/commercial-packages-1-2.md
+M	docs/aegis/demo/evidence/commercial-p1/README.md
+M	docs/aegis/demo/evidence/commercial-p2/README.md
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/HEAD.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/command-structure-lint.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/failing-vs-41.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/ladder-audit.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/node-test.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/release-boundary-check.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/replay-demo.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-51e2367f/run.log
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/HEAD.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/command-structure-lint.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/failing-vs-41-tripwire.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/failing-vs-41.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/g2-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/g3-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/gws-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/ladder-audit.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/ms-ticket-eval.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/node-test-tripwire.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/node-test.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/pre-commit-check-all.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/release-boundary-check.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/replay-demo.txt
+A	docs/aegis/demo/evidence/commercial-p2/battery-d6d9b095/run.log
+A	docs/aegis/demo/evidence/commercial-p2/final/diffstat-without-evidence.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/e2e.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/lint.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/planning-files-sha256.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/slack-suite.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/thread-runner.txt
+A	docs/aegis/demo/evidence/commercial-p2/final/undo-package-2-slack-suite.txt
+M	docs/aegis/demo/evidence/commercial-p2/review/findings.md
+M	progress.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

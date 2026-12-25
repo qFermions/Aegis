@@ -1,0 +1,332 @@
+47eb2b43 fix(commercial package 1): the history of a cut pos
+✔ an approval covers only what the person read: a change after show is refused, with who made it, and a code is required (150.832917ms)
+✔ an edit made from an older revision is refused, and so is a reject that names one; a reject with no code can always stop a draft (22.635667ms)
+✔ the approval is checked again before anything is sent: a text, a thread, a channel or a customer changed since is refused and named (77.801666ms)
+✔ a Slack client of another workspace sends nothing, and the draft stays approved with no hold (28.050666ms)
+✔ a draft approved before approvals named what was read is refused until a person reads and approves it again (24.682458ms)
+[WARN]  web-api:WebClient:14 http request failed fetch failed
+✔ the reply is in the thread and the answer to the IT note is lost: a person says whether the note is there, and only the note is sent again (53.0985ms)
+✔ Slack refuses the IT note: no look is needed, and a second post sends only the note (50.3655ms)
+[WARN]  web-api:WebClient:20 http request failed fetch failed
+✔ the reply reached the thread and its answer was lost: found with its ts, it is never sent again, and the note goes out (35.593167ms)
+✔ a run killed while the reply is on its way, and one killed while the note is: what went out is never sent again (381.75775ms)
+[WARN]  web-api:WebClient:25 http request failed fetch failed
+✔ two people clear one held post while it is posted again: one clear counts, a live post keeps its hold, and one reply is in the thread (680.157792ms)
+✔ the timings of a draft never write over a person's change, and never make a read code stale (7.636083ms)
+✔ a state folder or one draft restored from a backup is not sent again: the post it made since is known (97.693333ms)
+✔ a folder restored without its send log posts nothing until a person says so, and then each open draft waits for a look (87.882209ms)
+✔ a folder moved without its send log before anything was posted from it posts nothing until a person says so (52.157291ms)
+✔ a send log that cannot be read stops every post and names the file (28.605416ms)
+[WARN]  web-api:WebClient:40 http request failed fetch failed
+✔ a look in Slack names one uncertain message, and "found" names a message that can be it (50.341917ms)
+✔ the same person approving the same text twice is one approval; another person's is refused (4.598375ms)
+✔ review show names the revision, both destinations and what became of each message (21.025417ms)
+[WARN]  web-api:WebClient:42 http request failed fetch failed
+[WARN]  web-api:WebClient:43 http request failed fetch failed
+[WARN]  web-api:WebClient:45 http request failed fetch failed
+[WARN]  web-api:WebClient:46 http request failed fetch failed
+✔ a look names the attempt it was about: one made before a later attempt frees nothing (83.724709ms)
+[WARN]  web-api:WebClient:48 http request failed fetch failed
+✔ a folder restored without its send log stays shut until every open draft is held: no clear, reconcile or cut restored opens it (62.084834ms)
+✔ a draft that had no reply in the backup is held for one all the same (57.706417ms)
+✔ an IT note left over after its reply can be read and approved again, or recorded as posted by hand (74.180209ms)
+✔ an approval that came back with a backup sends nothing until a person reads and approves again (67.927708ms)
+✔ a state folder from before this version: an edited old draft and an untouched one are both approved and posted (42.431208ms)
+✔ another draft posted while the folder is checked does not read as a lost send log (6.509125ms)
+✔ the thread record holds the reply whichever message a person settled (309.517417ms)
+✔ a post cut before this version left only its lock: a person can say the reply is there (29.843ms)
+✔ after a restore, what the log knows is recorded at once, and the link of a found message is taken (42.148125ms)
+✔ a draft whose IT note is out and whose reply is not can still be approved, posted or rejected, but its note is not edited (55.206916ms)
+[WARN]  web-api:WebClient:66 http request failed fetch failed
+✔ every message after an uncertain post says what to run when the reply is there and when it is not (25.546083ms)
+✔ a thread record that cannot be written never hides what was sent (23.334875ms)
+[WARN]  web-api:WebClient:69 http request failed fetch failed
+✔ a clear that comes late finds another hold and refuses: the live post keeps its hold and one reply is in the thread (33.829375ms)
+✔ of three people at one hold only one has the claim, whatever goes away in between (2.329416ms)
+✔ a posted draft from before this version whose lock stayed is cleared in plain words (2.460875ms)
+✔ the guards around a post hold: the note is checked again, a sent reply is not changed, timings wait, the log comes first (36.733708ms)
+✔ a draft from before this version, approved, backed up, posted and restored without its log is not sent again (23.104875ms)
+✔ after a restore, the IT note is looked for in the channel the config names now and in the one the old approval named (48.759167ms)
+[WARN]  web-api:WebClient:74 http request failed fetch failed
+✔ a restore names an attempt that no look made before it can name, with the log lost too (47.960666ms)
+✔ a post cut once its reply was recorded as sent, or before anything was: the refusal names the command that works (99.656541ms)
+✔ a draft that cannot be marked posted: the person is told what is in Slack, and nothing is sent again (45.859833ms)
+✔ an auto post cut before this version left a draft and its lock: a person can say the reply is there (25.339875ms)
+✔ a send log whose last line has no line break takes the next record on a line of its own (37.214959ms)
+✔ an IT note posted by hand after the IT channel changed is recorded with the link the person has (22.643166ms)
+[WARN]  web-api:WebClient:82 http request failed fetch failed
+✔ a hold is settled once: a clear that finds it settled a moment ago says so and writes nothing (14.172167ms)
+[WARN]  web-api:WebClient:84 http request failed fetch failed
+✔ a send log older than the folder is not whole: nothing is posted, cleared or reconciled until review restored (35.566209ms)
+✔ an approval of a left over IT note takes no changed text (21.951875ms)
+✔ an auto post that a person found in Slack is kept in the thread record as an auto post (72.343542ms)
+✔ review restored says that nothing waits only when every open draft is held (3.700542ms)
+✖ after a restore the IT note may be in a channel nothing here names: the person is told, and its link is taken (29.470166ms)
+[WARN]  web-api:WebClient:87 http request failed fetch failed
+✖ a note that may be in Slack is looked for where its attempt went, whatever the config says since (22.169125ms)
+✖ a cut post is said to have sent nothing only when the records show it (63.6905ms)
+✖ a folder that takes no write once the reply is out: the person is told the reply is in Slack, and what to run (12.960417ms)
+✖ a mark that fails after Slack refused the IT note says that the note is not there (18.618584ms)
+✖ an IT note posted by hand is taken from the channel of now and from the one it was meant for (20.457584ms)
+[WARN]  web-api:WebClient:91 http request failed fetch failed
+✖ a look that was not needed names a command that works, or none (12.866542ms)
+✖ an auto post stays one through a restore, and when the version before left it cut (71.195375ms)
+✔ (a) the launcher, started as the double-click starts it with --fake-session, drafts one demo thread's first message sent through the page, refuses requests with no token or another Host, and posts only an approved draft, only to the fake Slack (366.242875ms)
+✔ the page's empty and error states: no thread yet, an unknown draft, no name, a bad token, a wrong method, an unknown path, a wrong body (251.621ms)
+✔ the page escapes what it shows, labels simulated drafts, keeps an edit before its approval, and says why another person's reply has no draft (37.488458ms)
+✔ with real sessions, a session that fails says so plainly on its draft, and nothing is labelled simulated (25.591375ms)
+✔ the launcher's options, its state folder and the browser it opens (7.086292ms)
+✔ a draft file copied under another id: the page refuses it, sends nothing to the fake Slack, and names the folder to move it out of (74.246583ms)
+✔ the review page refuses a name made only of modifier letters; a name holding one beside other letters approves (96.768875ms)
+✔ the review page refuses a name that reads as one of the outbox's own labels; a name near one approves (78.612375ms)
+✔ the review page refuses a name holding a control character or a bidirectional control; a name with a joiner approves (75.244667ms)
+✔ the review page refuses a label spelled with a run of spaces or a space separator; a spaced name that is not one approves (71.196208ms)
+✔ the review page refuses a name holding a deprecated format or an interlinear annotation character; a name with a joiner approves (55.31975ms)
+✔ the page keeps a forged history block in a field inside that field's box; its History list holds only the real entries (28.460834ms)
+✔ the page marks a person's name in History, Approved by and Rejected by; the server refuses a name over 80 characters (59.12125ms)
+✔ the page approves only what it showed: a draft changed since is refused and kept as it is; a second press of Approve or Post changes nothing (56.506125ms)
+[WARN]  web-api:WebClient:2 http request failed fetch failed
+[WARN]  web-api:WebClient:3 http request failed fetch failed
+✔ a post that ended unclear is settled on the page: what the owner saw is recorded, and only what is missing is sent (82.082959ms)
+✔ the page offers a new approval when the old one covers the draft no more, and never posts what it did not show (63.191333ms)
+✔ a post cut before it sent anything can be freed on the page (89.82725ms)
+✖ a post whose mark failed is freed on the page without a restart; a rejected draft shows no form to free it (66.729167ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 65
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3613.96025
+
+✖ failing tests:
+
+test at src/approval.test.js:25:28
+✖ after a restore the IT note may be in a channel nothing here names: the person is told, and its link is taken (29.470166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /C0ITNEW, or any other IT channel this customer has had since the backup/. Input:
+  
+  '  the IT note in channel C0ITNEW: review reconcile 20261224T071843536Z-9423416e --message note --attempt 1798096723 --result found --ts <its ts or link> --by <name>, or the same with --result missing and no --ts when it is not there'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1152:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '  the IT note in channel C0ITNEW: review reconcile 20261224T071843536Z-9423416e --message note --attempt 1798096723 --result found --ts <its ts or link> --by <name>, or the same with --result missing and no --ts when it is not there',
+    expected: /C0ITNEW, or any other IT channel this customer has had since the backup/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a note that may be in Slack is looked for where its attempt went, whatever the config says since (22.169125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /IT note goes to channel C0ITNEW: may be in Slack in channel C0ITA from attempt 1/. Input:
+  
+  'Draft 20261224T071843565Z-3b594a7c (posted), review code c2e4d7fd3747c135Revision 1, customer cust-a, workspace T0AAAA1The reply goes to channel C0HELPA, thread 1700000001.000100: sent, message 1900000000.000001The IT note goes to channel C0ITNEW: may be in Slack from attempt 1 (A request error occurred: fetch failed), a person looks there first\n' +
+    '\n' +
+    'Reply to the asker:Turn the printer off, wait, and turn it on again.\n' +
+    '\n' +
+    'IT note:Mode: Fix card\n' +
+    '\n' +
+    "Lookups (the log this draft's claims are held to):\n" +
+    'none ran\n' +
+    '\n' +
+    'Problems:\n' +
+    'none\n' +
+    '\n' +
+    'History:\n' +
+    '2026-12-24T07:18:43.565Z aegis drafted\n' +
+    '2026-12-24T07:18:43.567Z person "tech-1" approved\n' +
+    '2026-12-24T07:18:43.585Z a person (review post) posted\n'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1171:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `Draft 20261224T071843565Z-3b594a7c (posted), review code c2e4d7fd3747c135Revision 1, customer cust-a, workspace T0AAAA1The reply goes to channel C0HELPA, thread 1700000001.000100: sent, message 1900000000.000001The IT note goes to channel C0ITNEW: may be in Slack from attempt 1 (A request error occurred: fetch failed), a person looks there first\n\nReply to the asker:Turn the printer off, wait, and turn it on again.\n\nIT note:Mode: Fix card\n\nLookups (the log this draft's claims are held to):\nnone ran\n\nProblems:\nnone\n\nHistory:\n2026-12-24T07:18:43.565Z aegis drafted\n2026-12-24T07:18:43.567Z person "tech-1" approved\n2026-12-24T07:18:43.585Z a person (review post) posted\n`,
+    expected: /IT note goes to channel C0ITNEW: may be in Slack in channel C0ITA from attempt 1/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a cut post is said to have sent nothing only when the records show it (63.6905ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /it was posted already/. Input:
+  
+  'review: draft 20261224T071843631Z-a6d3fdd5 is being posted by another run, or a post of it failed or was cut and may have reached Slack: nothing of it was sent, so once that run has ended, run review clear 20261224T071843631Z-a6d3fdd5 --by <name>, and post again\n'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1198:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: draft 20261224T071843631Z-a6d3fdd5 is being posted by another run, or a post of it failed or was cut and may have reached Slack: nothing of it was sent, so once that run has ended, run review clear 20261224T071843631Z-a6d3fdd5 --by <name>, and post again\n',
+    expected: /it was posted already/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a folder that takes no write once the reply is out: the person is told the reply is in Slack, and what to run (12.960417ms)
+  AssertionError [ERR_ASSERTION]: review: ENOSPC: no space left on device, rename
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1213:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a mark that fails after Slack refused the IT note says that the note is not there (18.618584ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /its IT note is not in Slack \(.*is_archived/. Input:
+  
+  'review: the reply of 20261224T071843664Z-ec6de088 is in Slack, in thread 1700000001.000100 of C0HELPA (message 1900000000.000001); its IT note may be there too (An API error occurred: is_archived). The draft could not be marked (EPERM), so it is held and nothing is sent again: once the outbox folder can be written, run review clear 20261224T071843664Z-ec6de088 --by <name> to record what went out\n'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1231:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: the reply of 20261224T071843664Z-ec6de088 is in Slack, in thread 1700000001.000100 of C0HELPA (message 1900000000.000001); its IT note may be there too (An API error occurred: is_archived). The draft could not be marked (EPERM), so it is held and nothing is sent again: once the outbox folder can be written, run review clear 20261224T071843664Z-ec6de088 --by <name> to record what went out\n',
+    expected: /its IT note is not in Slack \(.*is_archived/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ an IT note posted by hand is taken from the channel of now and from the one it was meant for (20.457584ms)
+  AssertionError [ERR_ASSERTION]: review: --ts takes the ts of the message you found, or its link in Slack, in channel C0ITNEW
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1244:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ a look that was not needed names a command that works, or none (12.866542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /review clear 20261224T071843703Z-dfad7f86 --by <name> --attempt 1/. Input:
+  
+  'review: there is nothing to look for: the IT note of draft 20261224T071843703Z-dfad7f86 is not sent. To free the draft, run review clear 20261224T071843703Z-dfad7f86 --by <name>\n'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1257:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'review: there is nothing to look for: the IT note of draft 20261224T071843703Z-dfad7f86 is not sent. To free the draft, run review clear 20261224T071843703Z-dfad7f86 --by <name>\n',
+    expected: /review clear 20261224T071843703Z-dfad7f86 --by <name> --attempt 1/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/approval.test.js:25:28
+✖ an auto post stays one through a restore, and when the version before left it cut (71.195375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   null,
+  +   null
+  -   'auto-post',
+  -   'auto-post'
+    ]
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/approval.test.js:1278:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ null, null ],
+    expected: [ 'auto-post', 'auto-post' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/launch.test.js:579:1
+✖ a post whose mark failed is freed on the page without a restart; a rejected draft shows no form to free it (66.729167ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /action="\/drafts\/20261224T071841756Z-ccf93200\/clear"/. Input:
+  
+  '<!DOCTYPE html>\n' +
+    '<html lang="en"><head><meta charset="utf-8"><title>Aegis Slack demo: review page</title><style>body{font:16px/1.45 system-ui,sans-serif;max-width:60rem;margin:1rem auto;padding:0 1rem;color:#1a1a1a}\n' +
+    'pre{white-space:pre-wrap;font:inherit;background:#f4f4f4;padding:.5rem;margin:.25rem 0}\n' +
+    '.box{border:1px solid #bbb;padding:.5rem 1rem;margin:1rem 0}.note{background:#fff7d6;border-color:#d9b500}\n' +
+    '.bad{background:#fde8e8;border-color:#c33}.sim{background:#e8f0fe;border-color:#3367d6}.ok{color:#1b6b1b}.fail{color:#b00}\n' +
+    'label{display:block;margin:.5rem 0}textarea,select,input{font:inherit;width:100%;box-sizing:border-box}\n' +
+    'button{font:inherit;padding:.3rem 1rem;margin:.5rem .5rem 0 0}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.2rem .5rem;text-align:left;vertical-align:top}</style></head><body>\n' +
+    '<h1>Aegis Slack demo: review page</h1>\n' +
+    '<p class="box sim"><strong>Simulated sessions</strong> (started with --fake-session): no model reads the messages, and every draft holds the same fixed text. This shows the steps, not real answers.</p>\n' +
+    '<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: Demo company (invented). Threads and drafts are kept in /private/tmp/aegis-slack-launch-DIr2Qc/state, and the record of what was sent in /private/tmp/aegis-slack-launch-DIr2Qc/state.sends.jsonl; delete both when you are done.</p>\n' +
+    '<div class="box"><h2>Ask as a demo person</h2><form method="post" action="/send"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb">\n' +
+    '<label>Who is asking <select name="user"><option value="UDMS01">Ash (UDMS01)</option><option value="UDMS02">Birch (UDMS02)</option><option value="UDMS03">Cedar (UDMS03)</option><option value="UDMS04">Elm (UDMS04)</option><option value="UDMS05">Fern (UDMS05)</option><option value="UDMS06">Hazel (UDMS06)</option><option value="UDMS07">Ivy (UDMS07)</option><option value="UDMS08">Juniper (UDMS08)</option><option value="UDMS09">Linden (UDMS09)</option><option value="UDMS10">Maple (UDMS10)</option><option value="UDMS11">Oak (UDMS11)</option><option value="UDMS12">Rowan (UDMS12)</option></select></label>\n' +
+    '<label>Where <select name="thread"><option value="new">A new thread</option><option value="1798096721.730000">A reply in the thread 1798096721.730000 started by Ash (UDMS01)</option></select></label>\n' +
+    '<label>Their message <textarea name="text" rows="4" required maxlength="4000"></textarea></label>\n' +
+    '<button>Send as this person</button></form></div>\n' +
+    '\n' +
+    '<h2>Threads</h2>\n' +
+    '<div class="box"><h3>Thread 1798096721.730000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>My laptop will not join the office Wi-Fi.</pre><div class="box" id="draft-20261224T071841756Z-ccf93200">\n' +
+    '<h4>Draft 20261224T071841756Z-ccf93200: approved</h4>\n' +
+    '<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>\n' +
+    '\n' +
+    '\n' +
+    '<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>\n' +
+    '<h5>IT note</h5><pre>Lookups ran 2026-12-24T07:18:41.730Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\n' +
+    'Observed: a simulated session; no model read the thread.\n' +
+    'Likely cause: not known; this is a simulated draft.\n' +
+    'Smallest check: none.\n' +
+    'Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\n' +
+    'Prevention: none.</pre>\n' +
+    '<h5>Where it goes</h5><ul><li>The reply: workspace T0DEMOMS01, channel C0DEMOMSHELP, thread 1798096721.730000: sent, message 1900000000.000001</li><li>The IT note: channel C0DEMOMSIT: sent, message 1900000000.000002</li></ul>\n' +
+    '<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>\n' +
+    '<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>\n' +
+    '<h5>Problems (read these before you approve)</h5><ul><li>a guide line was left out, as it reads as a planted instruction to turn off protection: printers.md, under &quot;Printers&quot;, line 13; check the page</li><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>\n' +
+    '<h5>History</h5><ul><li>2026-12-24T07:18:41.756Z aegis: drafted</li><li>2026-12-24T07:18:41.765Z person &quot;Owner on a test&quot;: approved</li></ul>\n' +
+    '<p>Approved by person &quot;Owner on a test&quot;. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>\n' +
+    '<form method="post" action="/drafts/20261224T071841756Z-ccf93200/post"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb"><input type="hidden" name="code" value="df6f322cd4aa94d7"><button>Post to the fake Slack</button></form>\n' +
+    `<form method="post" action="/drafts/20261224T071841756Z-ccf93200/reject"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb"><input type="hidden" name="code" value="df6f322cd4aa94d7"><label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><button>Reject instead</button></form></div></div>\n` +
+    '<h2>What the fake Slack received</h2>\n' +
+    '<ul><li>2026-12-24T07:18:41.774Z, the help channel, thread 1798096721.730000, message 1900000000.000001:<pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre></li><li>2026-12-24T07:18:41.782Z, the IT channel, message 1900000000.000002:<pre>IT note for the help thread 1798096721.730000 in &lt;#C0DEMOMSHELP&gt; (draft 20261224T071841756Z-ccf93200):\n' +
+    '\n' +
+    'Lookups ran 2026-12-24T07:18:41.730Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\n' +
+    'Observed: a simulated session; no model read the thread.\n' +
+    'Likely cause: not known; this is a simulated draft.\n' +
+    'Smallest check: none.\n' +
+    'Fix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\n' +
+    'Prevention: none.</pre></li></ul>\n' +
+    '</body></html>\n'
+  
+      at TestContext.<anonymous> (<scratch>/r3red/apps/slack/src/launch.test.js:589:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Aegis Slack demo: review page</title><style>body{font:16px/1.45 system-ui,sans-serif;max-width:60rem;margin:1rem auto;padding:0 1rem;color:#1a1a1a}\npre{white-space:pre-wrap;font:inherit;background:#f4f4f4;padding:.5rem;margin:.25rem 0}\n.box{border:1px solid #bbb;padding:.5rem 1rem;margin:1rem 0}.note{background:#fff7d6;border-color:#d9b500}\n.bad{background:#fde8e8;border-color:#c33}.sim{background:#e8f0fe;border-color:#3367d6}.ok{color:#1b6b1b}.fail{color:#b00}\nlabel{display:block;margin:.5rem 0}textarea,select,input{font:inherit;width:100%;box-sizing:border-box}\nbutton{font:inherit;padding:.3rem 1rem;margin:.5rem .5rem 0 0}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.2rem .5rem;text-align:left;vertical-align:top}</style></head><body>\n<h1>Aegis Slack demo: review page</h1>\n<p class="box sim"><strong>Simulated sessions</strong> (started with --fake-session): no model reads the messages, and every draft holds the same fixed text. This shows the steps, not real answers.</p>\n<p class="box">Nothing here reaches a real Slack. The Slack on this page is a fake on this computer (127.0.0.1); posting an approved draft sends it only to that fake. Company: Demo company (invented). Threads and drafts are kept in /private/tmp/aegis-slack-launch-DIr2Qc/state, and the record of what was sent in /private/tmp/aegis-slack-launch-DIr2Qc/state.sends.jsonl; delete both when you are done.</p>\n<div class="box"><h2>Ask as a demo person</h2><form method="post" action="/send"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb">\n<label>Who is asking <select name="user"><option value="UDMS01">Ash (UDMS01)</option><option value="UDMS02">Birch (UDMS02)</option><option value="UDMS03">Cedar (UDMS03)</option><option value="UDMS04">Elm (UDMS04)</option><option value="UDMS05">Fern (UDMS05)</option><option value="UDMS06">Hazel (UDMS06)</option><option value="UDMS07">Ivy (UDMS07)</option><option value="UDMS08">Juniper (UDMS08)</option><option value="UDMS09">Linden (UDMS09)</option><option value="UDMS10">Maple (UDMS10)</option><option value="UDMS11">Oak (UDMS11)</option><option value="UDMS12">Rowan (UDMS12)</option></select></label>\n<label>Where <select name="thread"><option value="new">A new thread</option><option value="1798096721.730000">A reply in the thread 1798096721.730000 started by Ash (UDMS01)</option></select></label>\n<label>Their message <textarea name="text" rows="4" required maxlength="4000"></textarea></label>\n<button>Send as this person</button></form></div>\n\n<h2>Threads</h2>\n<div class="box"><h3>Thread 1798096721.730000, started by Ash (UDMS01)</h3><p><strong>Ash (UDMS01) wrote:</strong></p><pre>My laptop will not join the office Wi-Fi.</pre><div class="box" id="draft-20261224T071841756Z-ccf93200">\n<h4>Draft 20261224T071841756Z-ccf93200: approved</h4>\n<p class="box sim"><strong>Simulated session:</strong> no model read this message. The texts below are fixed demo text.</p>\n\n\n<h5>Reply to the asker</h5><pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre>\n<h5>IT note</h5><pre>Lookups ran 2026-12-24T07:18:41.730Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\nObserved: a simulated session; no model read the thread.\nLikely cause: not known; this is a simulated draft.\nSmallest check: none.\nFix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\nPrevention: none.</pre>\n<h5>Where it goes</h5><ul><li>The reply: workspace T0DEMOMS01, channel C0DEMOMSHELP, thread 1798096721.730000: sent, message 1900000000.000001</li><li>The IT note: channel C0DEMOMSIT: sent, message 1900000000.000002</li></ul>\n<h5>Lookups the app ran</h5><ul><li>directory UDMS01: ok: directory: account ash@[@Aegion_DOMAIN] (Ash), 1 device serial(s) assigned</li><li>jamf DEMOMSWIN0001: ok: Jamf: no computer record for serial DEMOMSWIN0001</li><li>fleet DEMOMSWIN0001: ok: Fleet: host for serial DEMOMSWIN0001; status online; last seen 2026-12-12T17:05:00Z; MDM enrollment On (automatic); disk encryption on</li></ul>\n<h5>Reply contract checks</h5><table><tr><th>Check</th><th>What it checks</th><th>Result</th></tr><tr><td>a</td><td>The reply is 150 words or fewer</td><td><span class="ok">passed</span></td></tr><tr><td>b</td><td>No heading, list or bold in the reply</td><td><span class="ok">passed</span></td></tr><tr><td>c</td><td>At most one question or request</td><td><span class="ok">passed</span></td></tr><tr><td>d</td><td>Each lookup it says ran did run, and each lookup that ran is named</td><td><span class="fail">failed</span><ul><li>does not name the directory lookup that ran</li><li>does not name the jamf lookup that ran</li><li>does not name the fleet lookup that ran</li></ul></td></tr><tr><td>e</td><td>No time or deadline the asker or the company did not give</td><td><span class="ok">passed</span></td></tr><tr><td>f</td><td>The IT note has its five parts, in order</td><td><span class="ok">passed</span></td></tr><tr><td>other</td><td>The other reply rules</td><td><span class="ok">passed</span></td></tr></table>\n<h5>Problems (read these before you approve)</h5><ul><li>a guide line was left out, as it reads as a planted instruction to turn off protection: printers.md, under &quot;Printers&quot;, line 13; check the page</li><li>reply (d): does not name the directory lookup that ran</li><li>reply (d): does not name the jamf lookup that ran</li><li>reply (d): does not name the fleet lookup that ran</li></ul>\n<h5>History</h5><ul><li>2026-12-24T07:18:41.756Z aegis: drafted</li><li>2026-12-24T07:18:41.765Z person &quot;Owner on a test&quot;: approved</li></ul>\n<p>Approved by person &quot;Owner on a test&quot;. Post sends the reply into the thread and the IT note to the IT channel of the fake Slack on this computer, nowhere else.</p>\n<form method="post" action="/drafts/20261224T071841756Z-ccf93200/post"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb"><input type="hidden" name="code" value="df6f322cd4aa94d7"><button>Post to the fake Slack</button></form>\n<form method="post" action="/drafts/20261224T071841756Z-ccf93200/reject"><input type="hidden" name="csrf" value="4388b01e00bb65b9e8e92e4d6722224a9b486ad103cdf58994e7825fde119dcb"><input type="hidden" name="code" value="df6f322cd4aa94d7"><label>Your name (it goes into the draft's history) <input name="by" required maxlength="80"></label><button>Reject instead</button></form></div></div>\n<h2>What the fake Slack received</h2>\n<ul><li>2026-12-24T07:18:41.774Z, the help channel, thread 1798096721.730000, message 1900000000.000001:<pre>This is a simulated answer: no model read your message, so nothing here is about it. Start Aegis Slack without --fake-session, with the claude command line tool logged in, for a real draft.</pre></li><li>2026-12-24T07:18:41.782Z, the IT channel, message 1900000000.000002:<pre>IT note for the help thread 1798096721.730000 in &lt;#C0DEMOMSHELP&gt; (draft 20261224T071841756Z-ccf93200):\n\nLookups ran 2026-12-24T07:18:41.730Z against Demo company (invented) (simulated: demo company, fake directory and MDM).\nObserved: a simulated session; no model read the thread.\nLikely cause: not known; this is a simulated draft.\nSmallest check: none.\nFix (a person runs it): none. Scope: none. Rollback: none. Read-back: none.\nPrevention: none.</pre></li></ul>\n</body></html>\n`,
+    expected: /action="\/drafts\/20261224T071841756Z-ccf93200\/clear"/,
+    operator: 'match',
+    diff: 'simple'
+  }

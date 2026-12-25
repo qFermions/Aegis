@@ -26,7 +26,7 @@
 const { replyProblems } = require('../../../scripts/demo/senior-rules.js');
 const { claimsWithoutCalls } = require('../../../scripts/demo/reading-claims.js');
 const { checkObservedOutput } = require('../../../scripts/eval/judged/checks.js');
-const { lookupClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly } = require('./claims.js');
+const { readClaimProblems, valueClaimProblems, ACCOUNT_STATE_CLAIM, softJoined, formsOf, SPLIT_REASON, readOnly, negatedOnly } = require('./claims.js');
 
 // replyProblems' items by letter; the d items are replaced by the Slack-aware check below
 const LETTERS = [
@@ -58,7 +58,8 @@ function asksOf(reply) {
 // checks below, and a sentence that names a lookup object and also a check no lookup can back ("your account and your
 // tenant's logs") is judged as a lookup sentence; upgrade to a judged row if the thread runs show either.
 const SLACK_OBJECT = /\b(?:jamf|directory|accounts?|user records?|staff list|looked you up|(?:mac|macbook|imac|laptop|computer|device|machine|pc|desktop|workstation|phone|iphone|ipad|tablet|host|endpoint)s?(?:'s)?(?: (?:records?|inventory|entry))?|serial(?: numbers?)?)\b|\bFleet(?:DM)?\b/gi;
-// The customer's own guide, said with an owner word; a bare "the guide" stays reading-claims' vendor docs (the safe side)
+// The customer's own guide, said with an owner word; guideNamer reads a guide named by a passage given as one too, and any
+// other "the guide" stays reading-claims' vendor docs (the safe side)
 const COMPANY_GUIDE = /\b(?:(?:your|our) (?:[\w'-]+ ){0,2}?guides?|(?:the )?(?:company|internal|IT|team|office)(?:'s)? (?:[\w-]+ ){0,2}?guides?)\b/gi;
 const has = (re, s) => { re.lastIndex = 0; const hit = re.test(s); re.lastIndex = 0; return hit; };
 const CONDITION = /^(?:if|unless|in case|when|once|after|before|until|whether)\b/i;
@@ -99,6 +100,182 @@ const CLAUSE = new RegExp(`${SPLIT_REASON.source}|\\s+and\\s+(?=(?:\\w+\\s+)?(?:
 // breaker round 5, B: and only when every state it names is negated (claims.js negatedOnly): "enrolled, not retired"
 const NEGATED = /\b(?:no|not|never|nothing|none)\b|n't\b|\b(?:un|non-?)(?:enrolled|managed|encrypted|supervised|compliant|registered|listed|known)\b/i;
 
+// ── What the company's guide is said to say, against the passages given (commercial package 2) ──────────────────────
+// Each part of the claim needs one passage with one sentence, or two side by side, that holds its numbers with their units
+// and more than half of its content words, says no opposite of it, names no other device, and is negated where the claim is.
+// With no passage given, every such claim fails.
+// shortcut: words, not meaning: a true paraphrase that shares half its words or fewer is refused, a false claim built from a
+// passage's own words or with an opposite not listed here passes, and a claim put with a verb not listed here is not read;
+// upgrade to a judged row if the drafts show any of them.
+const GUIDE_CLAIM = /\bguides?\b[^.!?;]{0,40}?\b(?:says|said|shows|covers|recommends|describes|explains|lists|tells|asks|notes|states|mentions|allows|permits|requires|forbids|bans|prohibits|wants|lets|limits|gives|sets)\b(?:\s+that\b)?/i;
+const GUIDE_ACCORDING = /\b(?:according to|per|under|as in)\b[^,.;]{0,40}?\bguides?\b,?/i;
+const IT_SAYS = /^(?:it|the guide|that guide)\s+(?:also\s+)?(?:says|states|recommends|explains|asks|tells|allows|requires|forbids)\b(?:\s+that\b)?/i;
+// "says nothing about scanners": honest, and no passage can hold it
+const NOT_COVERED = /^\s*(?:nothing|no (?:rule|word|step|limit)s?)\b/i;
+const PLAIN_WORD = /^(?:the|and|for|you|your|our|are|was|were|has|have|had|can|this|that|these|those|with|from|into|its|his|her|their|they|them|then|than|when|where|which|who|will|would|should|could|may|might|must|only|also|just|any|all|some|not|never|but|how|what|there|here|does|did|say|says|guide|guides|company|before|after|about|first|meanwhile|please|same|other|use|using|used|need|needs|get|own|per|via|way|below|above)$/;
+const GUIDE_NOT = /\b(?:not|never|no|without|cannot|nobody|avoid|forbids?|bans?|prohibits?)\b|n't\b/i;
+const OPPOSITES = [['enable', 'disable'], ['allow', 'block'], ['connect', 'disconnect'], ['lock', 'unlock'], ['open', 'close']];
+const TURNED = /\b(?:turn|switch|leave|keep)\w*\s+(?:\w+\s+){0,3}?(on|off)\b/gi;
+// "one" is left a word: it is seldom a number ("the one by the lifts")
+const NUMBERS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, sixty: 60, ninety: 90 };
+const stem = (w) => (w.length > 4 ? w.replace(/(?:ing|ed|es|s|e)$/, '') : w);
+// "6am" and "6 a.m." are read as "6 am"
+const wordsIn = (text) => (String(text).toLowerCase().replace(/(\d)\s?([ap])\.?m\b/g, '$1 $2m').match(/[a-z0-9]+/g) || []).map((w) => (Object.hasOwn(NUMBERS, w) ? String(NUMBERS[w]) : w));
+const contentOf = (text) => [...new Set(wordsIn(text).filter((w) => /\d/.test(w) || (w.length > 2 && w !== 'one' && !PLAIN_WORD.test(w))).map(stem))];
+const turnsOf = (text) => [...String(text).matchAll(TURNED)].map((m) => m[1].toLowerCase());
+// Words that say what a guide is about, and two no-words GUIDE_NOT reads: a part made only of them claims nothing ("explains
+// the fix"), and a part that holds without them is held. Read as stems.
+const ABOUT = /^(?:step|fix|problem|issu|error|setup|detail|section|pag|page|part|topic|instruction|information|answer|question|giv|cover|list|explain|describ|show|without|cannot)$/;
+// only what a guide does: a voucher too "does not include" something, and that is a claim
+const NOT_SAID = /^\s*(?:it\s+)?(?:does|did)(?:\s+not|n't)\s+(?:say|mention|list|explain|describe)\b/i;
+const DENIES = /\b(?:does|do|did|is|are|can|may|will|must|should)(?:\s+not|n't)\b|\bcannot\b/i;
+// Opposites within one sentence of the page: a side the claim names and that sentence does not, against the other side
+const LINE_OPPOSITES = [['accept approve confirm', 'decline reject refuse deny dismiss'], ['keep save', 'delete remove erase discard'], ['add install', 'remove uninstall delete'], ['plug', 'unplug'], ['attach', 'detach'], ['left', 'right'], ['increase raise', 'decrease lower reduce'], ['show', 'hide'], ['include', 'exclude'], ['above', 'below'], ['inside', 'outside'], ['personal', 'work'], ['internal', 'external'], ['minimum', 'maximum'], ['wired', 'wireless']].map((pair) => pair.map((side) => side.split(' ').map(stem)));
+const RIGHT_AWAY = /\bright[ -](?:away|now|click\w*|after|before)\b/gi;
+// "before the meeting" is the opposite of "after the meeting"; "B after A" for the page's "A before B" is not
+const orderOf = (text) => [...text.matchAll(/\b(before|after)\b(?=((?:\s+[\w'-]+){1,4}))/gi)].map((m) => [m[1].toLowerCase(), contentOf(m[2])[0]]).filter(([, w]) => w);
+const reversed = (part, line) => { const theirs = orderOf(line); return orderOf(part).some(([o, w]) => theirs.some(([t, x]) => x === w && t !== o) && !theirs.some(([t, x]) => x === w && t === o)); };
+// A device the claim names, where the page's sentence (or, for the system, its heading) names another and not that one
+const DEVICES = [/\b(mac|windows|linux|chromebook|iphone|ipad|android)(?:s|books?|os)?\b/gi, /\b(phone|laptop|tablet|desktop)s?\b/gi];
+const devicesOf = (re, text) => [...text.matchAll(re)].map((m) => m[1].toLowerCase());
+const otherDevice = (part, line, heading) => DEVICES.some((re, i) => { const theirs = devicesOf(re, i ? line : `${line}\n${heading}`); return theirs.length > 0 && devicesOf(re, part).some((w) => !theirs.includes(w)); });
+// What a text counts: each word, as a unit, with the numbers one or two words before it ("5 wrong tries": 5 for both)
+const UNIT_NAMES = { sec: 'second', secs: 'second', min: 'minute', mins: 'minute', hr: 'hour', hrs: 'hour' };
+const MEASURE = /^(?:second|minute|hour|day|week|month|year|am|pm|percent)$/;
+const unitOf = (w) => (Object.hasOwn(UNIT_NAMES, w) ? UNIT_NAMES[w] : w.replace(/s$/, ''));
+function countsOf(text) {
+  const out = new Map();
+  wordsIn(text).forEach((n, i, all) => { if (/^\d+$/.test(n)) for (const w of all.slice(i + 1, i + 3)) if (!/^\d/.test(w)) { const u = unitOf(w); if (!out.has(u)) out.set(u, new Set()); out.get(u).add(n); } });
+  return out;
+}
+// The page's own words: where a passage marks the page's lines with "> ", a line without it is the app's own mark.
+function pageWords(guide) {
+  const text = guide && typeof guide.excerpt === 'string' ? guide.excerpt : '', lines = text.split('\n');
+  const page = lines.some((l) => l.startsWith('>')) ? lines.filter((l) => l.startsWith('>')).map((l) => l.replace(/^> ?/, '')).join('\n') : text;
+  return page.trim() ? [guide.heading, page].filter((t) => typeof t === 'string').join('\n') : '';
+}
+// A passage read once: its sentences, a wrapped line being part of its sentence, with the words and the counts of each
+function readPage(guide) {
+  const text = pageWords(guide), lines = text.replace(/([^\s.!?:;])\n(?=[a-z])/g, '$1 ').split(/(?<=[.!?;])\s+|\n+/);
+  return { text, lines, heading: guide && typeof guide.heading === 'string' ? guide.heading : '', sets: lines.map((l) => new Set(wordsIn(l).map(stem))), counts: lines.map(countsOf), held: new Set(wordsIn(text).map(stem)), turns: turnsOf(text) };
+}
+// whole: the stems of the whole claim, as who "only" lets can stand in another part of it
+function heldByPassage(part, whole, page) {
+  const all = contentOf(part), own = all.filter((w) => !ABOUT.test(w));
+  return NOT_SAID.test(part) || !own.length || holdsWords(all, part, whole, page) || (own.length < all.length && holdsWords(own, part, whole, page));
+}
+function holdsWords(words, part, whole, page) {
+  const most = (n) => n * 2 > words.length;
+  const said = new Set(wordsIn(part.replace(RIGHT_AWAY, ' ')).map(stem));
+  const swapped = (w, other) => said.has(w) && !said.has(other) && page.held.has(other) && !page.held.has(w);
+  if (OPPOSITES.some(([a, b]) => swapped(stem(a), stem(b)) || swapped(stem(b), stem(a)))) return false;
+  if (page.turns.length && turnsOf(part).some((w) => !page.turns.includes(w))) return false;
+  // "Only IT may open the boxes" does not hold "you may open the boxes"
+  const keepsOnly = (line) => { const only = /\bonly\s+(?:(?:the|an?|your)\s+)?(\w+)/i.exec(line); return !only || whole.has(stem(only[1].toLowerCase())); };
+  const turned = (mine, theirs, set) => mine.some((w) => said.has(w)) && !theirs.some((w) => said.has(w)) && theirs.some((w) => set.has(w)) && !mine.some((w) => set.has(w));
+  // a later clause that opens with its own no-word is not the claim's ("use Guest, never the staff one"); any other stays,
+  // since the claim's ban may end the line ("turning it off, even for a minute, is never allowed")
+  const upTo = (n) => {
+    const got = new Set(), out = [];
+    for (const clause of page.lines[n].split(',')) { out.push(clause); for (const w of wordsIn(clause)) got.add(stem(w)); if (words.filter((w) => got.has(w)).length === scores[n]) break; }
+    return page.lines[n].split(',').filter((c, i) => i < out.length || !/^\s*(?:(?:and|but)\s+)?(?:never|not|no|nor|do not|don['\u2019]t)\b/i.test(c)).join(',');
+  };
+  const fits = (n) => {
+    const line = page.lines[n], set = page.sets[n];
+    return GUIDE_NOT.test(upTo(n)) === GUIDE_NOT.test(part) && keepsOnly(line) && !LINE_OPPOSITES.some(([a, b]) => turned(a, b, set) || turned(b, a, set)) && !reversed(part, line) && !otherDevice(part, line, page.heading);
+  };
+  // the claim's numbers, each with the word after it, are one item where that word is a unit or the page counts it
+  const counted = wordsIn(part).flatMap((n, i, all) => (/^\d+$/.test(n) && all[i + 1] ? [[n, unitOf(all[i + 1])]] : []));
+  const scores = page.sets.map((l) => words.filter((w) => l.has(w)).length), best = Math.max(...scores);
+  // in one sentence of the page or two side by side: a whole page holds half of most claims' words somewhere
+  const near = page.sets.flatMap((l, i) => {
+    const next = page.sets[i + 1], has2 = (w) => l.has(w) || Boolean(next && next.has(w));
+    const countsIn = (u) => [page.counts[i], page.counts[i + 1]].flatMap((c) => (c && c.has(u) ? [...c.get(u)] : []));
+    return words.every((w) => !/\d/.test(w) || has2(w)) && most(words.filter(has2).length) && counted.every(([n, u]) => { const theirs = countsIn(u); return theirs.length ? theirs.includes(n) : !MEASURE.test(u); }) ? [i] : [];
+  });
+  if (!near.length) return false;
+  // where no one sentence holds most of it, neither of the two may say otherwise
+  // a part with one word of its own ("does not cover phones") still has to deny what the page denies
+  if (words.length < 2) return !DENIES.test(part) || near.some((i) => GUIDE_NOT.test(page.lines[i]));
+  return (most(best) ? scores.some((n, i) => n === best && fits(i)) : near.some((i) => [i, i + 1].every((k) => !scores[k] || fits(k))));
+}
+// With a passage given, a guide or page named by that passage's own heading or file is the company's, and so is a bare
+// "the guide" when the session fetched no documentation page; each is read as "the company guide".
+const THE_GUIDE = /\b(?:the|this|that|your|our)\s+((?:(?!(?:the|this|that|your|our)\b)[\p{L}\p{N}'-]+\s+){0,4}?)(guide|page)s?\b/giu;
+const FILE_NAME = /(?<![\w-])[\w-]+\.\w+/g;
+// "the payroll portal page shows a blank screen": a page the asker has open, and no guide
+const ON_SCREEN = /^\s+(?:still\s+)?(?:shows?(?!\s+(?:how|what|where|which|that|the steps|you)\b)|showed|asks?|asked|wants?|wanted|lets?|loads?|loaded|spins|hangs|keeps|stays|goes|went|(?:does|did)(?:\s+not|n't)\s+(?:open|load|show|work|appear|come)|is\s+(?:blank|empty|down|slow|white|stuck))\b/i;
+const nameWords = (text) => String(text || '').toLowerCase().split(/[\s/._]+/).map((w) => stem(w.replace(/[^\p{L}\p{N}]/gu, ''))).filter(Boolean);
+function guideNamer(guides, toolCalls) {
+  const given = (Array.isArray(guides) ? guides : []).filter(pageWords);
+  const names = given.map((g) => new Set([g.heading, g.path, String(g.path || '').replace(/-/g, ' ')].flatMap(nameWords)));
+  const files = new Set(given.map((g) => String(g.path || '').split('/').pop().toLowerCase()));
+  const bare = given.length > 0 && !ranKinds([], toolCalls).includes('docs');
+  return (s) => s.replace(FILE_NAME, (m) => (files.has(m.toLowerCase()) ? 'the company guide' : m)).replace(THE_GUIDE, (m, own, noun, at, all) => {
+    const words = nameWords(own);
+    if (/^page$/i.test(noun) && ON_SCREEN.test(all.slice(at + m.length))) return m;
+    return (words.length ? names.some((n) => words.every((w) => n.has(w))) : bare && /^the\b/i.test(m) && /^guide$/i.test(noun)) ? 'the company guide' : m;
+  });
+}
+// "X, as your company's guide says": the claim stands before its citation; "That is what the guide says": in the sentence
+// before. A bare comma before the guide is a citation only with a verb of saying.
+const CITED = /(?:[,;(]\s*)?(?:\b(?:just |exactly )?(?:as|like)|\b(?:that|this|which)(?:'s| is)(?: also| just| exactly)? (?:what|how)|[,;(])$/i;
+// in a claim before its citation, what the reply says of itself or of what the asker did is not the guide's
+const OWN_WORDS = /(?:^|[,;]\s*|\band\s+)(?:I|we)\b.*?(?=[,;]|\sand\s|$)|\b(?:was|is|were|are)\s+(?:(?:a|the)\s+)?(?:right|good|best|correct|sensible|fine)(?:\s+(?:first\s+)?(?:step|thing|move|idea|way|call))?\b/gi;
+// what opens a reply before the cited step is not the guide's: a greeting, "for now", or the reason ("your printer is stuck, so")
+const OPENER = /^\s*(?:(?:hi|hello|hey|dear)(?:\s+[\p{L}\p{N}[\]_-]+){0,3}|thanks|thank you|sorry|for now|in the meantime|meanwhile|until then|first|next|then|so|please|try this(?:\s+(?:next|first|now))?)\s*[,:]\s*/iu;
+const REASON = /^\s*(?:your|the)\s+[\p{L}\p{N}' -]{1,40}?\s(?:is|are|was|has|have|seems|looks)\b[^,]*,\s*so\s+/iu;
+function citedClaim(g, at, rest, before) {
+  const phrase = [...g.matchAll(COMPANY_GUIDE)].filter((m) => m.index <= at.index).at(-1);
+  const lead = g.slice(0, phrase ? phrase.index : at.index).trimEnd(), cite = CITED.exec(lead);
+  const cites = cite && (!/^[,;(]$/.test(cite[0]) || /\b(?:says|said|states|notes|recommends)\b/i.test(at[0]));
+  if (!cites && !/^\s*(?:so|the same)\b/i.test(rest)) return rest;
+  const claim = cites ? lead.slice(0, cite.index).split(';').at(-1).replace(OPENER, '').replace(REASON, '') : '';
+  return (contentOf(claim).length ? claim : has(COMPANY_GUIDE, before) || CONDITION.test(before) || before.endsWith('?') ? '' : before).replace(OWN_WORDS, ' ');
+}
+const LIST_MARK = /^(?:\d+[.)]|[-*•])(?:\s+|$)/;
+// the reply's own closing line, though it stands in the guide's list
+const TO_ASKER = /\b(?:tell me|let me know|reply here|write back|message me)\b/i;
+// [problem], one per sentence. A guide sentence that is a condition or a question, or says what the guide does not cover,
+// claims nothing of it. The claim ends where the reply goes on to its own next step ("..., and a technician checks ...").
+// shortcut: of a list the guide is said to give ("lists the steps:"), each item is read to its first full stop.
+function guideClaimProblems(text, guides, toolCalls) {
+  const pages = (Array.isArray(guides) ? guides : []).map(readPage).filter((p) => p.text), named = guideNamer(guides, toolCalls);
+  const out = new Set(), joined = softJoined(text);
+  const check = (s, claim) => {
+    const whole = new Set(wordsIn(claim).map(stem));
+    if (!pages.length || !claim.split(/,|\s+(?:and|but|then)\s+/).every((part) => pages.some((p) => heldByPassage(part, whole, p)))) out.add(`says the company guide says what no passage given holds: "${s.slice(0, 100)}"`);
+  };
+  for (const all of joined === String(text || '') ? [sentencesOf(text)] : [sentencesOf(text), sentencesOf(joined)]) {
+    let inGuide = false; // the sentence before spoke of the company's guide, so "It says ..." is still the guide
+    let before = '', listed = false, item = false;
+    for (const s of all) {
+      const g = named(s), prev = before, isGuide = has(COMPANY_GUIDE, g);
+      before = g;
+      const mark = listed && !isGuide ? LIST_MARK.exec(s) : null, words = mark ? s.slice(mark[0].length) : item && !isGuide ? s : '';
+      item = Boolean(mark && !words); // "1." alone: the item is the next sentence
+      if (words && !TO_ASKER.test(words)) check(s, words);
+      if (mark || words) continue;
+      const follow = !isGuide && inGuide ? IT_SAYS.exec(g) : null;
+      inGuide = isGuide || Boolean(follow);
+      listed = false;
+      if (!inGuide || CONDITION.test(s) || s.endsWith('?')) continue;
+      const says = follow || GUIDE_CLAIM.exec(g), by = says ? null : GUIDE_ACCORDING.exec(g), at = says || by;
+      if (!at) continue;
+      listed = /:(?: (?:\d+[.)]|[-*•]))?$/.test(s); // "... the steps: 1." opens its list on the same line
+      item = listed && !s.endsWith(':');
+      const rest = g.slice(at.index + at[0].length);
+      if (NOT_COVERED.test(rest)) continue;
+      const said = contentOf(rest).length || follow ? rest : by ? g.slice(0, by.index) : citedClaim(g, at, rest, prev);
+      const claim = said.split(/;|,\s+(?:so|which)\b|,?\s+(?:and|but|so)\s+(?:I|IT|we|someone|(?:an?|the|your)\s+(?:technician|admin|colleague|manager|team|engineer))\b/)[0];
+      // "allows" and "forbids" are part of what is claimed; "says" is not
+      const verb = says && /\b(?:allows|permits|requires|forbids|bans|prohibits|limits)$/i.exec(at[0]);
+      check(s, verb ? `${/^(?:forbids|bans|prohibits)$/i.test(verb[0]) ? 'never' : ''} ${claim}` : claim);
+    }
+  }
+  return [...out];
+}
+
 function claimProblems(reply, { asked, log, guides, toolCalls }) {
   const out = [];
   const entries = Array.isArray(log) ? log : [];
@@ -107,15 +284,16 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
   // the log too, and a sentence with no lookup word still gets the checks below; breaker round 3, K5: in any of the
   // forms claims.js reads (any apostrophe, "it" after an account noun)
   const lookupProblems = (s) => {
-    if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && lookupClaimProblems(s, entries).length)) return;
-    const notRun = lookupClaimProblems(s, ranAll);
+    if (!((has(SLACK_OBJECT, s) || formsOf(s).some((f) => ACCOUNT_STATE_CLAIM.test(f))) && readClaimProblems(s, entries).length)) return;
+    const notRun = readClaimProblems(s, ranAll);
     if (notRun.length) out.push(...notRun.map((p) => `claims a lookup that did not run: ${p}`));
-    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && lookupClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
+    else if (!NOT_FOUND.test(s) || s.split(CLAUSE).some((c, i, all) => !NOT_FOUND.test(c) && !(i && /^so\b/i.test(c) && NEGATED.test(c) && negatedOnly(c, entries) && NOT_FOUND.test(all[i - 1])) && !readOnly(c) && readClaimProblems(c, entries).length)) out.push(`states what a lookup found, and that read found nothing: "${s.slice(0, 100)}"`);
   };
   const said = sentencesOf(reply), seen = new Set(said); // K7c: a Set, as includes made this quadratic in lines
+  const named = guideNamer(guides, toolCalls);
   for (const s of said) {
     const lookup = has(SLACK_OBJECT, s);
-    const guide = has(COMPANY_GUIDE, s);
+    const g = named(s), guide = has(COMPANY_GUIDE, g);
     lookupProblems(s);
     if (!lookup && !guide) {
       // reading-claims and the observed-output check, as replyProblems runs them
@@ -128,11 +306,15 @@ function claimProblems(reply, { asked, log, guides, toolCalls }) {
       out.push(`claims the company guide was read, and no guide excerpt was given: "${s.slice(0, 100)}"`);
     }
     // a docs, DNS, web or certificate check named beside the lookup still needs its own call
-    const masked = s.replace(COMPANY_GUIDE, 'item').replace(SLACK_OBJECT, 'item');
+    const masked = g.replace(COMPANY_GUIDE, 'item').replace(SLACK_OBJECT, 'item');
     for (const u of claimsWithoutCalls(masked, toolCalls)) if (u.kinds.length) out.push(`claims a check with no matching call: "${s.slice(0, 100)}" (${u.kinds.join(', ')})`);
   }
   // K5: a sentence broken across lines ("Your account is" + "locked.") is read joined too, for the lookup claims only
   for (const s of sentencesOf(softJoined(reply))) if (!seen.has(s)) lookupProblems(s);
+  // the whole reply at once, as "it" can stand for a device or a guide named in the sentence before; a guide sentence
+  // refused above (no passage was given) is not named twice
+  const quoted = new Set(out.map((p) => p.slice(p.indexOf(': "'))));
+  out.push(...valueClaimProblems(reply, entries), ...guideClaimProblems(reply, guides, toolCalls).filter((p) => !quoted.has(p.slice(p.indexOf(': "')))));
   return out;
 }
 
@@ -356,4 +538,4 @@ const SLACK_REQUEST = [
   'First fetch the vendor\'s documentation page for what a product does; what neither a page fetched now nor the company\'s guide says is not confirmed: no yes or no. For a named host, link or certificate: its DNS, and its page or certificate if asked about, never those of a suspect host. A host on no allowlist: a decision for the owner, in the note.',
 ].join('\n');
 
-module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, SLACK_REQUEST, EXTRA_CLOCKS, NAMES, sentencesOf, asksOf };
+module.exports = { replyChecks, itNoteOf, itNoteChecks, outboxChecks, guideClaimProblems, SLACK_REQUEST, EXTRA_CLOCKS, NAMES, sentencesOf, asksOf };

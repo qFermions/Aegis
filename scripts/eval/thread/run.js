@@ -324,13 +324,18 @@ async function judgeTurn(t, k, { reply, note, prevReply }, ctx) {
   };
 }
 
-// review.js's own code, in process: the simulated reviewer approves the draft unedited and posts it to the fake Slack.
+// review.js's own code, in process: the simulated reviewer reads the draft, approves it unedited and posts it to the fake
+// Slack, which answers as the workspace of that draft's company (commercial package 1).
 async function approveAndPost(id, ctx) {
   const review = require('../../../apps/slack/src/review.js');
+  const { reviewCode } = require('../../../apps/slack/src/approval.js');
+  const draft = ctx.sim.outbox.get(id);
+  const customer = ctx.sim.config.customers.find((c) => c.id === draft.customerId);
+  ctx.slack.teamId = customer.teamId;
   const said = [];
   const rio = { out: (s) => said.push(String(s).trim()), err: (s) => said.push(String(s).trim()) };
   const cfg = path.join(ctx.dir, 'config.json');
-  let code = await review.main(['approve', id, '--by', REVIEWER, '--config', cfg], {}, rio);
+  let code = await review.main(['approve', id, '--by', REVIEWER, '--code', reviewCode(draft, customer) || 'none', '--config', cfg], {}, rio);
   if (code === 0) code = await review.main(['post', id, '--fake-slack', ctx.slack.apiUrl, '--config', cfg], {}, { ...rio, ...(ctx.slack.makeClient ? { makeClient: ctx.slack.makeClient } : {}) });
   return { code, said };
 }

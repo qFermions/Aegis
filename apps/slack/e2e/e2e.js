@@ -53,6 +53,12 @@ const run = (file, args, env, timeout = 0) => new Promise((resolve) => {
   });
 });
 
+// a person reads the draft, then approves it with the review code its first row names
+async function approve(id, files, env) {
+  const { stdout } = await run(REVIEW, ['show', id, '--config', files.config], env);
+  return run(REVIEW, ['approve', id, '--by', 'e2e-reviewer', '--code', (/, review code ([0-9a-f]{16})\n/.exec(stdout) || [])[1] || 'none', '--config', files.config], env);
+}
+
 // The world on disk: two customers' guides and fake directories, a state folder, and the config file review.js reads.
 function setup(tmp) {
   const at = (...p) => path.join(tmp, ...p);
@@ -120,12 +126,16 @@ async function draftsAndApproval(slack, files, tmp) {
   const approved = [byTs('cust-a', root), byTs('cust-a', '1800000130.000100'), byTs('cust-b', '1800000200.000100')];
   const waiting = byTs('cust-a', '1800000110.000100');
   const approvals = [];
-  for (const d of approved) approvals.push(await run(REVIEW, ['approve', d.id, '--by', 'e2e-reviewer', '--config', files.config], env));
+  for (const d of approved) approvals.push(await approve(d.id, files, env));
   check('review.js approve exits 0 for the three drafts and posts nothing', approvals.every((r) => r.code === 0) && slack.posts().length === 0, JSON.stringify(approvals));
   const early = await run(REVIEW, ['post', waiting.id, '--fake-slack', slack.apiUrl, '--config', files.config], env);
   check('review.js post refuses the unapproved image draft (exit 1) and reaches nothing', early.code === 1 && /not approved/.test(early.stderr) && slack.posts().length === 0, JSON.stringify(early));
   const posts = [];
-  for (const d of approved) posts.push(await run(REVIEW, ['post', d.id, '--fake-slack', slack.apiUrl, '--config', files.config], env));
+  for (const d of approved) {
+    slack.teamId = d.customerId === 'cust-b' ? TEAM_B : TEAM_A; // each workspace's own token names that workspace
+    posts.push(await run(REVIEW, ['post', d.id, '--fake-slack', slack.apiUrl, '--config', files.config], env));
+  }
+  slack.teamId = TEAM_A;
   check('review.js post --fake-slack exits 0 for each approved draft', posts.every((r) => r.code === 0), JSON.stringify(posts));
 
   const customers = Object.fromEntries(config.customers.map((c) => [c.id, c]));
@@ -161,10 +171,10 @@ async function droppedPost(files, drafts) {
   try {
     const env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp' };
     const d = drafts.find((x) => x.status === 'draft');
-    const approve = await run(REVIEW, ['approve', d.id, '--by', 'e2e-reviewer', '--config', files.config], env);
+    const approved = await approve(d.id, files, env);
     const post = await run(REVIEW, ['post', d.id, '--fake-slack', dropping.apiUrl, '--config', files.config], env, 20000);
     const held = new Outbox(loadConfig(files.config).stateDir).get(d.id);
-    check('a post whose answer is lost reaches the fake Slack once; review.js exits 2 and holds the draft as post unclear', approve.code === 0 && dropping.posts().length === 1 && post.code === 2 && /may have reached Slack/.test(post.stderr) && held.status === 'approved' && Boolean(held.postUnclear), JSON.stringify({ posts: dropping.posts().length, code: post.code, stderr: post.stderr.slice(0, 300), status: held.status, postUnclear: held.postUnclear }));
+    check('a post whose answer is lost reaches the fake Slack once; review.js exits 2 and holds the draft as post unclear', approved.code === 0 && dropping.posts().length === 1 && post.code === 2 && /may have reached Slack/.test(post.stderr) && held.status === 'approved' && Boolean(held.postUnclear), JSON.stringify({ posts: dropping.posts().length, code: post.code, stderr: post.stderr.slice(0, 300), status: held.status, postUnclear: held.postUnclear }));
   } finally {
     await dropping.close();
   }

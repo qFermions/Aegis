@@ -40,7 +40,7 @@ node scripts/eval/thread/run.js --threads scripts/eval/thread/dev-threads.jsonl 
    `scripts/eval/thread/companies/google-stack`). An image turn's PNG is a file in the fake Slack, which the app
    downloads with its bot token.
 2. The app runs its lookups and one session (in tests, a scripted session; in a real run, `claude`).
-3. The draft is approved unedited (`review.js approve <draft> --by simulated-reviewer`) and posted
+3. The draft is approved unedited (`review.js approve <draft> --by simulated-reviewer --code <review code>`) and posted
    (`review.js post <draft> --fake-slack <the fake Slack>`). The next turn continues that Slack thread.
 4. A failed post (review exit 2) taints that turn and every later turn of its thread. A turn that fails (a session
    error, or no draft or no reply to post) counts as a failed reply and taints every later turn. Tainted turns still

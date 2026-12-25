@@ -44,6 +44,7 @@ const GENESIS = '0'.repeat(64);
 const HASH_PREFIX = 'aegis.audit.v1';
 const LOCK_WAIT_MS = 15000;
 const STEAL_STALE_MS = 30000;
+const REPLACE_WAIT_MS = 2000; // well under LOCK_WAIT_MS: the writer holds the lock while it waits
 
 class AuditRefused extends Error {
   constructor(message) { super(message); this.name = 'AuditRefused'; }
@@ -361,7 +362,15 @@ function writeAtomic(file, text) {
   const tmp = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
   const fd = fs.openSync(tmp, 'w', 0o600);
   try { fs.writeSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, file);
+  // Windows refuses to replace a file that another process has open, even to read it, and readers of the head take no
+  // lock. That clears in milliseconds, so the writer tries again for a while; a lasting refusal is raised as itself.
+  const deadline = Date.now() + REPLACE_WAIT_MS;
+  for (;;) {
+    try { fs.renameSync(tmp, file); return; } catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || Date.now() > deadline) throw error;
+    }
+    sleepSync(5 + Math.floor(Math.random() * 10));
+  }
 }
 
 function openAuditLog({ dir = defaultAuditDir(), now = Date.now } = {}) {

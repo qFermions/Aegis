@@ -14,7 +14,8 @@ const test = require('node:test');
 const review = require('./review.js');
 const { Outbox } = require('./outbox.js');
 const { ThreadStore } = require('./threads.js');
-const { fakePoster } = require('./fakes.js');
+const { reviewCode } = require('./approval.js');
+const { fakePoster, withAttempt } = require('./fakes.js');
 
 const made = [];
 test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
@@ -28,10 +29,14 @@ function world() {
   const file = path.join(root, 'config.json');
   fs.writeFileSync(file, JSON.stringify(config));
   const outbox = new Outbox(config.stateDir);
+  const codeNow = (id) => { try { return reviewCode(outbox.get(id), config.customers[0]) || 'none'; } catch { return 'none'; } };
   const draft = outbox.add({ customerId: 'cust-a', threadKey: 'T0AAAA1:C0HELPA:1700000000.000100', channel: 'C0HELPA', threadTs: '1700000000.000100', askerReply: 'Your printer is not broken.', itNote: 'Mode: Fix card', lookups: [{ kind: 'directory', query: 'U0ASKER', ok: true, summary: 'account found' }], problems: ['reply: it has a list'] });
-  const run = async (args, env = {}, deps = {}) => {
+  const run = async (given, env = {}, deps = {}) => {
     const out = [];
     const err = [];
+    // commercial package 1: an edit and an approval name the review code of what was read, here the draft as it is now
+    const read = ['edit', 'approve'].includes(given[0]) && !given.includes('--code');
+    const args = withAttempt(outbox, read ? [...given, '--code', codeNow(given[1])] : given);
     const code = await review.main([...args, '--config', file], env, { out: (s) => out.push(s), err: (s) => err.push(s), ...deps });
     return { code, out: out.join(''), err: err.join('') };
   };
@@ -86,7 +91,7 @@ test('post: refused unless approved and a client is named; an approved draft is 
   assert.equal(noClient.code, 1);
   assert.match(noClient.err, /SLACK_BOT_TOKEN|--fake-slack/);
   const made2 = [];
-  const makeClient = (token, options) => { made2.push({ token, options }); return { chat: { postMessage: async () => { throw new Error('the recording client posts nothing'); } } }; };
+  const makeClient = (token, options) => { made2.push({ token, options }); return { auth: { test: async () => ({ team_id: 'T0AAAA1' }) }, chat: { postMessage: async () => { throw new Error('the recording client posts nothing'); } } }; };
   assert.equal((await w.run(['post', w.draft.id, '--fake-slack', 'https://slack.example.com/api/'], {}, { makeClient })).code, 1, 'a fake Slack off this machine is refused');
   assert.equal(made2.length, 0);
   await w.run(['post', w.draft.id, '--fake-slack', 'http://127.0.0.1:9/api/'], { SLACK_BOT_TOKEN: 'not-a-real-token' }, { makeClient });
@@ -111,7 +116,7 @@ test('two posts of one approved draft at once: one posts it, the other is refuse
   let open;
   const gate = new Promise((resolve) => { open = resolve; });
   const calls = [];
-  const poster = { postMessage: async (m) => { calls.push(m); await gate; return { ts: `1700000001.00000${calls.length}` }; } };
+  const poster = { workspace: async () => 'T0AAAA1', postMessage: async (m) => { calls.push(m); await gate; return { ts: `1700000001.00000${calls.length}` }; } };
   const runs = [w.run(['post', w.draft.id], {}, { poster }), w.run(['post', w.draft.id], {}, { poster })];
   for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
   open();
@@ -125,7 +130,7 @@ test('two posts of one approved draft at once: one posts it, the other is refuse
 
   const w2 = world();
   await w2.run(['approve', w2.draft.id, '--by', 'tech-1']);
-  assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
+  assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: { workspace: async () => 'T0AAAA1', postMessage: async () => { throw new Error('the fake Slack is down'); } } })).code, 2);
   assert.equal((await w2.run(['clear', w2.draft.id, '--by', 'tech-1'])).code, 0, 'posted again only after a person looked and cleared it (breaker R2-S1)');
   assert.equal((await w2.run(['post', w2.draft.id], {}, { poster: fakePoster() })).code, 0, 'a post that failed before anything went out can be tried again');
 });
@@ -138,7 +143,7 @@ test('a post that may have reached Slack holds the draft until a person looked i
   const w = world();
   await w.run(['approve', w.draft.id, '--by', 'tech-1']);
   const calls = [];
-  const poster = { postMessage: async (m) => {
+  const poster = { workspace: async () => 'T0AAAA1', postMessage: async (m) => {
     calls.push(m);
     if (calls.length === 1) { const e = new Error('socket hang up'); e.code = 'ECONNRESET'; throw e; } // Slack took it; the answer was lost
     return { ok: true, ts: `1700000001.00000${calls.length}` };
@@ -199,6 +204,7 @@ test('post builds its Slack client with no retry, from the token and for --fake-
   class Recording {
     constructor(token, options) {
       built.push({ token, options });
+      this.auth = { test: async () => ({ team_id: 'T0AAAA1' }) };
       this.chat = { postMessage: async () => ({ ok: true, ts: `1700000003.00000${built.length}` }) };
     }
   }
@@ -226,7 +232,7 @@ test('post builds its Slack client with no retry, from the token and for --fake-
 test('a post that fails with a bare value names that value, never undefined', async () => {
   const w = world();
   await w.run(['approve', w.draft.id, '--by', 'tech-1']);
-  const poster = { postMessage: async () => { throw 'socket hang up'; } }; // eslint-disable-line no-throw-literal
+  const poster = { workspace: async () => 'T0AAAA1', postMessage: async () => { throw 'socket hang up'; } }; // eslint-disable-line no-throw-literal
   const r = await w.run(['post', w.draft.id], {}, { poster });
   assert.equal(r.code, 2);
   assert.match(r.err, /the post failed \(socket hang up\)/);
@@ -243,7 +249,7 @@ test('clear refuses the lock of a post still running, and still clears one left 
   let open;
   const gate = new Promise((resolve) => { open = resolve; });
   const calls = [];
-  const poster = { postMessage: async (m) => { calls.push(m); if (calls.length === 1) await gate; return { ok: true, ts: `1700000001.00000${calls.length}` }; } };
+  const poster = { workspace: async () => 'T0AAAA1', postMessage: async (m) => { calls.push(m); if (calls.length === 1) await gate; return { ok: true, ts: `1700000001.00000${calls.length}` }; } };
   const first = w.run(['post', w.draft.id], {}, { poster }); // its reply is in flight until the gate opens
   for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
   const refused = await w.run(['post', w.draft.id], {}, { poster });
@@ -281,7 +287,7 @@ test('edit, approve and reject are refused while a post holds the draft\'s lock,
   fs.writeFileSync(replyFile, 'A changed reply.\n');
   let open;
   const gate = new Promise((resolve) => { open = resolve; });
-  const post = w.run(['post', w.draft.id], {}, { poster: { postMessage: async () => { await gate; return { ok: true, ts: '1700000001.000001' }; } } });
+  const post = w.run(['post', w.draft.id], {}, { poster: { workspace: async () => 'T0AAAA1', postMessage: async () => { await gate; return { ok: true, ts: '1700000001.000001' }; } } });
   for (let i = 0; i < 5; i += 1) await new Promise(setImmediate);
   const edit = await w.run(['edit', w.draft.id, '--reply', replyFile, '--by', 'tech-2']);
   const reject = await w.run(['reject', w.draft.id, '--by', 'tech-2']);

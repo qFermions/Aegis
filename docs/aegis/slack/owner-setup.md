@@ -72,7 +72,8 @@ channel. The app asks Slack for the permissions in "What the app asks Slack for"
     Source: https://docs.slack.dev/reference/methods/chat.postMessage, fetched 2026-12-13.
 13. Leave token rotation off (the manifest sets it off). Once it is turned on it cannot be turned off again.
     Source: https://docs.slack.dev/authentication/tokens, fetched 2026-12-13.
-14. Make a folder outside this repository, for example `~/aegis-slack/`, holding an empty `state/` folder, a `guides/`
+14. Make a folder outside this repository, for example `~/aegis-slack/`, which you can write to (the record of what was sent
+    is kept in it, beside the state folder), holding an empty `state/` folder, a `guides/`
     folder for your own how-to pages (it may stay empty), a `directory.json` file holding `{}`, and a `config.json`
     like the one under "The config file" below, with your workspace id (the part starting with T in the address
     `https://app.slack.com/client/T.../C...` when Slack is open in a browser) and the two channel ids (the part
@@ -82,13 +83,23 @@ channel. The app asks Slack for the permissions in "What the app asks Slack for"
     Sources: `apps/slack/src/main.js` and `apps/slack/src/config.js` in this repository, read 2026-12-13, and https://slack.com/help/articles/221769328-Locate-your-Slack-URL-or-ID, read 2026-11-20 for the earlier version of this page and not fetched again.
 15. In a second window, from the repository folder, list, read, approve and post drafts (each command takes
     `--config ~/aegis-slack/config.json`): `node apps/slack/src/review.js list`, then `show <draft id>`, then
-    `approve <draft id> --by "<your name>"` or `reject <draft id> --by "<your name>"`. To change a text, write your
-    version into a file and run `edit <draft id> --by "<your name>" --reply <file>` (or `--note <file>`); an edited
-    draft goes back to waiting and needs approving again. To post an approved draft, give `review.js post <draft id>` the bot token the same way as
+    `approve <draft id> --by "<your name>" --code <review code>` or `reject <draft id> --by "<your name>"`. The review
+    code is in the first row of `show`: it names the texts and the channels you read, so an approval is refused when
+    any of them changed since; read the draft again and use the new code. To change a text, write your version into a
+    file and run `edit <draft id> --by "<your name>" --code <review code> --reply <file>` (or `--note <file>`); an
+    edited draft goes back to waiting and needs approving again. To post an approved draft, give `review.js post <draft id>` the bot token the same way as
     in step 14 (`SLACK_BOT_TOKEN="$(security find-generic-password -a "$USER" -s aegis-slack-bot-token -w)"` before
-    the command). Exit 0 means both texts were posted; exit 2 means the post failed, or the reply went out and the IT
-    note did not (post the note by hand).
-    Source: `apps/slack/src/review.js` in this repository, read 2026-12-13.
+    the command). Exit 0 means both texts were posted. Exit 2 means one was not, or may or may not be in Slack: the
+    message says which and what to run. When it may be there, look in Slack first, then run
+    `reconcile <draft id> --by "<your name>" --message reply --attempt <n>` (or `note`) with `--result found --ts <the
+    message's link>` or `--result missing`; the next `post` sends only what is missing. The attempt number is in the
+    message and in `show`: when it is not the one you looked for, somebody tried again since, so look again. An IT note
+    you posted by hand is recorded with `--message note --result found` too. After you restore the state folder from a
+    backup, run `restored --by "<your name>"` before anything else: it prints one line for each message to look for, and
+    what was approved before the restore is read and approved again. Look for an IT note in every IT channel the
+    customer has had since the backup, as the files here may name only the newest. Keep the file `<state folder>.sends.jsonl` beside
+    the state folder: it is the record of what was sent.
+    Source: `apps/slack/src/review.js` in this repository, read 2026-12-23.
 
 ## What the app asks Slack for
 
@@ -131,6 +142,26 @@ state folder inside this repository.
       "devices": { "jamf": null, "fleet": null }
     }
   ]
+}
+```
+
+A customer that gives Aegis its guides and nothing else says so with `"guidesOnly": true`, and has no `"directory"` and no
+`"devices"`. Aegis then looks nothing up, and says that in every IT note. A question its search finds no guide page for gets
+a draft that hands it to a person. The app refuses a customer that says `"guidesOnly": true` and also has a directory or
+devices, and any customer written out in the config with a field it does not know, such as a misspelled one. It does not
+yet check the fields of a company folder's `company.json` that way.
+
+Aegis reads guide pages that end in `.md`, `.markdown` or `.txt`, up to 256 KB each, as text; a PDF or Word file is not
+read. A page it could not read is named on each draft.
+
+```
+{
+  "id": "test",
+  "teamId": "T0YOURTEAM",
+  "helpChannels": ["C0YOURHELP"],
+  "itChannel": "C0YOURIT",
+  "guidesDir": "/Users/<you>/aegis-slack/guides",
+  "guidesOnly": true
 }
 ```
 

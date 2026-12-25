@@ -1,0 +1,34 @@
+check-2.js on the code of 6dc7af7b against the base f46896ef: four state folders in the middle of trouble. Fake Slack only.
+The old version sends nothing by itself in any of them. It also never sends an IT note that is left over: a person posts that one by hand.
+
+[WARN]  web-api:WebClient:0 http request failed fetch failed
+new post, a reply whose answer was lost: {
+  code: 2,
+  said: 'review: the post failed (A request error occurred: fetch failed) and may have reached Slack, so the draft is held: look in thread 1700000001.000100 of C0HELPA. If the rep'
+}
+new post, an IT note Slack refused: {
+  code: 2,
+  said: 'posted 20261224T074108938Z-0fc085e4: the reply in thread 1700000002.000100 of C0HELPA review: Slack refused the IT note for C0ITA (An API error occurred: is_archived): on'
+}
+[WARN]  web-api:WebClient:2 http request failed fetch failed
+new post, an IT note whose answer was lost: {
+  code: 2,
+  said: 'posted 20261224T074108938Z-326e83e2: the reply in thread 1700000003.000100 of C0HELPA review: the IT note may or may not be in C0ITA (A request error occurred: fetch fail'
+}
+old post, a reply whose answer was lost: {
+  code: 1,
+  said: 'review: draft 20261224T074108937Z-4272a5d0 is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if'
+}
+old post, an IT note Slack refused: {
+  code: 1,
+  said: 'review: not posted: the draft is posted, not approved '
+}
+old post, an IT note whose answer was lost: {
+  code: 1,
+  said: 'review: not posted: the draft is posted, not approved '
+}
+old post, a post cut while its reply was on the way: {
+  code: 1,
+  said: 'review: draft 20261224T074108938Z-c5ecce89 is being posted by another run, or a post of it failed or was cut and may have reached Slack: look in its thread first; only if'
+}
+messages the old version sent: 0

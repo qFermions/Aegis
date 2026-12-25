@@ -6,6 +6,8 @@
 //                   "directory": { "kind": "fake", "file" }, "devices": { "jamf": settings or null, "fleet": settings or null } }] }
 // A customer may instead be { "company": "<absolute folder>" } (batch 16): src/company.js reads it, and every check below
 // applies to it as to any customer.
+// A customer with guides and nothing else says "guidesOnly": true and has no "directory" and no "devices" (guides-only.js):
+// nothing is looked up for it. One that says so and has either is refused, and so is one that has neither and does not.
 //
 // The team id to customer map is the only tenant guard, so a config that could mix two customers is refused: one team id
 // or one customer id twice (ids compared with case folded), guides folders that are the same, nested or reached through a
@@ -71,6 +73,7 @@ function idsUp(p, what) {
   return ids;
 }
 
+const FIELDS = ['id', 'teamId', 'helpChannels', 'itChannel', 'guidesDir', 'guidesOnly', 'directory', 'devices'];
 function checkCustomer(c, i) {
   const at = `customers[${i}]`;
   if (!c || typeof c !== 'object') fail(`${at} must be an object`);
@@ -81,10 +84,19 @@ function checkCustomer(c, i) {
     // required here, not at the top: company.js requires this file's checks
     try { return require('./company.js').loadCompany(c.company).customer; } catch (e) { if (e instanceof ConfigError) fail(`${at}: ${e.message}`); throw e; }
   }
+  // a misspelled "guidesOnly" would leave an ordinary customer, whose messages run lookups
+  const unknown = Object.keys(c).filter((k) => !FIELDS.includes(k));
+  if (unknown.length) fail(`${at}: a field the app does not know: ${unknown.join(', ')} (it reads ${FIELDS.join(', ')}, or company alone)`);
   if (typeof c.id !== 'string' || !CUSTOMER_ID.test(c.id)) fail(`${at}: the customer id must be letters, digits, - or _`);
   if (typeof c.teamId !== 'string' || !SLACK_ID.test(c.teamId)) fail(`${at}: the team id must be a Slack id (capital letters and digits)`);
   if (!Array.isArray(c.helpChannels) || !c.helpChannels.length || !c.helpChannels.every((ch) => typeof ch === 'string' && SLACK_ID.test(ch))) fail(`${at}: helpChannels must be a list of Slack channel ids`);
   if (typeof c.itChannel !== 'string' || !SLACK_ID.test(c.itChannel)) fail(`${at}: the IT channel must be a Slack channel id`);
+  if (c.guidesOnly !== undefined && typeof c.guidesOnly !== 'boolean') fail(`${at}: guidesOnly must be true or false (no quotes); leave it out for a customer with a directory`);
+  if (c.guidesOnly) {
+    const extra = ['directory', 'devices'].filter((k) => c[k] !== undefined && c[k] !== null);
+    if (extra.length) fail(`${at}: guidesOnly is true, so nothing is looked up for this customer, but it also has ${extra.join(' and ')}; take ${extra.length > 1 ? 'them' : 'it'} out, or take guidesOnly out`);
+    return { id: c.id, teamId: c.teamId, helpChannels: [...c.helpChannels], itChannel: c.itChannel, guidesDir: c.guidesDir, guidesOnly: true, directory: null, devices: { jamf: null, fleet: null } };
+  }
   const dir = c.directory;
   if (!dir || dir.kind !== 'fake' || typeof dir.file !== 'string' || !dir.file) fail(`${at}: directory must be { "kind": "fake", "file": "<path>" }`);
   const devices = c.devices || {};
@@ -107,6 +119,9 @@ function loadConfig(file) {
   if (insideRepo(raw.stateDir)) fail('the state folder (stateDir) is inside the Aegis repository; name a folder outside it');
   if (!Array.isArray(raw.customers) || !raw.customers.length) fail('customers must be a list of at least one customer');
   const customers = raw.customers.map(checkCustomer);
+  // a guides-only customer has no directory file and no devices file for the checks below to compare
+  const withDirectory = customers.filter((c) => c.directory);
+  const withDevices = customers.filter((c) => c.company && c.company.devicesFile);
 
   const seen = (all, what) => {
     const twice = all.find((v, i) => all.indexOf(v) !== i);
@@ -117,9 +132,9 @@ function loadConfig(file) {
   seen(customers.map((c) => c.teamId), 'team id');
   seen(customers.map((c) => c.itChannel), 'IT channel');
   seen(customers.flatMap((c) => [...new Set(c.helpChannels)]), 'help channel');
-  seen(customers.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
+  seen(withDirectory.map((c) => foldCase(effectivePath(c.directory.file))), 'directory file');
   // breaker r1 W2: one company's fake MDM would serve the other's device records
-  seen(customers.filter((c) => c.company).map((c) => foldCase(effectivePath(c.company.devicesFile))), 'devices file');
+  seen(withDevices.map((c) => foldCase(effectivePath(c.company.devicesFile))), 'devices file');
   // breaker r2 A2, A3: a hard link is one file under two paths that no path compare joins (a real path included); its
   // device and inode name it. A file that cannot be read for them (one not made yet) has none: the compare above holds
   // for it, and a lookup could not read it either
@@ -128,8 +143,8 @@ function loadConfig(file) {
     const i = ids.findIndex((id, k) => id !== null && ids.indexOf(id) !== k);
     if (i >= 0) fail(`two customers have the same ${what} (one file under two names): ${files[i]}`);
   };
-  sameFile(customers.map((c) => c.directory.file), 'directory file');
-  sameFile(customers.filter((c) => c.company).map((c) => c.company.devicesFile), 'devices file');
+  sameFile(withDirectory.map((c) => c.directory.file), 'directory file');
+  sameFile(withDevices.map((c) => c.company.devicesFile), 'devices file');
   // a vendor's settings name one customer's credentials and tenant (code review r1 F1); one customer's Jamf and Fleet may
   // share a prefix, as their variable names differ
   for (const k of ['jamf', 'fleet']) {
@@ -158,7 +173,7 @@ function loadConfig(file) {
     }
   }
   // breaker R2-O1: a file every session is denied is no guides page, or a guide search would quote it into the prompt
-  const denied = [...customers.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ...customers.filter((c) => c.company).map((c) => [`the devices file of ${c.id}`, c.company.devicesFile]), ['the config file', file]];
+  const denied = [...withDirectory.map((c) => [`the directory file of ${c.id}`, c.directory.file]), ...withDevices.map((c) => [`the devices file of ${c.id}`, c.company.devicesFile]), ['the config file', file]];
   for (const [what, f] of denied) {
     const at = foldCase(effectivePath(f));
     const up = idsUp(f, what);
@@ -167,8 +182,8 @@ function loadConfig(file) {
   // breaker r1 W3: each of these goes into every session's deny rules, as given and as resolved, and the rule builder
   // refuses a path a rule cannot hold, which would stop every turn; so it is refused here, by name
   const named = [['the state folder (stateDir)', raw.stateDir], ['the config file', file], ...customers.flatMap((c) => [
-    ...(c.company ? [[`the company folder of ${c.id}`, c.company.dir], [`the devices file of ${c.id}`, c.company.devicesFile]] : []),
-    [`the directory file of ${c.id}`, c.directory.file], [`the guides folder of ${c.id}`, c.guidesDir]])];
+    ...(c.company ? [[`the company folder of ${c.id}`, c.company.dir]] : []), ...(withDevices.includes(c) ? [[`the devices file of ${c.id}`, c.company.devicesFile]] : []),
+    ...(c.directory ? [[`the directory file of ${c.id}`, c.directory.file]] : []), [`the guides folder of ${c.id}`, c.guidesDir]])];
   for (const [what, p] of named) {
     if ([path.resolve(p), effectivePath(p)].some(ruleUnsafe)) fail(`${what} has a path a deny rule cannot hold (* ? [ ] { } ( ), a backslash, a control character or a space at the end, as given or as resolved): ${p}`);
   }
@@ -189,7 +204,8 @@ function loadConfig(file) {
   // breaker r4 F3: and each directory and devices file's: a lookup refuses a directory file that is no longer it, and a
   // guide search skips a page that is any of them or this config file, and refuses a folder that is another customer's
   // guides or company folder or the state folder, moved in after load. breaker r5: a company's company.json is skipped too
-  customers.forEach((c) => { c.directoryId = idOf(c.directory.file); if (c.company) c.company.devicesId = idOf(c.company.devicesFile); });
+  withDirectory.forEach((c) => { c.directoryId = idOf(c.directory.file); });
+  withDevices.forEach((c) => { c.company.devicesId = idOf(c.company.devicesFile); });
   const pages = [idOf(file), ...customers.flatMap((c) => [c.directoryId, ...(c.company ? [c.company.devicesId, idOf(path.join(c.company.dir, 'company.json'))] : [])])].filter(Boolean);
   customers.forEach((c, i) => {
     c.guidesSkip = pages;

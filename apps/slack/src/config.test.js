@@ -491,7 +491,7 @@ test('breaker r3 W4: a guides folder replaced after load is refused at the guide
   // still allowed: a page added to a customer's own folder after load; the other customer's search after B's swap; a
   // guides folder reached through a plain link at load
   const [ca, cb] = loaded((root) => fs.writeFileSync(path.join(root, 'guides-b', 'vpn.md'), 'invented page of cust-b: vpn on the b network'));
-  assert.deepEqual(guidesFor(cb).find(['vpn']).map((g) => g.excerpt), ['invented page of cust-b: vpn on the b network']);
+  assert.deepEqual(guidesFor(cb).find(['vpn']).map((g) => g.excerpt), ['> invented page of cust-b: vpn on the b network']);
   assert.deepEqual(guidesFor(ca).find(['vpn']).map((g) => g.path), ['vpn.md']);
   const [aAfter, swapped] = loaded(cases['B\'s guides folder swapped for a link to A\'s']);
   assert.throws(() => guidesFor(swapped).find(['vpn']), /not the folder loaded/);
@@ -680,4 +680,32 @@ test('breaker fr1 W10: a folder every session is denied that is, holds or is ins
   company.loadCompany = loadCompany;
   assert.deepEqual(notRefused, [], 'each of these loaded, or was refused for another reason');
   assert.equal(loadConfig(file).customers.length, 2, 'the demo companies\' own folders');
+});
+
+// Wrong implementations it catches: a missing directory taken as "guides only", so a config with a typing mistake loads
+// and looks nothing up without a word; guidesOnly: true with a directory beside it loading, with one of the two dropped.
+test('guidesOnly: a customer with no directory and no devices loads beside an ordinary one, and only when it says so', () => {
+  const only = (more = {}) => (c) => { const { directory, devices, ...rest } = c.customers[0]; c.customers[0] = { ...rest, guidesOnly: true, ...more }; return c; };
+  const { file } = setup(only());
+  const [a, b] = loadConfig(file).customers;
+  assert.deepEqual([a.guidesOnly, a.directory, a.devices], [true, null, { jamf: null, fleet: null }]);
+  assert.deepEqual([b.directory.kind, 'guidesOnly' in b], ['fake', false], 'the ordinary customer keeps its shape');
+
+  const fake = { kind: 'fake', file: '/people.json' };
+  refused(setup(only({ directory: fake })).file, /guidesOnly is true.*also has directory; take it out/);
+  refused(setup(only({ devices: { jamf: null, fleet: null } })).file, /also has devices; take it out/);
+  refused(setup(only({ directory: fake, devices: {} })).file, /also has directory and devices; take them out/);
+  refused(setup(only({ guidesOnly: 'true' })).file, /guidesOnly must be true or false/);
+  refused(setup(only({ guidesOnly: false })).file, /directory must be/);
+  refused(setup(only({ guidesOnly: undefined })).file, /directory must be/);
+});
+
+// Wrong implementation it catches: a guides-only customer left out of the tenant checks with its directory, so two of them
+// can share a team id, a guides folder or the state folder.
+test('guidesOnly: the tenant checks still hold for it', () => {
+  const only = (change) => setup((c) => { c.customers = c.customers.map(({ directory, devices, ...rest }) => ({ ...rest, guidesOnly: true })); return change(c); }).file;
+  assert.equal(loadConfig(only((c) => c)).customers.length, 2);
+  refused(only((c) => { c.customers[1].teamId = 'T0AAAA1'; return c; }), /team id/);
+  refused(only((c) => { c.customers[1].guidesDir = c.customers[0].guidesDir; return c; }), /guides folders/);
+  refused(only((c) => { c.stateDir = c.customers[0].guidesDir; return c; }), /state folder/);
 });

@@ -1,0 +1,12 @@
+staged for commit "advice-no-claim" on wip/commercial-p1p2 at parent 51e2367f:
+M	apps/slack/DESIGN.md
+M	apps/slack/src/guides-only.js
+M	apps/slack/src/guides-only.test.js
+M	docs/aegis/demo/evidence/commercial-p1/README.md
+A	docs/aegis/demo/evidence/commercial-p1/green/e2e-round-3-fixes.txt
+A	docs/aegis/demo/evidence/commercial-p1/green/slack-suite-round-3-fixes.txt
+M	docs/aegis/slack/owner-setup.md
+--- node scripts/pre-commit-check.js ---
+pre-commit-check: ℹ tenant-literal check skipped - configure tenant literals to enable.
+pre-commit-check: ✓ Clean - no issues found.
+exit 0

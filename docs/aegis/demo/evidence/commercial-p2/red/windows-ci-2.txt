@@ -1,0 +1,58 @@
+1. CI, Tests and full-tree scan (windows-latest), at ccfe5151: 1 of 3,370 fails (it passed at 48d422fc)
+ℹ tests 3370
+ℹ suites 0
+ℹ pass 3357
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 12
+ℹ todo 0
+ℹ duration_ms 528830.5362
+
+✖ failing tests:
+
+test at scripts\audit\change-record.test.js:1195:1
+✖ A2: four approvals of one change raced from four processes: exactly one is recorded (309.6564ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   0,
+      2,
+      2,
+      2,
+  +   2
+    ]
+  
+      at TestContext.<anonymous> (D:\a\Aegis\Aegis\scripts\audit\change-record.test.js:1204:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 2, 2, 2 ],
+    expected: [ 0, 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+2. The same race on a Mac, with one refused replace of audit.head in each approving process, loaded with --require:
+const fs = require('fs');
+if (process.argv.includes('approve') && process.argv.includes('--ref') && /IT-20[1-4]/.test(process.argv.join(' '))) {
+  Object.defineProperty(process, 'platform', { value: 'win32' });
+  const rename = fs.renameSync; let first = true;
+  fs.renameSync = (a, b) => { if (first && String(b).endsWith('audit.head')) { first = false; throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM', syscall: 'rename' }); } return rename(a, b); };
+}
+--- before the fix
+✖ A2: four approvals of one change raced from four processes: exactly one is recorded (107.071708ms)
+ℹ pass 0
+ℹ fail 1
+    actual: [ 2, 2, 2, 2 ],
+    expected: [ 0, 2, 2, 2 ],
+--- after the fix, the last of 10 runs, none failed
+ℹ pass 1
+ℹ fail 0
+
+3. The new test in audit-log.test.js on the code before the fix
+✖ on Windows a head that a reader has open is replaced once it is free; a lasting refusal is raised as itself, and nowhere else is it waited on (13.319666ms)
+ℹ pass 0
+ℹ fail 1
+  Error: EPERM: operation not permitted, rename
